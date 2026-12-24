@@ -191,6 +191,16 @@
               },
               "notes": {
                 "type": "string"
+              },
+              "group": {
+                "type": "string"
+              },
+              "sublabel": {
+                "type": "string"
+              },
+              "cols": {
+                "type": "object",
+                "additionalProperties": { "type": "string" }
               }
             }
           }
