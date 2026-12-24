@@ -35,7 +35,8 @@ const context = {
     documentElement: element('html'),
     body: element('body'),
     getElementById: element,
-    createElement: () => element('created')
+    createElement: () => element('created'),
+    querySelectorAll: () => []
   },
   location: { protocol: 'file:' },
   crypto: globalThis.crypto,
@@ -50,6 +51,7 @@ const context = {
 context.window = context;
 context.window.location = context.location;
 context.window.crypto = globalThis.crypto;
+context.addEventListener = () => {};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(new URL('../data.js', import.meta.url), 'utf8'), context);
 
