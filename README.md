@@ -1,6 +1,6 @@
 # Progression (working name for now)
 
-> **In work:** Facebook and Google login, and private data storage for people's checklists/preferences (see SETUP-AUTH.md and TODOS.md). Apple login is deferred.
+> **In work:** Facebook and Google login, and private data storage for people's checklists/preferences (see SETUP-AUTH.md and TODOS.md). Apple login is deferred. Machine Learning features (recommendation algorithms: bandit, neural, etc.) are still in prototyping.
 
 Track your progress, share it with friends. Progression is a free,
 open-source, fan-made completion tracker built as a small ontology:
