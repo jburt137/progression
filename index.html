@@ -1062,6 +1062,12 @@ function syncTableScrollbars(){
   });
 }
 window.addEventListener('resize',syncTableScrollbars);
+function markIndeterminate(){document.querySelectorAll('[data-indeterminate]').forEach(function(el){el.indeterminate=true})}
+function selectAllHtml(u,dim){
+  if(dim.entries.length<=5)return '';
+  var done=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
+  return '<label class="checkline" style="text-transform:none;letter-spacing:0"><input type="checkbox" data-select-all="'+esc(u.id+'/'+dim.id)+'" '+(done===dim.entries.length?'checked':'')+(done>0&&done<dim.entries.length?' data-indeterminate="1"':'')+' aria-label="Select all in '+esc(dim.name)+'"> <span>'+(done===dim.entries.length?'Deselect all':'Select all')+' ('+dim.entries.length+')</span></label>';
+}
 function renderDimContent(u,dim,filtered){
   if(!dim.entries.length)return '<p class="empty">No entries yet — this dimension is waiting for its first contribution.</p>';
   if(!filtered.length)return '<p class="empty">Nothing matches the current filter.</p>';
@@ -1071,7 +1077,7 @@ function renderDimContent(u,dim,filtered){
   if(!columnsMode){
     var head='<div class="listhead">'
       +'<span class="lh-cb" data-sort-dim="'+esc(dk)+'" data-sort-col="__done" title="Sort by completed">✓'+sortMark('__done')+'</span>'
-      +'<span class="lh-title" data-sort-dim="'+esc(dk)+'" data-sort-col="__title" title="Sort by title">Title'+sortMark('__title')+'</span>'
+      +'<span class="lh-title">'+selectAllHtml(u,dim)+' <span data-sort-dim="'+esc(dk)+'" data-sort-col="__title" title="Sort by title">Title'+sortMark('__title')+'</span></span>'
       +'<span class="lh-year" data-sort-dim="'+esc(dk)+'" data-sort-col="__year" title="Sort by year">Year'+sortMark('__year')+'</span>'
       +'</div>';
     var lastGroup=null;
@@ -1104,7 +1110,7 @@ function renderDimContent(u,dim,filtered){
   function thCell(col,label){
     return '<th data-sort-dim="'+esc(dk)+'" data-sort-col="'+esc(col)+'" title="Sort by '+esc(label)+'">'+esc(label)+sortMark(col)+'</th>';
   }
-  var th=thCell('__done','✓')+thCell('__title','Title')+thCell('__year','Year')
+  var th=thCell('__done','✓')+'<th>'+selectAllHtml(u,dim)+' <span data-sort-dim="'+esc(dk)+'" data-sort-col="__title" title="Sort by Title">Title'+sortMark('__title')+'</span></th>'+thCell('__year','Year')
     +(hasFormat?thCell('__format','Format'):'')
     +colKeys.map(function(ck){return thCell(ck,ck)}).join('')
     +(detailsMode?(thCell('__firstDate','First Completion')+thCell('__lastDate','Last Completion')+thCell('__times','Times Complete')):'');
@@ -1277,7 +1283,7 @@ function render(){
     +'<div><span class="big">'+pct(done,tot)+'%</span> <span class="muted">of '+esc(u.name)+' · '+done+'/'+tot+' · '+uStat.runs+'× · ★ '+uStat.score.toLocaleString()+'</span></div>'
     +'<div class="bar"><i style="width:'+pct(done,tot)+'%"></i></div>';
   if(isStats){renderStatsView(u,st,badges)}
-  else{document.getElementById('dims').innerHTML=html;if(columnsMode)syncTableScrollbars()}
+  else{document.getElementById('dims').innerHTML=html;if(columnsMode)syncTableScrollbars();markIndeterminate()}
 }
 var colsBtn=document.getElementById('columns-toggle');
 function syncColsBtn(){
@@ -1315,6 +1321,16 @@ document.getElementById('dims').addEventListener('click',function(ev){
   render();
 });
 document.getElementById('dims').addEventListener('change',function(ev){
+  var sa=ev.target.closest('input[type=checkbox][data-select-all]');
+  if(sa){
+    var parts=sa.dataset.selectAll.split('/'),uu=universes.filter(function(x){return x.id===parts[0]})[0];
+    var dd=uu&&uu.dimensions.filter(function(x){return x.id===parts[1]})[0];
+    if(dd){dd.entries.forEach(function(e){var k=key(uu.id,dd.id,e.id);
+      if(sa.checked){progress[k]=1;if(!meta[k]||!(Number(meta[k].times)>=1))meta[k]=Object.assign({},meta[k],{times:1})}
+      else delete progress[k];
+    });save();saveMeta();render();scheduleAutoSync();}
+    return;
+  }
   var cb=ev.target.closest('input[type=checkbox][data-k]');
   if(cb){
     var k=cb.dataset.k;
