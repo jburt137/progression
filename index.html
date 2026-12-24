@@ -268,9 +268,13 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     <h3>Content filters</h3>
     <p class="muted">Remove things you don't want to see. Applies to every list.</p>
     <label class="checkline"><input type="checkbox" id="pref-hide-rated"> <span>Hide R / TV-MA movies &amp; shows</span></label>
+    <div class="muted" id="filter-list-rated" style="margin:2px 0 8px 28px"></div>
     <label class="checkline"><input type="checkbox" id="pref-hide-mature"> <span>Hide Mature (M) games</span></label>
+    <div class="muted" id="filter-list-mature" style="margin:2px 0 8px 28px"></div>
     <label class="checkline"><input type="checkbox" id="pref-hide-teen"> <span>Hide Teen (T) and up games</span></label>
+    <div class="muted" id="filter-list-teen" style="margin:2px 0 8px 28px"></div>
     <label class="checkline"><input type="checkbox" id="pref-hide-evil"> <span>Hide evil / dark themes (e.g. Diablo)</span></label>
+    <div class="muted" id="filter-list-evil" style="margin:2px 0 8px 28px"></div>
     <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
     <h3>Your lists</h3>
     <p class="muted">The checked lists show by default. Add or remove lists here.</p>
@@ -1999,6 +2003,22 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
 });
 var hr=document.getElementById('pref-hide-rated');if(hr){hr.checked=!!prefs.hideRated;hr.addEventListener('change',function(){prefs.hideRated=hr.checked;savePrefs();render()})}
 [['pref-hide-mature','hideMature'],['pref-hide-teen','hideTeen'],['pref-hide-evil','hideEvil']].forEach(function(p){var el=document.getElementById(p[0]);if(el){el.checked=!!prefs[p[1]];el.addEventListener('change',function(){prefs[p[1]]=el.checked;savePrefs();render()})}});
+
+function renderFilterLists(){
+  var groups={rated:[],mature:[],teen:[],evil:[]};
+  universes.forEach(function(u){(u.dimensions||[]).forEach(function(d){(d.entries||[]).forEach(function(e){
+    var label=e.title+' ('+u.name+')';
+    if(e.contentRating==='R'||e.contentRating==='TV-MA'||e.contentRating==='NC-17')groups.rated.push(label);
+    if(e.contentRating==='M')groups.mature.push(label);
+    if(e.contentRating==='T'||e.contentRating==='M')groups.teen.push(label);
+    if(e.themes&&(e.themes.indexOf('evil')>=0||e.themes.indexOf('dark')>=0))groups.evil.push(label);
+  })})});
+  Object.keys(groups).forEach(function(k){var el=document.getElementById('filter-list-'+k);if(!el)return;
+    var items=groups[k];
+    el.innerHTML=items.length?('<details><summary>'+items.length+' item'+(items.length===1?'':'s')+' filtered</summary><ul style="margin:4px 0;padding-left:18px">'+items.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></details>'):'No items currently marked for this filter.'});
+}
+renderFilterLists();
+
 document.getElementById('pref-label-mode').addEventListener('change',function(){
   prefs.labelMode=this.value;savePrefs();render();
 });
