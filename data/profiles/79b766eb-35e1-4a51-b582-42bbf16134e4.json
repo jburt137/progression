@@ -100,6 +100,8 @@
     "marvel/movies-tv/captain-america-the-winter-soldier",
     "marvel/movies-tv/captain-marvel",
     "marvel/movies-tv/daredevil-s1",
+    "marvel/movies-tv/deadpool",
+    "marvel/movies-tv/deadpool-2",
     "marvel/movies-tv/doctor-strange",
     "marvel/movies-tv/eternals",
     "marvel/movies-tv/eyes-of-wakanda",
@@ -119,7 +121,9 @@
     "marvel/movies-tv/marvel-studios-one-shot-all-hail-the-king",
     "marvel/movies-tv/marvel-studios-one-shot-item-47",
     "marvel/movies-tv/marvel-studios-one-shot-the-consultant",
+    "marvel/movies-tv/moon-knight",
     "marvel/movies-tv/shang-chi-and-the-legend-of-the-ten-rings",
+    "marvel/movies-tv/spider-man-brand-new-day",
     "marvel/movies-tv/spider-man-far-from-home",
     "marvel/movies-tv/spider-man-homecoming",
     "marvel/movies-tv/spider-man-no-way-home",
@@ -131,6 +135,9 @@
     "marvel/movies-tv/thor-love-and-thunder",
     "marvel/movies-tv/thor-ragnarok",
     "marvel/movies-tv/thor-the-dark-world",
+    "marvel/movies-tv/visionquest",
+    "marvel/movies-tv/wandavision",
+    "marvel/movies-tv/what-if-s1",
     "marvel/movies-tv/x-men",
     "marvel/movies-tv/x-men-apocalypse",
     "marvel/movies-tv/x-men-days-of-future-past",
@@ -158,14 +165,145 @@
     "star-wars/tv/the-book-of-boba-fett",
     "star-wars/tv/the-mandalorian"
   ],
+  "meta": {
+    "marvel/movies-tv/x-men": {
+      "times": 1
+    },
+    "marvel/movies-tv/x2": {
+      "times": 1
+    },
+    "marvel/movies-tv/iron-man": {
+      "times": 1
+    },
+    "marvel/movies-tv/the-incredible-hulk": {
+      "times": 1
+    },
+    "marvel/movies-tv/x-men-origins-wolverine": {
+      "times": 1
+    },
+    "marvel/movies-tv/iron-man-2": {
+      "times": 1
+    },
+    "marvel/movies-tv/thor": {
+      "times": 1
+    },
+    "marvel/movies-tv/x-men-first-class": {
+      "times": 1
+    },
+    "marvel/movies-tv/captain-america-the-first-avenger": {
+      "times": 1
+    },
+    "marvel/movies-tv/the-avengers": {
+      "times": 1
+    },
+    "marvel/movies-tv/iron-man-3": {
+      "times": 1
+    },
+    "marvel/movies-tv/marvel-studios-one-shot-agent-carter": {
+      "times": 1
+    },
+    "marvel/movies-tv/thor-the-dark-world": {
+      "times": 1
+    },
+    "marvel/movies-tv/captain-america-the-winter-soldier": {
+      "times": 1
+    },
+    "marvel/movies-tv/x-men-days-of-future-past": {
+      "times": 1
+    },
+    "marvel/movies-tv/guardians-of-the-galaxy": {
+      "times": 1
+    },
+    "marvel/movies-tv/avengers-age-of-ultron": {
+      "times": 1
+    },
+    "marvel/movies-tv/ant-man": {
+      "times": 1
+    },
+    "marvel/movies-tv/deadpool": {
+      "times": 1
+    },
+    "marvel/movies-tv/captain-america-civil-war": {
+      "times": 1
+    },
+    "marvel/movies-tv/doctor-strange": {
+      "times": 1
+    },
+    "marvel/movies-tv/guardians-of-the-galaxy-vol-2": {
+      "times": 1
+    },
+    "marvel/movies-tv/spider-man-homecoming": {
+      "times": 1
+    },
+    "marvel/movies-tv/thor-ragnarok": {
+      "times": 1
+    },
+    "marvel/movies-tv/black-panther": {
+      "times": 1
+    },
+    "marvel/movies-tv/avengers-infinity-war": {
+      "times": 1
+    },
+    "marvel/movies-tv/deadpool-2": {
+      "times": 1
+    },
+    "marvel/movies-tv/ant-man-and-the-wasp": {
+      "times": 1
+    },
+    "marvel/movies-tv/captain-marvel": {
+      "times": 1
+    },
+    "marvel/movies-tv/avengers-endgame": {
+      "times": 1
+    },
+    "marvel/movies-tv/spider-man-far-from-home": {
+      "times": 1
+    },
+    "marvel/movies-tv/wandavision": {
+      "times": 1
+    },
+    "marvel/movies-tv/loki-s1": {
+      "times": 1
+    },
+    "marvel/movies-tv/black-widow": {
+      "times": 1
+    },
+    "marvel/movies-tv/what-if-s1": {
+      "times": 1
+    },
+    "marvel/movies-tv/shang-chi-and-the-legend-of-the-ten-rings": {
+      "times": 1
+    },
+    "marvel/movies-tv/spider-man-no-way-home": {
+      "times": 1
+    },
+    "marvel/movies-tv/moon-knight": {
+      "times": 1
+    },
+    "marvel/movies-tv/ant-man-and-the-wasp-quantumania": {
+      "times": 1
+    },
+    "marvel/movies-tv/guardians-of-the-galaxy-vol-3": {
+      "times": 1
+    },
+    "marvel/movies-tv/loki-s2": {
+      "times": 1
+    },
+    "marvel/movies-tv/spider-man-brand-new-day": {
+      "times": 1
+    },
+    "marvel/movies-tv/visionquest": {
+      "times": 1
+    }
+  },
   "summary": [
     {
       "universe": "marvel",
       "domains": [
         "saga-progress"
       ],
-      "pct": 9.2,
-      "done": 52,
+      "pct": 10.5,
+      "done": 59,
       "total": 563
     },
     {
@@ -198,5 +336,5 @@
     }
   ],
   "submittedAt": "2026-12-24T10:25:56.994Z",
-  "updatedAt": "2026-12-24T10:38:32.079Z"
+  "updatedAt": "2026-12-24T18:29:15.611Z"
 }
