@@ -265,7 +265,12 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     <div id="catalog-order"></div>
     <h3>Appearance</h3>
     <p><button class="btn" id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button></p>
-    <label class="checkline"><input type="checkbox" id="pref-hide-rated"> <span>Hide R / TV-MA content</span></label>
+    <h3>Content filters</h3>
+    <p class="muted">Remove things you don't want to see. Applies to every list.</p>
+    <label class="checkline"><input type="checkbox" id="pref-hide-rated"> <span>Hide R / TV-MA movies &amp; shows</span></label>
+    <label class="checkline"><input type="checkbox" id="pref-hide-mature"> <span>Hide Mature (M) games</span></label>
+    <label class="checkline"><input type="checkbox" id="pref-hide-teen"> <span>Hide Teen (T) and up games</span></label>
+    <label class="checkline"><input type="checkbox" id="pref-hide-evil"> <span>Hide evil / dark themes (e.g. Diablo)</span></label>
     <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
     <h3>Your lists</h3>
     <p class="muted">The checked lists show by default. Add or remove lists here.</p>
@@ -1340,7 +1345,7 @@ function render(){
     var dDone=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
     tot+=dim.entries.length;done+=dDone;
     if(!isStats){
-      var filtered=dim.entries.filter(function(e){if(prefs.hideRated&&e.contentRating)return false;
+      var filtered=dim.entries.filter(function(e){if(prefs.hideRated&&(e.contentRating==='R'||e.contentRating==='TV-MA'||e.contentRating==='NC-17'))return false;if(prefs.hideMature&&e.contentRating==='M')return false;if(prefs.hideTeen&&(e.contentRating==='T'||e.contentRating==='M'))return false;if(prefs.hideEvil&&e.themes&&(e.themes.indexOf('evil')>=0||e.themes.indexOf('dark')>=0))return false;
         var isDone=!!progress[key(u.id,dim.id,e.id)];
         if(filter==='done'&&!isDone)return false;
         if(filter==='todo'&&isDone)return false;
@@ -1993,6 +1998,7 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
   savePrefs();render();
 });
 var hr=document.getElementById('pref-hide-rated');if(hr){hr.checked=!!prefs.hideRated;hr.addEventListener('change',function(){prefs.hideRated=hr.checked;savePrefs();render()})}
+[['pref-hide-mature','hideMature'],['pref-hide-teen','hideTeen'],['pref-hide-evil','hideEvil']].forEach(function(p){var el=document.getElementById(p[0]);if(el){el.checked=!!prefs[p[1]];el.addEventListener('change',function(){prefs[p[1]]=el.checked;savePrefs();render()})}});
 document.getElementById('pref-label-mode').addEventListener('change',function(){
   prefs.labelMode=this.value;savePrefs();render();
 });
