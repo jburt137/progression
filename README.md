@@ -176,6 +176,10 @@ personal/moderation data private).
 
 ## License
 
-Code: MIT (see LICENSE). Data: factual listings (titles, years) dedicated to
-the public domain in the spirit of CC0 — reuse freely. Trademarks and titles
-belong to their owners; this project claims no rights in them.
+Business Source License 1.1 (see LICENSE): free for personal, educational,
+and other non-commercial use and self-hosting; commercial use needs a
+separate license from Jared B. Kunz. Each version converts to Apache 2.0 on
+its Change Date (2030-12-24 for this version). Versions released under MIT
+before 2026-12-24 remain MIT. The catalog compilation is part of the
+Licensed Work; titles and trademarks belong to their owners. Contributions
+are under the [CLA](CLA.md).

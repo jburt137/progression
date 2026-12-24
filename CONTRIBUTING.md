@@ -5,6 +5,9 @@ Progression → domain → topic/catalog → dimension → item — explained in
 [docs/ontology.md](docs/ontology.md). Everything here is data files and pull
 requests — no build tools, no accounts on the site itself.
 
+By contributing you agree to the [Contributor License Agreement](CLA.md),
+which lets the maintainer relicense and commercialize contributions.
+
 ## Propose from the website
 
 The site's **Contribute** section has two simple forms:
