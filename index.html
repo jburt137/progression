@@ -199,7 +199,7 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     </div>
     <div class="consent">
       <label><input type="checkbox" id="p-store-info"> ✓ Share public summary (auto-syncs)</label>
-      <p>Logged and shared openly when checked. Otherwise, use Sync below.</p>
+      <p>Logged and shared openly when checked. Sync pulls and merges stored progress before pushing, and blocks empty overwrites. Otherwise, use Sync below.</p>
       <p><button class="btn" id="p-submit" type="button" disabled>↑ Store</button> <span class="muted" id="p-submit-msg" role="status"></span></p>
     </div>
   </details>
@@ -310,7 +310,7 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
 <script src="data.js"></script>
 <script>
 'use strict';
-var KEY='universe100-progress-v1', MKEY='universe100-meta-v1', DKEY='progression-details-v1', CKEY='progression-cols-v1', PKEY='universe100-profile-v1', PIDKEY='progression-profile-id-v1';
+var KEY='universe100-progress-v1', MKEY='universe100-meta-v1', DKEY='progression-details-v1', CKEY='progression-cols-v1', PKEY='universe100-profile-v1', PIDKEY='progression-profile-id-v1', SYNCKEY='progression-sync-state-v1';
 var progress={}, meta={}, detailsMode=false, columnsMode=false, viewMode='items', profile={name:'',city:'',region:'',storeInfo:false};
 try{progress=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){progress={}}
 try{var m=JSON.parse(localStorage.getItem(MKEY)||'{}');if(m&&typeof m==='object'&&!Array.isArray(m))meta=m}catch(e){meta={}}
@@ -1000,11 +1000,56 @@ function syncProfileInputs(){
   if(idEl)idEl.textContent=profileId;
 }
 syncProfileInputs();
+/* sync-merge-helpers:start */
+function progressKeyList(map){return Object.keys(map||{}).filter(function(k){return map[k]}).sort()}
+function progressMapFromList(list){var out={};(Array.isArray(list)?list:[]).forEach(function(k){if(typeof k==='string'&&k)out[k]=1});return out}
+function threeWayMergeProgress(baseList,localList,serverList){
+  var base=progressMapFromList(baseList),local=progressMapFromList(localList),server=progressMapFromList(serverList),merged={};
+  Object.keys(base).concat(Object.keys(local),Object.keys(server)).forEach(function(k){
+    var inBase=!!base[k],inLocal=!!local[k],inServer=!!server[k];
+    /* Additions from either side survive. A removal from either side
+       wins over the other side merely keeping the baseline entry. */
+    if((inLocal&&inServer)||(!inBase&&(inLocal||inServer)))merged[k]=1;
+  });
+  return progressKeyList(merged);
+}
+function mergeMetaMaps(localMeta,serverMeta,progressList){
+  var allowed=progressMapFromList(progressList),out={};
+  [serverMeta||{},localMeta||{}].forEach(function(source){
+    Object.keys(source).forEach(function(k){
+      if(!allowed[k]||!source[k]||typeof source[k]!=='object')return;
+      var cur=out[k]||{},next=Object.assign({},cur,source[k]);
+      next.times=Math.max(Number(cur.times)||0,Number(source[k].times)||0)||undefined;
+      if(cur.firstDate&&source[k].firstDate)next.firstDate=cur.firstDate<source[k].firstDate?cur.firstDate:source[k].firstDate;
+      if(cur.lastDate&&source[k].lastDate)next.lastDate=cur.lastDate>source[k].lastDate?cur.lastDate:source[k].lastDate;
+      Object.keys(next).forEach(function(f){if(next[f]===''||next[f]==null)delete next[f]});
+      if(Object.keys(next).length)out[k]=next;
+    });
+  });
+  return out;
+}
+function isEmptyOverwrite(localList,serverList){return !(localList||[]).length&&(serverList||[]).length>0}
+/* sync-merge-helpers:end */
+var syncState={profileId:'',baseUpdatedAt:'',baseProgress:null,dirty:false,knownServerProgress:null};
+try{var ss=JSON.parse(localStorage.getItem(SYNCKEY)||'{}');if(ss&&typeof ss==='object')syncState=Object.assign(syncState,ss)}catch(e){}
+var syncPullDone=false,syncPullPromise=null,syncPushQueued=false;
+function saveSyncState(){try{localStorage.setItem(SYNCKEY,JSON.stringify(syncState))}catch(e){}}
+function resetSyncStateForProfile(){
+  if(syncState.profileId!==profileId){
+    syncState={profileId:profileId,baseUpdatedAt:'',baseProgress:null,dirty:false,knownServerProgress:null};
+    saveSyncState();
+  }
+}
+function markLocalDirty(){
+  resetSyncStateForProfile();
+  syncState.dirty=true;saveSyncState();
+}
+
 function profileChanged(ev){
   var wasShared=profile.storeInfo;
   profile={name:pName.value.trim(),city:pCity.value.trim(),region:pRegion.value.trim(),storeInfo:pStoreInfo.checked};
   pSubmit.disabled=!profile.storeInfo;
-  saveProfile();render();
+  saveProfile();markLocalDirty();render();
   document.getElementById('p-msg').textContent='';
   if(ev&&ev.target===pStoreInfo&&profile.storeInfo&&!wasShared){
     submitProfileToCloud(false);
@@ -1016,7 +1061,7 @@ function profileChanged(ev){
 pStoreInfo.addEventListener('change',profileChanged);
 document.getElementById('p-clear').addEventListener('click',function(){
   profile={name:'',city:'',region:'',storeInfo:false};syncProfileInputs();
-  saveProfile();render();
+  syncState.dirty=false;saveSyncState();saveProfile();render();
   document.getElementById('p-msg').textContent='Profile cleared.';
 });
 document.getElementById('profilecard').addEventListener('click',function(ev){
@@ -1025,30 +1070,142 @@ document.getElementById('profilecard').addEventListener('click',function(ev){
   profile={name:'',city:'',region:'',storeInfo:false};
   profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('profile-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14));
   try{localStorage.setItem(PIDKEY,profileId)}catch(e){}
+  syncState={profileId:profileId,baseUpdatedAt:'',baseProgress:null,dirty:false,knownServerProgress:null};saveSyncState();
   syncProfileInputs();saveProfile();saveMeta();save();render();
 });
 var autoSyncTimer=null;
 function scheduleAutoSync(){
+  markLocalDirty();
   if(!profile.storeInfo||!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function')return;
   clearTimeout(autoSyncTimer);
   autoSyncTimer=setTimeout(function(){submitProfileToCloud(true)},1200);
 }
-function submitProfileToCloud(silent){
+function fetchStoredProfiles(){
+  return fetch('/api/profiles',{headers:{accept:'application/json'}})
+    .then(function(r){return r.json().then(function(data){return {ok:r.ok,status:r.status,data:data}})});
+}
+function adoptServerProfile(person,mergedProgress,mergedMeta,useServerProfileFields){
+  progress=progressMapFromList(mergedProgress);
+  meta=mergedMeta||{};
+  if(useServerProfileFields){
+    profile={name:String(person.profile&&person.profile.name||''),city:String(person.profile&&person.profile.city||''),region:String(person.profile&&person.profile.region||''),storeInfo:true};
+  }else{
+    profile.storeInfo=true;
+  }
+  syncState={
+    profileId:profileId,
+    baseUpdatedAt:String(person.updatedAt||''),
+    baseProgress:Array.isArray(person.progress)?person.progress.slice():[],
+    dirty:JSON.stringify(mergedProgress)!==JSON.stringify((person.progress||[]).slice().sort()),
+    knownServerProgress:Array.isArray(person.progress)?person.progress.slice():[]
+  };
+  syncProfileInputs();saveProfile();saveMeta();save();saveSyncState();render();
+}
+function reconcileWithServer(person){
+  resetSyncStateForProfile();
+  var serverProgress=Array.isArray(person.progress)?person.progress.slice().sort():[];
+  var localProgress=progressKeyList(progress);
+  var serverMeta=(person.meta&&typeof person.meta==='object'&&!Array.isArray(person.meta))?person.meta:{};
+  var merged;
+  if(isEmptyOverwrite(localProgress,serverProgress)){
+    merged=serverProgress;
+  }else if(Array.isArray(syncState.baseProgress)){
+    merged=threeWayMergeProgress(syncState.baseProgress,localProgress,serverProgress);
+  }else{
+    /* No trusted baseline (new browser/origin or imported data):
+       union is the data-loss-safe choice. Explicit unchecks become
+       reliable after this first reconciled baseline is recorded. */
+    merged=threeWayMergeProgress([],localProgress,serverProgress);
+  }
+  var mergedMeta=mergeMetaMaps(meta,serverMeta,merged);
+  var localProfileBlank=!profile.name&&!profile.city&&!profile.region;
+  adoptServerProfile(person,merged,mergedMeta,!syncState.dirty||localProfileBlank);
+  return merged;
+}
+function pullAndReconcileOwnProfile(){
+  resetSyncStateForProfile();
+  if(syncPullPromise)return syncPullPromise;
+  if(!profile.storeInfo||!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function'){
+    syncPullDone=true;return Promise.resolve(null);
+  }
+  syncPullPromise=fetchStoredProfiles()
+    .then(function(result){
+      if(result.ok&&result.data&&Array.isArray(result.data.profiles)){
+        peopleProfiles=result.data.profiles;
+        renderPeople(peopleProfiles,'Stored people loaded from GitHub profile files.');
+        var own=peopleProfiles.filter(function(p){return p&&p.profileId===profileId})[0];
+        if(own)reconcileWithServer(own);
+        else{
+          syncState.knownServerProgress=[];
+          if(!Array.isArray(syncState.baseProgress))syncState.baseProgress=[];
+          saveSyncState();
+        }
+      }
+      syncPullDone=true;
+      return result;
+    })
+    .catch(function(){syncPullDone=true;return null})
+    .then(function(result){
+      syncPullPromise=null;
+      if(syncPushQueued&&profile.storeInfo&&syncState.dirty){
+        syncPushQueued=false;scheduleAutoSync();
+      }
+      return result;
+    });
+  return syncPullPromise;
+}
+function submitProfileToCloud(silent,options){
+  options=options||{};
   var msg=document.getElementById('p-submit-msg');
   if(!profile.storeInfo){if(!silent)msg.textContent='Select “✓ Share public summary” first, or use Sync below.';return}
+  if(!syncPullDone&&!options.skipPull){
+    syncPushQueued=true;
+    msg.textContent='Pulling stored progress before syncing…';
+    pullAndReconcileOwnProfile().then(function(){
+      if(syncState.dirty||!silent)submitProfileToCloud(silent,Object.assign({},options,{skipPull:true}));
+      else msg.textContent='Stored progress loaded; nothing to push.';
+    });
+    return;
+  }
+  var localProgress=progressKeyList(progress);
+  var knownServer=Array.isArray(syncState.knownServerProgress)?syncState.knownServerProgress:[];
+  if(isEmptyOverwrite(localProgress,knownServer)&&!options.allowEmptyOverwrite){
+    if(silent){
+      msg.textContent='Auto-sync blocked: empty local progress would overwrite stored progress. Pulling stored progress instead.';
+      syncPullDone=false;pullAndReconcileOwnProfile();return;
+    }
+    if(!window.confirm('This browser has 0 checked entries, but the stored profile has '+knownServer.length+'. Store empty progress anyway and erase the stored entries?')){
+      msg.textContent='Empty overwrite cancelled. Use Load by Profile ID to pull stored progress.';
+      return;
+    }
+    options.allowEmptyOverwrite=true;
+  }
   var st=computeStats();
   var payload={consent:true,profileId:profileId,
     profile:{name:profile.name,city:profile.city,region:profile.region},
-    progress:Object.keys(progress).filter(function(k){return progress[k]}),
+    progress:localProgress,
     meta:meta,
+    baseUpdatedAt:syncState.baseUpdatedAt||'',
+    allowEmptyOverwrite:options.allowEmptyOverwrite===true,
     summary:universes.map(function(u){var x=st.per[u.id];return {universe:u.id,domains:u.domains||[],pct:x.pct,done:x.done,runs:x.runs,score:x.score,total:x.total}})};
   pSubmit.disabled=true;msg.textContent=silent?'Auto-syncing…':'Storing…';
   fetch('/api/submit-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
     .then(function(res){return res.text().then(function(text){
       var data=null;try{data=JSON.parse(text)}catch(e){}
       if(res.ok&&data&&data.ok){
+        syncState.baseProgress=localProgress.slice();
+        syncState.knownServerProgress=localProgress.slice();
+        syncState.baseUpdatedAt=String(data.updatedAt||syncState.baseUpdatedAt||'');
+        syncState.dirty=false;saveSyncState();
         msg.textContent=(silent?'Synced to ':'Stored as ')+(data.path||'cloud profile')+'.';
         loadPeople();
+      }else if(res.status===409&&data&&(data.code==='empty_overwrite_blocked'||data.code==='stale_profile')){
+        msg.textContent='Sync blocked to prevent overwriting newer stored progress. Pulling and merging stored progress…';
+        syncPullDone=false;
+        pullAndReconcileOwnProfile().then(function(){
+          if(syncState.dirty)scheduleAutoSync();
+          else msg.textContent='Stored progress loaded; empty/stale overwrite was blocked.';
+        });
       }else if(res.status===404||res.status===503||(data&&data.code==='backend_not_configured')){
         msg.textContent='Backend not configured yet — use Sync at the bottom.';
       }else{
@@ -1060,15 +1217,22 @@ function submitProfileToCloud(silent){
 }
 pSubmit.addEventListener('click',function(){submitProfileToCloud(false)});
 function applyCloudProfile(person){
-  var nextProg={};
-  (Array.isArray(person.progress)?person.progress:[]).forEach(function(k){nextProg[k]=1});
-  progress=nextProg;
-  meta=(person.meta&&typeof person.meta==='object'&&!Array.isArray(person.meta))?person.meta:{};
-  profile={name:String(person.profile&&person.profile.name||''),city:String(person.profile&&person.profile.city||''),region:String(person.profile&&person.profile.region||''),storeInfo:true};
+  var serverProgress=Array.isArray(person.progress)?person.progress.slice().sort():[];
+  var localProgress=progressKeyList(progress);
+  var sameProfile=person.profileId===profileId;
+  var merged;
+  if(!localProgress.length)merged=serverProgress;
+  else if(sameProfile&&Array.isArray(syncState.baseProgress))merged=threeWayMergeProgress(syncState.baseProgress,localProgress,serverProgress);
+  else merged=threeWayMergeProgress([],localProgress,serverProgress);
+  var serverMeta=(person.meta&&typeof person.meta==='object'&&!Array.isArray(person.meta))?person.meta:{};
+  var mergedMeta=mergeMetaMaps(meta,serverMeta,merged);
   if(person.profileId&&/^[A-Za-z0-9_-]{16,80}$/.test(person.profileId)){
     profileId=person.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}
   }
-  syncProfileInputs();saveProfile();saveMeta();save();render();
+  /* Adopt server identity/progress first; only a merged superset is
+     marked dirty for a later push. Loading never pushes by itself. */
+  adoptServerProfile(person,merged,mergedMeta,true);
+  syncPullDone=true;
 }
 function loadCloudProfile(targetId,msgEl){
   targetId=String(targetId||'').trim();
@@ -1078,7 +1242,8 @@ function loadCloudProfile(targetId,msgEl){
     var hit=(list||[]).filter(function(p){return p&&p.profileId===targetId})[0];
     if(!hit){if(msgEl)msgEl.textContent='Profile ID not found.';return false}
     applyCloudProfile(hit);
-    if(msgEl)msgEl.textContent='Loaded '+(hit.profile&&hit.profile.name?hit.profile.name:targetId)+' into this browser.';
+    if(msgEl)msgEl.textContent='Loaded '+(hit.profile&&hit.profile.name?hit.profile.name:targetId)+' into this browser.'+(syncState.dirty?' Local entries were merged; auto-sync will push the merged set.':'');
+    if(syncState.dirty)scheduleAutoSync();
     return true;
   };
   if(!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function'){
@@ -1129,6 +1294,7 @@ document.getElementById('import').addEventListener('click',function(){
         }
         syncProfileInputs();saveProfile();
       }
+      syncState={profileId:profileId,baseUpdatedAt:'',baseProgress:null,dirty:true,knownServerProgress:null};saveSyncState();syncPullDone=false;
     }else{
       progress=obj; /* v1 code: bare progress map */
     }
@@ -1215,6 +1381,7 @@ function importCsv(text){
   if(!sawProfile&&!Object.keys(nextProgress).length)throw new Error('empty Progression CSV');
   profile=nextProfile;progress=nextProgress;meta=nextMeta;
   if(nextProfileId){profileId=nextProfileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
+  syncState={profileId:profileId,baseUpdatedAt:'',baseProgress:null,dirty:true,knownServerProgress:null};saveSyncState();syncPullDone=false;
   syncProfileInputs();saveProfile();saveMeta();save();render();
 }
 document.getElementById('download-csv').addEventListener('click',function(){
@@ -1256,6 +1423,7 @@ themeBtn.addEventListener('click',function(){
 initProposals();
 render();
 loadPeople();
+pullAndReconcileOwnProfile();
 </script>
 </body>
 </html>
