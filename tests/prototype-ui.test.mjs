@@ -18,7 +18,7 @@ assert(html.includes('data-auth="Facebook"'), 'Facebook sign-in present');
 assert(!html.includes('data-auth="Apple"'), 'Apple sign-in should stay removed');
 
 // Default lists: Marvel, Star Wars, LOTR, Bible, Harry Potter. No Quran.
-assert(html.includes("DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney-pixar','studio-ghibli','nintendo','dune','narnia']"),
+assert(html.includes("DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney-pixar','studio-ghibli','nintendo','dune','narnia','radiohead','u2','beatles','nirvana','foo-fighters','countries','us-states','classic-board-games','modern-board-games','bach']"),
   'default catalogs as shown in Jared screenshot Dec 24');
 assert(html.includes("labelMode:'full'"), 'long-form names by default');
 assert(!existsSync(new URL('../data/quran', import.meta.url)), 'Quran catalog stays removed');
@@ -32,7 +32,7 @@ for (const u of index.universes) {
 const names = Object.fromEntries(index.domains.map(d => [d.id, d.name]));
 assert.deepEqual(names, {
   'saga-progress': 'Saga', 'scripture-progress': 'Scripture',
-  'topic-progress': 'Topic', 'place-progress': 'Place',
+  'topic-progress': 'Topic', 'place-progress': 'Place', 'music-progress': 'Music', 'board-games-progress': 'Board Games',
 });
 const bible = JSON.parse(readFileSync(new URL('../data/bible/universe.json', import.meta.url), 'utf8'));
 assert.deepEqual(bible.domains, ['scripture-progress'], 'Bible is Scripture only');
@@ -72,3 +72,5 @@ for (const u of index.universes) {
   }
 }
 console.log('prototype UI tests OK');
+
+assert(html.includes('id="catalog-filter"'), 'searchable grouped list picker');

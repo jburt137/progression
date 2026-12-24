@@ -1,0 +1,16 @@
+{
+  "id": "foo-fighters",
+  "name": "Foo Fighters",
+  "description": "Foo Fighters — albums.",
+  "domains": [
+    "music-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "albums",
+      "name": "Albums",
+      "file": "albums.json",
+      "count": 11
+    }
+  ]
+}

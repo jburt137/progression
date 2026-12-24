@@ -1,0 +1,16 @@
+{
+  "id": "catan",
+  "name": "Catan",
+  "description": "Catan to play.",
+  "domains": [
+    "board-games-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "games",
+      "name": "Games",
+      "file": "games.json",
+      "count": 5
+    }
+  ]
+}

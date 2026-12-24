@@ -1,0 +1,16 @@
+{
+  "id": "modern-board-games",
+  "name": "Modern Board Games",
+  "description": "Modern Board Games to play.",
+  "domains": [
+    "board-games-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "games",
+      "name": "Games",
+      "file": "games.json",
+      "count": 20
+    }
+  ]
+}

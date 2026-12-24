@@ -19,6 +19,16 @@
       "id": "place-progress",
       "name": "Place",
       "description": "Places to visit: parks, landmarks, states, and other definable sets of places."
+    },
+    {
+      "id": "music-progress",
+      "name": "Music",
+      "description": "Artists and composers: albums and works to listen through."
+    },
+    {
+      "id": "board-games-progress",
+      "name": "Board Games",
+      "description": "Board games to play through: classics, modern games, and series."
     }
   ],
   "universes": [
@@ -121,6 +131,158 @@
     {
       "id": "national-parks",
       "manifest": "data/national-parks/universe.json"
+    },
+    {
+      "id": "radiohead",
+      "manifest": "data/radiohead/universe.json"
+    },
+    {
+      "id": "u2",
+      "manifest": "data/u2/universe.json"
+    },
+    {
+      "id": "beatles",
+      "manifest": "data/beatles/universe.json"
+    },
+    {
+      "id": "led-zeppelin",
+      "manifest": "data/led-zeppelin/universe.json"
+    },
+    {
+      "id": "pink-floyd",
+      "manifest": "data/pink-floyd/universe.json"
+    },
+    {
+      "id": "queen",
+      "manifest": "data/queen/universe.json"
+    },
+    {
+      "id": "david-bowie",
+      "manifest": "data/david-bowie/universe.json"
+    },
+    {
+      "id": "bob-dylan",
+      "manifest": "data/bob-dylan/universe.json"
+    },
+    {
+      "id": "rolling-stones",
+      "manifest": "data/rolling-stones/universe.json"
+    },
+    {
+      "id": "michael-jackson",
+      "manifest": "data/michael-jackson/universe.json"
+    },
+    {
+      "id": "madonna",
+      "manifest": "data/madonna/universe.json"
+    },
+    {
+      "id": "prince",
+      "manifest": "data/prince/universe.json"
+    },
+    {
+      "id": "metallica",
+      "manifest": "data/metallica/universe.json"
+    },
+    {
+      "id": "nirvana",
+      "manifest": "data/nirvana/universe.json"
+    },
+    {
+      "id": "pearl-jam",
+      "manifest": "data/pearl-jam/universe.json"
+    },
+    {
+      "id": "coldplay",
+      "manifest": "data/coldplay/universe.json"
+    },
+    {
+      "id": "taylor-swift",
+      "manifest": "data/taylor-swift/universe.json"
+    },
+    {
+      "id": "beyonce",
+      "manifest": "data/beyonce/universe.json"
+    },
+    {
+      "id": "elton-john",
+      "manifest": "data/elton-john/universe.json"
+    },
+    {
+      "id": "abba",
+      "manifest": "data/abba/universe.json"
+    },
+    {
+      "id": "fleetwood-mac",
+      "manifest": "data/fleetwood-mac/universe.json"
+    },
+    {
+      "id": "ac-dc",
+      "manifest": "data/ac-dc/universe.json"
+    },
+    {
+      "id": "bach",
+      "manifest": "data/bach/universe.json"
+    },
+    {
+      "id": "handel",
+      "manifest": "data/handel/universe.json"
+    },
+    {
+      "id": "vivaldi",
+      "manifest": "data/vivaldi/universe.json"
+    },
+    {
+      "id": "pachelbel",
+      "manifest": "data/pachelbel/universe.json"
+    },
+    {
+      "id": "telemann",
+      "manifest": "data/telemann/universe.json"
+    },
+    {
+      "id": "purcell",
+      "manifest": "data/purcell/universe.json"
+    },
+    {
+      "id": "monteverdi",
+      "manifest": "data/monteverdi/universe.json"
+    },
+    {
+      "id": "mozart",
+      "manifest": "data/mozart/universe.json"
+    },
+    {
+      "id": "beethoven",
+      "manifest": "data/beethoven/universe.json"
+    },
+    {
+      "id": "foo-fighters",
+      "manifest": "data/foo-fighters/universe.json"
+    },
+    {
+      "id": "countries",
+      "manifest": "data/countries/universe.json"
+    },
+    {
+      "id": "us-states",
+      "manifest": "data/us-states/universe.json"
+    },
+    {
+      "id": "classic-board-games",
+      "manifest": "data/classic-board-games/universe.json"
+    },
+    {
+      "id": "modern-board-games",
+      "manifest": "data/modern-board-games/universe.json"
+    },
+    {
+      "id": "catan",
+      "manifest": "data/catan/universe.json"
+    },
+    {
+      "id": "ticket-to-ride",
+      "manifest": "data/ticket-to-ride/universe.json"
     }
   ]
 }

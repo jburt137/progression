@@ -1,0 +1,16 @@
+{
+  "id": "mozart",
+  "name": "Mozart",
+  "description": "Mozart — albums.",
+  "domains": [
+    "music-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "albums",
+      "name": "Albums",
+      "file": "albums.json",
+      "count": 6
+    }
+  ]
+}

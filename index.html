@@ -268,7 +268,7 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
     <h3>Your lists</h3>
     <p class="muted">The checked lists show by default. Add or remove lists here.</p>
-    <div id="catalog-enabled"></div>
+    <p><input type="search" id="catalog-filter" placeholder="Search lists to add… (e.g. Radiohead, Baroque, Saga)" aria-label="Search lists to add" style="width:100%;padding:8px"></p><div id="catalog-enabled"></div>
     <h3>Main page tiles</h3>
     <p class="muted">Choose which tiles show on the main page. Unchecked tiles stay here in Settings.</p>
     <label>Tiles go to <select id="pref-tile-position"><option value="top">Top of main page</option><option value="bottom">Bottom of main page</option></select></label>
@@ -1615,9 +1615,9 @@ document.getElementById('share-copy-link').addEventListener('click',function(){c
 
 /* ---- v23 prototype: menu, settings, reorder, auth UI, privacy ---- */
 var PREFKEY='progression-prefs-v1', AGREEKEY='progression-agreement-v1';
-var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney-pixar','studio-ghibli','nintendo','dune','narnia'];
-var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney-pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','national-parks'];
-var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007','disney-pixar':'Disney/Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks'};
+var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney-pixar','studio-ghibli','nintendo','dune','narnia','radiohead','u2','beatles','nirvana','foo-fighters','countries','us-states','classic-board-games','modern-board-games','bach'];
+var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney-pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','national-parks','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','taylor-swift','beyonce','elton-john','abba','fleetwood-mac','ac-dc','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven','foo-fighters','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride'];
+var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007','disney-pixar':'Disney/Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
 var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:''};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
@@ -1632,12 +1632,28 @@ function applyCatalogOrder(){
 if(prefs.orderVersion!==3){prefs.catalogOrder=DEFAULT_ORDER.slice();prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();prefs.labelMode='full';prefs.orderVersion=3;savePrefs()}
 applyCatalogOrder();
 if(!prefs.enabledCatalogs){prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();savePrefs()}
+if(!prefs.bachAdded){['radiohead','u2','beatles','nirvana','foo-fighters','countries','us-states','classic-board-games','modern-board-games','bach'].forEach(function(id){if(prefs.enabledCatalogs.indexOf(id)===-1)prefs.enabledCatalogs.push(id)});prefs.bachAdded=true;savePrefs()}
 function renderCatalogEnabled(){
-  document.getElementById('catalog-enabled').innerHTML=universes.map(function(u){
-    var on=prefs.enabledCatalogs.indexOf(u.id)!==-1;
-    return '<label class="checkline"><input type="checkbox" data-enable="'+esc(u.id)+'" '+(on?'checked':'')+'> <span>'+esc(u.name)+(ABBR[u.id]?' <span class="muted">('+esc(ABBR[u.id])+')</span>':'')+'</span></label>';
-  }).join('');
+  var q=((document.getElementById('catalog-filter')||{}).value||'').toLowerCase();
+  var groups={},order=[];
+  universes.forEach(function(u){
+    var dn=domainName((u.domains||[])[0]||'');
+    if(q&&(u.name+' '+dn).toLowerCase().indexOf(q)===-1)return;
+    if(!groups[dn]){groups[dn]=[];order.push(dn)}
+    groups[dn].push(u);
+  });
+  document.getElementById('catalog-enabled').innerHTML=order.map(function(dn){
+    var items=groups[dn].slice().sort(function(a,b){return a.name.localeCompare(b.name)});
+    var onCount=items.filter(function(u){return prefs.enabledCatalogs.indexOf(u.id)!==-1}).length;
+    return '<details open><summary><strong>'+esc(dn)+'</strong> <span class="muted">('+onCount+' of '+items.length+' on)</span></summary>'
+      +items.map(function(u){
+        var on=prefs.enabledCatalogs.indexOf(u.id)!==-1;
+        var total=(u.dimensions||[]).reduce(function(s,d){return s+(d.count||0)},0);
+        return '<label class="checkline"><input type="checkbox" data-enable="'+esc(u.id)+'" '+(on?'checked':'')+'> <span>'+esc(u.name)+(ABBR[u.id]&&ABBR[u.id]!==u.name?' <span class="muted">('+esc(ABBR[u.id])+')</span>':'')+' <span class="muted">· '+total+' items</span></span></label>';
+      }).join('')+'</details>';
+  }).join('')||'<p class="muted">No lists match that search.</p>';
 }
+document.getElementById('catalog-filter').addEventListener('input',renderCatalogEnabled);
 document.getElementById('catalog-enabled').addEventListener('change',function(ev){
   var id=ev.target.dataset.enable;if(!id)return;
   if(ev.target.checked){if(prefs.enabledCatalogs.indexOf(id)===-1)prefs.enabledCatalogs.push(id)}

@@ -102,8 +102,8 @@ if index:
                 if not str(e.get('title', '')).strip():
                     problems.append(f'{where}: title missing')
                 y = e.get('year')
-                if y is not None and not (isinstance(y, int) and 1800 <= y <= 2100):
-                    problems.append(f'{where}: year must be an int 1800-2100 or null, got {y!r}')
+                if y is not None and not (isinstance(y, int) and 1000 <= y <= 2100):
+                    problems.append(f'{where}: year must be an int 1000-2100 or null, got {y!r}')
                 if not str(e.get('type', '')).strip():
                     problems.append(f'{where}: type missing')
                 if not isinstance(e.get('order'), int):
@@ -227,8 +227,8 @@ if tpl_path.exists():
                 if not str(e.get('title', '')).strip():
                     problems.append(f'{where}: title missing')
                 y = e.get('year')
-                if y is not None and not (isinstance(y, int) and 1800 <= y <= 2100):
-                    problems.append(f'{where}: year must be an int 1800-2100 or null, got {y!r}')
+                if y is not None and not (isinstance(y, int) and 1000 <= y <= 2100):
+                    problems.append(f'{where}: year must be an int 1000-2100 or null, got {y!r}')
                 if not str(e.get('type', '')).strip():
                     problems.append(f'{where}: type missing')
                 if not isinstance(e.get('order'), int):
