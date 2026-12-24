@@ -1,7 +1,7 @@
 {
   "id": "marvel",
   "name": "Marvel",
-  "description": "The Marvel screen universe (MCU + X-Men) and the comics and games around it.",
+  "description": "The Marvel screen universe (MCU + X-Men + Sony Spider-Man) and the comics and games around it.",
   "domains": [
     "saga-progress"
   ],
@@ -11,6 +11,12 @@
       "name": "Movies & TV / Streaming",
       "file": "movies-tv.json",
       "count": 97
+    },
+    {
+      "id": "sony-spider-man",
+      "name": "Sony Spider-Man Movies",
+      "file": "sony-spider-man.json",
+      "count": 13
     },
     {
       "id": "video-games",

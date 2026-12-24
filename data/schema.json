@@ -192,7 +192,9 @@
               "notes": {
                 "type": "string"
               },
-              "group": {
+              "themes": {"type": "array", "items": {"type": "string"}},
+              "contentRating": {"type": "string", "enum": ["R", "TV-MA", "NC-17", "M", "T"]},
+        "group": {
                 "type": "string"
               },
               "sublabel": {

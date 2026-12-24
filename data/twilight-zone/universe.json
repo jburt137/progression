@@ -1,0 +1,16 @@
+{
+  "id": "twilight-zone",
+  "name": "The Twilight Zone",
+  "description": "The Twilight Zone (1959) plus revivals, season by season.",
+  "domains": [
+    "tv-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "seasons",
+      "name": "TV / Streaming",
+      "file": "seasons.json",
+      "count": 8
+    }
+  ]
+}

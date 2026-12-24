@@ -1,0 +1,16 @@
+{
+  "id": "the-simpsons",
+  "name": "The Simpsons",
+  "description": "The Simpsons (1989), season by season.",
+  "domains": [
+    "tv-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "seasons",
+      "name": "TV / Streaming",
+      "file": "seasons.json",
+      "count": 36
+    }
+  ]
+}
