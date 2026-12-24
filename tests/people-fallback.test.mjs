@@ -66,7 +66,7 @@ for (const name of ['Demo Bookwyrm', 'Demo Kent Completionist', 'Demo Galaxy Rea
   assert.match(people, new RegExp(name));
 }
 assert.equal((people.match(/class="demotag">Demo/g) || []).length, 3);
-assert.match(people, /14\.1%/); // Demo Bookwyrm: 108 of 768 entries.
+assert.match(people, /14%/); // Demo Bookwyrm: 108 of 770 entries.
 assert.match(people, /Marvel/);
 assert.match(people, /badges earned/);
 

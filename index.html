@@ -59,27 +59,42 @@ border-radius:999px;font:inherit;font-size:15px;font-weight:600;padding:5px 16px
 .bar>i{display:block;height:100%;background:var(--green);width:0}
 .big{font-size:1.9rem;font-weight:700}.muted{color:var(--dim)}
 .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.topactions{display:flex;gap:8px;align-items:center;flex:none}
+.sharepanel{margin:14px 0}
+.sharegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px;margin:10px 0}
+.sharegrid .btn{text-align:center;text-decoration:none}
+#share-text{width:100%;box-sizing:border-box;min-height:7rem}
+[hidden]{display:none!important}
 select,input[type=search],input[type=text],input[type=date],input[type=number]{min-height:2.25rem;background:var(--surface);color:var(--text);
 border:2px solid var(--border);border-radius:8px;padding:5px 9px;font:inherit;max-width:100%}
 .item-main{flex:1;min-width:0}
-.item-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
-.item-meta label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--dim);cursor:default;white-space:nowrap}
+li.grouphead{display:block;font-weight:700;background:var(--surface-2);border-radius:8px;padding:8px 10px;margin-top:8px}
+li.grouphead .muted{font-weight:400;font-size:13px}
+li.subitem{margin-left:1.6rem;border-left:3px solid var(--surface-2);padding-left:10px}
+table.advtable tr.grouprow td{background:var(--surface-2);font-weight:700}
+table.advtable td.subcell{padding-left:2rem}
+.item-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
+.item-meta label{display:flex;flex-direction:column;align-items:stretch;gap:3px;font-size:12px;color:var(--dim);cursor:default;min-width:0}
 .listhead{display:flex;align-items:center;gap:9px;padding:7px 2px;margin-top:6px;border-bottom:2px solid var(--border);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--dim)}
 .listhead span{cursor:pointer;user-select:none}
 .listhead span:hover{color:var(--text)}
 .listhead .lh-cb{width:1.15rem;flex:none;text-align:center}
 .listhead .lh-title{flex:1;min-width:0}
 .listhead .lh-year{min-width:3.2em;text-align:right}
-.item-meta input[type=date],.item-meta input[type=number]{min-height:1.85rem;padding:2px 6px;font-size:12px;border-radius:6px}
+.item-meta input[type=date]{width:11.5rem;max-width:100%;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
+.item-meta input[type=number]{width:5.5rem;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
 .item-meta input[type=number]{width:4.4rem}
 .times-pill{font-size:11px;font-weight:700;color:var(--steel);border:1px solid var(--steel);border-radius:999px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .viewswitch{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
 .viewswitch button[aria-selected=true]{background:linear-gradient(180deg,#4b7096 0%,#334f6d 100%);border-color:#2a435d;color:#fff}
 :root[data-theme='dark'] .viewswitch button[aria-selected=true]{background:linear-gradient(180deg,#406286 0%,#2b425c 100%);border-color:#5a7fa6;color:#f5f5f7}
-.table-scroll-top{overflow-x:auto;overflow-y:hidden;margin-top:8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.table-scroll-top{overflow-x:auto;overflow-y:hidden;height:30px;margin-top:8px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.table-scroll-top::-webkit-scrollbar,.table-wrap::-webkit-scrollbar{height:18px}
+.table-scroll-top::-webkit-scrollbar-track,.table-wrap::-webkit-scrollbar-track{background:var(--surface-2);border-radius:999px}
+.table-scroll-top::-webkit-scrollbar-thumb,.table-wrap::-webkit-scrollbar-thumb{background:var(--steel);border:3px solid var(--surface-2);border-radius:999px;min-width:64px}
 .table-scroll-spacer{height:1px}
-.table-wrap{overflow-x:auto;margin-top:2px;border:2px solid var(--border);border-radius:8px;background:var(--surface);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-table.advtable{border-collapse:collapse;width:100%;font-size:13px;min-width:36rem}
+.table-wrap{overflow-x:auto;margin-top:2px;border:2px solid var(--border);border-radius:8px;background:var(--surface);-webkit-overflow-scrolling:touch;scrollbar-width:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+table.advtable{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}
 table.advtable th,table.advtable td{padding:7px 9px;border-top:1px solid var(--surface-2);text-align:left;vertical-align:top}
 table.advtable thead th{border-top:0;background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--dim);white-space:nowrap;position:sticky;top:0;cursor:pointer;user-select:none}
 table.advtable thead th:hover{color:var(--text)}
@@ -91,8 +106,10 @@ table.advtable tr.done td.titlecell label{text-decoration:line-through}
 table.advtable td.titlecell{min-width:13rem;font-weight:600}
 table.advtable td.numcell{font-variant-numeric:tabular-nums;white-space:nowrap}
 table.advtable input[type=checkbox]{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
-table.advtable input[type=date],table.advtable input[type=number]{min-height:1.75rem;padding:2px 5px;font-size:12px;border-radius:6px}
-table.advtable input[type=number]{width:4rem}
+table.advtable td.datecell{min-width:12rem}
+table.advtable td.timescell{min-width:6rem}
+table.advtable input[type=date]{width:11.5rem;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
+table.advtable input[type=number]{width:5.5rem;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
 .statrow{margin:10px 0}
 .statbar-head{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600}
 .statbar-head span:last-child{color:var(--dim);font-variant-numeric:tabular-nums}
@@ -176,6 +193,7 @@ header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(9
 .bname .dicon{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
 .ic-accent{fill:var(--green)}.ic-paper{fill:var(--surface)}
 @media (max-width:560px){h1{font-size:1.6rem}.sub{font-size:14px}
+.item-meta{display:grid;grid-template-columns:1fr 1fr}.item-meta label:last-child{grid-column:1/-1}.item-meta input[type=date]{width:100%}
 table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;right:0}}
 </style>
 </head>
@@ -186,8 +204,25 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
       <h1>Progression App</h1>
       <p class="sub">Save your progress and share it with friends.</p>
     </div>
-    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Toggle theme">☾</button>
+    <div class="topactions"><button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel">↗ Share</button>
+    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Toggle theme">☾</button></div>
   </header>
+  <section class="dim sharepanel" id="share-panel" aria-label="Share" hidden>
+    <h2>↗ Share</h2>
+    <p class="muted">Share your summary, copy your full checked list, or just send the link. Your Profile ID is never included.</p>
+    <textarea id="share-text" aria-label="Share text preview"></textarea>
+    <div class="sharegrid">
+      <button class="btn" id="share-native" type="button">↗ Share…</button>
+      <button class="btn" id="share-copy-list" type="button">⧉ Copy my list</button>
+      <button class="btn" id="share-copy-link" type="button">⧉ Copy link</button>
+      <a class="btn" id="share-x" target="_blank" rel="noopener">Share on X</a>
+      <a class="btn" id="share-facebook" target="_blank" rel="noopener">Facebook</a>
+      <a class="btn" id="share-reddit" target="_blank" rel="noopener">Reddit</a>
+      <a class="btn" id="share-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn" id="share-email">Email</a>
+    </div>
+    <p class="muted" id="share-msg" role="status"></p>
+  </section>
   <details class="dim" aria-label="Progress Domains">
     <summary class="sechead"><h2>◈ Progress Domains</h2><span class="secchev">▸</span></summary>
     <p class="muted">Filter catalogs by domain; progress never double-counts.</p>
@@ -736,7 +771,15 @@ function renderDimContent(u,dim,filtered){
       +'<span class="lh-title" data-sort-dim="'+esc(dk)+'" data-sort-col="__title" title="Sort by title">Title'+sortMark('__title')+'</span>'
       +'<span class="lh-year" data-sort-dim="'+esc(dk)+'" data-sort-col="__year" title="Sort by year">Year'+sortMark('__year')+'</span>'
       +'</div>';
+    var lastGroup=null;
     var rows=sorted.map(function(e){
+      var groupHtml='';
+      if(e.group&&e.group!==lastGroup){
+        lastGroup=e.group;
+        var ge=dim.entries.filter(function(x){return x.group===e.group});
+        var gd=ge.filter(function(x){return progress[key(u.id,dim.id,x.id)]}).length;
+        groupHtml='<li class="grouphead">'+esc(e.group)+' <span class="muted">· '+gd+' / '+ge.length+' seasons</span></li>';
+      }
       var k=key(u.id,dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
       var times=Number(im.times)||0;
       var metaHtml=detailsMode?('<div class="item-meta">'
@@ -744,8 +787,8 @@ function renderDimContent(u,dim,filtered){
         +'<label>Last Completion <input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></label>'
         +'<label>Times Complete <input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></label>'
         +'</div>'):'';
-      return '<li class="'+(isDone?'done':'')+'"><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'">'
-        +'<div class="item-main"><label for="cb-'+esc(k)+'">'+esc(e.title)
+      return groupHtml+'<li class="'+(isDone?'done ':'')+(e.group?'subitem':'')+'"><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'">'
+        +'<div class="item-main"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)
         +(e.format?' <span class="tag">'+esc(e.format)+'</span>':'')
         +(times>1?' <span class="times-pill">×'+times+'</span>':'')
         +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'+metaHtml+'</div>'
@@ -762,11 +805,19 @@ function renderDimContent(u,dim,filtered){
     +(hasFormat?thCell('__format','Format'):'')
     +colKeys.map(function(ck){return thCell(ck,ck)}).join('')
     +(detailsMode?(thCell('__firstDate','First Completion')+thCell('__lastDate','Last Completion')+thCell('__times','Times Complete')):'');
+  var lastGroupAdv=null;
   var body=sorted.map(function(e){
+    var groupRow='';
+    if(e.group&&e.group!==lastGroupAdv){
+      lastGroupAdv=e.group;
+      var ge2=dim.entries.filter(function(x){return x.group===e.group});
+      var gd2=ge2.filter(function(x){return progress[key(u.id,dim.id,x.id)]}).length;
+      groupRow='<tr class="grouprow"><td colspan="99">'+esc(e.group)+' <span class="muted">· '+gd2+' / '+ge2.length+' seasons</span></td></tr>';
+    }
     var k=key(u.id,dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
     var times=Number(im.times)||0;
     var cells='<td><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'" aria-label="'+esc(e.title)+'"></td>'
-      +'<td class="titlecell"><label for="cb-'+esc(k)+'">'+esc(e.title)+'</label>'
+      +'<td class="titlecell'+(e.group?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)+'</label>'
       +(times>1?' <span class="times-pill">×'+times+'</span>':'')+'</td>'
       +'<td class="numcell">'+(e.year||'')+'</td>'
       +(hasFormat?'<td>'+(e.format?'<span class="tag">'+esc(e.format)+'</span>':'')+'</td>':'');
@@ -779,11 +830,11 @@ function renderDimContent(u,dim,filtered){
       }
     });
     if(detailsMode){
-      cells+='<td><input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></td>'
-        +'<td><input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></td>'
-        +'<td><input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></td>';
+      cells+='<td class="datecell"><input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></td>'
+        +'<td class="datecell"><input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></td>'
+        +'<td class="timescell"><input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></td>';
     }
-    return '<tr class="'+(isDone?'done':'')+'">'+cells+'</tr>';
+    return groupRow+'<tr class="'+(isDone?'done':'')+'">'+cells+'</tr>';
   }).join('');
   return '<div class="table-scroll-top" aria-label="Scroll table horizontally"><div class="table-scroll-spacer"></div></div>'
     +'<div class="table-wrap"><table class="advtable"><thead><tr>'+th+'</tr></thead><tbody>'+body+'</tbody></table></div>';
@@ -1431,6 +1482,66 @@ applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'
 themeBtn.addEventListener('click',function(){
   applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true);
 });
+
+/* ---- sharing: summary text, full checked list, link, social intents ---- */
+var SHARE_URL='https://progressionapp.pages.dev/';
+function shareSummaryText(){
+  var st=computeStats(),badges=computeBadges(st),earned=badges.filter(function(b){return b.earned}).length;
+  var who=profile.name||'I';
+  var lines=[who+(profile.name?' is':' am')+' tracking completion on Progression:'];
+  universes.forEach(function(u){var x=st.per[u.id];if(x.done>0)lines.push('• '+u.name+': '+x.pct+'% ('+x.done+'/'+x.total+')')});
+  if(!st.totalDone)lines.push('• Just getting started');
+  lines.push('★ Score '+st.score.toLocaleString()+' · '+earned+' badges');
+  lines.push('How much of a topic have you completed? '+SHARE_URL);
+  return lines.join('\n');
+}
+function shareListText(){
+  var lines=[shareSummaryText(),'','My completed list:'];
+  universes.forEach(function(u){
+    var any=false;
+    u.dimensions.forEach(function(dim){
+      var done=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]});
+      if(!done.length)return;
+      if(!any){lines.push('',''+u.name);any=true}
+      lines.push(dim.name+' ('+done.length+'/'+dim.entries.length+'):');
+      done.forEach(function(e){lines.push('✓ '+(e.group?e.group+' — ':'')+(e.sublabel||e.title)+(e.year?' ('+e.year+')':''))});
+    });
+  });
+  if(lines[lines.length-1]==='My completed list:')lines.push('(nothing checked yet)');
+  return lines.join('\n');
+}
+function copyText(text,msg){
+  function done(){document.getElementById('share-msg').textContent=msg}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}
+  else fallback();
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done()}catch(e){document.getElementById('share-msg').textContent='Copy failed — select the text above and copy it manually.'}
+    ta.remove();
+  }
+}
+function refreshShare(){
+  var text=shareSummaryText(),enc=encodeURIComponent(text),url=encodeURIComponent(SHARE_URL);
+  document.getElementById('share-text').value=text;
+  document.getElementById('share-x').href='https://twitter.com/intent/tweet?text='+enc;
+  document.getElementById('share-facebook').href='https://www.facebook.com/sharer/sharer.php?u='+url+'&quote='+enc;
+  document.getElementById('share-reddit').href='https://www.reddit.com/submit?url='+url+'&title='+encodeURIComponent('My Progression');
+  document.getElementById('share-whatsapp').href='https://wa.me/?text='+enc;
+  document.getElementById('share-email').href='mailto:?subject='+encodeURIComponent('My Progression')+'&body='+enc;
+}
+document.getElementById('share-open').addEventListener('click',function(){
+  var panel=document.getElementById('share-panel'),open=panel.hidden;
+  panel.hidden=!open;this.setAttribute('aria-expanded',String(open));
+  if(open){refreshShare();panel.scrollIntoView({behavior:'smooth',block:'start'})}
+});
+document.getElementById('share-native').addEventListener('click',function(){
+  var text=document.getElementById('share-text').value||shareSummaryText();
+  if(navigator.share){navigator.share({title:'My Progression',text:text,url:SHARE_URL}).catch(function(){})}
+  else copyText(text,'Share sheet unavailable here — summary copied instead.');
+});
+document.getElementById('share-copy-list').addEventListener('click',function(){copyText(shareListText(),'Your full checked list is copied.')});
+document.getElementById('share-copy-link').addEventListener('click',function(){copyText(SHARE_URL,'Link copied: '+SHARE_URL)});
 initProposals();
 render();
 loadPeople();
