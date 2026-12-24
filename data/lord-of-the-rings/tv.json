@@ -1,14 +1,37 @@
 {
   "dimension": "tv",
-  "name": "TV",
-  "description": "Middle-earth television.",
+  "name": "TV / Streaming",
+  "description": "Middle-earth television and streaming series, by season.",
   "entries": [
     {
       "id": "the-lord-of-the-rings-the-rings-of-power",
-      "title": "The Lord of the Rings: The Rings of Power",
+      "title": "The Lord of the Rings: The Rings of Power \u2014 Season 1",
       "year": 2022,
       "type": "tv",
-      "order": 1
+      "order": 1,
+      "cols": {
+        "Distribution": "Streaming"
+      }
+    },
+    {
+      "id": "the-lord-of-the-rings-the-rings-of-power-season-2",
+      "title": "The Lord of the Rings: The Rings of Power \u2014 Season 2",
+      "year": 2024,
+      "type": "tv",
+      "order": 2,
+      "cols": {
+        "Distribution": "Streaming"
+      }
+    },
+    {
+      "id": "the-lord-of-the-rings-the-rings-of-power-season-3",
+      "title": "The Lord of the Rings: The Rings of Power \u2014 Season 3",
+      "year": 2026,
+      "type": "tv",
+      "order": 3,
+      "cols": {
+        "Distribution": "Streaming"
+      }
     }
   ]
 }
