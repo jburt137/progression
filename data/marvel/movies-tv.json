@@ -9,7 +9,16 @@
       "year": 2000,
       "type": "movie",
       "order": 1,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "3",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "c. 2000",
+        "Theatrical release": "2000-07-14",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "104"
+      }
     },
     {
       "id": "x2",
@@ -17,7 +26,16 @@
       "year": 2003,
       "type": "movie",
       "order": 2,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "4",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "Early 2000s, shortly after X-Men",
+        "Theatrical release": "2003-05-02",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "133"
+      }
     },
     {
       "id": "x-men-the-last-stand",
@@ -25,21 +43,56 @@
       "year": 2006,
       "type": "movie",
       "order": 3,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "5",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "Mid-2000s",
+        "Theatrical release": "2006-05-26",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "104",
+        "Timeline notes": "Much of it later undone by Days of Future Past."
+      }
     },
     {
       "id": "iron-man",
       "title": "Iron Man",
       "year": 2008,
       "type": "movie",
-      "order": 4
+      "order": 4,
+      "cols": {
+        "Timeline #": "5",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "1",
+        "Takes place in": "2008 (Marvel's earlier timeline: 2010)",
+        "Theatrical release": "2008-05-02",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "126"
+      }
     },
     {
       "id": "the-incredible-hulk",
       "title": "The Incredible Hulk",
       "year": 2008,
       "type": "movie",
-      "order": 5
+      "order": 5,
+      "cols": {
+        "Timeline #": "7",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "1",
+        "Takes place in": "2010, overlapping Iron Man 2 and Thor",
+        "Theatrical release": "2008-06-13",
+        "Streaming release": "2023-06-16",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "112",
+        "Timeline notes": "Universal film; reached Disney+ late."
+      }
     },
     {
       "id": "x-men-origins-wolverine",
@@ -47,21 +100,55 @@
       "year": 2009,
       "type": "movie",
       "order": 6,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "2",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "1845–1979; main story late 1970s",
+        "Theatrical release": "2009-05-01",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "107",
+        "Timeline notes": "Original-timeline prequel; revised-timeline status uncertain after the reset."
+      }
     },
     {
       "id": "iron-man-2",
       "title": "Iron Man 2",
       "year": 2010,
       "type": "movie",
-      "order": 7
+      "order": 7,
+      "cols": {
+        "Timeline #": "6",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "1",
+        "Takes place in": "2010 (earlier timeline: 2011)",
+        "Theatrical release": "2010-05-07",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "124"
+      }
     },
     {
       "id": "thor",
       "title": "Thor",
       "year": 2011,
       "type": "movie",
-      "order": 8
+      "order": 8,
+      "cols": {
+        "Timeline #": "9",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "1",
+        "Takes place in": "2010 (earlier timeline: 2011)",
+        "Theatrical release": "2011-05-06",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "114"
+      }
     },
     {
       "id": "x-men-first-class",
@@ -69,49 +156,131 @@
       "year": 2011,
       "type": "movie",
       "order": 9,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "1",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "1962, with 1944 opening",
+        "Theatrical release": "2011-06-03",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "132",
+        "Timeline notes": "History both timelines share."
+      }
     },
     {
       "id": "captain-america-the-first-avenger",
       "title": "Captain America: The First Avenger",
       "year": 2011,
       "type": "movie",
-      "order": 10
+      "order": 10,
+      "cols": {
+        "Timeline #": "2",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "1",
+        "Takes place in": "1943–1945",
+        "Theatrical release": "2011-07-22",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "124"
+      }
     },
     {
       "id": "marvel-studios-one-shot-the-consultant",
       "title": "Marvel Studios One Shot: The Consultant",
       "year": 2011,
       "type": "short",
-      "order": 11
+      "order": 11,
+      "cols": {
+        "Timeline #": "10",
+        "Universe": "MCU",
+        "Type": "One-Shot",
+        "Saga": "Infinity",
+        "Phase": "1",
+        "Takes place in": "Summer 2010",
+        "Streaming release": "2011-09-13",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "4",
+        "Timeline notes": "Thor Blu-ray extra."
+      }
     },
     {
       "id": "marvel-studios-one-shot-a-funny-thing-happened-on-the-way-to-thor-s-hammer",
       "title": "Marvel Studios One Shot: A Funny Thing Happened on the Way to Thor's Hammer",
       "year": 2011,
       "type": "short",
-      "order": 12
+      "order": 12,
+      "cols": {
+        "Timeline #": "8",
+        "Universe": "MCU",
+        "Type": "One-Shot",
+        "Saga": "Infinity",
+        "Phase": "1",
+        "Takes place in": "2010, just before Thor",
+        "Streaming release": "2011-10-25",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "4",
+        "Timeline notes": "First Avenger Blu-ray extra."
+      }
     },
     {
       "id": "the-avengers",
       "title": "The Avengers",
       "year": 2012,
       "type": "movie",
-      "order": 13
+      "order": 13,
+      "cols": {
+        "Timeline #": "11",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "1",
+        "Takes place in": "2012",
+        "Theatrical release": "2012-05-04",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "143"
+      }
     },
     {
       "id": "marvel-studios-one-shot-item-47",
       "title": "Marvel Studios One Shot: Item 47",
       "year": 2012,
       "type": "short",
-      "order": 14
+      "order": 14,
+      "cols": {
+        "Timeline #": "12",
+        "Universe": "MCU",
+        "Type": "One-Shot",
+        "Saga": "Infinity",
+        "Phase": "1",
+        "Takes place in": "Spring 2012, after The Avengers",
+        "Streaming release": "2012-09-25",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "12",
+        "Timeline notes": "Avengers Blu-ray extra."
+      }
     },
     {
       "id": "iron-man-3",
       "title": "Iron Man 3",
       "year": 2013,
       "type": "movie",
-      "order": 15
+      "order": 15,
+      "cols": {
+        "Timeline #": "14",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "2",
+        "Takes place in": "2013 (Christmas; earlier timeline: 2012)",
+        "Theatrical release": "2013-05-03",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "130"
+      }
     },
     {
       "id": "the-wolverine",
@@ -119,35 +288,92 @@
       "year": 2013,
       "type": "movie",
       "order": 16,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "6",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "After The Last Stand",
+        "Theatrical release": "2013-07-26",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "126"
+      }
     },
     {
       "id": "marvel-studios-one-shot-agent-carter",
       "title": "Marvel Studios One Shot: Agent Carter",
       "year": 2013,
       "type": "short",
-      "order": 17
+      "order": 17,
+      "cols": {
+        "Timeline #": "3",
+        "Universe": "MCU",
+        "Type": "One-Shot",
+        "Saga": "Infinity",
+        "Phase": "2",
+        "Takes place in": "1946",
+        "Streaming release": "2013-09-03",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "15",
+        "Timeline notes": "Digital first; Iron Man 3 Blu-ray 2013-09-24. On Disney+ since Jan 2022."
+      }
     },
     {
       "id": "thor-the-dark-world",
       "title": "Thor: The Dark World",
       "year": 2013,
       "type": "movie",
-      "order": 18
+      "order": 18,
+      "cols": {
+        "Timeline #": "13",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "2",
+        "Takes place in": "2013",
+        "Theatrical release": "2013-11-08",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "112"
+      }
     },
     {
       "id": "marvel-studios-one-shot-all-hail-the-king",
       "title": "Marvel Studios One Shot: All Hail the King",
       "year": 2014,
       "type": "short",
-      "order": 19
+      "order": 19,
+      "cols": {
+        "Timeline #": "15",
+        "Universe": "MCU",
+        "Type": "One-Shot",
+        "Saga": "Infinity",
+        "Phase": "2",
+        "Takes place in": "Early 2014",
+        "Streaming release": "2014-02-04",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "14",
+        "Timeline notes": "Digital first; Dark World Blu-ray 2014-02-25."
+      }
     },
     {
       "id": "captain-america-the-winter-soldier",
       "title": "Captain America: The Winter Soldier",
       "year": 2014,
       "type": "movie",
-      "order": 20
+      "order": 20,
+      "cols": {
+        "Timeline #": "16",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "2",
+        "Takes place in": "2014",
+        "Theatrical release": "2014-04-04",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "136"
+      }
     },
     {
       "id": "x-men-days-of-future-past",
@@ -155,42 +381,112 @@
       "year": 2014,
       "type": "movie",
       "order": 21,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "7",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "2023 and 1973",
+        "Theatrical release": "2014-05-23",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "131",
+        "Timeline notes": "THE HINGE: rewrites everything from 1973, creating the revised timeline."
+      }
     },
     {
       "id": "guardians-of-the-galaxy",
       "title": "Guardians of the Galaxy",
       "year": 2014,
       "type": "movie",
-      "order": 22
+      "order": 22,
+      "cols": {
+        "Timeline #": "17",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "2",
+        "Takes place in": "2014",
+        "Theatrical release": "2014-08-01",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "121"
+      }
     },
     {
       "id": "daredevil-s1",
       "title": "Daredevil S1",
       "year": 2015,
       "type": "tv",
-      "order": 23
+      "order": 23,
+      "cols": {
+        "Timeline #": "21",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. 2014",
+        "Streaming release": "2015-04-10",
+        "Where to watch": "Disney+",
+        "Episodes": "13",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16. No official phase; year from Disney+ placement."
+      }
     },
     {
       "id": "avengers-age-of-ultron",
       "title": "Avengers: Age of Ultron",
       "year": 2015,
       "type": "movie",
-      "order": 24
+      "order": 24,
+      "cols": {
+        "Timeline #": "23",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "2",
+        "Takes place in": "2015",
+        "Theatrical release": "2015-05-01",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "141"
+      }
     },
     {
       "id": "ant-man",
       "title": "Ant-Man",
       "year": 2015,
       "type": "movie",
-      "order": 25
+      "order": 25,
+      "cols": {
+        "Timeline #": "24",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "2",
+        "Takes place in": "2015",
+        "Theatrical release": "2015-07-17",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "117"
+      }
     },
     {
       "id": "jessica-jones-s1",
       "title": "Jessica Jones S1",
       "year": 2015,
       "type": "tv",
-      "order": 26
+      "order": 26,
+      "cols": {
+        "Timeline #": "22",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. 2015",
+        "Streaming release": "2015-11-20",
+        "Where to watch": "Disney+",
+        "Episodes": "13",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16. No official phase; year from Disney+ placement."
+      }
     },
     {
       "id": "deadpool",
@@ -198,21 +494,56 @@
       "year": 2016,
       "type": "movie",
       "order": 27,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "10",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "Contemporary, c. 2016",
+        "Theatrical release": "2016-02-12",
+        "Streaming release": "2022-07-22",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "108",
+        "Timeline notes": "Streaming date = Disney+ US arrival. Feeds directly into Deadpool & Wolverine."
+      }
     },
     {
       "id": "daredevil-s2",
       "title": "Daredevil S2",
       "year": 2016,
       "type": "tv",
-      "order": 28
+      "order": 28,
+      "cols": {
+        "Timeline #": "25",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. 2015",
+        "Streaming release": "2016-03-18",
+        "Where to watch": "Disney+",
+        "Episodes": "13",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16. No official phase; year from Disney+ placement."
+      }
     },
     {
       "id": "captain-america-civil-war",
       "title": "Captain America: Civil War",
       "year": 2016,
       "type": "movie",
-      "order": 29
+      "order": 29,
+      "cols": {
+        "Timeline #": "29",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "3",
+        "Takes place in": "2016",
+        "Theatrical release": "2016-05-06",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "147"
+      }
     },
     {
       "id": "x-men-apocalypse",
@@ -220,21 +551,55 @@
       "year": 2016,
       "type": "movie",
       "order": 30,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "8",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "1983",
+        "Theatrical release": "2016-05-27",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "144",
+        "Timeline notes": "Revised timeline."
+      }
     },
     {
       "id": "luke-cage-s1",
       "title": "Luke Cage S1",
       "year": 2016,
       "type": "tv",
-      "order": 31
+      "order": 31,
+      "cols": {
+        "Timeline #": "26",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. 2015",
+        "Streaming release": "2016-09-30",
+        "Where to watch": "Disney+",
+        "Episodes": "13",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16. No official phase; year from Disney+ placement."
+      }
     },
     {
       "id": "doctor-strange",
       "title": "Doctor Strange",
       "year": 2016,
       "type": "movie",
-      "order": 32
+      "order": 32,
+      "cols": {
+        "Timeline #": "34",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "3",
+        "Takes place in": "2016–2017",
+        "Theatrical release": "2016-11-04",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "115"
+      }
     },
     {
       "id": "logan",
@@ -242,70 +607,190 @@
       "year": 2017,
       "type": "movie",
       "order": 33,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "13",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "2029",
+        "Theatrical release": "2017-03-03",
+        "Streaming release": "2022-07-22",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "137",
+        "Timeline notes": "Latest story point; revised vs alternate timeline is genuinely disputed. Deadpool & Wolverine respects its ending."
+      }
     },
     {
       "id": "iron-fist-s1",
       "title": "Iron Fist S1",
       "year": 2017,
       "type": "tv",
-      "order": 34
+      "order": 34,
+      "cols": {
+        "Timeline #": "27",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. 2015–16",
+        "Streaming release": "2017-03-17",
+        "Where to watch": "Disney+",
+        "Episodes": "13",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16. No official phase; year from Disney+ placement."
+      }
     },
     {
       "id": "guardians-of-the-galaxy-vol-2",
       "title": "Guardians of the Galaxy Vol. 2",
       "year": 2017,
       "type": "movie",
-      "order": 35
+      "order": 35,
+      "cols": {
+        "Timeline #": "18",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "3",
+        "Takes place in": "2014",
+        "Theatrical release": "2017-05-05",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "136"
+      }
     },
     {
       "id": "spider-man-homecoming",
       "title": "Spider-Man: Homecoming",
       "year": 2017,
       "type": "movie",
-      "order": 36
+      "order": 36,
+      "cols": {
+        "Timeline #": "32",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "3",
+        "Takes place in": "2016",
+        "Theatrical release": "2017-07-07",
+        "Streaming release": "2023-05-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "133",
+        "Timeline notes": "Sony film; Disney+ date shown."
+      }
     },
     {
       "id": "the-defenders",
       "title": "The Defenders",
       "year": 2017,
       "type": "tv",
-      "order": 37
+      "order": 37,
+      "cols": {
+        "Timeline #": "28",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. 2016",
+        "Streaming release": "2017-08-18",
+        "Where to watch": "Disney+",
+        "Episodes": "8",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16. No official phase; year from Disney+ placement."
+      }
     },
     {
       "id": "thor-ragnarok",
       "title": "Thor: Ragnarok",
       "year": 2017,
       "type": "movie",
-      "order": 38
+      "order": 38,
+      "cols": {
+        "Timeline #": "39",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "3",
+        "Takes place in": "2017–2018",
+        "Theatrical release": "2017-11-03",
+        "Streaming release": "2019-12-05",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "130"
+      }
     },
     {
       "id": "the-punisher-s1",
       "title": "The Punisher S1",
       "year": 2017,
       "type": "tv",
-      "order": 39
+      "order": 39,
+      "cols": {
+        "Timeline #": "33",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. 2016",
+        "Streaming release": "2017-11-17",
+        "Where to watch": "Disney+",
+        "Episodes": "13",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16."
+      }
     },
     {
       "id": "black-panther",
       "title": "Black Panther",
       "year": 2018,
       "type": "movie",
-      "order": 40
+      "order": 40,
+      "cols": {
+        "Timeline #": "31",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "3",
+        "Takes place in": "2017 (earlier timeline: 2017; some sources 2016)",
+        "Theatrical release": "2018-02-16",
+        "Streaming release": "2020-03-04",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "134"
+      }
     },
     {
       "id": "jessica-jones-s2",
       "title": "Jessica Jones S2",
       "year": 2018,
       "type": "tv",
-      "order": 41
+      "order": 41,
+      "cols": {
+        "Timeline #": "35",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. 2017",
+        "Streaming release": "2018-03-08",
+        "Where to watch": "Disney+",
+        "Episodes": "13",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16. No official phase."
+      }
     },
     {
       "id": "avengers-infinity-war",
       "title": "Avengers: Infinity War",
       "year": 2018,
       "type": "movie",
-      "order": 42
+      "order": 42,
+      "cols": {
+        "Timeline #": "43",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "3",
+        "Takes place in": "2018",
+        "Theatrical release": "2018-04-27",
+        "Streaming release": "2020-06-25",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "149"
+      }
     },
     {
       "id": "deadpool-2",
@@ -313,56 +798,151 @@
       "year": 2018,
       "type": "movie",
       "order": 43,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "11",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "Contemporary, after Deadpool",
+        "Theatrical release": "2018-05-18",
+        "Streaming release": "2022-07-22",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "119",
+        "Timeline notes": "Young-X-Men cameos tie it to the revised timeline."
+      }
     },
     {
       "id": "luke-cage-s2",
       "title": "Luke Cage S2",
       "year": 2018,
       "type": "tv",
-      "order": 44
+      "order": 44,
+      "cols": {
+        "Timeline #": "36",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. 2017",
+        "Streaming release": "2018-06-22",
+        "Where to watch": "Disney+",
+        "Episodes": "13",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16. No official phase."
+      }
     },
     {
       "id": "ant-man-and-the-wasp",
       "title": "Ant-Man and the Wasp",
       "year": 2018,
       "type": "movie",
-      "order": 45
+      "order": 45,
+      "cols": {
+        "Timeline #": "42",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "3",
+        "Takes place in": "2018, before Infinity War",
+        "Theatrical release": "2018-07-06",
+        "Streaming release": "2020-08-14",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "118"
+      }
     },
     {
       "id": "iron-fist-s2",
       "title": "Iron Fist S2",
       "year": 2018,
       "type": "tv",
-      "order": 46
+      "order": 46,
+      "cols": {
+        "Timeline #": "37",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. 2017",
+        "Streaming release": "2018-09-07",
+        "Where to watch": "Disney+",
+        "Episodes": "10",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16. No official phase."
+      }
     },
     {
       "id": "daredevil-s3",
       "title": "Daredevil S3",
       "year": 2018,
       "type": "tv",
-      "order": 47
+      "order": 47,
+      "cols": {
+        "Timeline #": "38",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. 2017",
+        "Streaming release": "2018-10-19",
+        "Where to watch": "Disney+",
+        "Episodes": "13",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16. No official phase."
+      }
     },
     {
       "id": "the-punisher-s2",
       "title": "The Punisher S2",
       "year": 2019,
       "type": "tv",
-      "order": 48
+      "order": 48,
+      "cols": {
+        "Timeline #": "40",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. late 2017–early 2018",
+        "Streaming release": "2019-01-18",
+        "Where to watch": "Disney+",
+        "Episodes": "13",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16."
+      }
     },
     {
       "id": "captain-marvel",
       "title": "Captain Marvel",
       "year": 2019,
       "type": "movie",
-      "order": 49
+      "order": 49,
+      "cols": {
+        "Timeline #": "4",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "3",
+        "Takes place in": "1995",
+        "Theatrical release": "2019-03-08",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "124"
+      }
     },
     {
       "id": "avengers-endgame",
       "title": "Avengers: Endgame",
       "year": 2019,
       "type": "movie",
-      "order": 50
+      "order": 50,
+      "cols": {
+        "Timeline #": "44",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "3",
+        "Takes place in": "2018, then mainly 2023",
+        "Theatrical release": "2019-04-26",
+        "Streaming release": "2019-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "181"
+      }
     },
     {
       "id": "dark-phoenix",
@@ -370,21 +950,56 @@
       "year": 2019,
       "type": "movie",
       "order": 51,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "9",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "1992",
+        "Theatrical release": "2019-06-07",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "114",
+        "Timeline notes": "Retells Jean Grey's story differently — clearest proof of the split."
+      }
     },
     {
       "id": "jessica-jones-s3",
       "title": "Jessica Jones S3",
       "year": 2019,
       "type": "tv",
-      "order": 52
+      "order": 52,
+      "cols": {
+        "Timeline #": "41",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Infinity",
+        "Phase": "— (Defenders)",
+        "Takes place in": "c. early 2018",
+        "Streaming release": "2019-06-14",
+        "Where to watch": "Disney+",
+        "Episodes": "13",
+        "Timeline notes": "Premiered on Netflix; on Disney+ since 2022-03-16."
+      }
     },
     {
       "id": "spider-man-far-from-home",
       "title": "Spider-Man: Far From Home",
       "year": 2019,
       "type": "movie",
-      "order": 53
+      "order": 53,
+      "cols": {
+        "Timeline #": "51",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Infinity",
+        "Phase": "3",
+        "Takes place in": "2024",
+        "Theatrical release": "2019-07-02",
+        "Streaming release": "2023-11-03",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "129",
+        "Timeline notes": "Sony film; Disney+ date shown."
+      }
     },
     {
       "id": "the-new-mutants",
@@ -392,308 +1007,817 @@
       "year": 2020,
       "type": "movie",
       "order": 54,
-      "notes": "Fox X-Men"
+      "notes": "Fox X-Men",
+      "cols": {
+        "Timeline #": "12",
+        "Universe": "Fox X-Men",
+        "Type": "Film",
+        "Takes place in": "Present day; placement uncertain",
+        "Theatrical release": "2020-08-28",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "94",
+        "Timeline notes": "Standalone. This was missing from the old list."
+      }
     },
     {
       "id": "wandavision",
       "title": "WandaVision",
       "year": 2021,
       "type": "tv",
-      "order": 55
+      "order": 55,
+      "cols": {
+        "Timeline #": "48",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "Fall 2023, three weeks after Endgame",
+        "Streaming release": "2021-01-15",
+        "Where to watch": "Disney+",
+        "Episodes": "9"
+      }
     },
     {
       "id": "the-falcon-and-the-winter-soldier",
       "title": "The Falcon and the Winter Soldier",
       "year": 2021,
       "type": "tv",
-      "order": 56
+      "order": 56,
+      "cols": {
+        "Timeline #": "50",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "Spring–summer 2024",
+        "Streaming release": "2021-03-19",
+        "Where to watch": "Disney+",
+        "Episodes": "6"
+      }
     },
     {
       "id": "loki-s1",
       "title": "Loki S1",
       "year": 2021,
       "type": "tv",
-      "order": 57
+      "order": 57,
+      "cols": {
+        "Timeline #": "45",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "Outside time (TVA); branches off 2012",
+        "Streaming release": "2021-06-09",
+        "Where to watch": "Disney+",
+        "Episodes": "6"
+      }
     },
     {
       "id": "black-widow",
       "title": "Black Widow",
       "year": 2021,
       "type": "movie",
-      "order": 58
+      "order": 58,
+      "cols": {
+        "Timeline #": "30",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "2016, after Civil War",
+        "Theatrical release": "2021-07-09",
+        "Streaming release": "2021-07-09",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "134",
+        "Timeline notes": "Simultaneous Disney+ Premier Access."
+      }
     },
     {
       "id": "what-if-s1",
       "title": "What If...? S1",
       "year": 2021,
       "type": "tv",
-      "order": 59
+      "order": 59,
+      "cols": {
+        "Timeline #": "46",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "Alternate timelines",
+        "Streaming release": "2021-08-11",
+        "Where to watch": "Disney+",
+        "Episodes": "9"
+      }
     },
     {
       "id": "shang-chi-and-the-legend-of-the-ten-rings",
       "title": "Shang-Chi and the Legend of the Ten Rings",
       "year": 2021,
       "type": "movie",
-      "order": 60
+      "order": 60,
+      "cols": {
+        "Timeline #": "49",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "2024, with earlier flashbacks (some sources 2023)",
+        "Theatrical release": "2021-09-03",
+        "Streaming release": "2021-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "132"
+      }
     },
     {
       "id": "eternals",
       "title": "Eternals",
       "year": 2021,
       "type": "movie",
-      "order": 61
+      "order": 61,
+      "cols": {
+        "Timeline #": "52",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "Main story 2024; flashbacks across millennia",
+        "Theatrical release": "2021-11-05",
+        "Streaming release": "2022-01-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "156"
+      }
     },
     {
       "id": "hawkeye",
       "title": "Hawkeye",
       "year": 2021,
       "type": "tv",
-      "order": 62
+      "order": 62,
+      "cols": {
+        "Timeline #": "55",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "December 2024",
+        "Streaming release": "2021-11-24",
+        "Where to watch": "Disney+",
+        "Episodes": "6"
+      }
     },
     {
       "id": "spider-man-no-way-home",
       "title": "Spider-Man: No Way Home",
       "year": 2021,
       "type": "movie",
-      "order": 63
+      "order": 63,
+      "cols": {
+        "Timeline #": "53",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "2024",
+        "Theatrical release": "2021-12-17",
+        "Streaming release": "2026-04-15",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "148",
+        "Timeline notes": "Sony film; long Netflix window before Disney+."
+      }
     },
     {
       "id": "moon-knight",
       "title": "Moon Knight",
       "year": 2022,
       "type": "tv",
-      "order": 64
+      "order": 64,
+      "cols": {
+        "Timeline #": "56",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "Early/spring 2025",
+        "Streaming release": "2022-03-30",
+        "Where to watch": "Disney+",
+        "Episodes": "6"
+      }
     },
     {
       "id": "doctor-strange-in-the-multiverse-of-madness",
       "title": "Doctor Strange in the Multiverse of Madness",
       "year": 2022,
       "type": "movie",
-      "order": 65
+      "order": 65,
+      "cols": {
+        "Timeline #": "54",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "2024",
+        "Theatrical release": "2022-05-06",
+        "Streaming release": "2022-06-22",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "126",
+        "Timeline notes": "CROSSOVER (variant): Patrick Stewart as a parallel-universe Professor X — not the Fox timeline's Xavier."
+      }
     },
     {
       "id": "ms-marvel",
       "title": "Ms. Marvel",
       "year": 2022,
       "type": "tv",
-      "order": 66
+      "order": 66,
+      "cols": {
+        "Timeline #": "60",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "Fall 2025",
+        "Streaming release": "2022-06-08",
+        "Where to watch": "Disney+",
+        "Episodes": "6",
+        "Timeline notes": "CROSSOVER setup: Kamala is the MCU main timeline's first confirmed mutant. No X-Men appear."
+      }
     },
     {
       "id": "thor-love-and-thunder",
       "title": "Thor: Love and Thunder",
       "year": 2022,
       "type": "movie",
-      "order": 67
+      "order": 67,
+      "cols": {
+        "Timeline #": "61",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "2025 (some sources 2023–24)",
+        "Theatrical release": "2022-07-08",
+        "Streaming release": "2022-09-08",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "119"
+      }
     },
     {
       "id": "i-am-groot-s1",
       "title": "I Am Groot S1",
       "year": 2022,
       "type": "tv",
-      "order": 68
+      "order": 68,
+      "cols": {
+        "Timeline #": "19",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "2014",
+        "Streaming release": "2022-08-10",
+        "Where to watch": "Disney+",
+        "Episodes": "5"
+      }
     },
     {
       "id": "she-hulk-attorney-at-law",
       "title": "She-Hulk: Attorney at Law",
       "year": 2022,
       "type": "tv",
-      "order": 69
+      "order": 69,
+      "cols": {
+        "Timeline #": "59",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "Fall 2024 into fall 2025",
+        "Streaming release": "2022-08-18",
+        "Where to watch": "Disney+",
+        "Episodes": "9"
+      }
     },
     {
       "id": "werewolf-by-night",
       "title": "Werewolf By Night",
       "year": 2022,
       "type": "special",
-      "order": 70
+      "order": 70,
+      "cols": {
+        "Timeline #": "63",
+        "Universe": "MCU",
+        "Type": "Special",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "Fall 2025 (per Official Timeline book)",
+        "Streaming release": "2022-10-07",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "53"
+      }
     },
     {
       "id": "black-panther-wakanda-forever",
       "title": "Black Panther: Wakanda Forever",
       "year": 2022,
       "type": "movie",
-      "order": 71
+      "order": 71,
+      "cols": {
+        "Timeline #": "57",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "2025",
+        "Theatrical release": "2022-11-11",
+        "Streaming release": "2023-02-01",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "161"
+      }
     },
     {
       "id": "the-guardians-of-the-galaxy-holiday-special",
       "title": "The Guardians of the Galaxy Holiday Special",
       "year": 2022,
       "type": "special",
-      "order": 72
+      "order": 72,
+      "cols": {
+        "Timeline #": "64",
+        "Universe": "MCU",
+        "Type": "Special",
+        "Saga": "Multiverse",
+        "Phase": "4",
+        "Takes place in": "December 2025",
+        "Streaming release": "2022-11-25",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "44"
+      }
     },
     {
       "id": "ant-man-and-the-wasp-quantumania",
       "title": "Ant-Man and the Wasp: Quantumania",
       "year": 2023,
       "type": "movie",
-      "order": 73
+      "order": 73,
+      "cols": {
+        "Timeline #": "65",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "2026",
+        "Theatrical release": "2023-02-17",
+        "Streaming release": "2023-05-17",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "124"
+      }
     },
     {
       "id": "guardians-of-the-galaxy-vol-3",
       "title": "Guardians of the Galaxy Vol. 3",
       "year": 2023,
       "type": "movie",
-      "order": 74
+      "order": 74,
+      "cols": {
+        "Timeline #": "66",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "2026",
+        "Theatrical release": "2023-05-05",
+        "Streaming release": "2023-08-02",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "150"
+      }
     },
     {
       "id": "secret-invasion",
       "title": "Secret Invasion",
       "year": 2023,
       "type": "tv",
-      "order": 75
+      "order": 75,
+      "cols": {
+        "Timeline #": "67",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "c. 2026",
+        "Streaming release": "2023-06-21",
+        "Where to watch": "Disney+",
+        "Episodes": "6"
+      }
     },
     {
       "id": "i-am-groot-s2",
       "title": "I Am Groot S2",
       "year": 2023,
       "type": "tv",
-      "order": 76
+      "order": 76,
+      "cols": {
+        "Timeline #": "20",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "c. 2014",
+        "Streaming release": "2023-09-06",
+        "Where to watch": "Disney+",
+        "Episodes": "5"
+      }
     },
     {
       "id": "loki-s2",
       "title": "Loki S2",
       "year": 2023,
       "type": "tv",
-      "order": 77
+      "order": 77,
+      "cols": {
+        "Timeline #": "69",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "Outside time (TVA)",
+        "Streaming release": "2023-10-05",
+        "Where to watch": "Disney+",
+        "Episodes": "6"
+      }
     },
     {
       "id": "the-marvels",
       "title": "The Marvels",
       "year": 2023,
       "type": "movie",
-      "order": 78
+      "order": 78,
+      "cols": {
+        "Timeline #": "68",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "2025 (some chronologies 2026)",
+        "Theatrical release": "2023-11-10",
+        "Streaming release": "2024-02-07",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "105",
+        "Timeline notes": "CROSSOVER: post-credits — Monica wakes in another universe with Kelsey Grammer's Beast and Maria Rambeau as Binary."
+      }
     },
     {
       "id": "what-if-s2",
       "title": "What If...? S2",
       "year": 2023,
       "type": "tv",
-      "order": 79
+      "order": 79,
+      "cols": {
+        "Timeline #": "70",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "Alternate timelines",
+        "Streaming release": "2023-12-22",
+        "Where to watch": "Disney+",
+        "Episodes": "9"
+      }
     },
     {
       "id": "echo",
       "title": "Echo",
       "year": 2024,
       "type": "tv",
-      "order": 80
+      "order": 80,
+      "cols": {
+        "Timeline #": "58",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "May 2025",
+        "Streaming release": "2024-01-09",
+        "Where to watch": "Disney+",
+        "Episodes": "5",
+        "Timeline notes": "Also launched on Hulu."
+      }
     },
     {
       "id": "deadpool-wolverine",
       "title": "Deadpool & Wolverine",
       "year": 2024,
       "type": "movie",
-      "order": 81
+      "order": 81,
+      "cols": {
+        "Timeline #": "71",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "Opens 2024; mostly Fox universe / outside normal time",
+        "Theatrical release": "2024-07-26",
+        "Streaming release": "2024-11-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "128",
+        "Timeline notes": "THE CROSSOVER: MCU film set largely in the Fox X-Men universe — Deadpool, a variant Wolverine (Logan's death isn't undone), grown-up Laura/X-23, Sabretooth, Pyro, plus Gambit. Why both universes share this tab."
+      }
     },
     {
       "id": "agatha-all-along",
       "title": "Agatha All Along",
       "year": 2024,
       "type": "tv",
-      "order": 82
+      "order": 82,
+      "cols": {
+        "Timeline #": "72",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "2026",
+        "Streaming release": "2024-09-18",
+        "Where to watch": "Disney+",
+        "Episodes": "9"
+      }
     },
     {
       "id": "what-if-s3",
       "title": "What If...? S3",
       "year": 2024,
       "type": "tv",
-      "order": 83
+      "order": 83,
+      "cols": {
+        "Timeline #": "73",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "Alternate timelines",
+        "Streaming release": "2024-12-22",
+        "Where to watch": "Disney+",
+        "Episodes": "8"
+      }
     },
     {
       "id": "captain-america-brave-new-world",
       "title": "Captain America: Brave New World",
       "year": 2025,
       "type": "movie",
-      "order": 84
+      "order": 84,
+      "cols": {
+        "Timeline #": "75",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "2026–2027",
+        "Theatrical release": "2025-02-14",
+        "Streaming release": "2025-05-28",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "118",
+        "Timeline notes": "Was 'New World Order' in the old sheet."
+      }
     },
     {
       "id": "daredevil-born-again-s1",
       "title": "Daredevil: Born Again S1",
       "year": 2025,
       "type": "tv",
-      "order": 85
+      "order": 85,
+      "cols": {
+        "Timeline #": "74",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "Prologue late 2025, then late 2026–early 2027",
+        "Streaming release": "2025-03-04",
+        "Where to watch": "Disney+",
+        "Episodes": "9"
+      }
     },
     {
       "id": "thunderbolts",
       "title": "Thunderbolts*",
       "year": 2025,
       "type": "movie",
-      "order": 86
+      "order": 86,
+      "cols": {
+        "Timeline #": "76",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "2027",
+        "Theatrical release": "2025-05-02",
+        "Streaming release": "2025-08-27",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "127"
+      }
     },
     {
       "id": "ironheart",
       "title": "Ironheart",
       "year": 2025,
       "type": "tv",
-      "order": 87
+      "order": 87,
+      "cols": {
+        "Timeline #": "62",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "5",
+        "Takes place in": "Late 2025",
+        "Streaming release": "2025-06-24",
+        "Where to watch": "Disney+",
+        "Episodes": "6"
+      }
     },
     {
       "id": "the-fantastic-four-first-steps",
       "title": "The Fantastic Four: First Steps",
       "year": 2025,
       "type": "movie",
-      "order": 88
+      "order": 88,
+      "cols": {
+        "Timeline #": "77",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "6",
+        "Takes place in": "Retro-futuristic 1960s, Earth-828",
+        "Theatrical release": "2025-07-25",
+        "Streaming release": "2025-11-05",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "114",
+        "Timeline notes": "Separate universe; Disney+ files it late because it feeds Doomsday."
+      }
     },
     {
       "id": "eyes-of-wakanda",
       "title": "Eyes of Wakanda",
       "year": 2025,
       "type": "tv",
-      "order": 89
+      "order": 89,
+      "cols": {
+        "Timeline #": "1",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "6",
+        "Takes place in": "1260 BC, 1200 BC, 1400 AD, 1896 AD (one era per episode)",
+        "Streaming release": "2025-08-01",
+        "Where to watch": "Disney+",
+        "Episodes": "4"
+      }
     },
     {
       "id": "marvel-zombies",
       "title": "Marvel Zombies",
       "year": 2025,
       "type": "tv",
-      "order": 90
+      "order": 90,
+      "cols": {
+        "Timeline #": "47",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "6",
+        "Takes place in": "2023, alternate zombie reality",
+        "Streaming release": "2025-09-24",
+        "Where to watch": "Disney+",
+        "Episodes": "4"
+      }
     },
     {
       "id": "wonder-man",
       "title": "Wonder Man",
       "year": 2026,
       "type": "tv",
-      "order": 91
+      "order": 91,
+      "cols": {
+        "Timeline #": "78",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "6",
+        "Takes place in": "Late 2025 through mid-2027",
+        "Streaming release": "2026-01-27",
+        "Where to watch": "Disney+",
+        "Episodes": "8"
+      }
     },
     {
       "id": "daredevil-born-again-s2",
       "title": "Daredevil: Born Again S2",
       "year": 2026,
       "type": "tv",
-      "order": 92
+      "order": 92,
+      "cols": {
+        "Timeline #": "79",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "6",
+        "Takes place in": "c. 2027",
+        "Streaming release": "2026-03-24",
+        "Where to watch": "Disney+",
+        "Episodes": "8"
+      }
     },
     {
       "id": "the-punisher-one-last-kill",
       "title": "The Punisher: One Last Kill",
       "year": 2026,
       "type": "special",
-      "order": 93
+      "order": 93,
+      "cols": {
+        "Timeline #": "80",
+        "Universe": "MCU",
+        "Type": "Special",
+        "Saga": "Multiverse",
+        "Phase": "6",
+        "Takes place in": "c. 2027, concurrent with Born Again S2",
+        "Streaming release": "2026-05-12",
+        "Where to watch": "Disney+",
+        "Runtime (min)": "51"
+      }
     },
     {
       "id": "spider-man-brand-new-day",
       "title": "Spider-Man: Brand New Day",
       "year": 2026,
       "type": "movie",
-      "order": 94
+      "order": 94,
+      "cols": {
+        "Timeline #": "extra",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "6",
+        "Takes place in": "c. 2028, about four years after No Way Home",
+        "Theatrical release": "2026-07-31",
+        "Streaming release": "2026-12-29",
+        "Where to watch": "Netflix (from 2026-12-29); not Disney+ yet",
+        "Runtime (min)": "145",
+        "Timeline notes": "EXTRA — released, but not on Marvel's Disney+ timeline list because Sony's first window is Netflix. Streaming date is Netflix US (extended version); no Disney+ date announced."
+      }
     },
     {
       "id": "visionquest",
       "title": "VisionQuest",
       "year": 2026,
       "type": "tv",
-      "order": 95
+      "order": 95,
+      "cols": {
+        "Timeline #": "81",
+        "Universe": "MCU",
+        "Type": "Series season",
+        "Saga": "Multiverse",
+        "Phase": "6",
+        "Takes place in": "c. 2028",
+        "Streaming release": "2026-10-13",
+        "Where to watch": "Disney+",
+        "Episodes": "8"
+      }
     },
     {
       "id": "avengers-doomsday",
       "title": "Avengers: Doomsday",
       "year": 2026,
       "type": "movie",
-      "order": 96
+      "order": 96,
+      "cols": {
+        "Timeline #": "extra",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "6",
+        "Takes place in": "After VisionQuest (placement not yet official)",
+        "Theatrical release": "2026-12-18",
+        "Where to watch": "Theaters only (Dec 2026)",
+        "Runtime (min)": "151",
+        "Timeline notes": "EXTRA — in theaters now; no streaming date announced. Mutants return here, which is the other reason the X-Men rows earn their place."
+      }
     },
     {
       "id": "avengers-secret-wars",
       "title": "Avengers: Secret Wars",
       "year": 2027,
       "type": "movie",
-      "order": 97
+      "order": 97,
+      "cols": {
+        "Timeline #": "upcoming",
+        "Universe": "MCU",
+        "Type": "Film",
+        "Saga": "Multiverse",
+        "Phase": "6",
+        "Takes place in": "TBA",
+        "Theatrical release": "2027-12-17",
+        "Where to watch": "—",
+        "Timeline notes": "UPCOMING / provisional: scheduled date has moved before; filming reported to start Jan 2027. Blade is omitted — removed from Disney's calendar in 2024, believed cancelled by 2026."
+      }
     }
   ]
 }
