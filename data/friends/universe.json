@@ -1,0 +1,16 @@
+{
+  "id": "friends",
+  "name": "Friends",
+  "description": "Friends (1994), season by season.",
+  "domains": [
+    "tv-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "seasons",
+      "name": "TV / Streaming",
+      "file": "seasons.json",
+      "count": 10
+    }
+  ]
+}

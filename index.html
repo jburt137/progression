@@ -1884,6 +1884,7 @@ if(prefs.orderVersion!==3){prefs.catalogOrder=DEFAULT_ORDER.slice();prefs.enable
 applyCatalogOrder();
 if(!prefs.enabledCatalogs){prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();savePrefs()}
 if(!prefs.bachAdded){['radiohead','u2','beatles','nirvana','foo-fighters','countries','us-states','classic-board-games','modern-board-games','bach'].forEach(function(id){if(prefs.enabledCatalogs.indexOf(id)===-1)prefs.enabledCatalogs.push(id)});prefs.bachAdded=true;savePrefs()}
+if(!prefs.tvAdded){['psych','seinfeld','friends','x-files'].forEach(function(id){if(prefs.enabledCatalogs.indexOf(id)===-1)prefs.enabledCatalogs.push(id)});prefs.tvAdded=true;savePrefs()}
 function renderCatalogEnabled(){
   var q=((document.getElementById('catalog-filter')||{}).value||'').toLowerCase();
   var groups={},order=[];

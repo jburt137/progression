@@ -1,0 +1,16 @@
+{
+  "id": "seinfeld",
+  "name": "Seinfeld",
+  "description": "Seinfeld (1989), season by season.",
+  "domains": [
+    "tv-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "seasons",
+      "name": "TV / Streaming",
+      "file": "seasons.json",
+      "count": 9
+    }
+  ]
+}

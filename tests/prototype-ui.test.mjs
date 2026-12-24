@@ -32,7 +32,7 @@ for (const u of index.universes) {
 const names = Object.fromEntries(index.domains.map(d => [d.id, d.name]));
 assert.deepEqual(names, {
   'saga-progress': 'Saga', 'scripture-progress': 'Scripture',
-  'topic-progress': 'Topic', 'place-progress': 'Place', 'music-progress': 'Music', 'board-games-progress': 'Board Games',
+  'topic-progress': 'Topic', 'place-progress': 'Place', 'music-progress': 'Music', 'board-games-progress': 'Board Games', 'tv-progress': 'TV / Streaming',
 });
 const bible = JSON.parse(readFileSync(new URL('../data/bible/universe.json', import.meta.url), 'utf8'));
 assert.deepEqual(bible.domains, ['scripture-progress'], 'Bible is Scripture only');
