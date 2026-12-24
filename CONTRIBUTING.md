@@ -137,3 +137,14 @@ Legends vs. canon, extended vs. theatrical, which order — note it in the
 entry's `notes` or the dimension `description` rather than forking dimensions.
 Maintainers may ask for a source link in the PR description for contested
 entries.
+
+## Data sourcing rule
+
+Facts are free; copied text is not. Titles, years, counts, and ordering may
+be gathered from any source. Descriptions, summaries, and notes must be
+written in your own words — do not copy prose from Fandom, Wikipedia, or
+other CC BY-SA sites, because share-alike terms would attach to that data
+and conflict with this project's license (see LICENSE). Record each
+catalog's sources in its pull request. If CC-licensed text is ever imported
+deliberately, keep it in clearly marked files with attribution, segregated
+from the owned catalog compilation, and flag it for the maintainer first.

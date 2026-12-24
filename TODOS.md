@@ -47,3 +47,10 @@ Prototype v23 is local/preview only. Do not move to dev until Jared approves the
 - [ ] Preferences sync: catalog order, theme, default view, privacy toggles.
 - [ ] Premium design: what is free forever vs premium; grandfather early users?
 - [ ] Saga expansion: see SAGA-IDEAS.md.
+
+## Data provenance
+
+- [ ] Keep the data sourcing rule (CONTRIBUTING.md): facts from anywhere,
+      descriptions in our own words, no copied CC BY-SA prose (Fandom/
+      Wikipedia) in the owned catalog compilation; record sources per
+      catalog; segregate + attribute any deliberate CC import.
