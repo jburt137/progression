@@ -192,7 +192,8 @@
               "notes": {
                 "type": "string"
               },
-              "group": {
+              "contentRating": {"type": "string", "enum": ["R", "TV-MA", "NC-17"]},
+        "group": {
                 "type": "string"
               },
               "sublabel": {

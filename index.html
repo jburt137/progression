@@ -265,6 +265,7 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     <div id="catalog-order"></div>
     <h3>Appearance</h3>
     <p><button class="btn" id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button></p>
+    <label class="checkline"><input type="checkbox" id="pref-hide-rated"> <span>Hide R / TV-MA content</span></label>
     <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
     <h3>Your lists</h3>
     <p class="muted">The checked lists show by default. Add or remove lists here.</p>
@@ -1100,7 +1101,7 @@ function renderDimContent(u,dim,filtered){
         +'</div>'):'';
       return groupHtml+'<li class="'+(isDone?'done ':'')+(e.group?'subitem':'')+'"><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'">'
         +'<div class="item-main"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)
-        +(e.format?' <span class="tag">'+esc(e.format)+'</span>':'')
+        +(e.contentRating?' <span class="tag" title="Content rating">'+esc(e.contentRating)+'</span>':'')+(e.format?' <span class="tag">'+esc(e.format)+'</span>':'')
         +(times>1?' <span class="times-pill">×'+times+'</span>':'')
         +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'+metaHtml+'</div>'
         +'<span class="year">'+(e.year||'')+'</span></li>';
@@ -1128,7 +1129,7 @@ function renderDimContent(u,dim,filtered){
     var k=key(u.id,dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
     var times=Number(im.times)||0;
     var cells='<td><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'" aria-label="'+esc(e.title)+'"></td>'
-      +'<td class="titlecell'+(e.group?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)+'</label>'
+      +'<td class="titlecell'+(e.group?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)+(e.contentRating?' <span class="tag">'+esc(e.contentRating)+'</span>':'')+'</label>'
       +(times>1?' <span class="times-pill">×'+times+'</span>':'')+'</td>'
       +'<td class="numcell">'+(e.year||'')+'</td>'
       +(hasFormat?'<td>'+(e.format?'<span class="tag">'+esc(e.format)+'</span>':'')+'</td>':'');
@@ -1261,7 +1262,7 @@ function render(){
     var dDone=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
     tot+=dim.entries.length;done+=dDone;
     if(!isStats){
-      var filtered=dim.entries.filter(function(e){
+      var filtered=dim.entries.filter(function(e){if(prefs.hideRated&&e.contentRating)return false;
         var isDone=!!progress[key(u.id,dim.id,e.id)];
         if(filter==='done'&&!isDone)return false;
         if(filter==='todo'&&isDone)return false;
@@ -1913,6 +1914,7 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
   if(!prefs.enabledCatalogs.length)prefs.enabledCatalogs=[id];
   savePrefs();render();
 });
+var hr=document.getElementById('pref-hide-rated');if(hr){hr.checked=!!prefs.hideRated;hr.addEventListener('change',function(){prefs.hideRated=hr.checked;savePrefs();render()})}
 document.getElementById('pref-label-mode').addEventListener('change',function(){
   prefs.labelMode=this.value;savePrefs();render();
 });
