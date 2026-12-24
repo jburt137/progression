@@ -2,23 +2,33 @@
   "domains": [
     {
       "id": "saga-progress",
-      "name": "SagaProgress",
-      "description": "Long story worlds: franchises, series, and scripture read as one big saga."
+      "name": "Saga",
+      "description": "Long story worlds: franchises and series."
     },
     {
-      "id": "canon-progress",
-      "name": "CanonProgress",
-      "description": "Complete works and canons: scripture, an author's whole shelf, a defined body of work."
+      "id": "scripture-progress",
+      "name": "Scripture",
+      "description": "Scripture as a complete set: the Bible, Latter-day Saint scripture, and other sacred texts."
     },
     {
       "id": "topic-progress",
-      "name": "TopicProgress",
+      "name": "Topic",
       "description": "Subjects and study catalogs: how much of a topic you have completed."
     },
     {
       "id": "place-progress",
-      "name": "PlaceProgress",
+      "name": "Place",
       "description": "Places to visit: parks, landmarks, states, and other definable sets of places."
+    },
+    {
+      "id": "music-progress",
+      "name": "Music",
+      "description": "Artists and composers: albums and works to listen through."
+    },
+    {
+      "id": "board-games-progress",
+      "name": "Board Games",
+      "description": "Board games to play through: classics, modern games, and series."
     }
   ],
   "universes": [
@@ -37,6 +47,242 @@
     {
       "id": "bible",
       "manifest": "data/bible/universe.json"
+    },
+    {
+      "id": "harry-potter",
+      "manifest": "data/harry-potter/universe.json"
+    },
+    {
+      "id": "blizzard",
+      "manifest": "data/blizzard/universe.json"
+    },
+    {
+      "id": "lds-scripture",
+      "manifest": "data/lds-scripture/universe.json"
+    },
+    {
+      "id": "dc",
+      "manifest": "data/dc/universe.json"
+    },
+    {
+      "id": "star-trek",
+      "manifest": "data/star-trek/universe.json"
+    },
+    {
+      "id": "doctor-who",
+      "manifest": "data/doctor-who/universe.json"
+    },
+    {
+      "id": "james-bond",
+      "manifest": "data/james-bond/universe.json"
+    },
+    {
+      "id": "disney-pixar",
+      "manifest": "data/disney-pixar/universe.json"
+    },
+    {
+      "id": "studio-ghibli",
+      "manifest": "data/studio-ghibli/universe.json"
+    },
+    {
+      "id": "nintendo",
+      "manifest": "data/nintendo/universe.json"
+    },
+    {
+      "id": "final-fantasy",
+      "manifest": "data/final-fantasy/universe.json"
+    },
+    {
+      "id": "kingdom-hearts",
+      "manifest": "data/kingdom-hearts/universe.json"
+    },
+    {
+      "id": "anime-sagas",
+      "manifest": "data/anime-sagas/universe.json"
+    },
+    {
+      "id": "dune",
+      "manifest": "data/dune/universe.json"
+    },
+    {
+      "id": "narnia",
+      "manifest": "data/narnia/universe.json"
+    },
+    {
+      "id": "percy-jackson",
+      "manifest": "data/percy-jackson/universe.json"
+    },
+    {
+      "id": "stephen-king",
+      "manifest": "data/stephen-king/universe.json"
+    },
+    {
+      "id": "shakespeare",
+      "manifest": "data/shakespeare/universe.json"
+    },
+    {
+      "id": "sherlock-holmes",
+      "manifest": "data/sherlock-holmes/universe.json"
+    },
+    {
+      "id": "classic-authors",
+      "manifest": "data/classic-authors/universe.json"
+    },
+    {
+      "id": "national-parks",
+      "manifest": "data/national-parks/universe.json"
+    },
+    {
+      "id": "radiohead",
+      "manifest": "data/radiohead/universe.json"
+    },
+    {
+      "id": "u2",
+      "manifest": "data/u2/universe.json"
+    },
+    {
+      "id": "beatles",
+      "manifest": "data/beatles/universe.json"
+    },
+    {
+      "id": "led-zeppelin",
+      "manifest": "data/led-zeppelin/universe.json"
+    },
+    {
+      "id": "pink-floyd",
+      "manifest": "data/pink-floyd/universe.json"
+    },
+    {
+      "id": "queen",
+      "manifest": "data/queen/universe.json"
+    },
+    {
+      "id": "david-bowie",
+      "manifest": "data/david-bowie/universe.json"
+    },
+    {
+      "id": "bob-dylan",
+      "manifest": "data/bob-dylan/universe.json"
+    },
+    {
+      "id": "rolling-stones",
+      "manifest": "data/rolling-stones/universe.json"
+    },
+    {
+      "id": "michael-jackson",
+      "manifest": "data/michael-jackson/universe.json"
+    },
+    {
+      "id": "madonna",
+      "manifest": "data/madonna/universe.json"
+    },
+    {
+      "id": "prince",
+      "manifest": "data/prince/universe.json"
+    },
+    {
+      "id": "metallica",
+      "manifest": "data/metallica/universe.json"
+    },
+    {
+      "id": "nirvana",
+      "manifest": "data/nirvana/universe.json"
+    },
+    {
+      "id": "pearl-jam",
+      "manifest": "data/pearl-jam/universe.json"
+    },
+    {
+      "id": "coldplay",
+      "manifest": "data/coldplay/universe.json"
+    },
+    {
+      "id": "taylor-swift",
+      "manifest": "data/taylor-swift/universe.json"
+    },
+    {
+      "id": "beyonce",
+      "manifest": "data/beyonce/universe.json"
+    },
+    {
+      "id": "elton-john",
+      "manifest": "data/elton-john/universe.json"
+    },
+    {
+      "id": "abba",
+      "manifest": "data/abba/universe.json"
+    },
+    {
+      "id": "fleetwood-mac",
+      "manifest": "data/fleetwood-mac/universe.json"
+    },
+    {
+      "id": "ac-dc",
+      "manifest": "data/ac-dc/universe.json"
+    },
+    {
+      "id": "bach",
+      "manifest": "data/bach/universe.json"
+    },
+    {
+      "id": "handel",
+      "manifest": "data/handel/universe.json"
+    },
+    {
+      "id": "vivaldi",
+      "manifest": "data/vivaldi/universe.json"
+    },
+    {
+      "id": "pachelbel",
+      "manifest": "data/pachelbel/universe.json"
+    },
+    {
+      "id": "telemann",
+      "manifest": "data/telemann/universe.json"
+    },
+    {
+      "id": "purcell",
+      "manifest": "data/purcell/universe.json"
+    },
+    {
+      "id": "monteverdi",
+      "manifest": "data/monteverdi/universe.json"
+    },
+    {
+      "id": "mozart",
+      "manifest": "data/mozart/universe.json"
+    },
+    {
+      "id": "beethoven",
+      "manifest": "data/beethoven/universe.json"
+    },
+    {
+      "id": "foo-fighters",
+      "manifest": "data/foo-fighters/universe.json"
+    },
+    {
+      "id": "countries",
+      "manifest": "data/countries/universe.json"
+    },
+    {
+      "id": "us-states",
+      "manifest": "data/us-states/universe.json"
+    },
+    {
+      "id": "classic-board-games",
+      "manifest": "data/classic-board-games/universe.json"
+    },
+    {
+      "id": "modern-board-games",
+      "manifest": "data/modern-board-games/universe.json"
+    },
+    {
+      "id": "catan",
+      "manifest": "data/catan/universe.json"
+    },
+    {
+      "id": "ticket-to-ride",
+      "manifest": "data/ticket-to-ride/universe.json"
     }
   ]
 }

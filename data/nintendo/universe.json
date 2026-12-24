@@ -1,0 +1,28 @@
+{
+  "id": "nintendo",
+  "name": "Nintendo",
+  "description": "Mario, Zelda, and Pokemon starter catalog.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "mario",
+      "name": "Mario",
+      "file": "mario.json",
+      "count": 13
+    },
+    {
+      "id": "zelda",
+      "name": "The Legend of Zelda",
+      "file": "zelda.json",
+      "count": 14
+    },
+    {
+      "id": "pokemon",
+      "name": "Pokemon",
+      "file": "pokemon.json",
+      "count": 12
+    }
+  ]
+}

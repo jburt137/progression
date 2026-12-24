@@ -1,0 +1,16 @@
+{
+  "id": "studio-ghibli",
+  "name": "Studio Ghibli",
+  "description": "Ghibli feature films.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "movies",
+      "name": "Movies",
+      "file": "movies.json",
+      "count": 16
+    }
+  ]
+}

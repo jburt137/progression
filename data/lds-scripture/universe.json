@@ -1,0 +1,28 @@
+{
+  "id": "lds-scripture",
+  "name": "LDS Scripture",
+  "description": "Latter-day Saint scripture: Book of Mormon, Doctrine and Covenants, and Pearl of Great Price.",
+  "domains": [
+    "scripture-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "book-of-mormon",
+      "name": "Book of Mormon",
+      "file": "book-of-mormon.json",
+      "count": 15
+    },
+    {
+      "id": "doctrine-and-covenants",
+      "name": "Doctrine and Covenants",
+      "file": "doctrine-and-covenants.json",
+      "count": 140
+    },
+    {
+      "id": "pearl-of-great-price",
+      "name": "Pearl of Great Price",
+      "file": "pearl-of-great-price.json",
+      "count": 5
+    }
+  ]
+}

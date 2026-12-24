@@ -1,0 +1,28 @@
+{
+  "id": "harry-potter",
+  "name": "Harry Potter",
+  "description": "The Wizarding World across books, films, and games.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "books",
+      "name": "Books",
+      "file": "books.json",
+      "count": 11
+    },
+    {
+      "id": "movies",
+      "name": "Movies",
+      "file": "movies.json",
+      "count": 11
+    },
+    {
+      "id": "video-games",
+      "name": "Video Games",
+      "file": "video-games.json",
+      "count": 17
+    }
+  ]
+}

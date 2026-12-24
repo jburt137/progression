@@ -1,0 +1,16 @@
+{
+  "id": "classic-board-games",
+  "name": "Classic Board Games",
+  "description": "Classic Board Games to play.",
+  "domains": [
+    "board-games-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "games",
+      "name": "Games",
+      "file": "games.json",
+      "count": 16
+    }
+  ]
+}

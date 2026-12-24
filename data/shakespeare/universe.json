@@ -1,0 +1,16 @@
+{
+  "id": "shakespeare",
+  "name": "Shakespeare",
+  "description": "Shakespeare plays starter catalog.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "plays",
+      "name": "Plays",
+      "file": "plays.json",
+      "count": 37
+    }
+  ]
+}

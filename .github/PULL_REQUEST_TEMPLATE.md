@@ -1,5 +1,5 @@
 ## What does this change?
-<!-- e.g. Adds 12 Star Wars novels; adds a Marvel Books dimension; adds a Discworld catalog under SagaProgress -->
+<!-- e.g. Adds 12 Star Wars novels; adds a Marvel Books dimension; adds a Discworld catalog under Saga -->
 
 ## Sources
 <!-- Where did the titles/years come from? Links help reviewers. -->

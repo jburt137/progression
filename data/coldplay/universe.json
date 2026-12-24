@@ -1,0 +1,16 @@
+{
+  "id": "coldplay",
+  "name": "Coldplay",
+  "description": "Coldplay — albums.",
+  "domains": [
+    "music-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "albums",
+      "name": "Albums",
+      "file": "albums.json",
+      "count": 10
+    }
+  ]
+}

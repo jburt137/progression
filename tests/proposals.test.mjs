@@ -18,7 +18,7 @@ const item = {
   year: 2027, note: 'Announced example.', source: 'Official example'
 };
 const progression = {
-  title: 'Shakespeare', category: 'TopicProgress',
+  title: 'Shakespeare', category: 'Topic',
   description: 'Plays, poems, and adaptations.',
   dimensions: ['Plays', 'Poems'], starterItems: ['Hamlet'], why: 'A definable body of work.'
 };

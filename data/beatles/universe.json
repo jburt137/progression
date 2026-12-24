@@ -1,0 +1,22 @@
+{
+  "id": "beatles",
+  "name": "The Beatles",
+  "description": "The Beatles — albums and books.",
+  "domains": [
+    "music-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "albums",
+      "name": "Albums",
+      "file": "albums.json",
+      "count": 13
+    },
+    {
+      "id": "books",
+      "name": "Books",
+      "file": "books.json",
+      "count": 12
+    }
+  ]
+}

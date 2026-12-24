@@ -1,0 +1,16 @@
+{
+  "id": "rolling-stones",
+  "name": "The Rolling Stones",
+  "description": "The Rolling Stones — albums.",
+  "domains": [
+    "music-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "albums",
+      "name": "Albums",
+      "file": "albums.json",
+      "count": 12
+    }
+  ]
+}

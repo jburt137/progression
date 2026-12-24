@@ -1,0 +1,16 @@
+{
+  "id": "led-zeppelin",
+  "name": "Led Zeppelin",
+  "description": "Led Zeppelin — albums.",
+  "domains": [
+    "music-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "albums",
+      "name": "Albums",
+      "file": "albums.json",
+      "count": 8
+    }
+  ]
+}

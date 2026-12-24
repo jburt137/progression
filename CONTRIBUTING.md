@@ -5,6 +5,9 @@ Progression → domain → topic/catalog → dimension → item — explained in
 [docs/ontology.md](docs/ontology.md). Everything here is data files and pull
 requests — no build tools, no accounts on the site itself.
 
+By contributing you agree to the [Contributor License Agreement](CLA.md),
+which lets the maintainer relicense and commercialize contributions.
+
 ## Propose from the website
 
 The site's **Contribute** section has two simple forms:
@@ -96,10 +99,8 @@ blank page:
 2. Edit `data/<your-universe-id>/universe.json`: set `id` (same slug as
    the folder), `name`, a plain `description` of what counts toward
    100%, and `domains` — the domain id(s) from `data/index.json` it
-   belongs to (`saga-progress`, `canon-progress`, `topic-progress`,
-   `place-progress`). One domain is normal; two only when both framings
-   are genuinely natural, like the Bible in SagaProgress and
-   CanonProgress. List each dimension there.
+   belongs to (`saga-progress`, `scripture-progress`, `topic-progress`,
+   `place-progress`). Exactly one category per catalog (Bible and LDS Scripture are Scripture, not Saga). List each dimension there.
 3. Replace the placeholder entries in `books.json` with real titles, and
    add more dimension files as needed (copy `books.json`, rename it,
    change its `dimension`/`name`, and add it to the manifest). Delete
@@ -114,9 +115,9 @@ blank page:
 
 ## Add a domain
 
-Domains are the named front doors under Progression. SagaProgress is
-the currently shown category; CanonProgress, TopicProgress, and
-PlaceProgress remain declared as future categories but are not shown as
+Domains are the named front doors under Progression. Saga is
+the currently shown category; Scripture, Topic, and
+Place remain declared as future categories but are not shown as
 cards yet. Future progress categories may be added through
 contribution. They are few and broad on purpose. To propose one: add it to `domains` in `data/index.json`
 (`id`, `name` in the `SomethingProgress` pattern, one-sentence
@@ -136,3 +137,14 @@ Legends vs. canon, extended vs. theatrical, which order — note it in the
 entry's `notes` or the dimension `description` rather than forking dimensions.
 Maintainers may ask for a source link in the PR description for contested
 entries.
+
+## Data sourcing rule
+
+Facts are free; copied text is not. Titles, years, counts, and ordering may
+be gathered from any source. Descriptions, summaries, and notes must be
+written in your own words — do not copy prose from Fandom, Wikipedia, or
+other CC BY-SA sites, because share-alike terms would attach to that data
+and conflict with this project's license (see LICENSE). Record each
+catalog's sources in its pull request. If CC-licensed text is ever imported
+deliberately, keep it in clearly marked files with attribution, segregated
+from the owned catalog compilation, and flag it for the maintainer first.

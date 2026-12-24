@@ -98,7 +98,7 @@
           "items": {
             "$ref": "#/$defs/slug"
           },
-          "description": "Domain ids from data/index.json. A catalog may belong to more than one domain (e.g. the Bible: saga-progress and canon-progress). Progress is stored per catalog, so multi-domain membership never double-counts a person's entries."
+          "description": "Domain ids from data/index.json. A catalog may belong to more than one domain (e.g. the Bible: saga-progress and scripture-progress). Progress is stored per catalog, so multi-domain membership never double-counts a person's entries."
         },
         "dimensions": {
           "type": "array",

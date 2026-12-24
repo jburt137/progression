@@ -1,0 +1,16 @@
+{
+  "id": "ticket-to-ride",
+  "name": "Ticket to Ride",
+  "description": "Ticket to Ride to play.",
+  "domains": [
+    "board-games-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "games",
+      "name": "Games",
+      "file": "games.json",
+      "count": 8
+    }
+  ]
+}

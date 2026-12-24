@@ -1,0 +1,16 @@
+{
+  "id": "ac-dc",
+  "name": "AC/DC",
+  "description": "AC/DC — albums.",
+  "domains": [
+    "music-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "albums",
+      "name": "Albums",
+      "file": "albums.json",
+      "count": 10
+    }
+  ]
+}

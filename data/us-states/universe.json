@@ -1,0 +1,16 @@
+{
+  "id": "us-states",
+  "name": "US States",
+  "description": "All 50 US states to visit.",
+  "domains": [
+    "place-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "states",
+      "name": "States",
+      "file": "states.json",
+      "count": 50
+    }
+  ]
+}

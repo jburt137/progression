@@ -1,0 +1,22 @@
+{
+  "id": "dune",
+  "name": "Dune",
+  "description": "Dune books and films.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "books",
+      "name": "Books",
+      "file": "books.json",
+      "count": 6
+    },
+    {
+      "id": "movies-tv",
+      "name": "Movies & TV / Streaming",
+      "file": "movies-tv.json",
+      "count": 6
+    }
+  ]
+}
