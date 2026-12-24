@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progression — how much of a topic have you completed?</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('progression-theme-v1')}catch(e){}
+if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<style>
+:root,:root[data-theme='light']{
+--bg:#f3f5f8;--surface:#ffffff;--surface-2:#e7ecf2;--text:#12151c;--dim:#5a6270;
+--border:#c2cbd8;--accent:#3b5b7c;--gold:#b97e04;--violet:#6b7280;--steel:#2b5c8f;
+--xyellow:#c99300;--green:#1d7a3a;--radius:10px;--dot:rgba(18,21,28,.06);
+--shadow:4px 4px 0 rgba(18,21,28,.12);color-scheme:light}
+:root[data-theme='dark']{
+--bg:#070709;--surface:#111114;--surface-2:#19191e;--text:#f5f5f7;--dim:#8f8f99;
+--border:#2c2c33;--accent:#3a5a7c;--gold:#f5b301;--violet:#b5b5c0;--steel:#b8c7d9;
+--xyellow:#ffd23f;--green:#4cc36e;--dot:rgba(255,255,255,.06);
+--shadow:4px 4px 0 rgba(0,0,0,.85);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);color:var(--text);
+background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:14px 14px;
+font:15px/1.55 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:48rem;margin:0 auto;padding:0 16px 60px}
+header.topbar{position:sticky;top:0;z-index:10;background-color:var(--bg);
+background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:14px 14px;
+border-bottom:2px solid var(--border);padding:14px 2px 10px;margin-bottom:18px;
+display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+h1,h2,.big,.who{font-family:"Oswald","Arial Narrow",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:2rem;line-height:1.05;margin:0 0 4px;font-weight:700}
+h2{font-size:1.15rem;margin:0 0 6px;font-weight:600}
+p{margin:8px 0}.sub{color:var(--dim);margin:0;max-width:34rem}
+a{color:var(--steel)}
+#theme-toggle{flex:none;min-height:2.25rem;padding:6px 14px;cursor:pointer;font:inherit;font-weight:700;
+background:var(--surface);color:var(--text);border:2px solid var(--border);border-radius:var(--radius);
+box-shadow:3px 3px 0 var(--border)}
+#theme-toggle[aria-pressed=true]{background:var(--accent);color:#fff}
+.domains{margin:12px 0 4px}
+.domain,section.dim,.card{background:var(--surface);border:2px solid var(--border);
+border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin:14px 0}
+.domain button{min-height:2.25rem;background:var(--surface-2);border:2px solid var(--border);
+border-radius:999px;font:inherit;font-size:15px;font-weight:700;padding:4px 14px;cursor:pointer;color:var(--text)}
+.domain button[aria-selected=true]{background:var(--accent);color:#fff}
+.domain .dmeta{color:var(--dim);font-size:13px}.domain p{margin:6px 0 0;color:var(--dim)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}
+.tabs button{min-height:2.25rem;background:var(--surface);border:2px solid var(--border);
+border-radius:999px;font:inherit;font-size:15px;font-weight:600;padding:5px 16px;cursor:pointer;color:var(--text)}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff}
+.bar{height:12px;border:2px solid var(--border);border-radius:999px;background:var(--surface-2);margin:8px 0;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--green);width:0}
+.big{font-size:1.9rem;font-weight:700}.muted{color:var(--dim)}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
+select,input[type=search],input[type=text]{min-height:2.25rem;background:var(--surface);color:var(--text);
+border:2px solid var(--border);border-radius:8px;padding:5px 9px;font:inherit;max-width:100%}
+.dimhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+ul{list-style:none;margin:6px 0 0;padding:0}
+li{display:flex;gap:9px;align-items:flex-start;padding:6px 2px;border-top:1px solid var(--surface-2)}
+li input[type=checkbox]{width:1.15rem;height:1.15rem;margin-top:2px;flex:none;accent-color:var(--accent)}
+li label{flex:1;cursor:pointer;min-width:0}li.done label{color:var(--dim);text-decoration:line-through}
+.year{color:var(--dim);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.tag{font-size:12px;color:var(--dim);border:1px solid var(--dim);border-radius:999px;padding:0 7px;white-space:nowrap}
+.notes{display:block;color:var(--dim);font-size:13px}
+textarea{width:100%;background:var(--surface);color:var(--text);border:2px solid var(--border);
+border-radius:8px;padding:8px;font:12px monospace}
+.btn{min-height:2.25rem;background:var(--surface-2);color:var(--text);border:2px solid var(--border);
+border-radius:8px;padding:5px 16px;cursor:pointer;font:inherit;font-weight:600}
+.btn:hover{background:var(--surface)}
+footer{color:var(--dim);font-size:13px;margin-top:36px;border-top:2px solid var(--border);padding-top:10px}
+.empty{color:var(--dim);font-style:italic}
+.profilegrid{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:8px 0 22px}
+.profilegrid label{display:flex;flex:1 1 150px;min-width:0;flex-direction:column;gap:3px;font-size:13px;color:var(--dim)}
+.profilegrid input{width:100%}
+.profileclear{position:relative;flex:none}
+#p-msg{position:absolute;left:0;top:calc(100% + 4px);white-space:nowrap;font-size:13px}
+.consent{margin:14px 0 4px}.consent label{display:flex;gap:9px;align-items:center;font-weight:700;cursor:pointer}.consent input{width:20px;height:20px;accent-color:var(--accent)}.consent p{margin:4px 0 0 29px;color:var(--dim);font-size:13px}
+.csvtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.csvtools label.btn{display:inline-flex;align-items:center;min-height:2.25rem;box-sizing:border-box}
+.proposalgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:12px;margin:10px 0}
+.proposalgrid label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--dim);min-width:0}
+.proposalgrid input,.proposalgrid select,.proposalgrid textarea{width:100%}
+.proposalgrid .wide{grid-column:1/-1}
+.proposalactions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.peoplegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:14px;margin-top:12px}
+.personcard{background:var(--surface-2);border:2px solid var(--border);border-radius:var(--radius);padding:12px 14px;min-width:0}
+.personcard .who{font-size:1.15rem;font-weight:700;overflow-wrap:anywhere}
+.personcard .overall{font-size:1.7rem;font-weight:700;line-height:1.1;margin-top:8px}
+.personstats{margin:8px 0 0;padding:0}.personstats li{border-top:1px solid var(--surface);justify-content:space-between}
+.demotag{font-size:12px;font-weight:700;color:var(--accent);border:2px solid var(--accent);border-radius:999px;padding:0 7px;white-space:nowrap;vertical-align:2px}
+.card .who{font-size:1.3rem;font-weight:700}
+.card .where{color:var(--dim)}
+.cardstats{display:flex;gap:26px;flex-wrap:wrap;margin-top:8px}
+.chips{margin-top:8px;line-height:2.2}
+.chip{font-size:12px;border:2px solid var(--green);color:var(--green);border-radius:999px;
+padding:1px 9px;margin-right:5px;white-space:nowrap;background:var(--surface-2)}
+table.badges{border-collapse:collapse;width:100%;margin-top:8px}
+table.badges td{border-top:1px solid var(--surface-2);padding:6px 8px 6px 2px;vertical-align:top}
+table.badges .bname{font-weight:700}
+table.badges .bdesc{color:var(--dim)}
+table.badges tr.locked{color:var(--dim)}
+.bstate{font-size:12px;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+tr.earned .bstate{color:var(--green);font-weight:700}
+details{margin-top:10px}summary{cursor:pointer;color:var(--steel);min-height:2.25rem}
+.dicon{width:18px;height:18px;vertical-align:-3px;margin-right:6px;shape-rendering:crispEdges;color:var(--text)}
+header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,rgba(18,21,28,.12) 0%,rgba(56,189,248,.55) 28%,rgba(52,211,153,.48) 50%,rgba(244,114,182,.5) 72%,rgba(18,21,28,.12) 100%) 1}
+.domain,section.dim,.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),var(--shadow)}
+#theme-toggle,.domain button,.tabs button,.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),2px 2px 0 rgba(18,21,28,.1)}
+#theme-toggle[aria-pressed=true],.domain button[aria-selected=true],.tabs button[aria-selected=true]{background:linear-gradient(180deg,#4b7096 0%,#334f6d 100%);border-color:#2a435d;color:#fff}
+#theme-toggle:hover,.domain button:hover,.tabs button:hover,.btn:hover{border-color:#8fa3ba;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 12px rgba(56,189,248,.22),0 0 6px rgba(244,114,182,.16),2px 2px 0 rgba(18,21,28,.12)}
+.bar>i{background:linear-gradient(90deg,#334f6d 0%,#38bdf8 45%,#34d399 75%,#f472b6 100%)}
+.chip{border-color:rgba(59,91,124,.35);color:#1e293b;background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(56,189,248,.1) 50%,rgba(244,114,182,.1))}
+:root[data-theme='dark'] header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,rgba(255,255,255,.16) 0%,rgba(90,210,255,.45) 28%,rgba(120,255,175,.4) 50%,rgba(255,115,175,.42) 72%,rgba(255,255,255,.18) 100%) 1}
+:root[data-theme='dark'] .domain,:root[data-theme='dark'] section.dim,:root[data-theme='dark'] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),var(--shadow)}
+:root[data-theme='dark'] #theme-toggle,:root[data-theme='dark'] .domain button,:root[data-theme='dark'] .tabs button,:root[data-theme='dark'] .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),3px 3px 0 rgba(0,0,0,.85)}
+:root[data-theme='dark'] #theme-toggle[aria-pressed=true],:root[data-theme='dark'] .domain button[aria-selected=true],:root[data-theme='dark'] .tabs button[aria-selected=true]{background:linear-gradient(180deg,#406286 0%,#2b425c 100%);border-color:#5a7fa6;color:#f5f5f7}
+:root[data-theme='dark'] #theme-toggle:hover,:root[data-theme='dark'] .domain button:hover,:root[data-theme='dark'] .tabs button:hover,:root[data-theme='dark'] .btn:hover{border-color:rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 14px rgba(100,215,255,.18),0 0 8px rgba(255,120,185,.15),3px 3px 0 rgba(0,0,0,.9)}
+:root[data-theme='dark'] .bar>i{background:linear-gradient(90deg,#f5f5f7 0%,#7ce0ff 42%,#8effbe 72%,#ff8ab8 100%)}
+:root[data-theme='dark'] .chip{border-color:rgba(255,255,255,.35);color:#f5f5f7;background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(110,215,255,.08) 50%,rgba(255,130,190,.08))}
+.chip .dicon{width:14px;height:14px;vertical-align:-2px;margin-right:4px;color:var(--green)}
+.bname .dicon{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
+.ic-accent{fill:var(--green)}.ic-paper{fill:var(--surface)}
+@media (max-width:560px){h1{font-size:1.6rem}.sub{font-size:14px}
+table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;right:0}}
+</style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <div>
+      <h1>Progression</h1>
+      <p class="sub">Track what you've finished. Saved locally — no account.</p>
+    </div>
+    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Toggle theme">☾</button>
+  </header>
+  <section class="dim" aria-label="Domains">
+    <h2>◈ Domains</h2>
+    <p class="muted">Filter catalogs by domain; progress never double-counts.</p>
+    <div class="domains" id="domains"></div>
+  </section>
+
+  <section class="dim" aria-label="Your profile">
+    <h2>◎ Profile <span class="muted">(optional)</span></h2>
+    <p class="muted">Name &amp; location for your summary card.</p>
+    <div class="profilegrid">
+      <label>Name<input type="text" id="p-name" maxlength="40" placeholder="e.g. Bookwyrm" autocomplete="off"></label>
+      <label>City<input type="text" id="p-city" maxlength="60" placeholder="e.g. Kent" autocomplete="off"></label>
+      <label>Region / Country<input type="text" id="p-region" maxlength="60" placeholder="e.g. WA, USA" autocomplete="off"></label>
+      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Clear profile">✕ Clear</button> <span class="muted" id="p-msg" role="status"></span></div>
+    </div>
+    <div class="consent">
+      <label><input type="checkbox" id="p-store-info"> ✓ Share public summary</label>
+      <p>Logged and shared openly. Otherwise, use CSV below.</p>
+      <p><button class="btn" id="p-submit" type="button" disabled>↑ Store</button> <span class="muted" id="p-submit-msg" role="status"></span></p>
+    </div>
+  </section>
+
+  <div id="profilecard"></div>
+
+  <section class="dim" aria-label="People">
+    <h2>✦ People</h2>
+    <p class="muted">Shared progress summaries. No ranking.</p>
+    <p class="muted" id="people-status" role="status"></p>
+    <div class="peoplegrid" id="people"></div>
+  </section>
+
+  <section class="dim" aria-label="Contribute">
+    <h2>＋ Contribute</h2>
+    <p class="muted">Suggest an item or progression (<a href="CONTRIBUTING.md">guide</a>).</p>
+    <details>
+      <summary>＋ Item</summary>
+      <div class="proposalgrid">
+        <label>Saga / catalog<select id="proposal-item-catalog"></select></label>
+        <label>Dimension<select id="proposal-item-dimension"></select></label>
+        <label>Title<input type="text" id="proposal-item-title" maxlength="160" placeholder="Item title"></label>
+        <label>Year (optional)<input type="number" id="proposal-item-year" min="1800" max="2100" placeholder="e.g. 2008"></label>
+        <label class="wide">Note (optional)<textarea id="proposal-item-note" rows="3" maxlength="1000" placeholder="Why this belongs, edition/format details, or anything the maintainer should know"></textarea></label>
+        <label class="wide">Source (optional)<input type="text" id="proposal-item-source" maxlength="500" placeholder="Book, publisher, official page, or other source"></label>
+      </div>
+      <div class="proposalactions">
+        <button class="btn" id="proposal-item-submit" type="button">↑ Submit</button>
+        <button class="btn" id="proposal-item-download" type="button">↓ JSON</button>
+        <span class="muted" id="proposal-item-msg" role="status"></span>
+      </div>
+    </details>
+    <details>
+      <summary>＋ Progression</summary>
+      <div class="proposalgrid">
+        <label>Progression title<input type="text" id="proposal-progression-title" maxlength="120" placeholder="e.g. Shakespeare"></label>
+        <label>Category / domain suggestion<input type="text" id="proposal-progression-category" maxlength="120" placeholder="e.g. SagaProgress or TopicProgress"></label>
+        <label class="wide">Description<textarea id="proposal-progression-description" rows="3" maxlength="2000" placeholder="What complete set would people track?"></textarea></label>
+        <label class="wide">Dimensions (one per line)<textarea id="proposal-progression-dimensions" rows="4" placeholder="Books&#10;Movies&#10;Video games"></textarea></label>
+        <label class="wide">Starter items (optional, one per line)<textarea id="proposal-progression-starters" rows="4" placeholder="First item&#10;Second item"></textarea></label>
+        <label class="wide">Why it fits (optional)<textarea id="proposal-progression-why" rows="3" maxlength="2000" placeholder="Why this has a definable 100%"></textarea></label>
+      </div>
+      <div class="proposalactions">
+        <button class="btn" id="proposal-progression-submit" type="button">↑ Submit</button>
+        <button class="btn" id="proposal-progression-download" type="button">↓ JSON</button>
+        <span class="muted" id="proposal-progression-msg" role="status"></span>
+      </div>
+    </details>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
+  <div id="summary"></div>
+  <div class="controls">
+    <select id="filter" aria-label="Filter items">
+      <option value="all">☰ All</option>
+      <option value="todo">○ Todo</option>
+      <option value="done">✓ Done</option>
+    </select>
+    <input type="search" id="search" placeholder="⌕ Search…" aria-label="Search titles">
+  </div>
+  <div id="dims"></div>
+
+  <section class="dim" aria-label="Badges">
+    <h2>★ Badges</h2>
+    <p class="muted">Earned as you check items off.</p>
+    <div id="badges"></div>
+  </section>
+
+  <section class="dim">
+    <h2>⇄ Sync</h2>
+    <p class="muted">Export/import a code or CSV between browsers.</p>
+    <textarea id="code" rows="3" placeholder="Progress code"></textarea>
+    <p>
+      <button class="btn" id="export">↑ Export</button>
+      <button class="btn" id="import">↓ Import</button>
+      <span class="muted" id="codemsg" role="status"></span>
+    </p>
+    <div class="csvtools">
+      <button class="btn" id="download-csv" type="button">↓ CSV</button>
+      <label class="btn" for="upload-csv">↑ CSV</label>
+      <input id="upload-csv" type="file" accept=".csv,text/csv" hidden>
+      <span class="muted" id="csvmsg" role="status"></span>
+    </div>
+  </section>
+  <footer>Unofficial, fan-made, and not affiliated with or endorsed by Marvel, Disney, Lucasfilm, the Tolkien Estate, or any rights holder. Titles and facts only — no artwork. Data is community-contributed; see the project README to add titles, dimensions, catalogs, or domains.</footer>
+</main>
+<script src="data.js"></script>
+<script>
+'use strict';
+var KEY='universe100-progress-v1', PKEY='universe100-profile-v1', PIDKEY='progression-profile-id-v1';
+var progress={}, profile={name:'',city:'',region:'',storeInfo:false};
+try{progress=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){progress={}}
+try{var p=JSON.parse(localStorage.getItem(PKEY)||'{}');if(p&&typeof p==='object')profile={name:p.name||'',city:p.city||'',region:p.region||'',storeInfo:p.storeInfo===true}}catch(e){}
+var DATA=window.UNIVERSE_DATA||{domains:[],universes:[]};
+var domains=DATA.domains||[];
+var universes=DATA.universes||[];
+var currentDomain='all';
+var current=universes.length?universes[0].id:null;
+function domainName(id){var d=domains.filter(function(x){return x.id===id})[0];return d?d.name:id}
+function inDomain(u){return currentDomain==='all'||(u.domains||[]).indexOf(currentDomain)!==-1}
+function visibleUniverses(){return universes.filter(inDomain)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
+function saveProfile(){try{localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pct(done,total){return total?Math.round(done/total*1000)/10:0}
+function key(u,d,id){return u+'/'+d+'/'+id}
+
+
+/* ---- dimension icons: one per dimension type, never per title ----
+   Tiny hand-drawn inline SVGs (16x16 grid, currentColor ink + one accent).
+   A new dimension type needs no icon: it falls back to the generic
+   marker below. To add one, add a line to ICONS keyed by dimension id. */
+var ICONS={
+ 'movies':'<rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="4" width="2" height="2" fill="currentColor"/><rect x="4" y="7" width="2" height="2" fill="currentColor"/><rect x="4" y="10" width="2" height="2" fill="currentColor"/><rect x="10" y="4" width="2" height="2" fill="currentColor"/><rect x="10" y="7" width="2" height="2" fill="currentColor"/><rect x="10" y="10" width="2" height="2" fill="currentColor"/><rect x="7" y="5" width="2" height="6" class="ic-accent"/>',
+ 'movies-tv':'<rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="4" width="2" height="2" fill="currentColor"/><rect x="4" y="7" width="2" height="2" fill="currentColor"/><rect x="4" y="10" width="2" height="2" fill="currentColor"/><rect x="10" y="4" width="2" height="2" fill="currentColor"/><rect x="10" y="7" width="2" height="2" fill="currentColor"/><rect x="10" y="10" width="2" height="2" fill="currentColor"/><rect x="7" y="5" width="2" height="6" class="ic-accent"/>',
+ 'tv':'<path d="M5 2 L8 6 L11 2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="6" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="8" width="6" height="4" class="ic-accent"/><rect x="11" y="8" width="1.5" height="1.5" fill="currentColor"/><rect x="11" y="11" width="1.5" height="1.5" fill="currentColor"/>',
+ 'books':'<rect x="3" y="2" width="3" height="12" class="ic-accent"/><rect x="7" y="2" width="3" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="3" width="2.5" height="11" fill="currentColor" transform="rotate(8 12 14)"/><rect x="3" y="4" width="3" height="1.5" class="ic-paper"/>',
+ 'comic-books':'<path d="M2 3 h12 v7 h-7 l-3 3 v-3 h-2 z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><rect x="4.5" y="5.5" width="2" height="2" class="ic-accent"/><rect x="7.5" y="5.5" width="2" height="2" fill="currentColor"/><rect x="10.5" y="5.5" width="2" height="2" fill="currentColor"/>',
+ 'video-games':'<rect x="2" y="6" width="12" height="5" fill="currentColor"/><rect x="1" y="7" width="2" height="4" fill="currentColor"/><rect x="13" y="7" width="2" height="4" fill="currentColor"/><rect x="3" y="8" width="1" height="3" class="ic-paper"/><rect x="2" y="9" width="3" height="1" class="ic-paper"/><rect x="10" y="7" width="2" height="2" class="ic-accent"/><rect x="12" y="9" width="2" height="2" class="ic-paper"/>',
+ 'short-stories':'<rect x="5" y="2" width="9" height="11" class="ic-paper" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="4" width="9" height="11" class="ic-paper" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="7" width="5" height="1.5" class="ic-accent"/><rect x="4" y="10" width="5" height="1.5" fill="currentColor"/>',
+ '_generic':'<rect x="3" y="3" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="7" y="7" width="2" height="2" class="ic-accent"/>',
+ '_star':'<path d="M8 2 l1.8 3.8 4.2.5 -3 2.9 .8 4.1 L8 11.4 4.2 13.3 5 9.2 2 6.3 6.2 5.8z" class="ic-accent"/>'
+};
+ICONS['old-testament']=ICONS['books'];
+ICONS['new-testament']=ICONS['books'];
+function dimIcon(id){
+  return '<svg class="dicon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'+(ICONS[id]||ICONS['_generic'])+'</svg>';
+}
+
+/* ---- stats + badges (computed from progress; nothing stored) ---- */
+function computeStats(progressMap){
+  var source=progressMap||progress;
+  var per={}, totalDone=0, byDimType={}, universesTouched=0, dimTypesTouched={};
+  universes.forEach(function(u){
+    var tot=0,done=0,dims={};
+    u.dimensions.forEach(function(dim){
+      var d=dim.entries.filter(function(e){return source[key(u.id,dim.id,e.id)]}).length;
+      dims[dim.id]={name:dim.name,done:d,total:dim.entries.length};
+      tot+=dim.entries.length;done+=d;
+      byDimType[dim.id]=(byDimType[dim.id]||0)+d;
+      if(d>0)dimTypesTouched[dim.id]=1;
+    });
+    per[u.id]={name:u.name,done:done,total:tot,pct:pct(done,tot),dims:dims};
+    totalDone+=done;
+    if(done>0)universesTouched++;
+  });
+  var perDomain={};
+  domains.forEach(function(d){
+    var members=universes.filter(function(u){return (u.domains||[]).indexOf(d.id)!==-1});
+    var dd=0,tt=0;
+    members.forEach(function(u){dd+=per[u.id].done;tt+=per[u.id].total});
+    perDomain[d.id]={name:d.name,catalogs:members.length,done:dd,total:tt,pct:pct(dd,tt)};
+  });
+  return {per:per,perDomain:perDomain,totalDone:totalDone,byDimType:byDimType,
+          universesTouched:universesTouched,dimTypesTouched:Object.keys(dimTypesTouched).length};
+}
+function computeBadges(st){
+  var badges=[];
+  function add(name,desc,earned,icon){badges.push({name:name,desc:desc,earned:!!earned,icon:icon||'_star'})}
+  var milestones=[[25,'Explorer'],[50,'Adventurer'],[75,'Lorekeeper'],[100,'Completionist']];
+  universes.forEach(function(u){
+    var s=st.per[u.id];
+    milestones.forEach(function(m){
+      add(u.name+' '+m[1], 'Reach '+m[0]+'% of '+u.name+' (now '+s.pct+'%)', s.total>0&&s.pct>=m[0],'_star');
+    });
+    u.dimensions.forEach(function(dim){
+      var d=s.dims[dim.id];
+      if(d.total>0)add(dim.name+' Complete — '+u.name,'Finish every '+dim.name.toLowerCase()+' entry in '+u.name+' ('+d.done+'/'+d.total+')',d.done===d.total,dim.id);
+    });
+  });
+  add('First Steps','Check off your very first entry',st.totalDone>=1);
+  add('Getting Hooked','Check off 10 entries anywhere',st.totalDone>=10);
+  add('Marathoner','Check off 50 entries anywhere',st.totalDone>=50);
+  add('Century Club','Check off 100 entries anywhere',st.totalDone>=100);
+  add('The Archivist','Check off 250 entries anywhere',st.totalDone>=250);
+  add('Topic Hopper','Make progress in every catalog',universes.length>0&&st.universesTouched===universes.length);
+  add('Dimension Walker','Make progress in 4 different kinds of dimension',st.dimTypesTouched>=4);
+  add('Movie Marathon','Finish 25 movies',((st.byDimType['movies']||0)+(st.byDimType['movies-tv']||0))>=25,'movies');
+  add('Season Pass','Finish 10 TV entries',(st.byDimType['tv']||0)>=10,'tv');
+  add('Well Read','Finish 10 books',(st.byDimType['books']||0)>=10,'books');
+  add('Panel by Panel','Finish 50 comic book entries',(st.byDimType['comic-books']||0)>=50,'comic-books');
+  add('Player One','Finish 10 video games',(st.byDimType['video-games']||0)>=10,'video-games');
+  add('Short & Sweet','Finish 5 short stories',(st.byDimType['short-stories']||0)>=5,'short-stories');
+  return badges;
+}
+
+function renderProfileCard(st,badges){
+  var earned=badges.filter(function(b){return b.earned});
+  var where=[profile.city,profile.region].filter(Boolean).join(', ');
+  var stats=universes.map(function(u){
+    var s=st.per[u.id];
+    return '<div><div class="big" style="font-size:1.4rem">'+s.pct+'%</div><div class="muted">'+esc(u.name)+'<br>'+s.done+' of '+s.total+'<br>'+esc((u.domains||[]).map(domainName).join(' · '))+'</div></div>';
+  }).join('');
+  var chips=earned.slice(0,12).map(function(b){return '<span class="chip">'+dimIcon(b.icon)+esc(b.name)+'</span>'}).join('');
+  document.getElementById('profilecard').innerHTML='<div class="card">'
+    +'<div class="who">'+esc(profile.name||'Anonymous explorer')+'</div>'
+    +(where?'<div class="where">'+esc(where)+'</div>':'<div class="where">Location not shared — and that\'s fine.</div>')
+    +'<div class="cardstats">'+stats+'</div>'
+    +'<p class="muted" style="margin:10px 0 0">'+earned.length+' of '+badges.length+' badges earned · '+st.totalDone+' entries finished across all catalogs</p>'
+    +(chips?'<div class="chips">'+chips+'</div>':'')
+    +'</div>';
+}
+function renderBadges(badges){
+  function card(b){return '<tr class="'+(b.earned?'earned':'locked')+'"><td class="bstate">'+(b.earned?'earned':'locked')+'</td><td class="bname">'+dimIcon(b.icon)+esc(b.name)+'</td><td class="bdesc">'+esc(b.desc)+'</td></tr>'}
+  var earned=badges.filter(function(b){return b.earned}), locked=badges.filter(function(b){return !b.earned});
+  document.getElementById('badges').innerHTML=
+    (earned.length?'<table class="badges">'+earned.map(card).join('')+'</table>':'<p class="empty">None yet. Check off an entry to earn the first one.</p>')
+    +(locked.length?'<details><summary>'+locked.length+' locked badges</summary><table class="badges">'+locked.map(card).join('')+'</table></details>':'');
+}
+var peopleProfiles=Array.isArray(DATA.profiles)?DATA.profiles:[];
+function renderPeople(profiles,sourceLabel){
+  var people=(Array.isArray(profiles)?profiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
+  people.sort(function(a,b){return String(a.profile.name||'').localeCompare(String(b.profile.name||''))});
+  document.getElementById('people-status').textContent=sourceLabel||'';
+  if(!people.length){
+    document.getElementById('people').innerHTML='<p class="empty">No stored people yet.</p>';
+    return;
+  }
+  document.getElementById('people').innerHTML=people.map(function(person){
+    var map={};
+    (Array.isArray(person.progress)?person.progress:[]).forEach(function(k){map[k]=true});
+    var st=computeStats(map);
+    var total=universes.reduce(function(a,u){return a+st.per[u.id].total},0);
+    var earned=computeBadges(st).filter(function(b){return b.earned});
+    var where=[person.profile.city,person.profile.region].filter(Boolean).join(', ');
+    var stats=universes.map(function(u){
+      var s=st.per[u.id];
+      return '<li><span>'+esc(u.name)+'</span><span>'+s.pct+'% · '+s.done+' of '+s.total+'</span></li>';
+    }).join('');
+    var chips=earned.slice(0,6).map(function(b){return '<span class="chip">'+dimIcon(b.icon)+esc(b.name)+'</span>'}).join('');
+    return '<article class="personcard"><div class="who">'+esc(person.profile.name||'Anonymous explorer')
+      +(person.demo===true?' <span class="demotag">Demo</span>':'')+'</div>'
+      +'<div class="where">'+esc(where||'Location not shared')+'</div>'
+      +'<div class="overall">'+pct(st.totalDone,total)+'%</div>'
+      +'<div class="muted">'+st.totalDone+' of '+total+' entries across all catalogs</div>'
+      +'<ul class="personstats">'+stats+'</ul>'
+      +'<p class="muted">'+earned.length+' badges earned</p>'
+      +(chips?'<div class="chips">'+chips+'</div>':'')
+      +'</article>';
+  }).join('');
+}
+function loadPeople(){
+  renderPeople(peopleProfiles,peopleProfiles.some(function(p){return p.demo===true})
+    ?'Showing bundled demo people until stored profiles load.'
+    :'Showing bundled stored profiles.');
+  if(!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function')return;
+  fetch('/api/profiles',{headers:{accept:'application/json'}})
+    .then(function(r){return r.json().then(function(data){return {ok:r.ok,data:data}})})
+    .then(function(result){
+      if(result.ok&&result.data&&Array.isArray(result.data.profiles)){
+        peopleProfiles=result.data.profiles;
+        renderPeople(peopleProfiles,'Stored people loaded from GitHub profile files.');
+      }
+    })
+    .catch(function(){/* Preview/file/GitHub Pages fallback stays visible. */});
+}
+function proposalLines(id){
+  return document.getElementById(id).value.split(/\n|,/).map(function(x){return x.trim()}).filter(Boolean);
+}
+function itemProposal(){
+  var year=document.getElementById('proposal-item-year').value;
+  return {type:'item',
+    catalogId:document.getElementById('proposal-item-catalog').value,
+    dimensionId:document.getElementById('proposal-item-dimension').value,
+    title:document.getElementById('proposal-item-title').value.trim(),
+    year:year===''?null:Number(year),
+    note:document.getElementById('proposal-item-note').value.trim(),
+    source:document.getElementById('proposal-item-source').value.trim()};
+}
+function progressionProposal(){
+  return {type:'progression',
+    title:document.getElementById('proposal-progression-title').value.trim(),
+    category:document.getElementById('proposal-progression-category').value.trim(),
+    description:document.getElementById('proposal-progression-description').value.trim(),
+    dimensions:proposalLines('proposal-progression-dimensions'),
+    starterItems:proposalLines('proposal-progression-starters'),
+    why:document.getElementById('proposal-progression-why').value.trim()};
+}
+function validateProposal(kind,payload){
+  if(kind==='item'){
+    if(!payload.catalogId||!payload.dimensionId)return 'Choose a saga/catalog and dimension.';
+    if(!payload.title)return 'Enter the item title.';
+    if(payload.year!==null&&(!Number.isInteger(payload.year)||payload.year<1800||payload.year>2100))return 'Year must be between 1800 and 2100.';
+  }else{
+    if(!payload.title)return 'Enter the progression title.';
+    if(!payload.description)return 'Describe the complete set people would track.';
+    if(!payload.dimensions.length)return 'Add at least one dimension.';
+  }
+  return '';
+}
+function downloadProposal(kind,payload){
+  var blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json;charset=utf-8'});
+  var url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='progression-'+kind+'-proposal.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},1000);
+}
+function submitProposal(kind,endpoint,payload,msg,button){
+  var problem=validateProposal(kind,payload);
+  if(problem){msg.textContent=problem;return}
+  button.disabled=true;msg.textContent='Submitting proposal…';
+  fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(res){return res.text().then(function(text){
+      var data=null;try{data=JSON.parse(text)}catch(e){}
+      if(res.ok&&data&&data.ok){
+        var label=data.kind==='pull-request'?'pull request':(data.kind==='issue'?'GitHub issue':'proposal');
+        if(data.url&&/^https:\/\/github\.com\//.test(data.url)){
+          msg.innerHTML='Proposal submitted for maintainer review: <a href="'+esc(data.url)+'" target="_blank" rel="noopener">'+label+(data.number?' #'+esc(data.number):'')+'</a>.';
+        }else{
+          msg.textContent='Proposal submitted for maintainer review as a '+label+'.';
+        }
+      }else if(res.status===404||res.status===503||(data&&data.code==='backend_not_configured')){
+        msg.textContent='Backend not configured yet, so nothing was submitted. Download the proposal JSON and submit it later.';
+      }else{
+        msg.textContent=(data&&data.error)?('Could not submit proposal: '+data.error):'Could not submit proposal. Download the proposal JSON instead.';
+      }
+    })})
+    .catch(function(){msg.textContent='Backend not configured yet, so nothing was submitted. Download the proposal JSON and submit it later.'})
+    .then(function(){button.disabled=false});
+}
+function syncProposalDimensions(){
+  var catalogId=document.getElementById('proposal-item-catalog').value;
+  var catalog=universes.filter(function(u){return u.id===catalogId})[0];
+  var dimensionSelect=document.getElementById('proposal-item-dimension');
+  dimensionSelect.innerHTML=catalog?catalog.dimensions.map(function(d){
+    return '<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>';
+  }).join(''):'';
+  if(catalog&&catalog.dimensions.length&&!dimensionSelect.value)dimensionSelect.value=catalog.dimensions[0].id;
+}
+function initProposals(){
+  var catalogSelect=document.getElementById('proposal-item-catalog');
+  catalogSelect.innerHTML=universes.map(function(u){
+    return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>';
+  }).join('');
+  if(universes.length&&!catalogSelect.value)catalogSelect.value=universes[0].id;
+  syncProposalDimensions();
+  catalogSelect.addEventListener('change',syncProposalDimensions);
+  document.getElementById('proposal-item-download').addEventListener('click',function(){
+    var payload=itemProposal(),msg=document.getElementById('proposal-item-msg'),problem=validateProposal('item',payload);
+    if(problem){msg.textContent=problem;return}
+    downloadProposal('item',payload);msg.textContent='Proposal JSON downloaded.';
+  });
+  document.getElementById('proposal-progression-download').addEventListener('click',function(){
+    var payload=progressionProposal(),msg=document.getElementById('proposal-progression-msg'),problem=validateProposal('progression',payload);
+    if(problem){msg.textContent=problem;return}
+    downloadProposal('progression',payload);msg.textContent='Proposal JSON downloaded.';
+  });
+  document.getElementById('proposal-item-submit').addEventListener('click',function(){
+    submitProposal('item','/api/propose-item',itemProposal(),document.getElementById('proposal-item-msg'),this);
+  });
+  document.getElementById('proposal-progression-submit').addEventListener('click',function(){
+    submitProposal('progression','/api/propose-progression',progressionProposal(),document.getElementById('proposal-progression-msg'),this);
+  });
+}
+function renderDomains(st){
+  var allDone=st.totalDone, allTotal=universes.reduce(function(a,u){return a+st.per[u.id].total},0);
+  var html='<div class="domain"><button data-d="all" aria-selected="'+(currentDomain==='all')+'">All of Progression</button>'
+    +' <span class="dmeta">'+universes.length+' catalogs · '+pct(allDone,allTotal)+'% · '+allDone+' of '+allTotal+' entries</span>'
+    +'<p>Every domain and catalog together.</p></div>';
+  var hiddenDomainCards={'canon-progress':1,'topic-progress':1,'place-progress':1};
+  html+=domains.filter(function(d){return !hiddenDomainCards[d.id]}).map(function(d){
+    var s=st.perDomain[d.id]||{catalogs:0,done:0,total:0,pct:0};
+    var meta=s.catalogs+(s.catalogs===1?' catalog':' catalogs')+' · '+s.pct+'% · '+s.done+' of '+s.total+' entries';
+    return '<div class="domain"><button data-d="'+esc(d.id)+'" aria-selected="'+(currentDomain===d.id)+'">'+esc(d.name)+'</button>'
+      +' <span class="dmeta">'+esc(meta)+'</span><p>'+esc(d.description)+'</p></div>';
+  }).join('');
+  html+='<div class="domain"><p>Future progress categories may be added, see <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> to contribute ideas and new options</p></div>';
+  document.getElementById('domains').innerHTML=html;
+}
+function renderTabs(){
+  var vis=visibleUniverses();
+  document.getElementById('tabs').innerHTML=vis.length?vis.map(function(u){
+    return '<button data-u="'+esc(u.id)+'" aria-selected="'+(u.id===current)+'">'+esc(u.name)+'</button>';
+  }).join(''):'<span class="muted">No catalogs in this domain yet.</span>';
+}
+function render(){
+  var st=computeStats(), badges=computeBadges(st);
+  renderDomains(st);
+  var vis=visibleUniverses();
+  if(vis.length&&!vis.some(function(u){return u.id===current}))current=vis[0].id;
+  renderTabs();
+  renderProfileCard(st,badges);
+  renderBadges(badges);
+  var u=universes.filter(function(x){return x.id===current})[0];
+  var filter=document.getElementById('filter').value;
+  var q=document.getElementById('search').value.trim().toLowerCase();
+  if(!u||!inDomain(u)){document.getElementById('summary').innerHTML='';document.getElementById('dims').innerHTML='<p class="empty">No catalogs in this domain yet. This front door is open: propose the first catalog for it in a pull request (see CONTRIBUTING.md).</p>';return}
+  var tot=0,done=0,html='';
+  u.dimensions.forEach(function(dim){
+    var dDone=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
+    tot+=dim.entries.length;done+=dDone;
+    var rows=dim.entries.filter(function(e){
+      var isDone=!!progress[key(u.id,dim.id,e.id)];
+      if(filter==='done'&&!isDone)return false;
+      if(filter==='todo'&&isDone)return false;
+      if(q&&e.title.toLowerCase().indexOf(q)===-1)return false;
+      return true;
+    }).map(function(e){
+      var k=key(u.id,dim.id,e.id),isDone=!!progress[k];
+      return '<li class="'+(isDone?'done':'')+'"><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'">'
+        +'<label for="cb-'+esc(k)+'">'+esc(e.title)
+        +(e.format?' <span class="tag">'+esc(e.format)+'</span>':'')
+        +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'
+        +'<span class="year">'+(e.year||'')+'</span></li>';
+    }).join('');
+    html+='<section class="dim"><div class="dimhead"><h2>'+dimIcon(dim.id)+esc(dim.name)+'</h2>'
+      +'<span class="muted">'+dDone+' / '+dim.entries.length+' · '+pct(dDone,dim.entries.length)+'%</span></div>'
+      +'<div class="bar"><i style="width:'+pct(dDone,dim.entries.length)+'%"></i></div>'
+      +(dim.description?'<p class="muted">'+esc(dim.description)+'</p>':'')
+      +(dim.entries.length?('<ul>'+rows+'</ul>'+(rows?'':'<p class="empty">Nothing matches the current filter.</p>'))
+                           :'<p class="empty">No entries yet — this dimension is waiting for its first contribution.</p>')
+      +'</section>';
+  });
+  document.getElementById('summary').innerHTML='<p class="muted" style="margin-bottom:2px">'
+    +esc((u.domains||[]).map(domainName).join(' · '))+' — '+esc(u.description)+'</p>'
+    +'<div><span class="big">'+pct(done,tot)+'%</span> <span class="muted">of '+esc(u.name)+' · '+done+' of '+tot+' entries</span></div>'
+    +'<div class="bar"><i style="width:'+pct(done,tot)+'%"></i></div>';
+  document.getElementById('dims').innerHTML=html;
+}
+document.getElementById('domains').addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-d]');if(b){currentDomain=b.dataset.d;render()}
+});
+document.getElementById('tabs').addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-u]');if(b){current=b.dataset.u;render()}
+});
+document.getElementById('dims').addEventListener('change',function(ev){
+  var cb=ev.target.closest('input[type=checkbox][data-k]');if(!cb)return;
+  if(cb.checked)progress[cb.dataset.k]=1;else delete progress[cb.dataset.k];
+  save();render();
+});
+document.getElementById('filter').addEventListener('change',render);
+document.getElementById('search').addEventListener('input',render);
+
+/* profile inputs. storeInfo is the user's opt-in consent flag.
+   Checking it only enables the explicit “Store my info” submit action;
+   that action posts to the optional Cloudflare Pages Function, which
+   commits one JSON profile file to GitHub. Without that backend, the
+   client reports that nothing was stored and offers the CSV path. */
+var pName=document.getElementById('p-name'),pCity=document.getElementById('p-city'),pRegion=document.getElementById('p-region'),pStoreInfo=document.getElementById('p-store-info'),pSubmit=document.getElementById('p-submit');
+var profileId='';
+try{profileId=localStorage.getItem(PIDKEY)||''}catch(e){}
+if(!/^[A-Za-z0-9_-]{16,80}$/.test(profileId)){
+  profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('profile-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14));
+  try{localStorage.setItem(PIDKEY,profileId)}catch(e){}
+}
+function syncProfileInputs(){
+  pName.value=profile.name;pCity.value=profile.city;pRegion.value=profile.region;
+  pStoreInfo.checked=profile.storeInfo===true;
+  pSubmit.disabled=!pStoreInfo.checked;
+}
+syncProfileInputs();
+function profileChanged(){
+  profile={name:pName.value.trim(),city:pCity.value.trim(),region:pRegion.value.trim(),storeInfo:pStoreInfo.checked};
+  pSubmit.disabled=!profile.storeInfo;
+  saveProfile();render();
+  document.getElementById('p-msg').textContent='Saved in this browser.';
+}
+[pName,pCity,pRegion].forEach(function(el){el.addEventListener('input',profileChanged)});
+pStoreInfo.addEventListener('change',profileChanged);
+document.getElementById('p-clear').addEventListener('click',function(){
+  profile={name:'',city:'',region:'',storeInfo:false};syncProfileInputs();
+  saveProfile();render();
+  document.getElementById('p-msg').textContent='Profile cleared.';
+});
+pSubmit.addEventListener('click',function(){
+  var msg=document.getElementById('p-submit-msg');
+  if(!profile.storeInfo){msg.textContent='Select “Yes, store the above info” first, or download your data as a CSV.';return}
+  var st=computeStats();
+  var payload={consent:true,profileId:profileId,
+    profile:{name:profile.name,city:profile.city,region:profile.region},
+    progress:Object.keys(progress).filter(function(k){return progress[k]}),
+    summary:universes.map(function(u){var x=st.per[u.id];return {universe:u.id,domains:u.domains||[],pct:x.pct,done:x.done,total:x.total}})};
+  pSubmit.disabled=true;msg.textContent='Storing…';
+  fetch('/api/submit-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(res){return res.text().then(function(text){
+      var data=null;try{data=JSON.parse(text)}catch(e){}
+      if(res.ok&&data&&data.ok){
+        msg.textContent='Stored as '+(data.path||'a profile file on GitHub')+'.';
+        loadPeople();
+      }else if(res.status===404||res.status===503||(data&&data.code==='backend_not_configured')){
+        msg.textContent='Backend not configured yet, so nothing was stored. Download your data as a CSV below and upload it later.';
+      }else{
+        msg.textContent=(data&&data.error)?('Could not store your info: '+data.error):'Could not store your info. Download your data as a CSV below instead.';
+      }
+    })})
+    .catch(function(){msg.textContent='Backend not configured yet, so nothing was stored. Download your data as a CSV below and upload it later.'})
+    .then(function(){pSubmit.disabled=!profile.storeInfo});
+});
+
+document.getElementById('export').addEventListener('click',function(){
+  var st=computeStats(), badges=computeBadges(st).filter(function(b){return b.earned}).map(function(b){return b.name});
+  var payload={v:2,progress:progress,profile:profile,profileId:profileId,badges:badges,
+    summary:universes.map(function(u){var s=st.per[u.id];return {universe:u.id,domains:u.domains||[],pct:s.pct,done:s.done,total:s.total}})};
+  document.getElementById('code').value=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  document.getElementById('codemsg').textContent='Copy that code somewhere safe. It contains your progress, profile, and badges — nothing else.';
+});
+document.getElementById('import').addEventListener('click',function(){
+  try{
+    var obj=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));
+    if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new Error('bad');
+    if(obj.v===2&&obj.progress&&typeof obj.progress==='object'){
+      progress=obj.progress;
+      if(obj.profile&&typeof obj.profile==='object'){
+        profile={name:String(obj.profile.name||''),city:String(obj.profile.city||''),region:String(obj.profile.region||''),storeInfo:obj.profile.storeInfo===true};
+        if(typeof obj.profileId==='string'&&/^[A-Za-z0-9_-]{16,80}$/.test(obj.profileId)){
+          profileId=obj.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}
+        }
+        syncProfileInputs();saveProfile();
+      }
+    }else{
+      progress=obj; /* v1 code: bare progress map */
+    }
+    save();render();
+    document.getElementById('codemsg').textContent='Imported.';
+  }catch(e){document.getElementById('codemsg').textContent='That code did not parse — check it and try again.'}
+});
+
+/* CSV download/upload: a portable alternative to the export code.
+   Profile/consent rows come first, then one row per checked entry.
+   IDs are authoritative on import; names/titles make the file readable. */
+function csvCell(v){
+  v=String(v==null?'':v);
+  return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+}
+function makeCsv(){
+  var rows=[['type','key','value','catalog_id','catalog_name','dimension_id','dimension_name','entry_id','entry_title','done']];
+  rows.push(['profile','name',profile.name,'','','','','','','']);
+  rows.push(['profile','city',profile.city,'','','','','','','']);
+  rows.push(['profile','region',profile.region,'','','','','','','']);
+  rows.push(['profile','store_info',profile.storeInfo?'yes':'no','','','','','','','']);
+  rows.push(['profile','profile_id',profileId,'','','','','','','']);
+  var lookup={};
+  universes.forEach(function(u){u.dimensions.forEach(function(dim){dim.entries.forEach(function(e){
+    lookup[key(u.id,dim.id,e.id)]={catalog:u,dimension:dim,entry:e};
+  })})});
+  Object.keys(progress).filter(function(k){return progress[k]}).sort().forEach(function(k){
+    var hit=lookup[k];
+    if(hit){
+      rows.push(['progress',k,'1',hit.catalog.id,hit.catalog.name,hit.dimension.id,hit.dimension.name,hit.entry.id,hit.entry.title,'1']);
+    }else{
+      var parts=k.split('/');
+      rows.push(['progress',k,'1',parts[0]||'','',parts[1]||'','',parts.slice(2).join('/'),'','1']);
+    }
+  });
+  return rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n')+'\r\n';
+}
+function parseCsv(text){
+  var rows=[],row=[],cell='',quoted=false,i,c;
+  text=String(text||'').replace(/^\uFEFF/,'');
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(quoted){
+      if(c==='"'){
+        if(text[i+1]==='"'){cell+='"';i++}else quoted=false;
+      }else cell+=c;
+    }else if(c==='"'&&cell===''){
+      quoted=true;
+    }else if(c===','){
+      row.push(cell);cell='';
+    }else if(c==='\n'||c==='\r'){
+      if(c==='\r'&&text[i+1]==='\n')i++;
+      row.push(cell);cell='';
+      if(row.length>1||row[0]!=='')rows.push(row);
+      row=[];
+    }else cell+=c;
+  }
+  if(quoted)throw new Error('unterminated quoted CSV field');
+  if(cell!==''||row.length){row.push(cell);if(row.length>1||row[0]!=='')rows.push(row)}
+  return rows;
+}
+function importCsv(text){
+  var rows=parseCsv(text);
+  if(!rows.length||rows[0][0]!=='type'||rows[0][1]!=='key'||rows[0][2]!=='value')throw new Error('not a Progression CSV');
+  var nextProfile={name:'',city:'',region:'',storeInfo:false},nextProfileId='',nextProgress={},sawProfile=false;
+  rows.slice(1).forEach(function(r){
+    if(r[0]==='profile'){
+      sawProfile=true;
+      if(r[1]==='name')nextProfile.name=String(r[2]||'');
+      else if(r[1]==='city')nextProfile.city=String(r[2]||'');
+      else if(r[1]==='region')nextProfile.region=String(r[2]||'');
+      else if(r[1]==='store_info')nextProfile.storeInfo=/^(yes|true|1)$/i.test(String(r[2]||'').trim());
+      else if(r[1]==='profile_id'&&/^[A-Za-z0-9_-]{16,80}$/.test(String(r[2]||'')))nextProfileId=String(r[2]);
+    }else if(r[0]==='progress'){
+      var k=r[1]||key(r[3],r[5],r[7]);
+      if(k&&!/^(0|no|false)$/i.test(String(r[9]||r[2]||'1').trim()))nextProgress[k]=1;
+    }
+  });
+  if(!sawProfile&&!Object.keys(nextProgress).length)throw new Error('empty Progression CSV');
+  profile=nextProfile;progress=nextProgress;
+  if(nextProfileId){profileId=nextProfileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
+  syncProfileInputs();saveProfile();save();render();
+}
+document.getElementById('download-csv').addEventListener('click',function(){
+  var blob=new Blob([makeCsv()],{type:'text/csv;charset=utf-8'});
+  var url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='progression-data.csv';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  document.getElementById('csvmsg').textContent='CSV downloaded.';
+});
+document.getElementById('upload-csv').addEventListener('change',function(ev){
+  var file=ev.target.files&&ev.target.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{importCsv(String(reader.result||''));document.getElementById('csvmsg').textContent='CSV uploaded and imported.'}
+    catch(e){document.getElementById('csvmsg').textContent='That CSV did not parse — check it and try again.'}
+    ev.target.value='';
+  };
+  reader.onerror=function(){document.getElementById('csvmsg').textContent='That CSV could not be read.';ev.target.value=''};
+  reader.readAsText(file);
+});
+/* light/dark theme: first visit follows the system (set pre-paint in
+   <head>); a manual choice is stored under its own key and never
+   touches progress/profile storage. */
+var TKEY='progression-theme-v1';
+var themeBtn=document.getElementById('theme-toggle');
+function applyTheme(t,store){
+  document.documentElement.setAttribute('data-theme',t);
+  themeBtn.textContent=(t==='dark'?'☀':'☾');
+  themeBtn.setAttribute('aria-pressed',String(t==='dark'));
+  themeBtn.setAttribute('aria-label','Switch to '+(t==='dark'?'light':'dark')+' mode');
+  themeBtn.setAttribute('title','Switch to '+(t==='dark'?'light':'dark')+' mode');
+  if(store){try{localStorage.setItem(TKEY,t)}catch(e){}}
+}
+applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light',false);
+themeBtn.addEventListener('click',function(){
+  applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true);
+});
+initProposals();
+render();
+loadPeople();
+</script>
+</body>
+</html>

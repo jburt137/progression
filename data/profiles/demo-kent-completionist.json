@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "profileId": "demo-kent-completionist",
+  "consent": true,
+  "demo": true,
+  "profile": {
+    "name": "Demo Kent Completionist",
+    "city": "Auburn",
+    "region": "WA, USA"
+  },
+  "progress": [
+    "lord-of-the-rings/books/the-fellowship-of-the-ring",
+    "lord-of-the-rings/books/the-hobbit",
+    "lord-of-the-rings/books/the-return-of-the-king",
+    "lord-of-the-rings/books/the-two-towers",
+    "lord-of-the-rings/movies/the-hobbit-rankin-bass-animated-tv-film",
+    "lord-of-the-rings/movies/the-lord-of-the-rings-ralph-bakshi-animated-film",
+    "lord-of-the-rings/movies/the-lord-of-the-rings-the-fellowship-of-the-ring",
+    "lord-of-the-rings/movies/the-lord-of-the-rings-the-return-of-the-king",
+    "lord-of-the-rings/movies/the-lord-of-the-rings-the-two-towers",
+    "lord-of-the-rings/movies/the-return-of-the-king-rankin-bass-animated-tv-film",
+    "star-wars/books/dark-force-rising-timothy-zahn",
+    "star-wars/books/han-solo-at-stars-end-brian-daley",
+    "star-wars/books/heir-to-the-empire-timothy-zahn",
+    "star-wars/books/splinter-of-the-mind-s-eye-alan-dean-foster",
+    "star-wars/books/the-last-command-timothy-zahn",
+    "star-wars/books/the-truce-at-bakura-kathy-tyers",
+    "star-wars/movies/rogue-one-a-star-wars-story",
+    "star-wars/movies/solo-a-star-wars-story",
+    "star-wars/movies/star-wars-episode-i-the-phantom-menace",
+    "star-wars/movies/star-wars-episode-ii-attack-of-the-clones",
+    "star-wars/movies/star-wars-episode-iii-revenge-of-the-sith",
+    "star-wars/movies/star-wars-episode-iv-a-new-hope",
+    "star-wars/movies/star-wars-episode-ix-the-rise-of-skywalker",
+    "star-wars/movies/star-wars-episode-v-the-empire-strikes-back",
+    "star-wars/movies/star-wars-episode-vi-return-of-the-jedi",
+    "star-wars/movies/star-wars-episode-vii-the-force-awakens",
+    "star-wars/movies/star-wars-episode-viii-the-last-jedi",
+    "star-wars/movies/star-wars-the-clone-wars",
+    "star-wars/tv/star-wars-clone-wars",
+    "star-wars/tv/star-wars-droids",
+    "star-wars/tv/star-wars-ewoks",
+    "star-wars/tv/star-wars-rebels",
+    "star-wars/tv/star-wars-resistance",
+    "star-wars/tv/star-wars-the-bad-batch",
+    "star-wars/tv/star-wars-the-clone-wars",
+    "star-wars/tv/the-mandalorian",
+    "star-wars/video-games/star-wars-dark-forces",
+    "star-wars/video-games/star-wars-episode-i-racer",
+    "star-wars/video-games/star-wars-rogue-squadron",
+    "star-wars/video-games/star-wars-shadows-of-the-empire",
+    "star-wars/video-games/star-wars-x-wing"
+  ],
+  "summary": [
+    {
+      "universe": "marvel",
+      "domains": [
+        "saga-progress"
+      ],
+      "pct": 0.0,
+      "done": 0,
+      "total": 563
+    },
+    {
+      "universe": "star-wars",
+      "domains": [
+        "saga-progress"
+      ],
+      "pct": 36.0,
+      "done": 31,
+      "total": 86
+    },
+    {
+      "universe": "lord-of-the-rings",
+      "domains": [
+        "saga-progress"
+      ],
+      "pct": 18.9,
+      "done": 10,
+      "total": 53
+    },
+    {
+      "universe": "bible",
+      "domains": [
+        "saga-progress",
+        "canon-progress"
+      ],
+      "pct": 0.0,
+      "done": 0,
+      "total": 66
+    }
+  ],
+  "submittedAt": "2026-12-24T08:31:00.000Z",
+  "updatedAt": "2026-12-24T08:31:00.000Z"
+}

@@ -1,0 +1,28 @@
+{
+  "dimension": "books",
+  "name": "Books",
+  "description": "What belongs in this dimension, in one sentence. Replace the placeholder entries below with real titles (facts only: title, year, type, order).",
+  "entries": [
+    {
+      "id": "example-book-one",
+      "title": "EXAMPLE — replace me (first book)",
+      "year": 2001,
+      "type": "book",
+      "order": 1
+    },
+    {
+      "id": "example-book-two",
+      "title": "EXAMPLE — replace me (second book)",
+      "year": 2003,
+      "type": "book",
+      "order": 2
+    },
+    {
+      "id": "example-book-three",
+      "title": "EXAMPLE — replace me (year unknown = null)",
+      "year": null,
+      "type": "book",
+      "order": 3
+    }
+  ]
+}

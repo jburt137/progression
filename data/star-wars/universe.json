@@ -1,0 +1,46 @@
+{
+  "id": "star-wars",
+  "name": "Star Wars",
+  "description": "A galaxy far, far away: films, TV, books, comics, games and short stories.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "movies",
+      "name": "Movies",
+      "file": "movies.json",
+      "count": 12
+    },
+    {
+      "id": "tv",
+      "name": "TV",
+      "file": "tv.json",
+      "count": 19
+    },
+    {
+      "id": "books",
+      "name": "Books",
+      "file": "books.json",
+      "count": 20
+    },
+    {
+      "id": "comic-books",
+      "name": "Comic Books",
+      "file": "comic-books.json",
+      "count": 9
+    },
+    {
+      "id": "video-games",
+      "name": "Video Games",
+      "file": "video-games.json",
+      "count": 18
+    },
+    {
+      "id": "short-stories",
+      "name": "Short Stories",
+      "file": "short-stories.json",
+      "count": 8
+    }
+  ]
+}

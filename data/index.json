@@ -1,0 +1,42 @@
+{
+  "domains": [
+    {
+      "id": "saga-progress",
+      "name": "SagaProgress",
+      "description": "Long story worlds: franchises, series, and scripture read as one big saga."
+    },
+    {
+      "id": "canon-progress",
+      "name": "CanonProgress",
+      "description": "Complete works and canons: scripture, an author's whole shelf, a defined body of work."
+    },
+    {
+      "id": "topic-progress",
+      "name": "TopicProgress",
+      "description": "Subjects and study catalogs: how much of a topic you have completed."
+    },
+    {
+      "id": "place-progress",
+      "name": "PlaceProgress",
+      "description": "Places to visit: parks, landmarks, states, and other definable sets of places."
+    }
+  ],
+  "universes": [
+    {
+      "id": "marvel",
+      "manifest": "data/marvel/universe.json"
+    },
+    {
+      "id": "star-wars",
+      "manifest": "data/star-wars/universe.json"
+    },
+    {
+      "id": "lord-of-the-rings",
+      "manifest": "data/lord-of-the-rings/universe.json"
+    },
+    {
+      "id": "bible",
+      "manifest": "data/bible/universe.json"
+    }
+  ]
+}

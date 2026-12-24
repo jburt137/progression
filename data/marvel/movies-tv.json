@@ -1,0 +1,699 @@
+{
+  "dimension": "movies-tv",
+  "name": "Movies & TV",
+  "description": "MCU films, series, specials and One-Shots plus Fox X-Men films, in release order. Starter set seeded from a personal tracker; grow it by contribution.",
+  "entries": [
+    {
+      "id": "x-men",
+      "title": "X-Men",
+      "year": 2000,
+      "type": "movie",
+      "order": 1,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "x2",
+      "title": "X2",
+      "year": 2003,
+      "type": "movie",
+      "order": 2,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "x-men-the-last-stand",
+      "title": "X-Men: The Last Stand",
+      "year": 2006,
+      "type": "movie",
+      "order": 3,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "iron-man",
+      "title": "Iron Man",
+      "year": 2008,
+      "type": "movie",
+      "order": 4
+    },
+    {
+      "id": "the-incredible-hulk",
+      "title": "The Incredible Hulk",
+      "year": 2008,
+      "type": "movie",
+      "order": 5
+    },
+    {
+      "id": "x-men-origins-wolverine",
+      "title": "X-Men Origins: Wolverine",
+      "year": 2009,
+      "type": "movie",
+      "order": 6,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "iron-man-2",
+      "title": "Iron Man 2",
+      "year": 2010,
+      "type": "movie",
+      "order": 7
+    },
+    {
+      "id": "thor",
+      "title": "Thor",
+      "year": 2011,
+      "type": "movie",
+      "order": 8
+    },
+    {
+      "id": "x-men-first-class",
+      "title": "X-Men: First Class",
+      "year": 2011,
+      "type": "movie",
+      "order": 9,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "captain-america-the-first-avenger",
+      "title": "Captain America: The First Avenger",
+      "year": 2011,
+      "type": "movie",
+      "order": 10
+    },
+    {
+      "id": "marvel-studios-one-shot-the-consultant",
+      "title": "Marvel Studios One Shot: The Consultant",
+      "year": 2011,
+      "type": "short",
+      "order": 11
+    },
+    {
+      "id": "marvel-studios-one-shot-a-funny-thing-happened-on-the-way-to-thor-s-hammer",
+      "title": "Marvel Studios One Shot: A Funny Thing Happened on the Way to Thor's Hammer",
+      "year": 2011,
+      "type": "short",
+      "order": 12
+    },
+    {
+      "id": "the-avengers",
+      "title": "The Avengers",
+      "year": 2012,
+      "type": "movie",
+      "order": 13
+    },
+    {
+      "id": "marvel-studios-one-shot-item-47",
+      "title": "Marvel Studios One Shot: Item 47",
+      "year": 2012,
+      "type": "short",
+      "order": 14
+    },
+    {
+      "id": "iron-man-3",
+      "title": "Iron Man 3",
+      "year": 2013,
+      "type": "movie",
+      "order": 15
+    },
+    {
+      "id": "the-wolverine",
+      "title": "The Wolverine",
+      "year": 2013,
+      "type": "movie",
+      "order": 16,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "marvel-studios-one-shot-agent-carter",
+      "title": "Marvel Studios One Shot: Agent Carter",
+      "year": 2013,
+      "type": "short",
+      "order": 17
+    },
+    {
+      "id": "thor-the-dark-world",
+      "title": "Thor: The Dark World",
+      "year": 2013,
+      "type": "movie",
+      "order": 18
+    },
+    {
+      "id": "marvel-studios-one-shot-all-hail-the-king",
+      "title": "Marvel Studios One Shot: All Hail the King",
+      "year": 2014,
+      "type": "short",
+      "order": 19
+    },
+    {
+      "id": "captain-america-the-winter-soldier",
+      "title": "Captain America: The Winter Soldier",
+      "year": 2014,
+      "type": "movie",
+      "order": 20
+    },
+    {
+      "id": "x-men-days-of-future-past",
+      "title": "X-Men: Days of Future Past",
+      "year": 2014,
+      "type": "movie",
+      "order": 21,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "guardians-of-the-galaxy",
+      "title": "Guardians of the Galaxy",
+      "year": 2014,
+      "type": "movie",
+      "order": 22
+    },
+    {
+      "id": "daredevil-s1",
+      "title": "Daredevil S1",
+      "year": 2015,
+      "type": "tv",
+      "order": 23
+    },
+    {
+      "id": "avengers-age-of-ultron",
+      "title": "Avengers: Age of Ultron",
+      "year": 2015,
+      "type": "movie",
+      "order": 24
+    },
+    {
+      "id": "ant-man",
+      "title": "Ant-Man",
+      "year": 2015,
+      "type": "movie",
+      "order": 25
+    },
+    {
+      "id": "jessica-jones-s1",
+      "title": "Jessica Jones S1",
+      "year": 2015,
+      "type": "tv",
+      "order": 26
+    },
+    {
+      "id": "deadpool",
+      "title": "Deadpool",
+      "year": 2016,
+      "type": "movie",
+      "order": 27,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "daredevil-s2",
+      "title": "Daredevil S2",
+      "year": 2016,
+      "type": "tv",
+      "order": 28
+    },
+    {
+      "id": "captain-america-civil-war",
+      "title": "Captain America: Civil War",
+      "year": 2016,
+      "type": "movie",
+      "order": 29
+    },
+    {
+      "id": "x-men-apocalypse",
+      "title": "X-Men: Apocalypse",
+      "year": 2016,
+      "type": "movie",
+      "order": 30,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "luke-cage-s1",
+      "title": "Luke Cage S1",
+      "year": 2016,
+      "type": "tv",
+      "order": 31
+    },
+    {
+      "id": "doctor-strange",
+      "title": "Doctor Strange",
+      "year": 2016,
+      "type": "movie",
+      "order": 32
+    },
+    {
+      "id": "logan",
+      "title": "Logan",
+      "year": 2017,
+      "type": "movie",
+      "order": 33,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "iron-fist-s1",
+      "title": "Iron Fist S1",
+      "year": 2017,
+      "type": "tv",
+      "order": 34
+    },
+    {
+      "id": "guardians-of-the-galaxy-vol-2",
+      "title": "Guardians of the Galaxy Vol. 2",
+      "year": 2017,
+      "type": "movie",
+      "order": 35
+    },
+    {
+      "id": "spider-man-homecoming",
+      "title": "Spider-Man: Homecoming",
+      "year": 2017,
+      "type": "movie",
+      "order": 36
+    },
+    {
+      "id": "the-defenders",
+      "title": "The Defenders",
+      "year": 2017,
+      "type": "tv",
+      "order": 37
+    },
+    {
+      "id": "thor-ragnarok",
+      "title": "Thor: Ragnarok",
+      "year": 2017,
+      "type": "movie",
+      "order": 38
+    },
+    {
+      "id": "the-punisher-s1",
+      "title": "The Punisher S1",
+      "year": 2017,
+      "type": "tv",
+      "order": 39
+    },
+    {
+      "id": "black-panther",
+      "title": "Black Panther",
+      "year": 2018,
+      "type": "movie",
+      "order": 40
+    },
+    {
+      "id": "jessica-jones-s2",
+      "title": "Jessica Jones S2",
+      "year": 2018,
+      "type": "tv",
+      "order": 41
+    },
+    {
+      "id": "avengers-infinity-war",
+      "title": "Avengers: Infinity War",
+      "year": 2018,
+      "type": "movie",
+      "order": 42
+    },
+    {
+      "id": "deadpool-2",
+      "title": "Deadpool 2",
+      "year": 2018,
+      "type": "movie",
+      "order": 43,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "luke-cage-s2",
+      "title": "Luke Cage S2",
+      "year": 2018,
+      "type": "tv",
+      "order": 44
+    },
+    {
+      "id": "ant-man-and-the-wasp",
+      "title": "Ant-Man and the Wasp",
+      "year": 2018,
+      "type": "movie",
+      "order": 45
+    },
+    {
+      "id": "iron-fist-s2",
+      "title": "Iron Fist S2",
+      "year": 2018,
+      "type": "tv",
+      "order": 46
+    },
+    {
+      "id": "daredevil-s3",
+      "title": "Daredevil S3",
+      "year": 2018,
+      "type": "tv",
+      "order": 47
+    },
+    {
+      "id": "the-punisher-s2",
+      "title": "The Punisher S2",
+      "year": 2019,
+      "type": "tv",
+      "order": 48
+    },
+    {
+      "id": "captain-marvel",
+      "title": "Captain Marvel",
+      "year": 2019,
+      "type": "movie",
+      "order": 49
+    },
+    {
+      "id": "avengers-endgame",
+      "title": "Avengers: Endgame",
+      "year": 2019,
+      "type": "movie",
+      "order": 50
+    },
+    {
+      "id": "dark-phoenix",
+      "title": "Dark Phoenix",
+      "year": 2019,
+      "type": "movie",
+      "order": 51,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "jessica-jones-s3",
+      "title": "Jessica Jones S3",
+      "year": 2019,
+      "type": "tv",
+      "order": 52
+    },
+    {
+      "id": "spider-man-far-from-home",
+      "title": "Spider-Man: Far From Home",
+      "year": 2019,
+      "type": "movie",
+      "order": 53
+    },
+    {
+      "id": "the-new-mutants",
+      "title": "The New Mutants",
+      "year": 2020,
+      "type": "movie",
+      "order": 54,
+      "notes": "Fox X-Men"
+    },
+    {
+      "id": "wandavision",
+      "title": "WandaVision",
+      "year": 2021,
+      "type": "tv",
+      "order": 55
+    },
+    {
+      "id": "the-falcon-and-the-winter-soldier",
+      "title": "The Falcon and the Winter Soldier",
+      "year": 2021,
+      "type": "tv",
+      "order": 56
+    },
+    {
+      "id": "loki-s1",
+      "title": "Loki S1",
+      "year": 2021,
+      "type": "tv",
+      "order": 57
+    },
+    {
+      "id": "black-widow",
+      "title": "Black Widow",
+      "year": 2021,
+      "type": "movie",
+      "order": 58
+    },
+    {
+      "id": "what-if-s1",
+      "title": "What If...? S1",
+      "year": 2021,
+      "type": "tv",
+      "order": 59
+    },
+    {
+      "id": "shang-chi-and-the-legend-of-the-ten-rings",
+      "title": "Shang-Chi and the Legend of the Ten Rings",
+      "year": 2021,
+      "type": "movie",
+      "order": 60
+    },
+    {
+      "id": "eternals",
+      "title": "Eternals",
+      "year": 2021,
+      "type": "movie",
+      "order": 61
+    },
+    {
+      "id": "hawkeye",
+      "title": "Hawkeye",
+      "year": 2021,
+      "type": "tv",
+      "order": 62
+    },
+    {
+      "id": "spider-man-no-way-home",
+      "title": "Spider-Man: No Way Home",
+      "year": 2021,
+      "type": "movie",
+      "order": 63
+    },
+    {
+      "id": "moon-knight",
+      "title": "Moon Knight",
+      "year": 2022,
+      "type": "tv",
+      "order": 64
+    },
+    {
+      "id": "doctor-strange-in-the-multiverse-of-madness",
+      "title": "Doctor Strange in the Multiverse of Madness",
+      "year": 2022,
+      "type": "movie",
+      "order": 65
+    },
+    {
+      "id": "ms-marvel",
+      "title": "Ms. Marvel",
+      "year": 2022,
+      "type": "tv",
+      "order": 66
+    },
+    {
+      "id": "thor-love-and-thunder",
+      "title": "Thor: Love and Thunder",
+      "year": 2022,
+      "type": "movie",
+      "order": 67
+    },
+    {
+      "id": "i-am-groot-s1",
+      "title": "I Am Groot S1",
+      "year": 2022,
+      "type": "tv",
+      "order": 68
+    },
+    {
+      "id": "she-hulk-attorney-at-law",
+      "title": "She-Hulk: Attorney at Law",
+      "year": 2022,
+      "type": "tv",
+      "order": 69
+    },
+    {
+      "id": "werewolf-by-night",
+      "title": "Werewolf By Night",
+      "year": 2022,
+      "type": "special",
+      "order": 70
+    },
+    {
+      "id": "black-panther-wakanda-forever",
+      "title": "Black Panther: Wakanda Forever",
+      "year": 2022,
+      "type": "movie",
+      "order": 71
+    },
+    {
+      "id": "the-guardians-of-the-galaxy-holiday-special",
+      "title": "The Guardians of the Galaxy Holiday Special",
+      "year": 2022,
+      "type": "special",
+      "order": 72
+    },
+    {
+      "id": "ant-man-and-the-wasp-quantumania",
+      "title": "Ant-Man and the Wasp: Quantumania",
+      "year": 2023,
+      "type": "movie",
+      "order": 73
+    },
+    {
+      "id": "guardians-of-the-galaxy-vol-3",
+      "title": "Guardians of the Galaxy Vol. 3",
+      "year": 2023,
+      "type": "movie",
+      "order": 74
+    },
+    {
+      "id": "secret-invasion",
+      "title": "Secret Invasion",
+      "year": 2023,
+      "type": "tv",
+      "order": 75
+    },
+    {
+      "id": "i-am-groot-s2",
+      "title": "I Am Groot S2",
+      "year": 2023,
+      "type": "tv",
+      "order": 76
+    },
+    {
+      "id": "loki-s2",
+      "title": "Loki S2",
+      "year": 2023,
+      "type": "tv",
+      "order": 77
+    },
+    {
+      "id": "the-marvels",
+      "title": "The Marvels",
+      "year": 2023,
+      "type": "movie",
+      "order": 78
+    },
+    {
+      "id": "what-if-s2",
+      "title": "What If...? S2",
+      "year": 2023,
+      "type": "tv",
+      "order": 79
+    },
+    {
+      "id": "echo",
+      "title": "Echo",
+      "year": 2024,
+      "type": "tv",
+      "order": 80
+    },
+    {
+      "id": "deadpool-wolverine",
+      "title": "Deadpool & Wolverine",
+      "year": 2024,
+      "type": "movie",
+      "order": 81
+    },
+    {
+      "id": "agatha-all-along",
+      "title": "Agatha All Along",
+      "year": 2024,
+      "type": "tv",
+      "order": 82
+    },
+    {
+      "id": "what-if-s3",
+      "title": "What If...? S3",
+      "year": 2024,
+      "type": "tv",
+      "order": 83
+    },
+    {
+      "id": "captain-america-brave-new-world",
+      "title": "Captain America: Brave New World",
+      "year": 2025,
+      "type": "movie",
+      "order": 84
+    },
+    {
+      "id": "daredevil-born-again-s1",
+      "title": "Daredevil: Born Again S1",
+      "year": 2025,
+      "type": "tv",
+      "order": 85
+    },
+    {
+      "id": "thunderbolts",
+      "title": "Thunderbolts*",
+      "year": 2025,
+      "type": "movie",
+      "order": 86
+    },
+    {
+      "id": "ironheart",
+      "title": "Ironheart",
+      "year": 2025,
+      "type": "tv",
+      "order": 87
+    },
+    {
+      "id": "the-fantastic-four-first-steps",
+      "title": "The Fantastic Four: First Steps",
+      "year": 2025,
+      "type": "movie",
+      "order": 88
+    },
+    {
+      "id": "eyes-of-wakanda",
+      "title": "Eyes of Wakanda",
+      "year": 2025,
+      "type": "tv",
+      "order": 89
+    },
+    {
+      "id": "marvel-zombies",
+      "title": "Marvel Zombies",
+      "year": 2025,
+      "type": "tv",
+      "order": 90
+    },
+    {
+      "id": "wonder-man",
+      "title": "Wonder Man",
+      "year": 2026,
+      "type": "tv",
+      "order": 91
+    },
+    {
+      "id": "daredevil-born-again-s2",
+      "title": "Daredevil: Born Again S2",
+      "year": 2026,
+      "type": "tv",
+      "order": 92
+    },
+    {
+      "id": "the-punisher-one-last-kill",
+      "title": "The Punisher: One Last Kill",
+      "year": 2026,
+      "type": "special",
+      "order": 93
+    },
+    {
+      "id": "spider-man-brand-new-day",
+      "title": "Spider-Man: Brand New Day",
+      "year": 2026,
+      "type": "movie",
+      "order": 94
+    },
+    {
+      "id": "visionquest",
+      "title": "VisionQuest",
+      "year": 2026,
+      "type": "tv",
+      "order": 95
+    },
+    {
+      "id": "avengers-doomsday",
+      "title": "Avengers: Doomsday",
+      "year": 2026,
+      "type": "movie",
+      "order": 96
+    },
+    {
+      "id": "avengers-secret-wars",
+      "title": "Avengers: Secret Wars",
+      "year": 2027,
+      "type": "movie",
+      "order": 97
+    }
+  ]
+}

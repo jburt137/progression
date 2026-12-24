@@ -1,0 +1,23 @@
+{
+  "id": "bible",
+  "name": "The Bible",
+  "description": "The books of the Bible, Old and New Testament (standard Protestant canon as the starter set). Not every trackable thing is a fictional franchise: canon variants — Catholic deuterocanon, Orthodox canons, LDS standard works, and others — are exactly the kind of dimension or canon-field variant contributors can add, moderated by pull request like everything else.",
+  "domains": [
+    "saga-progress",
+    "canon-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "old-testament",
+      "name": "Old Testament",
+      "file": "old-testament.json",
+      "count": 39
+    },
+    {
+      "id": "new-testament",
+      "name": "New Testament",
+      "file": "new-testament.json",
+      "count": 27
+    }
+  ]
+}

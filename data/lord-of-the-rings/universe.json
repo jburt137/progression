@@ -1,0 +1,46 @@
+{
+  "id": "lord-of-the-rings",
+  "name": "Lord of the Rings",
+  "description": "Tolkien's Middle-earth across books, films, TV, games, comics and short tales.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "movies",
+      "name": "Movies",
+      "file": "movies.json",
+      "count": 10
+    },
+    {
+      "id": "tv",
+      "name": "TV",
+      "file": "tv.json",
+      "count": 1
+    },
+    {
+      "id": "books",
+      "name": "Books",
+      "file": "books.json",
+      "count": 23
+    },
+    {
+      "id": "short-stories",
+      "name": "Short Stories",
+      "file": "short-stories.json",
+      "count": 5
+    },
+    {
+      "id": "video-games",
+      "name": "Video Games",
+      "file": "video-games.json",
+      "count": 13
+    },
+    {
+      "id": "comic-books",
+      "name": "Comic Books",
+      "file": "comic-books.json",
+      "count": 1
+    }
+  ]
+}

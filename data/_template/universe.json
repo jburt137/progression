@@ -1,0 +1,16 @@
+{
+  "id": "your-universe-id",
+  "name": "Your Topic Name",
+  "description": "One or two plain sentences: what this topic/catalog is and what counts toward 100%. Set \"domains\" to the Progression domain(s) it belongs to (see docs/ontology.md). Replace this text.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "books",
+      "name": "Books",
+      "file": "books.json",
+      "count": 3
+    }
+  ]
+}

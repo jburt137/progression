@@ -1,0 +1,40 @@
+{
+  "id": "marvel",
+  "name": "Marvel",
+  "description": "The Marvel screen universe (MCU + X-Men) and the comics and games around it.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "movies-tv",
+      "name": "Movies & TV",
+      "file": "movies-tv.json",
+      "count": 97
+    },
+    {
+      "id": "video-games",
+      "name": "Video Games",
+      "file": "video-games.json",
+      "count": 167
+    },
+    {
+      "id": "comic-books",
+      "name": "Comic Books",
+      "file": "comic-books.json",
+      "count": 299
+    },
+    {
+      "id": "books",
+      "name": "Books",
+      "file": "books.json",
+      "count": 0
+    },
+    {
+      "id": "short-stories",
+      "name": "Short Stories",
+      "file": "short-stories.json",
+      "count": 0
+    }
+  ]
+}

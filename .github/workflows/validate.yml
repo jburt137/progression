@@ -1,0 +1,22 @@
+name: Validate data
+on: [pull_request, push]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate data files
+        run: python3 tools/validate.py
+      - name: Check data.js bundle is fresh
+        run: |
+          python3 tools/build_bundle.py
+          git diff --exit-code data.js data/*/universe.json
+      - name: Test profile endpoints and People fallback
+        run: |
+          node tests/submit-profile.test.mjs
+          node tests/profiles.test.mjs
+          node tests/proposals.test.mjs
+          node tests/people-fallback.test.mjs

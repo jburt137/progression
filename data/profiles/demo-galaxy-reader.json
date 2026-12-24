@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "profileId": "demo-galaxy-reader",
+  "consent": true,
+  "demo": true,
+  "profile": {
+    "name": "Demo Galaxy Reader",
+    "city": "Portland",
+    "region": "OR, USA"
+  },
+  "progress": [
+    "bible/new-testament/1-corinthians",
+    "bible/new-testament/1-john",
+    "bible/new-testament/1-peter",
+    "bible/new-testament/1-thessalonians",
+    "bible/new-testament/1-timothy",
+    "bible/new-testament/2-corinthians",
+    "bible/new-testament/2-john",
+    "bible/new-testament/2-peter",
+    "bible/new-testament/2-thessalonians",
+    "bible/new-testament/2-timothy",
+    "bible/new-testament/3-john",
+    "bible/new-testament/acts",
+    "bible/new-testament/colossians",
+    "bible/new-testament/ephesians",
+    "bible/new-testament/galatians",
+    "bible/new-testament/hebrews",
+    "bible/new-testament/james",
+    "bible/new-testament/john",
+    "bible/new-testament/jude",
+    "bible/new-testament/luke",
+    "bible/new-testament/mark",
+    "bible/new-testament/matthew",
+    "bible/new-testament/philemon",
+    "bible/new-testament/philippians",
+    "bible/new-testament/revelation",
+    "bible/new-testament/romans",
+    "bible/new-testament/titus",
+    "bible/old-testament/1-chronicles",
+    "bible/old-testament/1-kings",
+    "bible/old-testament/1-samuel",
+    "bible/old-testament/2-chronicles",
+    "bible/old-testament/2-kings",
+    "bible/old-testament/2-samuel",
+    "bible/old-testament/deuteronomy",
+    "bible/old-testament/esther",
+    "bible/old-testament/exodus",
+    "bible/old-testament/ezra",
+    "bible/old-testament/genesis",
+    "bible/old-testament/job",
+    "bible/old-testament/joshua",
+    "bible/old-testament/judges",
+    "bible/old-testament/leviticus",
+    "bible/old-testament/nehemiah",
+    "bible/old-testament/numbers",
+    "bible/old-testament/proverbs",
+    "bible/old-testament/psalms",
+    "bible/old-testament/ruth",
+    "lord-of-the-rings/books/the-adventures-of-tom-bombadil-poems",
+    "lord-of-the-rings/books/the-book-of-lost-tales-part-one",
+    "lord-of-the-rings/books/the-book-of-lost-tales-part-two",
+    "lord-of-the-rings/books/the-fellowship-of-the-ring",
+    "lord-of-the-rings/books/the-hobbit",
+    "lord-of-the-rings/books/the-lays-of-beleriand",
+    "lord-of-the-rings/books/the-return-of-the-king",
+    "lord-of-the-rings/books/the-silmarillion",
+    "lord-of-the-rings/books/the-two-towers",
+    "lord-of-the-rings/books/unfinished-tales-of-n-menor-and-middle-earth",
+    "lord-of-the-rings/short-stories/farmer-giles-of-ham",
+    "lord-of-the-rings/short-stories/leaf-by-niggle",
+    "lord-of-the-rings/short-stories/smith-of-wootton-major",
+    "star-wars/books/dark-force-rising-timothy-zahn",
+    "star-wars/books/han-solo-at-stars-end-brian-daley",
+    "star-wars/books/heir-to-the-empire-timothy-zahn",
+    "star-wars/books/splinter-of-the-mind-s-eye-alan-dean-foster",
+    "star-wars/books/the-last-command-timothy-zahn"
+  ],
+  "summary": [
+    {
+      "universe": "marvel",
+      "domains": [
+        "saga-progress"
+      ],
+      "pct": 0.0,
+      "done": 0,
+      "total": 563
+    },
+    {
+      "universe": "star-wars",
+      "domains": [
+        "saga-progress"
+      ],
+      "pct": 5.8,
+      "done": 5,
+      "total": 86
+    },
+    {
+      "universe": "lord-of-the-rings",
+      "domains": [
+        "saga-progress"
+      ],
+      "pct": 24.5,
+      "done": 13,
+      "total": 53
+    },
+    {
+      "universe": "bible",
+      "domains": [
+        "saga-progress",
+        "canon-progress"
+      ],
+      "pct": 71.2,
+      "done": 47,
+      "total": 66
+    }
+  ],
+  "submittedAt": "2026-12-24T08:32:00.000Z",
+  "updatedAt": "2026-12-24T08:32:00.000Z"
+}
