@@ -56,7 +56,9 @@ and facts only — no posters, covers, logos, or other artwork.
   ranking: display name, city/region, overall and per-catalog percentages,
   and earned badges. On Cloudflare it loads stored profiles from
   `/api/profiles`; in preview, from `file://`, or on GitHub Pages it falls
-  back to profiles bundled in `data.js`. Three clearly tagged demo people
+  back to the demo profiles bundled in `data.js` (stored profiles are
+  runtime data served by `/api/profiles`, never bundled, so a profile
+  sync cannot make the bundle stale). Three clearly tagged demo people
   — Demo Bookwyrm, Demo Kent Completionist, and Demo Galaxy Reader — are
   included under `data/profiles/` for testing; delete those files before
   a real launch if unwanted. The summary card and export code include the profile

@@ -52,8 +52,9 @@ Future pushes to `main` update the site. On GitHub Pages,
 submissions will honestly report that the backend is not configured.
 People can use CSV download/upload for their own data and download a
 proposal JSON for a contribution. The People section falls back to
-the profile files bundled in `data.js`, including the three labeled demo
-people.
+the demo profiles bundled in `data.js` (the three labeled demo people;
+real stored profiles are served only by `/api/profiles` and are never
+bundled, so profile syncs cannot make `data.js` stale in CI).
 
 ## Option B: free Cloudflare Pages frontend + backend
 
@@ -132,6 +133,18 @@ the secret.
    JSON/manifest/`data.js`, and `main` is unchanged until you merge.
 8. Test **Contribute → Add a new progression**. Confirm it returns a
    structured GitHub issue link for moderator design/review.
+
+Sync safety: when sharing is on, the browser pulls the stored profile
+for its Profile ID on startup and merges before any push. With no trusted
+baseline it unions checked entries; after a baseline is recorded it does a
+three-way merge, so additions from either device survive and an explicit
+uncheck wins over the other device merely keeping that entry. Auto-sync
+never pushes empty local progress over a non-empty stored profile. The
+backend also returns `409 empty_overwrite_blocked` for that case unless the
+user explicitly confirms clearing (`allowEmptyOverwrite`), and
+`409 stale_profile` when a stale browser would remove entries from a newer
+stored profile. Load by Profile ID adopts/merges the stored profile locally
+before any later push.
 
 When a visitor checks **“Yes, store the above info”** and clicks
 **Store my info**, `POST /api/submit-profile` validates the submission

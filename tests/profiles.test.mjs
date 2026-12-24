@@ -13,6 +13,7 @@ const demo = {
   demo: true,
   profile: { name: 'Demo Bookwyrm', city: 'Kent', region: 'WA, USA', email: 'must-not-leak@example.com' },
   progress: ['marvel/movies-tv/iron-man', 'bad key', 'marvel/movies-tv/iron-man'],
+  meta: {'marvel/movies-tv/iron-man': {times: 2, firstDate: '2026-01-01', evil: 'x'}, 'marvel/movies-tv/not-checked': {times: 9}},
   summary: [{ universe: 'marvel', domains: ['saga-progress'], pct: 0.2, done: 1, total: 563 }],
   submittedAt: '2026-12-24T08:30:00.000Z',
   updatedAt: '2026-12-24T08:30:00.000Z',
@@ -58,6 +59,7 @@ assert.equal(out.profiles.length, 2);
 assert.deepEqual(out.profiles.map(p => p.profile.name), ['Demo Bookwyrm', 'Real Reader']);
 assert.equal(out.profiles[0].demo, true);
 assert.deepEqual(out.profiles[0].progress, ['marvel/movies-tv/iron-man']);
+assert.deepEqual(out.profiles[0].meta, {'marvel/movies-tv/iron-man': {times: 2, firstDate: '2026-01-01'}});
 assert.equal('email' in out.profiles[0].profile, false);
 assert.equal('ip' in out.profiles[0], false);
 assert.equal(calls[0].options.headers.authorization, 'Bearer test-token-not-real');

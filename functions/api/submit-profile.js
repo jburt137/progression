@@ -55,6 +55,29 @@ function cleanProgress(value) {
   }
   return unique.sort();
 }
+function cleanMeta(value, progress) {
+  if (value == null) return {};
+  if (!isObject(value)) throw new Error('meta must be an object');
+  const allowed = new Set(progress);
+  const out = {};
+  for (const [key, item] of Object.entries(value).slice(0, MAX_PROGRESS_KEYS)) {
+    if (!allowed.has(key) || !isObject(item)) continue;
+    const clean = {};
+    for (const field of ['firstDate', 'lastDate']) {
+      if (item[field] == null || item[field] === '') continue;
+      const date = cleanText(item[field], 'meta date', 20);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('invalid meta date');
+      clean[field] = date;
+    }
+    if (item.times != null) {
+      const times = Number(item.times);
+      if (!Number.isInteger(times) || times < 0 || times > 100000) throw new Error('invalid meta times');
+      if (times > 0) clean.times = times;
+    }
+    if (Object.keys(clean).length) out[key] = clean;
+  }
+  return out;
+}
 function cleanSummary(value) {
   if (value == null) return [];
   if (!Array.isArray(value) || value.length > 50) throw new Error('invalid summary');
@@ -137,7 +160,7 @@ export async function onRequestPost({ request, env }) {
   if (hasForbiddenKey(body)) return bad('email, IP address, and full-name fields are not accepted');
   if (!isObject(body.profile)) return bad('profile is required');
 
-  let profile, progress, summary, profileId;
+  let profile, progress, summary, profileId, meta;
   try {
     profile = {
       name: cleanText(body.profile.name, 'display name', 40),
@@ -145,6 +168,7 @@ export async function onRequestPost({ request, env }) {
       region: cleanText(body.profile.region, 'state / region / country', 60)
     };
     progress = cleanProgress(body.progress);
+    meta = cleanMeta(body.meta, progress);
     summary = cleanSummary(body.summary);
     profileId = body.profileId == null || body.profileId === ''
       ? crypto.randomUUID()
@@ -160,16 +184,43 @@ export async function onRequestPost({ request, env }) {
 
   let existingSha = null;
   let submittedAt = null;
+  let priorRecord = null;
   const existingResponse = await fetch(apiUrl + '?ref=' + encodeURIComponent(config.branch), { headers });
   if (existingResponse.status === 200) {
     const existing = await existingResponse.json();
     existingSha = existing.sha || null;
     try {
-      const prior = JSON.parse(decodeBase64Utf8(existing.content));
-      if (typeof prior.submittedAt === 'string') submittedAt = prior.submittedAt;
+      priorRecord = JSON.parse(decodeBase64Utf8(existing.content));
+      if (typeof priorRecord.submittedAt === 'string') submittedAt = priorRecord.submittedAt;
     } catch { /* A malformed prior file is replaced, preserving only its SHA. */ }
   } else if (existingResponse.status !== 404) {
     return json(502, { ok: false, error: 'GitHub could not check the existing profile file' });
+  }
+
+  const priorProgress = priorRecord && Array.isArray(priorRecord.progress) ? priorRecord.progress : [];
+  if (priorProgress.length > 0 && progress.length === 0 && body.allowEmptyOverwrite !== true) {
+    return json(409, {
+      ok: false,
+      code: 'empty_overwrite_blocked',
+      error: 'Empty progress would overwrite a stored profile with ' + priorProgress.length + ' entries. Pull/merge first, or explicitly confirm clearing it.',
+      existingProgressCount: priorProgress.length,
+      existingUpdatedAt: typeof priorRecord.updatedAt === 'string' ? priorRecord.updatedAt : null
+    });
+  }
+  const baseUpdatedAt = typeof body.baseUpdatedAt === 'string' ? body.baseUpdatedAt : '';
+  const priorUpdatedAt = priorRecord && typeof priorRecord.updatedAt === 'string' ? priorRecord.updatedAt : '';
+  if (priorUpdatedAt && baseUpdatedAt && priorUpdatedAt > baseUpdatedAt) {
+    const incoming = new Set(progress);
+    const wouldRemove = priorProgress.some(key => !incoming.has(key));
+    if (wouldRemove && body.allowEmptyOverwrite !== true) {
+      return json(409, {
+        ok: false,
+        code: 'stale_profile',
+        error: 'Stored profile is newer than this browser copy. Pull and merge before pushing.',
+        existingProgressCount: priorProgress.length,
+        existingUpdatedAt: priorUpdatedAt
+      });
+    }
   }
 
   const now = new Date().toISOString();
@@ -179,6 +230,7 @@ export async function onRequestPost({ request, env }) {
     consent: true,
     profile,
     progress,
+    meta,
     summary,
     submittedAt: submittedAt || now,
     updatedAt: now
@@ -205,7 +257,8 @@ export async function onRequestPost({ request, env }) {
     path,
     url: result.content && result.content.html_url || null,
     commitUrl: result.commit && result.commit.html_url || null,
-    updated: !!existingSha
+    updated: !!existingSha,
+    updatedAt: now
   });
 }
 
