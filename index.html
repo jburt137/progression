@@ -62,24 +62,28 @@ border-radius:999px;font:inherit;font-size:15px;font-weight:600;padding:5px 16px
 select,input[type=search],input[type=text],input[type=date],input[type=number]{min-height:2.25rem;background:var(--surface);color:var(--text);
 border:2px solid var(--border);border-radius:8px;padding:5px 9px;font:inherit;max-width:100%}
 .item-main{flex:1;min-width:0}
-.item-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
-.item-meta label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--dim);cursor:default;white-space:nowrap}
+.item-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
+.item-meta label{display:flex;flex-direction:column;align-items:stretch;gap:3px;font-size:12px;color:var(--dim);cursor:default;min-width:0}
 .listhead{display:flex;align-items:center;gap:9px;padding:7px 2px;margin-top:6px;border-bottom:2px solid var(--border);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--dim)}
 .listhead span{cursor:pointer;user-select:none}
 .listhead span:hover{color:var(--text)}
 .listhead .lh-cb{width:1.15rem;flex:none;text-align:center}
 .listhead .lh-title{flex:1;min-width:0}
 .listhead .lh-year{min-width:3.2em;text-align:right}
-.item-meta input[type=date],.item-meta input[type=number]{min-height:1.85rem;padding:2px 6px;font-size:12px;border-radius:6px}
+.item-meta input[type=date]{width:11.5rem;max-width:100%;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
+.item-meta input[type=number]{width:5.5rem;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
 .item-meta input[type=number]{width:4.4rem}
 .times-pill{font-size:11px;font-weight:700;color:var(--steel);border:1px solid var(--steel);border-radius:999px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .viewswitch{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
 .viewswitch button[aria-selected=true]{background:linear-gradient(180deg,#4b7096 0%,#334f6d 100%);border-color:#2a435d;color:#fff}
 :root[data-theme='dark'] .viewswitch button[aria-selected=true]{background:linear-gradient(180deg,#406286 0%,#2b425c 100%);border-color:#5a7fa6;color:#f5f5f7}
-.table-scroll-top{overflow-x:auto;overflow-y:hidden;margin-top:8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.table-scroll-top{overflow-x:auto;overflow-y:hidden;height:30px;margin-top:8px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.table-scroll-top::-webkit-scrollbar,.table-wrap::-webkit-scrollbar{height:18px}
+.table-scroll-top::-webkit-scrollbar-track,.table-wrap::-webkit-scrollbar-track{background:var(--surface-2);border-radius:999px}
+.table-scroll-top::-webkit-scrollbar-thumb,.table-wrap::-webkit-scrollbar-thumb{background:var(--steel);border:3px solid var(--surface-2);border-radius:999px;min-width:64px}
 .table-scroll-spacer{height:1px}
-.table-wrap{overflow-x:auto;margin-top:2px;border:2px solid var(--border);border-radius:8px;background:var(--surface);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-table.advtable{border-collapse:collapse;width:100%;font-size:13px;min-width:36rem}
+.table-wrap{overflow-x:auto;margin-top:2px;border:2px solid var(--border);border-radius:8px;background:var(--surface);-webkit-overflow-scrolling:touch;scrollbar-width:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+table.advtable{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}
 table.advtable th,table.advtable td{padding:7px 9px;border-top:1px solid var(--surface-2);text-align:left;vertical-align:top}
 table.advtable thead th{border-top:0;background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--dim);white-space:nowrap;position:sticky;top:0;cursor:pointer;user-select:none}
 table.advtable thead th:hover{color:var(--text)}
@@ -91,8 +95,10 @@ table.advtable tr.done td.titlecell label{text-decoration:line-through}
 table.advtable td.titlecell{min-width:13rem;font-weight:600}
 table.advtable td.numcell{font-variant-numeric:tabular-nums;white-space:nowrap}
 table.advtable input[type=checkbox]{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
-table.advtable input[type=date],table.advtable input[type=number]{min-height:1.75rem;padding:2px 5px;font-size:12px;border-radius:6px}
-table.advtable input[type=number]{width:4rem}
+table.advtable td.datecell{min-width:12rem}
+table.advtable td.timescell{min-width:6rem}
+table.advtable input[type=date]{width:11.5rem;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
+table.advtable input[type=number]{width:5.5rem;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
 .statrow{margin:10px 0}
 .statbar-head{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600}
 .statbar-head span:last-child{color:var(--dim);font-variant-numeric:tabular-nums}
@@ -176,6 +182,7 @@ header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(9
 .bname .dicon{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
 .ic-accent{fill:var(--green)}.ic-paper{fill:var(--surface)}
 @media (max-width:560px){h1{font-size:1.6rem}.sub{font-size:14px}
+.item-meta{display:grid;grid-template-columns:1fr 1fr}.item-meta label:last-child{grid-column:1/-1}.item-meta input[type=date]{width:100%}
 table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;right:0}}
 </style>
 </head>
@@ -779,9 +786,9 @@ function renderDimContent(u,dim,filtered){
       }
     });
     if(detailsMode){
-      cells+='<td><input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></td>'
-        +'<td><input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></td>'
-        +'<td><input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></td>';
+      cells+='<td class="datecell"><input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></td>'
+        +'<td class="datecell"><input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></td>'
+        +'<td class="timescell"><input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></td>';
     }
     return '<tr class="'+(isDone?'done':'')+'">'+cells+'</tr>';
   }).join('');
