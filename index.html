@@ -59,6 +59,11 @@ border-radius:999px;font:inherit;font-size:15px;font-weight:600;padding:5px 16px
 .bar>i{display:block;height:100%;background:var(--green);width:0}
 .big{font-size:1.9rem;font-weight:700}.muted{color:var(--dim)}
 .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.topactions{display:flex;gap:8px;align-items:center;flex:none}
+.sharepanel{margin:14px 0}
+.sharegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px;margin:10px 0}
+.sharegrid .btn{text-align:center;text-decoration:none}
+#share-text{width:100%;box-sizing:border-box;min-height:7rem}
 [hidden]{display:none!important}
 select,input[type=search],input[type=text],input[type=date],input[type=number]{min-height:2.25rem;background:var(--surface);color:var(--text);
 border:2px solid var(--border);border-radius:8px;padding:5px 9px;font:inherit;max-width:100%}
@@ -199,8 +204,25 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
       <h1>Progression App</h1>
       <p class="sub">Save your progress and share it with friends.</p>
     </div>
-    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Toggle theme">☾</button>
+    <div class="topactions"><button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel">↗ Share</button>
+    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Toggle theme">☾</button></div>
   </header>
+  <section class="dim sharepanel" id="share-panel" aria-label="Share" hidden>
+    <h2>↗ Share</h2>
+    <p class="muted">Share your summary, copy your full checked list, or just send the link. Your Profile ID is never included.</p>
+    <textarea id="share-text" aria-label="Share text preview"></textarea>
+    <div class="sharegrid">
+      <button class="btn" id="share-native" type="button">↗ Share…</button>
+      <button class="btn" id="share-copy-list" type="button">⧉ Copy my list</button>
+      <button class="btn" id="share-copy-link" type="button">⧉ Copy link</button>
+      <a class="btn" id="share-x" target="_blank" rel="noopener">Share on X</a>
+      <a class="btn" id="share-facebook" target="_blank" rel="noopener">Facebook</a>
+      <a class="btn" id="share-reddit" target="_blank" rel="noopener">Reddit</a>
+      <a class="btn" id="share-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn" id="share-email">Email</a>
+    </div>
+    <p class="muted" id="share-msg" role="status"></p>
+  </section>
   <details class="dim" aria-label="Progress Domains">
     <summary class="sechead"><h2>◈ Progress Domains</h2><span class="secchev">▸</span></summary>
     <p class="muted">Filter catalogs by domain; progress never double-counts.</p>
@@ -1460,6 +1482,66 @@ applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'
 themeBtn.addEventListener('click',function(){
   applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true);
 });
+
+/* ---- sharing: summary text, full checked list, link, social intents ---- */
+var SHARE_URL='https://progressionapp.pages.dev/';
+function shareSummaryText(){
+  var st=computeStats(),badges=computeBadges(st),earned=badges.filter(function(b){return b.earned}).length;
+  var who=profile.name||'I';
+  var lines=[who+(profile.name?' is':' am')+' tracking completion on Progression:'];
+  universes.forEach(function(u){var x=st.per[u.id];if(x.done>0)lines.push('• '+u.name+': '+x.pct+'% ('+x.done+'/'+x.total+')')});
+  if(!st.totalDone)lines.push('• Just getting started');
+  lines.push('★ Score '+st.score.toLocaleString()+' · '+earned+' badges');
+  lines.push('How much of a topic have you completed? '+SHARE_URL);
+  return lines.join('\n');
+}
+function shareListText(){
+  var lines=[shareSummaryText(),'','My completed list:'];
+  universes.forEach(function(u){
+    var any=false;
+    u.dimensions.forEach(function(dim){
+      var done=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]});
+      if(!done.length)return;
+      if(!any){lines.push('',''+u.name);any=true}
+      lines.push(dim.name+' ('+done.length+'/'+dim.entries.length+'):');
+      done.forEach(function(e){lines.push('✓ '+(e.group?e.group+' — ':'')+(e.sublabel||e.title)+(e.year?' ('+e.year+')':''))});
+    });
+  });
+  if(lines[lines.length-1]==='My completed list:')lines.push('(nothing checked yet)');
+  return lines.join('\n');
+}
+function copyText(text,msg){
+  function done(){document.getElementById('share-msg').textContent=msg}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}
+  else fallback();
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done()}catch(e){document.getElementById('share-msg').textContent='Copy failed — select the text above and copy it manually.'}
+    ta.remove();
+  }
+}
+function refreshShare(){
+  var text=shareSummaryText(),enc=encodeURIComponent(text),url=encodeURIComponent(SHARE_URL);
+  document.getElementById('share-text').value=text;
+  document.getElementById('share-x').href='https://twitter.com/intent/tweet?text='+enc;
+  document.getElementById('share-facebook').href='https://www.facebook.com/sharer/sharer.php?u='+url+'&quote='+enc;
+  document.getElementById('share-reddit').href='https://www.reddit.com/submit?url='+url+'&title='+encodeURIComponent('My Progression');
+  document.getElementById('share-whatsapp').href='https://wa.me/?text='+enc;
+  document.getElementById('share-email').href='mailto:?subject='+encodeURIComponent('My Progression')+'&body='+enc;
+}
+document.getElementById('share-open').addEventListener('click',function(){
+  var panel=document.getElementById('share-panel'),open=panel.hidden;
+  panel.hidden=!open;this.setAttribute('aria-expanded',String(open));
+  if(open){refreshShare();panel.scrollIntoView({behavior:'smooth',block:'start'})}
+});
+document.getElementById('share-native').addEventListener('click',function(){
+  var text=document.getElementById('share-text').value||shareSummaryText();
+  if(navigator.share){navigator.share({title:'My Progression',text:text,url:SHARE_URL}).catch(function(){})}
+  else copyText(text,'Share sheet unavailable here — summary copied instead.');
+});
+document.getElementById('share-copy-list').addEventListener('click',function(){copyText(shareListText(),'Your full checked list is copied.')});
+document.getElementById('share-copy-link').addEventListener('click',function(){copyText(SHARE_URL,'Link copied: '+SHARE_URL)});
 initProposals();
 render();
 loadPeople();
