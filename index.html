@@ -90,7 +90,7 @@ details.setsec[open]>summary::after{content:' ▾'}
 .sharegrid .btn{text-align:center;text-decoration:none}
 #share-text{width:100%;box-sizing:border-box;min-height:7rem}
 [hidden]{display:none!important}
-select,input[type=search],input[type=text],input[type=date],input[type=number]{min-height:2.25rem;background:var(--surface);color:var(--text);
+select,input[type=search],input[type=text],input[type=date],input[type=number]{max-width:100%;box-sizing:border-box;min-height:2.25rem;background:var(--surface);color:var(--text);
 border:2px solid var(--border);border-radius:8px;padding:5px 9px;font:inherit;max-width:100%}
 .item-main{flex:1;min-width:0}
 li.grouphead{display:block;font-weight:700;background:var(--surface-2);border-radius:8px;padding:8px 10px;margin-top:8px}
@@ -168,7 +168,7 @@ footer{color:var(--dim);font-size:13px;margin-top:36px;border-top:2px solid var(
 .proposalgrid input,.proposalgrid select,.proposalgrid textarea{width:100%}
 .proposalgrid .wide{grid-column:1/-1}
 .proposalactions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.peoplebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+.peoplebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;max-width:100%}.peoplebar label{max-width:100%;min-width:0}.peoplebar select{max-width:100%;width:100%}
 .peoplebar input[type=search]{flex:1 1 13rem}
 .peoplegrid{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .personcard{background:var(--surface-2);border:2px solid var(--border);border-radius:var(--radius);padding:10px 14px;min-width:0;margin:0}
