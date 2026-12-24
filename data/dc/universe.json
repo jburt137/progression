@@ -1,0 +1,22 @@
+{
+  "id": "dc",
+  "name": "DC",
+  "description": "DC films and TV starter catalog.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "movies",
+      "name": "Movies",
+      "file": "movies.json",
+      "count": 23
+    },
+    {
+      "id": "tv",
+      "name": "TV / Streaming",
+      "file": "tv.json",
+      "count": 13
+    }
+  ]
+}

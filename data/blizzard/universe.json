@@ -1,0 +1,40 @@
+{
+  "id": "blizzard",
+  "name": "Blizzard",
+  "description": "Blizzard universes: Warcraft, World of Warcraft, Diablo, StarCraft, Overwatch and more.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "world-of-warcraft",
+      "name": "World of Warcraft",
+      "file": "world-of-warcraft.json",
+      "count": 12
+    },
+    {
+      "id": "warcraft",
+      "name": "Warcraft",
+      "file": "warcraft.json",
+      "count": 7
+    },
+    {
+      "id": "diablo",
+      "name": "Diablo",
+      "file": "diablo.json",
+      "count": 10
+    },
+    {
+      "id": "starcraft",
+      "name": "StarCraft",
+      "file": "starcraft.json",
+      "count": 7
+    },
+    {
+      "id": "other-games",
+      "name": "Other Games",
+      "file": "other-games.json",
+      "count": 6
+    }
+  ]
+}

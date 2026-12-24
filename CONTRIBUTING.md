@@ -96,10 +96,8 @@ blank page:
 2. Edit `data/<your-universe-id>/universe.json`: set `id` (same slug as
    the folder), `name`, a plain `description` of what counts toward
    100%, and `domains` — the domain id(s) from `data/index.json` it
-   belongs to (`saga-progress`, `canon-progress`, `topic-progress`,
-   `place-progress`). One domain is normal; two only when both framings
-   are genuinely natural, like the Bible in SagaProgress and
-   CanonProgress. List each dimension there.
+   belongs to (`saga-progress`, `scripture-progress`, `topic-progress`,
+   `place-progress`). Exactly one category per catalog (Bible and LDS Scripture are Scripture, not Saga). List each dimension there.
 3. Replace the placeholder entries in `books.json` with real titles, and
    add more dimension files as needed (copy `books.json`, rename it,
    change its `dimension`/`name`, and add it to the manifest). Delete
@@ -114,9 +112,9 @@ blank page:
 
 ## Add a domain
 
-Domains are the named front doors under Progression. SagaProgress is
-the currently shown category; CanonProgress, TopicProgress, and
-PlaceProgress remain declared as future categories but are not shown as
+Domains are the named front doors under Progression. Saga is
+the currently shown category; Scripture, Topic, and
+Place remain declared as future categories but are not shown as
 cards yet. Future progress categories may be added through
 contribution. They are few and broad on purpose. To propose one: add it to `domains` in `data/index.json`
 (`id`, `name` in the `SomethingProgress` pattern, one-sentence

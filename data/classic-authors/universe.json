@@ -1,0 +1,28 @@
+{
+  "id": "classic-authors",
+  "name": "Classic Authors",
+  "description": "Austen, Dickens, and Twain starter catalog.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "jane-austen",
+      "name": "Jane Austen",
+      "file": "jane-austen.json",
+      "count": 6
+    },
+    {
+      "id": "charles-dickens",
+      "name": "Charles Dickens",
+      "file": "charles-dickens.json",
+      "count": 16
+    },
+    {
+      "id": "mark-twain",
+      "name": "Mark Twain",
+      "file": "mark-twain.json",
+      "count": 8
+    }
+  ]
+}

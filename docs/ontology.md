@@ -5,7 +5,7 @@ completed?** Everything in the project hangs off a five-level hierarchy:
 
 ```
 Progression            the platform / ontology
-└── domain             a named front door (SagaProgress, TopicProgress, …)
+└── domain             a named front door (Saga, Topic, …)
     └── topic/catalog  one definable "all of it" (Marvel, the Bible, …)
         └── dimension  a medium or part (Movies & TV, Old Testament, …)
             └── item   one checkable entry (a film, a book, a park, …)
@@ -28,21 +28,21 @@ progress, same badges, filtered and framed differently. Current domains
 
 | Domain | For | Seed catalogs |
 |---|---|---|
-| **SagaProgress** | Long story worlds: franchises, series, scripture read as one big saga | Marvel, Star Wars, Lord of the Rings, the Bible |
-| **CanonProgress** | Complete works and canons: scripture, an author's whole shelf, a defined body of work | the Bible |
-| **TopicProgress** | Subjects and study catalogs | — none yet |
-| **PlaceProgress** | Places to visit: parks, landmarks, states | — none yet |
+| **Saga** | Long story worlds: franchises, series, scripture read as one big saga | Marvel, Star Wars, Lord of the Rings, the Bible |
+| **Scripture** | Complete works and canons: scripture, an author's whole shelf, a defined body of work | the Bible |
+| **Topic** | Subjects and study catalogs | — none yet |
+| **Place** | Places to visit: parks, landmarks, states | — none yet |
 
-CanonProgress, TopicProgress, and PlaceProgress remain declared in the
+Scripture, Topic, and Place remain declared in the
 underlying ontology, but they are not currently shown as domain cards.
-The site shows All of Progression and SagaProgress, followed by one
+The site shows All of Progression and Saga, followed by one
 placeholder: "Future progress categories may be added, see
 CONTRIBUTING.md to contribute ideas and new options." Future categories
 can be proposed by pull request; we do not invent placeholder catalogs
 to fill a domain.
 
 A catalog may belong to **more than one domain**. The Bible is in both
-SagaProgress (it is one of the biggest sagas there is) and CanonProgress
+Saga (it is one of the biggest sagas there is) and Scripture
 (it is a canon with variants). Progress is stored per catalog, never per
 domain, so multi-domain membership cannot double-count a person's
 entries; domain percentages are computed views over member catalogs.
@@ -84,7 +84,7 @@ summaries, and never anyone's personal progress.
 - **A catalog/topic:** copy `data/_template/`, set its `domains`, fill
   in dimensions, register it in `data/index.json`. Pick the domain whose
   front door a stranger would walk through to find it; add a second
-  domain only when both framings are genuinely natural (the Bible test).
+  category only; scripture catalogs go under Scripture.
 - **A domain:** add an entry to `domains` in `data/index.json` (id,
   name, one-sentence description) **together with at least one real
   catalog that belongs to it**, or make the case in the PR for why the

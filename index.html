@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Progression App — Save your progress and share it with friends.</title>
+<title>Progression — Track your progress, share it with friends.</title>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('progression-theme-v1')}catch(e){}
 if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
@@ -59,7 +59,32 @@ border-radius:999px;font:inherit;font-size:15px;font-weight:600;padding:5px 16px
 .bar>i{display:block;height:100%;background:var(--green);width:0}
 .big{font-size:1.9rem;font-weight:700}.muted{color:var(--dim)}
 .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
-.topactions{display:flex;gap:8px;align-items:center;flex:none}
+.topactions{display:flex;gap:8px;align-items:center;justify-content:center;flex:none}
+.topactions .btn{display:inline-flex;align-items:center;justify-content:center}
+header.topbar{align-items:center}
+.tabs{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:thin}
+.tabs.expanded{flex-wrap:wrap;overflow-x:visible;-webkit-mask-image:none;mask-image:none}
+.tabs button{flex:none}
+.iconbtn{width:2.5rem;height:2.5rem;border-radius:999px;padding:0;font-size:1.1rem;line-height:1}
+.avatarbtn{width:2.5rem;height:2.5rem;border-radius:999px;padding:0;font-size:1.15rem;background:var(--surface-2)}
+.drawer{margin:14px 0}
+.tabwrap{position:relative}
+#tabs-fade-arrow-left{position:absolute;left:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(270deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:flex-start;padding-left:2px;z-index:2}
+#tabs-position{font-size:.85em}
+#tabs-fade-arrow{position:absolute;right:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(90deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;padding-right:2px;z-index:2}
+details.setsec{border-top:1px solid var(--border);padding:6px 0}
+details.setsec>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:8px 0;list-style:none}
+details.setsec>summary::-webkit-details-marker{display:none}
+details.setsec>summary::after{content:' ▸';float:right}
+details.setsec[open]>summary::after{content:' ▾'}
+.drawer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:8px}
+.drawer a,.drawer button{text-align:left;text-decoration:none}
+.orderrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.orderrow span{flex:1}
+.modalwrap{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modalcard{background:var(--surface);color:var(--text);max-width:34rem;max-height:90vh;overflow:auto;border-radius:14px;padding:20px}
+.authgrid{display:grid;gap:8px;margin:12px 0}
+.checkline{display:flex;gap:8px;align-items:flex-start;margin:10px 0}
 .sharepanel{margin:14px 0}
 .sharegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px;margin:10px 0}
 .sharegrid .btn{text-align:center;text-decoration:none}
@@ -202,10 +227,10 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
   <header class="topbar">
     <div>
       <h1>Progression App</h1>
-      <p class="sub">Save your progress and share it with friends.</p>
+      <p class="sub">Track your progress, share it with friends.</p>
     </div>
-    <div class="topactions"><button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel">↗ Share</button>
-    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Toggle theme">☾</button></div>
+    <div class="topactions"><button class="btn iconbtn" id="settings-open" type="button" aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu">⚙</button>
+    <button class="btn iconbtn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel" aria-label="Share" title="Share">↗</button></div>
   </header>
   <section class="dim sharepanel" id="share-panel" aria-label="Share" hidden>
     <h2>↗ Share</h2>
@@ -222,6 +247,47 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
       <a class="btn" id="share-email">Email</a>
     </div>
     <p class="muted" id="share-msg" role="status"></p>
+  </section>
+  <section class="dim drawer" id="menu-panel" aria-label="Menu" hidden>
+    <h2>Menu</h2>
+    <nav>
+      <a class="btn" id="feature-request" target="_blank" rel="noopener">✎ Feature request</a>
+      <button class="btn" type="button" id="menu-premium">◆ Premium (coming later)</button>
+      <button class="btn" type="button" id="menu-privacy">§ Privacy agreement</button>
+      <button class="btn" type="button" data-donate>♥ Donate</button>
+    </nav>
+    <p class="muted" id="menu-msg" role="status"></p>
+  </section>
+  <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
+    <h2>⚙ Settings</h2>
+    <h3>List order</h3>
+    <p class="muted">Put your lists in your order — Bible first, if you like. Saved in this browser now; saved to your account when sign-in launches.</p>
+    <div id="catalog-order"></div>
+    <h3>Appearance</h3>
+    <p><button class="btn" id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button></p>
+    <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
+    <h3>Your lists</h3>
+    <p class="muted">The checked lists show by default. Add or remove lists here.</p>
+    <div id="catalog-enabled"></div>
+    <h3>Main page tiles</h3>
+    <p class="muted">Choose which tiles show on the main page. Unchecked tiles stay here in Settings.</p>
+    <label>Tiles go to <select id="pref-tile-position"><option value="top">Top of main page</option><option value="bottom">Bottom of main page</option></select></label>
+    <div id="main-tiles-picker"></div>
+    <h3>Privacy choices</h3>
+    <label class="checkline"><input type="checkbox" id="pref-public-summary"> <span><strong>Public summary</strong> — show my name/city and percentages in Community.</span></label>
+    <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Support Progression with my data (optional)</strong> — I allow my checklist/preference data to be shared/sold to companies and data brokers to support the app financially. Off by default. No ads either way. You can turn this off anytime; turning it off stops future sharing.</span></label>
+    <p class="muted" id="settings-msg" role="status"></p>
+  </section>
+  <section class="dim drawer" id="auth-panel" aria-label="Sign in" hidden>
+    <h2>Sign in</h2>
+    <p class="muted">Prototype: real Google/Facebook sign-in needs OAuth apps + a private backend (see TODOS.md). Buttons below show the planned flow; nothing is sent anywhere yet.</p>
+    <div class="authgrid">
+      <button class="btn" type="button" data-auth="Google">Continue with Google</button>
+      <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
+      <button class="btn" type="button" id="auth-demo">Prototype sign-in (this browser only)</button>
+      <button class="btn" type="button" id="auth-signout" hidden>Sign out</button>
+    </div>
+    <p class="muted" id="auth-msg" role="status"></p>
   </section>
   <details class="dim" aria-label="Progress Domains">
     <summary class="sechead"><h2>◈ Progress Domains</h2><span class="secchev">▸</span></summary>
@@ -260,7 +326,9 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     <div class="peoplegrid" id="people"></div>
   </details>
 
+  <div id="main-tiles-top"></div>
   <nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
+  <p class="muted" style="margin:4px 0"><button class="btn" id="tabs-expand" type="button" aria-expanded="false">▾ Show all my lists</button> <span id="tabs-position"></span> Add more lists in Settings ⚙</p>
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true">☰ Items</button>
     <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false">📊 Stats</button>
@@ -278,6 +346,7 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
   </div>
   <div id="dims"></div>
   <div id="stats-view" hidden></div>
+  <div id="main-tiles"></div>
 
   <details class="dim" aria-label="Badges">
     <summary class="sechead"><h2>★ Badges</h2><span class="secchev">▸</span></summary>
@@ -308,7 +377,7 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
       <summary>＋ Progression</summary>
       <div class="proposalgrid">
         <label>Progression title<input type="text" id="proposal-progression-title" maxlength="120" placeholder="e.g. Shakespeare"></label>
-        <label>Category / domain suggestion<input type="text" id="proposal-progression-category" maxlength="120" placeholder="e.g. SagaProgress or TopicProgress"></label>
+        <label>Category / domain suggestion<input type="text" id="proposal-progression-category" maxlength="120" placeholder="e.g. Saga or Topic"></label>
         <label class="wide">Description<textarea id="proposal-progression-description" rows="3" maxlength="2000" placeholder="What complete set would people track?"></textarea></label>
         <label class="wide">Dimensions (one per line)<textarea id="proposal-progression-dimensions" rows="4" placeholder="Books&#10;Movies&#10;Video games"></textarea></label>
         <label class="wide">Starter items (optional, one per line)<textarea id="proposal-progression-starters" rows="4" placeholder="First item&#10;Second item"></textarea></label>
@@ -346,7 +415,7 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
       <span class="muted" id="p-cloud-msg" role="status"></span>
     </div>
   </details>
-  <footer>Unofficial, fan-made, and not affiliated with or endorsed by Marvel, Disney, Lucasfilm, the Tolkien Estate, or any rights holder. Titles and facts only — no artwork. Data is community-contributed; see the project README to add titles, dimensions, catalogs, or domains.</footer>
+  <footer><p style="text-align:center"><button class="btn" type="button" data-donate style="opacity:.75">♥ Donate to support Progression</button></p><p class="muted" id="donate-msg" role="status" style="text-align:center"></p>Unofficial, fan-made, and not affiliated with or endorsed by Marvel, Disney, Lucasfilm, the Tolkien Estate, or any rights holder. Titles and facts only — no artwork. Data is community-contributed; see the project README to add titles, dimensions, catalogs, or domains.</footer>
 </main>
 <script src="data.js"></script>
 <script>
@@ -365,7 +434,7 @@ var currentDomain='all';
 var current=universes.length?universes[0].id:null;
 function domainName(id){var d=domains.filter(function(x){return x.id===id})[0];return d?d.name:id}
 function inDomain(u){return currentDomain==='all'||(u.domains||[]).indexOf(currentDomain)!==-1}
-function visibleUniverses(){return universes.filter(inDomain)}
+function visibleUniverses(){return universes.filter(function(u){return inDomain(u)&&(typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1)})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
 function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}}
 function saveProfile(){try{localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
@@ -484,7 +553,7 @@ function renderProfileCard(st,badges){
   var wasOpen=!!(el.firstElementChild&&el.firstElementChild.open);
   var earned=badges.filter(function(b){return b.earned});
   var where=[profile.city,profile.region].filter(Boolean).join(', ');
-  var stats=universes.map(function(u){
+  var stats=universes.filter(function(u){return typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1}).map(function(u){
     var s=st.per[u.id];
     return '<div><div class="big" style="font-size:1.4rem">'+s.pct+'%</div><div class="muted">'+esc(u.name)+'<br>'+s.done+' of '+s.total+' · ★ '+s.score.toLocaleString()+'<br>'+esc((u.domains||[]).map(domainName).join(' · '))+'</div></div>';
   }).join('');
@@ -682,7 +751,7 @@ function renderDomains(st){
   var html='<div class="domain"><button data-d="all" aria-selected="'+(currentDomain==='all')+'">All of Progression</button>'
     +' <span class="dmeta">'+universes.length+' catalogs · '+pct(allDone,allTotal)+'% · '+allDone+' of '+allTotal+' entries</span>'
     +'<p>Every domain and catalog together.</p></div>';
-  var hiddenDomainCards={'canon-progress':1,'topic-progress':1,'place-progress':1};
+  var hiddenDomainCards={'topic-progress':1};
   html+=domains.filter(function(d){return !hiddenDomainCards[d.id]}).map(function(d){
     var s=st.perDomain[d.id]||{catalogs:0,done:0,total:0,pct:0};
     var meta=s.catalogs+(s.catalogs===1?' catalog':' catalogs')+' · '+s.pct+'% · '+s.done+' of '+s.total+' entries';
@@ -695,8 +764,9 @@ function renderDomains(st){
 function renderTabs(){
   var vis=visibleUniverses();
   document.getElementById('tabs').innerHTML=vis.length?vis.map(function(u){
-    return '<button data-u="'+esc(u.id)+'" aria-selected="'+(u.id===current)+'">'+esc(u.name)+'</button>';
-  }).join(''):'<span class="muted">No catalogs in this domain yet.</span>';
+    var lbl=(typeof prefs!=='undefined'&&prefs.labelMode==='abbr'&&ABBR[u.id])?ABBR[u.id]:((typeof prefs!=='undefined'&&prefs.labelMode==='both'&&ABBR[u.id]&&ABBR[u.id]!==u.name)?u.name+' ('+ABBR[u.id]+')':u.name);
+    return '<button data-u="'+esc(u.id)+'" aria-selected="'+(u.id===current)+'" title="'+esc(u.name)+'">'+esc(lbl)+'</button>';
+  }).join('')+'<button data-add-more="1" aria-selected="false" title="Add more lists in Settings" style="border-style:dashed">＋ Add more</button>':'<span class="muted">No catalogs in this domain yet.</span>';
 }
 function entryMatches(e,q){
   if(!q)return true;
@@ -1472,7 +1542,7 @@ var TKEY='progression-theme-v1';
 var themeBtn=document.getElementById('theme-toggle');
 function applyTheme(t,store){
   document.documentElement.setAttribute('data-theme',t);
-  themeBtn.textContent=(t==='dark'?'☀':'☾');
+  themeBtn.textContent=(t==='dark'?'☀ Light mode':'☾ Dark mode');
   themeBtn.setAttribute('aria-pressed',String(t==='dark'));
   themeBtn.setAttribute('aria-label','Switch to '+(t==='dark'?'light':'dark')+' mode');
   themeBtn.setAttribute('title','Switch to '+(t==='dark'?'light':'dark')+' mode');
@@ -1492,7 +1562,7 @@ function shareSummaryText(){
   universes.forEach(function(u){var x=st.per[u.id];if(x.done>0)lines.push('• '+u.name+': '+x.pct+'% ('+x.done+'/'+x.total+')')});
   if(!st.totalDone)lines.push('• Just getting started');
   lines.push('★ Score '+st.score.toLocaleString()+' · '+earned+' badges');
-  lines.push('How much of a topic have you completed? '+SHARE_URL);
+  lines.push('Track your progress, share it with friends. '+SHARE_URL);
   return lines.join('\n');
 }
 function shareListText(){
@@ -1542,6 +1612,278 @@ document.getElementById('share-native').addEventListener('click',function(){
 });
 document.getElementById('share-copy-list').addEventListener('click',function(){copyText(shareListText(),'Your full checked list is copied.')});
 document.getElementById('share-copy-link').addEventListener('click',function(){copyText(SHARE_URL,'Link copied: '+SHARE_URL)});
+
+/* ---- v23 prototype: menu, settings, reorder, auth UI, privacy ---- */
+var PREFKEY='progression-prefs-v1', AGREEKEY='progression-agreement-v1';
+var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney-pixar','studio-ghibli','nintendo','dune','narnia'];
+var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney-pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','national-parks'];
+var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007','disney-pixar':'Disney/Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks'};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:''};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
+function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
+function applyCatalogOrder(){
+  var order=prefs.catalogOrder||[];
+  universes.sort(function(a,b){
+    var ia=order.indexOf(a.id),ib=order.indexOf(b.id);
+    if(ia===-1)ia=999; if(ib===-1)ib=999;
+    return ia-ib;
+  });
+}
+if(prefs.orderVersion!==3){prefs.catalogOrder=DEFAULT_ORDER.slice();prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();prefs.labelMode='full';prefs.orderVersion=3;savePrefs()}
+applyCatalogOrder();
+if(!prefs.enabledCatalogs){prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();savePrefs()}
+function renderCatalogEnabled(){
+  document.getElementById('catalog-enabled').innerHTML=universes.map(function(u){
+    var on=prefs.enabledCatalogs.indexOf(u.id)!==-1;
+    return '<label class="checkline"><input type="checkbox" data-enable="'+esc(u.id)+'" '+(on?'checked':'')+'> <span>'+esc(u.name)+(ABBR[u.id]?' <span class="muted">('+esc(ABBR[u.id])+')</span>':'')+'</span></label>';
+  }).join('');
+}
+document.getElementById('catalog-enabled').addEventListener('change',function(ev){
+  var id=ev.target.dataset.enable;if(!id)return;
+  if(ev.target.checked){if(prefs.enabledCatalogs.indexOf(id)===-1)prefs.enabledCatalogs.push(id)}
+  else prefs.enabledCatalogs=prefs.enabledCatalogs.filter(function(x){return x!==id});
+  if(!prefs.enabledCatalogs.length)prefs.enabledCatalogs=[id];
+  savePrefs();render();
+});
+document.getElementById('pref-label-mode').addEventListener('change',function(){
+  prefs.labelMode=this.value;savePrefs();render();
+});
+document.getElementById('tabs-expand').addEventListener('click',function(){
+  var tabs=document.getElementById('tabs'),open=tabs.classList.toggle('expanded');
+  this.setAttribute('aria-expanded',String(open));
+  this.textContent=open?'▴ Show fewer lists':'▾ Show all my lists';
+});
+
+function renderCatalogOrder(){
+  document.getElementById('catalog-order').innerHTML=universes.map(function(u,i){
+    return '<div class="orderrow"><span>'+esc(u.name)+'</span>'
+      +'<button class="btn" type="button" data-move="-1" data-i="'+i+'" '+(i===0?'disabled':'')+' aria-label="Move '+esc(u.name)+' up">↑</button>'
+      +'<button class="btn" type="button" data-move="1" data-i="'+i+'" '+(i===universes.length-1?'disabled':'')+' aria-label="Move '+esc(u.name)+' down">↓</button></div>';
+  }).join('');
+}
+document.getElementById('catalog-order').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-move]'); if(!b)return;
+  var i=Number(b.dataset.i),j=i+Number(b.dataset.move);
+  var tmp=universes[i];universes[i]=universes[j];universes[j]=tmp;
+  prefs.catalogOrder=universes.map(function(u){return u.id});savePrefs();
+  renderCatalogOrder();render();
+  document.getElementById('settings-msg').textContent='Order saved.';
+});
+(function(){
+  if(!document.querySelector)return;
+  var menu=document.getElementById('menu-panel'),settings=document.getElementById('settings-panel'),auth=document.getElementById('auth-panel');
+  if(menu&&settings){var ref=settings.firstChild;while(menu.firstChild)settings.insertBefore(menu.firstChild,ref);menu.remove()}
+  if(auth&&settings){while(auth.firstChild)settings.appendChild(auth.firstChild);auth.remove()}
+})();
+function togglePanel(id,btn){
+  ['settings-panel'].forEach(function(x){
+    if(x!==id)document.getElementById(x).hidden=true;
+  });
+  var panel=document.getElementById(id),open=panel.hidden;
+  panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));
+  if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
+  return open;
+}
+document.getElementById('settings-open').addEventListener('click',function(){
+  if(togglePanel('settings-panel',this)){
+    renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
+    document.getElementById('pref-public-summary').checked=!!prefs.publicSummary;
+    document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;
+  }
+});
+document.getElementById('pref-public-summary').addEventListener('change',function(){
+  prefs.publicSummary=this.checked;savePrefs();
+  document.getElementById('settings-msg').textContent='Public summary '+(this.checked?'on':'off')+' (preference saved).';
+});
+document.getElementById('pref-data-sharing').addEventListener('change',function(){
+  prefs.dataSharing=this.checked;savePrefs();
+  document.getElementById('settings-msg').textContent=this.checked
+    ?'Data-sharing support ON. Thank you — this is optional and revocable.'
+    :'Data-sharing support OFF. Future sharing stopped.';
+});
+document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
+document.getElementById('menu-premium').addEventListener('click',function(){
+  document.getElementById('menu-msg').textContent='Premium may come later (extra sync, private lists, themes). No ads planned. Core checklist stays free.';
+});
+function refreshAuth(){
+  var btn=document.getElementById('auth-open');
+  if(btn)btn.innerHTML=prefs.demoUser?esc(prefs.demoUser.slice(0,1).toUpperCase()):'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  if(btn)btn.title=prefs.demoUser?('Signed in (prototype) as '+prefs.demoUser):'Sign in';
+  document.getElementById('auth-signout').hidden=!prefs.demoUser;
+  document.getElementById('auth-msg').textContent=prefs.demoUser
+    ?'Prototype signed in as '+prefs.demoUser+' in this browser only. Preferences/order are saved locally.'
+    :'Not signed in. Your checklist still works locally.';
+}
+document.getElementById('settings-panel').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-auth]'); if(!b)return;
+  document.getElementById('auth-msg').textContent=b.dataset.auth+' sign-in is designed but not connected yet — it needs an OAuth app and the private backend first (TODOS.md). No data was sent.';
+});
+document.getElementById('auth-demo').addEventListener('click',function(){
+  prefs.demoUser=profile.name||'Explorer';savePrefs();refreshAuth();
+});
+document.getElementById('auth-signout').addEventListener('click',function(){
+  prefs.demoUser='';savePrefs();refreshAuth();
+});
+refreshAuth();
+/* checklist at the top: move tabs/checklist above domains/profile/community */
+(function(){
+  if(!document.querySelector)return;
+  var domains=document.querySelector('details[aria-label="Progress Domains"]');
+  if(!domains)return;
+  ['tabs'].forEach(function(id){domains.parentNode.insertBefore(document.getElementById(id),domains)});
+  var anchor=document.getElementById('tabs');
+  ['viewswitch','summary','controls','dims','stats-view'].forEach(function(cls){
+    var el=document.querySelector('.'+cls)||document.getElementById(cls);
+    if(el)anchor.parentNode.insertBefore(el,domains);
+  });
+})();
+/* privacy click agreement */
+function showAgreement(force){
+  var agreed='';try{agreed=localStorage.getItem(AGREEKEY)||''}catch(e){}
+  if(agreed&&!force)return;
+  if(!document.body||!document.body.appendChild)return;
+  var wrap=document.createElement('div');if(!wrap.querySelector)return;wrap.className='modalwrap';wrap.id='agreement-modal';
+  wrap.innerHTML='<div class="modalcard" role="dialog" aria-modal="true" aria-label="Privacy agreement">'
+    +'<h2>Privacy agreement</h2>'
+    +'<p>Progression works without an account. Your checklist is stored in your browser unless you choose to sync/share it.</p>'
+    +'<ul><li><strong>Public summary</strong> is separate and off unless you turn it on.</li>'
+    +'<li><strong>Data-sharing support</strong> (sharing/selling data to companies/data brokers to fund the app) is separate, off by default, and revocable.</li>'
+    +'<li>No ads are planned. A premium plan may be offered later.</li>'
+    +'<li>When accounts launch, private checklist data will live in a private repository/backend, not the public catalog repo.</li></ul>'
+    +'<label class="checkline"><input type="checkbox" id="agree-check"> <span>I agree to the privacy terms above.</span></label>'
+    +'<p><button class="btn" id="agree-btn" type="button" disabled>I agree</button> '
+    +'<button class="btn" id="agree-local" type="button">Continue local-only</button></p></div>';
+  document.body.appendChild(wrap);
+  var check=wrap.querySelector('#agree-check'),btn=wrap.querySelector('#agree-btn');
+  check.addEventListener('change',function(){btn.disabled=!check.checked});
+  btn.addEventListener('click',function(){
+    try{localStorage.setItem(AGREEKEY,JSON.stringify({version:1,at:new Date().toISOString()}))}catch(e){}
+    wrap.remove();
+  });
+  wrap.querySelector('#agree-local').addEventListener('click',function(){wrap.remove()});
+}
+document.getElementById('menu-privacy').addEventListener('click',function(){showAgreement(true)});
+showAgreement(false);
+
+/* collapsible settings sections + faded-tabs arrow */
+(function(){
+  if(!document.querySelector)return;
+  var panel=document.getElementById('settings-panel');
+  if(panel&&!panel.dataset.collapsed){
+    panel.dataset.collapsed='1';
+    Array.prototype.slice.call(panel.querySelectorAll('h2')).forEach(function(h){
+      var t=h.textContent.trim();
+      if(t==='Menu')h.remove();
+      else if(t.indexOf('Settings')===-1){var h3=document.createElement('h3');h3.textContent=t;h.parentNode.replaceChild(h3,h)}
+    });
+    var nav=panel.querySelector('nav'),menuMsg=document.getElementById('menu-msg');
+    if(nav){var more=document.createElement('h3');more.textContent='More';panel.appendChild(more);panel.appendChild(nav);if(menuMsg)panel.appendChild(menuMsg)}
+    var kids=Array.prototype.slice.call(panel.children),cur=null;
+    kids.forEach(function(el){
+      if(el.tagName==='H3'){
+        cur=document.createElement('details');cur.className='setsec';
+        var sum=document.createElement('summary');sum.textContent=el.textContent;
+        cur.appendChild(sum);panel.insertBefore(cur,el);el.remove();
+      }else if(cur){cur.appendChild(el)}
+    });
+  }
+  if(panel){
+    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export'],['Progress Domains','Progress Domains']];
+    function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):document.querySelector('details[aria-label="'+id+'"]')}
+    function placeTiles(){
+      var main=document.getElementById(prefs.tilePosition==='bottom'?'main-tiles':'main-tiles-top');
+      var tabsEl=document.getElementById('tabs');
+      if(main&&tabsEl&&prefs.tilePosition!=='bottom'){
+        var anchor=tabsEl.closest('.tabwrap')||tabsEl;
+        anchor.parentNode.insertBefore(main,anchor);
+      }
+      TILES.forEach(function(t){
+        var el=tileEl(t[0]);if(!el)return;
+        if(prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1){main.appendChild(el);if(el.tagName==='DETAILS')el.open=false;var inner=el.querySelector&&el.querySelector('details');if(inner)inner.open=false}
+        else panel.appendChild(el);
+      });
+    }
+    var posSel=document.getElementById('pref-tile-position');
+    if(posSel){posSel.value=prefs.tilePosition||'top';posSel.addEventListener('change',function(){prefs.tilePosition=this.value;savePrefs();placeTiles()})}
+    if(!prefs.tilesVersion){prefs.tilesVersion=1;prefs.mainTiles=prefs.mainTiles||[];if(prefs.mainTiles.indexOf('Your profile')===-1)prefs.mainTiles.push('Your profile');savePrefs()}
+    var picker=document.getElementById('main-tiles-picker');
+    if(picker){
+      picker.innerHTML=TILES.map(function(t){
+        var on=prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1;
+        return '<label class="checkline"><input type="checkbox" data-tile="'+esc(t[0])+'" '+(on?'checked':'')+'> <span>'+esc(t[1])+' on main page</span></label>';
+      }).join('');
+      picker.addEventListener('change',function(ev){
+        var id=ev.target.dataset.tile;if(!id)return;
+        prefs.mainTiles=prefs.mainTiles||[];
+        if(ev.target.checked){if(prefs.mainTiles.indexOf(id)===-1)prefs.mainTiles.push(id)}
+        else prefs.mainTiles=prefs.mainTiles.filter(function(x){return x!==id});
+        savePrefs();placeTiles();
+      });
+    }
+    placeTiles();
+  }
+  var tabs=document.getElementById('tabs');
+  if(tabs&&!document.getElementById('tabs-fade-arrow')){
+    var wrap=document.createElement('div');wrap.className='tabwrap';
+    tabs.parentNode.insertBefore(wrap,tabs);wrap.appendChild(tabs);
+    var arrow=document.createElement('button');arrow.id='tabs-fade-arrow';arrow.type='button';
+    arrow.textContent='›';arrow.setAttribute('aria-label','More lists to the right');
+    arrow.title='More lists →';
+    wrap.appendChild(arrow);
+    var arrowL=document.createElement('button');arrowL.id='tabs-fade-arrow-left';arrowL.type='button';
+    arrowL.textContent='‹';arrowL.setAttribute('aria-label','More lists to the left');arrowL.title='← More lists';
+    wrap.appendChild(arrowL);
+    function upd(){
+      var expanded=tabs.classList.contains('expanded');
+      var maxScroll=tabs.scrollWidth-tabs.clientWidth;
+      var atLeft=tabs.scrollLeft<=4, atRight=tabs.scrollLeft>=maxScroll-4;
+      arrow.style.display=(!expanded&&maxScroll>4&&!atRight)?'flex':'none';
+      arrowL.style.display=(!expanded&&maxScroll>4&&!atLeft)?'flex':'none';
+      var pos=document.getElementById('tabs-position');
+      if(pos){
+        var btns=Array.prototype.slice.call(tabs.children),total=btns.length;
+        if(expanded||maxScroll<=4){pos.textContent=total+' lists · '}
+        else{
+          var first=1,last=total;
+          btns.forEach(function(b,i){
+            if(b.offsetLeft+b.offsetWidth<=tabs.scrollLeft+4)first=i+2;
+            if(b.offsetLeft<tabs.scrollLeft+tabs.clientWidth-4)last=i+1;
+          });
+          if(first>total)first=total; if(last<first)last=first;
+          pos.textContent=first+'–'+last+' of '+total+(atLeft?' · start':'')+(atRight?' · end':'')+' · ';
+        }
+      }
+    }
+    arrow.addEventListener('click',function(){tabs.scrollBy({left:tabs.clientWidth*0.7,behavior:'smooth'})});
+    arrowL.addEventListener('click',function(){tabs.scrollBy({left:-tabs.clientWidth*0.7,behavior:'smooth'})});
+    tabs.addEventListener('scroll',upd);
+    window.addEventListener('resize',upd);
+    setTimeout(upd,50);setInterval(upd,1000);
+  }
+})();
+
+
+/* donate: set DONATE_URL to Jared's PayPal business / PayPal.me link */
+var DONATE_URL='';
+document.querySelectorAll('[data-donate]').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(DONATE_URL){window.open(DONATE_URL,'_blank','noopener');return}
+    var m=document.getElementById('donate-msg');
+    if(m)m.textContent='Donations open soon — thank you for wanting to support Progression.';
+    var mm=document.getElementById('menu-msg');
+    if(mm)mm.textContent='Donations open soon — thank you for wanting to support Progression.';
+  });
+});
+
+document.getElementById('tabs').addEventListener('click',function(ev){
+  if(!ev.target.closest('button[data-add-more]'))return;
+  var panel=document.getElementById('settings-panel');
+  if(panel.hidden)document.getElementById('settings-open').click();
+  var heads=panel.querySelectorAll('details.setsec>summary,h3');
+  heads.forEach(function(h){if(/Your lists/.test(h.textContent)&&h.parentElement.tagName==='DETAILS')h.parentElement.open=true});
+  var target=document.getElementById('catalog-enabled');
+  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+});
 initProposals();
 render();
 loadPeople();

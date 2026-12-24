@@ -1,0 +1,22 @@
+{
+  "id": "narnia",
+  "name": "Chronicles of Narnia",
+  "description": "Narnia books and films.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "books",
+      "name": "Books",
+      "file": "books.json",
+      "count": 7
+    },
+    {
+      "id": "movies",
+      "name": "Movies",
+      "file": "movies.json",
+      "count": 3
+    }
+  ]
+}

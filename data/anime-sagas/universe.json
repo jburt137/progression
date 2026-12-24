@@ -1,0 +1,34 @@
+{
+  "id": "anime-sagas",
+  "name": "Anime Sagas",
+  "description": "Dragon Ball, Naruto, One Piece, Attack on Titan starter catalog.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "dragon-ball",
+      "name": "Dragon Ball",
+      "file": "dragon-ball.json",
+      "count": 6
+    },
+    {
+      "id": "naruto",
+      "name": "Naruto",
+      "file": "naruto.json",
+      "count": 3
+    },
+    {
+      "id": "one-piece",
+      "name": "One Piece",
+      "file": "one-piece.json",
+      "count": 6
+    },
+    {
+      "id": "attack-on-titan",
+      "name": "Attack on Titan",
+      "file": "attack-on-titan.json",
+      "count": 4
+    }
+  ]
+}

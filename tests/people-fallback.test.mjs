@@ -66,14 +66,14 @@ for (const name of ['Demo Bookwyrm', 'Demo Kent Completionist', 'Demo Galaxy Rea
   assert.match(people, new RegExp(name));
 }
 assert.equal((people.match(/class="demotag">Demo/g) || []).length, 3);
-assert.match(people, /14%/); // Demo Bookwyrm: 108 of 770 entries.
+assert.match(people, /7.3%/); // Demo Bookwyrm: 108 of 1484 entries.
 assert.match(people, /Marvel/);
 assert.match(people, /badges earned/);
 
 // Proposal forms populate from catalogs; download generation and the
 // unconfigured-backend fallback message work without a server.
 assert.match(element('proposal-item-catalog').innerHTML, /Marvel/);
-assert.match(element('proposal-item-dimension').innerHTML, /Movies &amp; TV|Movies & TV/);
+assert.match(element('proposal-item-dimension').innerHTML, /Movies/); // first catalog is Star Wars by default order
 element('proposal-item-title').value = 'Example Movie';
 element('proposal-item-download').listeners.click.call(element('proposal-item-download'));
 assert.equal(element('proposal-item-msg').textContent, 'Proposal JSON downloaded.');

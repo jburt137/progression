@@ -1,0 +1,16 @@
+{
+  "id": "national-parks",
+  "name": "US National Parks",
+  "description": "The 63 US national parks.",
+  "domains": [
+    "place-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "parks",
+      "name": "Parks",
+      "file": "parks.json",
+      "count": 63
+    }
+  ]
+}

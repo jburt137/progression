@@ -14,11 +14,5 @@ jobs:
         run: |
           python3 tools/build_bundle.py
           git diff --exit-code data.js data/*/universe.json
-      - name: Test profile endpoints and People fallback
-        run: |
-          node tests/submit-profile.test.mjs
-          node tests/profiles.test.mjs
-          node tests/proposals.test.mjs
-          node tests/people-fallback.test.mjs
-          node tests/sync-merge.test.mjs
-          node tests/bundle-profiles.test.mjs
+      - name: Run development test suite
+        run: node tests/run-all.mjs

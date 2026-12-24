@@ -1,0 +1,22 @@
+{
+  "id": "star-trek",
+  "name": "Star Trek",
+  "description": "Star Trek series and films.",
+  "domains": [
+    "saga-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "tv",
+      "name": "TV / Streaming",
+      "file": "tv.json",
+      "count": 13
+    },
+    {
+      "id": "movies",
+      "name": "Movies",
+      "file": "movies.json",
+      "count": 13
+    }
+  ]
+}

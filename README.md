@@ -1,9 +1,11 @@
 # Progression (working name for now)
 
-How much of a topic have you completed? Progression is a free,
+> **In work:** Facebook and Google login, and private data storage for people's checklists/preferences (see SETUP-AUTH.md and TODOS.md). Apple login is deferred.
+
+Track your progress, share it with friends. Progression is a free,
 open-source, fan-made completion tracker built as a small ontology:
 **Progression → domain → topic/catalog → dimension → item**. Pick a
-domain (currently SagaProgress for long story worlds; future progress
+domain (currently Saga for long story worlds; future progress
 categories may be added), pick a
 catalog inside it, check off what you've watched/read/played across its
 **dimensions** — books, movies, TV, video games, comic books, short
@@ -22,7 +24,7 @@ and facts only — no posters, covers, logos, or other artwork.
   each dimension is one JSON file. The site discovers domains, catalogs,
   and dimensions from the data, not from code — adding any of them is
   adding files (see CONTRIBUTING.md). A catalog can sit in more than one
-  domain (the Bible is in SagaProgress and CanonProgress) without
+  domain (each catalog has exactly one category) without
   double-counting anyone's progress.
 - **The website is a static viewer** (`index.html` + generated `data.js`)
   with optional Cloudflare Pages Function backend endpoints:
@@ -111,9 +113,9 @@ collected edition and its constituent issues don't double-count toward 100%.
 ## Seed data
 
 Starter sets, accurate rather than exhaustive, meant to grow by
-contribution. All four seed catalogs live in **SagaProgress**; the Bible
-also remains classified under CanonProgress in the underlying ontology.
-CanonProgress, TopicProgress, and PlaceProgress are not currently shown
+contribution. All four seed catalogs live in **Saga**; the Bible
+is classified under Scripture; each catalog has exactly one category.
+Scripture, Topic, and Place are not currently shown
 as domain cards. Instead, the site shows one placeholder: “Future
 progress categories may be added, see CONTRIBUTING.md to contribute
 ideas and new options.”

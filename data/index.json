@@ -2,22 +2,22 @@
   "domains": [
     {
       "id": "saga-progress",
-      "name": "SagaProgress",
-      "description": "Long story worlds: franchises, series, and scripture read as one big saga."
+      "name": "Saga",
+      "description": "Long story worlds: franchises and series."
     },
     {
-      "id": "canon-progress",
-      "name": "CanonProgress",
-      "description": "Complete works and canons: scripture, an author's whole shelf, a defined body of work."
+      "id": "scripture-progress",
+      "name": "Scripture",
+      "description": "Scripture as a complete set: the Bible, Latter-day Saint scripture, and other sacred texts."
     },
     {
       "id": "topic-progress",
-      "name": "TopicProgress",
+      "name": "Topic",
       "description": "Subjects and study catalogs: how much of a topic you have completed."
     },
     {
       "id": "place-progress",
-      "name": "PlaceProgress",
+      "name": "Place",
       "description": "Places to visit: parks, landmarks, states, and other definable sets of places."
     }
   ],
@@ -37,6 +37,90 @@
     {
       "id": "bible",
       "manifest": "data/bible/universe.json"
+    },
+    {
+      "id": "harry-potter",
+      "manifest": "data/harry-potter/universe.json"
+    },
+    {
+      "id": "blizzard",
+      "manifest": "data/blizzard/universe.json"
+    },
+    {
+      "id": "lds-scripture",
+      "manifest": "data/lds-scripture/universe.json"
+    },
+    {
+      "id": "dc",
+      "manifest": "data/dc/universe.json"
+    },
+    {
+      "id": "star-trek",
+      "manifest": "data/star-trek/universe.json"
+    },
+    {
+      "id": "doctor-who",
+      "manifest": "data/doctor-who/universe.json"
+    },
+    {
+      "id": "james-bond",
+      "manifest": "data/james-bond/universe.json"
+    },
+    {
+      "id": "disney-pixar",
+      "manifest": "data/disney-pixar/universe.json"
+    },
+    {
+      "id": "studio-ghibli",
+      "manifest": "data/studio-ghibli/universe.json"
+    },
+    {
+      "id": "nintendo",
+      "manifest": "data/nintendo/universe.json"
+    },
+    {
+      "id": "final-fantasy",
+      "manifest": "data/final-fantasy/universe.json"
+    },
+    {
+      "id": "kingdom-hearts",
+      "manifest": "data/kingdom-hearts/universe.json"
+    },
+    {
+      "id": "anime-sagas",
+      "manifest": "data/anime-sagas/universe.json"
+    },
+    {
+      "id": "dune",
+      "manifest": "data/dune/universe.json"
+    },
+    {
+      "id": "narnia",
+      "manifest": "data/narnia/universe.json"
+    },
+    {
+      "id": "percy-jackson",
+      "manifest": "data/percy-jackson/universe.json"
+    },
+    {
+      "id": "stephen-king",
+      "manifest": "data/stephen-king/universe.json"
+    },
+    {
+      "id": "shakespeare",
+      "manifest": "data/shakespeare/universe.json"
+    },
+    {
+      "id": "sherlock-holmes",
+      "manifest": "data/sherlock-holmes/universe.json"
+    },
+    {
+      "id": "classic-authors",
+      "manifest": "data/classic-authors/universe.json"
+    },
+    {
+      "id": "national-parks",
+      "manifest": "data/national-parks/universe.json"
     }
   ]
 }

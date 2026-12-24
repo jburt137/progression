@@ -1,0 +1,1 @@
+{"description":"Progression — Track your progress, share it with friends. Static site; package.json only defines dev test scripts.","name":"progression","private":true,"scripts":{"bundle":"python3 tools/build_bundle.py","test":"node tests/run-all.mjs","test:quick":"node tests/run-all.mjs --quick","validate":"python3 tools/validate.py"}}
