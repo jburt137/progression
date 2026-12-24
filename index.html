@@ -212,6 +212,19 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
 
   <div id="profilecard"></div>
 
+  <details class="dim" aria-label="Community">
+    <summary class="sechead"><h2>✦ Community</h2><span class="secchev">▸</span></summary>
+    <p class="muted">Shared progress summaries. No ranking.</p>
+    <div class="peoplebar">
+      <input type="search" id="people-search" placeholder="⌕ Search name, city, region…" aria-label="Search community">
+      <button class="btn" id="people-expand" type="button">▾ Expand</button>
+      <button class="btn" id="people-collapse" type="button">▸ Collapse</button>
+      <span class="muted" id="people-count"></span>
+    </div>
+    <p class="muted" id="people-status" role="status"></p>
+    <div class="peoplegrid" id="people"></div>
+  </details>
+
   <nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true">☰ Items</button>
@@ -235,19 +248,6 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     <summary class="sechead"><h2>★ Badges</h2><span class="secchev">▸</span></summary>
     <p class="muted">Earned as you check items off.</p>
     <div id="badges"></div>
-  </details>
-
-  <details class="dim" aria-label="Community">
-    <summary class="sechead"><h2>✦ Community</h2><span class="secchev">▸</span></summary>
-    <p class="muted">Shared progress summaries. No ranking.</p>
-    <div class="peoplebar">
-      <input type="search" id="people-search" placeholder="⌕ Search name, city, region…" aria-label="Search community">
-      <button class="btn" id="people-expand" type="button">▾ Expand</button>
-      <button class="btn" id="people-collapse" type="button">▸ Collapse</button>
-      <span class="muted" id="people-count"></span>
-    </div>
-    <p class="muted" id="people-status" role="status"></p>
-    <div class="peoplegrid" id="people"></div>
   </details>
 
   <details class="dim" aria-label="Contribute">
