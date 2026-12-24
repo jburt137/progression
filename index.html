@@ -458,6 +458,8 @@ function domainName(id){var d=domains.filter(function(x){return x.id===id})[0];r
 function inDomain(u){return currentDomain==='all'||(u.domains||[]).indexOf(currentDomain)!==-1}
 function visibleUniverses(){return universes.filter(function(u){return inDomain(u)&&(typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1)})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function stampDone(k){var t=todayStr(),m=Object.assign({},meta[k]);if(!(Number(m.times)>=1))m.times=1;if(!m.firstDate)m.firstDate=t;if(!m.lastDate)m.lastDate=t;meta[k]=m}
 function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}}
 function saveProfile(){try{localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -1326,7 +1328,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
     var parts=sa.dataset.selectAll.split('/'),uu=universes.filter(function(x){return x.id===parts[0]})[0];
     var dd=uu&&uu.dimensions.filter(function(x){return x.id===parts[1]})[0];
     if(dd){dd.entries.forEach(function(e){var k=key(uu.id,dd.id,e.id);
-      if(sa.checked){progress[k]=1;if(!meta[k]||!(Number(meta[k].times)>=1))meta[k]=Object.assign({},meta[k],{times:1})}
+      if(sa.checked){progress[k]=1;stampDone(k)}
       else delete progress[k];
     });save();saveMeta();render();scheduleAutoSync();}
     return;
@@ -1336,7 +1338,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
     var k=cb.dataset.k;
     if(cb.checked){
       progress[k]=1;
-      if(!meta[k]||!(Number(meta[k].times)>=1)){meta[k]=Object.assign({},meta[k],{times:1});saveMeta()}
+      stampDone(k);saveMeta()
     }else{
       delete progress[k];
     }
