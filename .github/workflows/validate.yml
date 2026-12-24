@@ -20,3 +20,5 @@ jobs:
           node tests/profiles.test.mjs
           node tests/proposals.test.mjs
           node tests/people-fallback.test.mjs
+          node tests/sync-merge.test.mjs
+          node tests/bundle-profiles.test.mjs
