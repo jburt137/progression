@@ -7,6 +7,7 @@ const payload = {
   profileId: 'profile-test-1234567890',
   profile: { name: 'Bookwyrm', city: 'Kent', region: 'WA, USA' },
   progress: ['marvel/movies-tv/iron-man'],
+  meta: {'marvel/movies-tv/iron-man': {times: 2, firstDate: '2026-01-01', lastDate: '2026-01-02'}, 'marvel/movies-tv/not-checked': {times: 9}},
   summary: [{ universe: 'marvel', domains: ['saga-progress'], pct: 0.2, done: 1, total: 563 }]
 };
 function req(body) {
@@ -53,6 +54,7 @@ let record = JSON.parse(Buffer.from(put.content, 'base64').toString('utf8'));
 assert.equal(record.consent, true);
 assert.equal(record.profile.city, 'Kent');
 assert.deepEqual(record.progress, payload.progress);
+assert.deepEqual(record.meta, {'marvel/movies-tv/iron-man': {times: 2, firstDate: '2026-01-01', lastDate: '2026-01-02'}});
 assert.equal(calls[1].options.headers.authorization, 'Bearer test-token-not-real');
 
 // Update: GET returns sha + prior submittedAt, PUT includes sha and preserves submittedAt.
@@ -74,3 +76,40 @@ assert.equal(record.profile.city, 'Auburn');
 assert.equal(record.submittedAt, '2026-12-24T00:00:00.000Z');
 
 console.log('submit-profile endpoint tests OK');
+
+// Empty overwrite guard: prior non-empty + incoming empty => 409, no PUT.
+calls = [];
+globalThis.fetch = async (url, options = {}) => {
+  calls.push({ url: String(url), options });
+  if (!options.method) return Response.json({ sha: 'existing-sha', content: Buffer.from(JSON.stringify(prior)).toString('base64') });
+  throw new Error('PUT should not run for empty overwrite');
+};
+res = await onRequestPost({ request: req({ ...payload, progress: [], meta: {} }), env });
+assert.equal(res.status, 409);
+assert.equal((await body(res)).code, 'empty_overwrite_blocked');
+assert.equal(calls.length, 1);
+
+// Explicit confirmed clear is allowed.
+calls = [];
+globalThis.fetch = async (url, options = {}) => {
+  calls.push({ url: String(url), options });
+  if (!options.method) return Response.json({ sha: 'existing-sha', content: Buffer.from(JSON.stringify(prior)).toString('base64') });
+  return Response.json({ content: { html_url: 'https://example.test/file' }, commit: { html_url: 'https://example.test/commit' } });
+};
+res = await onRequestPost({ request: req({ ...payload, progress: [], meta: {}, allowEmptyOverwrite: true }), env });
+assert.equal(res.status, 200);
+assert.equal(calls.length, 2);
+
+// Stale guard: server newer than client's base and incoming removes entries => 409.
+const stalePrior = { ...prior, progress: ['marvel/movies-tv/iron-man', 'marvel/movies-tv/iron-man-2'], updatedAt: '2026-12-24T02:00:00.000Z' };
+calls = [];
+globalThis.fetch = async (url, options = {}) => {
+  calls.push({ url: String(url), options });
+  if (!options.method) return Response.json({ sha: 'existing-sha', content: Buffer.from(JSON.stringify(stalePrior)).toString('base64') });
+  throw new Error('PUT should not run for stale profile');
+};
+res = await onRequestPost({ request: req({ ...payload, baseUpdatedAt: '2026-12-24T01:00:00.000Z' }), env });
+assert.equal(res.status, 409);
+assert.equal((await body(res)).code, 'stale_profile');
+assert.equal(calls.length, 1);
+console.log('submit-profile sync guard tests OK');
