@@ -74,6 +74,21 @@ function publicProfile(record) {
       : [];
     return [{ universe, domains, pct: Math.round(pct * 10) / 10, done, total }];
   }) : [];
+  const allowed = new Set(progress);
+  const meta = {};
+  if (isObject(record.meta)) {
+    for (const [key, item] of Object.entries(record.meta).slice(0, MAX_PROGRESS_KEYS)) {
+      if (!allowed.has(key) || !isObject(item)) continue;
+      const clean = {};
+      for (const field of ['firstDate', 'lastDate']) {
+        const date = cleanText(item[field], 20);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) clean[field] = date;
+      }
+      const times = Number(item.times);
+      if (Number.isInteger(times) && times > 0 && times <= 100000) clean.times = times;
+      if (Object.keys(clean).length) meta[key] = clean;
+    }
+  }
   return {
     schemaVersion: 1,
     profileId,
@@ -85,6 +100,7 @@ function publicProfile(record) {
       region: cleanText(record.profile.region, 60)
     },
     progress,
+    meta,
     summary,
     submittedAt: cleanText(record.submittedAt, 40),
     updatedAt: cleanText(record.updatedAt, 40)
