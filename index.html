@@ -62,8 +62,14 @@ border-radius:999px;font:inherit;font-size:15px;font-weight:600;padding:5px 16px
 select,input[type=search],input[type=text],input[type=date],input[type=number]{min-height:2.25rem;background:var(--surface);color:var(--text);
 border:2px solid var(--border);border-radius:8px;padding:5px 9px;font:inherit;max-width:100%}
 .item-main{flex:1;min-width:0}
-.item-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
-.item-meta label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--dim);cursor:default}
+.item-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.item-meta label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--dim);cursor:default;white-space:nowrap}
+.listhead{display:flex;align-items:center;gap:9px;padding:7px 2px;margin-top:6px;border-bottom:2px solid var(--border);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--dim)}
+.listhead span{cursor:pointer;user-select:none}
+.listhead span:hover{color:var(--text)}
+.listhead .lh-cb{width:1.15rem;flex:none;text-align:center}
+.listhead .lh-title{flex:1;min-width:0}
+.listhead .lh-year{min-width:3.2em;text-align:right}
 .item-meta input[type=date],.item-meta input[type=number]{min-height:1.85rem;padding:2px 6px;font-size:12px;border-radius:6px}
 .item-meta input[type=number]{width:4.4rem}
 .times-pill{font-size:11px;font-weight:700;color:var(--steel);border:1px solid var(--steel);border-radius:999px;padding:0 6px;margin-left:4px;white-space:nowrap}
@@ -721,14 +727,22 @@ window.addEventListener('resize',syncTableScrollbars);
 function renderDimContent(u,dim,filtered){
   if(!dim.entries.length)return '<p class="empty">No entries yet — this dimension is waiting for its first contribution.</p>';
   if(!filtered.length)return '<p class="empty">Nothing matches the current filter.</p>';
+  var dk=u.id+'/'+dim.id;
+  var sorted=sortEntries(filtered,u.id,dim.id);
+  function sortMark(col){return (sortState.dim===dk&&sortState.col===col)?(sortState.dir===1?' ▲':' ▼'):''}
   if(!columnsMode){
-    var rows=filtered.map(function(e){
+    var head='<div class="listhead">'
+      +'<span class="lh-cb" data-sort-dim="'+esc(dk)+'" data-sort-col="__done" title="Sort by completed">✓'+sortMark('__done')+'</span>'
+      +'<span class="lh-title" data-sort-dim="'+esc(dk)+'" data-sort-col="__title" title="Sort by title">Title'+sortMark('__title')+'</span>'
+      +'<span class="lh-year" data-sort-dim="'+esc(dk)+'" data-sort-col="__year" title="Sort by year">Year'+sortMark('__year')+'</span>'
+      +'</div>';
+    var rows=sorted.map(function(e){
       var k=key(u.id,dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
       var times=Number(im.times)||0;
       var metaHtml=detailsMode?('<div class="item-meta">'
-        +'<label>1st <input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></label>'
-        +'<label>Last <input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></label>'
-        +'<label>× <input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></label>'
+        +'<label>First Completion <input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></label>'
+        +'<label>Last Completion <input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></label>'
+        +'<label>Times Complete <input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></label>'
         +'</div>'):'';
       return '<li class="'+(isDone?'done':'')+'"><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'">'
         +'<div class="item-main"><label for="cb-'+esc(k)+'">'+esc(e.title)
@@ -737,20 +751,17 @@ function renderDimContent(u,dim,filtered){
         +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'+metaHtml+'</div>'
         +'<span class="year">'+(e.year||'')+'</span></li>';
     }).join('');
-    return '<ul>'+rows+'</ul>';
+    return head+'<ul>'+rows+'</ul>';
   }
-  var dk=u.id+'/'+dim.id;
   var colKeys=dimColKeys(dim);
   var hasFormat=dim.entries.some(function(e){return !!e.format});
   function thCell(col,label){
-    var mark=(sortState.dim===dk&&sortState.col===col)?(sortState.dir===1?' ▲':' ▼'):'';
-    return '<th data-sort-dim="'+esc(dk)+'" data-sort-col="'+esc(col)+'" title="Sort by '+esc(label)+'">'+esc(label)+mark+'</th>';
+    return '<th data-sort-dim="'+esc(dk)+'" data-sort-col="'+esc(col)+'" title="Sort by '+esc(label)+'">'+esc(label)+sortMark(col)+'</th>';
   }
   var th=thCell('__done','✓')+thCell('__title','Title')+thCell('__year','Year')
     +(hasFormat?thCell('__format','Format'):'')
     +colKeys.map(function(ck){return thCell(ck,ck)}).join('')
-    +(detailsMode?(thCell('__firstDate','1st')+thCell('__lastDate','Last')+thCell('__times','×')):'');
-  var sorted=sortEntries(filtered,u.id,dim.id);
+    +(detailsMode?(thCell('__firstDate','First Completion')+thCell('__lastDate','Last Completion')+thCell('__times','Times Complete')):'');
   var body=sorted.map(function(e){
     var k=key(u.id,dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
     var times=Number(im.times)||0;
@@ -942,7 +953,7 @@ document.getElementById('tabs').addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-u]');if(b){current=b.dataset.u;render()}
 });
 document.getElementById('dims').addEventListener('click',function(ev){
-  var th=ev.target.closest('th[data-sort-col]');
+  var th=ev.target.closest('[data-sort-col]');
   if(!th)return;
   var dk=th.dataset.sortDim, col=th.dataset.sortCol;
   if(sortState.dim===dk&&sortState.col===col){sortState.dir=sortState.dir===1?-1:1}
