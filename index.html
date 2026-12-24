@@ -273,6 +273,11 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     <p class="muted">Choose which tiles show on the main page. Unchecked tiles stay here in Settings.</p>
     <label>Tiles go to <select id="pref-tile-position"><option value="top">Top of main page</option><option value="bottom">Bottom of main page</option></select></label>
     <div id="main-tiles-picker"></div>
+    <details class="dim" aria-label="Groups"><summary class="sechead"><h2>👥 Groups</h2><span class="secchev">▸</span></summary>
+    <p class="muted">Create a group (like Family), then add people from Community. Groups are saved in this browser for now; account sync comes with sign-in.</p>
+    <div class="peoplebar"><input type="text" id="group-name" placeholder="Group name (e.g. Family)" maxlength="60" aria-label="Group name"><button class="btn" id="group-create" type="button">＋ Create group</button></div>
+    <div id="groups"></div>
+</details>
     <h3>Privacy choices</h3>
     <label class="checkline"><input type="checkbox" id="pref-public-summary"> <span><strong>Public summary</strong> — show my name/city and percentages in Community.</span></label>
     <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Support Progression with my data (optional)</strong> — I allow my checklist/preference data to be shared/sold to companies and data brokers to support the app financially. Off by default. No ads either way. You can turn this off anytime; turning it off stops future sharing.</span></label>
@@ -323,10 +328,12 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
       <span class="muted" id="people-count"></span>
     </div>
     <p class="muted" id="people-status" role="status"></p>
-    <div class="peoplegrid" id="people"></div>
+        <div class="peoplegrid" id="people"></div>
   </details>
 
   <div id="main-tiles-top"></div>
+  <div id="main-groups"></div>
+  <div id="group-invite"></div>
   <nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
   <p class="muted" style="margin:4px 0"><button class="btn" id="tabs-expand" type="button" aria-expanded="false">▾ Show all my lists</button> <span id="tabs-position"></span> Add more lists in Settings ⚙</p>
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
@@ -577,7 +584,7 @@ function renderBadges(badges){
     +(locked.length?'<details><summary>'+locked.length+' locked badges</summary><table class="badges">'+locked.map(card).join('')+'</table></details>':'');
 }
 var peopleProfiles=Array.isArray(DATA.profiles)?DATA.profiles:[], peopleSourceLabel='';
-function renderPeople(profiles,sourceLabel){
+function renderPeople(profiles,sourceLabel){ if(typeof renderGroups==='function')setTimeout(renderGroups,0);
   if(sourceLabel!==undefined)peopleSourceLabel=sourceLabel;
   var q=(document.getElementById('people-search')?document.getElementById('people-search').value:'').trim().toLowerCase();
   var allPeople=(Array.isArray(profiles)?profiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
@@ -627,6 +634,96 @@ function renderPeople(profiles,sourceLabel){
       +'</details>';
   }).join('');
 }
+
+/* ---- Community groups (local prototype) ---- */
+var GROUPKEY='progression-groups-v1', groups=[];
+try{groups=JSON.parse(localStorage.getItem(GROUPKEY)||'[]')}catch(e){groups=[]}
+function saveGroups(){try{localStorage.setItem(GROUPKEY,JSON.stringify(groups))}catch(e){}}
+function personKey(p){return p.profileId||('name:'+(p.profile&&p.profile.name||''))}
+function renderGroups(){
+  var el=document.getElementById('groups');if(!el)return;
+  var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
+  if(!groups.length){el.innerHTML='<p class="empty">No groups yet. Create one above.</p>';return}
+  el.innerHTML=groups.map(function(g,gi){
+    var members=g.members.map(function(k){
+      var p=all.filter(function(x){return personKey(x)===k})[0];
+      var label=p?(p.profile.name||'Anonymous'):k.replace(/^name:/,'');
+      var pctTxt='';
+      if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=' · '+pct(st.totalDone,tot)+'%'}
+      return '<span class="chip">'+esc(label)+esc(pctTxt)+' <button type="button" class="btn" data-group-remove="'+gi+'" data-member="'+esc(k)+'" aria-label="Remove '+esc(label)+'">✕</button></span>';
+    }).join(' ');
+    var options=all.filter(function(p){return g.members.indexOf(personKey(p))===-1}).map(function(p){
+      return '<option value="'+esc(personKey(p))+'">'+esc(p.profile.name||'Anonymous')+(p.profile.city?' ('+esc(p.profile.city)+')':'')+'</option>';
+    }).join('');
+    return '<div class="personcard" style="padding:10px"><strong>'+esc(g.name)+'</strong> <span class="muted">('+g.members.length+' people)</span>'
+      +' <button type="button" class="btn" data-group-delete="'+gi+'">Delete group</button>'
+      +' <label class="checkline" style="display:inline-flex"><input type="checkbox" data-group-main="'+gi+'" '+(g.onMain===false?'':'checked')+'> <span>Show on main page</span></label>'
+      +' <button type="button" class="btn" data-group-invite="'+gi+'">🔗 Copy invite link</button>'
+      +'<div style="margin:8px 0">'+(members||'<span class="muted">No people yet.</span>')+'</div>'
+      +(options?'<div class="peoplebar"><select id="group-add-'+gi+'" aria-label="Add person to '+esc(g.name)+'">'+options+'</select><button type="button" class="btn" data-group-add="'+gi+'">＋ Add person</button></div>':'<p class="muted">Everyone in Community is already in this group.</p>')
+      +'</div>';
+  }).join('');
+}
+document.getElementById('group-create').addEventListener('click',function(){
+  var input=document.getElementById('group-name'),name=input.value.trim();
+  if(!name){input.focus();return}
+  groups.push({id:'g'+Date.now(),name:name,members:[],onMain:true});input.value='';saveGroups();renderGroups();
+});
+document.getElementById('groups').addEventListener('click',function(ev){
+  var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]');
+  if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1)groups[gi].members.push(sel.value)}
+  else if(del){groups.splice(Number(del.dataset.groupDelete),1)}
+  else if(rem){var g=groups[Number(rem.dataset.groupRemove)];g.members=g.members.filter(function(k){return k!==rem.dataset.member})}
+  else return;
+  saveGroups();renderGroups();
+});
+
+
+function renderMainGroups(){
+  var el=document.getElementById('main-groups');if(!el)return;
+  var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
+  el.innerHTML=groups.filter(function(g){return g.onMain!==false}).map(function(g){
+    var rows=g.members.map(function(k){
+      var p=all.filter(function(x){return personKey(x)===k})[0];
+      var label=p?(p.profile.name||'Anonymous'):k.replace(/^name:/,'');
+      var pctTxt='—';
+      if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=pct(st.totalDone,tot)+'% · ★ '+st.score.toLocaleString()}
+      return '<li><span>'+esc(label)+'</span><span>'+esc(pctTxt)+'</span></li>';
+    }).join('');
+    return '<details class="dim" open><summary class="sechead"><h2>👥 '+esc(g.name)+'</h2><span class="muted">'+g.members.length+' people</span></summary>'
+      +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet — add them in Settings → Groups.</p>')+'</details>';
+  }).join('');
+}
+var _renderGroups=renderGroups;
+renderGroups=function(){_renderGroups();renderMainGroups()};
+document.getElementById('groups').addEventListener('change',function(ev){
+  var t=ev.target.closest('[data-group-main]');if(!t)return;
+  groups[Number(t.dataset.groupMain)].onMain=t.checked;saveGroups();renderMainGroups();
+});
+document.getElementById('groups').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-group-invite]');if(!b)return;
+  var g=groups[Number(b.dataset.groupInvite)];
+  var payload=btoa(unescape(encodeURIComponent(JSON.stringify({name:g.name,members:g.members}))));
+  var url=location.origin+location.pathname+'#join-group='+payload;
+  if(navigator.clipboard)navigator.clipboard.writeText(url);
+  b.textContent='✓ Invite link copied';
+});
+(function(){
+  var m=(location.hash||'').match(/#join-group=([A-Za-z0-9+/=]+)/);if(!m)return;
+  try{
+    var inv=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    var el=document.getElementById('group-invite');
+    el.innerHTML='<div class="personcard" style="padding:10px"><strong>You\'re invited to join “'+esc(inv.name)+'”</strong> <button type="button" class="btn" id="group-join">Join group</button> <button type="button" class="btn" id="group-decline">Decline</button></div>';
+    document.getElementById('group-join').addEventListener('click',function(){
+      if(!groups.some(function(g){return g.name===inv.name}))groups.push({id:'g'+Date.now(),name:inv.name,members:inv.members||[],onMain:true,invited:true});
+      saveGroups();renderGroups();el.innerHTML='<p class="muted">Joined “'+esc(inv.name)+'” — it now shows on your main page.</p>';
+      history.replaceState(null,'',location.pathname);
+    });
+    document.getElementById('group-decline').addEventListener('click',function(){el.innerHTML='';history.replaceState(null,'',location.pathname)});
+  }catch(e){}
+})();
+renderGroups();
+
 document.getElementById('people-search').addEventListener('input',function(){renderPeople(peopleProfiles)});
 document.getElementById('people-expand').addEventListener('click',function(){
   document.querySelectorAll('#people details.personcard').forEach(function(d){d.open=true});
@@ -1804,7 +1901,7 @@ showAgreement(false);
     });
   }
   if(panel){
-    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export'],['Progress Domains','Progress Domains']];
+    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['Groups','Groups'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export'],['Progress Domains','Progress Domains']];
     function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):document.querySelector('details[aria-label="'+id+'"]')}
     function placeTiles(){
       var main=document.getElementById(prefs.tilePosition==='bottom'?'main-tiles':'main-tiles-top');
