@@ -819,7 +819,8 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
 document.getElementById('group-create').addEventListener('click',function(){
   var input=document.getElementById('group-name'),name=input.value.trim();
   if(!name){input.focus();return}
-  groups.push({id:'g'+Date.now(),name:name,members:[profileId],ownerProfileId:profileId,visibility:(document.getElementById('group-visibility')||{}).value||'private',onMain:true});input.value='';saveGroups();renderGroups();
+  var _vis=(document.getElementById('group-visibility')||{}).value||'private';var _ng={id:'g'+Date.now(),name:name,members:[profileId],ownerProfileId:profileId,visibility:_vis,onMain:true};groups.push(_ng);input.value='';saveGroups();renderGroups();
+  if(_vis==='public'){fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'create',name:name,visibility:'public',profileId:profileId})}).then(function(r){return r.json()}).then(function(res){if(res&&res.ok&&res.group){_ng.serverId=res.group.id;saveGroups();renderGroups()}else alert('Public groups live on the server — sign in to share with Community.')}).catch(function(){alert('Public groups live on the server — sign in to share with Community.')})}
 });
 document.getElementById('groups-info-btn').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var p=document.getElementById('groups-info');p.hidden=!p.hidden});
 document.getElementById('groups').addEventListener('click',function(ev){
@@ -827,10 +828,10 @@ document.getElementById('groups').addEventListener('click',function(ev){
   if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1){groups[gi].members.push(sel.value);groups[gi].memberLabels=groups[gi].memberLabels||{};groups[gi].memberLabels[sel.value]=sel.options[sel.selectedIndex].textContent.replace(/\s*\([^)]*\)\s*$/,'')}}
   else if(del){var _g=groups[Number(del.dataset.groupDelete)];confirmDanger('Delete group?','Delete "'+(_g?_g.name:'this group')+'" and its '+(_g?_g.members.length:0)+' member(s)? This cannot be undone.','Delete group',function(){groups.splice(Number(del.dataset.groupDelete),1);saveGroups();renderGroups()});return}
   else if(migrate){var mg=groups[Number(migrate.dataset.groupMigrate)];
-    fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'create',name:mg.name,profileId:profileId,memberLabels:mg.memberLabels||{}})})
+    fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'create',name:mg.name,visibility:mg.visibility||'private',profileId:profileId,memberLabels:mg.memberLabels||{}})})
     .then(function(r){return r.json()}).then(function(res){
       if(res&&res.ok&&res.group){mg.serverId=res.group.id;
-        return fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'sync-members',groupId:mg.serverId,members:mg.members,memberLabels:mg.memberLabels||{},name:mg.name})});
+        return fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'sync-members',groupId:mg.serverId,members:mg.members,memberLabels:mg.memberLabels||{},name:mg.name,visibility:mg.visibility||'private'})});
       }else alert('Move to server failed — sign in first.');
     }).then(function(){saveGroups();renderGroups()}).catch(function(){alert('Move to server failed — sign in first.')});
     return}
