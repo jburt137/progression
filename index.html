@@ -2094,7 +2094,8 @@ function refreshAuth(){
   if(btn)btn.title=prefs.demoUser?('Signed in (prototype) as '+prefs.demoUser):'Sign in';
   document.getElementById('auth-signout').hidden=!prefs.demoUser;
   var chip=document.getElementById('signin-chip');
-  if(chip){chip.textContent=prefs.googleUser?('✓ '+(prefs.googleUser.split(' ')[0])):'👤 Sign in';
+  if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:28px;height:28px;border-radius:50%;vertical-align:middle" referrerpolicy="no-referrer">'}
+    else chip.textContent=prefs.googleUser?'✓ Signed in':'👤 Sign in';
     chip.title=prefs.googleUser?('Signed in as '+prefs.googleUser+' — tap for account'):'Sign in';}
   document.getElementById('auth-msg').textContent=prefs.demoUser
     ?'Prototype signed in as '+prefs.demoUser+' in this browser only. Preferences/order are saved locally.'
@@ -2117,7 +2118,7 @@ function pushPrivate(){if(!prefs.googleUser)return;clearTimeout(privateSyncTimer
 if(window.fetch&&location.protocol.indexOf('http')===0){
   fetch('/api/auth/me').then(function(r){return r.json()}).then(function(me){
     if(!me.signedIn)return;
-    prefs.googleUser=me.name||me.email;prefs.demoUser=me.name||me.email;savePrefs();refreshAuth();
+    prefs.googleUser=me.name||me.email;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;savePrefs();refreshAuth();
     document.getElementById('auth-msg').textContent='Signed in with Google as '+(me.name||me.email)+'. Your checklist syncs privately.';
     return fetch('/api/private').then(function(r){return r.json()}).then(function(res){
       if(res&&res.data){var d=res.data;
