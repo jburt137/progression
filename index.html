@@ -2191,7 +2191,6 @@ document.getElementById('settings-open').addEventListener('click',function(){
     renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
     document.getElementById('pref-public-summary').checked=!!(profile&&profile.storeInfo);
     document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;
-    if(profile.storeInfo&&(prefs.shareScope==='community'||prefs.shareScope==='groups'))submitProfileToCloud(true);
   }
 });
 document.getElementById('pref-public-summary').addEventListener('change',function(){
