@@ -758,6 +758,7 @@ function renderGroups(){
       +((isAdmin||g.members.indexOf(profileId)!==-1)?' <button type="button" class="btn" data-group-invite="'+gi+'">🔗 Copy invite link</button>':'')
       +((g.members.indexOf(profileId)!==-1?' <button type="button" class="btn" data-group-leave="'+gi+'">Leave group</button>':'')+(g.members.indexOf(profileId)===-1&&!g.rejoinRequested?' <button type="button" class="btn" data-group-rejoin="'+gi+'">Request to Join</button>':(g.rejoinRequested?' <span class="muted">Join requested</span>':'')))
       +'<div style="margin:8px 0">'+(members||'<span class="muted">No people yet.</span>')+'</div>'
+      +(isAdmin&&g.requests&&g.requests.length?'<div style="margin:8px 0"><strong>Join requests:</strong> '+g.requests.map(function(r){return esc(r.name||('Member '+String(r.profileId||'').replace(/-/g,'').slice(0,8)))+' <button type="button" class="btn" data-group-approve="'+gi+'" data-sub="'+esc(r.sub)+'">Approve</button>'}).join(' ')+'</div>':'')
       +(options?'<div class="peoplebar"><select id="group-add-'+gi+'" aria-label="Add person to '+esc(g.name)+'">'+options+'</select><button type="button" class="btn" data-group-add="'+gi+'">＋ Add person</button></div>':'<p class="muted">Everyone in Community is already in this group.</p>')
       +'</div>';
   }).join('');
@@ -824,9 +825,13 @@ document.getElementById('group-create').addEventListener('click',function(){
 });
 document.getElementById('groups-info-btn').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var p=document.getElementById('groups-info');p.hidden=!p.hidden});
 document.getElementById('groups').addEventListener('click',function(ev){
-  var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]'),leave=ev.target.closest('[data-group-leave]'),rejoin=ev.target.closest('[data-group-rejoin]'),migrate=ev.target.closest('[data-group-migrate]');
+  var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]'),leave=ev.target.closest('[data-group-leave]'),rejoin=ev.target.closest('[data-group-rejoin]'),migrate=ev.target.closest('[data-group-migrate]'),approve=ev.target.closest('[data-group-approve]');
   if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1){groups[gi].members.push(sel.value);groups[gi].memberLabels=groups[gi].memberLabels||{};groups[gi].memberLabels[sel.value]=sel.options[sel.selectedIndex].textContent.replace(/\s*\([^)]*\)\s*$/,'')}}
   else if(del){var _g=groups[Number(del.dataset.groupDelete)];confirmDanger('Delete group?','Delete "'+(_g?_g.name:'this group')+'" and its '+(_g?_g.members.length:0)+' member(s)? This cannot be undone.','Delete group',function(){groups.splice(Number(del.dataset.groupDelete),1);saveGroups();renderGroups()});return}
+  else if(approve){var ag=groups[Number(approve.dataset.groupApprove)];
+    fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'approve',groupId:ag.serverId,sub:approve.dataset.sub})})
+    .then(function(r){return r.json()}).then(function(res){if(res&&res.ok){ag.requests=(ag.requests||[]).filter(function(r){return r.sub!==approve.dataset.sub});ag.members=res.group.members||ag.members;saveGroups();renderGroups()}else alert('Approve failed')}).catch(function(){alert('Approve failed')});
+    return}
   else if(migrate){var mg=groups[Number(migrate.dataset.groupMigrate)];
     fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'create',name:mg.name,visibility:mg.visibility||'private',profileId:profileId,memberLabels:mg.memberLabels||{}})})
     .then(function(r){return r.json()}).then(function(res){
@@ -2468,8 +2473,8 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     });
   }
   if(panel){
-    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['Groups','Groups'],['Recommendations','Recommendations'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
-    function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):document.querySelector('details[aria-label="'+id+'"]')}
+    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['my-groups','My Groups'],['Groups','Edit Groups'],['Recommendations','Recommendations'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
+    function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):(id==='my-groups'?document.getElementById('main-groups'):document.querySelector('details[aria-label="'+id+'"]'))}
     var exp=document.getElementById('settings-experimental');
     var expTargets={'Community':1,'Recommendations':1};
     function orderedTiles(){var order=prefs.tileOrder||[];return TILES.slice().sort(function(a,b){var ia=order.indexOf(a[0]),ib=order.indexOf(b[0]);if(ia===-1)ia=99;if(ib===-1)ib=99;return ia-ib})}
@@ -2505,6 +2510,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
         panel.appendChild(exp);
       }
     }
+    if(prefs.mainTiles&&prefs.mainTiles.indexOf('Groups')!==-1&&prefs.mainTiles.indexOf('my-groups')===-1)prefs.mainTiles.push('my-groups');
     if(prefs.tilesVersion!==3){prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'});prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
     var picker=document.getElementById('main-tiles-picker');
     if(picker){
