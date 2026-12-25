@@ -41,11 +41,11 @@ box-shadow:3px 3px 0 var(--border)}
 .domains{margin:12px 0 4px}
 .domain,section.dim,details.dim,.card{background:var(--surface);border:2px solid var(--border);
 border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin:14px 0}
-summary.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;color:var(--text);min-height:1.8rem}
+details.dim>summary.sechead{min-height:3.2rem;align-items:center}summary.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;color:var(--text);min-height:1.8rem}
 summary.sechead::-webkit-details-marker{display:none}
 summary.sechead h2{margin:0}
 summary.sechead .secchev{color:var(--dim);transition:transform .15s ease;font-size:26px;line-height:1;padding:4px 8px}
-details.dim[open]>summary.sechead{margin-bottom:8px}
+details.dim[open]>details.dim>summary.sechead{min-height:3.2rem;align-items:center}summary.sechead{margin-bottom:8px}
 details.dim[open]>summary.sechead .secchev{transform:rotate(90deg)}
 .domain button{min-height:2.25rem;background:var(--surface-2);border:2px solid var(--border);
 border-radius:999px;font:inherit;font-size:15px;font-weight:700;padding:4px 14px;cursor:pointer;color:var(--text)}
@@ -231,7 +231,7 @@ table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;g
       <h1>Progression App</h1>
       <p class="sub">Track your progress, share it with friends.</p>
     </div>
-    <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Sign in">👤 Sign in</button><button class="btn iconbtn" id="settings-open" type="button" aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu">⚙</button>
+    <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Sign in">👤 Sign in</button><button class="btn iconbtn" id="settings-open" type="button" hidden aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu">⚙</button>
     </div>
   </header>
   <section class="dim sharepanel" id="share-panel" aria-label="Share" hidden>
@@ -2102,7 +2102,7 @@ function refreshAuth(){
   if(btn)btn.title=prefs.demoUser?('Signed in (prototype) as '+prefs.demoUser):'Sign in';
   document.getElementById('auth-signout').hidden=!prefs.demoUser;
   var chip=document.getElementById('signin-chip');
-  if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:28px;height:28px;border-radius:50%;vertical-align:middle" referrerpolicy="no-referrer">'}
+  if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:34px;height:34px;border-radius:50%;vertical-align:middle;padding:3px;background:conic-gradient(#ff3b30,#ffcc00,#34c759,#0a84ff,#bf5af2,#ff3b30)" referrerpolicy="no-referrer">'}
     else chip.textContent=prefs.googleUser?'✓ Signed in':'👤 Sign in';
     chip.title=prefs.googleUser?('Signed in as '+prefs.googleUser+' — tap for account'):'Sign in';}
   document.getElementById('auth-msg').textContent=prefs.demoUser
