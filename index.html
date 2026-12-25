@@ -375,7 +375,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <label>Name<input type="text" id="p-name" maxlength="40" placeholder="e.g. Bookwyrm" autocomplete="off"></label>
       <label>City<input type="text" id="p-city" maxlength="60" placeholder="e.g. Kent" autocomplete="off"></label>
       <label>Region / Country<input type="text" id="p-region" maxlength="60" placeholder="e.g. WA, USA" autocomplete="off"></label>
-      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Clear profile">✕ Clear</button> <span class="muted" id="p-msg" role="status"></span></div>
+      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <span class="muted" id="p-msg" role="status"></span></div>
     </div>
     <div class="consent">
       <label><input type="checkbox" id="p-store-info"> ✓ Share public summary (auto-syncs)</label>
@@ -1600,10 +1600,15 @@ function profileChanged(ev){
 [pName,pCity,pRegion].forEach(function(el){el.addEventListener('input',profileChanged)});
 pStoreInfo.addEventListener('change',profileChanged);
 document.getElementById('p-clear').addEventListener('click',function(){
-  confirmDanger('Clear profile?','Clear your name, city, and Community sharing from this browser? Your checked progress stays.','Clear profile',function(){
-  profile={name:'',city:'',region:'',storeInfo:false};syncProfileInputs();
-  syncState.dirty=false;saveSyncState();saveProfile();render();
-  document.getElementById('p-msg').textContent='Profile cleared.';
+  confirmDanger('Reset profile?','Reset name, city, sharing, and Profile ID in this browser? Checked progress stays. Current state is saved as local backup first.','Reset profile',function(){
+  try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
+  profile={name:'',city:'',region:'',storeInfo:false};
+  profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'profile-'+Date.now();
+  localStorage.setItem(PIDKEY,profileId);
+  viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
+  syncProfileInputs();
+  syncState.dirty=false;saveSyncState();saveProfile();render();showViewingBanner();
+  document.getElementById('p-msg').textContent='Profile reset. New Profile ID created.';
   });
 });
 document.getElementById('profilecard').addEventListener('click',function(ev){
