@@ -59,8 +59,8 @@ border-radius:999px;font:inherit;font-size:15px;font-weight:600;padding:5px 16px
 .bar>i{display:block;height:100%;background:var(--green);width:0}
 .big{font-size:1.9rem;font-weight:700}.muted{color:var(--dim)}
 .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
-#signin-chip{border:2px solid var(--border);border-radius:50%;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center}.topactions .btn{background:transparent;border-color:transparent;box-shadow:none;padding:10px 12px;min-width:48px;min-height:48px}.topactions{display:flex;gap:8px;align-items:center;justify-content:center;flex:none}
-#signin-chip{border:2px solid var(--border);border-radius:50%;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center}.topactions .btn{display:inline-flex;align-items:center;justify-content:center}
+#signin-chip{border:0;color:#1a3a6b;display:inline-flex;align-items:center;justify-content:center}.topactions .btn{background:transparent;border-color:transparent;box-shadow:none;padding:10px 12px;min-width:48px;min-height:48px}.topactions{display:flex;gap:8px;align-items:center;justify-content:center;flex:none}
+#signin-chip{border:0;color:#1a3a6b;display:inline-flex;align-items:center;justify-content:center}.topactions .btn{display:inline-flex;align-items:center;justify-content:center}
 header.topbar{align-items:center}
 .tabs{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:thin}
 .tabs.expanded{flex-wrap:wrap;overflow-x:visible;-webkit-mask-image:none;mask-image:none}
@@ -231,7 +231,7 @@ table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;g
       <h1>Progression App</h1>
       <p class="sub">Track your progress, share it with friends.</p>
     </div>
-    <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Account"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></button><button class="btn iconbtn" id="settings-open" type="button" hidden aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu">⚙</button>
+    <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Account"><svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></button><button class="btn iconbtn" id="settings-open" type="button" hidden aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu">⚙</button>
     </div>
   </header>
   <section class="dim sharepanel" id="share-panel" aria-label="Share" hidden>
@@ -2106,7 +2106,7 @@ function refreshAuth(){
   document.getElementById('auth-signout').hidden=!prefs.demoUser;
   var chip=document.getElementById('signin-chip');
   if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:24px;height:24px;border-radius:50%;vertical-align:middle;padding:3px;background:conic-gradient(#ff3b30 0 33%,#34c759 33% 66%,#0a84ff 66% 100%)" referrerpolicy="no-referrer">'}
-    else chip.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>';
+    else chip.innerHTML='<svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>';
     chip.title=prefs.googleUser?('Signed in as '+prefs.googleUser+' — tap for account'):'Sign in';}
   document.getElementById('auth-msg').textContent=prefs.demoUser
     ?'Prototype signed in as '+prefs.demoUser+' in this browser only. Preferences/order are saved locally.'
