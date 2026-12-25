@@ -69,7 +69,7 @@ assert(html.includes('id="pref-data-sharing"'), 'data-sharing opt-in present');
 assert(html.includes('publicSummary:false') && html.includes('dataSharing:false'),
   'opt-ins default off');
 
-assert(html.includes('Track your progress, share it with friends.'), 'tagline present');
+assert(html.includes('Track progress, share with friends.'), 'tagline present');
 assert(html.includes('data-add-more'), 'plus Add more tab at end of list');
 for (const u of index.universes) {
   const meta = JSON.parse(readFileSync(new URL(`../data/${u.id}/universe.json`, import.meta.url), 'utf8'));
