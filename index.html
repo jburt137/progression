@@ -328,7 +328,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <div id="main-tiles-picker"></div>
     <details class="dim" aria-label="Groups"><summary class="sechead"><h2>👥 Edit Groups <button type="button" class="btn" id="groups-info-btn" aria-label="About local vs server groups">ℹ</button></h2><span class="secchev">▸</span></summary>
     <p class="muted" id="groups-info" hidden><strong>Local groups</strong> live only in this browser (per account): a private list of people you picked. Nobody else sees the group; leaving/deleting affects only you. <strong>Private server groups</strong> (☁ Move to server, sign in first) are stored on the private server: members, leave, and rejoin requests are real, and the owner approves rejoins. Either way, a member's name/% shows only if they share to groups or Community.</p>
-    <div class="peoplebar"><input type="text" id="group-name" placeholder="Group name (e.g. Family)" maxlength="60" aria-label="Group name"><button class="btn" id="group-create" type="button">＋ Create group</button></div>
+    <div class="peoplebar"><input type="text" id="group-name" placeholder="Group name (e.g. Family)" maxlength="60" aria-label="Group name"><select id="group-visibility" aria-label="Group visibility"><option value="private">Private</option><option value="public">Public</option></select><button class="btn" id="group-create" type="button">＋ Create group</button></div>
     <div id="groups"></div>
 </details>
     <details class="dim" aria-label="Recommendations"><summary class="sechead"><h2>✨ Recommendations</h2><span class="secchev">▸</span></summary>
@@ -819,7 +819,7 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
 document.getElementById('group-create').addEventListener('click',function(){
   var input=document.getElementById('group-name'),name=input.value.trim();
   if(!name){input.focus();return}
-  groups.push({id:'g'+Date.now(),name:name,members:[profileId],ownerProfileId:profileId,onMain:true});input.value='';saveGroups();renderGroups();
+  groups.push({id:'g'+Date.now(),name:name,members:[profileId],ownerProfileId:profileId,visibility:(document.getElementById('group-visibility')||{}).value||'private',onMain:true});input.value='';saveGroups();renderGroups();
 });
 document.getElementById('groups-info-btn').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var p=document.getElementById('groups-info');p.hidden=!p.hidden});
 document.getElementById('groups').addEventListener('click',function(ev){
