@@ -4,6 +4,7 @@ import { onRequestPost } from '../functions/api/submit-profile.js';
 const env = { GITHUB_TOKEN: 'test-token-not-real' };
 const payload = {
   consent: true,
+  shareScope: "community",
   profileId: 'profile-test-1234567890',
   profile: { name: 'Bookwyrm', city: 'Kent', region: 'WA, USA' },
   progress: ['marvel/movies-tv/iron-man'],
