@@ -376,7 +376,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <label>Name<input type="text" id="p-name" maxlength="40" placeholder="e.g. Bookwyrm" autocomplete="off"></label>
       <label>City<input type="text" id="p-city" maxlength="60" placeholder="e.g. Kent" autocomplete="off"></label>
       <label>Region / Country<input type="text" id="p-region" maxlength="60" placeholder="e.g. WA, USA" autocomplete="off"></label>
-      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <span class="muted" id="p-msg" role="status"></span></div>
+      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <button class="btn" id="p-update-name" type="button">Just update changed Display values</button> <span class="muted" id="p-msg" role="status"></span></div>
     </div>
     <div class="consent">
       <label><input type="checkbox" id="p-store-info"> ✓ Share public summary (auto-syncs)</label>
@@ -720,7 +720,7 @@ function confirmDanger(title,body,confirmLabel,onConfirm){
   var old=document.getElementById('confirm-modal');if(old)old.remove();
   var wrap=document.createElement('div');wrap.id='confirm-modal';
   wrap.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
-  wrap.innerHTML='<div role="alertdialog" aria-modal="true" style="background:var(--card,#fffdf7);color:inherit;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.3)">'
+  wrap.innerHTML='<div role="alertdialog" aria-modal="true" style="background:var(--card,#fffdf7);color:#222;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.3)">'
     +'<h3 style="margin:0 0 8px"></h3><p class="muted" style="margin:0 0 16px"></p>'
     +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" type="button" id="confirm-cancel">Cancel</button>'
     +'<button class="btn" type="button" id="confirm-yes" style="background:#b3261e;color:#fff;border-color:#b3261e"></button></div></div>';
@@ -1625,7 +1625,7 @@ function profileChanged(ev){
 [pName,pCity,pRegion].forEach(function(el){el.addEventListener('input',profileChanged)});
 pStoreInfo.addEventListener('change',profileChanged);
 document.getElementById('p-clear').addEventListener('click',function(){
-  confirmDanger('Reset profile?','Reset name, city, sharing, and Profile ID in this browser, and remove you from all groups? Checked progress stays. Current state is saved as local backup first.','Reset profile',function(){
+  confirmDanger('Reset profile?','Reset name, city, sharing, and Profile ID in this browser, and remove you from all groups? Checked progress is zeroed out (enabled catalogs stay checked). Current state is saved as local backup first.','Reset profile',function(){
   try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
   var oldId=profileId;
   fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:oldId})}).catch(function(){});
@@ -1634,11 +1634,17 @@ document.getElementById('p-clear').addEventListener('click',function(){
   profile={name:'',city:'',region:'',storeInfo:false};
   profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'profile-'+Date.now();
   localStorage.setItem(PIDKEY,profileId);
+  progress={};meta={};save();saveMeta();
   viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
   syncProfileInputs();
   syncState.dirty=false;saveSyncState();saveProfile();render();showViewingBanner();
   document.getElementById('p-msg').textContent='Profile reset locally and on server (server backup kept). New Profile ID created.';
   });
+});
+document.getElementById('p-update-name').addEventListener('click',function(){
+  saveProfile();
+  document.getElementById('p-msg').textContent='Display name updated to '+(profile.name||'(no name)')+'. Entries unchanged ('+Object.keys(progress).filter(function(k){return progress[k]}).length+').';
+  if(profile.storeInfo)submitProfileToCloud(false);
 });
 document.getElementById('p-remove-progress').addEventListener('click',function(){
   var n=Object.keys(progress).filter(function(k){return progress[k]}).length;
@@ -1816,7 +1822,8 @@ function showViewingBanner(){
   var main=document.querySelector('main')||document.body;main.insertBefore(b,main.firstChild);
   b.querySelector('#viewing-adopt').addEventListener('click',function(){
     if(viewingProfile&&viewingProfile.id){profileId=viewingProfile.id;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
-    viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
+    progress={};meta={};save();saveMeta();
+  viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
     profile.storeInfo=true;syncProfileInputs();saveProfile();render();showViewingBanner();
   });
   b.querySelector('#viewing-return').addEventListener('click',function(){
@@ -1824,7 +1831,8 @@ function showViewingBanner(){
       var bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null');
       if(bk){progress=bk.progress||{};meta=bk.meta||{};profile=bk.profile||profile;if(bk.profileId){profileId=bk.profileId;localStorage.setItem(PIDKEY,profileId)}}
     }catch(e){}
-    viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
+    progress={};meta={};save();saveMeta();
+  viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
     syncProfileInputs();saveProfile();saveMeta();save();render();showViewingBanner();
   });
 }
@@ -1921,7 +1929,8 @@ document.getElementById('restore-backup').addEventListener('click',function(){
     try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
     progress=bk.progress||{};meta=bk.meta||{};profile=bk.profile||profile;
     if(bk.profileId){profileId=bk.profileId;localStorage.setItem(PIDKEY,profileId)}
-    viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
+    progress={};meta={};save();saveMeta();
+  viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
     syncProfileInputs();saveProfile();saveMeta();save();render();showViewingBanner();
     msg.textContent='Local backup restored: '+n+' checked entries.';
   });
