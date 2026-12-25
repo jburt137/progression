@@ -235,7 +235,7 @@ table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;g
     </div>
   </header>
   <section class="dim sharepanel" id="share-panel" aria-label="Share" hidden>
-    <h2>↗ Share</h2>
+    <h2>↗ Share <button class="btn" id="share-close" type="button" aria-label="Close share" style="float:right">✕</button></h2>
     <p class="muted">Share your summary, copy your full checked list, or just send the link. Your Profile ID is never included.</p>
     <textarea id="share-text" aria-label="Share text preview"></textarea>
     <div class="sharegrid">
@@ -401,8 +401,8 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <p class="muted" style="margin:4px 0"><button class="btn" id="tabs-expand" type="button" aria-expanded="false">▾ Show all my lists</button> <span id="tabs-position"></span> Add more lists in Settings ⚙</p>
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true">☰ Items</button>
-    <button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel">↗ Share</button>
     <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false">📊 Stats</button>
+    <button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel">↗ Share</button>
   </div>
   <div id="summary"></div>
   <div class="controls" id="controls">
@@ -1953,6 +1953,9 @@ function refreshShare(){
   document.getElementById('share-whatsapp').href='https://wa.me/?text='+enc;
   document.getElementById('share-email').href='mailto:?subject='+encodeURIComponent('My Progression')+'&body='+enc;
 }
+document.getElementById('share-close').addEventListener('click',function(){
+  document.getElementById('share-panel').hidden=true;
+  document.getElementById('share-open').setAttribute('aria-expanded','false')});
 document.getElementById('share-open').addEventListener('click',function(){
   var panel=document.getElementById('share-panel'),open=panel.hidden;
   panel.hidden=!open;this.setAttribute('aria-expanded',String(open));
