@@ -262,7 +262,19 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2>⚙ Settings</h2>
+    <h2>⚙ Settings <button class="btn" id="settings-close" type="button" aria-label="Close settings" style="float:right">✕</button></h2>
+  <section class="dim drawer" id="auth-panel" aria-label="Sign in">
+    <h2>Sign in</h2>
+    <p class="muted">Sign in with Google to sync your checklist privately across devices. Facebook is coming later.</p>
+    <div class="authgrid">
+      <button class="btn" type="button" data-auth="Google">Continue with Google</button>
+      <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
+      
+      <button class="btn" type="button" id="auth-signout">Sign out</button>
+    </div>
+    <p class="muted" id="auth-msg" role="status"></p>
+  </section>
+
     <h3>List order</h3>
     <p class="muted">Put your lists in your order — Bible first, if you like. Saved in this browser now; saved to your account when sign-in launches.</p>
     <div id="catalog-order"></div>
@@ -339,17 +351,6 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <label class="checkline"><input type="radio" name="share-scope" value="groups"> <span>My groups only</span></label>
     <label class="checkline"><input type="radio" name="share-scope" value="community"> <span>Community — all users</span></label>
     <p class="muted" id="settings-msg" role="status"></p>
-  </section>
-  <section class="dim drawer" id="auth-panel" aria-label="Sign in" hidden>
-    <h2>Sign in</h2>
-    <p class="muted">Sign in with Google to sync your checklist privately across devices. Facebook is coming later.</p>
-    <div class="authgrid">
-      <button class="btn" type="button" data-auth="Google">Continue with Google</button>
-      <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
-      
-      <button class="btn" type="button" id="auth-signout" hidden>Sign out</button>
-    </div>
-    <p class="muted" id="auth-msg" role="status"></p>
   </section>
   <details class="dim" aria-label="Progress Domains">
     <summary class="sechead"><h2>◈ Progress Domains</h2><span class="secchev">▸</span></summary>
@@ -2148,10 +2149,13 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
 })();
 refreshAuth();
 document.getElementById('signin-chip').addEventListener('click',function(){
-  var cp=document.querySelector('details[aria-label="Current Profile"]');
-  if(cp){cp.open=true;cp.scrollIntoView({behavior:'smooth'});return}
-  document.getElementById('settings-open').click();
-  var p=document.getElementById('auth-panel');if(p){p.hidden=false;p.scrollIntoView({behavior:'smooth'})}});
+  var sp=document.getElementById('settings-panel');
+  if(sp.hidden)document.getElementById('settings-open').click();
+  sp.scrollTop=0;});
+document.getElementById('settings-close').addEventListener('click',function(){
+  document.getElementById('settings-panel').hidden=true;
+  document.getElementById('settings-backdrop').hidden=true;
+  document.getElementById('settings-open').setAttribute('aria-expanded','false')});
 /* checklist at the top: move tabs/checklist above domains/profile/community */
 (function(){
   if(!document.querySelector)return;
