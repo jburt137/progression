@@ -376,7 +376,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <label>Name<input type="text" id="p-name" maxlength="40" placeholder="e.g. Bookwyrm" autocomplete="off"></label>
       <label>City<input type="text" id="p-city" maxlength="60" placeholder="e.g. Kent" autocomplete="off"></label>
       <label>Region / Country<input type="text" id="p-region" maxlength="60" placeholder="e.g. WA, USA" autocomplete="off"></label>
-      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <span class="muted" id="p-msg" role="status"></span></div>
+      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <button class="btn" id="p-update-name" type="button">Just update changed Display values</button> <span class="muted" id="p-msg" role="status"></span></div>
     </div>
     <div class="consent">
       <label><input type="checkbox" id="p-store-info"> ✓ Share public summary (auto-syncs)</label>
@@ -1640,6 +1640,11 @@ document.getElementById('p-clear').addEventListener('click',function(){
   syncState.dirty=false;saveSyncState();saveProfile();render();showViewingBanner();
   document.getElementById('p-msg').textContent='Profile reset locally and on server (server backup kept). New Profile ID created.';
   });
+});
+document.getElementById('p-update-name').addEventListener('click',function(){
+  saveProfile();
+  document.getElementById('p-msg').textContent='Display name updated to '+(profile.name||'(no name)')+'. Entries unchanged ('+Object.keys(progress).filter(function(k){return progress[k]}).length+').';
+  if(profile.storeInfo)submitProfileToCloud(false);
 });
 document.getElementById('p-remove-progress').addEventListener('click',function(){
   var n=Object.keys(progress).filter(function(k){return progress[k]}).length;
