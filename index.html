@@ -2136,7 +2136,10 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       if(res&&res.data){var d=res.data;
         Object.keys(d.progress||{}).forEach(function(k){progress[k]=true});
         Object.assign(meta,d.meta||{});save();saveMeta();
-        if(d.prefs&&Object.keys(progress).length===0){/* keep local prefs */}
+        if(d.prefs){var _gu=prefs.googleUser,_pic=prefs.picture;Object.assign(prefs,d.prefs);prefs.googleUser=_gu;prefs.picture=_pic;savePrefs()}
+        if(Array.isArray(d.groups)&&d.groups.length){groups=d.groups;try{localStorage.setItem(GROUPKEY,JSON.stringify(groups))}catch(e){}}
+        if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
+        if(d.profile){Object.assign(profile,d.profile);saveProfile()}
         render()}
       pushPrivate();
     });
