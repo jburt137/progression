@@ -45,7 +45,7 @@ assert.deepEqual(bible.domains, ['scripture-progress'], 'Bible is Scripture only
 
 // Settings: whole panel named Settings, collapsible sections, tiles picker top/bottom.
 assert(html.includes('Main page tiles'), 'main page tiles picker present');
-assert(html.includes('id="pref-tile-position"'), 'tile top/bottom option present');
+assert(html.includes('data-tile-pos'), 'per-tile top/bottom option present');
 assert(html.includes("tilePosition:'top'"), 'tiles default to top');
 assert(html.includes('id="main-tiles-top"'), 'top tiles slot present');
 assert(html.includes('id="catalog-enabled"'), 'your-lists picker present');
