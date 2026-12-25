@@ -261,6 +261,7 @@ table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;g
       <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
       
       <button class="btn" type="button" id="auth-signout">Sign out</button>
+      <button class="btn" type="button" id="sync-now">⟳ Sync now</button>
     </div>
     <p class="muted" id="auth-msg" role="status"></p>
   </details>
@@ -2127,6 +2128,12 @@ function privatePayload(){var custom=[];try{custom=JSON.parse(localStorage.getIt
   return{progress:progress,meta:meta,profile:profile,prefs:prefs,groups:groups,customLists:custom}}
 function pushPrivate(){if(!prefs.googleUser)return;clearTimeout(privateSyncTimer);
   privateSyncTimer=setTimeout(function(){fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())}).catch(function(){})},1500)}
+document.getElementById('sync-now').addEventListener('click',function(){
+  var m=document.getElementById('auth-msg');m.textContent='Syncing…';
+  fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})
+  .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+  .then(function(res){m.textContent=res.ok?('Synced ✓ '+Object.keys(progress).length+' items, '+(groups?groups.length:0)+' groups saved to your account.'):('Sync failed: '+(res.j&&res.j.error||'sign in first'))})
+  .catch(function(){m.textContent='Sync failed: network error'});});
 if(window.fetch&&location.protocol.indexOf('http')===0){
   fetch('/api/auth/me').then(function(r){return r.json()}).then(function(me){
     if(!me.signedIn)return;
