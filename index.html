@@ -222,6 +222,7 @@ header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(9
 @media (max-width:560px){h1{font-size:1.6rem}.sub{font-size:14px}
 .item-meta{display:grid;grid-template-columns:1fr 1fr}.item-meta label:last-child{grid-column:1/-1}.item-meta input[type=date]{width:100%}
 table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;gap:14px;scrollbar-width:thin;padding-bottom:8px}.cardstats>div{flex:0 0 auto;min-width:8.5rem}.cardstats-old{gap:16px}#p-msg{left:auto;right:0}}
+.seg{display:inline-flex}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:.6rem 0 0 .6rem}.seg .btn:last-child{border-radius:0 .6rem .6rem 0;margin-left:-1px}.seg .btn[aria-pressed=true]{background:linear-gradient(180deg,#4b7096,#334f6d);color:#fff;border-color:#2a435d}
 </style>
 </head>
 <body>
@@ -407,7 +408,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <option value="done">✓ Done</option>
     </select>
     <input type="search" id="search" placeholder="⌕ Search…" aria-label="Search titles">
-    <button class="btn" id="columns-toggle" type="button" aria-pressed="false" title="Switch between Simple list and Advanced columns">⊞ Simple list</button>
+    <span class="seg" role="group" aria-label="List view"><button class="btn" id="view-simple" type="button" aria-pressed="true">☰ Simple</button><button class="btn" id="view-advanced" type="button" aria-pressed="false">⊞ Advanced</button></span>
     <button class="btn" id="details-toggle" type="button" aria-pressed="false" title="Toggle Date 1st Complete, Date Last Complete, and Times Complete">◷ Detailed Dates</button>
   </div>
   <div id="dims"></div>
@@ -1384,17 +1385,20 @@ function render(){
   if(isStats){renderStatsView(u,st,badges)}
   else{document.getElementById('dims').innerHTML=html;if(columnsMode)syncTableScrollbars();markIndeterminate()}
 }
-var colsBtn=document.getElementById('columns-toggle');
+var colsBtn=document.getElementById('view-advanced'),simpleBtn=document.getElementById('view-simple');
 function syncColsBtn(){
   colsBtn.setAttribute('aria-pressed',String(columnsMode));
-  colsBtn.textContent=columnsMode?'⊞ Advanced columns':'☰ Simple list';
+  simpleBtn.setAttribute('aria-pressed',String(!columnsMode));
 }
 syncColsBtn();
-colsBtn.addEventListener('click',function(){
-  columnsMode=!columnsMode;
+function setColumnsMode(v){
+  if(columnsMode===v)return;
+  columnsMode=v;
   try{localStorage.setItem(CKEY,columnsMode?'1':'0')}catch(e){}
   syncColsBtn();render();
-});
+}
+simpleBtn.addEventListener('click',function(){setColumnsMode(false);});
+colsBtn.addEventListener('click',function(){setColumnsMode(true);});
 document.getElementById('mode-items').addEventListener('click',function(){viewMode='items';render()});
 document.getElementById('mode-stats').addEventListener('click',function(){viewMode='stats';render()});
 var detailsBtn=document.getElementById('details-toggle');
