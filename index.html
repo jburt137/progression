@@ -647,7 +647,6 @@ function renderProfileCard(st,badges){
     +'<div class="cardstats">'+stats+'</div>'
     +'<p class="muted" style="margin:10px 0 0">★ Score '+st.score.toLocaleString()+' · '+st.totalRuns+' completions ('+st.totalDone+' unique) · '+earned.length+'/'+badges.length+' badges</p>'
     +(chips?'<div class="chips">'+chips+'</div>':'')
-    +'<p style="margin:12px 0 0"><button class="btn" id="pc-remove" type="button" title="Remove this tile from the main page">✕ Remove tile</button></p>'
     +'</details>';
 }
 function renderBadges(badges){
@@ -2285,7 +2284,19 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
       }
       TILES.forEach(function(t){
         var el=tileEl(t[0]);if(!el)return;
-        if(prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1){main.appendChild(el);if(el.tagName==='DETAILS')el.open=false;var inner=el.querySelector&&el.querySelector('details');if(inner)inner.open=false}
+        var oldRow=el.querySelector(':scope > .tile-remove-row, :scope > details > .tile-remove-row');if(oldRow)oldRow.remove();
+        if(prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1){
+          main.appendChild(el);if(el.tagName==='DETAILS')el.open=false;var inner=el.querySelector&&el.querySelector('details');if(inner)inner.open=false;
+          var row=document.createElement('p');row.className='tile-remove-row';row.style.margin='12px 0 0';
+          row.innerHTML='<button class="btn" type="button" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span>';
+          row.querySelector('button').addEventListener('click',function(){
+            prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!==t[0]});
+            savePrefs();
+            var cb=picker&&picker.querySelector('input[data-tile="'+t[0]+'"]');if(cb)cb.checked=false;
+            placeTiles();
+          });
+          (el.tagName==='DETAILS'?el:(el.querySelector(':scope > details')||el)).appendChild(row);
+        }
         else if(exp&&expTargets[t[0]])exp.appendChild(el);
         else panel.appendChild(el);
       });
