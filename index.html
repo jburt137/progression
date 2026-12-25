@@ -253,7 +253,7 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     <nav>
       <a class="btn" id="feature-request" target="_blank" rel="noopener">✎ Feature request</a>
       <button class="btn" type="button" id="menu-premium">◆ Premium (coming later)</button>
-      <button class="btn" type="button" id="menu-privacy">§ Privacy agreement</button>
+      <button class="btn" type="button" id="menu-privacy">§ Cookie & privacy info</button>
       <button class="btn" type="button" data-donate>♥ Donate</button>
     </nav>
     <p class="muted" id="menu-msg" role="status"></p>
@@ -2147,26 +2147,20 @@ function showAgreement(force){
   if(!document.body||!document.body.appendChild)return;
   var wrap=document.createElement('div');if(!wrap.querySelector)return;wrap.className='modalwrap';wrap.id='agreement-modal';
   wrap.innerHTML='<div class="modalcard" role="dialog" aria-modal="true" aria-label="Privacy agreement">'
-    +'<h2>Privacy agreement</h2>'
+    +'<h2>Cookie & privacy info</h2>'
     +'<p>Progression works without an account. Your checklist is stored in your browser unless you choose to sync/share it.</p>'
     +'<ul><li><strong>Public summary</strong> is separate and off unless you turn it on.</li>'
     +'<li><strong>Data-sharing support</strong> (sharing/selling data to companies/data brokers to fund the app) is separate, off by default, and revocable.</li>'
     +'<li>No ads are planned. A premium plan may be offered later.</li>'
     +'<li>When accounts launch, private checklist data will live in a private repository/backend, not the public catalog repo.</li></ul>'
-    +'<label class="checkline"><input type="checkbox" id="agree-check"> <span>I agree to the privacy terms above.</span></label>'
-    +'<p><button class="btn" id="agree-btn" type="button" disabled>I agree</button> '
-    +'<button class="btn" id="agree-local" type="button">Continue local-only</button></p></div>';
+    +'<p>🍪 Cookies: only a sign-in session cookie if you sign in with Google. Your checklist lives in browser storage. No ad or tracking cookies.</p>'
+    +'<p><button class="btn" id="agree-local" type="button">OK</button></p></div>';
   document.body.appendChild(wrap);
-  var check=wrap.querySelector('#agree-check'),btn=wrap.querySelector('#agree-btn');
-  check.addEventListener('change',function(){btn.disabled=!check.checked});
-  btn.addEventListener('click',function(){
-    try{localStorage.setItem(AGREEKEY,JSON.stringify({version:1,at:new Date().toISOString()}))}catch(e){}
-    wrap.remove();
-  });
+
   wrap.querySelector('#agree-local').addEventListener('click',function(){wrap.remove()});
 }
 document.getElementById('menu-privacy').addEventListener('click',function(){showAgreement(true)});
-showAgreement(false);
+/* cookie bar shows info; no yes/no agreement */
 
 /* collapsible settings sections + faded-tabs arrow */
 (function(){
