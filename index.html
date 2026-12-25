@@ -813,7 +813,7 @@ function renderMainGroups(){
       if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=pct(st.totalDone,tot)+'% · ★ '+st.score.toLocaleString()}
       return '<li><span>'+esc(label)+'</span><span>'+esc(pctTxt)+'</span></li>';
     }).join('');
-    return '<details class="dim" open><summary class="sechead"><h2>👥 '+esc(g.name)+'</h2><span class="muted">'+g.members.length+' people</span></summary>'
+    return '<details class="dim"><summary class="sechead"><h2>👥 '+esc(g.name)+'</h2><span class="muted">'+g.members.length+' people</span><span class="secchev">▸</span></summary>'
       +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet; add them in Settings → Groups.</p>')
       +'<p class="tile-remove-row" style="margin:12px 0 0"><button class="btn" type="button" data-group-hide="'+x.gi+'" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span></p></details>';
   }).join('');
@@ -2279,6 +2279,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):document.querySelector('details[aria-label="'+id+'"]')}
     var exp=document.getElementById('settings-experimental');
     var expTargets={'Community':1,'Recommendations':1};
+    function orderedTiles(){var order=prefs.tileOrder||[];return TILES.slice().sort(function(a,b){var ia=order.indexOf(a[0]),ib=order.indexOf(b[0]);if(ia===-1)ia=99;if(ib===-1)ib=99;return ia-ib})}
     function tilePos(id){return (prefs.tilePositions&&prefs.tilePositions[id])||prefs.tilePosition||'top'}
     function placeTiles(){
       var topEl=document.getElementById('main-tiles-top'),botEl=document.getElementById('main-tiles');
@@ -2287,7 +2288,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
         var anchor=tabsEl.closest('.tabwrap')||tabsEl;
         anchor.parentNode.insertBefore(topEl,anchor);
       }
-      TILES.forEach(function(t){
+      orderedTiles().forEach(function(t){
         var el=tileEl(t[0]);if(!el)return;
         var oldRow=el.querySelector(':scope > .tile-remove-row, :scope > details > .tile-remove-row');if(oldRow)oldRow.remove();
         if(prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1){
@@ -2314,12 +2315,29 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     if(prefs.tilesVersion!==3){prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'});prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
     var picker=document.getElementById('main-tiles-picker');
     if(picker){
-      picker.innerHTML=TILES.map(function(t){
+      picker.innerHTML=orderedTiles().map(function(t){
         var on=prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1;
         var pos=tilePos(t[0]);
         return '<div class="checkline" style="display:flex;align-items:center;gap:8px"><label style="display:flex;align-items:center;gap:6px;flex:1"><input type="checkbox" data-tile="'+esc(t[0])+'" '+(on?'checked':'')+'> <span>'+esc(t[1])+' on main page</span></label>'
           +'<select data-tile-pos="'+esc(t[0])+'" aria-label="'+esc(t[1])+' position"><option value="top"'+(pos==='top'?' selected':'')+'>Top</option><option value="bottom"'+(pos==='bottom'?' selected':'')+'>Bottom</option></select></div>';
       }).join('');
+      picker.addEventListener('click',function(ev){
+        var up=ev.target.closest('[data-tile-up]'),dn=ev.target.closest('[data-tile-down]');
+        if(!up&&!dn)return;
+        var id=(up||dn).dataset.tileUp||(up||dn).dataset.tileDown;
+        var ids=orderedTiles().map(function(t){return t[0]});
+        var i=ids.indexOf(id),j=up?i-1:i+1;
+        if(j<0||j>=ids.length)return;
+        var tmp=ids[i];ids[i]=ids[j];ids[j]=tmp;
+        prefs.tileOrder=ids;savePrefs();placeTiles();
+        // re-render picker order
+        picker.innerHTML=orderedTiles().map(function(t){
+          var on=prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1;var pos=tilePos(t[0]);
+          return '<div class="checkline" style="display:flex;align-items:center;gap:8px"><label style="display:flex;align-items:center;gap:6px;flex:1"><input type="checkbox" data-tile="'+esc(t[0])+'" '+(on?'checked':'')+'> <span>'+esc(t[1])+' on main page</span></label>'
+            +'<button class="btn" type="button" data-tile-up="'+esc(t[0])+'" title="Move up" style="padding:2px 8px">↑</button><button class="btn" type="button" data-tile-down="'+esc(t[0])+'" title="Move down" style="padding:2px 8px">↓</button>'
+            +'<select data-tile-pos="'+esc(t[0])+'" aria-label="'+esc(t[1])+' position"><option value="top"'+(pos==='top'?' selected':'')+'>Top</option><option value="bottom"'+(pos==='bottom'?' selected':'')+'>Bottom</option></select></div>';
+        }).join('');
+      });
       picker.addEventListener('change',function(ev){
         var posId=ev.target.dataset.tilePos;
         if(posId){prefs.tilePositions=prefs.tilePositions||{};prefs.tilePositions[posId]=ev.target.value;savePrefs();placeTiles();return}
