@@ -755,6 +755,7 @@ function renderGroups(){
       +' <button type="button" class="btn" data-group-delete="'+gi+'">Delete group</button>'
       +' <label class="checkline" style="display:inline-flex"><input type="checkbox" data-group-main="'+gi+'" '+(g.onMain===false?'':'checked')+'> <span>Show on main page</span></label>'
       +' <button type="button" class="btn" data-group-invite="'+gi+'">🔗 Copy invite link</button>'
+      +(g.members.indexOf(profileId)!==-1?' <button type="button" class="btn" data-group-leave="'+gi+'">Leave group</button>':(g.rejoinRequested?' <span class="muted">Rejoin requested</span>':' <button type="button" class="btn" data-group-rejoin="'+gi+'">Request to rejoin</button>'))
       +'<div style="margin:8px 0">'+(members||'<span class="muted">No people yet.</span>')+'</div>'
       +(options?'<div class="peoplebar"><select id="group-add-'+gi+'" aria-label="Add person to '+esc(g.name)+'">'+options+'</select><button type="button" class="btn" data-group-add="'+gi+'">＋ Add person</button></div>':'<p class="muted">Everyone in Community is already in this group.</p>')
       +'</div>';
@@ -820,9 +821,11 @@ document.getElementById('group-create').addEventListener('click',function(){
   groups.push({id:'g'+Date.now(),name:name,members:[],onMain:true});input.value='';saveGroups();renderGroups();
 });
 document.getElementById('groups').addEventListener('click',function(ev){
-  var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]');
+  var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]'),leave=ev.target.closest('[data-group-leave]'),rejoin=ev.target.closest('[data-group-rejoin]');
   if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1){groups[gi].members.push(sel.value);groups[gi].memberLabels=groups[gi].memberLabels||{};groups[gi].memberLabels[sel.value]=sel.options[sel.selectedIndex].textContent.replace(/\s*\([^)]*\)\s*$/,'')}}
   else if(del){var _g=groups[Number(del.dataset.groupDelete)];confirmDanger('Delete group?','Delete "'+(_g?_g.name:'this group')+'" and its '+(_g?_g.members.length:0)+' member(s)? This cannot be undone.','Delete group',function(){groups.splice(Number(del.dataset.groupDelete),1);saveGroups();renderGroups()});return}
+  else if(leave){var lg=groups[Number(leave.dataset.groupLeave)];confirmDanger('Leave group?','Leave "'+lg.name+'"? You can request to rejoin later.','Leave group',function(){lg.members=lg.members.filter(function(k){return k!==profileId});lg.leftAt=new Date().toISOString();saveGroups();renderGroups()});return}
+  else if(rejoin){var rg=groups[Number(rejoin.dataset.groupRejoin)];rg.rejoinRequested=new Date().toISOString();rg.members.push(profileId);delete rg.leftAt;}
   else if(rem){var g=groups[Number(rem.dataset.groupRemove)];g.members=g.members.filter(function(k){return k!==rem.dataset.member})}
   else return;
   saveGroups();renderGroups();
@@ -1817,7 +1820,7 @@ showViewingBanner();
     var lastServer=+localStorage.getItem('progression-last-server-backup')||0;
     if(profile.storeInfo&&now-lastServer>7*24*3600*1000&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol)){
       setTimeout(function(){fetch('/api/backup-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:profileId})})
-      .then(function(r){if(r.ok)localStorage.setItem('progression-last-server-backup',String(now))}).catch(function(){});},60000);
+      .then(function(r){if(r.ok)localStorage.setItem('progression-last-server-backup',String(now))}).catch(function(){});},5000);
     }
   }catch(e){}
 })();
