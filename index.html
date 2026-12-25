@@ -755,7 +755,7 @@ function renderGroups(){
       +(isAdmin?' <button type="button" class="btn" data-group-delete="'+gi+'">Delete group</button>':'')
       +(g.serverId?' <span class="muted">☁ server group</span>':(isAdmin?' <button type="button" class="btn" data-group-migrate="'+gi+'">☁ Move to server</button>':''))
       +' <label class="checkline" style="display:inline-flex"><input type="checkbox" data-group-main="'+gi+'" '+(g.onMain===false?'':'checked')+'> <span>Show on main page</span></label>'
-      +(isAdmin?' <button type="button" class="btn" data-group-invite="'+gi+'">🔗 Copy invite link</button>':'')
+      +((isAdmin||g.members.indexOf(profileId)!==-1)?' <button type="button" class="btn" data-group-invite="'+gi+'">🔗 Copy invite link</button>':'')
       +((g.members.indexOf(profileId)!==-1?' <button type="button" class="btn" data-group-leave="'+gi+'">Leave group</button>':'')+(g.members.indexOf(profileId)===-1&&!g.rejoinRequested?' <button type="button" class="btn" data-group-rejoin="'+gi+'">Request to rejoin</button>':(g.rejoinRequested?' <span class="muted">Rejoin requested</span>':'')))
       +'<div style="margin:8px 0">'+(members||'<span class="muted">No people yet.</span>')+'</div>'
       +(options?'<div class="peoplebar"><select id="group-add-'+gi+'" aria-label="Add person to '+esc(g.name)+'">'+options+'</select><button type="button" class="btn" data-group-add="'+gi+'">＋ Add person</button></div>':'<p class="muted">Everyone in Community is already in this group.</p>')
@@ -857,7 +857,7 @@ function fetchMemberProfile(k){
 function renderMainGroups(){
   var el=document.getElementById('main-groups');if(!el)return;
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
-  el.innerHTML=groups.map(function(g,gi){var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false}).map(function(x){var g=x.g;
+  var _cards=groups.map(function(g,gi){var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false}).map(function(x){var g=x.g;
     var rows=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0]||(memberProfileCache[k]&&!memberProfileCache[k].unknownSharing?memberProfileCache[k]:null);
       if(!p&&k!==profileId)fetchMemberProfile(k);
@@ -870,7 +870,9 @@ function renderMainGroups(){
     return '<details class="dim"><summary class="sechead"><h2>👥 '+esc(g.name)+'</h2><span class="muted">'+g.members.length+' people</span><span class="secchev">▸</span></summary>'
       +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet; add them in Settings → Groups.</p>')
       +'<p class="tile-remove-row" style="margin:12px 0 0"><button class="btn" type="button" data-group-hide="'+x.gi+'" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span></p></details>';
-  }).join('');
+  });
+  var _visible=groups.filter(function(g){return g.onMain!==false}).length;
+  el.innerHTML=_visible>2?'<details class="dim"><summary class="sechead"><h2>👥 Groups</h2><span class="muted">'+_visible+' groups</span><span class="secchev">▸</span></summary>'+_cards.join('')+'</details>':_cards.join('');
 }
 document.getElementById('main-groups').addEventListener('click',function(ev){
   var lb=ev.target.closest('button[data-load-profile]');
