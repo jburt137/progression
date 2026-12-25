@@ -346,11 +346,6 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p class="muted" id="rec-algo-note"></p>
     <div id="rec-results"></div>
     </details>
-  <details class="dim" aria-label="Progress Domains">
-    <summary class="sechead"><h2>◈ Progress Domains</h2><span class="secchev">▸</span></summary>
-    <p class="muted">Filter catalogs by domain; progress never double-counts.</p>
-    <div class="domains" id="domains"></div>
-  </details>
     <details class="dim" aria-label="Voting"><summary class="sechead"><h2>🗳 Voting</h2><span class="secchev">▸</span></summary>
     <h3>Best progress domain</h3><div id="vote-domains"></div>
     <h3>Best list</h3><div id="vote-lists"></div>
@@ -364,6 +359,11 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <label class="checkline"><input type="radio" name="share-scope" value="community"> <span>Community — all users</span></label>
     <p class="muted" id="settings-msg" role="status"></p>
   </section>
+  <details class="dim" aria-label="Progress Domains">
+    <summary class="sechead"><h2>◈ Progress Domains</h2><span class="secchev">▸</span></summary>
+    <p class="muted">Filter catalogs by domain; progress never double-counts.</p>
+    <div class="domains" id="domains"></div>
+  </details>
 
   <details class="dim" aria-label="Your profile">
     <summary class="sechead"><h2>◎ Profile <span class="muted">(optional)</span></h2><span class="secchev">▸</span></summary>
@@ -2280,7 +2280,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     }
     var posSel=document.getElementById('pref-tile-position');
     if(posSel){posSel.value=prefs.tilePosition||'top';posSel.addEventListener('change',function(){prefs.tilePosition=this.value;savePrefs();placeTiles()})}
-    if(prefs.tilesVersion!==3){prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'});prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
+    if(prefs.tilesVersion!==3){prefs.mainTiles=['Progress Domains'].concat((prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'}));prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
     var picker=document.getElementById('main-tiles-picker');
     if(picker){
       picker.innerHTML=TILES.map(function(t){
