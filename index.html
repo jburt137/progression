@@ -326,8 +326,8 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <h3>Main page tiles</h3>
     <p class="muted">Choose which tiles show on the main page, and whether each goes to the top or bottom. Unchecked tiles stay here in Settings.</p>
     <div id="main-tiles-picker"></div>
-    <details class="dim" aria-label="Groups"><summary class="sechead"><h2>👥 Groups</h2><span class="secchev">▸</span></summary>
-    <p class="muted"><strong>Local groups</strong> live only in this browser (per account): a private list of people you picked. Nobody else sees the group; leaving/deleting affects only you. <strong>Private server groups</strong> (☁ Move to server, sign in first) are stored on the private server: members, leave, and rejoin requests are real, and the owner approves rejoins. Either way, a member's name/% shows only if they share to groups or Community.</p>
+    <details class="dim" aria-label="Groups"><summary class="sechead"><h2>👥 Groups <button type="button" class="btn" id="groups-info-btn" aria-label="About local vs server groups">ℹ</button></h2><span class="secchev">▸</span></summary>
+    <p class="muted" id="groups-info" hidden><strong>Local groups</strong> live only in this browser (per account): a private list of people you picked. Nobody else sees the group; leaving/deleting affects only you. <strong>Private server groups</strong> (☁ Move to server, sign in first) are stored on the private server: members, leave, and rejoin requests are real, and the owner approves rejoins. Either way, a member's name/% shows only if they share to groups or Community.</p>
     <div class="peoplebar"><input type="text" id="group-name" placeholder="Group name (e.g. Family)" maxlength="60" aria-label="Group name"><button class="btn" id="group-create" type="button">＋ Create group</button></div>
     <div id="groups"></div>
 </details>
@@ -821,6 +821,7 @@ document.getElementById('group-create').addEventListener('click',function(){
   if(!name){input.focus();return}
   groups.push({id:'g'+Date.now(),name:name,members:[],onMain:true});input.value='';saveGroups();renderGroups();
 });
+document.getElementById('groups-info-btn').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var p=document.getElementById('groups-info');p.hidden=!p.hidden});
 document.getElementById('groups').addEventListener('click',function(ev){
   var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]'),leave=ev.target.closest('[data-group-leave]'),rejoin=ev.target.closest('[data-group-rejoin]'),migrate=ev.target.closest('[data-group-migrate]');
   if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1){groups[gi].members.push(sel.value);groups[gi].memberLabels=groups[gi].memberLabels||{};groups[gi].memberLabels[sel.value]=sel.options[sel.selectedIndex].textContent.replace(/\s*\([^)]*\)\s*$/,'')}}
@@ -883,6 +884,7 @@ document.getElementById('groups').addEventListener('change',function(ev){
   var t=ev.target.closest('[data-group-main]');if(!t)return;
   groups[Number(t.dataset.groupMain)].onMain=t.checked;saveGroups();renderMainGroups();
 });
+document.getElementById('groups-info-btn').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var p=document.getElementById('groups-info');p.hidden=!p.hidden});
 document.getElementById('groups').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-group-invite]');if(!b)return;
   var g=groups[Number(b.dataset.groupInvite)];
