@@ -712,6 +712,24 @@ var GROUPKEY='progression-groups-v1', groups=[];
 try{groups=JSON.parse(localStorage.getItem(GROUPKEY)||'[]')}catch(e){groups=[]}
 function saveGroups(){try{localStorage.setItem(GROUPKEY,JSON.stringify(groups))}catch(e){}}
 function personKey(p){return p.profileId||('name:'+(p.profile&&p.profile.name||''))}
+function confirmDanger(title,body,confirmLabel,onConfirm){
+  var old=document.getElementById('confirm-modal');if(old)old.remove();
+  var wrap=document.createElement('div');wrap.id='confirm-modal';
+  wrap.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  wrap.innerHTML='<div role="alertdialog" aria-modal="true" style="background:var(--card,#fffdf7);color:inherit;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.3)">'
+    +'<h3 style="margin:0 0 8px"></h3><p class="muted" style="margin:0 0 16px"></p>'
+    +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" type="button" id="confirm-cancel">Cancel</button>'
+    +'<button class="btn" type="button" id="confirm-yes" style="background:#b3261e;color:#fff;border-color:#b3261e"></button></div></div>';
+  wrap.querySelector('h3').textContent=title;
+  wrap.querySelector('p').textContent=body;
+  wrap.querySelector('#confirm-yes').textContent=confirmLabel||'Delete';
+  document.body.appendChild(wrap);
+  function close(){wrap.remove()}
+  wrap.querySelector('#confirm-cancel').addEventListener('click',close);
+  wrap.addEventListener('click',function(ev){if(ev.target===wrap)close()});
+  wrap.querySelector('#confirm-yes').addEventListener('click',function(){close();onConfirm()});
+  wrap.querySelector('#confirm-cancel').focus();
+}
 function renderGroups(){
   var el=document.getElementById('groups');if(!el)return;
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
@@ -770,8 +788,11 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
   el.innerHTML=l.length?'<p class="muted">Your uploaded lists (local only):</p>'+l.map(function(u){
     return '<p>'+esc(u.name)+' <button class="btn" type="button" data-custom-share="'+esc(u.id)+'">🔗 Copy group share link</button> <button class="btn" type="button" data-custom-del="'+esc(u.id)+'">Delete</button></p>'}).join(''):'';
   (el.querySelectorAll?el.querySelectorAll('[data-custom-del]'):[]).forEach(function(b){b.addEventListener('click',function(){
-    var l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]').filter(function(x){return x.id!==b.getAttribute('data-custom-del')});
-    localStorage.setItem('progression-custom-lists-v1',JSON.stringify(l2));location.reload()})});
+    var u=l.filter(function(x){return x.id===b.getAttribute('data-custom-del')})[0];
+    var n=u?u.dimensions.reduce(function(a,d){return a+d.items.length},0):0;
+    confirmDanger('Delete list?','Delete "'+(u?u.name:'this list')+'" ('+n+' items) from this browser? This cannot be undone.','Delete list',function(){
+      var l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]').filter(function(x){return x.id!==b.getAttribute('data-custom-del')});
+      localStorage.setItem('progression-custom-lists-v1',JSON.stringify(l2));location.reload()})})});
   (el.querySelectorAll?el.querySelectorAll('[data-custom-share]'):[]).forEach(function(b){b.addEventListener('click',function(){
     var u=l.filter(function(x){return x.id===b.getAttribute('data-custom-share')})[0];
     var link=location.origin+location.pathname+'#add-list='+btoa(unescape(encodeURIComponent(JSON.stringify(u))));
@@ -795,7 +816,7 @@ document.getElementById('group-create').addEventListener('click',function(){
 document.getElementById('groups').addEventListener('click',function(ev){
   var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]');
   if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1)groups[gi].members.push(sel.value)}
-  else if(del){groups.splice(Number(del.dataset.groupDelete),1)}
+  else if(del){var _g=groups[Number(del.dataset.groupDelete)];confirmDanger('Delete group?','Delete "'+(_g?_g.name:'this group')+'" and its '+(_g?_g.members.length:0)+' member(s)? This cannot be undone.','Delete group',function(){groups.splice(Number(del.dataset.groupDelete),1);saveGroups();renderGroups()});return}
   else if(rem){var g=groups[Number(rem.dataset.groupRemove)];g.members=g.members.filter(function(k){return k!==rem.dataset.member})}
   else return;
   saveGroups();renderGroups();
@@ -1560,9 +1581,11 @@ function profileChanged(ev){
 [pName,pCity,pRegion].forEach(function(el){el.addEventListener('input',profileChanged)});
 pStoreInfo.addEventListener('change',profileChanged);
 document.getElementById('p-clear').addEventListener('click',function(){
+  confirmDanger('Clear profile?','Clear your name, city, and Community sharing from this browser? Your checked progress stays.','Clear profile',function(){
   profile={name:'',city:'',region:'',storeInfo:false};syncProfileInputs();
   syncState.dirty=false;saveSyncState();saveProfile();render();
   document.getElementById('p-msg').textContent='Profile cleared.';
+  });
 });
 document.getElementById('profilecard').addEventListener('click',function(ev){
   if(!ev.target.closest('#pc-remove'))return;
@@ -1821,6 +1844,7 @@ document.getElementById('import').addEventListener('click',function(){
     var obj=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));
     if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new Error('bad');
     if(obj.v===2&&obj.progress&&typeof obj.progress==='object'){
+      if(Object.keys(progress).length&&!confirm('Importing replaces your current '+Object.keys(progress).length+' checked entries in this browser. Continue?'))return;
       progress=obj.progress;
       meta=(obj.meta&&typeof obj.meta==='object'&&!Array.isArray(obj.meta))?obj.meta:{};
       saveMeta();
