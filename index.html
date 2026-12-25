@@ -330,7 +330,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </details>
     <h3 id="privacy-choices">Privacy choices — opt in / opt out</h3>
     <label class="checkline"><input type="checkbox" id="pref-public-summary"> <span><strong>Public summary</strong> — show my name/city and percentages in Community.</span></label>
-    <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Share my data to support Progression (optional)</strong> — off by default, no ads either way, turn off anytime.</span></label>
+    <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Share my data</strong> — off by default, no ads either way, turn off anytime.</span></label>
     <p class="muted" id="settings-msg" role="status"></p>
   </section>
   <section class="dim drawer" id="auth-panel" aria-label="Sign in" hidden>
@@ -2073,8 +2073,8 @@ document.getElementById('pref-public-summary').addEventListener('change',functio
 document.getElementById('pref-data-sharing').addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
   document.getElementById('settings-msg').textContent=this.checked
-    ?'Data-sharing support ON. Thank you — this is optional and revocable.'
-    :'Data-sharing support OFF. Future sharing stopped.';
+    ?'Data sharing ON. Thank you — this is optional and revocable.'
+    :'Data sharing OFF. Future sharing stopped.';
 });
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
 document.getElementById('menu-premium').addEventListener('click',function(){
@@ -2159,7 +2159,7 @@ function showAgreement(force){
     +'<h2>Cookie & privacy info</h2>'
     +'<p>Progression works without an account. Your checklist is stored in your browser unless you choose to sync/share it.</p>'
     +'<ul><li><strong>Public summary</strong> is separate and off unless you turn it on.</li>'
-    +'<li><strong>Data-sharing support</strong> (sharing/selling data to companies/data brokers to fund the app) is separate, off by default, and revocable.</li>'
+    +'<li><strong>Data sharing</strong> is separate, off by default, and revocable.</li>'
     +'<li>No ads are planned. A premium plan may be offered later.</li>'
     +'<li>When accounts launch, private checklist data will live in a private repository/backend, not the public catalog repo.</li></ul>'
     +'<p>🍪 Cookies: only a sign-in session cookie if you sign in with Google. Your checklist lives in browser storage. No ad or tracking cookies.</p>'
