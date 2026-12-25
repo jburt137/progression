@@ -272,6 +272,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
       
       <button class="btn" type="button" id="auth-signout">Sign out</button>
       <button class="btn" type="button" id="sync-now">⟳ Sync now</button>
+      <button class="btn" type="button" id="restore-backup">↩ Restore local backup</button>
     </div>
     <p class="muted" id="auth-msg" role="status"></p>
   </details>
@@ -1691,6 +1692,11 @@ function pullAndReconcileOwnProfile(){
   return syncPullPromise;
 }
 function submitProfileToCloud(silent,options){
+  if(!silent&&!(options&&options.confirmed)){
+    var n=Object.keys(progress).filter(function(k){return progress[k]}).length;
+    confirmDanger('Sync profile?','This will update your profile with '+n+' checked entries as '+(profile.name||'(no name)')+', sharing to '+((typeof prefs!=='undefined'&&prefs.shareScope)||'private')+'.','Update profile',function(){submitProfileToCloud(false,{confirmed:true})});
+    return;
+  }
   if(typeof viewingProfile!=='undefined'&&viewingProfile){var _m=document.getElementById('p-cloud-msg');if(_m&&!silent)_m.textContent='Viewing another profile (read-only) — return to your profile to sync.';return}
   options=options||{};
   var msg=document.getElementById('p-submit-msg');
@@ -1845,6 +1851,20 @@ document.getElementById('p-copy-id').addEventListener('click',function(){
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(profileId).then(function(){msg.textContent='Sync ID copied.'},function(){msg.textContent='Copy failed; select the ID manually.'});
   }else{msg.textContent='Select and copy the Sync ID above.'}
+});
+document.getElementById('restore-backup').addEventListener('click',function(){
+  var msg=document.getElementById('p-cloud-msg');
+  var bk=null;try{bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null')}catch(e){}
+  if(!bk){msg.textContent='No local backup saved in this browser.';return}
+  var n=Object.keys(bk.progress||{}).filter(function(k){return bk.progress[k]}).length;
+  confirmDanger('Restore local backup?','This will replace your current view with the backup from '+(bk.at||'earlier')+': '+n+' checked entries as '+((bk.profile&&bk.profile.name)||'(no name)')+'. Your current state is saved as the new backup first.','Restore backup',function(){
+    try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
+    progress=bk.progress||{};meta=bk.meta||{};profile=bk.profile||profile;
+    if(bk.profileId){profileId=bk.profileId;localStorage.setItem(PIDKEY,profileId)}
+    viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
+    syncProfileInputs();saveProfile();saveMeta();save();render();showViewingBanner();
+    msg.textContent='Local backup restored: '+n+' checked entries.';
+  });
 });
 document.getElementById('p-cloud-load').addEventListener('click',function(){
   loadCloudProfile(document.getElementById('p-load-id').value,document.getElementById('p-cloud-msg'));
@@ -2249,11 +2269,12 @@ function privatePayload(){var custom=[];try{custom=JSON.parse(localStorage.getIt
 function pushPrivate(){if(!prefs.googleUser)return;clearTimeout(privateSyncTimer);
   privateSyncTimer=setTimeout(function(){fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())}).catch(function(){})},1500)}
 document.getElementById('sync-now').addEventListener('click',function(){
+  confirmDanger('Sync now?','This will update your private account data with '+Object.keys(progress).length+' checked entries, '+(groups?groups.length:0)+' groups, and your current profile ('+(profile.name||'no name')+').','Sync',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
   fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
   .then(function(res){m.textContent=res.ok?('Synced ✓ '+Object.keys(progress).length+' items, '+(groups?groups.length:0)+' groups saved to your account.'):('Sync failed — please retry. '+(res.j&&res.j.error||'Sign in first.'))})
-  .catch(function(){m.textContent='Sync failed — please retry.'});});
+  .catch(function(){m.textContent='Sync failed — please retry.'});});});
 if(window.fetch&&location.protocol.indexOf('http')===0){
   fetch('/api/auth/me').then(function(r){return r.json()}).then(function(me){
     if(!me.signedIn)return;
