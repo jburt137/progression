@@ -2105,7 +2105,7 @@ function refreshAuth(){
   if(btn)btn.title=prefs.demoUser?('Signed in (prototype) as '+prefs.demoUser):'Sign in';
   document.getElementById('auth-signout').hidden=!prefs.demoUser;
   var chip=document.getElementById('signin-chip');
-  if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:34px;height:34px;border-radius:50%;vertical-align:middle;padding:3px;background:conic-gradient(#ff3b30,#ffcc00,#34c759,#0a84ff,#bf5af2,#ff3b30)" referrerpolicy="no-referrer">'}
+  if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:34px;height:34px;border-radius:50%;vertical-align:middle;padding:3px;background:conic-gradient(#ff3b30 0 33%,#34c759 33% 66%,#0a84ff 66% 100%)" referrerpolicy="no-referrer">'}
     else chip.textContent=prefs.googleUser?'✓ Signed in':'👤 Sign in';
     chip.title=prefs.googleUser?('Signed in as '+prefs.googleUser+' — tap for account'):'Sign in';}
   document.getElementById('auth-msg').textContent=prefs.demoUser
