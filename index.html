@@ -2473,8 +2473,8 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     });
   }
   if(panel){
-    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['Groups','Groups'],['Recommendations','Recommendations'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
-    function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):document.querySelector('details[aria-label="'+id+'"]')}
+    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['my-groups','My Groups'],['Groups','Edit Groups'],['Recommendations','Recommendations'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
+    function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):(id==='my-groups'?document.getElementById('main-groups'):document.querySelector('details[aria-label="'+id+'"]'))}
     var exp=document.getElementById('settings-experimental');
     var expTargets={'Community':1,'Recommendations':1};
     function orderedTiles(){var order=prefs.tileOrder||[];return TILES.slice().sort(function(a,b){var ia=order.indexOf(a[0]),ib=order.indexOf(b[0]);if(ia===-1)ia=99;if(ib===-1)ib=99;return ia-ib})}
@@ -2510,6 +2510,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
         panel.appendChild(exp);
       }
     }
+    if(prefs.mainTiles&&prefs.mainTiles.indexOf('Groups')!==-1&&prefs.mainTiles.indexOf('my-groups')===-1)prefs.mainTiles.push('my-groups');
     if(prefs.tilesVersion!==3){prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'});prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
     var picker=document.getElementById('main-tiles-picker');
     if(picker){
