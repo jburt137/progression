@@ -738,7 +738,7 @@ function renderGroups(){
   var el=document.getElementById('groups');if(!el)return;
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
   if(!groups.length){el.innerHTML='<p class="empty">No groups yet. Create one above.</p>';return}
-  el.innerHTML=groups.map(function(g,gi){
+  el.innerHTML=groups.map(function(g,gi){var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);
     var members=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0]||(memberProfileCache[k]&&!memberProfileCache[k].unknownSharing?memberProfileCache[k]:null);
       if(!p&&k!==profileId)fetchMemberProfile(k);
@@ -752,11 +752,11 @@ function renderGroups(){
       return '<option value="'+esc(personKey(p))+'">'+esc(p.profile.name||'Anonymous')+(p.profile.city?' ('+esc(p.profile.city)+')':'')+'</option>';
     }).join('');
     return '<div class="personcard" style="padding:10px"><strong>'+esc(g.name)+'</strong> <span class="muted">('+g.members.length+' people)</span>'
-      +' <button type="button" class="btn" data-group-delete="'+gi+'">Delete group</button>'
-      +(g.serverId?' <span class="muted">☁ server group</span>':' <button type="button" class="btn" data-group-migrate="'+gi+'">☁ Move to server</button>')
+      +(isAdmin?' <button type="button" class="btn" data-group-delete="'+gi+'">Delete group</button>':'')
+      +(g.serverId?' <span class="muted">☁ server group</span>':(isAdmin?' <button type="button" class="btn" data-group-migrate="'+gi+'">☁ Move to server</button>':''))
       +' <label class="checkline" style="display:inline-flex"><input type="checkbox" data-group-main="'+gi+'" '+(g.onMain===false?'':'checked')+'> <span>Show on main page</span></label>'
-      +' <button type="button" class="btn" data-group-invite="'+gi+'">🔗 Copy invite link</button>'
-      +(' <button type="button" class="btn" data-group-leave="'+gi+'">Leave group</button>'+(g.members.indexOf(profileId)===-1&&!g.rejoinRequested?' <button type="button" class="btn" data-group-rejoin="'+gi+'">Request to rejoin</button>':(g.rejoinRequested?' <span class="muted">Rejoin requested</span>':'')))
+      +(isAdmin?' <button type="button" class="btn" data-group-invite="'+gi+'">🔗 Copy invite link</button>':'')
+      +((g.members.indexOf(profileId)!==-1?' <button type="button" class="btn" data-group-leave="'+gi+'">Leave group</button>':'')+(g.members.indexOf(profileId)===-1&&!g.rejoinRequested?' <button type="button" class="btn" data-group-rejoin="'+gi+'">Request to rejoin</button>':(g.rejoinRequested?' <span class="muted">Rejoin requested</span>':'')))
       +'<div style="margin:8px 0">'+(members||'<span class="muted">No people yet.</span>')+'</div>'
       +(options?'<div class="peoplebar"><select id="group-add-'+gi+'" aria-label="Add person to '+esc(g.name)+'">'+options+'</select><button type="button" class="btn" data-group-add="'+gi+'">＋ Add person</button></div>':'<p class="muted">Everyone in Community is already in this group.</p>')
       +'</div>';
@@ -819,7 +819,7 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
 document.getElementById('group-create').addEventListener('click',function(){
   var input=document.getElementById('group-name'),name=input.value.trim();
   if(!name){input.focus();return}
-  groups.push({id:'g'+Date.now(),name:name,members:[],onMain:true});input.value='';saveGroups();renderGroups();
+  groups.push({id:'g'+Date.now(),name:name,members:[profileId],ownerProfileId:profileId,onMain:true});input.value='';saveGroups();renderGroups();
 });
 document.getElementById('groups-info-btn').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var p=document.getElementById('groups-info');p.hidden=!p.hidden});
 document.getElementById('groups').addEventListener('click',function(ev){
@@ -857,7 +857,7 @@ function fetchMemberProfile(k){
 function renderMainGroups(){
   var el=document.getElementById('main-groups');if(!el)return;
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
-  el.innerHTML=groups.map(function(g,gi){return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false}).map(function(x){var g=x.g;
+  el.innerHTML=groups.map(function(g,gi){var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false}).map(function(x){var g=x.g;
     var rows=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0]||(memberProfileCache[k]&&!memberProfileCache[k].unknownSharing?memberProfileCache[k]:null);
       if(!p&&k!==profileId)fetchMemberProfile(k);
