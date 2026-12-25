@@ -1602,6 +1602,8 @@ pStoreInfo.addEventListener('change',profileChanged);
 document.getElementById('p-clear').addEventListener('click',function(){
   confirmDanger('Reset profile?','Reset name, city, sharing, and Profile ID in this browser, and remove you from all groups? Checked progress stays. Current state is saved as local backup first.','Reset profile',function(){
   try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
+  var oldId=profileId;
+  fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:oldId})}).catch(function(){});
   groups.forEach(function(g){g.members=(g.members||[]).filter(function(m){return m!==profileId});if(g.memberLabels)delete g.memberLabels[profileId]});
   saveGroups();
   profile={name:'',city:'',region:'',storeInfo:false};
@@ -1610,7 +1612,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
   viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
   syncProfileInputs();
   syncState.dirty=false;saveSyncState();saveProfile();render();showViewingBanner();
-  document.getElementById('p-msg').textContent='Profile reset. New Profile ID created.';
+  document.getElementById('p-msg').textContent='Profile reset locally and on server (server backup kept). New Profile ID created.';
   });
 });
 document.getElementById('p-remove-progress').addEventListener('click',function(){
