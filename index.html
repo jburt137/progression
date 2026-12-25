@@ -403,6 +403,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true">☰ Items</button>
     <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false">📊 Stats</button>
     <button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel">↗ Share</button>
+    <button class="btn" id="more-open" type="button" aria-label="More options" title="More">⋮</button>
   </div>
   <div id="summary"></div>
   <div class="controls" id="controls">
@@ -641,7 +642,7 @@ function renderProfileCard(st,badges){
     +'<div class="cardstats">'+stats+'</div>'
     +'<p class="muted" style="margin:10px 0 0">★ Score '+st.score.toLocaleString()+' · '+st.totalRuns+' completions ('+st.totalDone+' unique) · '+earned.length+'/'+badges.length+' badges</p>'
     +(chips?'<div class="chips">'+chips+'</div>':'')
-    +'<p style="margin:12px 0 0"><button class="btn" id="pc-remove" type="button" title="Remove current profile and progress from this browser">✕ Remove profile</button></p>'
+    +'<p style="margin:12px 0 0"><button class="btn" id="pc-remove" type="button" title="Remove this tile from the main page">✕ Remove tile</button></p>'
     +'</details>';
 }
 function renderBadges(badges){
@@ -1551,12 +1552,8 @@ document.getElementById('p-clear').addEventListener('click',function(){
 });
 document.getElementById('profilecard').addEventListener('click',function(ev){
   if(!ev.target.closest('#pc-remove'))return;
-  progress={};meta={};
-  profile={name:'',city:'',region:'',storeInfo:false};
-  profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('profile-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14));
-  try{localStorage.setItem(PIDKEY,profileId)}catch(e){}
-  syncState={profileId:profileId,baseUpdatedAt:'',baseProgress:null,dirty:false,knownServerProgress:null};saveSyncState();
-  syncProfileInputs();saveProfile();saveMeta();save();render();
+  prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='current-profile'});
+  savePrefs();location.reload();
 });
 var autoSyncTimer=null;
 function scheduleAutoSync(){
@@ -1953,6 +1950,9 @@ function refreshShare(){
   document.getElementById('share-whatsapp').href='https://wa.me/?text='+enc;
   document.getElementById('share-email').href='mailto:?subject='+encodeURIComponent('My Progression')+'&body='+enc;
 }
+document.getElementById('more-open').addEventListener('click',function(){
+  var sp=document.getElementById('settings-panel');
+  if(sp.hidden)document.getElementById('settings-open').click();});
 document.getElementById('share-close').addEventListener('click',function(){
   document.getElementById('share-panel').hidden=true;
   document.getElementById('share-open').setAttribute('aria-expanded','false')});
@@ -2105,7 +2105,7 @@ function refreshAuth(){
   if(btn)btn.title=prefs.demoUser?('Signed in (prototype) as '+prefs.demoUser):'Sign in';
   document.getElementById('auth-signout').hidden=!prefs.demoUser;
   var chip=document.getElementById('signin-chip');
-  if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:24px;height:24px;border-radius:50%;vertical-align:middle;padding:3px;background:conic-gradient(#ff3b30 0 33%,#34c759 33% 66%,#0a84ff 66% 100%)" referrerpolicy="no-referrer">'}
+  if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:20px;height:20px;border-radius:50%;vertical-align:middle;padding:3px;background:conic-gradient(#ff3b30 0 33%,#34c759 33% 66%,#0a84ff 66% 100%)" referrerpolicy="no-referrer">'}
     else chip.innerHTML='<svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>';
     chip.title=prefs.googleUser?('Signed in as '+prefs.googleUser+' — tap for account'):'Sign in';}
   document.getElementById('auth-msg').textContent=prefs.demoUser
