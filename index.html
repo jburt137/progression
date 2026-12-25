@@ -1812,11 +1812,11 @@ function loadCloudProfile(targetId,msgEl){
   if(!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function'){
     findAndApply(peopleProfiles);return;
   }
-  fetch('/api/profiles',{headers:{accept:'application/json'}})
+  fetch('/api/profiles?id='+encodeURIComponent(targetId),{headers:{accept:'application/json'}})
     .then(function(r){return r.json().then(function(data){return {ok:r.ok,data:data}})})
     .then(function(res){
-      if(res.ok&&res.data&&Array.isArray(res.data.profiles)){peopleProfiles=res.data.profiles}
-      findAndApply(peopleProfiles);
+      var list=(res.ok&&res.data&&Array.isArray(res.data.profiles)&&res.data.profiles.length)?res.data.profiles:peopleProfiles;
+      findAndApply(list);
     })
     .catch(function(){findAndApply(peopleProfiles)});
 }
