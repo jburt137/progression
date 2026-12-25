@@ -283,6 +283,8 @@ table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;g
     <p class="muted">Put your lists in your order — Bible first, if you like. Saved in this browser now; saved to your account when sign-in launches.</p>
     <div id="catalog-order"></div>
 
+    <h3>Daily quests</h3>
+    <div id="daily-quests"></div>
     <h3>Appearance</h3>
     <p><button class="btn" id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button></p>
     <h3>Content filters</h3>
@@ -428,7 +430,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
 
   <details class="dim" aria-label="Contribute">
     <summary class="sechead"><h2>＋ Contribute</h2><span class="secchev">▸</span></summary>
-    <p class="muted">Suggest an item or progression (<a href="CONTRIBUTING.md">guide</a>).</p>
+    <p><button class="btn" type="button" data-donate>♥ Donate</button></p><p class="muted">Suggest an item or progression (<a href="CONTRIBUTING.md">guide</a>).</p>
     <details>
       <summary>＋ Item</summary>
       <div class="proposalgrid">
@@ -2173,11 +2175,24 @@ function renderVotes(){
 if(document.addEventListener)document.addEventListener('click',function(ev){
   var b=ev.target&&ev.target.closest&&ev.target.closest('[data-vote]');if(!b)return;
   var votes=loadVotes();var k=b.getAttribute('data-vote');
+  var kind=k.split(':')[0];var today=new Date().toISOString().slice(0,10);
+  if((kind==='domain'||kind==='list')&&votes['_day_'+kind]===today){alert('One '+kind+' vote per day — come back tomorrow.');return}
+  votes['_day_'+kind]=today;
   votes[k]=(votes[k]||0)+1;
   try{localStorage.setItem(VOTEKEY,JSON.stringify(votes))}catch(e){}
   renderVotes();
 });
 renderVotes();
+(function(){var el=document.getElementById('daily-quests');if(!el)return;
+ var pool=['Check off 1 item','Check off 3 items','Start a new list','Vote for a domain','Vote for a list','Share your progress','Add a list in Your lists','Read one chapter / episode','Listen to one album','Visit a place on your list'];
+ var day=Math.floor(Date.now()/86400000);var today=new Date().toISOString().slice(0,10);
+ var done={};try{done=JSON.parse(localStorage.getItem('progression-quests-v1')||'{}')}catch(e){}
+ el.innerHTML=[0,1,2].map(function(i){var q=pool[(day+i*3)%pool.length];
+  return '<label class="checkline"><input type="checkbox" data-quest="'+q+'" '+(done[today+':'+q]?'checked':'')+'> <span>'+q+'</span></label>'}).join('')
+  +'<p class="muted">New quests daily.</p>';
+ el.addEventListener('change',function(ev){var c=ev.target.closest('[data-quest]');if(!c)return;
+  done[today+':'+c.getAttribute('data-quest')]=c.checked;
+  try{localStorage.setItem('progression-quests-v1',JSON.stringify(done))}catch(e){}});})();
 refreshAuth();
 document.getElementById('signin-chip').addEventListener('click',function(){
   var sp=document.getElementById('settings-panel');
@@ -2265,7 +2280,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     }
     var posSel=document.getElementById('pref-tile-position');
     if(posSel){posSel.value=prefs.tilePosition||'top';posSel.addEventListener('change',function(){prefs.tilePosition=this.value;savePrefs();placeTiles()})}
-    if(prefs.tilesVersion!==2){prefs.tilesVersion=2;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
+    if(prefs.tilesVersion!==3){prefs.mainTiles=['Progress Domains'].concat((prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'}));prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
     var picker=document.getElementById('main-tiles-picker');
     if(picker){
       picker.innerHTML=TILES.map(function(t){
