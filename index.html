@@ -2121,7 +2121,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
 (function(){try{if(localStorage.getItem('progression-cookie-note-v1'))return}catch(e){return}
   if(!document.body||!document.body.appendChild||!document.createElement('div').querySelector)return;
   var bar=document.createElement('div');bar.id='cookie-note';
-  bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:var(--card,#fff);color:inherit;border:2px solid currentColor;border-radius:10px;padding:10px 14px;font-size:.9em;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+  bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:#fff8e7;color:#1a1a2e;border:2px solid currentColor;border-radius:10px;padding:10px 14px;font-size:.9em;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
   bar.innerHTML='<span>🍪 Progression uses cookies only to keep you signed in, plus browser storage for your checklist. No ad cookies. <a href="#" id="cookie-privacy">Privacy info</a></span><button class="btn" type="button" id="cookie-ok">OK</button>';
   document.body.appendChild(bar);
   bar.querySelector('#cookie-ok').addEventListener('click',function(){try{localStorage.setItem('progression-cookie-note-v1','1')}catch(e){}bar.remove()});

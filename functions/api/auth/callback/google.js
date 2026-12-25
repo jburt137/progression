@@ -5,7 +5,7 @@ export async function onRequestGet({env,request}){
   if(!code||!state||!m||m[1]!==state)return new Response('Sign-in failed: state mismatch. Go back and try again.',{status:400});
   const tok=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},
     body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:url.origin+'/api/auth/callback/google',grant_type:'authorization_code'})});
-  if(!tok.ok)return new Response('Sign-in failed at Google. Go back and try again.',{status:502});
+  if(!tok.ok){const e=await tok.json().catch(()=>({}));return new Response('Sign-in failed at Google: '+(e.error||tok.status)+' '+(e.error_description||''),{status:502})}
   const data=await tok.json();if(!data.id_token)return new Response('Sign-in failed: no identity token.',{status:502});
   // Verify id_token signature via Google JWKS is ideal; here verify claims + tokeninfo audience check.
   const claims=JSON.parse(new TextDecoder().decode(unb64u(data.id_token.split('.')[1])));
