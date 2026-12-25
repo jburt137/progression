@@ -331,6 +331,10 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <h3 id="privacy-choices">Privacy choices — opt in / opt out</h3>
     <label class="checkline"><input type="checkbox" id="pref-public-summary"> <span><strong>Public summary</strong> — show my name/city and percentages in Community.</span></label>
     <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Share my data</strong> — off by default, no ads either way, turn off anytime.</span></label>
+    <p><strong>Who can see my list?</strong></p>
+    <label class="checkline"><input type="radio" name="share-scope" value="private"> <span>Only me</span></label>
+    <label class="checkline"><input type="radio" name="share-scope" value="groups"> <span>My groups only</span></label>
+    <label class="checkline"><input type="radio" name="share-scope" value="community"> <span>Community — all users</span></label>
     <p class="muted" id="settings-msg" role="status"></p>
   </section>
   <section class="dim drawer" id="auth-panel" aria-label="Sign in" hidden>
@@ -2070,7 +2074,11 @@ document.getElementById('pref-public-summary').addEventListener('change',functio
   prefs.publicSummary=this.checked;savePrefs();
   document.getElementById('settings-msg').textContent='Public summary '+(this.checked?'on':'off')+' (preference saved).';
 });
-document.getElementById('pref-data-sharing').addEventListener('change',function(){
+document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
+    r.checked=(prefs.shareScope||'private')===r.value;
+    r.addEventListener('change',function(){if(r.checked){prefs.shareScope=r.value;savePrefs();
+      document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim();}})});
+  document.getElementById('pref-data-sharing').addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
   document.getElementById('settings-msg').textContent=this.checked
     ?'Data sharing ON. Thank you — this is optional and revocable.'
