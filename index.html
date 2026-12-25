@@ -189,7 +189,7 @@ footer{color:var(--dim);font-size:13px;margin-top:36px;border-top:2px solid var(
 .demotag{font-size:12px;font-weight:700;color:var(--accent);border:2px solid var(--accent);border-radius:999px;padding:0 7px;white-space:nowrap;vertical-align:2px}
 .card .who{font-size:1.3rem;font-weight:700}
 .card .where{color:var(--dim)}
-.cardstats{display:flex;gap:26px;flex-wrap:wrap;margin-top:8px}
+.cardstats{display:flex;overflow-x:auto;gap:14px;scrollbar-width:thin;padding-bottom:8px}.cardstats>div{flex:0 0 auto;min-width:8.5rem}.cardstats-old{display:flex;gap:26px;flex-wrap:wrap;margin-top:8px}
 .chips{margin-top:8px;line-height:2.2}
 .chip{font-size:12px;border:2px solid var(--green);color:var(--green);border-radius:999px;
 padding:1px 9px;margin-right:5px;white-space:nowrap;background:var(--surface-2)}
@@ -221,7 +221,7 @@ header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(9
 .ic-accent{fill:var(--green)}.ic-paper{fill:var(--surface)}
 @media (max-width:560px){h1{font-size:1.6rem}.sub{font-size:14px}
 .item-meta{display:grid;grid-template-columns:1fr 1fr}.item-meta label:last-child{grid-column:1/-1}.item-meta input[type=date]{width:100%}
-table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;right:0}}
+table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;gap:14px;scrollbar-width:thin;padding-bottom:8px}.cardstats>div{flex:0 0 auto;min-width:8.5rem}.cardstats-old{gap:16px}#p-msg{left:auto;right:0}}
 </style>
 </head>
 <body>
@@ -2056,7 +2056,6 @@ document.getElementById('catalog-order').addEventListener('click',function(ev){
   if(!document.querySelector)return;
   var menu=document.getElementById('menu-panel'),settings=document.getElementById('settings-panel'),auth=document.getElementById('auth-panel');
   if(menu&&settings){var ref=settings.firstChild;while(menu.firstChild)settings.insertBefore(menu.firstChild,ref);menu.remove()}
-  if(auth&&settings){while(auth.firstChild)settings.appendChild(auth.firstChild);auth.remove()}
 })();
 function togglePanel(id,btn){
   ['settings-panel'].forEach(function(x){
