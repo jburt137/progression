@@ -710,8 +710,10 @@ function renderPeople(profiles,sourceLabel){ if(typeof renderGroups==='function'
 
 /* ---- Community groups (local prototype) ---- */
 var GROUPKEY='progression-groups-v1', groups=[];
-try{groups=JSON.parse(localStorage.getItem(GROUPKEY)||'[]')}catch(e){groups=[]}
-function saveGroups(){try{localStorage.setItem(GROUPKEY,JSON.stringify(groups))}catch(e){}}
+function groupStorageKey(){var u=(typeof prefs!=='undefined'&&prefs.googleUser)?String(prefs.googleUser).toLowerCase():'local';return GROUPKEY+':'+u}
+function loadGroupsForAccount(){try{groups=JSON.parse(localStorage.getItem(groupStorageKey())||'[]')}catch(e){groups=[]}if(!Array.isArray(groups))groups=[]}
+loadGroupsForAccount();
+function saveGroups(){try{localStorage.setItem(groupStorageKey(),JSON.stringify(groups))}catch(e){}}
 function personKey(p){return p.profileId||('name:'+(p.profile&&p.profile.name||''))}
 function confirmDanger(title,body,confirmLabel,onConfirm){
   var old=document.getElementById('confirm-modal');if(old)old.remove();
@@ -2121,6 +2123,7 @@ function initCatalogPrefs(){
   savePrefs();
 }
 initCatalogPrefs();
+loadGroupsForAccount();
 function renderCatalogEnabled(){
   var q=((document.getElementById('catalog-filter')||{}).value||'').toLowerCase();
   var groups={};
@@ -2260,7 +2263,7 @@ document.getElementById('settings-panel').addEventListener('click',function(ev){
   document.getElementById('auth-msg').textContent=b.dataset.auth+' sign-in is not available yet. Google works now.';
 });
 document.getElementById('auth-signout').addEventListener('click',function(){
-  prefs.demoUser='';prefs.googleUser='';prefs.picture='';savePrefs();refreshAuth();fetch('/api/auth/logout',{method:'POST'}).catch(function(){});
+  prefs.demoUser='';prefs.googleUser='';prefs.picture='';savePrefs();loadGroupsForAccount();refreshAuth();renderGroups();fetch('/api/auth/logout',{method:'POST'}).catch(function(){});
 });
 /* real Google session + private sync */
 var privateSyncTimer=null;
@@ -2278,14 +2281,14 @@ document.getElementById('sync-now').addEventListener('click',function(){
 if(window.fetch&&location.protocol.indexOf('http')===0){
   fetch('/api/auth/me').then(function(r){return r.json()}).then(function(me){
     if(!me.signedIn)return;
-    prefs.googleUser=me.name||me.email;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;savePrefs();refreshAuth();
+    prefs.googleUser=me.email||me.name;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;savePrefs();loadGroupsForAccount();refreshAuth();renderGroups();
     document.getElementById('auth-msg').textContent='Signed in with Google as '+(me.name||me.email)+'. Your checklist syncs privately.';
     return fetch('/api/private').then(function(r){return r.json()}).then(function(res){
       if(res&&res.data){var d=res.data;
         Object.keys(d.progress||{}).forEach(function(k){progress[k]=true});
         Object.assign(meta,d.meta||{});save();saveMeta();
         if(d.prefs){var _gu=prefs.googleUser,_pic=prefs.picture;Object.assign(prefs,d.prefs);prefs.googleUser=_gu;prefs.picture=_pic;savePrefs()}
-        if(Array.isArray(d.groups)&&d.groups.length){groups=d.groups;try{localStorage.setItem(GROUPKEY,JSON.stringify(groups))}catch(e){}}
+        if(Array.isArray(d.groups)&&d.groups.length){groups=d.groups;saveGroups()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
         if(d.profile){Object.assign(profile,d.profile);saveProfile()}
         render()}
