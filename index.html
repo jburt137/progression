@@ -1803,7 +1803,13 @@ function loadCloudProfile(targetId,msgEl){
   var findAndApply=function(list){
     var hit=(list||[]).filter(function(p){return p&&p.profileId===targetId})[0];
     if(!hit){if(msgEl)msgEl.textContent='Profile ID not found.';return false}
-    if(hit.profileId!==profileId&&typeof confirm==='function'&&!confirm('View '+(hit.profile&&hit.profile.name?hit.profile.name:'that profile')+' here?\n\nTheir data loads into this view read-only. Your own profile remains separate and unchanged, and nothing is merged into theirs.')){if(msgEl)msgEl.textContent='Load cancelled.';return false}
+    if(hit.profileId!==profileId){
+      confirmDanger('View '+(hit.profile&&hit.profile.name?hit.profile.name:'that profile')+' here?','Their data loads into this view read-only. Your own profile remains separate and unchanged, and nothing is merged into theirs.','View profile',function(){
+        applyCloudProfile(hit);
+        if(msgEl)msgEl.textContent='Viewing '+(hit.profile&&hit.profile.name?hit.profile.name:targetId)+' (read-only).';
+      });
+      return true;
+    }
     applyCloudProfile(hit);
     if(msgEl)msgEl.textContent='Loaded '+(hit.profile&&hit.profile.name?hit.profile.name:targetId)+' into this browser.'+(syncState.dirty?' Local entries were merged; auto-sync will push the merged set.':'');
     if(syncState.dirty)scheduleAutoSync();
