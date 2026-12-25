@@ -3,13 +3,13 @@ export async function onRequestGet({env,request}){
   const url=new URL(request.url);const code=url.searchParams.get('code');const state=url.searchParams.get('state');
   const cookie=request.headers.get('cookie')||'';const m=cookie.match(/(?:^|;\s*)prog_oauth_state=([^;]+)/);
   if(!code||!state||!m||m[1]!==state)return new Response('Sign-in failed: state mismatch. Go back and try again.',{status:400});
-  const tp=new URLSearchParams({client_id:env.FACEBOOK_APP_ID,client_secret:env.FACEBOOK_APP_SECRET,redirect_uri:url.origin+'/api/auth/callback/facebook',code});
+  const tp=new URLSearchParams({client_id:(env.FACEBOOK_APP_ID||'').trim(),client_secret:(env.FACEBOOK_APP_SECRET||'').trim(),redirect_uri:url.origin+'/api/auth/callback/facebook',code});
   const tok=await fetch('https://graph.facebook.com/v21.0/oauth/access_token?'+tp);
   const data=await tok.json().catch(()=>({}));
   if(!tok.ok||!data.access_token)return new Response('Sign-in failed at Facebook: '+((data.error&&data.error.message)||tok.status),{status:502});
-  const dbg=await fetch('https://graph.facebook.com/v21.0/debug_token?'+new URLSearchParams({input_token:data.access_token,access_token:env.FACEBOOK_APP_ID+'|'+env.FACEBOOK_APP_SECRET}));
+  const dbg=await fetch('https://graph.facebook.com/v21.0/debug_token?'+new URLSearchParams({input_token:data.access_token,access_token:(env.FACEBOOK_APP_ID||'').trim()+'|'+(env.FACEBOOK_APP_SECRET||'').trim()}));
   const d=await dbg.json().catch(()=>({}));
-  if(!d.data||!d.data.is_valid||String(d.data.app_id)!==String(env.FACEBOOK_APP_ID))
+  if(!d.data||!d.data.is_valid||String(d.data.app_id)!==String((env.FACEBOOK_APP_ID||'').trim()))
     return new Response('Sign-in failed: identity check.',{status:502});
   const me=await fetch('https://graph.facebook.com/v21.0/me?'+new URLSearchParams({fields:'id,name,email,picture.type(large)',access_token:data.access_token}));
   const u=await me.json().catch(()=>({}));
