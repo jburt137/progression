@@ -167,7 +167,7 @@ footer{color:var(--dim);font-size:13px;margin-top:36px;border-top:2px solid var(
 .profilegrid label{display:flex;flex:1 1 150px;min-width:0;flex-direction:column;gap:3px;font-size:13px;color:var(--dim)}
 .profilegrid input{width:100%}
 .profileclear{position:relative;flex:none}
-#p-msg{position:absolute;left:0;top:calc(100% + 4px);white-space:nowrap;font-size:13px}
+#p-msg{position:absolute;left:0;top:calc(100% + 4px);white-space:normal;max-width:100%;font-size:13px}
 .consent{margin:14px 0 4px}.consent label{display:flex;gap:9px;align-items:center;font-weight:700;cursor:pointer}.consent input{width:20px;height:20px;accent-color:var(--accent)}.consent p{margin:4px 0 0 29px;color:var(--dim);font-size:13px}
 .csvtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.csvtools label.btn{display:inline-flex;align-items:center;min-height:2.25rem;box-sizing:border-box}
 .proposalgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:12px;margin:10px 0}
@@ -878,11 +878,13 @@ function renderMainGroups(){
       +'<p class="tile-remove-row" style="margin:12px 0 0"><button class="btn" type="button" data-group-hide="'+x.gi+'" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span></p></details>';
   });
   var _visible=groups.filter(function(g){return g.onMain!==false}).length;
-  el.innerHTML=_visible>2?'<details class="dim"><summary class="sechead"><h2>👥 My Groups</h2><span class="muted">'+_visible+' groups</span><span class="secchev">▸</span></summary>'+_cards.join('')+'</details>':_cards.join('');
+  var _leaveAll='<p style="margin:12px 0 0"><button class="btn" type="button" data-leave-all-groups>Leave all groups</button></p>';
+  el.innerHTML=_visible>2?'<details class="dim"><summary class="sechead"><h2>👥 My Groups</h2><span class="muted">'+_visible+' groups</span><span class="secchev">▸</span></summary>'+_cards.join('')+_leaveAll+'</details>':_cards.join('')+(_visible?_leaveAll:'');
 }
 document.getElementById('main-groups').addEventListener('click',function(ev){
   var lb=ev.target.closest('button[data-load-profile]');
   if(lb){loadCloudProfile(lb.dataset.loadProfile,document.getElementById('people-status'));return}
+  if(ev.target.closest('[data-leave-all-groups]')){confirmDanger('Leave all groups?','Leave all '+groups.length+' group(s)? You can Request to Join again later.','Leave all',function(){groups.forEach(function(g){g.members=g.members.filter(function(k){return k!==profileId});if(g.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:g.serverId,profileId:profileId})}).catch(function(){})});saveGroups();renderGroups()});return}
   var b=ev.target.closest('[data-group-hide]');if(!b)return;
   groups[Number(b.dataset.groupHide)].onMain=false;saveGroups();renderGroups();
 });
