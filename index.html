@@ -1718,9 +1718,14 @@ function showViewingBanner(){
   if(!viewingProfile)return;
   var b=document.createElement('div');b.id='viewing-banner';
   b.style.cssText='background:#fff3cd;border:1px solid #e0c36a;border-radius:10px;padding:10px 14px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
-  b.innerHTML='<span>👁 Viewing <strong></strong> — read-only. Your own profile stays separate and unchanged.</span><button class="btn" type="button" id="viewing-return">Return to my profile</button>';
+  b.innerHTML='<span>👁 Viewing <strong></strong> — read-only. Your own profile stays separate and unchanged.</span><button class="btn" type="button" id="viewing-return">Return to my profile</button><button class="btn" type="button" id="viewing-adopt">This is my profile</button>';
   b.querySelector('strong').textContent=viewingProfile.name||'another profile';
   var main=document.querySelector('main')||document.body;main.insertBefore(b,main.firstChild);
+  b.querySelector('#viewing-adopt').addEventListener('click',function(){
+    if(viewingProfile&&viewingProfile.id){profileId=viewingProfile.id;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
+    viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
+    profile.storeInfo=true;syncProfileInputs();saveProfile();render();showViewingBanner();
+  });
   b.querySelector('#viewing-return').addEventListener('click',function(){
     try{
       var bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null');
