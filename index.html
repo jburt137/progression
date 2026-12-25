@@ -698,10 +698,10 @@ function renderPeople(profiles,sourceLabel){ if(typeof renderGroups==='function'
         +'<span class="personmeta"><strong>'+pct(st.totalDone,total)+'%</strong> · ★ '+st.score.toLocaleString()+' · '+earned.length+' badges</span>'
       +'</summary>'
       +'<div class="personbody">'
+        +(pid?'<p style="margin:0 0 10px"><button class="btn" type="button" data-load-profile="'+esc(pid)+'">☁ Load into this browser</button></p>':'')
         +'<div class="muted">'+st.totalDone+' of '+total+' entries across all catalogs · '+earned.length+' badges earned</div>'
         +'<ul class="personstats">'+stats+'</ul>'
         +(chips?'<div class="chips">'+chips+'</div>':'')
-        +(pid?'<p style="margin:10px 0 0"><button class="btn" type="button" data-load-profile="'+esc(pid)+'">☁ Load into this browser</button></p>':'')
       +'</div>'
       +'</details>';
   }).join('');
@@ -811,7 +811,7 @@ function renderMainGroups(){
       var label=p?(p.profile.name||'Anonymous'):k.replace(/^name:/,'');
       var pctTxt='-';
       if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=pct(st.totalDone,tot)+'% · ★ '+st.score.toLocaleString()}
-      return '<li><span>'+esc(label)+'</span><span>'+esc(pctTxt)+'</span></li>';
+      return '<li><span>'+esc(label)+(p&&p.profileId?' <button class="btn" type="button" data-load-profile="'+esc(p.profileId)+'" style="padding:2px 8px">☁ Load into this browser</button>':'')+'</span><span>'+esc(pctTxt)+'</span></li>';
     }).join('');
     return '<details class="dim"><summary class="sechead"><h2>👥 '+esc(g.name)+'</h2><span class="muted">'+g.members.length+' people</span><span class="secchev">▸</span></summary>'
       +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet; add them in Settings → Groups.</p>')
@@ -819,6 +819,8 @@ function renderMainGroups(){
   }).join('');
 }
 document.getElementById('main-groups').addEventListener('click',function(ev){
+  var lb=ev.target.closest('button[data-load-profile]');
+  if(lb){loadCloudProfile(lb.dataset.loadProfile,document.getElementById('people-status'));return}
   var b=ev.target.closest('[data-group-hide]');if(!b)return;
   groups[Number(b.dataset.groupHide)].onMain=false;saveGroups();renderGroups();
 });
@@ -1546,6 +1548,7 @@ function profileChanged(ev){
   var wasShared=profile.storeInfo;
   profile={name:pName.value.trim(),city:pCity.value.trim(),region:pRegion.value.trim(),storeInfo:pStoreInfo.checked};
   pSubmit.disabled=!profile.storeInfo;
+  if(typeof prefs!=='undefined'){prefs.publicSummary=profile.storeInfo;savePrefs()}
   saveProfile();markLocalDirty();render();
   document.getElementById('p-msg').textContent='';
   if(ev&&ev.target===pStoreInfo&&profile.storeInfo&&!wasShared){
@@ -2139,13 +2142,17 @@ function togglePanel(id,btn){
 document.getElementById('settings-open').addEventListener('click',function(){
   var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
     renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
-    document.getElementById('pref-public-summary').checked=!!prefs.publicSummary;
+    document.getElementById('pref-public-summary').checked=!!(profile&&profile.storeInfo);
     document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;
   }
 });
 document.getElementById('pref-public-summary').addEventListener('change',function(){
   prefs.publicSummary=this.checked;savePrefs();
-  document.getElementById('settings-msg').textContent='Public summary '+(this.checked?'on':'off')+' (preference saved).';
+  profile.storeInfo=this.checked;saveProfile();syncProfileInputs();
+  document.getElementById('settings-msg').textContent=this.checked
+    ?'You will appear in Community and auto-sync your public summary.'
+    :'Community off: you will not be added to Community and public sync stops.';
+  if(this.checked)submitProfileToCloud(false);
 });
 document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
     r.checked=(prefs.shareScope||'private')===r.value;
