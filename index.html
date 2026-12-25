@@ -6,13 +6,13 @@
 <title>Progression — Track your progress, share it with friends.</title>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('progression-theme-v1')}catch(e){}
-if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+if(t!=='light'&&t!=='dark'){t='light'}
 document.documentElement.setAttribute('data-theme',t)})();
 </script>
 <style>
 :root,:root[data-theme='light']{
---bg:#f3f5f8;--surface:#ffffff;--surface-2:#e7ecf2;--text:#12151c;--dim:#5a6270;
---border:#c2cbd8;--accent:#3b5b7c;--gold:#b97e04;--violet:#6b7280;--steel:#2b5c8f;
+--bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:#2a2118;--dim:#7a6a55;
+--border:#d8c8a8;--accent:#3b5b7c;--gold:#b97e04;--violet:#6b7280;--steel:#2b5c8f;
 --xyellow:#c99300;--green:#1d7a3a;--radius:10px;--dot:rgba(18,21,28,.06);
 --shadow:4px 4px 0 rgba(18,21,28,.12);color-scheme:light}
 :root[data-theme='dark']{
@@ -328,9 +328,9 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p class="muted" id="rec-algo-note"></p>
     <div id="rec-results"></div>
     </details>
-    <h3>Privacy choices</h3>
+    <h3 id="privacy-choices">Privacy choices — opt in / opt out</h3>
     <label class="checkline"><input type="checkbox" id="pref-public-summary"> <span><strong>Public summary</strong> — show my name/city and percentages in Community.</span></label>
-    <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Support Progression with my data (optional)</strong> — I allow my checklist/preference data to be shared/sold to companies and data brokers to support the app financially. Off by default. No ads either way. You can turn this off anytime; turning it off stops future sharing.</span></label>
+    <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Share my data to support Progression (optional)</strong> — off by default, no ads either way, turn off anytime.</span></label>
     <p class="muted" id="settings-msg" role="status"></p>
   </section>
   <section class="dim drawer" id="auth-panel" aria-label="Sign in" hidden>
@@ -2125,7 +2125,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
 (function(){try{if(localStorage.getItem('progression-cookie-note-v1'))return}catch(e){return}
   if(!document.body||!document.body.appendChild||!document.createElement('div').querySelector)return;
   var bar=document.createElement('div');bar.id='cookie-note';
-  bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:#fff8e7;color:#1a1a2e;border:2px solid currentColor;border-radius:10px;padding:10px 14px;font-size:.9em;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+  bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:var(--surface);color:var(--text);border:1px solid var(--border);border:2px solid currentColor;border-radius:10px;padding:10px 14px;font-size:.9em;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
   bar.innerHTML='<span>🍪 Progression uses cookies only to keep you signed in, plus browser storage for your checklist. No ad cookies. <a href="#" id="cookie-privacy">Privacy info</a></span><button class="btn" type="button" id="cookie-ok">OK</button>';
   document.body.appendChild(bar);
   bar.querySelector('#cookie-ok').addEventListener('click',function(){try{localStorage.setItem('progression-cookie-note-v1','1')}catch(e){}bar.remove()});
@@ -2163,10 +2163,14 @@ function showAgreement(force){
     +'<li>No ads are planned. A premium plan may be offered later.</li>'
     +'<li>When accounts launch, private checklist data will live in a private repository/backend, not the public catalog repo.</li></ul>'
     +'<p>🍪 Cookies: only a sign-in session cookie if you sign in with Google. Your checklist lives in browser storage. No ad or tracking cookies.</p>'
+    +'<p><a href="#" id="opt-link">Opt in / opt out of data sharing</a></p>'
     +'<p><button class="btn" id="agree-local" type="button">OK</button></p></div>';
   document.body.appendChild(wrap);
 
   wrap.querySelector('#agree-local').addEventListener('click',function(){wrap.remove()});
+  var ol=wrap.querySelector('#opt-link');if(ol)ol.addEventListener('click',function(ev){ev.preventDefault();wrap.remove();
+    document.getElementById('settings-open').click();
+    var pc=document.getElementById('privacy-choices');if(pc)pc.scrollIntoView({behavior:'smooth'})});
 }
 document.getElementById('menu-privacy').addEventListener('click',function(){showAgreement(true)});
 /* cookie bar shows info; no yes/no agreement */
