@@ -57,6 +57,7 @@ function decodeBase64Utf8(text) {
 }
 function publicProfile(record) {
   if (!isObject(record) || record.consent !== true || !isObject(record.profile)) return null;
+  if (record.demo !== true && record.shareScope !== 'community') return null;
   const profileId = cleanText(record.profileId, 80);
   if (!/^[A-Za-z0-9_-]{16,80}$/.test(profileId)) return null;
   const keyPattern = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/;
