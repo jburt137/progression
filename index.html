@@ -2007,7 +2007,7 @@ function renderCatalogEnabled(){
     return '<details open><summary><strong>'+esc(dn)+'</strong> <span class="muted">('+onCount+' of '+items.length+' on)</span></summary>'
       +items.map(function(u){
         var on=prefs.enabledCatalogs.indexOf(u.id)!==-1;
-        var total=(u.dimensions||[]).reduce(function(s,d){return s+(d.count||0)},0);
+        var total=(u.dimensions||[]).reduce(function(s,d){return s+((d.entries||[]).length||d.count||0)},0);
         return '<label class="checkline"><input type="checkbox" data-enable="'+esc(u.id)+'" '+(on?'checked':'')+'> <span>'+esc(u.name)+(ABBR[u.id]&&ABBR[u.id]!==u.name?' <span class="muted">('+esc(ABBR[u.id])+')</span>':'')+' <span class="muted">· '+total+' items</span></span></label>';
       }).join('')+'</details>';
   }).join('')||'<p class="muted">No lists match that search.</p>';
