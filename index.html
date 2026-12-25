@@ -379,9 +379,9 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <button class="btn" id="p-update-name" type="button">Just update changed Display values</button> <span class="muted" id="p-msg" role="status"></span></div>
     </div>
     <div class="consent">
-      <label><input type="checkbox" id="p-store-info"> ✓ Share public summary (auto-syncs)</label>
-      <p>When checked, your display name, city, and progress summary sync automatically and are shared at the level you picked above (groups or Community). Unchecked = nothing is shared; use Store below to save manually. Empty overwrites are blocked.</p>
-      <p><button class="btn" id="p-submit" type="button" disabled>↑ Store</button> <span class="muted" id="p-submit-msg" role="status"></span></p>
+      <label><input type="checkbox" id="p-store-info"> Share my profile</label>
+      <p>On: others can see your name and progress (groups or Community, above). It saves automatically. Off: private, only you see it.</p>
+      <p><button class="btn" id="p-submit" type="button" disabled>Save now</button> <span class="muted" id="p-submit-msg" role="status"></span></p>
     </div>
   </details>
 
@@ -1750,7 +1750,7 @@ function submitProfileToCloud(silent,options){
   if(typeof viewingProfile!=='undefined'&&viewingProfile){var _m=document.getElementById('p-cloud-msg');if(_m&&!silent)_m.textContent='Viewing another profile (read-only) — return to your profile to sync.';return}
   options=options||{};
   var msg=document.getElementById('p-submit-msg');
-  if(!profile.storeInfo){if(!silent)msg.textContent='Select “✓ Share public summary” first, or use Sync below.';return}
+  if(!profile.storeInfo){if(!silent)msg.textContent='Check “Share my profile” first.';return}
   if(typeof prefs==='undefined'||(prefs.shareScope!=='community'&&prefs.shareScope!=='groups')){if(!silent)msg.textContent='Not sharing: select “My groups only” or “Community: all users” under Privacy choices.';return}
   if(!syncPullDone&&!options.skipPull){
     syncPushQueued=true;
