@@ -230,7 +230,7 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
       <p class="sub">Track your progress, share it with friends.</p>
     </div>
     <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Sign in">👤 Sign in</button><button class="btn iconbtn" id="settings-open" type="button" aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu">⚙</button>
-    <button class="btn iconbtn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel" aria-label="Share" title="Share">↗</button></div>
+    </div>
   </header>
   <section class="dim sharepanel" id="share-panel" aria-label="Share" hidden>
     <h2>↗ Share</h2>
@@ -388,6 +388,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <p class="muted" style="margin:4px 0"><button class="btn" id="tabs-expand" type="button" aria-expanded="false">▾ Show all my lists</button> <span id="tabs-position"></span> Add more lists in Settings ⚙</p>
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true">☰ Items</button>
+    <button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel">↗ Share</button>
     <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false">📊 Stats</button>
   </div>
   <div id="summary"></div>
@@ -2132,6 +2133,8 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
 })();
 refreshAuth();
 document.getElementById('signin-chip').addEventListener('click',function(){
+  var cp=document.querySelector('details[aria-label="Current Profile"]');
+  if(cp){cp.open=true;cp.scrollIntoView({behavior:'smooth'});return}
   document.getElementById('settings-open').click();
   var p=document.getElementById('auth-panel');if(p){p.hidden=false;p.scrollIntoView({behavior:'smooth'})}});
 /* checklist at the top: move tabs/checklist above domains/profile/community */
