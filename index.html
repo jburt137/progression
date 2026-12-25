@@ -68,6 +68,8 @@ header.topbar{align-items:center}
 .iconbtn{width:2.5rem;height:2.5rem;border-radius:999px;padding:0;font-size:1.1rem;line-height:1}
 .avatarbtn{width:2.5rem;height:2.5rem;border-radius:999px;padding:0;font-size:1.15rem;background:var(--surface-2)}
 .drawer{margin:14px 0}
+#settings-panel{position:fixed;top:0;right:0;height:100dvh;width:min(26rem,92vw);z-index:60;overflow-y:auto;margin:0;border-radius:0;box-shadow:-6px 0 24px rgba(0,0,0,.35);background:var(--surface)}
+#settings-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:59}
 .tabwrap{position:relative}
 #tabs-fade-arrow-left{position:absolute;left:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(270deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:flex-start;padding-left:2px;z-index:2}
 #tabs-position{font-size:.85em}
@@ -258,6 +260,7 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     </nav>
     <p class="muted" id="menu-msg" role="status"></p>
   </section>
+  <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
     <h2>⚙ Settings</h2>
     <h3>List order</h3>
@@ -2064,7 +2067,7 @@ function togglePanel(id,btn){
   return open;
 }
 document.getElementById('settings-open').addEventListener('click',function(){
-  if(togglePanel('settings-panel',this)){
+  var _open=togglePanel('settings-panel',this);document.getElementById('settings-backdrop').hidden=!_open;if(_open){
     renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
     document.getElementById('pref-public-summary').checked=!!prefs.publicSummary;
     document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;
@@ -2101,6 +2104,9 @@ function refreshAuth(){
     ?'Prototype signed in as '+prefs.demoUser+' in this browser only. Preferences/order are saved locally.'
     :'Not signed in. Your checklist still works locally.';
 }
+document.getElementById('settings-backdrop').addEventListener('click',function(){
+  document.getElementById('settings-panel').hidden=true;this.hidden=true;
+  document.getElementById('settings-open').setAttribute('aria-expanded','false')});
 document.getElementById('settings-panel').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-auth]'); if(!b)return;
   if(b.dataset.auth==='Google'){location.href='/api/auth/start/google';return}
