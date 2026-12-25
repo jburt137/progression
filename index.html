@@ -2132,8 +2132,8 @@ document.getElementById('sync-now').addEventListener('click',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
   fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-  .then(function(res){m.textContent=res.ok?('Synced ✓ '+Object.keys(progress).length+' items, '+(groups?groups.length:0)+' groups saved to your account.'):('Sync failed: '+(res.j&&res.j.error||'sign in first'))})
-  .catch(function(){m.textContent='Sync failed: network error'});});
+  .then(function(res){m.textContent=res.ok?('Synced ✓ '+Object.keys(progress).length+' items, '+(groups?groups.length:0)+' groups saved to your account.'):('Sync failed — please retry. '+(res.j&&res.j.error||'Sign in first.'))})
+  .catch(function(){m.textContent='Sync failed — please retry.'});});
 if(window.fetch&&location.protocol.indexOf('http')===0){
   fetch('/api/auth/me').then(function(r){return r.json()}).then(function(me){
     if(!me.signedIn)return;

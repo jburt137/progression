@@ -80,7 +80,7 @@ function cleanMeta(value, progress) {
 }
 function cleanSummary(value) {
   if (value == null) return [];
-  if (!Array.isArray(value) || value.length > 50) throw new Error('invalid summary');
+  if (!Array.isArray(value) || value.length > 250) throw new Error('invalid summary');
   return value.map(item => {
     if (!isObject(item)) throw new Error('invalid summary');
     const universe = cleanText(item.universe, 'summary universe', 80);
