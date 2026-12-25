@@ -738,7 +738,7 @@ function renderGroups(){
   var el=document.getElementById('groups');if(!el)return;
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
   if(!groups.length){el.innerHTML='<p class="empty">No groups yet. Create one above.</p>';return}
-  var _cards=groups.map(function(g,gi){var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);
+  el.innerHTML=groups.map(function(g,gi){var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);
     var members=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0]||(memberProfileCache[k]&&!memberProfileCache[k].unknownSharing?memberProfileCache[k]:null);
       if(!p&&k!==profileId)fetchMemberProfile(k);
