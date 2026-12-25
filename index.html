@@ -1409,7 +1409,7 @@ syncDetailsBtn();
 detailsBtn.addEventListener('click',function(){
   detailsMode=!detailsMode;
   try{localStorage.setItem(DKEY,detailsMode?'1':'0')}catch(e){}
-  syncDetailsBtn();render();
+  syncDetailsBtn();render();if(detailsMode&&columnsMode)document.querySelectorAll(".table-wrap").forEach(function(w){var th=[].find.call(w.querySelectorAll("thead th"),function(x){return /first completion/i.test(x.textContent)});if(th)w.scrollLeft=th.offsetLeft-8;});
 });
 document.getElementById('domains').addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-d]');if(b){currentDomain=b.dataset.d;render()}
