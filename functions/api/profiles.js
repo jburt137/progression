@@ -63,7 +63,7 @@ function publicProfile(record) {
   const progress = Array.isArray(record.progress)
     ? [...new Set(record.progress.filter(k => typeof k === 'string' && k.length <= 180 && keyPattern.test(k)))].slice(0, MAX_PROGRESS_KEYS).sort()
     : [];
-  const summary = Array.isArray(record.summary) ? record.summary.slice(0, 50).flatMap(item => {
+  const summary = Array.isArray(record.summary) ? record.summary.slice(0, 250).flatMap(item => {
     if (!isObject(item)) return [];
     const universe = cleanText(item.universe, 80);
     const pct = Number(item.pct), done = Number(item.done), total = Number(item.total);
