@@ -322,8 +322,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p class="muted" id="upload-msg" role="status"></p>
     <div id="custom-lists"></div>
     <h3>Main page tiles</h3>
-    <p class="muted">Choose which tiles show on the main page. Unchecked tiles stay here in Settings.</p>
-    <label>Tiles go to <select id="pref-tile-position"><option value="top">Top of main page</option><option value="bottom">Bottom of main page</option></select></label>
+    <p class="muted">Choose which tiles show on the main page, and whether each goes to the top or bottom. Unchecked tiles stay here in Settings.</p>
     <div id="main-tiles-picker"></div>
     <details class="dim" aria-label="Groups"><summary class="sechead"><h2>👥 Groups</h2><span class="secchev">▸</span></summary>
     <p class="muted">Create a group (like Family), then add people from Community. Saved in this browser.</p>
@@ -2280,18 +2279,19 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):document.querySelector('details[aria-label="'+id+'"]')}
     var exp=document.getElementById('settings-experimental');
     var expTargets={'Community':1,'Recommendations':1};
+    function tilePos(id){return (prefs.tilePositions&&prefs.tilePositions[id])||prefs.tilePosition||'top'}
     function placeTiles(){
-      var main=document.getElementById(prefs.tilePosition==='bottom'?'main-tiles':'main-tiles-top');
+      var topEl=document.getElementById('main-tiles-top'),botEl=document.getElementById('main-tiles');
       var tabsEl=document.getElementById('tabs');
-      if(main&&tabsEl&&prefs.tilePosition!=='bottom'){
+      if(topEl&&tabsEl){
         var anchor=tabsEl.closest('.tabwrap')||tabsEl;
-        anchor.parentNode.insertBefore(main,anchor);
+        anchor.parentNode.insertBefore(topEl,anchor);
       }
       TILES.forEach(function(t){
         var el=tileEl(t[0]);if(!el)return;
         var oldRow=el.querySelector(':scope > .tile-remove-row, :scope > details > .tile-remove-row');if(oldRow)oldRow.remove();
         if(prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1){
-          main.appendChild(el);if(el.tagName==='DETAILS')el.open=false;var inner=el.querySelector&&el.querySelector('details');if(inner)inner.open=false;
+          (tilePos(t[0])==='bottom'?botEl:topEl).appendChild(el);if(el.tagName==='DETAILS')el.open=false;var inner=el.querySelector&&el.querySelector('details');if(inner)inner.open=false;
           var row=document.createElement('p');row.className='tile-remove-row';row.style.margin='12px 0 0';
           row.innerHTML='<button class="btn" type="button" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span>';
           row.querySelector('button').addEventListener('click',function(){
@@ -2311,16 +2311,18 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
         panel.appendChild(exp);
       }
     }
-    var posSel=document.getElementById('pref-tile-position');
-    if(posSel){posSel.value=prefs.tilePosition||'top';posSel.addEventListener('change',function(){prefs.tilePosition=this.value;savePrefs();placeTiles()})}
     if(prefs.tilesVersion!==3){prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'});prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
     var picker=document.getElementById('main-tiles-picker');
     if(picker){
       picker.innerHTML=TILES.map(function(t){
         var on=prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1;
-        return '<label class="checkline"><input type="checkbox" data-tile="'+esc(t[0])+'" '+(on?'checked':'')+'> <span>'+esc(t[1])+' on main page</span></label>';
+        var pos=tilePos(t[0]);
+        return '<div class="checkline" style="display:flex;align-items:center;gap:8px"><label style="display:flex;align-items:center;gap:6px;flex:1"><input type="checkbox" data-tile="'+esc(t[0])+'" '+(on?'checked':'')+'> <span>'+esc(t[1])+' on main page</span></label>'
+          +'<select data-tile-pos="'+esc(t[0])+'" aria-label="'+esc(t[1])+' position"><option value="top"'+(pos==='top'?' selected':'')+'>Top</option><option value="bottom"'+(pos==='bottom'?' selected':'')+'>Bottom</option></select></div>';
       }).join('');
       picker.addEventListener('change',function(ev){
+        var posId=ev.target.dataset.tilePos;
+        if(posId){prefs.tilePositions=prefs.tilePositions||{};prefs.tilePositions[posId]=ev.target.value;savePrefs();placeTiles();return}
         var id=ev.target.dataset.tile;if(!id)return;
         prefs.mainTiles=prefs.mainTiles||[];
         if(ev.target.checked){if(prefs.mainTiles.indexOf(id)===-1)prefs.mainTiles.push(id)}
