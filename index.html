@@ -2262,7 +2262,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     }
     var posSel=document.getElementById('pref-tile-position');
     if(posSel){posSel.value=prefs.tilePosition||'top';posSel.addEventListener('change',function(){prefs.tilePosition=this.value;savePrefs();placeTiles()})}
-    if(!prefs.tilesVersion){prefs.tilesVersion=1;prefs.mainTiles=prefs.mainTiles||[];if(prefs.mainTiles.indexOf('Your profile')===-1)prefs.mainTiles.push('Your profile');savePrefs()}
+    if(prefs.tilesVersion!==2){prefs.tilesVersion=2;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
     var picker=document.getElementById('main-tiles-picker');
     if(picker){
       picker.innerHTML=TILES.map(function(t){
