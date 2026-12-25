@@ -737,7 +737,8 @@ function renderGroups(){
   el.innerHTML=groups.map(function(g,gi){
     var members=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0];
-      var label=p?(p.profile.name||'Anonymous'):k.replace(/^name:/,'');
+      var label=p?(p.profile.name||'Anonymous'):(k===profileId?(profile.name||'You'):((g.memberLabels&&g.memberLabels[k])||k.replace(/^name:/,'')||'Member'));
+      if(!p&&label===k)label='Member (not sharing to Community)';
       var pctTxt='';
       if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=' · '+pct(st.totalDone,tot)+'%'}
       return '<span class="chip">'+esc(label)+esc(pctTxt)+' <button type="button" class="btn" data-group-remove="'+gi+'" data-member="'+esc(k)+'" aria-label="Remove '+esc(label)+'">✕</button></span>';
@@ -815,7 +816,7 @@ document.getElementById('group-create').addEventListener('click',function(){
 });
 document.getElementById('groups').addEventListener('click',function(ev){
   var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]');
-  if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1)groups[gi].members.push(sel.value)}
+  if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1){groups[gi].members.push(sel.value);groups[gi].memberLabels=groups[gi].memberLabels||{};groups[gi].memberLabels[sel.value]=sel.options[sel.selectedIndex].textContent.replace(/\s*\([^)]*\)\s*$/,'')}}
   else if(del){var _g=groups[Number(del.dataset.groupDelete)];confirmDanger('Delete group?','Delete "'+(_g?_g.name:'this group')+'" and its '+(_g?_g.members.length:0)+' member(s)? This cannot be undone.','Delete group',function(){groups.splice(Number(del.dataset.groupDelete),1);saveGroups();renderGroups()});return}
   else if(rem){var g=groups[Number(rem.dataset.groupRemove)];g.members=g.members.filter(function(k){return k!==rem.dataset.member})}
   else return;
@@ -829,7 +830,8 @@ function renderMainGroups(){
   el.innerHTML=groups.map(function(g,gi){return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false}).map(function(x){var g=x.g;
     var rows=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0];
-      var label=p?(p.profile.name||'Anonymous'):k.replace(/^name:/,'');
+      var label=p?(p.profile.name||'Anonymous'):(k===profileId?(profile.name||'You'):((g.memberLabels&&g.memberLabels[k])||k.replace(/^name:/,'')||'Member'));
+      if(!p&&label===k)label='Member (not sharing to Community)';
       var pctTxt='-';
       if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=pct(st.totalDone,tot)+'% · ★ '+st.score.toLocaleString()}
       return '<li><span>'+esc(label)+(p&&p.profileId?' <button class="btn" type="button" data-load-profile="'+esc(p.profileId)+'" style="padding:2px 8px">☁ Load into this browser</button>':'')+'</span><span>'+esc(pctTxt)+'</span></li>';
