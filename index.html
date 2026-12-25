@@ -273,6 +273,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
       <button class="btn" type="button" id="auth-signout">Sign out</button>
       <button class="btn" type="button" id="sync-now">⟳ Sync now</button>
       <button class="btn" type="button" id="restore-backup">↩ Restore local backup</button>
+      <button class="btn" type="button" id="restore-cloud-backup">☁ Restore cloud backup</button>
     </div>
     <p class="muted" id="auth-msg" role="status"></p>
   </details>
@@ -1883,6 +1884,18 @@ document.getElementById('restore-backup').addEventListener('click',function(){
     viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
     syncProfileInputs();saveProfile();saveMeta();save();render();showViewingBanner();
     msg.textContent='Local backup restored: '+n+' checked entries.';
+  });
+});
+document.getElementById('restore-cloud-backup').addEventListener('click',function(){
+  var msg=document.getElementById('p-cloud-msg');
+  var bk=null;try{bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null')}catch(e){}
+  var id=(bk&&bk.profileId)||profileId;
+  confirmDanger('Restore cloud backup?','This will restore the newest server backup for profile '+id.slice(0,8)+'… over its stored profile.','Restore cloud backup',function(){
+    msg.textContent='Restoring cloud backup…';
+    fetch('/api/restore-backup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:id})})
+    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+    .then(function(res){msg.textContent=res.ok?('Cloud backup restored. Load profile '+id.slice(0,8)+'… to view it.'):('Restore failed: '+((res.j&&res.j.error)||'unknown'))})
+    .catch(function(){msg.textContent='Restore failed — please retry.'});
   });
 });
 document.getElementById('p-cloud-load').addEventListener('click',function(){
