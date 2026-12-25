@@ -375,7 +375,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <label>Name<input type="text" id="p-name" maxlength="40" placeholder="e.g. Bookwyrm" autocomplete="off"></label>
       <label>City<input type="text" id="p-city" maxlength="60" placeholder="e.g. Kent" autocomplete="off"></label>
       <label>Region / Country<input type="text" id="p-region" maxlength="60" placeholder="e.g. WA, USA" autocomplete="off"></label>
-      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <span class="muted" id="p-msg" role="status"></span></div>
+      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <span class="muted" id="p-msg" role="status"></span></div>
     </div>
     <div class="consent">
       <label><input type="checkbox" id="p-store-info"> ✓ Share public summary (auto-syncs)</label>
@@ -1609,6 +1609,14 @@ document.getElementById('p-clear').addEventListener('click',function(){
   syncProfileInputs();
   syncState.dirty=false;saveSyncState();saveProfile();render();showViewingBanner();
   document.getElementById('p-msg').textContent='Profile reset. New Profile ID created.';
+  });
+});
+document.getElementById('p-remove-progress').addEventListener('click',function(){
+  var n=Object.keys(progress).filter(function(k){return progress[k]}).length;
+  confirmDanger('Remove progress?','This will remove all '+n+' checked entries and their dates from this browser. Current state is saved as local backup first.','Remove progress',function(){
+    try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
+    progress={};meta={};save();saveMeta();render();
+    document.getElementById('p-msg').textContent='Progress removed ('+n+' entries). Restore local backup can undo.';
   });
 });
 document.getElementById('profilecard').addEventListener('click',function(ev){
