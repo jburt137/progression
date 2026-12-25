@@ -44,7 +44,7 @@ border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin:14
 summary.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;color:var(--text);min-height:1.8rem}
 summary.sechead::-webkit-details-marker{display:none}
 summary.sechead h2{margin:0}
-summary.sechead .secchev{color:var(--dim);transition:transform .15s ease;font-size:14px}
+summary.sechead .secchev{color:var(--dim);transition:transform .15s ease;font-size:26px;line-height:1;padding:4px 8px}
 details.dim[open]>summary.sechead{margin-bottom:8px}
 details.dim[open]>summary.sechead .secchev{transform:rotate(90deg)}
 .domain button{min-height:2.25rem;background:var(--surface-2);border:2px solid var(--border);
@@ -257,6 +257,7 @@ table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;g
       <button class="btn" type="button" id="menu-premium">◆ Premium (coming later)</button>
       <button class="btn" type="button" id="menu-privacy">§ Cookie & privacy info</button>
       <button class="btn" type="button" data-donate>♥ Donate</button>
+      <h3>Top 5 proposed new lists — vote</h3><div id="vote-proposed"></div>
     </nav>
     <p class="muted" id="menu-msg" role="status"></p>
   </section>
@@ -342,6 +343,10 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </select></label></div>
     <p class="muted" id="rec-algo-note"></p>
     <div id="rec-results"></div>
+    </details>
+    <details class="dim" aria-label="Voting"><summary class="sechead"><h2>🗳 Voting</h2><span class="secchev">▸</span></summary>
+    <h3>Best progress domain</h3><div id="vote-domains"></div>
+    <h3>Best list</h3><div id="vote-lists"></div>
     </details>
     <h3 id="privacy-choices">Privacy choices — opt in / opt out</h3>
     <label class="checkline"><input type="checkbox" id="pref-public-summary"> <span><strong>Public summary</strong> — show my name/city and percentages in Community.</span></label>
@@ -2146,6 +2151,30 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
   bar.querySelector('#cookie-ok').addEventListener('click',function(){try{localStorage.setItem('progression-cookie-note-v1','1')}catch(e){}bar.remove()});
   bar.querySelector('#cookie-privacy').addEventListener('click',function(ev){ev.preventDefault();showAgreement(true)});
 })();
+
+/* voting */
+var VOTEKEY='progression-votes-v1';
+function loadVotes(){try{return JSON.parse(localStorage.getItem(VOTEKEY)||'{}')}catch(e){return{}}}
+function renderVotes(){
+  var votes=loadVotes();
+  function row(kind,id,name){var n=votes[kind+':'+id]||0;
+    return '<p style="margin:6px 0"><button class="btn" type="button" data-vote="'+kind+':'+id+'">▲ '+n+'</button> '+name+'</p>'}
+  var vd=document.getElementById('vote-domains');
+  if(vd)vd.innerHTML=['Saga','Scripture','Topic','Place','Music','Board Games','TV / Streaming'].map(function(d){return row('domain',d,d)}).join('');
+  var vl=document.getElementById('vote-lists');
+  if(vl&&typeof universes!=='undefined')vl.innerHTML=universes.slice().sort(function(a,b){return (votes['list:'+b.id]||0)-(votes['list:'+a.id]||0)}).slice(0,10).map(function(u){return row('list',u.id,u.name)}).join('');
+  var vp=document.getElementById('vote-proposed');
+  if(vp)vp.innerHTML=['Pokémon','The Legend of Zelda','Studio Ghibli films','AFI Top 100 Movies','UNESCO World Heritage Sites'].map(function(d){return row('proposed',d,d)}).join('')
+    +'<p class="muted">Propose a list via Contribute.</p>';
+}
+if(document.addEventListener)document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest&&ev.target.closest('[data-vote]');if(!b)return;
+  var votes=loadVotes();var k=b.getAttribute('data-vote');
+  votes[k]=(votes[k]||0)+1;
+  try{localStorage.setItem(VOTEKEY,JSON.stringify(votes))}catch(e){}
+  renderVotes();
+});
+renderVotes();
 refreshAuth();
 document.getElementById('signin-chip').addEventListener('click',function(){
   var sp=document.getElementById('settings-panel');
