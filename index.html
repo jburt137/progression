@@ -806,7 +806,7 @@ document.getElementById('groups').addEventListener('click',function(ev){
 function renderMainGroups(){
   var el=document.getElementById('main-groups');if(!el)return;
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
-  el.innerHTML=groups.filter(function(g){return g.onMain!==false}).map(function(g){
+  el.innerHTML=groups.map(function(g,gi){return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false}).map(function(x){var g=x.g;
     var rows=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0];
       var label=p?(p.profile.name||'Anonymous'):k.replace(/^name:/,'');
@@ -815,9 +815,14 @@ function renderMainGroups(){
       return '<li><span>'+esc(label)+'</span><span>'+esc(pctTxt)+'</span></li>';
     }).join('');
     return '<details class="dim" open><summary class="sechead"><h2>👥 '+esc(g.name)+'</h2><span class="muted">'+g.members.length+' people</span></summary>'
-      +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet; add them in Settings → Groups.</p>')+'</details>';
+      +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet; add them in Settings → Groups.</p>')
+      +'<p class="tile-remove-row" style="margin:12px 0 0"><button class="btn" type="button" data-group-hide="'+x.gi+'" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span></p></details>';
   }).join('');
 }
+document.getElementById('main-groups').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-group-hide]');if(!b)return;
+  groups[Number(b.dataset.groupHide)].onMain=false;saveGroups();renderGroups();
+});
 var _renderGroups=renderGroups;
 renderGroups=function(){_renderGroups();renderMainGroups()};
 document.getElementById('groups').addEventListener('change',function(ev){
@@ -2295,7 +2300,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
             var cb=picker&&picker.querySelector('input[data-tile="'+t[0]+'"]');if(cb)cb.checked=false;
             placeTiles();
           });
-          (el.tagName==='DETAILS'?el:(el.querySelector(':scope > details')||el)).appendChild(row);
+          (t[0]==='current-profile'?el:(el.tagName==='DETAILS'?el:(el.querySelector(':scope > details')||el))).appendChild(row);
         }
         else if(exp&&expTargets[t[0]])exp.appendChild(el);
         else panel.appendChild(el);
