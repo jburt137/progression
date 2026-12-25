@@ -28,7 +28,7 @@ export async function onRequestGet({ env, request }) {
   const groups = [];
   for (const f of files.slice(0, 100)) {
     const g = await readGroup(env, f.name.replace('.json', ''));
-    if (g && ((g.data.memberSubs || []).includes(me) || g.data.owner === me || (g.data.requests || []).some(r => r.sub === me)))
+    if (g && (g.data.visibility === 'public' || (g.data.memberSubs || []).includes(me) || g.data.owner === me || (g.data.requests || []).some(r => r.sub === me)))
       groups.push(g.data);
   }
   return json(200, { ok: true, groups, me });
@@ -41,7 +41,7 @@ export async function onRequestPost({ env, request }) {
   if (!body || !body.action) return json(400, { ok: false, error: 'invalid' });
   if (body.action === 'create') {
     const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    const g = { id, name: String(body.name || 'Group').slice(0, 80), owner: me, members: body.profileId ? [body.profileId] : [], memberSubs: [me], memberLabels: body.memberLabels || {}, requests: [], createdAt: new Date().toISOString() };
+    const g = { id, name: String(body.name || 'Group').slice(0, 80), visibility: body.visibility === 'public' ? 'public' : 'private', owner: me, members: body.profileId ? [body.profileId] : [], memberSubs: [me], memberLabels: body.memberLabels || {}, requests: [], createdAt: new Date().toISOString() };
     return json(200, { ok: await writeGroup(env, g), group: g });
   }
   const id = String(body.groupId || '');
@@ -63,7 +63,7 @@ export async function onRequestPost({ env, request }) {
     if (!g.memberSubs.includes(me) && g.owner !== me) return json(403, { ok: false, error: 'members only' });
     if (Array.isArray(body.members)) g.members = body.members.slice(0, 200);
     if (body.memberLabels) g.memberLabels = body.memberLabels;
-    if (body.name) g.name = String(body.name).slice(0, 80);
+    if (body.name) g.name = String(body.name).slice(0, 80); if (body.visibility) g.visibility = body.visibility === 'public' ? 'public' : 'private';
   } else return json(400, { ok: false, error: 'unknown action' });
   g.updatedAt = new Date().toISOString();
   return json(200, { ok: await writeGroup(env, g, cur.sha), group: g });
