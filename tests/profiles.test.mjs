@@ -10,6 +10,7 @@ const demo = {
   schemaVersion: 1,
   profileId: 'demo-bookwyrm-reader',
   consent: true,
+  shareScope: "community",
   demo: true,
   profile: { name: 'Demo Bookwyrm', city: 'Kent', region: 'WA, USA', email: 'must-not-leak@example.com' },
   progress: ['marvel/movies-tv/iron-man', 'bad key', 'marvel/movies-tv/iron-man'],

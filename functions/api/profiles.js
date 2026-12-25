@@ -55,8 +55,9 @@ function decodeBase64Utf8(text) {
   const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
-function publicProfile(record) {
+function publicProfile(record, byId) {
   if (!isObject(record) || record.consent !== true || !isObject(record.profile)) return null;
+  if (!byId && record.demo !== true && record.shareScope !== 'community') return null;
   const profileId = cleanText(record.profileId, 80);
   if (!/^[A-Za-z0-9_-]{16,80}$/.test(profileId)) return null;
   const keyPattern = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/;
@@ -107,7 +108,8 @@ function publicProfile(record) {
   };
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ env, request }) {
+  const wantId = request ? new URL(request.url).searchParams.get('id') : null;
   let config;
   try { config = cleanConfig(env || {}); }
   catch (e) { return json(503, { ok: false, code: 'backend_not_configured', error: e.message }); }
@@ -146,12 +148,12 @@ export async function onRequestGet({ env }) {
     try {
       const payload = await response.json();
       const record = JSON.parse(decodeBase64Utf8(payload.content));
-      const profile = publicProfile(record);
+      const profile = publicProfile(record, !!wantId && record.profileId === wantId);
       if (profile) profiles.push(profile);
     } catch { /* Skip malformed profile files rather than failing the People list. */ }
   }
   profiles.sort((a, b) => (a.profile.name || '').localeCompare(b.profile.name || ''));
-  return json(200, { ok: true, profiles });
+  return json(200, { ok: true, profiles: wantId ? profiles.filter(p => p.profileId === wantId) : profiles });
 }
 
 export async function onRequest() {

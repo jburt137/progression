@@ -322,8 +322,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p class="muted" id="upload-msg" role="status"></p>
     <div id="custom-lists"></div>
     <h3>Main page tiles</h3>
-    <p class="muted">Choose which tiles show on the main page. Unchecked tiles stay here in Settings.</p>
-    <label>Tiles go to <select id="pref-tile-position"><option value="top">Top of main page</option><option value="bottom">Bottom of main page</option></select></label>
+    <p class="muted">Choose which tiles show on the main page, and whether each goes to the top or bottom. Unchecked tiles stay here in Settings.</p>
     <div id="main-tiles-picker"></div>
     <details class="dim" aria-label="Groups"><summary class="sechead"><h2>👥 Groups</h2><span class="secchev">▸</span></summary>
     <p class="muted">Create a group (like Family), then add people from Community. Saved in this browser.</p>
@@ -359,8 +358,8 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Share my data</strong>: off by default, no ads either way, turn off anytime.</span></label>
     <p><strong>Who can see my list?</strong></p>
     <label class="checkline"><input type="radio" name="share-scope" value="private"> <span>Only me</span></label>
-    <label class="checkline"><input type="radio" name="share-scope" value="groups"> <span>My groups only</span></label>
-    <label class="checkline"><input type="radio" name="share-scope" value="community"> <span>Community: all users</span></label>
+    <label class="checkline"><input type="radio" name="share-scope" value="groups"> <span>My groups only (not Community)</span></label>
+    <label class="checkline"><input type="radio" name="share-scope" value="community"> <span>Community: all users (most permissive — includes groups)</span></label>
     <p><button class="btn" type="button" id="menu-privacy">§ Cookie &amp; privacy info</button></p>
     <p class="muted" id="settings-msg" role="status"></p>
     <details class="setsec" id="settings-experimental"><summary>Experimental</summary>
@@ -647,7 +646,6 @@ function renderProfileCard(st,badges){
     +'<div class="cardstats">'+stats+'</div>'
     +'<p class="muted" style="margin:10px 0 0">★ Score '+st.score.toLocaleString()+' · '+st.totalRuns+' completions ('+st.totalDone+' unique) · '+earned.length+'/'+badges.length+' badges</p>'
     +(chips?'<div class="chips">'+chips+'</div>':'')
-    +'<p style="margin:12px 0 0"><button class="btn" id="pc-remove" type="button" title="Remove this tile from the main page">✕ Remove tile</button></p>'
     +'</details>';
 }
 function renderBadges(badges){
@@ -700,10 +698,10 @@ function renderPeople(profiles,sourceLabel){ if(typeof renderGroups==='function'
         +'<span class="personmeta"><strong>'+pct(st.totalDone,total)+'%</strong> · ★ '+st.score.toLocaleString()+' · '+earned.length+' badges</span>'
       +'</summary>'
       +'<div class="personbody">'
+        +(pid?'<p style="margin:0 0 10px"><button class="btn" type="button" data-load-profile="'+esc(pid)+'">☁ Load into this browser</button></p>':'')
         +'<div class="muted">'+st.totalDone+' of '+total+' entries across all catalogs · '+earned.length+' badges earned</div>'
         +'<ul class="personstats">'+stats+'</ul>'
         +(chips?'<div class="chips">'+chips+'</div>':'')
-        +(pid?'<p style="margin:10px 0 0"><button class="btn" type="button" data-load-profile="'+esc(pid)+'">☁ Load into this browser</button></p>':'')
       +'</div>'
       +'</details>';
   }).join('');
@@ -714,6 +712,24 @@ var GROUPKEY='progression-groups-v1', groups=[];
 try{groups=JSON.parse(localStorage.getItem(GROUPKEY)||'[]')}catch(e){groups=[]}
 function saveGroups(){try{localStorage.setItem(GROUPKEY,JSON.stringify(groups))}catch(e){}}
 function personKey(p){return p.profileId||('name:'+(p.profile&&p.profile.name||''))}
+function confirmDanger(title,body,confirmLabel,onConfirm){
+  var old=document.getElementById('confirm-modal');if(old)old.remove();
+  var wrap=document.createElement('div');wrap.id='confirm-modal';
+  wrap.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  wrap.innerHTML='<div role="alertdialog" aria-modal="true" style="background:var(--card,#fffdf7);color:inherit;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.3)">'
+    +'<h3 style="margin:0 0 8px"></h3><p class="muted" style="margin:0 0 16px"></p>'
+    +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" type="button" id="confirm-cancel">Cancel</button>'
+    +'<button class="btn" type="button" id="confirm-yes" style="background:#b3261e;color:#fff;border-color:#b3261e"></button></div></div>';
+  wrap.querySelector('h3').textContent=title;
+  wrap.querySelector('p').textContent=body;
+  wrap.querySelector('#confirm-yes').textContent=confirmLabel||'Delete';
+  document.body.appendChild(wrap);
+  function close(){wrap.remove()}
+  wrap.querySelector('#confirm-cancel').addEventListener('click',close);
+  wrap.addEventListener('click',function(ev){if(ev.target===wrap)close()});
+  wrap.querySelector('#confirm-yes').addEventListener('click',function(){close();onConfirm()});
+  wrap.querySelector('#confirm-cancel').focus();
+}
 function renderGroups(){
   var el=document.getElementById('groups');if(!el)return;
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
@@ -721,7 +737,8 @@ function renderGroups(){
   el.innerHTML=groups.map(function(g,gi){
     var members=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0];
-      var label=p?(p.profile.name||'Anonymous'):k.replace(/^name:/,'');
+      var label=p?(p.profile.name||'Anonymous'):(k===profileId?(profile.name||'You'):((g.memberLabels&&g.memberLabels[k])||k.replace(/^name:/,'')||'Member'));
+      if(!p&&label===k)label='Member (not sharing to Community)';
       var pctTxt='';
       if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=' · '+pct(st.totalDone,tot)+'%'}
       return '<span class="chip">'+esc(label)+esc(pctTxt)+' <button type="button" class="btn" data-group-remove="'+gi+'" data-member="'+esc(k)+'" aria-label="Remove '+esc(label)+'">✕</button></span>';
@@ -772,8 +789,11 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
   el.innerHTML=l.length?'<p class="muted">Your uploaded lists (local only):</p>'+l.map(function(u){
     return '<p>'+esc(u.name)+' <button class="btn" type="button" data-custom-share="'+esc(u.id)+'">🔗 Copy group share link</button> <button class="btn" type="button" data-custom-del="'+esc(u.id)+'">Delete</button></p>'}).join(''):'';
   (el.querySelectorAll?el.querySelectorAll('[data-custom-del]'):[]).forEach(function(b){b.addEventListener('click',function(){
-    var l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]').filter(function(x){return x.id!==b.getAttribute('data-custom-del')});
-    localStorage.setItem('progression-custom-lists-v1',JSON.stringify(l2));location.reload()})});
+    var u=l.filter(function(x){return x.id===b.getAttribute('data-custom-del')})[0];
+    var n=u?u.dimensions.reduce(function(a,d){return a+d.items.length},0):0;
+    confirmDanger('Delete list?','Delete "'+(u?u.name:'this list')+'" ('+n+' items) from this browser? This cannot be undone.','Delete list',function(){
+      var l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]').filter(function(x){return x.id!==b.getAttribute('data-custom-del')});
+      localStorage.setItem('progression-custom-lists-v1',JSON.stringify(l2));location.reload()})})});
   (el.querySelectorAll?el.querySelectorAll('[data-custom-share]'):[]).forEach(function(b){b.addEventListener('click',function(){
     var u=l.filter(function(x){return x.id===b.getAttribute('data-custom-share')})[0];
     var link=location.origin+location.pathname+'#add-list='+btoa(unescape(encodeURIComponent(JSON.stringify(u))));
@@ -796,8 +816,8 @@ document.getElementById('group-create').addEventListener('click',function(){
 });
 document.getElementById('groups').addEventListener('click',function(ev){
   var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]');
-  if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1)groups[gi].members.push(sel.value)}
-  else if(del){groups.splice(Number(del.dataset.groupDelete),1)}
+  if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1){groups[gi].members.push(sel.value);groups[gi].memberLabels=groups[gi].memberLabels||{};groups[gi].memberLabels[sel.value]=sel.options[sel.selectedIndex].textContent.replace(/\s*\([^)]*\)\s*$/,'')}}
+  else if(del){var _g=groups[Number(del.dataset.groupDelete)];confirmDanger('Delete group?','Delete "'+(_g?_g.name:'this group')+'" and its '+(_g?_g.members.length:0)+' member(s)? This cannot be undone.','Delete group',function(){groups.splice(Number(del.dataset.groupDelete),1);saveGroups();renderGroups()});return}
   else if(rem){var g=groups[Number(rem.dataset.groupRemove)];g.members=g.members.filter(function(k){return k!==rem.dataset.member})}
   else return;
   saveGroups();renderGroups();
@@ -807,18 +827,26 @@ document.getElementById('groups').addEventListener('click',function(ev){
 function renderMainGroups(){
   var el=document.getElementById('main-groups');if(!el)return;
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
-  el.innerHTML=groups.filter(function(g){return g.onMain!==false}).map(function(g){
+  el.innerHTML=groups.map(function(g,gi){return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false}).map(function(x){var g=x.g;
     var rows=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0];
-      var label=p?(p.profile.name||'Anonymous'):k.replace(/^name:/,'');
+      var label=p?(p.profile.name||'Anonymous'):(k===profileId?(profile.name||'You'):((g.memberLabels&&g.memberLabels[k])||k.replace(/^name:/,'')||'Member'));
+      if(!p&&label===k)label='Member (not sharing to Community)';
       var pctTxt='-';
       if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=pct(st.totalDone,tot)+'% · ★ '+st.score.toLocaleString()}
-      return '<li><span>'+esc(label)+'</span><span>'+esc(pctTxt)+'</span></li>';
+      return '<li><span>'+esc(label)+(p&&p.profileId?' <button class="btn" type="button" data-load-profile="'+esc(p.profileId)+'" style="padding:2px 8px">☁ Load into this browser</button>':'')+'</span><span>'+esc(pctTxt)+'</span></li>';
     }).join('');
-    return '<details class="dim" open><summary class="sechead"><h2>👥 '+esc(g.name)+'</h2><span class="muted">'+g.members.length+' people</span></summary>'
-      +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet; add them in Settings → Groups.</p>')+'</details>';
+    return '<details class="dim"><summary class="sechead"><h2>👥 '+esc(g.name)+'</h2><span class="muted">'+g.members.length+' people</span><span class="secchev">▸</span></summary>'
+      +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet; add them in Settings → Groups.</p>')
+      +'<p class="tile-remove-row" style="margin:12px 0 0"><button class="btn" type="button" data-group-hide="'+x.gi+'" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span></p></details>';
   }).join('');
 }
+document.getElementById('main-groups').addEventListener('click',function(ev){
+  var lb=ev.target.closest('button[data-load-profile]');
+  if(lb){loadCloudProfile(lb.dataset.loadProfile,document.getElementById('people-status'));return}
+  var b=ev.target.closest('[data-group-hide]');if(!b)return;
+  groups[Number(b.dataset.groupHide)].onMain=false;saveGroups();renderGroups();
+});
 var _renderGroups=renderGroups;
 renderGroups=function(){_renderGroups();renderMainGroups()};
 document.getElementById('groups').addEventListener('change',function(ev){
@@ -1543,6 +1571,7 @@ function profileChanged(ev){
   var wasShared=profile.storeInfo;
   profile={name:pName.value.trim(),city:pCity.value.trim(),region:pRegion.value.trim(),storeInfo:pStoreInfo.checked};
   pSubmit.disabled=!profile.storeInfo;
+  if(typeof prefs!=='undefined'){prefs.publicSummary=profile.storeInfo;savePrefs()}
   saveProfile();markLocalDirty();render();
   document.getElementById('p-msg').textContent='';
   if(ev&&ev.target===pStoreInfo&&profile.storeInfo&&!wasShared){
@@ -1554,9 +1583,11 @@ function profileChanged(ev){
 [pName,pCity,pRegion].forEach(function(el){el.addEventListener('input',profileChanged)});
 pStoreInfo.addEventListener('change',profileChanged);
 document.getElementById('p-clear').addEventListener('click',function(){
+  confirmDanger('Clear profile?','Clear your name, city, and Community sharing from this browser? Your checked progress stays.','Clear profile',function(){
   profile={name:'',city:'',region:'',storeInfo:false};syncProfileInputs();
   syncState.dirty=false;saveSyncState();saveProfile();render();
   document.getElementById('p-msg').textContent='Profile cleared.';
+  });
 });
 document.getElementById('profilecard').addEventListener('click',function(ev){
   if(!ev.target.closest('#pc-remove'))return;
@@ -1565,6 +1596,7 @@ document.getElementById('profilecard').addEventListener('click',function(ev){
 });
 var autoSyncTimer=null;
 function scheduleAutoSync(){
+  if(typeof viewingProfile!=='undefined'&&viewingProfile)return;
   markLocalDirty();
   if(!profile.storeInfo||!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function')return;
   clearTimeout(autoSyncTimer);
@@ -1645,9 +1677,11 @@ function pullAndReconcileOwnProfile(){
   return syncPullPromise;
 }
 function submitProfileToCloud(silent,options){
+  if(typeof viewingProfile!=='undefined'&&viewingProfile){var _m=document.getElementById('p-cloud-msg');if(_m&&!silent)_m.textContent='Viewing another profile (read-only) — return to your profile to sync.';return}
   options=options||{};
   var msg=document.getElementById('p-submit-msg');
   if(!profile.storeInfo){if(!silent)msg.textContent='Select “✓ Share public summary” first, or use Sync below.';return}
+  if(typeof prefs==='undefined'||prefs.shareScope!=='community'){if(!silent)msg.textContent='Not in Community: also select “Community: all users” under Privacy choices to appear there.';return}
   if(!syncPullDone&&!options.skipPull){
     syncPushQueued=true;
     msg.textContent='Pulling stored progress before syncing…';
@@ -1671,7 +1705,7 @@ function submitProfileToCloud(silent,options){
     options.allowEmptyOverwrite=true;
   }
   var st=computeStats();
-  var payload={consent:true,profileId:profileId,
+  var payload={consent:true,shareScope:(typeof prefs!=='undefined'?prefs.shareScope||'private':'private'),profileId:profileId,
     profile:{name:profile.name,city:profile.city,region:profile.region},
     progress:localProgress,
     meta:meta,
@@ -1706,22 +1740,60 @@ function submitProfileToCloud(silent,options){
     .then(function(){pSubmit.disabled=!profile.storeInfo});
 }
 pSubmit.addEventListener('click',function(){submitProfileToCloud(false)});
+var viewingProfile=null;
+try{viewingProfile=JSON.parse(localStorage.getItem('progression-viewing-profile')||'null')}catch(e){}
+function showViewingBanner(){
+  var old=document.getElementById('viewing-banner');if(old)old.remove();
+  if(!viewingProfile)return;
+  var b=document.createElement('div');b.id='viewing-banner';
+  b.style.cssText='background:#fff3cd;border:1px solid #e0c36a;border-radius:10px;padding:10px 14px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+  b.innerHTML='<span>👁 Viewing <strong></strong> — read-only. Your own profile stays separate and unchanged.</span><button class="btn" type="button" id="viewing-return">Return to my profile</button><button class="btn" type="button" id="viewing-adopt">This is my profile</button>';
+  b.querySelector('strong').textContent=viewingProfile.name||'another profile';
+  var main=document.querySelector('main')||document.body;main.insertBefore(b,main.firstChild);
+  b.querySelector('#viewing-adopt').addEventListener('click',function(){
+    if(viewingProfile&&viewingProfile.id){profileId=viewingProfile.id;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
+    viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
+    profile.storeInfo=true;syncProfileInputs();saveProfile();render();showViewingBanner();
+  });
+  b.querySelector('#viewing-return').addEventListener('click',function(){
+    try{
+      var bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null');
+      if(bk){progress=bk.progress||{};meta=bk.meta||{};profile=bk.profile||profile;if(bk.profileId){profileId=bk.profileId;localStorage.setItem(PIDKEY,profileId)}}
+    }catch(e){}
+    viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
+    syncProfileInputs();saveProfile();saveMeta();save();render();showViewingBanner();
+  });
+}
+showViewingBanner();
 function applyCloudProfile(person){
   var serverProgress=Array.isArray(person.progress)?person.progress.slice().sort():[];
   var localProgress=progressKeyList(progress);
   var sameProfile=person.profileId===profileId;
   var merged;
-  if(!localProgress.length)merged=serverProgress;
-  else if(sameProfile&&Array.isArray(syncState.baseProgress))merged=threeWayMergeProgress(syncState.baseProgress,localProgress,serverProgress);
+  if(!sameProfile){
+    /* Switching to someone else's profile: NEVER merge local progress
+       into it (that overwrote Osaru's stored profile with the loader's
+       data on Dec 25, 2026). Back up local state, adopt server exactly. */
+    try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
+    merged=serverProgress;
+  }
+  else if(!localProgress.length)merged=serverProgress;
+  else if(Array.isArray(syncState.baseProgress))merged=threeWayMergeProgress(syncState.baseProgress,localProgress,serverProgress);
   else merged=threeWayMergeProgress([],localProgress,serverProgress);
   var serverMeta=(person.meta&&typeof person.meta==='object'&&!Array.isArray(person.meta))?person.meta:{};
-  var mergedMeta=mergeMetaMaps(meta,serverMeta,merged);
-  if(person.profileId&&/^[A-Za-z0-9_-]{16,80}$/.test(person.profileId)){
+  var mergedMeta=sameProfile?mergeMetaMaps(meta,serverMeta,merged):serverMeta;
+  if(sameProfile&&person.profileId&&/^[A-Za-z0-9_-]{16,80}$/.test(person.profileId)){
     profileId=person.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}
   }
   /* Adopt server identity/progress first; only a merged superset is
      marked dirty for a later push. Loading never pushes by itself. */
   adoptServerProfile(person,merged,mergedMeta,true);
+  if(!sameProfile){
+    viewingProfile={id:person.profileId,name:(person.profile&&person.profile.name)||''};
+    try{localStorage.setItem('progression-viewing-profile',JSON.stringify(viewingProfile))}catch(e){}
+    profile.storeInfo=false;saveProfile();syncProfileInputs();
+    syncState.dirty=false;saveSyncState();showViewingBanner();
+  }
   syncPullDone=true;
 }
 function loadCloudProfile(targetId,msgEl){
@@ -1731,6 +1803,13 @@ function loadCloudProfile(targetId,msgEl){
   var findAndApply=function(list){
     var hit=(list||[]).filter(function(p){return p&&p.profileId===targetId})[0];
     if(!hit){if(msgEl)msgEl.textContent='Profile ID not found.';return false}
+    if(hit.profileId!==profileId){
+      confirmDanger('View '+(hit.profile&&hit.profile.name?hit.profile.name:'that profile')+' here?','Their data loads into this view read-only. Your own profile remains separate and unchanged, and nothing is merged into theirs.','View profile',function(){
+        applyCloudProfile(hit);
+        if(msgEl)msgEl.textContent='Viewing '+(hit.profile&&hit.profile.name?hit.profile.name:targetId)+' (read-only).';
+      });
+      return true;
+    }
     applyCloudProfile(hit);
     if(msgEl)msgEl.textContent='Loaded '+(hit.profile&&hit.profile.name?hit.profile.name:targetId)+' into this browser.'+(syncState.dirty?' Local entries were merged; auto-sync will push the merged set.':'');
     if(syncState.dirty)scheduleAutoSync();
@@ -1739,11 +1818,11 @@ function loadCloudProfile(targetId,msgEl){
   if(!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function'){
     findAndApply(peopleProfiles);return;
   }
-  fetch('/api/profiles',{headers:{accept:'application/json'}})
+  fetch('/api/profiles?id='+encodeURIComponent(targetId),{headers:{accept:'application/json'}})
     .then(function(r){return r.json().then(function(data){return {ok:r.ok,data:data}})})
     .then(function(res){
-      if(res.ok&&res.data&&Array.isArray(res.data.profiles)){peopleProfiles=res.data.profiles}
-      findAndApply(peopleProfiles);
+      var list=(res.ok&&res.data&&Array.isArray(res.data.profiles)&&res.data.profiles.length)?res.data.profiles:peopleProfiles;
+      findAndApply(list);
     })
     .catch(function(){findAndApply(peopleProfiles)});
 }
@@ -1774,6 +1853,7 @@ document.getElementById('import').addEventListener('click',function(){
     var obj=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));
     if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new Error('bad');
     if(obj.v===2&&obj.progress&&typeof obj.progress==='object'){
+      if(Object.keys(progress).length&&!confirm('Importing replaces your current '+Object.keys(progress).length+' checked entries in this browser. Continue?'))return;
       progress=obj.progress;
       meta=(obj.meta&&typeof obj.meta==='object'&&!Array.isArray(obj.meta))?obj.meta:{};
       saveMeta();
@@ -2095,18 +2175,24 @@ function togglePanel(id,btn){
 document.getElementById('settings-open').addEventListener('click',function(){
   var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
     renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
-    document.getElementById('pref-public-summary').checked=!!prefs.publicSummary;
+    document.getElementById('pref-public-summary').checked=!!(profile&&profile.storeInfo);
     document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;
+    if(profile.storeInfo&&prefs.shareScope==='community')submitProfileToCloud(true);
   }
 });
 document.getElementById('pref-public-summary').addEventListener('change',function(){
   prefs.publicSummary=this.checked;savePrefs();
-  document.getElementById('settings-msg').textContent='Public summary '+(this.checked?'on':'off')+' (preference saved).';
+  profile.storeInfo=this.checked;saveProfile();syncProfileInputs();
+  document.getElementById('settings-msg').textContent=this.checked
+    ?'You will appear in Community and auto-sync your public summary.'
+    :'Community off: you will not be added to Community and public sync stops.';
+  if(this.checked)submitProfileToCloud(false);
 });
 document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
     r.checked=(prefs.shareScope||'private')===r.value;
     r.addEventListener('change',function(){if(r.checked){prefs.shareScope=r.value;savePrefs();
-      document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim();}})});
+      document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim()+(r.value==='community'&&profile.storeInfo?' — you will appear in Community.':r.value!=='community'?' — you will not appear in Community.':'');
+      if(r.value==='community'&&profile.storeInfo)submitProfileToCloud(false);}})});
   document.getElementById('pref-data-sharing').addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
   document.getElementById('settings-msg').textContent=this.checked
@@ -2276,16 +2362,30 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):document.querySelector('details[aria-label="'+id+'"]')}
     var exp=document.getElementById('settings-experimental');
     var expTargets={'Community':1,'Recommendations':1};
+    function orderedTiles(){var order=prefs.tileOrder||[];return TILES.slice().sort(function(a,b){var ia=order.indexOf(a[0]),ib=order.indexOf(b[0]);if(ia===-1)ia=99;if(ib===-1)ib=99;return ia-ib})}
+    function tilePos(id){return (prefs.tilePositions&&prefs.tilePositions[id])||prefs.tilePosition||'top'}
     function placeTiles(){
-      var main=document.getElementById(prefs.tilePosition==='bottom'?'main-tiles':'main-tiles-top');
+      var topEl=document.getElementById('main-tiles-top'),botEl=document.getElementById('main-tiles');
       var tabsEl=document.getElementById('tabs');
-      if(main&&tabsEl&&prefs.tilePosition!=='bottom'){
+      if(topEl&&tabsEl){
         var anchor=tabsEl.closest('.tabwrap')||tabsEl;
-        anchor.parentNode.insertBefore(main,anchor);
+        anchor.parentNode.insertBefore(topEl,anchor);
       }
-      TILES.forEach(function(t){
+      orderedTiles().forEach(function(t){
         var el=tileEl(t[0]);if(!el)return;
-        if(prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1){main.appendChild(el);if(el.tagName==='DETAILS')el.open=false;var inner=el.querySelector&&el.querySelector('details');if(inner)inner.open=false}
+        var oldRow=el.querySelector(':scope > .tile-remove-row, :scope > details > .tile-remove-row');if(oldRow)oldRow.remove();
+        if(prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1){
+          (tilePos(t[0])==='bottom'?botEl:topEl).appendChild(el);if(el.tagName==='DETAILS')el.open=false;var inner=el.querySelector&&el.querySelector('details');if(inner)inner.open=false;
+          var row=document.createElement('p');row.className='tile-remove-row';row.style.margin='12px 0 0';
+          row.innerHTML='<button class="btn" type="button" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span>';
+          row.querySelector('button').addEventListener('click',function(){
+            prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!==t[0]});
+            savePrefs();
+            var cb=picker&&picker.querySelector('input[data-tile="'+t[0]+'"]');if(cb)cb.checked=false;
+            placeTiles();
+          });
+          (t[0]==='current-profile'?el:(el.tagName==='DETAILS'?el:(el.querySelector(':scope > details')||el))).appendChild(row);
+        }
         else if(exp&&expTargets[t[0]])exp.appendChild(el);
         else panel.appendChild(el);
       });
@@ -2295,16 +2395,35 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
         panel.appendChild(exp);
       }
     }
-    var posSel=document.getElementById('pref-tile-position');
-    if(posSel){posSel.value=prefs.tilePosition||'top';posSel.addEventListener('change',function(){prefs.tilePosition=this.value;savePrefs();placeTiles()})}
     if(prefs.tilesVersion!==3){prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'});prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
     var picker=document.getElementById('main-tiles-picker');
     if(picker){
-      picker.innerHTML=TILES.map(function(t){
+      picker.innerHTML=orderedTiles().map(function(t){
         var on=prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1;
-        return '<label class="checkline"><input type="checkbox" data-tile="'+esc(t[0])+'" '+(on?'checked':'')+'> <span>'+esc(t[1])+' on main page</span></label>';
+        var pos=tilePos(t[0]);
+        return '<div class="checkline" style="display:flex;align-items:center;gap:8px"><label style="display:flex;align-items:center;gap:6px;flex:1"><input type="checkbox" data-tile="'+esc(t[0])+'" '+(on?'checked':'')+'> <span>'+esc(t[1])+' on main page</span></label>'
+          +'<select data-tile-pos="'+esc(t[0])+'" aria-label="'+esc(t[1])+' position"><option value="top"'+(pos==='top'?' selected':'')+'>Top</option><option value="bottom"'+(pos==='bottom'?' selected':'')+'>Bottom</option></select></div>';
       }).join('');
+      picker.addEventListener('click',function(ev){
+        var up=ev.target.closest('[data-tile-up]'),dn=ev.target.closest('[data-tile-down]');
+        if(!up&&!dn)return;
+        var id=(up||dn).dataset.tileUp||(up||dn).dataset.tileDown;
+        var ids=orderedTiles().map(function(t){return t[0]});
+        var i=ids.indexOf(id),j=up?i-1:i+1;
+        if(j<0||j>=ids.length)return;
+        var tmp=ids[i];ids[i]=ids[j];ids[j]=tmp;
+        prefs.tileOrder=ids;savePrefs();placeTiles();
+        // re-render picker order
+        picker.innerHTML=orderedTiles().map(function(t){
+          var on=prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1;var pos=tilePos(t[0]);
+          return '<div class="checkline" style="display:flex;align-items:center;gap:8px"><label style="display:flex;align-items:center;gap:6px;flex:1"><input type="checkbox" data-tile="'+esc(t[0])+'" '+(on?'checked':'')+'> <span>'+esc(t[1])+' on main page</span></label>'
+            +'<button class="btn" type="button" data-tile-up="'+esc(t[0])+'" title="Move up" style="padding:2px 8px">↑</button><button class="btn" type="button" data-tile-down="'+esc(t[0])+'" title="Move down" style="padding:2px 8px">↓</button>'
+            +'<select data-tile-pos="'+esc(t[0])+'" aria-label="'+esc(t[1])+' position"><option value="top"'+(pos==='top'?' selected':'')+'>Top</option><option value="bottom"'+(pos==='bottom'?' selected':'')+'>Bottom</option></select></div>';
+        }).join('');
+      });
       picker.addEventListener('change',function(ev){
+        var posId=ev.target.dataset.tilePos;
+        if(posId){prefs.tilePositions=prefs.tilePositions||{};prefs.tilePositions[posId]=ev.target.value;savePrefs();placeTiles();return}
         var id=ev.target.dataset.tile;if(!id)return;
         prefs.mainTiles=prefs.mainTiles||[];
         if(ev.target.checked){if(prefs.mainTiles.indexOf(id)===-1)prefs.mainTiles.push(id)}

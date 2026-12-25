@@ -157,6 +157,7 @@ export async function onRequestPost({ request, env }) {
   catch { return bad('request body must be JSON'); }
   if (!isObject(body)) return bad('request body must be a JSON object');
   if (body.consent !== true) return json(403, { ok: false, error: 'consent is required' });
+  if (body.shareScope !== 'community') return json(403, { ok: false, error: 'community share scope is required' });
   if (hasForbiddenKey(body)) return bad('email, IP address, and full-name fields are not accepted');
   if (!isObject(body.profile)) return bad('profile is required');
 
@@ -228,6 +229,7 @@ export async function onRequestPost({ request, env }) {
     schemaVersion: 1,
     profileId,
     consent: true,
+    shareScope: 'community',
     profile,
     progress,
     meta,
