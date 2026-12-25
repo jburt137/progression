@@ -17,12 +17,14 @@ assert(html.includes('data-auth="Google"'), 'Google sign-in present');
 assert(html.includes('data-auth="Facebook"'), 'Facebook sign-in present');
 assert(!html.includes('data-auth="Apple"'), 'Apple sign-in should stay removed');
 
-// Default lists: Marvel, Star Wars, LOTR, Bible, Harry Potter. No Quran.
-assert(html.includes("DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney-pixar','studio-ghibli','nintendo','dune','narnia','radiohead','u2','beatles','nirvana','foo-fighters','countries','us-states','classic-board-games','modern-board-games','bach','psych','seinfeld','friends','x-files']"),
-  'default catalogs as shown in Jared screenshot Dec 24');
+// Default lists: Saga, Scripture, TV, Place, Board Games, then Music. No Quran or M*A*S*H.
+assert(html.includes("DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney-pixar','studio-ghibli','nintendo','dune','narnia','psych','seinfeld','friends','x-files','countries','us-states','classic-board-games','modern-board-games','radiohead','u2','beatles','nirvana','foo-fighters','bach']"),
+  'default catalogs with TV before Place/Board Games and Music lower');
 assert(html.includes("labelMode:'full'"), 'long-form names by default');
 assert(!existsSync(new URL('../data/quran', import.meta.url)), 'Quran catalog stays removed');
 assert(!index.universes.some(u => u.id === 'quran'), 'Quran not in index');
+assert(!existsSync(new URL('../data/mash', import.meta.url)), 'MASH catalog stays removed');
+assert(!index.universes.some(u => u.id === 'mash'), 'MASH not in index');
 
 // One category per list; names are Saga/Scripture/Topic/Place (no Progress suffix).
 for (const u of index.universes) {
@@ -32,7 +34,11 @@ for (const u of index.universes) {
 const names = Object.fromEntries(index.domains.map(d => [d.id, d.name]));
 assert.deepEqual(names, {
   'saga-progress': 'Saga', 'scripture-progress': 'Scripture',
-  'topic-progress': 'Topic', 'place-progress': 'Place', 'music-progress': 'Music', 'board-games-progress': 'Board Games', 'tv-progress': 'TV / Streaming',
+  'topic-progress': 'Topic', 'place-progress': 'Place',
+  'board-games-progress': 'Board Games', 'tv-progress': 'TV / Streaming',
+  'music-rock': 'Music — Rock', 'music-pop': 'Music — Pop & Soul',
+  'music-jazz': 'Music — Jazz & Blues', 'music-country': 'Music — Country',
+  'music-classical': 'Music — Classical',
 });
 const bible = JSON.parse(readFileSync(new URL('../data/bible/universe.json', import.meta.url), 'utf8'));
 assert.deepEqual(bible.domains, ['scripture-progress'], 'Bible is Scripture only');

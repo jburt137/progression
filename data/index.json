@@ -21,11 +21,6 @@
       "description": "Places to visit: parks, landmarks, states, and other definable sets of places."
     },
     {
-      "id": "music-progress",
-      "name": "Music",
-      "description": "Artists and composers: albums and works to listen through."
-    },
-    {
       "id": "board-games-progress",
       "name": "Board Games",
       "description": "Board games to play through: classics, modern games, and series."
@@ -34,6 +29,31 @@
       "id": "tv-progress",
       "name": "TV / Streaming",
       "description": "TV and streaming series, season by season."
+    },
+    {
+      "id": "music-rock",
+      "name": "Music — Rock",
+      "description": "Rock, alternative, classic rock, and metal artists: albums to listen through."
+    },
+    {
+      "id": "music-pop",
+      "name": "Music — Pop & Soul",
+      "description": "Pop, R&B, soul, and vocal artists: albums to listen through."
+    },
+    {
+      "id": "music-jazz",
+      "name": "Music — Jazz & Blues",
+      "description": "Jazz, blues, swing, and ragtime artists: albums and recordings to listen through."
+    },
+    {
+      "id": "music-country",
+      "name": "Music — Country",
+      "description": "Country and classic folk-country artists: albums to listen through."
+    },
+    {
+      "id": "music-classical",
+      "name": "Music — Classical",
+      "description": "Baroque, Classical, Romantic, and modern classical composers: works to listen through."
     }
   ],
   "universes": [
@@ -202,14 +222,6 @@
       "manifest": "data/coldplay/universe.json"
     },
     {
-      "id": "taylor-swift",
-      "manifest": "data/taylor-swift/universe.json"
-    },
-    {
-      "id": "beyonce",
-      "manifest": "data/beyonce/universe.json"
-    },
-    {
       "id": "elton-john",
       "manifest": "data/elton-john/universe.json"
     },
@@ -316,10 +328,6 @@
     {
       "id": "cheers",
       "manifest": "data/cheers/universe.json"
-    },
-    {
-      "id": "mash",
-      "manifest": "data/mash/universe.json"
     },
     {
       "id": "i-love-lucy",
@@ -528,22 +536,6 @@
     {
       "id": "adele",
       "manifest": "data/adele/universe.json"
-    },
-    {
-      "id": "billie-eilish",
-      "manifest": "data/billie-eilish/universe.json"
-    },
-    {
-      "id": "bad-bunny",
-      "manifest": "data/bad-bunny/universe.json"
-    },
-    {
-      "id": "olivia-rodrigo",
-      "manifest": "data/olivia-rodrigo/universe.json"
-    },
-    {
-      "id": "the-weeknd",
-      "manifest": "data/the-weeknd/universe.json"
     },
     {
       "id": "johnny-cash",
