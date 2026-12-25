@@ -1805,6 +1805,22 @@ function showViewingBanner(){
   });
 }
 showViewingBanner();
+/* Backup intervals: local daily, server weekly (checked on load) */
+(function(){
+  try{
+    var now=Date.now();
+    var lastLocal=+localStorage.getItem('progression-last-local-backup')||0;
+    if(now-lastLocal>24*3600*1000){
+      localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}));
+      localStorage.setItem('progression-last-local-backup',String(now));
+    }
+    var lastServer=+localStorage.getItem('progression-last-server-backup')||0;
+    if(profile.storeInfo&&now-lastServer>7*24*3600*1000&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol)){
+      setTimeout(function(){fetch('/api/backup-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:profileId})})
+      .then(function(r){if(r.ok)localStorage.setItem('progression-last-server-backup',String(now))}).catch(function(){});},60000);
+    }
+  }catch(e){}
+})();
 function applyCloudProfile(person){
   var serverProgress=Array.isArray(person.progress)?person.progress.slice().sort():[];
   var localProgress=progressKeyList(progress);
