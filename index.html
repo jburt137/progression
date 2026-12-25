@@ -277,7 +277,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 
     <h3>Appearance</h3>
     <p><button class="btn" id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button></p>
-<p><label class="chk"><input type="checkbox" id="pref-freeze-header"> Freeze table headers</label></p>
+<p><label class="chk"><input type="checkbox" id="pref-freeze-header"> Freeze table headers</label><div aria-label="RGB theme"><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff3b30"></span> Red <input id="rgb-r" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#ff3b30"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#34c759"></span> Green <input id="rgb-g" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#34c759"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0a84ff"></span> Blue <input id="rgb-b" type="range" min="0" max="100" value="34" style="flex:1;accent-color:#0a84ff"></label></div></p>
     <h3>Content filters</h3>
     <p class="muted">Remove things you don't want to see. Applies to every list.</p>
     <label class="checkline"><input type="checkbox" id="pref-hide-rated"> <span>Hide R / TV-MA movies &amp; shows</span></label>
@@ -1975,7 +1975,7 @@ var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scri
 var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney-pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007','disney-pixar':'Disney/Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -2032,6 +2032,7 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
   savePrefs();render();
 });
 var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.freezeHeader;document.body.classList&&document.body.classList.toggle('freeze-header',!!prefs.freezeHeader);fh.addEventListener('change',function(){prefs.freezeHeader=fh.checked;savePrefs();document.body.classList&&document.body.classList.toggle('freeze-header',fh.checked);});}
+[['rgb-r','rgbR'],['rgb-g','rgbG'],['rgb-b','rgbB']].forEach(function(q){var el=document.getElementById(q[0]);if(el){el.value=rgbWeight(prefs[q[1]],q[1]==='rgbB'?34:33);el.addEventListener('input',function(){prefs[q[1]]=Number(el.value);savePrefs();refreshAuth();});}});
 var hr=document.getElementById('pref-hide-rated');if(hr){hr.checked=!!prefs.hideRated;hr.addEventListener('change',function(){prefs.hideRated=hr.checked;savePrefs();render()})}
 [['pref-hide-mature','hideMature'],['pref-hide-teen','hideTeen'],['pref-hide-evil','hideEvil']].forEach(function(p){var el=document.getElementById(p[0]);if(el){el.checked=!!prefs[p[1]];el.addEventListener('change',function(){prefs[p[1]]=el.checked;savePrefs();render()})}});
 
@@ -2105,13 +2106,17 @@ document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
     :'Data sharing OFF. Future sharing stopped.';
 });
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
+function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
+function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
+function rgbSegs(prop){var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);if(!t)return '#8e8e93 0 100%';var st=0;return c.filter(function(x){return x.weight>0;}).map(function(x){var en=st+x.weight/t*100,seg=x[prop]+' '+st+'% '+en+'%';st=en;return seg;}).join(',');}
+function rgbRing(){return 'conic-gradient(from 210deg,'+rgbSegs('color')+')';}
 function refreshAuth(){
   var btn=document.getElementById('auth-open');
   if(btn)btn.innerHTML=prefs.demoUser?esc(prefs.demoUser.slice(0,1).toUpperCase()):'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   if(btn)btn.title=prefs.demoUser?('Signed in (prototype) as '+prefs.demoUser):'Sign in';
   document.getElementById('auth-signout').hidden=!prefs.demoUser;
   var chip=document.getElementById('signin-chip');
-  if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:36px;height:36px;border-radius:50%;vertical-align:middle;padding:3px;background:conic-gradient(from 210deg,#ff3b30 0 33%,#34c759 33% 66%,#0a84ff 66% 100%)" referrerpolicy="no-referrer">'}
+  if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:36px;height:36px;border-radius:50%;vertical-align:middle;padding:3px;background:'+rgbRing()+'" referrerpolicy="no-referrer">'}
     else chip.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="#8a8a8a" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>';
     chip.title=prefs.googleUser?('Signed in as '+prefs.googleUser+': tap for account'):'Sign in';}
   document.getElementById('auth-msg').textContent=prefs.demoUser
