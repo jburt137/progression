@@ -824,8 +824,8 @@ document.getElementById('groups').addEventListener('click',function(ev){
   var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]'),leave=ev.target.closest('[data-group-leave]'),rejoin=ev.target.closest('[data-group-rejoin]');
   if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1){groups[gi].members.push(sel.value);groups[gi].memberLabels=groups[gi].memberLabels||{};groups[gi].memberLabels[sel.value]=sel.options[sel.selectedIndex].textContent.replace(/\s*\([^)]*\)\s*$/,'')}}
   else if(del){var _g=groups[Number(del.dataset.groupDelete)];confirmDanger('Delete group?','Delete "'+(_g?_g.name:'this group')+'" and its '+(_g?_g.members.length:0)+' member(s)? This cannot be undone.','Delete group',function(){groups.splice(Number(del.dataset.groupDelete),1);saveGroups();renderGroups()});return}
-  else if(leave){var lg=groups[Number(leave.dataset.groupLeave)];confirmDanger('Leave group?','Leave "'+lg.name+'"? You can request to rejoin later.','Leave group',function(){lg.members=lg.members.filter(function(k){return k!==profileId});lg.leftAt=new Date().toISOString();saveGroups();renderGroups()});return}
-  else if(rejoin){var rg=groups[Number(rejoin.dataset.groupRejoin)];rg.rejoinRequested=new Date().toISOString();rg.members.push(profileId);delete rg.leftAt;}
+  else if(leave){var lg=groups[Number(leave.dataset.groupLeave)];confirmDanger('Leave group?','Leave "'+lg.name+'"? You can request to rejoin later.','Leave group',function(){lg.members=lg.members.filter(function(k){return k!==profileId});lg.leftAt=new Date().toISOString();if(lg.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:lg.serverId,profileId:profileId})}).catch(function(){});saveGroups();renderGroups()});return}
+  else if(rejoin){var rg=groups[Number(rejoin.dataset.groupRejoin)];rg.rejoinRequested=new Date().toISOString();if(rg.serverId){fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'request',groupId:rg.serverId,profileId:profileId,name:profile.name})}).catch(function(){});}else{rg.members.push(profileId);delete rg.leftAt;}}
   else if(rem){var g=groups[Number(rem.dataset.groupRemove)];g.members=g.members.filter(function(k){return k!==rem.dataset.member})}
   else return;
   saveGroups();renderGroups();
@@ -2341,6 +2341,16 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
         if(d.profile){Object.assign(profile,d.profile);saveProfile()}
         render()}
+      fetch('/api/groups').then(function(r){return r.json()}).then(function(res){
+        if(res&&res.ok&&Array.isArray(res.groups)){
+          res.groups.forEach(function(sg){
+            var local=groups.filter(function(g){return g.serverId===sg.id})[0];
+            if(local){local.name=sg.name;local.members=sg.members||local.members;local.memberLabels=sg.memberLabels||local.memberLabels;local.requests=sg.requests||[]}
+            else groups.push({id:sg.id,serverId:sg.id,name:sg.name,members:sg.members||[],memberLabels:sg.memberLabels||{},requests:sg.requests||[],onMain:true});
+          });
+          saveGroups();renderGroups();
+        }
+      }).catch(function(){});
       pushPrivate();
     });
   }).catch(function(){});
