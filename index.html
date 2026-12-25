@@ -358,8 +358,8 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Share my data</strong>: off by default, no ads either way, turn off anytime.</span></label>
     <p><strong>Who can see my list?</strong></p>
     <label class="checkline"><input type="radio" name="share-scope" value="private"> <span>Only me</span></label>
-    <label class="checkline"><input type="radio" name="share-scope" value="groups"> <span>My groups only</span></label>
-    <label class="checkline"><input type="radio" name="share-scope" value="community"> <span>Community: all users</span></label>
+    <label class="checkline"><input type="radio" name="share-scope" value="groups"> <span>My groups only (not Community)</span></label>
+    <label class="checkline"><input type="radio" name="share-scope" value="community"> <span>Community: all users (most permissive — includes groups)</span></label>
     <p><button class="btn" type="button" id="menu-privacy">§ Cookie &amp; privacy info</button></p>
     <p class="muted" id="settings-msg" role="status"></p>
     <details class="setsec" id="settings-experimental"><summary>Experimental</summary>
@@ -1679,6 +1679,7 @@ function submitProfileToCloud(silent,options){
   options=options||{};
   var msg=document.getElementById('p-submit-msg');
   if(!profile.storeInfo){if(!silent)msg.textContent='Select “✓ Share public summary” first, or use Sync below.';return}
+  if(typeof prefs==='undefined'||prefs.shareScope!=='community'){if(!silent)msg.textContent='Not in Community: also select “Community: all users” under Privacy choices to appear there.';return}
   if(!syncPullDone&&!options.skipPull){
     syncPushQueued=true;
     msg.textContent='Pulling stored progress before syncing…';
@@ -1702,7 +1703,7 @@ function submitProfileToCloud(silent,options){
     options.allowEmptyOverwrite=true;
   }
   var st=computeStats();
-  var payload={consent:true,profileId:profileId,
+  var payload={consent:true,shareScope:(typeof prefs!=='undefined'?prefs.shareScope||'private':'private'),profileId:profileId,
     profile:{name:profile.name,city:profile.city,region:profile.region},
     progress:localProgress,
     meta:meta,
@@ -2168,6 +2169,7 @@ document.getElementById('settings-open').addEventListener('click',function(){
     renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
     document.getElementById('pref-public-summary').checked=!!(profile&&profile.storeInfo);
     document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;
+    if(profile.storeInfo&&prefs.shareScope==='community')submitProfileToCloud(true);
   }
 });
 document.getElementById('pref-public-summary').addEventListener('change',function(){
@@ -2181,7 +2183,8 @@ document.getElementById('pref-public-summary').addEventListener('change',functio
 document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
     r.checked=(prefs.shareScope||'private')===r.value;
     r.addEventListener('change',function(){if(r.checked){prefs.shareScope=r.value;savePrefs();
-      document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim();}})});
+      document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim()+(r.value==='community'&&profile.storeInfo?' — you will appear in Community.':r.value!=='community'?' — you will not appear in Community.':'');
+      if(r.value==='community'&&profile.storeInfo)submitProfileToCloud(false);}})});
   document.getElementById('pref-data-sharing').addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
   document.getElementById('settings-msg').textContent=this.checked
