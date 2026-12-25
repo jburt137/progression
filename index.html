@@ -736,10 +736,10 @@ function renderGroups(){
   if(!groups.length){el.innerHTML='<p class="empty">No groups yet. Create one above.</p>';return}
   el.innerHTML=groups.map(function(g,gi){
     var members=g.members.map(function(k){
-      var p=all.filter(function(x){return personKey(x)===k})[0]||memberProfileCache[k];
+      var p=all.filter(function(x){return personKey(x)===k})[0]||(memberProfileCache[k]&&!memberProfileCache[k].unknownSharing?memberProfileCache[k]:null);
       if(!p&&k!==profileId)fetchMemberProfile(k);
       var label=p?(p.profile.name||'Anonymous'):(k===profileId?(profile.name||'You'):((g.memberLabels&&g.memberLabels[k])||k.replace(/^name:/,'')||'Member'));
-      if(!p&&k!==profileId)label=(label===k?'Member':label)+' (not sharing to groups or Community)';
+      if(!p&&k!==profileId)label=(label===k?'Member':label)+(memberProfileCache[k]&&memberProfileCache[k].unknownSharing?' (sharing status unknown — not synced since sharing levels were added)':' (not sharing to groups or Community)');
       var pctTxt='';
       if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=' · '+pct(st.totalDone,tot)+'%'}
       return '<span class="chip">'+esc(label)+esc(pctTxt)+' <button type="button" class="btn" data-group-remove="'+gi+'" data-member="'+esc(k)+'" aria-label="Remove '+esc(label)+'">✕</button></span>';
@@ -830,8 +830,10 @@ function fetchMemberProfile(k){
   if(memberProfileCache[k]!==undefined)return;
   memberProfileCache[k]=null;
   fetch('/api/profiles?id='+encodeURIComponent(k),{headers:{accept:'application/json'}}).then(function(r){return r.json()}).then(function(d){
-    if(d&&Array.isArray(d.profiles)&&d.profiles[0]&&(d.profiles[0].shareScope==='groups'||d.profiles[0].shareScope==='community'||d.profiles[0].demo)){
-      memberProfileCache[k]=d.profiles[0];renderMainGroups();
+    if(d&&Array.isArray(d.profiles)&&d.profiles[0]){
+      if(d.profiles[0].shareScope==='groups'||d.profiles[0].shareScope==='community'||d.profiles[0].demo)memberProfileCache[k]=d.profiles[0];
+      else memberProfileCache[k]={unknownSharing:true};
+      renderMainGroups();
     }
   }).catch(function(){});
 }
@@ -840,7 +842,7 @@ function renderMainGroups(){
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
   el.innerHTML=groups.map(function(g,gi){return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false}).map(function(x){var g=x.g;
     var rows=g.members.map(function(k){
-      var p=all.filter(function(x){return personKey(x)===k})[0]||memberProfileCache[k];
+      var p=all.filter(function(x){return personKey(x)===k})[0]||(memberProfileCache[k]&&!memberProfileCache[k].unknownSharing?memberProfileCache[k]:null);
       if(!p&&k!==profileId)fetchMemberProfile(k);
       var label=p?(p.profile.name||'Anonymous'):(k===profileId?(profile.name||'You'):((g.memberLabels&&g.memberLabels[k])||k.replace(/^name:/,'')||'Member'));
       if(!p&&k!==profileId)label=(label===k?'Member':label)+' (not sharing to groups or Community)';
