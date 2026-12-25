@@ -95,6 +95,7 @@ function publicProfile(record, byId) {
     profileId,
     consent: true,
     demo: record.demo === true,
+    shareScope: record.shareScope === 'community' || record.shareScope === 'groups' ? record.shareScope : '',
     profile: {
       name: cleanText(record.profile.name, 40),
       city: cleanText(record.profile.city, 60),

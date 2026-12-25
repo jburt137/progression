@@ -736,9 +736,10 @@ function renderGroups(){
   if(!groups.length){el.innerHTML='<p class="empty">No groups yet. Create one above.</p>';return}
   el.innerHTML=groups.map(function(g,gi){
     var members=g.members.map(function(k){
-      var p=all.filter(function(x){return personKey(x)===k})[0];
+      var p=all.filter(function(x){return personKey(x)===k})[0]||memberProfileCache[k];
+      if(!p&&k!==profileId)fetchMemberProfile(k);
       var label=p?(p.profile.name||'Anonymous'):(k===profileId?(profile.name||'You'):((g.memberLabels&&g.memberLabels[k])||k.replace(/^name:/,'')||'Member'));
-      if(!p&&label===k)label='Member (not sharing to Community)';
+      if(!p&&k!==profileId)label=(label===k?'Member':label)+' (not sharing to groups or Community)';
       var pctTxt='';
       if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=' · '+pct(st.totalDone,tot)+'%'}
       return '<span class="chip">'+esc(label)+esc(pctTxt)+' <button type="button" class="btn" data-group-remove="'+gi+'" data-member="'+esc(k)+'" aria-label="Remove '+esc(label)+'">✕</button></span>';
@@ -824,14 +825,25 @@ document.getElementById('groups').addEventListener('click',function(ev){
 });
 
 
+var memberProfileCache={};
+function fetchMemberProfile(k){
+  if(memberProfileCache[k]!==undefined)return;
+  memberProfileCache[k]=null;
+  fetch('/api/profiles?id='+encodeURIComponent(k),{headers:{accept:'application/json'}}).then(function(r){return r.json()}).then(function(d){
+    if(d&&Array.isArray(d.profiles)&&d.profiles[0]&&(d.profiles[0].shareScope==='groups'||d.profiles[0].shareScope==='community'||d.profiles[0].demo)){
+      memberProfileCache[k]=d.profiles[0];renderMainGroups();
+    }
+  }).catch(function(){});
+}
 function renderMainGroups(){
   var el=document.getElementById('main-groups');if(!el)return;
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
   el.innerHTML=groups.map(function(g,gi){return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false}).map(function(x){var g=x.g;
     var rows=g.members.map(function(k){
-      var p=all.filter(function(x){return personKey(x)===k})[0];
+      var p=all.filter(function(x){return personKey(x)===k})[0]||memberProfileCache[k];
+      if(!p&&k!==profileId)fetchMemberProfile(k);
       var label=p?(p.profile.name||'Anonymous'):(k===profileId?(profile.name||'You'):((g.memberLabels&&g.memberLabels[k])||k.replace(/^name:/,'')||'Member'));
-      if(!p&&label===k)label='Member (not sharing to Community)';
+      if(!p&&k!==profileId)label=(label===k?'Member':label)+' (not sharing to groups or Community)';
       var pctTxt='-';
       if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=pct(st.totalDone,tot)+'% · ★ '+st.score.toLocaleString()}
       return '<li><span>'+esc(label)+(p&&p.profileId?' <button class="btn" type="button" data-load-profile="'+esc(p.profileId)+'" style="padding:2px 8px">☁ Load into this browser</button>':'')+'</span><span>'+esc(pctTxt)+'</span></li>';
@@ -1681,7 +1693,7 @@ function submitProfileToCloud(silent,options){
   options=options||{};
   var msg=document.getElementById('p-submit-msg');
   if(!profile.storeInfo){if(!silent)msg.textContent='Select “✓ Share public summary” first, or use Sync below.';return}
-  if(typeof prefs==='undefined'||prefs.shareScope!=='community'){if(!silent)msg.textContent='Not in Community: also select “Community: all users” under Privacy choices to appear there.';return}
+  if(typeof prefs==='undefined'||(prefs.shareScope!=='community'&&prefs.shareScope!=='groups')){if(!silent)msg.textContent='Not sharing: select “My groups only” or “Community: all users” under Privacy choices.';return}
   if(!syncPullDone&&!options.skipPull){
     syncPushQueued=true;
     msg.textContent='Pulling stored progress before syncing…';
@@ -2177,7 +2189,7 @@ document.getElementById('settings-open').addEventListener('click',function(){
     renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
     document.getElementById('pref-public-summary').checked=!!(profile&&profile.storeInfo);
     document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;
-    if(profile.storeInfo&&prefs.shareScope==='community')submitProfileToCloud(true);
+    if(profile.storeInfo&&(prefs.shareScope==='community'||prefs.shareScope==='groups'))submitProfileToCloud(true);
   }
 });
 document.getElementById('pref-public-summary').addEventListener('change',function(){
@@ -2192,7 +2204,7 @@ document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
     r.checked=(prefs.shareScope||'private')===r.value;
     r.addEventListener('change',function(){if(r.checked){prefs.shareScope=r.value;savePrefs();
       document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim()+(r.value==='community'&&profile.storeInfo?' — you will appear in Community.':r.value!=='community'?' — you will not appear in Community.':'');
-      if(r.value==='community'&&profile.storeInfo)submitProfileToCloud(false);}})});
+      if((r.value==='community'||r.value==='groups')&&profile.storeInfo)submitProfileToCloud(false);}})});
   document.getElementById('pref-data-sharing').addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
   document.getElementById('settings-msg').textContent=this.checked
