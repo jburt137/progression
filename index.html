@@ -326,7 +326,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <h3>Main page tiles</h3>
     <p class="muted">Choose which tiles show on the main page, and whether each goes to the top or bottom. Unchecked tiles stay here in Settings.</p>
     <div id="main-tiles-picker"></div>
-    <details class="dim" aria-label="Groups"><summary class="sechead"><h2>👥 Groups <button type="button" class="btn" id="groups-info-btn" aria-label="About local vs server groups">ℹ</button></h2><span class="secchev">▸</span></summary>
+    <details class="dim" aria-label="Groups"><summary class="sechead"><h2>👥 Edit Groups <button type="button" class="btn" id="groups-info-btn" aria-label="About local vs server groups">ℹ</button></h2><span class="secchev">▸</span></summary>
     <p class="muted" id="groups-info" hidden><strong>Local groups</strong> live only in this browser (per account): a private list of people you picked. Nobody else sees the group; leaving/deleting affects only you. <strong>Private server groups</strong> (☁ Move to server, sign in first) are stored on the private server: members, leave, and rejoin requests are real, and the owner approves rejoins. Either way, a member's name/% shows only if they share to groups or Community.</p>
     <div class="peoplebar"><input type="text" id="group-name" placeholder="Group name (e.g. Family)" maxlength="60" aria-label="Group name"><button class="btn" id="group-create" type="button">＋ Create group</button></div>
     <div id="groups"></div>
@@ -872,7 +872,7 @@ function renderMainGroups(){
       +'<p class="tile-remove-row" style="margin:12px 0 0"><button class="btn" type="button" data-group-hide="'+x.gi+'" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span></p></details>';
   });
   var _visible=groups.filter(function(g){return g.onMain!==false}).length;
-  el.innerHTML=_visible>2?'<details class="dim"><summary class="sechead"><h2>👥 Groups</h2><span class="muted">'+_visible+' groups</span><span class="secchev">▸</span></summary>'+_cards.join('')+'</details>':_cards.join('');
+  el.innerHTML=_visible>2?'<details class="dim"><summary class="sechead"><h2>👥 My Groups</h2><span class="muted">'+_visible+' groups</span><span class="secchev">▸</span></summary>'+_cards.join('')+'</details>':_cards.join('');
 }
 document.getElementById('main-groups').addEventListener('click',function(ev){
   var lb=ev.target.closest('button[data-load-profile]');
