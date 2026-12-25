@@ -1,0 +1,52 @@
+{
+  "id": "holiday-classics",
+  "name": "Holiday Classics",
+  "description": "Classic films and specials for every major holiday, Charlie Brown included.",
+  "domains": [
+    "tv-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "new-year-s",
+      "name": "New Year's",
+      "file": "new-year-s.json",
+      "count": 3
+    },
+    {
+      "id": "valentine-s-day",
+      "name": "Valentine's Day",
+      "file": "valentine-s-day.json",
+      "count": 3
+    },
+    {
+      "id": "easter",
+      "name": "Easter",
+      "file": "easter.json",
+      "count": 3
+    },
+    {
+      "id": "fourth-of-july",
+      "name": "Fourth of July",
+      "file": "fourth-of-july.json",
+      "count": 3
+    },
+    {
+      "id": "halloween",
+      "name": "Halloween",
+      "file": "halloween.json",
+      "count": 4
+    },
+    {
+      "id": "thanksgiving",
+      "name": "Thanksgiving",
+      "file": "thanksgiving.json",
+      "count": 3
+    },
+    {
+      "id": "christmas",
+      "name": "Christmas",
+      "file": "christmas.json",
+      "count": 6
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "christmas-classics",
+  "name": "Christmas Classics",
+  "description": "Classic Christmas films, animated specials, family films, Christmas episodes, and Christmas albums.",
+  "domains": [
+    "tv-progress"
+  ],
+  "dimensions": [
+    {
+      "id": "classic-films",
+      "name": "Classic Films",
+      "file": "classic-films.json",
+      "count": 8
+    },
+    {
+      "id": "animated-specials",
+      "name": "Animated Specials",
+      "file": "animated-specials.json",
+      "count": 6
+    },
+    {
+      "id": "family-films",
+      "name": "Family Films",
+      "file": "family-films.json",
+      "count": 8
+    },
+    {
+      "id": "christmas-episodes-from-your-lists",
+      "name": "Christmas Episodes From Your Lists",
+      "file": "christmas-episodes-from-your-lists.json",
+      "count": 4
+    },
+    {
+      "id": "christmas-albums",
+      "name": "Christmas Albums",
+      "file": "christmas-albums.json",
+      "count": 6
+    }
+  ]
+}

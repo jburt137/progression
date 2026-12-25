@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Progression — Track your progress, share it with friends.</title>
+<title>Progression: Track your progress, share it with friends.</title>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('progression-theme-v1')}catch(e){}
-if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+if(t!=='light'&&t!=='dark'){t='light'}
 document.documentElement.setAttribute('data-theme',t)})();
 </script>
 <style>
 :root,:root[data-theme='light']{
---bg:#f3f5f8;--surface:#ffffff;--surface-2:#e7ecf2;--text:#12151c;--dim:#5a6270;
---border:#c2cbd8;--accent:#3b5b7c;--gold:#b97e04;--violet:#6b7280;--steel:#2b5c8f;
+--bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:#2a2118;--dim:#7a6a55;
+--border:#d8c8a8;--accent:#3b5b7c;--gold:#b97e04;--violet:#6b7280;--steel:#2b5c8f;
 --xyellow:#c99300;--green:#1d7a3a;--radius:10px;--dot:rgba(18,21,28,.06);
 --shadow:4px 4px 0 rgba(18,21,28,.12);color-scheme:light}
 :root[data-theme='dark']{
@@ -41,11 +41,11 @@ box-shadow:3px 3px 0 var(--border)}
 .domains{margin:12px 0 4px}
 .domain,section.dim,details.dim,.card{background:var(--surface);border:2px solid var(--border);
 border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin:14px 0}
-summary.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;color:var(--text);min-height:1.8rem}
+details.dim>summary.sechead{min-height:3.2rem;align-items:center}summary.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;color:var(--text);min-height:1.8rem}
 summary.sechead::-webkit-details-marker{display:none}
 summary.sechead h2{margin:0}
-summary.sechead .secchev{color:var(--dim);transition:transform .15s ease;font-size:14px}
-details.dim[open]>summary.sechead{margin-bottom:8px}
+summary.sechead .secchev{color:var(--dim);transition:transform .15s ease;font-size:26px;line-height:1;padding:4px 8px}
+details.dim[open]>details.dim>summary.sechead{min-height:3.2rem;align-items:center}summary.sechead{margin-bottom:8px}
 details.dim[open]>summary.sechead .secchev{transform:rotate(90deg)}
 .domain button{min-height:2.25rem;background:var(--surface-2);border:2px solid var(--border);
 border-radius:999px;font:inherit;font-size:15px;font-weight:700;padding:4px 14px;cursor:pointer;color:var(--text)}
@@ -59,8 +59,8 @@ border-radius:999px;font:inherit;font-size:15px;font-weight:600;padding:5px 16px
 .bar>i{display:block;height:100%;background:var(--green);width:0}
 .big{font-size:1.9rem;font-weight:700}.muted{color:var(--dim)}
 .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
-.topactions{display:flex;gap:8px;align-items:center;justify-content:center;flex:none}
-.topactions .btn{display:inline-flex;align-items:center;justify-content:center}
+#signin-chip{border:0;color:#8a8a8a;display:inline-flex;align-items:center;justify-content:center}.topactions .btn{background:transparent;border-color:transparent;box-shadow:none;padding:10px 12px;min-width:48px;min-height:48px}.topactions{display:flex;gap:8px;align-items:center;justify-content:center;flex:none}
+#signin-chip{border:0;color:#8a8a8a;display:inline-flex;align-items:center;justify-content:center}.topactions .btn{display:inline-flex;align-items:center;justify-content:center}
 header.topbar{align-items:center}
 .tabs{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:thin}
 .tabs.expanded{flex-wrap:wrap;overflow-x:visible;-webkit-mask-image:none;mask-image:none}
@@ -68,6 +68,8 @@ header.topbar{align-items:center}
 .iconbtn{width:2.5rem;height:2.5rem;border-radius:999px;padding:0;font-size:1.1rem;line-height:1}
 .avatarbtn{width:2.5rem;height:2.5rem;border-radius:999px;padding:0;font-size:1.15rem;background:var(--surface-2)}
 .drawer{margin:14px 0}
+#settings-panel{position:fixed;top:0;right:0;height:100dvh;width:min(26rem,92vw);z-index:60;overflow-y:auto;margin:0;border-radius:0;box-shadow:-6px 0 24px rgba(0,0,0,.35);background:var(--surface)}
+#settings-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:59}
 .tabwrap{position:relative}
 #tabs-fade-arrow-left{position:absolute;left:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(270deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:flex-start;padding-left:2px;z-index:2}
 #tabs-position{font-size:.85em}
@@ -187,7 +189,7 @@ footer{color:var(--dim);font-size:13px;margin-top:36px;border-top:2px solid var(
 .demotag{font-size:12px;font-weight:700;color:var(--accent);border:2px solid var(--accent);border-radius:999px;padding:0 7px;white-space:nowrap;vertical-align:2px}
 .card .who{font-size:1.3rem;font-weight:700}
 .card .where{color:var(--dim)}
-.cardstats{display:flex;gap:26px;flex-wrap:wrap;margin-top:8px}
+.cardstats{display:flex;overflow-x:auto;gap:14px;scrollbar-width:thin;padding-bottom:8px}.cardstats>div{flex:0 0 auto;min-width:8.5rem}.cardstats-old{display:flex;gap:26px;flex-wrap:wrap;margin-top:8px}
 .chips{margin-top:8px;line-height:2.2}
 .chip{font-size:12px;border:2px solid var(--green);color:var(--green);border-radius:999px;
 padding:1px 9px;margin-right:5px;white-space:nowrap;background:var(--surface-2)}
@@ -219,7 +221,7 @@ header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(9
 .ic-accent{fill:var(--green)}.ic-paper{fill:var(--surface)}
 @media (max-width:560px){h1{font-size:1.6rem}.sub{font-size:14px}
 .item-meta{display:grid;grid-template-columns:1fr 1fr}.item-meta label:last-child{grid-column:1/-1}.item-meta input[type=date]{width:100%}
-table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;right:0}}
+table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;gap:14px;scrollbar-width:thin;padding-bottom:8px}.cardstats>div{flex:0 0 auto;min-width:8.5rem}.cardstats-old{gap:16px}#p-msg{left:auto;right:0}}
 </style>
 </head>
 <body>
@@ -229,11 +231,11 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
       <h1>Progression App</h1>
       <p class="sub">Track your progress, share it with friends.</p>
     </div>
-    <div class="topactions"><button class="btn iconbtn" id="settings-open" type="button" aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu">⚙</button>
-    <button class="btn iconbtn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel" aria-label="Share" title="Share">↗</button></div>
+    <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Account"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></button><button class="btn iconbtn" id="settings-open" type="button" hidden aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu">⚙</button>
+    </div>
   </header>
   <section class="dim sharepanel" id="share-panel" aria-label="Share" hidden>
-    <h2>↗ Share</h2>
+    <h2>↗ Share <button class="btn" id="share-close" type="button" aria-label="Close share" style="float:right">✕</button></h2>
     <p class="muted">Share your summary, copy your full checked list, or just send the link. Your Profile ID is never included.</p>
     <textarea id="share-text" aria-label="Share text preview"></textarea>
     <div class="sharegrid">
@@ -248,21 +250,28 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     </div>
     <p class="muted" id="share-msg" role="status"></p>
   </section>
-  <section class="dim drawer" id="menu-panel" aria-label="Menu" hidden>
-    <h2>Menu</h2>
-    <nav>
-      <a class="btn" id="feature-request" target="_blank" rel="noopener">✎ Feature request</a>
-      <button class="btn" type="button" id="menu-premium">◆ Premium (coming later)</button>
-      <button class="btn" type="button" id="menu-privacy">§ Privacy agreement</button>
-      <button class="btn" type="button" data-donate>♥ Donate</button>
-    </nav>
-    <p class="muted" id="menu-msg" role="status"></p>
-  </section>
+  <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2>⚙ Settings</h2>
+    <h2>⚙ Settings <button class="btn" id="settings-close" type="button" aria-label="Close settings" style="float:right">✕</button></h2>
+  <details class="dim drawer" id="auth-panel" aria-label="Sign in">
+    <summary class="sechead"><h2>Sign in</h2><span class="secchev">▸</span></summary>
+    <p class="muted">Sign in with Google to sync your checklist privately across devices.</p>
+    <div class="authgrid">
+      <button class="btn" type="button" data-auth="Google">Continue with Google</button>
+      <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
+      
+      <button class="btn" type="button" id="auth-signout">Sign out</button>
+    </div>
+    <p class="muted" id="auth-msg" role="status"></p>
+  </details>
+    <h3>Your lists</h3>
+    <p class="muted">The checked lists show by default. Add or remove lists here.</p>
+    <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
+    <p><input type="search" id="catalog-filter" placeholder="Search lists to add… (e.g. Radiohead, Baroque, Saga)" aria-label="Search lists to add" style="width:100%;padding:8px"></p><div id="catalog-enabled"></div>
     <h3>List order</h3>
-    <p class="muted">Put your lists in your order — Bible first, if you like. Saved in this browser now; saved to your account when sign-in launches.</p>
+    <p class="muted">Reorder your lists.</p>
     <div id="catalog-order"></div>
+
     <h3>Appearance</h3>
     <p><button class="btn" id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button></p>
     <h3>Content filters</h3>
@@ -275,12 +284,8 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
     <div class="muted" id="filter-list-teen" style="margin:2px 0 8px 28px"></div>
     <label class="checkline"><input type="checkbox" id="pref-hide-evil"> <span>Hide evil / dark themes (e.g. Diablo)</span></label>
     <div class="muted" id="filter-list-evil" style="margin:2px 0 8px 28px"></div>
-    <h3>Your lists</h3>
-    <p class="muted">The checked lists show by default. Add or remove lists here.</p>
-    <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
-    <p><input type="search" id="catalog-filter" placeholder="Search lists to add… (e.g. Radiohead, Baroque, Saga)" aria-label="Search lists to add" style="width:100%;padding:8px"></p><div id="catalog-enabled"></div>
     <h3>Upload a list</h3>
-    <p class="muted">Upload your own list — it stays <strong>local to this browser</strong> (or share it with a group by link), never global. Format: JSON, CSV, or plain text, as below. <button class="btn" type="button" id="upload-template">⬇ Download template</button></p>
+    <p class="muted">Upload your own list; it stays <strong>local to this browser</strong> (or share it with a group by link). Format: JSON, CSV, or plain text, as below. <button class="btn" type="button" id="upload-template">⬇ Download template</button></p>
     <details><summary>Required format</summary><pre style="white-space:pre-wrap">JSON:
 {"name":"My List","category":"Saga","description":"Optional",
  "dimensions":[{"name":"Books","items":[
@@ -309,7 +314,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <label>Tiles go to <select id="pref-tile-position"><option value="top">Top of main page</option><option value="bottom">Bottom of main page</option></select></label>
     <div id="main-tiles-picker"></div>
     <details class="dim" aria-label="Groups"><summary class="sechead"><h2>👥 Groups</h2><span class="secchev">▸</span></summary>
-    <p class="muted">Create a group (like Family), then add people from Community. Groups are saved in this browser for now; account sync comes with sign-in.</p>
+    <p class="muted">Create a group (like Family), then add people from Community. Saved in this browser.</p>
     <div class="peoplebar"><input type="text" id="group-name" placeholder="Group name (e.g. Family)" maxlength="60" aria-label="Group name"><button class="btn" id="group-create" type="button">＋ Create group</button></div>
     <div id="groups"></div>
 </details>
@@ -317,38 +322,39 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p class="muted" id="rec-heading">Where should I progress next?</p>
     <div class="peoplebar"><label>Recommendations for <select id="rec-scope" aria-label="Recommendation scope"><option value="personal">Just me (personal)</option></select></label><button class="btn" id="rec-refresh" type="button">↻ Refresh</button></div>
     <div class="peoplebar"><label>Algorithm <select id="rec-algo" aria-label="Recommendation algorithm">
-      <option value="linear">Linear — next in order</option>
-      <option value="group-popular">Group popular — most finished by your group</option>
-      <option value="bandit">One-armed bandit — learns from 👍/👎, explores</option>
-      <option value="neural">Neural (experimental) — local model, learns your taste</option>
-      <option value="completionist">Completionist — closest to 100% first</option>
-      <option value="discovery">Discovery — random from your lists</option>
-      <option value="balanced">Balanced — mix of all signals</option>
+      <option value="linear">Linear: next in order</option>
+      <option value="group-popular">Group popular: most finished by your group</option>
+      <option value="bandit">One-armed bandit: learns from 👍/👎, explores</option>
+      <option value="neural">Neural (experimental): local model, learns your taste</option>
+      <option value="completionist">Completionist: closest to 100% first</option>
+      <option value="discovery">Discovery: random from your lists</option>
+      <option value="balanced">Balanced: mix of all signals</option>
     </select></label></div>
     <p class="muted" id="rec-algo-note"></p>
     <div id="rec-results"></div>
     </details>
-    <h3>Privacy choices</h3>
-    <label class="checkline"><input type="checkbox" id="pref-public-summary"> <span><strong>Public summary</strong> — show my name/city and percentages in Community.</span></label>
-    <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Support Progression with my data (optional)</strong> — I allow my checklist/preference data to be shared/sold to companies and data brokers to support the app financially. Off by default. No ads either way. You can turn this off anytime; turning it off stops future sharing.</span></label>
-    <p class="muted" id="settings-msg" role="status"></p>
-  </section>
-  <section class="dim drawer" id="auth-panel" aria-label="Sign in" hidden>
-    <h2>Sign in</h2>
-    <p class="muted">Prototype: real Google/Facebook sign-in needs OAuth apps + a private backend (see TODOS.md). Buttons below show the planned flow; nothing is sent anywhere yet.</p>
-    <div class="authgrid">
-      <button class="btn" type="button" data-auth="Google">Continue with Google</button>
-      <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
-      <button class="btn" type="button" id="auth-demo">Prototype sign-in (this browser only)</button>
-      <button class="btn" type="button" id="auth-signout" hidden>Sign out</button>
-    </div>
-    <p class="muted" id="auth-msg" role="status"></p>
-  </section>
   <details class="dim" aria-label="Progress Domains">
     <summary class="sechead"><h2>◈ Progress Domains</h2><span class="secchev">▸</span></summary>
     <p class="muted">Filter catalogs by domain; progress never double-counts.</p>
     <div class="domains" id="domains"></div>
   </details>
+    <details class="dim" aria-label="Voting"><summary class="sechead"><h2>🗳 Voting</h2><span class="secchev">▸</span></summary>
+    <h3>Best progress domain</h3><div id="vote-domains"></div>
+    <h3>Best list</h3><div id="vote-lists"></div>
+    </details>
+    <h3 id="privacy-choices">Privacy choices: opt in / opt out</h3>
+    <label class="checkline"><input type="checkbox" id="pref-public-summary"> <span><strong>Public summary</strong>: show my name/city and percentages in Community.</span></label>
+    <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Share my data</strong>: off by default, no ads either way, turn off anytime.</span></label>
+    <p><strong>Who can see my list?</strong></p>
+    <label class="checkline"><input type="radio" name="share-scope" value="private"> <span>Only me</span></label>
+    <label class="checkline"><input type="radio" name="share-scope" value="groups"> <span>My groups only</span></label>
+    <label class="checkline"><input type="radio" name="share-scope" value="community"> <span>Community: all users</span></label>
+    <p><button class="btn" type="button" id="menu-privacy">§ Cookie &amp; privacy info</button></p>
+    <p class="muted" id="settings-msg" role="status"></p>
+    <details class="setsec" id="settings-experimental"><summary>Experimental</summary>
+      <details class="dim" aria-label="Daily quests"><summary class="sechead"><h2>☑ Daily quests</h2><span class="secchev">▸</span></summary><div id="daily-quests"></div></details>
+    </details>
+  </section>
 
   <details class="dim" aria-label="Your profile">
     <summary class="sechead"><h2>◎ Profile <span class="muted">(optional)</span></h2><span class="secchev">▸</span></summary>
@@ -389,6 +395,8 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true">☰ Items</button>
     <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false">📊 Stats</button>
+    <button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel">↗ Share</button>
+    <button class="btn" id="more-open" type="button" aria-label="More options" title="More">⋮</button>
   </div>
   <div id="summary"></div>
   <div class="controls" id="controls">
@@ -413,7 +421,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
 
   <details class="dim" aria-label="Contribute">
     <summary class="sechead"><h2>＋ Contribute</h2><span class="secchev">▸</span></summary>
-    <p class="muted">Suggest an item or progression (<a href="CONTRIBUTING.md">guide</a>).</p>
+    <p><button class="btn" type="button" data-donate>♥ Donate</button> <a class="btn" id="feature-request" target="_blank" rel="noopener">✎ Feature request</a></p><p class="muted">Suggest an item or progression (<a href="CONTRIBUTING.md">guide</a>).</p>
     <details>
       <summary>＋ Item</summary>
       <div class="proposalgrid">
@@ -472,7 +480,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <span class="muted" id="p-cloud-msg" role="status"></span>
     </div>
   </details>
-  <footer><p style="text-align:center"><button class="btn" type="button" data-donate style="opacity:.75">♥ Donate to support Progression</button></p><p class="muted" id="donate-msg" role="status" style="text-align:center"></p>Unofficial, fan-made, and not affiliated with or endorsed by Marvel, Disney, Lucasfilm, the Tolkien Estate, or any rights holder. Titles and facts only — no artwork. Data is community-contributed; see the project README to add titles, dimensions, catalogs, or domains.</footer>
+  <footer><p style="text-align:center"><button class="btn" type="button" data-donate style="opacity:.75">♥ Donate to support Progression</button></p><p class="muted" id="donate-msg" role="status" style="text-align:center"></p>Unofficial, fan-made, and not affiliated with or endorsed by Marvel, Disney, Lucasfilm, the Tolkien Estate, or any rights holder. Titles and facts only; no artwork. Data is community-contributed; see the project README to add titles, dimensions, catalogs, or domains.</footer>
 </main>
 <script src="data.js"></script>
 <script>
@@ -494,7 +502,7 @@ var current=universes.length?universes[0].id:null;
 function domainName(id){var d=domains.filter(function(x){return x.id===id})[0];return d?d.name:id}
 function inDomain(u){return currentDomain==='all'||(u.domains||[]).indexOf(currentDomain)!==-1}
 function visibleUniverses(){return universes.filter(function(u){return inDomain(u)&&(typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1)})}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function stampDone(k){var t=todayStr(),m=Object.assign({},meta[k]);if(!(Number(m.times)>=1))m.times=1;if(!m.firstDate)m.firstDate=t;if(!m.lastDate)m.lastDate=t;meta[k]=m}
 function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}}
@@ -579,7 +587,7 @@ function computeBadges(st){
     });
     u.dimensions.forEach(function(dim){
       var d=s.dims[dim.id];
-      if(d.total>0)add(dim.name+' Complete — '+u.name,'Finish every '+dim.name.toLowerCase()+' entry in '+u.name+' ('+d.done+'/'+d.total+')',d.done===d.total,dim.id);
+      if(d.total>0)add(dim.name+' Complete: '+u.name,'Finish every '+dim.name.toLowerCase()+' entry in '+u.name+' ('+d.done+'/'+d.total+')',d.done===d.total,dim.id);
     });
   });
   add('First Steps','Check off your very first entry',st.totalDone>=1);
@@ -627,7 +635,7 @@ function renderProfileCard(st,badges){
     +'<div class="cardstats">'+stats+'</div>'
     +'<p class="muted" style="margin:10px 0 0">★ Score '+st.score.toLocaleString()+' · '+st.totalRuns+' completions ('+st.totalDone+' unique) · '+earned.length+'/'+badges.length+' badges</p>'
     +(chips?'<div class="chips">'+chips+'</div>':'')
-    +'<p style="margin:12px 0 0"><button class="btn" id="pc-remove" type="button" title="Remove current profile and progress from this browser">✕ Remove profile</button></p>'
+    +'<p style="margin:12px 0 0"><button class="btn" id="pc-remove" type="button" title="Remove this tile from the main page">✕ Remove tile</button></p>'
     +'</details>';
 }
 function renderBadges(badges){
@@ -720,9 +728,9 @@ function renderGroups(){
 }
 
 function slugify(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'list'}
-var CATMAP={'saga':'saga-progress','scripture':'scripture-progress','topic':'topic-progress','place':'place-progress','music':'music-progress','board games':'board-games-progress','tv / streaming':'tv-progress','tv':'tv-progress'};
+var CATMAP={'saga':'saga-progress','scripture':'scripture-progress','topic':'topic-progress','place':'place-progress','music':'music-rock','music — rock':'music-rock','music — pop & soul':'music-pop','music — jazz & blues':'music-jazz','music — country':'music-country','music — classical':'music-classical','board games':'board-games-progress','tv / streaming':'tv-progress','tv':'tv-progress'};
 function parseUpload(text){
-  text=String(text||'').trim();if(!text)throw new Error('Nothing to add — choose a file or paste a list.');
+  text=String(text||'').trim();if(!text)throw new Error('Nothing to add: choose a file or paste a list.');
   var name='',cat='saga-progress',desc='',dims={};
   function addItem(dim,title,year){dim=dim||'Items';title=String(title||'').trim();if(!title)return;(dims[dim]=dims[dim]||[]).push({id:slugify(title)+'-'+(dims[dim].length+1),title:title,year:year?parseInt(year,10)||null:null,type:'item',order:dims[dim].length+1})}
   if(text[0]==='{'){var j=JSON.parse(text);name=j.name;desc=j.description||'';
@@ -740,7 +748,7 @@ function parseUpload(text){
     else{var m=ln.replace(/^[-*]\s*/,'').match(/^(.*?)(?:\s*\((\d{3,4})\))?$/);addItem(dim,m[1],m[2])}})}
   if(!name)throw new Error('List needs a name (JSON "name", CSV list_name, or "# Name" first line).');
   var dimArr=Object.keys(dims).map(function(k){return{id:slugify(k),name:k,entries:dims[k]}});
-  if(!dimArr.length||!dimArr[0].entries.length)throw new Error('No items found — check the format.');
+  if(!dimArr.length||!dimArr[0].entries.length)throw new Error('No items found. Check the format.');
   return{id:'custom-'+slugify(name),name:name,description:desc||'Uploaded list (local/group only).',domains:[cat],dimensions:dimArr,custom:true};
 }
 function saveCustom(u){var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
@@ -758,13 +766,13 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
     var u=l.filter(function(x){return x.id===b.getAttribute('data-custom-share')})[0];
     var link=location.origin+location.pathname+'#add-list='+btoa(unescape(encodeURIComponent(JSON.stringify(u))));
     if(navigator.clipboard)navigator.clipboard.writeText(link);
-    document.getElementById('upload-msg').textContent='Share link copied — anyone in your group who opens it gets this list locally.'})})}
+    document.getElementById('upload-msg').textContent='Share link copied: anyone in your group who opens it gets this list locally.'})})}
 (function(){var add=document.getElementById('upload-add');if(!add)return;renderCustom();
   document.getElementById('upload-template').addEventListener('click',function(){
     var t=JSON.stringify({name:'My List',category:'Saga',description:'Optional',dimensions:[{name:'Books',items:[{title:'First Book',year:2001},{title:'Second Book',year:2003}]}]},null,2);
     var a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(t);a.download='progression-list-template.json';a.click()});
   add.addEventListener('click',function(){var msg=document.getElementById('upload-msg');
-    function done(text){try{var u=parseUpload(text);saveCustom(u);msg.textContent='Added "'+u.name+'" locally — it is on your main page now.';renderCustom();render()}catch(e){msg.textContent='Could not add: '+e.message}}
+    function done(text){try{var u=parseUpload(text);saveCustom(u);msg.textContent='Added "'+u.name+'" locally; it is on your main page now.';renderCustom();render()}catch(e){msg.textContent='Could not add: '+e.message}}
     var f=document.getElementById('upload-file').files[0];
     if(f){var r=new FileReader();r.onload=function(){done(r.result)};r.readAsText(f)}
     else done(document.getElementById('upload-paste').value)})})();
@@ -791,12 +799,12 @@ function renderMainGroups(){
     var rows=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0];
       var label=p?(p.profile.name||'Anonymous'):k.replace(/^name:/,'');
-      var pctTxt='—';
+      var pctTxt='-';
       if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=pct(st.totalDone,tot)+'% · ★ '+st.score.toLocaleString()}
       return '<li><span>'+esc(label)+'</span><span>'+esc(pctTxt)+'</span></li>';
     }).join('');
     return '<details class="dim" open><summary class="sechead"><h2>👥 '+esc(g.name)+'</h2><span class="muted">'+g.members.length+' people</span></summary>'
-      +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet — add them in Settings → Groups.</p>')+'</details>';
+      +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet; add them in Settings → Groups.</p>')+'</details>';
   }).join('');
 }
 var _renderGroups=renderGroups;
@@ -821,7 +829,7 @@ document.getElementById('groups').addEventListener('click',function(ev){
     el.innerHTML='<div class="personcard" style="padding:10px"><strong>You\'re invited to join “'+esc(inv.name)+'”</strong> <button type="button" class="btn" id="group-join">Join group</button> <button type="button" class="btn" id="group-decline">Decline</button></div>';
     document.getElementById('group-join').addEventListener('click',function(){
       if(!groups.some(function(g){return g.name===inv.name}))groups.push({id:'g'+Date.now(),name:inv.name,members:inv.members||[],onMain:true,invited:true});
-      saveGroups();renderGroups();el.innerHTML='<p class="muted">Joined “'+esc(inv.name)+'” — it now shows on your main page.</p>';
+      saveGroups();renderGroups();el.innerHTML='<p class="muted">Joined “'+esc(inv.name)+'”; it now shows on your main page.</p>';
       history.replaceState(null,'',location.pathname);
     });
     document.getElementById('group-decline').addEventListener('click',function(){el.innerHTML='';history.replaceState(null,'',location.pathname)});
@@ -867,8 +875,8 @@ var ALGO_NOTES={
  'linear':'Strict order: the next unchecked item in each list you started.',
  'group-popular':'Whatever the most people in your group already finished.',
  'bandit':'Exploit what you 👍, explore something new ~20% of the time. Tap 👍/👎 to teach it.',
- 'neural':'Experimental local model — feature weights update from your 👍/👎. Runs in your browser; the sellable version would run server-side.',
- 'completionist':'Lists closest to 100% first — finish what you almost finished.',
+ 'neural':'Experimental local model: feature weights update from your 👍/👎.',
+ 'completionist':'Lists closest to 100% first: finish what you almost finished.',
  'discovery':'Random picks from your enabled lists. Serendipity mode.',
  'balanced':'Blend of order, group popularity, and closeness to done.'
 };
@@ -920,12 +928,12 @@ function renderRecommendations(){
   cands.forEach(function(c){c.score=algoScore(c)});
   cands.sort(function(a,b){return b.score-a.score});
   if(isGroup&&!members.length){out.innerHTML='<p class="empty">Add people to a group first (Settings → Groups), then recommendations use their progress.</p>';return}
-  if(!cands.length){out.innerHTML='<p class="empty">Check off a few items first — recommendations build on lists you have started'+(isGroup?' and what your group finished':'')+'.</p>';return}
+  if(!cands.length){out.innerHTML='<p class="empty">Check off a few items first; recommendations build on lists you have started'+(isGroup?' and what your group finished':'')+'.</p>';return}
   var cats={};
   cands.forEach(function(c){if(!cats[c.cat])cats[c.cat]=[];if(cats[c.cat].length<3)cats[c.cat].push(c)});
   out.innerHTML=Object.keys(cats).map(function(cat){
     return '<h4>'+esc(cat)+'</h4><ul class="personstats">'+cats[cat].map(function(c){
-      return '<li><span><strong>'+esc(c.title)+'</strong>'+(c.year?' ('+c.year+')':'')+'<br><span class="muted">'+esc(c.catalog)+' · '+esc(c.dim)+' — '+esc(c.reason)+'</span></span><span><button type="button" class="btn" data-rec-fb="1" data-rec-key="'+esc(c.key)+'" data-rec-cat="'+esc(c.cat)+'" data-rec-list="'+esc(c.catalog)+'" aria-label="Good recommendation">👍</button> <button type="button" class="btn" data-rec-fb="-1" data-rec-key="'+esc(c.key)+'" data-rec-cat="'+esc(c.cat)+'" data-rec-list="'+esc(c.catalog)+'" aria-label="Bad recommendation">👎</button></span></li>';
+      return '<li><span><strong>'+esc(c.title)+'</strong>'+(c.year?' ('+c.year+')':'')+'<br><span class="muted">'+esc(c.catalog)+' · '+esc(c.dim)+': '+esc(c.reason)+'</span></span><span><button type="button" class="btn" data-rec-fb="1" data-rec-key="'+esc(c.key)+'" data-rec-cat="'+esc(c.cat)+'" data-rec-list="'+esc(c.catalog)+'" aria-label="Good recommendation">👍</button> <button type="button" class="btn" data-rec-fb="-1" data-rec-key="'+esc(c.key)+'" data-rec-cat="'+esc(c.cat)+'" data-rec-list="'+esc(c.catalog)+'" aria-label="Bad recommendation">👎</button></span></li>';
     }).join('')+'</ul>';
   }).join('');
 }
@@ -1159,7 +1167,7 @@ function selectAllHtml(u,dim){
   return '<label class="checkline" style="text-transform:none;letter-spacing:0"><input type="checkbox" data-select-all="'+esc(u.id+'/'+dim.id)+'" '+(done===dim.entries.length?'checked':'')+(done>0&&done<dim.entries.length?' data-indeterminate="1"':'')+' aria-label="Select all in '+esc(dim.name)+'"> <span>'+(done===dim.entries.length?'Deselect all':'Select all')+' ('+dim.entries.length+')</span></label>';
 }
 function renderDimContent(u,dim,filtered){
-  if(!dim.entries.length)return '<p class="empty">No entries yet — this dimension is waiting for its first contribution.</p>';
+  if(!dim.entries.length)return '<p class="empty">No entries yet; this dimension is waiting for its first contribution.</p>';
   if(!filtered.length)return '<p class="empty">Nothing matches the current filter.</p>';
   var dk=u.id+'/'+dim.id;
   var sorted=sortEntries(filtered,u.id,dim.id);
@@ -1369,7 +1377,7 @@ function render(){
   });
   var uStat=st.per[u.id]||{score:0,runs:done};
   document.getElementById('summary').innerHTML='<p class="muted" style="margin-bottom:2px">'
-    +esc((u.domains||[]).map(domainName).join(' · '))+' — '+esc(u.description)+'</p>'
+    +esc((u.domains||[]).map(domainName).join(' · '))+': '+esc(u.description)+'</p>'
     +'<div><span class="big">'+pct(done,tot)+'%</span> <span class="muted">of '+esc(u.name)+' · '+done+'/'+tot+' · '+uStat.runs+'× · ★ '+uStat.score.toLocaleString()+'</span></div>'
     +'<div class="bar"><i style="width:'+pct(done,tot)+'%"></i></div>';
   if(isStats){renderStatsView(u,st,badges)}
@@ -1537,12 +1545,8 @@ document.getElementById('p-clear').addEventListener('click',function(){
 });
 document.getElementById('profilecard').addEventListener('click',function(ev){
   if(!ev.target.closest('#pc-remove'))return;
-  progress={};meta={};
-  profile={name:'',city:'',region:'',storeInfo:false};
-  profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('profile-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14));
-  try{localStorage.setItem(PIDKEY,profileId)}catch(e){}
-  syncState={profileId:profileId,baseUpdatedAt:'',baseProgress:null,dirty:false,knownServerProgress:null};saveSyncState();
-  syncProfileInputs();saveProfile();saveMeta();save();render();
+  prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='current-profile'});
+  savePrefs();location.reload();
 });
 var autoSyncTimer=null;
 function scheduleAutoSync(){
@@ -1678,12 +1682,12 @@ function submitProfileToCloud(silent,options){
           else msg.textContent='Stored progress loaded; empty/stale overwrite was blocked.';
         });
       }else if(res.status===404||res.status===503||(data&&data.code==='backend_not_configured')){
-        msg.textContent='Backend not configured yet — use Sync at the bottom.';
+        msg.textContent='Backend not configured yet; use Sync at the bottom.';
       }else{
         msg.textContent=(data&&data.error)?('Sync error: '+data.error):'Could not sync. Use Sync at the bottom.';
       }
     })})
-    .catch(function(){msg.textContent='Could not reach backend — use Sync at the bottom.'})
+    .catch(function(){msg.textContent='Could not reach backend; use Sync at the bottom.'})
     .then(function(){pSubmit.disabled=!profile.storeInfo});
 }
 pSubmit.addEventListener('click',function(){submitProfileToCloud(false)});
@@ -1731,7 +1735,7 @@ function loadCloudProfile(targetId,msgEl){
 document.getElementById('p-copy-id').addEventListener('click',function(){
   var msg=document.getElementById('p-cloud-msg');
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(profileId).then(function(){msg.textContent='Sync ID copied.'},function(){msg.textContent='Copy failed — select the ID manually.'});
+    navigator.clipboard.writeText(profileId).then(function(){msg.textContent='Sync ID copied.'},function(){msg.textContent='Copy failed; select the ID manually.'});
   }else{msg.textContent='Select and copy the Sync ID above.'}
 });
 document.getElementById('p-cloud-load').addEventListener('click',function(){
@@ -1771,7 +1775,7 @@ document.getElementById('import').addEventListener('click',function(){
     }
     save();render();
     document.getElementById('codemsg').textContent='Imported.';
-  }catch(e){document.getElementById('codemsg').textContent='That code did not parse — check it and try again.'}
+  }catch(e){document.getElementById('codemsg').textContent='That code did not parse. Check it and try again.'}
 });
 
 /* CSV download/upload: a portable alternative to the export code.
@@ -1868,7 +1872,7 @@ document.getElementById('upload-csv').addEventListener('change',function(ev){
   var reader=new FileReader();
   reader.onload=function(){
     try{importCsv(String(reader.result||''));document.getElementById('csvmsg').textContent='CSV uploaded and imported.'}
-    catch(e){document.getElementById('csvmsg').textContent='That CSV did not parse — check it and try again.'}
+    catch(e){document.getElementById('csvmsg').textContent='That CSV did not parse. Check it and try again.'}
     ev.target.value='';
   };
   reader.onerror=function(){document.getElementById('csvmsg').textContent='That CSV could not be read.';ev.target.value=''};
@@ -1913,7 +1917,7 @@ function shareListText(){
       if(!done.length)return;
       if(!any){lines.push('',''+u.name);any=true}
       lines.push(dim.name+' ('+done.length+'/'+dim.entries.length+'):');
-      done.forEach(function(e){lines.push('✓ '+(e.group?e.group+' — ':'')+(e.sublabel||e.title)+(e.year?' ('+e.year+')':''))});
+      done.forEach(function(e){lines.push('✓ '+(e.group?e.group+': ':'')+(e.sublabel||e.title)+(e.year?' ('+e.year+')':''))});
     });
   });
   if(lines[lines.length-1]==='My completed list:')lines.push('(nothing checked yet)');
@@ -1926,7 +1930,7 @@ function copyText(text,msg){
   function fallback(){
     var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
     document.body.appendChild(ta);ta.select();
-    try{document.execCommand('copy');done()}catch(e){document.getElementById('share-msg').textContent='Copy failed — select the text above and copy it manually.'}
+    try{document.execCommand('copy');done()}catch(e){document.getElementById('share-msg').textContent='Copy failed; select the text above and copy it manually.'}
     ta.remove();
   }
 }
@@ -1939,6 +1943,12 @@ function refreshShare(){
   document.getElementById('share-whatsapp').href='https://wa.me/?text='+enc;
   document.getElementById('share-email').href='mailto:?subject='+encodeURIComponent('My Progression')+'&body='+enc;
 }
+document.getElementById('more-open').addEventListener('click',function(){
+  var sp=document.getElementById('settings-panel');
+  if(sp.hidden)document.getElementById('settings-open').click();});
+document.getElementById('share-close').addEventListener('click',function(){
+  document.getElementById('share-panel').hidden=true;
+  document.getElementById('share-open').setAttribute('aria-expanded','false')});
 document.getElementById('share-open').addEventListener('click',function(){
   var panel=document.getElementById('share-panel'),open=panel.hidden;
   panel.hidden=!open;this.setAttribute('aria-expanded',String(open));
@@ -1947,15 +1957,16 @@ document.getElementById('share-open').addEventListener('click',function(){
 document.getElementById('share-native').addEventListener('click',function(){
   var text=document.getElementById('share-text').value||shareSummaryText();
   if(navigator.share){navigator.share({title:'My Progression',text:text,url:SHARE_URL}).catch(function(){})}
-  else copyText(text,'Share sheet unavailable here — summary copied instead.');
+  else copyText(text,'Share sheet unavailable here; summary copied instead.');
 });
 document.getElementById('share-copy-list').addEventListener('click',function(){copyText(shareListText(),'Your full checked list is copied.')});
 document.getElementById('share-copy-link').addEventListener('click',function(){copyText(SHARE_URL,'Link copied: '+SHARE_URL)});
 
 /* ---- v23 prototype: menu, settings, reorder, auth UI, privacy ---- */
 var PREFKEY='progression-prefs-v1', AGREEKEY='progression-agreement-v1';
-var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney-pixar','studio-ghibli','nintendo','dune','narnia','radiohead','u2','beatles','nirvana','foo-fighters','countries','us-states','classic-board-games','modern-board-games','bach'];
-var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney-pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','national-parks','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','taylor-swift','beyonce','elton-john','abba','fleetwood-mac','ac-dc','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven','foo-fighters','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride'];
+var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney-pixar','studio-ghibli','nintendo','dune','narnia','psych','seinfeld','friends','x-files','countries','us-states','classic-board-games','modern-board-games','radiohead','u2','beatles','nirvana','foo-fighters','bach'];
+var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney-pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
+var ORDER_VERSION=4;
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007','disney-pixar':'Disney/Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
 var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:''};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
@@ -1968,19 +1979,31 @@ function applyCatalogOrder(){
     return ia-ib;
   });
 }
-if(prefs.orderVersion!==3){prefs.catalogOrder=DEFAULT_ORDER.slice();prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();prefs.labelMode='full';prefs.orderVersion=3;savePrefs()}
-applyCatalogOrder();
-if(!prefs.enabledCatalogs){prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();savePrefs()}
-if(!prefs.bachAdded){['radiohead','u2','beatles','nirvana','foo-fighters','countries','us-states','classic-board-games','modern-board-games','bach'].forEach(function(id){if(prefs.enabledCatalogs.indexOf(id)===-1)prefs.enabledCatalogs.push(id)});prefs.bachAdded=true;savePrefs()}
-if(!prefs.tvAdded){['psych','seinfeld','friends','x-files'].forEach(function(id){if(prefs.enabledCatalogs.indexOf(id)===-1)prefs.enabledCatalogs.push(id)});prefs.tvAdded=true;savePrefs()}
+function initCatalogPrefs(){
+  if(prefs.orderVersion!==ORDER_VERSION){
+    prefs.catalogOrder=DEFAULT_ORDER.slice();
+    prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
+    prefs.labelMode='full';
+    prefs.orderVersion=ORDER_VERSION;
+  }
+  applyCatalogOrder();
+  prefs.enabledCatalogs=(prefs.enabledCatalogs||[]).filter(function(id){return universes.some(function(u){return u.id===id})});
+  if(prefs.enabledCatalogs.length<5)prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
+  savePrefs();
+}
+initCatalogPrefs();
 function renderCatalogEnabled(){
   var q=((document.getElementById('catalog-filter')||{}).value||'').toLowerCase();
-  var groups={},order=[];
+  var groups={};
   universes.forEach(function(u){
     var dn=domainName((u.domains||[])[0]||'');
     if(q&&(u.name+' '+dn).toLowerCase().indexOf(q)===-1)return;
-    if(!groups[dn]){groups[dn]=[];order.push(dn)}
-    groups[dn].push(u);
+    (groups[dn]=groups[dn]||[]).push(u);
+  });
+  var domainOrder=domains.map(function(d){return d.name});
+  var order=Object.keys(groups).sort(function(a,b){
+    var ia=domainOrder.indexOf(a),ib=domainOrder.indexOf(b);
+    return (ia===-1?999:ia)-(ib===-1?999:ib);
   });
   document.getElementById('catalog-enabled').innerHTML=order.map(function(dn){
     var items=groups[dn].slice().sort(function(a,b){return a.name.localeCompare(b.name)});
@@ -1988,7 +2011,7 @@ function renderCatalogEnabled(){
     return '<details open><summary><strong>'+esc(dn)+'</strong> <span class="muted">('+onCount+' of '+items.length+' on)</span></summary>'
       +items.map(function(u){
         var on=prefs.enabledCatalogs.indexOf(u.id)!==-1;
-        var total=(u.dimensions||[]).reduce(function(s,d){return s+(d.count||0)},0);
+        var total=(u.dimensions||[]).reduce(function(s,d){return s+((d.entries||[]).length||d.count||0)},0);
         return '<label class="checkline"><input type="checkbox" data-enable="'+esc(u.id)+'" '+(on?'checked':'')+'> <span>'+esc(u.name)+(ABBR[u.id]&&ABBR[u.id]!==u.name?' <span class="muted">('+esc(ABBR[u.id])+')</span>':'')+' <span class="muted">· '+total+' items</span></span></label>';
       }).join('')+'</details>';
   }).join('')||'<p class="muted">No lists match that search.</p>';
@@ -2043,12 +2066,6 @@ document.getElementById('catalog-order').addEventListener('click',function(ev){
   renderCatalogOrder();render();
   document.getElementById('settings-msg').textContent='Order saved.';
 });
-(function(){
-  if(!document.querySelector)return;
-  var menu=document.getElementById('menu-panel'),settings=document.getElementById('settings-panel'),auth=document.getElementById('auth-panel');
-  if(menu&&settings){var ref=settings.firstChild;while(menu.firstChild)settings.insertBefore(menu.firstChild,ref);menu.remove()}
-  if(auth&&settings){while(auth.firstChild)settings.appendChild(auth.firstChild);auth.remove()}
-})();
 function togglePanel(id,btn){
   ['settings-panel'].forEach(function(x){
     if(x!==id)document.getElementById(x).hidden=true;
@@ -2059,7 +2076,7 @@ function togglePanel(id,btn){
   return open;
 }
 document.getElementById('settings-open').addEventListener('click',function(){
-  if(togglePanel('settings-panel',this)){
+  var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
     renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
     document.getElementById('pref-public-summary').checked=!!prefs.publicSummary;
     document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;
@@ -2069,48 +2086,116 @@ document.getElementById('pref-public-summary').addEventListener('change',functio
   prefs.publicSummary=this.checked;savePrefs();
   document.getElementById('settings-msg').textContent='Public summary '+(this.checked?'on':'off')+' (preference saved).';
 });
-document.getElementById('pref-data-sharing').addEventListener('change',function(){
+document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
+    r.checked=(prefs.shareScope||'private')===r.value;
+    r.addEventListener('change',function(){if(r.checked){prefs.shareScope=r.value;savePrefs();
+      document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim();}})});
+  document.getElementById('pref-data-sharing').addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
   document.getElementById('settings-msg').textContent=this.checked
-    ?'Data-sharing support ON. Thank you — this is optional and revocable.'
-    :'Data-sharing support OFF. Future sharing stopped.';
+    ?'Data sharing ON. Thank you; this is optional and revocable.'
+    :'Data sharing OFF. Future sharing stopped.';
 });
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
-document.getElementById('menu-premium').addEventListener('click',function(){
-  document.getElementById('menu-msg').textContent='Premium may come later (extra sync, private lists, themes). No ads planned. Core checklist stays free.';
-});
 function refreshAuth(){
   var btn=document.getElementById('auth-open');
   if(btn)btn.innerHTML=prefs.demoUser?esc(prefs.demoUser.slice(0,1).toUpperCase()):'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   if(btn)btn.title=prefs.demoUser?('Signed in (prototype) as '+prefs.demoUser):'Sign in';
   document.getElementById('auth-signout').hidden=!prefs.demoUser;
+  var chip=document.getElementById('signin-chip');
+  if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:20px;height:20px;border-radius:50%;vertical-align:middle;padding:3px;background:conic-gradient(from 210deg,#ff3b30 0 33%,#34c759 33% 66%,#0a84ff 66% 100%)" referrerpolicy="no-referrer">'}
+    else chip.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="#8a8a8a" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>';
+    chip.title=prefs.googleUser?('Signed in as '+prefs.googleUser+': tap for account'):'Sign in';}
   document.getElementById('auth-msg').textContent=prefs.demoUser
     ?'Prototype signed in as '+prefs.demoUser+' in this browser only. Preferences/order are saved locally.'
     :'Not signed in. Your checklist still works locally.';
 }
+document.getElementById('settings-backdrop').addEventListener('click',function(){
+  document.getElementById('settings-panel').hidden=true;this.hidden=true;
+  document.getElementById('settings-open').setAttribute('aria-expanded','false')});
 document.getElementById('settings-panel').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-auth]'); if(!b)return;
-  document.getElementById('auth-msg').textContent=b.dataset.auth+' sign-in is designed but not connected yet — it needs an OAuth app and the private backend first (TODOS.md). No data was sent.';
-});
-document.getElementById('auth-demo').addEventListener('click',function(){
-  prefs.demoUser=profile.name||'Explorer';savePrefs();refreshAuth();
+  if(b.dataset.auth==='Google'){location.href='/api/auth/start/google';return}
+  document.getElementById('auth-msg').textContent=b.dataset.auth+' sign-in is not available yet. Google works now.';
 });
 document.getElementById('auth-signout').addEventListener('click',function(){
-  prefs.demoUser='';savePrefs();refreshAuth();
+  prefs.demoUser='';prefs.googleUser='';prefs.picture='';savePrefs();refreshAuth();fetch('/api/auth/logout',{method:'POST'}).catch(function(){});
 });
-refreshAuth();
-/* checklist at the top: move tabs/checklist above domains/profile/community */
-(function(){
-  if(!document.querySelector)return;
-  var domains=document.querySelector('details[aria-label="Progress Domains"]');
-  if(!domains)return;
-  ['tabs'].forEach(function(id){domains.parentNode.insertBefore(document.getElementById(id),domains)});
-  var anchor=document.getElementById('tabs');
-  ['viewswitch','summary','controls','dims','stats-view'].forEach(function(cls){
-    var el=document.querySelector('.'+cls)||document.getElementById(cls);
-    if(el)anchor.parentNode.insertBefore(el,domains);
-  });
+/* real Google session + private sync */
+var privateSyncTimer=null;
+function privatePayload(){var custom=[];try{custom=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
+  return{progress:progress,meta:meta,profile:profile,prefs:prefs,groups:groups,customLists:custom}}
+function pushPrivate(){if(!prefs.googleUser)return;clearTimeout(privateSyncTimer);
+  privateSyncTimer=setTimeout(function(){fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())}).catch(function(){})},1500)}
+if(window.fetch&&location.protocol.indexOf('http')===0){
+  fetch('/api/auth/me').then(function(r){return r.json()}).then(function(me){
+    if(!me.signedIn)return;
+    prefs.googleUser=me.name||me.email;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;savePrefs();refreshAuth();
+    document.getElementById('auth-msg').textContent='Signed in with Google as '+(me.name||me.email)+'. Your checklist syncs privately.';
+    return fetch('/api/private').then(function(r){return r.json()}).then(function(res){
+      if(res&&res.data){var d=res.data;
+        Object.keys(d.progress||{}).forEach(function(k){progress[k]=true});
+        Object.assign(meta,d.meta||{});save();saveMeta();
+        if(d.prefs&&Object.keys(progress).length===0){/* keep local prefs */}
+        render()}
+      pushPrivate();
+    });
+  }).catch(function(){});
+}
+/* cookie statement */
+(function(){try{if(localStorage.getItem('progression-cookie-note-v1'))return}catch(e){return}
+  if(!document.body||!document.body.appendChild||!document.createElement('div').querySelector)return;
+  var bar=document.createElement('div');bar.id='cookie-note';
+  bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:var(--surface);color:var(--text);border:1px solid var(--border);border:2px solid currentColor;border-radius:10px;padding:10px 14px;font-size:.9em;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+  bar.innerHTML='<span>🍪 Progression uses cookies only to keep you signed in, plus browser storage for your checklist. No ad cookies. <a href="#" id="cookie-privacy">Privacy info</a></span><button class="btn" type="button" id="cookie-ok">OK</button>';
+  document.body.appendChild(bar);
+  bar.querySelector('#cookie-ok').addEventListener('click',function(){try{localStorage.setItem('progression-cookie-note-v1','1')}catch(e){}bar.remove()});
+  bar.querySelector('#cookie-privacy').addEventListener('click',function(ev){ev.preventDefault();showAgreement(true)});
 })();
+
+/* voting */
+var VOTEKEY='progression-votes-v1';
+function loadVotes(){try{return JSON.parse(localStorage.getItem(VOTEKEY)||'{}')}catch(e){return{}}}
+function renderVotes(){
+  var votes=loadVotes();
+  function row(kind,id,name){var n=votes[kind+':'+id]||0;
+    return '<p style="margin:6px 0"><button class="btn" type="button" data-vote="'+kind+':'+id+'">▲ '+n+'</button> '+name+'</p>'}
+  var vd=document.getElementById('vote-domains');
+  if(vd)vd.innerHTML=domains.map(function(d){return row('domain',d.name,d.name)}).join('');
+  var vl=document.getElementById('vote-lists');
+  if(vl&&typeof universes!=='undefined')vl.innerHTML=universes.slice().sort(function(a,b){return (votes['list:'+b.id]||0)-(votes['list:'+a.id]||0)}).slice(0,10).map(function(u){return row('list',u.id,u.name)}).join('');
+}
+if(document.addEventListener)document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest&&ev.target.closest('[data-vote]');if(!b)return;
+  var votes=loadVotes();var k=b.getAttribute('data-vote');
+  var kind=k.split(':')[0];var today=new Date().toISOString().slice(0,10);
+  if((kind==='domain'||kind==='list')&&votes['_day_'+kind]===today){alert('One '+kind+' vote per day. Please come back tomorrow.');return}
+  votes['_day_'+kind]=today;
+  votes[k]=(votes[k]||0)+1;
+  try{localStorage.setItem(VOTEKEY,JSON.stringify(votes))}catch(e){}
+  renderVotes();
+});
+renderVotes();
+(function(){var el=document.getElementById('daily-quests');if(!el)return;
+ var pool=['Check off 1 item','Check off 3 items','Start a new list','Vote for a domain','Vote for a list','Share your progress','Add a list in Your lists','Read one chapter / episode','Listen to one album','Visit a place on your list'];
+ var day=Math.floor(Date.now()/86400000);var today=new Date().toISOString().slice(0,10);
+ var done={};try{done=JSON.parse(localStorage.getItem('progression-quests-v1')||'{}')}catch(e){}
+ el.innerHTML=[0,1,2].map(function(i){var q=pool[(day+i*3)%pool.length];
+  return '<label class="checkline"><input type="checkbox" data-quest="'+q+'" '+(done[today+':'+q]?'checked':'')+'> <span>'+q+'</span></label>'}).join('')
+  +'<p class="muted">New quests daily.</p>';
+ el.addEventListener('change',function(ev){var c=ev.target.closest('[data-quest]');if(!c)return;
+  done[today+':'+c.getAttribute('data-quest')]=c.checked;
+  try{localStorage.setItem('progression-quests-v1',JSON.stringify(done))}catch(e){}});})();
+refreshAuth();
+document.getElementById('signin-chip').addEventListener('click',function(){
+  var sp=document.getElementById('settings-panel');
+  if(sp.hidden)document.getElementById('settings-open').click();
+  var ap=document.getElementById('auth-panel');if(ap)ap.open=true;sp.scrollTop=0;});
+document.getElementById('settings-close').addEventListener('click',function(){
+  document.getElementById('settings-panel').hidden=true;
+  document.getElementById('settings-backdrop').hidden=true;
+  document.getElementById('settings-open').setAttribute('aria-expanded','false')});
+
 /* privacy click agreement */
 function showAgreement(force){
   var agreed='';try{agreed=localStorage.getItem(AGREEKEY)||''}catch(e){}
@@ -2118,26 +2203,23 @@ function showAgreement(force){
   if(!document.body||!document.body.appendChild)return;
   var wrap=document.createElement('div');if(!wrap.querySelector)return;wrap.className='modalwrap';wrap.id='agreement-modal';
   wrap.innerHTML='<div class="modalcard" role="dialog" aria-modal="true" aria-label="Privacy agreement">'
-    +'<h2>Privacy agreement</h2>'
+    +'<h2>Cookie & privacy info</h2>'
     +'<p>Progression works without an account. Your checklist is stored in your browser unless you choose to sync/share it.</p>'
     +'<ul><li><strong>Public summary</strong> is separate and off unless you turn it on.</li>'
-    +'<li><strong>Data-sharing support</strong> (sharing/selling data to companies/data brokers to fund the app) is separate, off by default, and revocable.</li>'
-    +'<li>No ads are planned. A premium plan may be offered later.</li>'
-    +'<li>When accounts launch, private checklist data will live in a private repository/backend, not the public catalog repo.</li></ul>'
-    +'<label class="checkline"><input type="checkbox" id="agree-check"> <span>I agree to the privacy terms above.</span></label>'
-    +'<p><button class="btn" id="agree-btn" type="button" disabled>I agree</button> '
-    +'<button class="btn" id="agree-local" type="button">Continue local-only</button></p></div>';
+    +'<li><strong>Data sharing</strong> is separate, off by default, and revocable.</li>'
+    +'<li>No ads are planned.</li></ul>'
+    +'<p>🍪 Cookies: only a sign-in session cookie if you sign in with Google. Your checklist lives in browser storage. No ad or tracking cookies.</p>'
+    +'<p><a href="#" id="opt-link">Opt in / opt out of data sharing</a></p>'
+    +'<p><button class="btn" id="agree-local" type="button">OK</button></p></div>';
   document.body.appendChild(wrap);
-  var check=wrap.querySelector('#agree-check'),btn=wrap.querySelector('#agree-btn');
-  check.addEventListener('change',function(){btn.disabled=!check.checked});
-  btn.addEventListener('click',function(){
-    try{localStorage.setItem(AGREEKEY,JSON.stringify({version:1,at:new Date().toISOString()}))}catch(e){}
-    wrap.remove();
-  });
+
   wrap.querySelector('#agree-local').addEventListener('click',function(){wrap.remove()});
+  var ol=wrap.querySelector('#opt-link');if(ol)ol.addEventListener('click',function(ev){ev.preventDefault();wrap.remove();
+    document.getElementById('settings-open').click();
+    var pc=document.getElementById('privacy-choices');if(pc)pc.scrollIntoView({behavior:'smooth'})});
 }
 document.getElementById('menu-privacy').addEventListener('click',function(){showAgreement(true)});
-showAgreement(false);
+/* cookie bar shows info; no yes/no agreement */
 
 /* collapsible settings sections + faded-tabs arrow */
 (function(){
@@ -2147,11 +2229,8 @@ showAgreement(false);
     panel.dataset.collapsed='1';
     Array.prototype.slice.call(panel.querySelectorAll('h2')).forEach(function(h){
       var t=h.textContent.trim();
-      if(t==='Menu')h.remove();
-      else if(t.indexOf('Settings')===-1){var h3=document.createElement('h3');h3.textContent=t;h.parentNode.replaceChild(h3,h)}
+      if(t.indexOf('Settings')===-1){var h3=document.createElement('h3');h3.textContent=t;h.parentNode.replaceChild(h3,h)}
     });
-    var nav=panel.querySelector('nav'),menuMsg=document.getElementById('menu-msg');
-    if(nav){var more=document.createElement('h3');more.textContent='More';panel.appendChild(more);panel.appendChild(nav);if(menuMsg)panel.appendChild(menuMsg)}
     var kids=Array.prototype.slice.call(panel.children),cur=null;
     kids.forEach(function(el){
       if(el.tagName==='H3'){
@@ -2162,8 +2241,10 @@ showAgreement(false);
     });
   }
   if(panel){
-    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['Groups','Groups'],['Recommendations','Recommendations'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export'],['Progress Domains','Progress Domains']];
+    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['Groups','Groups'],['Recommendations','Recommendations'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
     function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):document.querySelector('details[aria-label="'+id+'"]')}
+    var exp=document.getElementById('settings-experimental');
+    var expTargets={'Community':1,'Recommendations':1};
     function placeTiles(){
       var main=document.getElementById(prefs.tilePosition==='bottom'?'main-tiles':'main-tiles-top');
       var tabsEl=document.getElementById('tabs');
@@ -2174,12 +2255,18 @@ showAgreement(false);
       TILES.forEach(function(t){
         var el=tileEl(t[0]);if(!el)return;
         if(prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1){main.appendChild(el);if(el.tagName==='DETAILS')el.open=false;var inner=el.querySelector&&el.querySelector('details');if(inner)inner.open=false}
+        else if(exp&&expTargets[t[0]])exp.appendChild(el);
         else panel.appendChild(el);
       });
+      if(exp){
+        var voting=document.querySelector('details[aria-label="Voting"]');
+        if(voting)exp.appendChild(voting);
+        panel.appendChild(exp);
+      }
     }
     var posSel=document.getElementById('pref-tile-position');
     if(posSel){posSel.value=prefs.tilePosition||'top';posSel.addEventListener('change',function(){prefs.tilePosition=this.value;savePrefs();placeTiles()})}
-    if(!prefs.tilesVersion){prefs.tilesVersion=1;prefs.mainTiles=prefs.mainTiles||[];if(prefs.mainTiles.indexOf('Your profile')===-1)prefs.mainTiles.push('Your profile');savePrefs()}
+    if(prefs.tilesVersion!==3){prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'});prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
     var picker=document.getElementById('main-tiles-picker');
     if(picker){
       picker.innerHTML=TILES.map(function(t){
@@ -2238,14 +2325,12 @@ showAgreement(false);
 
 
 /* donate: set DONATE_URL to Jared's PayPal business / PayPal.me link */
-var DONATE_URL='';
+var DONATE_URL='https://www.paypal.com/ncp/payment/PS6YWDMTP3TNQ';
 document.querySelectorAll('[data-donate]').forEach(function(b){
   b.addEventListener('click',function(){
     if(DONATE_URL){window.open(DONATE_URL,'_blank','noopener');return}
     var m=document.getElementById('donate-msg');
-    if(m)m.textContent='Donations open soon — thank you for wanting to support Progression.';
-    var mm=document.getElementById('menu-msg');
-    if(mm)mm.textContent='Donations open soon — thank you for wanting to support Progression.';
+    if(m)m.textContent='Donations open soon. Thank you for wanting to support Progression.';
   });
 });
 
