@@ -229,7 +229,7 @@ table.badges .bname{white-space:normal}.cardstats{gap:16px}#p-msg{left:auto;righ
       <h1>Progression App</h1>
       <p class="sub">Track your progress, share it with friends.</p>
     </div>
-    <div class="topactions"><button class="btn iconbtn" id="settings-open" type="button" aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu">⚙</button>
+    <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Sign in">👤 Sign in</button><button class="btn iconbtn" id="settings-open" type="button" aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu">⚙</button>
     <button class="btn iconbtn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel" aria-label="Share" title="Share">↗</button></div>
   </header>
   <section class="dim sharepanel" id="share-panel" aria-label="Share" hidden>
@@ -2084,6 +2084,9 @@ function refreshAuth(){
   if(btn)btn.innerHTML=prefs.demoUser?esc(prefs.demoUser.slice(0,1).toUpperCase()):'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   if(btn)btn.title=prefs.demoUser?('Signed in (prototype) as '+prefs.demoUser):'Sign in';
   document.getElementById('auth-signout').hidden=!prefs.demoUser;
+  var chip=document.getElementById('signin-chip');
+  if(chip){chip.textContent=prefs.googleUser?('✓ '+(prefs.googleUser.split(' ')[0])):'👤 Sign in';
+    chip.title=prefs.googleUser?('Signed in as '+prefs.googleUser+' — tap for account'):'Sign in';}
   document.getElementById('auth-msg').textContent=prefs.demoUser
     ?'Prototype signed in as '+prefs.demoUser+' in this browser only. Preferences/order are saved locally.'
     :'Not signed in. Your checklist still works locally.';
@@ -2128,6 +2131,9 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
   bar.querySelector('#cookie-privacy').addEventListener('click',function(ev){ev.preventDefault();showAgreement(true)});
 })();
 refreshAuth();
+document.getElementById('signin-chip').addEventListener('click',function(){
+  document.getElementById('settings-open').click();
+  var p=document.getElementById('auth-panel');if(p){p.hidden=false;p.scrollIntoView({behavior:'smooth'})}});
 /* checklist at the top: move tabs/checklist above domains/profile/community */
 (function(){
   if(!document.querySelector)return;
