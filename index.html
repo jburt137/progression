@@ -223,6 +223,7 @@ header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(9
 .item-meta{display:grid;grid-template-columns:1fr 1fr}.item-meta label:last-child{grid-column:1/-1}.item-meta input[type=date]{width:100%}
 table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;gap:14px;scrollbar-width:thin;padding-bottom:8px}.cardstats>div{flex:0 0 auto;min-width:8.5rem}.cardstats-old{gap:16px}#p-msg{left:auto;right:0}}
 .seg{display:inline-flex}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:.6rem 0 0 .6rem}.seg .btn:last-child{border-radius:0 .6rem .6rem 0;margin-left:-1px}.seg .btn[aria-pressed=true]{background:linear-gradient(180deg,#4b7096,#334f6d);color:#fff;border-color:#2a435d}
+header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0;z-index:8;background:var(--bg)}body.freeze-header .table-wrap{max-height:70vh;overflow:auto}body.freeze-header table.advtable thead th{position:sticky;top:0;z-index:8}
 </style>
 </head>
 <body>
@@ -276,6 +277,7 @@ table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;g
 
     <h3>Appearance</h3>
     <p><button class="btn" id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button></p>
+<p><label class="chk"><input type="checkbox" id="pref-freeze-header"> Freeze table headers</label></p>
     <h3>Content filters</h3>
     <p class="muted">Remove things you don't want to see. Applies to every list.</p>
     <label class="checkline"><input type="checkbox" id="pref-hide-rated"> <span>Hide R / TV-MA movies &amp; shows</span></label>
@@ -1973,7 +1975,7 @@ var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scri
 var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney-pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007','disney-pixar':'Disney/Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:''};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -2029,6 +2031,7 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
   if(!prefs.enabledCatalogs.length)prefs.enabledCatalogs=[id];
   savePrefs();render();
 });
+var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.freezeHeader;document.body.classList&&document.body.classList.toggle('freeze-header',!!prefs.freezeHeader);fh.addEventListener('change',function(){prefs.freezeHeader=fh.checked;savePrefs();document.body.classList&&document.body.classList.toggle('freeze-header',fh.checked);});}
 var hr=document.getElementById('pref-hide-rated');if(hr){hr.checked=!!prefs.hideRated;hr.addEventListener('change',function(){prefs.hideRated=hr.checked;savePrefs();render()})}
 [['pref-hide-mature','hideMature'],['pref-hide-teen','hideTeen'],['pref-hide-evil','hideEvil']].forEach(function(p){var el=document.getElementById(p[0]);if(el){el.checked=!!prefs[p[1]];el.addEventListener('change',function(){prefs[p[1]]=el.checked;savePrefs();render()})}});
 
