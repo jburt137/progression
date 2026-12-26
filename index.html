@@ -1822,7 +1822,6 @@ function showViewingBanner(){
   var main=document.querySelector('main')||document.body;main.insertBefore(b,main.firstChild);
   b.querySelector('#viewing-adopt').addEventListener('click',function(){
     if(viewingProfile&&viewingProfile.id){profileId=viewingProfile.id;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
-    progress={};meta={};save();saveMeta();
   viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
     profile.storeInfo=true;syncProfileInputs();saveProfile();render();showViewingBanner();
   });
@@ -1831,7 +1830,6 @@ function showViewingBanner(){
       var bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null');
       if(bk){progress=bk.progress||{};meta=bk.meta||{};profile=bk.profile||profile;if(bk.profileId){profileId=bk.profileId;localStorage.setItem(PIDKEY,profileId)}}
     }catch(e){}
-    progress={};meta={};save();saveMeta();
   viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
     syncProfileInputs();saveProfile();saveMeta();save();render();showViewingBanner();
   });
@@ -1929,7 +1927,6 @@ document.getElementById('restore-backup').addEventListener('click',function(){
     try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
     progress=bk.progress||{};meta=bk.meta||{};profile=bk.profile||profile;
     if(bk.profileId){profileId=bk.profileId;localStorage.setItem(PIDKEY,profileId)}
-    progress={};meta={};save();saveMeta();
   viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
     syncProfileInputs();saveProfile();saveMeta();save();render();showViewingBanner();
     msg.textContent='Local backup restored: '+n+' checked entries.';
@@ -1943,7 +1940,7 @@ document.getElementById('restore-cloud-backup').addEventListener('click',functio
     msg.textContent='Restoring cloud backup…';
     fetch('/api/restore-backup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:id})})
     .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-    .then(function(res){msg.textContent=res.ok?('Cloud backup restored. Load profile '+id.slice(0,8)+'… to view it.'):('Restore failed: '+((res.j&&res.j.error)||'unknown'))})
+    .then(function(res){if(res.ok){msg.textContent='Cloud backup restored. Loading it…';loadCloudProfile((res.j&&res.j.profileId)||id,msg)}else msg.textContent='Restore failed: '+((res.j&&res.j.error)||'unknown')})
     .catch(function(){msg.textContent='Restore failed — please retry.'});
   });
 });
