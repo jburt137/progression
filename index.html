@@ -2617,7 +2617,7 @@ document.getElementById('settings-panel').addEventListener('click',function(ev){
   document.getElementById('auth-msg').textContent=b.dataset.auth+' sign-in is not available yet. Google works now.';
 });
 document.getElementById('auth-signout').addEventListener('click',function(){
-  try{var _a=localStorage.getItem('progression-account')||'';if(_a)localStorage.setItem('progression-acct-data:'+_a,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile}));localStorage.removeItem('progression-account')}catch(e){}
+  try{var _a=localStorage.getItem('progression-account')||'';if(_a)localStorage.setItem('progression-acct-data:'+_a,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs}));localStorage.removeItem('progression-account')}catch(e){}
   progress={};meta={};profile={name:'',city:'',region:'',storeInfo:false};try{localStorage.setItem(KEY,'{}');localStorage.setItem(MKEY,'{}');localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}
   prefs.demoUser='';prefs.googleUser='';prefs.picture='';prefs.accountId='';savePrefs();
   groupState={loaded:false,loading:false,me:null,myGroups:[],pendingGroups:[],publicGroups:[],error:''};
@@ -2667,9 +2667,9 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched||!Object.keys(progress).some(function(k){return progress[k]})){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;savePrefs();refreshAuth();if(window.placeTiles)window.placeTiles()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_scope=prefs.shareScope;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;if(!prefs.shareScope||prefs.shareScope==='private')prefs.shareScope=_scope||prefs.shareScope;savePrefs();refreshAuth();if(window.placeTiles)window.placeTiles()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
-        if(d.profile){Object.assign(profile,d.profile);syncProfileInputs();saveProfile()}
+        if(d.profile){var _nm=profile.name;Object.assign(profile,d.profile);if(!profile.name)profile.name=_nm;syncProfileInputs();saveProfile()}
         render()}
       pushPrivate();
       return refreshGroups();
