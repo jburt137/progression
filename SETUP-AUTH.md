@@ -53,6 +53,18 @@ private repo. No email/IP/full name in public summaries, ever.
 5. Switch app from Development to Live when ready; email permission may need
    Meta app review — we can launch with public_profile only.
 
+## 3b. Microsoft login (free — Microsoft Entra ID)
+
+1. portal.azure.com → **Microsoft Entra ID** → **App registrations** → **New registration**.
+2. Name: `Progression`.
+3. Supported account types: **Accounts in any organizational directory (Any Microsoft Entra ID tenant - Multitenant) and personal Microsoft accounts (e.g. Skype, Xbox)** (uses the `common` endpoint).
+4. Redirect URI (Platform: **Web**):
+   - `https://progressionapp.pages.dev/api/auth/callback/microsoft`
+   - `https://progression-9ma.pages.dev/api/auth/callback/microsoft`
+5. Copy **Application (client) ID** into Cloudflare encrypted var `MICROSOFT_CLIENT_ID`.
+6. Go to **Certificates & secrets** → **New client secret**, copy the **Value** into Cloudflare encrypted var `MICROSOFT_CLIENT_SECRET`.
+7. (Optional) Set `MICROSOFT_TENANT_ID` (defaults to `common`; set `consumers` for personal Microsoft accounts only). Redeploy.
+
 ## 4. Apple login — DEFERRED Dec 24, 2026 (Jared: skip the $99/year fee for now; Google + Facebook only)
 
 1. developer.apple.com → enroll (required for Sign in with Apple on the web).

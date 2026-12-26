@@ -14,6 +14,7 @@ assert(html.includes('id="theme-toggle"'), 'theme toggle exists (in Settings)');
 
 // Sign-in: Google + Facebook only; Apple skipped (no $99/yr fee).
 assert(html.includes('data-auth="Google"') && html.includes('Log In With Google'), 'Google sign-in present with Log In With label');
+assert(html.includes('data-auth="Microsoft"') && html.includes('Log In With Microsoft'), 'Microsoft sign-in present with Log In With label');
 assert(html.includes('data-auth="Facebook"') && html.includes('Log In With Facebook'), 'Facebook sign-in present with Log In With label');
 assert(!html.includes('data-auth="Apple"'), 'Apple sign-in should stay removed');
 

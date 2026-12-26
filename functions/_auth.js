@@ -168,7 +168,7 @@ export async function recordSignIn(env, request, { accountId, provider, sid, now
   const dateStr = iso.slice(0, 10);
   const ctx = parseClientContext(request);
   const ipHash = await hashIp(env, clientIp(request));
-  const prov = provider === 'facebook' ? 'facebook' : 'google';
+  const prov = provider === 'facebook' ? 'facebook' : (provider === 'microsoft' ? 'microsoft' : 'google');
   const sessionId = sid || ('ses_' + randomToken(12));
 
   try {
@@ -230,7 +230,7 @@ export async function touchSession(env, user, request, { now, endReason } = {}) 
   const iso = ts.toISOString();
   const dateStr = iso.slice(0, 10);
   const sid = typeof user.sid === 'string' && user.sid ? user.sid : null;
-  const provider = user.provider || (String(user.sub).startsWith('facebook:') ? 'facebook' : 'google');
+  const provider = user.provider || (String(user.sub).startsWith('facebook:') ? 'facebook' : (String(user.sub).startsWith('microsoft:') ? 'microsoft' : 'google'));
   const isLogout = endReason === 'logout';
 
   try {
