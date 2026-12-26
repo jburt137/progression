@@ -199,6 +199,10 @@
     "dune/movies-tv/dune-part-one",
     "dune/movies-tv/dune-part-two",
     "final-fantasy/video-games/final-fantasy-i",
+    "final-fantasy/video-games/final-fantasy-ii",
+    "final-fantasy/video-games/final-fantasy-iii",
+    "final-fantasy/video-games/final-fantasy-iv",
+    "final-fantasy/video-games/final-fantasy-v",
     "foo-fighters/albums/foo-fighters",
     "foo-fighters/albums/the-colour-and-the-shape",
     "harry-potter/movies/fantastic-beasts-and-where-to-find-them",
@@ -3312,6 +3316,26 @@
       "firstDate": "2026-12-26",
       "lastDate": "2026-12-26",
       "times": 1
+    },
+    "final-fantasy/video-games/final-fantasy-ii": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
+    },
+    "final-fantasy/video-games/final-fantasy-iii": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
+    },
+    "final-fantasy/video-games/final-fantasy-iv": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
+    },
+    "final-fantasy/video-games/final-fantasy-v": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
     }
   },
   "summary": [
@@ -3455,8 +3479,8 @@
       "domains": [
         "saga-progress"
       ],
-      "pct": 5,
-      "done": 1,
+      "pct": 25,
+      "done": 5,
       "total": 20
     },
     {
@@ -4559,5 +4583,5 @@
     }
   ],
   "submittedAt": "2026-12-25T23:07:22.378Z",
-  "updatedAt": "2026-12-26T23:05:49.013Z"
+  "updatedAt": "2026-12-26T23:07:51.414Z"
 }
