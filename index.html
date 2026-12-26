@@ -491,7 +491,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="main-tiles-top"></div>
   <div id="main-groups" hidden><details class="dim" open><summary class="sechead"><h2><span class="ms" aria-hidden="true">groups</span> My Groups</h2><span class="muted" id="main-groups-count"></span><span class="secchev" aria-hidden="true">chevron_right</span></summary><div id="main-groups-body"></div></details></div>
   <div id="group-invite"></div>
-  <h2 id="lists-header" style="margin:16px 0 8px">My Lists</h2><nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
+  <h2 id="lists-header" style="margin:16px 0 8px">My Catalogs</h2><nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
   <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" style="font-size:12px;padding:0 12px;min-height:40px;border-radius:9999px;white-space:nowrap" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show All</button><select id="tabs-sort" aria-label="Sort lists" style="border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="default">Sort</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="most">High to Low</option><option value="least">Low to High</option></select><select id="domains-btn" aria-label="Domains" style="max-width:110px;border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="all">Domains</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true"><span class="ms" aria-hidden="true">checklist</span> Items</button>
@@ -1552,7 +1552,7 @@ function renderTabs(st){
   document.getElementById('tabs').innerHTML=vis.length?vis.map(function(u){
     var lbl=(typeof prefs!=='undefined'&&prefs.labelMode==='abbr'&&ABBR[u.id])?ABBR[u.id]:((typeof prefs!=='undefined'&&prefs.labelMode==='both'&&ABBR[u.id]&&ABBR[u.id]!==u.name)?u.name+' ('+ABBR[u.id]+')':u.name);
     return '<button data-u="'+esc(u.id)+'" aria-selected="'+(u.id===current)+'" title="'+esc(u.name)+'">'+esc(lbl)+'</button>';
-  }).join('')+'<button data-add-more="1" aria-selected="false" title="Add more lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button>':'<span class="muted">No catalogs in this domain yet.</span>';
+  }).join('')+'<button data-add-more="1" aria-selected="false" title="Add more lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button>':'<span class="muted">None selected, see Settings</span>';
 }
 function entryMatches(e,q){
   if(!q)return true;
@@ -1802,7 +1802,7 @@ function render(){
   document.getElementById('mode-stats').setAttribute('aria-selected',String(isStats));
   if(!u||!inDomain(u)){
     document.getElementById('summary').innerHTML='';
-    document.getElementById('dims').innerHTML='<p class="empty">No catalogs in this domain yet. This front door is open: propose the first catalog for it in a pull request (see CONTRIBUTING.md).</p>';
+    document.getElementById('dims').innerHTML='<p class="empty">None selected, see Settings This front door is open: propose the first catalog for it in a pull request (see CONTRIBUTING.md).</p>';
     document.getElementById('stats-view').innerHTML='';
     return;
   }
