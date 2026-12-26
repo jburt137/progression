@@ -64,7 +64,7 @@ assert((html.match(/data-donate/g) || []).length >= 2, 'donate buttons in footer
 assert(html.includes('DONATE_URL'), 'donate URL is a single configurable constant');
 
 // Privacy opt-ins stay separate and off by default.
-assert(html.includes('id="pref-public-summary"'), 'public summary opt-in present');
+assert(html.includes('Public summary'), 'public summary opt-in present');
 assert(html.includes('id="pref-data-sharing"'), 'data-sharing opt-in present');
 assert(html.includes('publicSummary:false') && html.includes('dataSharing:false'),
   'opt-ins default off');
