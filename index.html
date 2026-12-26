@@ -262,7 +262,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2>⚙ Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.0 Alpha</span> <button class="btn" id="settings-close" type="button" aria-label="Close settings" style="float:right">✕</button></h2>
+    <h2>⚙ Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.1 Alpha</span> <button class="btn" id="settings-close" type="button" aria-label="Close settings" style="float:right">✕</button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2>Sign in &amp; Sync</h2><span class="secchev">▸</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -442,7 +442,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   </details>
 
   <details class="dim" aria-label="Contribute">
-    <summary class="sechead"><h2>＋ Contribute</h2><span class="secchev">▸</span></summary>
+    <summary class="sechead"><h2>＋ Help &amp; Contribute</h2><span class="secchev">▸</span></summary>
     <details class="dim"><summary class="sechead"><h2>Help / FAQ</h2><span class="secchev">▸</span></summary>
     <p><strong>Sync not working?</strong> Sign in, pick Private groups or Community in Privacy choices, then Sync now.</p>
     <p><strong>Progress missing?</strong> Check you are signed in to the same account. Try Reset &amp; Restore Options, Restore local/cloud backup.</p>
@@ -2585,7 +2585,7 @@ var _sc=document.getElementById('signin-consent');if(_sc)_sc.addEventListener('c
 var _hs=document.getElementById('help-submit');if(_hs){var _hp=document.getElementById('help-profile-id');if(_hp)_hp.value=profileId;var _hn=document.getElementById('help-name');if(_hn)_hn.value=profile.name||'';
 _hs.addEventListener('click',function(){var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bd=document.getElementById('help-body').value.trim();
 if(!pid||!nm||!bd){document.getElementById('help-msg').textContent='Profile ID, display name, and description are required. Email is optional.';return}
-var body='Profile ID: '+pid+'\nDisplay name: '+nm+'\nEmail: '+(em||'(none)')+'\nApp: 0.1.0 Alpha\nSharing: '+(prefs.shareScope||'private')+'\n\n'+bd;
+var body='Profile ID: '+pid+'\nDisplay name: '+nm+'\nEmail: '+(em||'(none)')+'\nApp: 0.1.1 Alpha\nSharing: '+(prefs.shareScope||'private')+'\n\n'+bd;
 fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd})}).then(function(r){return r.json()}).then(function(res){document.getElementById('help-msg').textContent=res&&res.ok?'Help ticket sent. Thank you.':'Could not send ticket. Try again.'}).catch(function(){document.getElementById('help-msg').textContent='Could not send ticket. Try again.'})})}
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
 function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
@@ -2789,7 +2789,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     });
   }
   if(panel){
-    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['my-groups','My Groups'],['Groups','Manage Groups'],['Recommendations','Recommendations'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
+    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['my-groups','My Groups'],['Groups','Manage Groups'],['Recommendations','Recommendations'],['Contribute','Help & Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
     function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):(id==='my-groups'?document.getElementById('main-groups'):document.querySelector('details[aria-label="'+id+'"]'))}
     var exp=document.getElementById('settings-experimental');
     var expTargets={'Community':1,'Recommendations':1};
