@@ -79,7 +79,7 @@ header.topbar{align-items:center}
 #tabs-fade-arrow-left{position:absolute;left:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(270deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:flex-start;padding-left:2px;z-index:2}
 #tabs-position{font-size:.85em}
 #tabs-fade-arrow{position:absolute;right:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(90deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;padding-right:2px;z-index:2}
-details.setsec{border-top:1px solid var(--border);padding:6px 0}
+details.setsec{background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:10px 14px;margin:10px 0;box-shadow:var(--shadow)}
 details.setsec>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:8px 0;list-style:none}
 details.setsec>summary::-webkit-details-marker{display:none}
 details.setsec>summary::after{content:' ▸';float:right}
@@ -262,20 +262,21 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2>⚙ Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.0 Alpha</span> <button class="btn" id="settings-close" type="button" aria-label="Close settings" style="float:right">✕</button></h2>
+    <h2>⚙ Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.1 Alpha</span> <button class="btn" id="settings-close" type="button" aria-label="Close settings" style="float:right">✕</button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2>Sign in &amp; Sync</h2><span class="secchev">▸</span></summary>
     <p class="muted">Sync privately across devices.</p>
     <div class="authgrid">
-      <p><strong>Who can see my list?</strong></p>
-      <label class="checkline"><input type="radio" name="share-scope-signin" value="private"> <span>Only me (anonymous outside groups)</span></label>
-      <label class="checkline"><input type="radio" name="share-scope-signin" value="groups"> <span>Private groups + dev team (required to sign in)</span></label>
-      <label class="checkline"><input type="radio" name="share-scope-signin" value="community"> <span>Community (includes groups)</span></label>
+      <p class="muted">Note: to sign in, select the group sharing or community sharing option below the sign in buttons.</p>
       <button class="btn" type="button" data-auth="Google">Continue with Google</button>
       <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
       
       <button class="btn" type="button" id="auth-signout">Sign out</button>
       <button class="btn" type="button" id="sync-now">⟳ Sync now</button>
+      <p><strong>Who can see my list?</strong></p>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="private"> <span>Only me (anonymous outside groups)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="groups"> <span>Private groups + dev team (required to sign in)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="community"> <span>Community (includes groups)</span></label>
     </div>
     <p class="muted" id="auth-msg" role="status"></p>
   </details>
@@ -377,7 +378,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   </section>
 
   <details class="dim" aria-label="Your profile">
-    <summary class="sechead"><h2>◎ Profile <span class="muted">(optional)</span></h2><span class="secchev">▸</span></summary>
+    <summary class="sechead"><h2>◎ Profile &amp; Recovery</h2><span class="secchev">▸</span></summary>
     <p class="muted">Name &amp; location for your summary card.</p>
     <div class="profilegrid">
       <label>Name<input type="text" id="p-name" maxlength="40" placeholder="e.g. Bookwyrm" autocomplete="off"></label>
@@ -441,7 +442,19 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   </details>
 
   <details class="dim" aria-label="Contribute">
-    <summary class="sechead"><h2>＋ Contribute</h2><span class="secchev">▸</span></summary>
+    <summary class="sechead"><h2>＋ Get Help &amp; Contribute</h2><span class="secchev">▸</span></summary>
+    <details class="dim"><summary class="sechead"><h2>Get Help</h2><span class="secchev">▸</span></summary>
+    <p><strong>Sync not working?</strong> Sign in, pick Private groups or Community in Privacy choices, then Sync now.</p>
+    <p><strong>Progress missing?</strong> Check you are signed in to the same account. Try Reset &amp; Restore Options, Restore local/cloud backup.</p>
+    <p><strong>Groups?</strong> Private groups need sign-in. Owner approves join requests in Manage Groups.</p>
+    <p><strong>Sharing?</strong> Only me is anonymous outside groups. Community shows name and progress to all users.</p>
+    <h3>Submit a help ticket</h3>
+    <label>Profile ID (required)<input type="text" id="help-profile-id" required></label>
+    <label>Display name (required)<input type="text" id="help-name" required></label>
+    <label>Email (optional)<input type="email" id="help-email"></label>
+    <label>Message (required)<textarea id="help-body" rows="6" placeholder="Describe the problem, steps, device/browser" required></textarea></label>
+    <p><button class="btn" type="button" id="help-submit">Submit help ticket</button></p>
+    <p class="muted" id="help-msg" role="status"></p></details>
     <p><button class="btn" type="button" data-donate>♥ Donate</button> <a class="btn" id="feature-request" target="_blank" rel="noopener">✎ Feature request</a></p><p class="muted">Suggest an item or progression (<a href="CONTRIBUTING.md">guide</a>).</p>
     <details>
       <summary>＋ Item</summary>
@@ -2569,6 +2582,11 @@ document.querySelectorAll('input[name="share-scope"],input[name="share-scope-sig
 });
 var _pgs=document.getElementById('pref-private-groups-sharing');if(_pgs)_pgs.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();refreshAuth();document.getElementById('settings-msg').textContent=this.checked?'Private groups + dev team sharing ON.':'Private groups + dev team sharing OFF.'});
 var _sc=document.getElementById('signin-consent');if(_sc)_sc.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();var p=document.getElementById('pref-private-groups-sharing');if(p)p.checked=this.checked;refreshAuth()});
+var _hs=document.getElementById('help-submit');if(_hs){var _hp=document.getElementById('help-profile-id');if(_hp)_hp.value=profileId;var _hn=document.getElementById('help-name');if(_hn)_hn.value=profile.name||'';
+_hs.addEventListener('click',function(){var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bd=document.getElementById('help-body').value.trim();
+if(!pid||!nm||!bd){document.getElementById('help-msg').textContent='Profile ID, display name, and description are required. Email is optional.';return}
+var body='Profile ID: '+pid+'\nDisplay name: '+nm+'\nEmail: '+(em||'(none)')+'\nApp: 0.1.1 Alpha\nSharing: '+(prefs.shareScope||'private')+'\n\n'+bd;
+fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd})}).then(function(r){return r.json()}).then(function(res){document.getElementById('help-msg').textContent=res&&res.ok?'Help ticket sent. Thank you.':'Could not send ticket. Try again.'}).catch(function(){document.getElementById('help-msg').textContent='Could not send ticket. Try again.'})})}
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
 function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
 function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
@@ -2771,7 +2789,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     });
   }
   if(panel){
-    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['my-groups','My Groups'],['Groups','Manage Groups'],['Recommendations','Recommendations'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
+    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['my-groups','My Groups'],['Groups','Manage Groups'],['Recommendations','Recommendations'],['Contribute','Get Help & Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
     function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):(id==='my-groups'?document.getElementById('main-groups'):document.querySelector('details[aria-label="'+id+'"]'))}
     var exp=document.getElementById('settings-experimental');
     var expTargets={'Community':1,'Recommendations':1};
