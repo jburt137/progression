@@ -2504,7 +2504,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
             var cb=picker&&picker.querySelector('input[data-tile="'+t[0]+'"]');if(cb)cb.checked=false;
             placeTiles();
           });
-          (t[0]==='current-profile'?el:(el.tagName==='DETAILS'?el:(el.querySelector(':scope > details')||el))).appendChild(row);
+          (el.tagName==='DETAILS'?el:(el.querySelector(':scope > details')||el)).appendChild(row);
         }
         else if(exp&&expTargets[t[0]])exp.appendChild(el);
         else panel.appendChild(el);
