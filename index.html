@@ -324,7 +324,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <h3>Main page tiles</h3>
     <p class="muted">Choose which tiles show on the main page, and whether each goes to the top or bottom. Unchecked tiles stay here in Settings.</p>
     <div id="main-tiles-picker"></div>
-    <details class="dim" aria-label="Groups"><summary class="sechead"><h2>👥 Edit Groups <button type="button" class="btn" id="groups-info-btn" aria-label="About local vs server groups">ℹ</button></h2><span class="secchev">▸</span></summary>
+    <details class="dim" aria-label="Groups"><summary class="sechead"><h2>👥 Manage Groups <button type="button" class="btn" id="groups-info-btn" aria-label="About local vs server groups">ℹ</button></h2><span class="secchev">▸</span></summary>
     <p class="muted" id="groups-info" hidden><strong>Local groups</strong> live only in this browser (per account): a private list of people you picked. Nobody else sees the group; leaving/deleting affects only you. <strong>Private server groups</strong> (☁ Move to server, sign in first) are stored on the private server: members, leave, and rejoin requests are real, and the owner approves rejoins. Either way, a member's name/% shows only if they share to groups or Community.</p>
     <div class="peoplebar"><input type="text" id="group-name" placeholder="Group name (e.g. Family)" maxlength="60" aria-label="Group name"><select id="group-visibility" aria-label="Group visibility"><option value="private">Private</option><option value="public">Public</option></select><button class="btn" id="group-create" type="button">＋ Create group</button></div>
     <div id="groups"></div>
@@ -737,7 +737,7 @@ function renderGroups(){
   var el=document.getElementById('groups');if(!el)return;
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
   if(!groups.length){el.innerHTML='<p class="empty">No groups yet. Create one above.</p>';return}
-  el.innerHTML=groups.map(function(g,gi){var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);
+  el.innerHTML=groups.map(function(g,gi){if(g.members.indexOf(profileId)===-1&&g.ownerProfileId!==profileId)return '';var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);
     var members=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0]||(memberProfileCache[k]&&!memberProfileCache[k].unknownSharing?memberProfileCache[k]:null);
       if(!p&&k!==profileId)fetchMemberProfile(k);
@@ -750,7 +750,7 @@ function renderGroups(){
     var options=all.filter(function(p){return g.members.indexOf(personKey(p))===-1}).map(function(p){
       return '<option value="'+esc(personKey(p))+'">'+esc(p.profile.name||'Anonymous')+(p.profile.city?' ('+esc(p.profile.city)+')':'')+'</option>';
     }).join('');
-    return '<div class="personcard" style="padding:10px"><strong>'+esc(g.name)+'</strong> <span class="muted">('+g.members.length+' people)</span>'
+    return '<div class="personcard" style="padding:10px"><strong>'+esc(g.name)+'</strong> <span class="muted">('+(g.visibility==='public'?'🌐 Public':'🔒 Private')+' · '+g.members.length+' people)</span>'
       +(isAdmin?' <button type="button" class="btn" data-group-delete="'+gi+'">Delete group</button>':'')
       +(g.serverId?' <span class="muted">☁ server group</span>':(isAdmin?' <button type="button" class="btn" data-group-migrate="'+gi+'">☁ Move to server</button>':''))
       +' <label class="checkline" style="display:inline-flex"><input type="checkbox" data-group-main="'+gi+'" '+(g.onMain===false?'':'checked')+'> <span>Show on main page</span></label>'
@@ -2476,7 +2476,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     });
   }
   if(panel){
-    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['my-groups','My Groups'],['Groups','Edit Groups'],['Recommendations','Recommendations'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
+    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['my-groups','My Groups'],['Groups','Manage Groups'],['Recommendations','Recommendations'],['Contribute','Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
     function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):(id==='my-groups'?document.getElementById('main-groups'):document.querySelector('details[aria-label="'+id+'"]'))}
     var exp=document.getElementById('settings-experimental');
     var expTargets={'Community':1,'Recommendations':1};
