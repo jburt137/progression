@@ -356,7 +356,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <h3>Best list</h3><div id="vote-lists"></div>
     </details>
     <h3 id="privacy-choices">Privacy choices: opt in / opt out</h3>
-    <label class="checkline"><input type="checkbox" id="pref-public-summary"> <span><strong>Public summary</strong>: show my name/city and percentages in Community.</span></label>
+    <p class="muted">Sharing is controlled by “Share this Profile Info” in Profile above.</p>
     <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Share my data</strong>: off by default, no ads either way, turn off anytime.</span></label>
     <p><strong>Who can see my list?</strong></p>
     <label class="checkline"><input type="radio" name="share-scope" value="private"> <span>Only me</span></label>
@@ -2296,17 +2296,8 @@ function togglePanel(id,btn){
 document.getElementById('settings-open').addEventListener('click',function(){
   var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
     renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
-    document.getElementById('pref-public-summary').checked=!!(profile&&profile.storeInfo);
     document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;
   }
-});
-document.getElementById('pref-public-summary').addEventListener('change',function(){
-  prefs.publicSummary=this.checked;savePrefs();
-  profile.storeInfo=this.checked;saveProfile();syncProfileInputs();
-  document.getElementById('settings-msg').textContent=this.checked
-    ?'You will appear in Community and auto-sync your public summary.'
-    :'Community off: you will not be added to Community and public sync stops.';
-  if(this.checked)submitProfileToCloud(false);
 });
 document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
     r.checked=(prefs.shareScope||'private')===r.value;
