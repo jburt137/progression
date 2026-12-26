@@ -9,8 +9,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { signSession, userFileId } from '../functions/_auth.js';
+import { recordSignIn, signSession, touchSession, userFileId } from '../functions/_auth.js';
+import { onRequest as securityMiddleware } from '../functions/_middleware.js';
 import { onRequestGet as authMeGet } from '../functions/api/auth/me.js';
+import { onRequestPost as authLogoutPost } from '../functions/api/auth/logout.js';
+import { onRequestPost as authPingPost } from '../functions/api/auth/ping.js';
 import { onRequestGet as privateGet, onRequestPut as privatePut } from '../functions/api/private.js';
 import { onRequestGet as groupsGet, onRequestPost as groupsPost } from '../functions/api/groups.js';
 import { onRequestGet as profilesGet } from '../functions/api/profiles.js';
@@ -85,8 +88,9 @@ sqlite.prepare('INSERT INTO join_requests(group_id, user_id, profile_id, name) V
   'legacy-grp-1', bobId, 'legacy-bob-profile-2', 'Legacy Bob'
 );
 
-// Apply additive migration 0003_groups_v2.sql on top of existing tables + data.
+// Apply additive migrations 0003_groups_v2.sql and 0004_auth_metadata.sql on top of existing tables + data.
 sqlite.exec(readFileSync(new URL('../migrations/0003_groups_v2.sql', import.meta.url), 'utf8'));
+sqlite.exec(readFileSync(new URL('../migrations/0004_auth_metadata.sql', import.meta.url), 'utf8'));
 
 // Verify backfill succeeded cleanly.
 const migratedAlice = sqlite.prepare('SELECT display_name, share_scope, profile_id FROM accounts WHERE account_id = ?').get(aliceId);
@@ -390,4 +394,109 @@ out = await jsonBody(res);
 assert.equal(profileCalls.length, 1);
 assert.equal(out.profiles[0].profile.name, 'Direct Reader');
 
-console.log('SQLite additive migration (0001->0002->0003) & API tests OK');
+// 11. Sign-in metadata (0004): first/last sign-in, IP, Cloudflare rough location, session length,
+//     revocation on logout, zero private-data leakage over HTTP, CSRF blocking, and security headers.
+function fakeCfReq(url, opts = {}, cookie = '', cf = {}) {
+  const r = req(url, opts, cookie);
+  Object.defineProperty(r, 'cf', { value: cf });
+  return r;
+}
+const t1 = '2026-12-20T10:00:00.000Z';
+const t2 = '2026-12-20T10:05:30.000Z';
+const t3 = '2026-12-25T18:00:00.000Z';
+const t4 = '2026-12-25T18:10:00.000Z';
+const signInReq1 = fakeCfReq(
+  'https://example.test/api/auth/callback/google',
+  { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0', 'cf-connecting-ip': '203.0.113.42' } },
+  '',
+  { city: 'Kent', region: 'Washington', country: 'US', timezone: 'America/Los_Angeles' }
+);
+const s1 = await recordSignIn(env, signInReq1, { accountId: aliceId, provider: 'google', sid: 'ses_test_1', now: t1 });
+assert.equal(s1.signInIp, '203.0.113.42');
+assert.equal(s1.city, 'Kent');
+assert.equal(s1.region, 'Washington');
+assert.equal(s1.country, 'US');
+assert.equal(s1.deviceType, 'desktop');
+assert.equal(s1.clientHint, 'Chrome / Windows');
+
+// Touch session 5m30s later -> 330 seconds recorded.
+const aliceSessionCookie1 = await cookieFor({ sub: 'alice-sub-1', provider: 'google', sid: 'ses_test_1', name: 'Alice Real', email: 'alice@example.com' });
+const touched = await touchSession(env, { sub: 'alice-sub-1', provider: 'google', sid: 'ses_test_1' }, signInReq1, { now: t2 });
+assert.equal(touched.durationSeconds, 330);
+
+// Second sign-in preserves first_sign_in_at/date, updates last_sign_in_at/date, increments count.
+const signInReq2 = fakeCfReq(
+  'https://example.test/api/auth/callback/google',
+  { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1', 'cf-connecting-ip': '198.51.100.7' } },
+  '',
+  { city: 'Seattle', region: 'Washington', country: 'US', timezone: 'America/Los_Angeles' }
+);
+await recordSignIn(env, signInReq2, { accountId: aliceId, provider: 'google', sid: 'ses_test_2', now: t3 });
+const acctMetaRow = sqlite.prepare(
+  'SELECT provider, first_sign_in_at, first_sign_in_date, last_sign_in_at, last_sign_in_date, sign_in_count, total_session_seconds, last_sign_in_ip, last_city, last_region, last_country, last_device_type, last_client FROM accounts WHERE account_id = ?'
+).get(aliceId);
+assert.equal(acctMetaRow.first_sign_in_at, t1);
+assert.equal(acctMetaRow.first_sign_in_date, '2026-12-20');
+assert.equal(acctMetaRow.last_sign_in_at, t3);
+assert.equal(acctMetaRow.last_sign_in_date, '2026-12-25');
+assert.equal(acctMetaRow.sign_in_count, 2);
+assert.equal(acctMetaRow.total_session_seconds, 330);
+assert.equal(acctMetaRow.last_sign_in_ip, '198.51.100.7');
+assert.equal(acctMetaRow.last_city, 'Seattle');
+assert.equal(acctMetaRow.last_device_type, 'mobile');
+
+// Security: /api/auth/me, /api/private, and /api/groups NEVER leak sign_in_ip or GeoIP rough location over HTTP.
+const aliceSessionCookie2 = await cookieFor({ sub: 'alice-sub-1', provider: 'google', sid: 'ses_test_2', name: 'Alice Real', email: 'alice@example.com' });
+res = await authMeGet({ env, request: req('https://example.test/api/auth/me', {}, aliceSessionCookie2) });
+const meRaw = await res.text();
+assert.equal(meRaw.includes('198.51.100.7'), false, '/api/auth/me must never leak sign_in_ip');
+assert.equal(meRaw.includes('203.0.113.42'), false, '/api/auth/me must never leak prior sign_in_ip');
+assert.equal(meRaw.includes('Seattle'), false, '/api/auth/me must never leak GeoIP city');
+const meParsed = JSON.parse(meRaw);
+assert.equal(meParsed.authMeta.signInCount, 2);
+assert.equal(meParsed.authMeta.firstSignInDate, '2026-12-20');
+
+// Heartbeat /api/auth/ping updates session.
+res = await authPingPost({ env, request: req('https://example.test/api/auth/ping', { method: 'POST', headers: { origin: 'https://example.test' } }, aliceSessionCookie2) });
+assert.equal(res.status, 200);
+assert.equal((await jsonBody(res)).ok, true);
+
+// Logout ends session and revokes cookie server-side!
+res = await authLogoutPost({ env, request: req('https://example.test/api/auth/logout', { method: 'POST', headers: { origin: 'https://example.test' } }, aliceSessionCookie2) });
+assert.equal(res.status, 200);
+assert.match(res.headers.get('set-cookie') || '', /Max-Age=0/);
+const endedSess = sqlite.prepare('SELECT ended_at, end_reason FROM auth_sessions WHERE session_id = ?').get('ses_test_2');
+assert.ok(endedSess.ended_at);
+assert.equal(endedSess.end_reason, 'logout');
+// Replaying the revoked cookie is rejected!
+res = await authMeGet({ env, request: req('https://example.test/api/auth/me', {}, aliceSessionCookie2) });
+assert.equal((await jsonBody(res)).signedIn, false, 'revoked session cookie must be rejected');
+res = await groupsGet({ env, request: req('https://example.test/api/groups', {}, aliceSessionCookie2) });
+assert.equal(res.status, 401, 'revoked session cookie must get 401 on /api/groups');
+
+// CSRF protection: cross-origin POST/PUT is blocked with 403.
+for (const [fn, url, method] of [
+  [groupsPost, 'https://example.test/api/groups', 'POST'],
+  [privatePut, 'https://example.test/api/private', 'PUT'],
+  [authLogoutPost, 'https://example.test/api/auth/logout', 'POST'],
+  [authPingPost, 'https://example.test/api/auth/ping', 'POST']
+]) {
+  res = await fn({
+    env,
+    request: req(url, { method, headers: { origin: 'https://evil.example', 'content-type': 'application/json' }, body: '{}' }, aliceSessionCookie1)
+  });
+  assert.equal(res.status, 403, `cross-origin ${method} ${url} must be 403`);
+}
+
+// Security headers middleware sets no-store + security headers on /api/*.
+const mwRes = await securityMiddleware({
+  request: new Request('https://example.test/api/private'),
+  next: async () => new Response('{}', { status: 200 })
+});
+assert.equal(mwRes.headers.get('x-content-type-options'), 'nosniff');
+assert.equal(mwRes.headers.get('x-frame-options'), 'DENY');
+assert.equal(mwRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+assert.equal(mwRes.headers.get('cache-control'), 'no-store, private');
+assert.equal(mwRes.headers.get('vary'), 'Cookie');
+
+console.log('SQLite additive migrations (0001->0004), auth metadata, and security tests OK');

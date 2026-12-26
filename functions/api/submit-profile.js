@@ -14,8 +14,9 @@
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_PROGRESS_KEYS = 2000;
 const FORBIDDEN_KEYS = new Set([
-  'email', 'emailaddress', 'ip', 'ipaddress', 'remoteaddr',
-  'fullname', 'full_name', 'realname', 'real_name'
+  'email', 'emailaddress', 'ip', 'ipaddress', 'remoteaddr', 'signinip', 'lastsigninip',
+  'fullname', 'full_name', 'realname', 'real_name',
+  'accountid', 'sessionid', 'invitecode', 'authmeta', 'geocity', 'georegion'
 ]);
 
 function json(status, body) {

@@ -2657,6 +2657,18 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       return refreshGroups();
     });
   }).catch(function(){});
+  var _lastPing=0;
+  function sendSessionPing(){
+    if(!isSignedIn())return;
+    var now=Date.now();if(now-_lastPing<15000)return;
+    _lastPing=now;
+    try{
+      if(typeof navigator!=='undefined'&&navigator.sendBeacon)navigator.sendBeacon('/api/auth/ping','');
+      else fetch('/api/auth/ping',{method:'POST',keepalive:true}).catch(function(){});
+    }catch(e){}
+  }
+  if(document.addEventListener)document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sendSessionPing()});
+  if(window.addEventListener)window.addEventListener('pagehide',sendSessionPing);
 }
 /* cookie statement */
 (function(){try{if(localStorage.getItem('progression-cookie-note-v1'))return}catch(e){return}

@@ -10,7 +10,7 @@
    POST /api/groups -> actions: create, update, delete, rotate-invite,
                        join, request, cancel-request, approve, reject,
                        kick, leave, leave-all */
-import { currentUser, json, randomToken, userFileId } from '../_auth.js';
+import { assertSameOrigin, currentUser, json, randomToken, userFileId } from '../_auth.js';
 
 const MAX_GROUPS = 100;
 
@@ -244,6 +244,7 @@ export async function onRequestGet({ env, request }) {
 }
 
 export async function onRequestPost({ env, request }) {
+  if (!assertSameOrigin(request)) return json(403, { ok: false, error: 'cross-origin request blocked' });
   const u = await currentUser(env, request);
   if (!u) return json(401, { ok: false, error: 'not signed in' });
   if (!env.DB) {

@@ -2,13 +2,15 @@
 
 ## Existing `progression-dev` database (already ran 0001 + 0002)
 
-Run the additive v2 migration only:
+Run the additive migrations in order:
 
 ```sh
 npx wrangler d1 execute progression-dev --remote --file=migrations/0003_groups_v2.sql
+npx wrangler d1 execute progression-dev --remote --file=migrations/0004_auth_metadata.sql
 ```
 
-This keeps all existing tables intact, adds `join_mode`, `invite_code`, and `updated_at` to `groups`, creates the normalized `accounts`, `group_memberships`, and `group_join_requests` tables, and backfills existing `user_data` / `groups` / `group_members` / `join_requests` rows automatically.
+- `0003_groups_v2.sql` keeps all existing tables intact, adds `join_mode`, `invite_code`, and `updated_at` to `groups`, creates `accounts`, `group_memberships`, and `group_join_requests`, and backfills existing `user_data` / `groups` / `group_members` / `join_requests` rows.
+- `0004_auth_metadata.sql` adds sign-in and session metadata (`provider`, `first_sign_in_at`, `first_sign_in_date`, `last_sign_in_at`, `last_sign_in_date`, `last_seen_at`, `sign_in_count`, `total_session_seconds`, `last_session_seconds`, `last_device_type`, `last_client`, `last_sign_in_ip`, and Cloudflare rough location `last_city` / `last_region` / `last_country` / `last_timezone`) on `accounts`, plus an `auth_sessions` history table.
 
 ## Fresh D1 database (e.g. new dev or future prod)
 
@@ -19,6 +21,7 @@ This keeps all existing tables intact, adds `join_mode`, `invite_code`, and `upd
    npx wrangler d1 execute progression-dev --remote --file=migrations/0001_init.sql
    npx wrangler d1 execute progression-dev --remote --file=migrations/0002_user_data.sql
    npx wrangler d1 execute progression-dev --remote --file=migrations/0003_groups_v2.sql
+   npx wrangler d1 execute progression-dev --remote --file=migrations/0004_auth_metadata.sql
    ```
 4. Cloudflare Pages project (`progression-9ma` for dev): Settings -> Functions / Bindings -> Add D1 database binding: Variable name `DB` -> `progression-dev`. Redeploy.
 5. Optional import from `progression-private-data`:
@@ -27,4 +30,4 @@ This keeps all existing tables intact, adds `join_mode`, `invite_code`, and `upd
    npx wrangler d1 execute progression-dev --remote --file=import.sql
    ```
    Delete `import.sql` afterwards.
-6. Verify create, invite link join, rotate invite, approve/reject, kick, leave, delete, and private-group sharing on dev before pushing to prod.
+6. Verify create, invite link join, rotate invite, approve/reject, kick, leave, delete, private-group sharing, and sign-in/session metadata on dev before pushing to prod.

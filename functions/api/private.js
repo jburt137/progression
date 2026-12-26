@@ -2,7 +2,7 @@
    Primary storage: Cloudflare D1 SQLite (env.DB, accounts table from 0003_groups_v2.sql).
    Reads fall back once to legacy user_data or GitHub private repo if no accounts row exists yet.
    Groups are stored separately in D1 via /api/groups, never duplicated inside account data. */
-import { currentUser, decodeBase64Utf8, encodeBase64Utf8, json, userFileId } from '../_auth.js';
+import { assertSameOrigin, currentUser, decodeBase64Utf8, encodeBase64Utf8, json, userFileId } from '../_auth.js';
 
 const MAX_PAYLOAD_BYTES = 500000;
 
@@ -105,6 +105,7 @@ export async function onRequestGet({ env, request }) {
 }
 
 export async function onRequestPut({ env, request }) {
+  if (!assertSameOrigin(request)) return json(403, { ok: false, error: 'cross-origin request blocked' });
   const u = await currentUser(env, request);
   if (!u) return json(401, { ok: false, error: 'not signed in' });
   const body = await request.json().catch(() => null);
