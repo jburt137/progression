@@ -380,7 +380,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <p class="muted">Sharing is in <a href="#privacy-choices" id="p-privacy-link">Privacy choices</a>. <span id="p-submit-msg" role="status"></span></p>
     </div>
     <details class="dim" aria-label="Reset & Restore Options"><summary class="sechead"><h3>Reset & Restore Options</h3><span class="secchev">▸</span></summary>
-      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <button class="btn" type="button" id="restore-backup">↩ Restore local backup</button> <button class="btn" type="button" id="restore-cloud-backup">☁ Restore cloud backup</button></div>
+      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <button class="btn" type="button" id="restore-backup">↩ Restore local backup</button> <button class="btn" type="button" id="restore-cloud-backup">☁ Restore cloud backup</button> <button class="btn" type="button" data-leave-all-groups>Leave all groups</button></div>
     </details>
   </details>
 
@@ -876,7 +876,7 @@ function renderMainGroups(){
       +'<p class="tile-remove-row" style="margin:12px 0 0"><button class="btn" type="button" data-group-hide="'+x.gi+'" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span></p></details>';
   });
   var _visible=groups.filter(function(g){return g.onMain!==false&&g.members.indexOf(profileId)!==-1}).length;
-  var _leaveAll='<p style="margin:12px 0 0"><button class="btn" type="button" data-leave-all-groups>Leave all groups</button></p>';
+  var _leaveAll='';
   el.style.display=_visible?'':'none';
   el.innerHTML=_visible>2?'<details class="dim"><summary class="sechead"><h2>👥 My Groups</h2><span class="muted">'+_visible+' groups</span><span class="secchev">▸</span></summary>'+_cards.join('')+_leaveAll+'</details>':_cards.join('')+(_visible?_leaveAll:'');
 }
@@ -1932,6 +1932,7 @@ document.getElementById('restore-backup').addEventListener('click',function(){
     msg.textContent='Local backup restored: '+n+' checked entries.';
   });
 });
+if(document.addEventListener)document.addEventListener('click',function(ev){if(ev.target.closest && ev.target.closest('[data-leave-all-groups]')){confirmDanger('Leave all groups?','Leave all '+groups.length+' group(s)? You can Request to Join again later.','Leave all',function(){groups.forEach(function(g){g.members=g.members.filter(function(k){return k!==profileId});g.leftAt=new Date().toISOString();if(g.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:g.serverId,profileId:profileId})}).catch(function(){})});saveGroups();renderGroups();renderMainGroups()})}});
 document.getElementById('restore-cloud-backup').addEventListener('click',function(){
   var msg=document.getElementById('p-cloud-msg');
   var bk=null;try{bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null')}catch(e){}
