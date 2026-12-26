@@ -2308,7 +2308,7 @@ function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(1
 function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
 function rgbSegs(prop){var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);if(!t)return '#8e8e93 0 100%';var st=0;return c.filter(function(x){return x.weight>0;}).map(function(x){var en=st+x.weight/t*100,seg=x[prop]+' '+st+'% '+en+'%';st=en;return seg;}).join(',');}
 function rgbRing(){return 'conic-gradient(from 210deg,'+rgbSegs('color')+')';}
-function refreshAuth(){
+function refreshAuth(){var _sn=document.getElementById('sync-now');if(_sn){_sn.disabled=!prefs.googleUser;_sn.style.opacity=prefs.googleUser?'':'.45';_sn.title=prefs.googleUser?'Sync private backup':'Sign in to sync private backup'}
   var btn=document.getElementById('auth-open');
   if(btn)btn.innerHTML=prefs.demoUser?esc(prefs.demoUser.slice(0,1).toUpperCase()):'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   if(btn)btn.title=prefs.demoUser?('Signed in (prototype) as '+prefs.demoUser):'Sign in';
