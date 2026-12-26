@@ -1635,6 +1635,8 @@ document.getElementById('p-clear').addEventListener('click',function(){
   viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
   syncProfileInputs();
   syncState.dirty=false;saveSyncState();saveProfile();render();showViewingBanner();
+  try{localStorage.setItem('progression-reset-at',new Date().toISOString())}catch(e){}
+  fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({progress:{},meta:{},profile:profile,prefs:prefs,groups:groups,customLists:[],allowEmpty:true,resetAt:new Date().toISOString()})}).catch(function(){});
   document.getElementById('p-msg').textContent='Profile reset locally and on server (server backup kept). New Profile ID created.';
   });
 });
@@ -2352,7 +2354,8 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
     prefs.googleUser=me.email||me.name;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;savePrefs();loadGroupsForAccount();refreshAuth();renderGroups();
     document.getElementById('auth-msg').textContent='Signed in with Google as '+(me.name||me.email)+'. Your checklist syncs privately.';
     return fetch('/api/private').then(function(r){return r.json()}).then(function(res){
-      if(res&&res.data){var d=res.data;
+      if(res&&res.data){var d=res.data;var _resetAt='';try{_resetAt=localStorage.getItem('progression-reset-at')||''}catch(e){}
+        if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();return}
         Object.keys(d.progress||{}).forEach(function(k){progress[k]=true});
         Object.assign(meta,d.meta||{});save();saveMeta();
         if(d.prefs){var _gu=prefs.googleUser,_pic=prefs.picture;Object.assign(prefs,d.prefs);prefs.googleUser=_gu;prefs.picture=_pic;savePrefs()}
