@@ -122,11 +122,31 @@ export async function onRequestGet({ env, request }) {
     });
   }
 
+  const headers = githubHeaders(config.token);
+  if (wantId) {
+    if (!/^[A-Za-z0-9_-]{8,80}$/.test(wantId)) return json(200, { ok: true, profiles: [] });
+    const filePath = config.dir + '/' + wantId + '.json';
+    const fileApiPath = filePath.split('/').map(encodeURIComponent).join('/');
+    const fileUrl = 'https://api.github.com/repos/' + encodeURIComponent(config.owner) + '/' +
+      encodeURIComponent(config.repo) + '/contents/' + fileApiPath +
+      '?ref=' + encodeURIComponent(config.branch);
+    const response = await fetch(fileUrl, { headers });
+    if (response.status === 404) return json(200, { ok: true, profiles: [] });
+    if (!response.ok) return json(502, { ok: false, error: 'GitHub could not read profile file' });
+    try {
+      const payload = await response.json();
+      const record = JSON.parse(decodeBase64Utf8(payload.content));
+      const profile = publicProfile(record, record.profileId === wantId);
+      return json(200, { ok: true, profiles: profile ? [profile] : [] });
+    } catch {
+      return json(200, { ok: true, profiles: [] });
+    }
+  }
+
   const apiPath = config.dir.split('/').map(encodeURIComponent).join('/');
   const listUrl = 'https://api.github.com/repos/' + encodeURIComponent(config.owner) + '/' +
     encodeURIComponent(config.repo) + '/contents/' + apiPath +
     '?ref=' + encodeURIComponent(config.branch);
-  const headers = githubHeaders(config.token);
   const listResponse = await fetch(listUrl, { headers });
   if (listResponse.status === 404) return json(200, { ok: true, profiles: [] });
   if (!listResponse.ok) return json(502, { ok: false, error: 'GitHub could not list profile files' });

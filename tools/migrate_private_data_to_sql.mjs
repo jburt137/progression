@@ -1,9 +1,53 @@
-import fs from 'fs';import path from 'path';
-const root=process.argv[2]||'../progression-private-data';
-const esc=s=>String(s??'').replace(/'/g,"''");
-for(const dir of ['users','groups']){const p=path.join(root,dir);if(!fs.existsSync(p))continue;
- for(const f of fs.readdirSync(p).filter(x=>x.endsWith('.json'))){try{const d=JSON.parse(fs.readFileSync(path.join(p,f),'utf8'));
-  if(dir==='users')console.log(`INSERT OR REPLACE INTO users(id) VALUES('${esc(f.replace('.json',''))}');`);
-  else{console.log(`INSERT OR REPLACE INTO groups(id,name,visibility,owner_user_id) VALUES('${esc(d.id||f)}','${esc(d.name)}','${esc(d.visibility||'private')}','${esc(d.owner||'')}');`);
-   for(const m of d.members||[])console.log(`INSERT OR IGNORE INTO group_members(group_id,profile_id,label) VALUES('${esc(d.id||f)}','${esc(m)}','${esc((d.memberLabels||{})[m]||'')}');`);}
- }catch(e){console.error(f,e.message)}}}
+#!/usr/bin/env node
+/* Converts existing progression-private-data/users/*.json into idempotent
+   SQL INSERT statements for Cloudflare D1 (migrations/0003_groups_v2.sql).
+   Usage:
+     node tools/migrate_private_data_to_sql.mjs ../progression-private-data > import.sql
+     npx wrangler d1 execute progression-dev --remote --file=import.sql
+*/
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const dir = process.argv[2] || '../progression-private-data';
+const usersDir = join(dir, 'users');
+if (!existsSync(usersDir)) {
+  console.error('Users directory not found:', usersDir);
+  process.exit(1);
+}
+
+function sqlStr(v) {
+  if (v == null) return 'NULL';
+  return "'" + String(v).replace(/'/g, "''") + "'";
+}
+
+const files = readdirSync(usersDir).filter(f => f.endsWith('.json')).sort();
+console.log('-- Generated from ' + usersDir + ' (' + files.length + ' user files)');
+for (const file of files) {
+  const accountId = file.replace(/\.json$/, '');
+  const raw = JSON.parse(readFileSync(join(usersDir, file), 'utf8'));
+  const profile = raw.profile && typeof raw.profile === 'object' ? raw.profile : {};
+  const prefs = raw.prefs && typeof raw.prefs === 'object' ? { ...raw.prefs } : {};
+  const scope = ['private', 'groups', 'community'].includes(prefs.shareScope)
+    ? prefs.shareScope
+    : (profile.storeInfo ? 'community' : 'private');
+  prefs.shareScope = scope;
+  const now = raw.updatedAt || new Date().toISOString();
+  console.log(
+    `INSERT OR IGNORE INTO accounts (account_id, profile_id, display_name, city, region, share_scope, progress_json, meta_json, prefs_json, custom_lists_json, reset_at, created_at, updated_at) VALUES (` +
+    [
+      sqlStr(accountId),
+      sqlStr(raw.profileId || null),
+      sqlStr(String(profile.name || '').slice(0, 40)),
+      sqlStr(String(profile.city || '').slice(0, 60)),
+      sqlStr(String(profile.region || '').slice(0, 60)),
+      sqlStr(scope),
+      sqlStr(JSON.stringify(raw.progress || {})),
+      sqlStr(JSON.stringify(raw.meta || {})),
+      sqlStr(JSON.stringify(prefs)),
+      sqlStr(JSON.stringify(Array.isArray(raw.customLists) ? raw.customLists : [])),
+      sqlStr(raw.resetAt || null),
+      sqlStr(now),
+      sqlStr(now)
+    ].join(', ') + ');'
+  );
+}
