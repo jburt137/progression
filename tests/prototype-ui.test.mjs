@@ -95,7 +95,7 @@ assert(html.includes('id="settings-progress-badges-info"') && html.includes('Pro
 assert(html.includes("pbiTargets={'Badges':1}"), 'Badges routes into Progress, Badges & Info when in Settings');
 assert(html.includes('Material+Symbols+Rounded') && html.includes('border-radius:9999px'), 'M3 Material Symbols Rounded icons and pill buttons present');
 assert(html.includes('id="headerMascot"') && html.includes('star_knight_header.png') && html.includes('id="mascot-reactions"') && html.includes('id="pref-mascot-enabled"'), 'Star Knight Dave header mascot, Appearance reaction buttons, and interactivity toggle present');
-assert(html.includes('id="tabs-sort"') && html.includes('Sort: Most to Least Complete') && html.includes('Sort: Least to Most Complete'), 'List sort selector (Default, A-Z, Z-A, Most/Least Complete) present');
+assert(html.includes('id="tabs-sort"') && html.includes('High to Low') && html.includes('Low to High'), 'List sort selector (Default, A-Z, Z-A, Most/Least Complete) present');
 const orderBlock = html.slice(html.indexOf("document.getElementById('auth-panel'),"));
 const idxAuth = orderBlock.indexOf("document.getElementById('auth-panel')");
 const idxProf = orderBlock.indexOf("tileEl('Your profile')");
