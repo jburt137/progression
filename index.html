@@ -534,9 +534,9 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <label>Message (required)<textarea id="help-body" rows="6" placeholder="Describe the problem, steps, device/browser" required></textarea></label>
     <p><button class="btn" type="button" id="help-submit"><span class="ms" aria-hidden="true">send</span> Submit help ticket</button></p>
     <p class="muted" id="help-msg" role="status"></p></details>
-    <p><button class="btn" type="button" data-donate><span class="ms" aria-hidden="true">favorite</span> Donate</button> <a class="btn" id="feature-request" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">edit_note</span> Feature request</a></p><p class="muted">Suggest an item or progression (<a href="CONTRIBUTING.md">guide</a>).</p>
+    <p><button class="btn" type="button" data-donate><span class="ms" aria-hidden="true">favorite</span> Donate</button> <a class="btn" id="feature-request" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">edit_note</span> Feature request</a></p><p class="muted">Submit an item or progression (<a href="contributing.html">guide</a>).</p>
     <details>
-      <summary><span class="sum-title"><span class="ms" aria-hidden="true">add</span> Item</span></summary>
+      <summary><span class="sum-title">Item</span></summary>
       <div class="proposalgrid">
         <label>Saga / catalog<select id="proposal-item-catalog"></select></label>
         <label>Dimension<select id="proposal-item-dimension"></select></label>
@@ -552,7 +552,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       </div>
     </details>
     <details>
-      <summary><span class="sum-title"><span class="ms" aria-hidden="true">add</span> Progression</span></summary>
+      <summary><span class="sum-title">Progression</span></summary>
       <div class="proposalgrid">
         <label>Progression title<input type="text" id="proposal-progression-title" maxlength="120" placeholder="e.g. Shakespeare"></label>
         <label>Category / domain suggestion<input type="text" id="proposal-progression-category" maxlength="120" placeholder="e.g. Saga or Topic"></label>
@@ -1527,7 +1527,7 @@ function renderDomains(st){
     return '<div class="domain"><button data-d="'+esc(d.id)+'" aria-selected="'+(currentDomain===d.id)+'">'+esc(d.name)+'</button>'
       +' <span class="dmeta">'+esc(meta)+'</span><p>'+esc(d.description)+'</p></div>';
   }).join('');
-  html+='<div class="domain"><p>Future progress categories may be added, see <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> to contribute ideas and new options</p></div>';
+  html+='<div class="domain"><p>Future progress categories may be added, see <a href="contributing.html">CONTRIBUTING.md</a> to contribute ideas and new options</p></div>';
   document.getElementById('domains').innerHTML=html;
 }
 function sortedVisibleUniverses(st){
