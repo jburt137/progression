@@ -7,6 +7,7 @@ Run the additive migrations in order:
 ```sh
 npx wrangler d1 execute progression-dev --remote --file=migrations/0003_groups_v2.sql
 npx wrangler d1 execute progression-dev --remote --file=migrations/0004_auth_metadata.sql
+npx wrangler d1 execute progression-dev --remote --file=migrations/0005_help_tickets.sql
 ```
 
 - `0003_groups_v2.sql` keeps all existing tables intact, adds `join_mode`, `invite_code`, and `updated_at` to `groups`, creates `accounts`, `group_memberships`, and `group_join_requests`, and backfills existing `user_data` / `groups` / `group_members` / `join_requests` rows.
@@ -26,6 +27,7 @@ In Cloudflare Pages -> Settings -> Variables and Secrets, add an **encrypted** s
    npx wrangler d1 execute progression-dev --remote --file=migrations/0002_user_data.sql
    npx wrangler d1 execute progression-dev --remote --file=migrations/0003_groups_v2.sql
    npx wrangler d1 execute progression-dev --remote --file=migrations/0004_auth_metadata.sql
+   npx wrangler d1 execute progression-dev --remote --file=migrations/0005_help_tickets.sql
    ```
 4. Cloudflare Pages project (`progression-9ma` for dev): Settings -> Functions / Bindings -> Add D1 database binding: Variable name `DB` -> `progression-dev`. Redeploy.
 5. Optional import from `progression-private-data`:

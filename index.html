@@ -1829,6 +1829,8 @@ function syncProfileInputs(){
   if(pStoreInfo)pStoreInfo.checked=profile.storeInfo===true;
   var idEl=document.getElementById('p-id-display');
   if(idEl)idEl.textContent=profileId;
+  var hp=document.getElementById('help-profile-id');if(hp)hp.value=profileId;
+  var hn=document.getElementById('help-name');if(hn&&!hn.value)hn.value=profile.name||'';
 }
 syncProfileInputs();
 /* sync-merge-helpers:start */
@@ -2582,11 +2584,23 @@ document.querySelectorAll('input[name="share-scope"],input[name="share-scope-sig
 });
 var _pgs=document.getElementById('pref-private-groups-sharing');if(_pgs)_pgs.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();refreshAuth();document.getElementById('settings-msg').textContent=this.checked?'Private groups + dev team sharing ON.':'Private groups + dev team sharing OFF.'});
 var _sc=document.getElementById('signin-consent');if(_sc)_sc.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();var p=document.getElementById('pref-private-groups-sharing');if(p)p.checked=this.checked;refreshAuth()});
-var _hs=document.getElementById('help-submit');if(_hs){var _hp=document.getElementById('help-profile-id');if(_hp)_hp.value=profileId;var _hn=document.getElementById('help-name');if(_hn)_hn.value=profile.name||'';
-_hs.addEventListener('click',function(){var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bd=document.getElementById('help-body').value.trim();
-if(!pid||!nm||!bd){document.getElementById('help-msg').textContent='Profile ID, display name, and description are required. Email is optional.';return}
-var body='Profile ID: '+pid+'\nDisplay name: '+nm+'\nEmail: '+(em||'(none)')+'\nApp: 0.1.1 Alpha\nSharing: '+(prefs.shareScope||'private')+'\n\n'+bd;
-fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd})}).then(function(r){return r.json()}).then(function(res){document.getElementById('help-msg').textContent=res&&res.ok?'Help ticket sent. Thank you.':'Could not send ticket. Try again.'}).catch(function(){document.getElementById('help-msg').textContent='Could not send ticket. Try again.'})})}
+var _hs=document.getElementById('help-submit');if(_hs){
+  var _hp=document.getElementById('help-profile-id');if(_hp)_hp.value=profileId;
+  var _hn=document.getElementById('help-name');if(_hn)_hn.value=profile.name||'';
+  _hs.addEventListener('click',function(){
+    var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
+    if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
+    _hs.disabled=true;msg.textContent='Sending…';
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.1-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
+      .then(function(res){
+        _hs.disabled=false;
+        if(res.ok&&res.d&&res.d.ok){bdEl.value='';msg.textContent='Help ticket sent. Thank you.'}
+        else{msg.textContent=(res.d&&res.d.error)||'Could not send ticket. Try again.'}
+      })
+      .catch(function(){_hs.disabled=false;msg.textContent='Could not send ticket. Try again.'});
+  });
+}
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
 function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
 function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
