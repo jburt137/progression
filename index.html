@@ -877,6 +877,7 @@ function renderMainGroups(){
   });
   var _visible=groups.filter(function(g){return g.onMain!==false&&g.members.indexOf(profileId)!==-1}).length;
   var _leaveAll='<p style="margin:12px 0 0"><button class="btn" type="button" data-leave-all-groups>Leave all groups</button></p>';
+  el.style.display=_visible?'':'none';
   el.innerHTML=_visible>2?'<details class="dim"><summary class="sechead"><h2>👥 My Groups</h2><span class="muted">'+_visible+' groups</span><span class="secchev">▸</span></summary>'+_cards.join('')+_leaveAll+'</details>':_cards.join('')+(_visible?_leaveAll:'');
 }
 document.getElementById('main-groups').addEventListener('click',function(ev){
