@@ -9,6 +9,9 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="favicon.png?v=starfish">
 <link rel="apple-touch-icon" href="logo.png?v=starfish">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&family=Plus+Jakarta+Sans:wght@600;700&family=Roboto:wght@400;500;700&display=swap">
 <script>
 (function(){var t=null;try{t=localStorage.getItem('progression-theme-v1')}catch(e){}
 if(t!=='light'&&t!=='dark'){t='light'}
@@ -16,10 +19,10 @@ document.documentElement.setAttribute('data-theme',t)})();
 </script>
 <style>
 :root,:root[data-theme='light']{
---bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:#2a2118;--dim:#7a6a55;
---border:#d8c8a8;--accent:#3b5b7c;--gold:#b97e04;--violet:#6b7280;--steel:#2b5c8f;
---xyellow:#c99300;--green:#1d7a3a;--radius:10px;--dot:rgba(18,21,28,.06);
---shadow:4px 4px 0 rgba(18,21,28,.12);color-scheme:light}
+--bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:#10325c;--dim:#3d628c;
+--border:#d8c8a8;--accent:#3b5b7c;--gold:#b97e04;--violet:#6b7280;--steel:#1c4e8a;
+--xyellow:#c99300;--green:#1d7a3a;--radius:10px;--dot:rgba(16,50,92,.06);
+--shadow:4px 4px 0 rgba(16,50,92,.12);color-scheme:light}
 :root[data-theme='dark']{
 --bg:#070709;--surface:#111114;--surface-2:#19191e;--text:#f5f5f7;--dim:#8f8f99;
 --border:#2c2c33;--accent:#3a5a7c;--gold:#f5b301;--violet:#b5b5c0;--steel:#b8c7d9;
@@ -28,50 +31,54 @@ document.documentElement.setAttribute('data-theme',t)})();
 *{box-sizing:border-box}
 body{margin:0;background-color:var(--bg);color:var(--text);
 background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:14px 14px;
-font:15px/1.55 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+font:15px/1.55 "Roboto",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
 main{max-width:48rem;margin:0 auto;padding:0 16px 60px}
 header.topbar{position:sticky;top:0;z-index:10;background-color:var(--bg);
 background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:14px 14px;
 border-bottom:2px solid var(--border);padding:14px 2px 10px;margin-bottom:18px;
 display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
-h1,h2,.big,.who{font-family:"Oswald","Arial Narrow",system-ui,sans-serif;letter-spacing:.02em;font-weight:700}
+h1,h2,h3,.big,.who,details.setsec>summary{font-family:"Plus Jakarta Sans","Roboto",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.01em;font-weight:700}
 h1{line-height:1.05;margin:0 0 4px;font-weight:700font-size:2.6rem}
-h2{font-size:1.15rem;margin:0 0 6px;font-weight:700}
+h2{font-size:1.05rem;margin:0 0 6px;font-weight:700}
 p{margin:8px 0}.sub{color:var(--dim);margin:0;max-width:34rem}
 a{color:var(--steel)}
-#theme-toggle{flex:none;min-height:2.25rem;padding:6px 14px;cursor:pointer;font:inherit;font-weight:700;
-background:var(--surface);color:var(--text);border:2px solid var(--border);border-radius:var(--radius);
-box-shadow:3px 3px 0 var(--border)}
-#theme-toggle[aria-pressed=true],#details-toggle[aria-pressed=true],#columns-toggle[aria-pressed=true]{background:var(--accent);color:#fff}
+#theme-toggle{flex:none;min-height:40px;padding:0 20px;cursor:pointer;font:inherit;font-size:14px;font-weight:500;letter-spacing:.01em;
+background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:9999px;
+display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:none;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+#theme-toggle[aria-pressed=true],#details-toggle[aria-pressed=true],#columns-toggle[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .domains{margin:12px 0 4px}
 .domain,section.dim,details.dim,.card{background:var(--surface);border:2px solid var(--border);
-border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin:14px 0}
-details.dim>summary.sechead{min-height:3.2rem;align-items:center}summary.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;color:var(--text);min-height:1.8rem}
+border-radius:var(--radius);box-shadow:var(--shadow);padding:8px 14px;margin:8px 0}
+details.dim>summary.sechead{min-height:1.9rem;align-items:center}summary.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;color:var(--text);min-height:1.6rem}
 summary.sechead::-webkit-details-marker{display:none}
-summary.sechead h2{margin:0}
-summary.sechead .secchev{color:var(--dim);transition:transform .15s ease;font-size:26px;line-height:1;padding:4px 8px}
-details.dim[open]>details.dim>summary.sechead{min-height:3.2rem;align-items:center}summary.sechead{margin-bottom:8px}
+summary.sechead h2,summary.sechead h3{margin:0;display:inline-flex;align-items:center;gap:8px}
+summary.sechead .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:22px;line-height:1;padding:0 2px;display:inline-flex;align-items:center;justify-content:center}
+details.dim[open]>summary.sechead{margin-bottom:8px}
 details.dim[open]>summary.sechead .secchev{transform:rotate(90deg)}
-.domain button{min-height:2.25rem;background:var(--surface-2);border:2px solid var(--border);
-border-radius:999px;font:inherit;font-size:15px;font-weight:700;padding:4px 14px;cursor:pointer;color:var(--text)}
-.domain button[aria-selected=true]{background:var(--accent);color:#fff}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle;flex:none}
+.btn .ms,.tabs button .ms,.domain button .ms{font-size:18px;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20}
+.iconbtn .ms,.topactions .btn .ms{font-size:24px;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.sechead .ms,details.setsec>summary .ms{font-size:20px;color:var(--steel)}
+.sum-title{display:inline-flex;align-items:center;gap:8px}
+.domain button{min-height:40px;background:var(--surface-2);border:1px solid var(--border);
+border-radius:9999px;font:inherit;font-size:14px;font-weight:500;letter-spacing:.01em;padding:0 20px;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.domain button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .domain .dmeta{color:var(--dim);font-size:13px}.domain p{margin:6px 0 0;color:var(--dim)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}
-.tabs button{min-height:2.25rem;background:var(--surface);border:2px solid var(--border);
-border-radius:999px;font:inherit;font-size:15px;font-weight:600;padding:5px 16px;cursor:pointer;color:var(--text)}
-.tabs button[aria-selected=true]{background:var(--accent);color:#fff}
+.tabs button{min-height:40px;background:var(--surface);border:1px solid var(--border);
+border-radius:9999px;font:inherit;font-size:14px;font-weight:500;letter-spacing:.01em;padding:0 18px;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .bar{height:12px;border:2px solid var(--border);border-radius:999px;background:var(--surface-2);margin:8px 0;overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--green);width:0}
 .big{font-size:1.9rem;font-weight:700}.muted{color:var(--dim)}
 .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
-#signin-chip{border:0;color:#8a8a8a;display:inline-flex;align-items:center;justify-content:center}.topactions .btn{background:transparent;border-color:transparent;box-shadow:none;padding:10px 12px;min-width:48px;min-height:48px}.topactions{display:flex;gap:8px;align-items:center;justify-content:center;flex:none}
-#signin-chip{border:0;color:#8a8a8a;display:inline-flex;align-items:center;justify-content:center}.topactions .btn{display:inline-flex;align-items:center;justify-content:center}
+#signin-chip{border:0;color:var(--dim);display:inline-flex;align-items:center;justify-content:center}.topactions .btn{background:transparent;border-color:transparent;box-shadow:none;padding:0;min-width:48px;min-height:48px;width:48px;height:48px;border-radius:9999px}.topactions .btn:hover{background:color-mix(in srgb,var(--text) 8%,transparent);border-color:transparent;box-shadow:none}.topactions{display:flex;gap:4px;align-items:center;justify-content:center;flex:none}
 header.topbar{align-items:center}
 .tabs{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:thin}
 .tabs.expanded{flex-wrap:wrap;overflow-x:visible;-webkit-mask-image:none;mask-image:none}
 .tabs button{flex:none}
-.iconbtn{width:2.5rem;height:2.5rem;border-radius:999px;padding:0;font-size:1.1rem;line-height:1}
-.avatarbtn{width:2.5rem;height:2.5rem;border-radius:999px;padding:0;font-size:1.15rem;background:var(--surface-2)}
+.iconbtn{width:40px;height:40px;min-width:40px;min-height:40px;border-radius:9999px;padding:0;font-size:1.1rem;line-height:1}
+.avatarbtn{width:40px;height:40px;border-radius:9999px;padding:0;font-size:1.15rem;background:var(--surface-2)}
 .drawer{margin:14px 0}
 #settings-panel{position:fixed;top:0;right:0;height:100dvh;width:min(26rem,92vw);z-index:60;overflow-y:auto;margin:0;border-radius:0;box-shadow:-6px 0 24px rgba(0,0,0,.35);background:var(--surface)}
 #settings-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:59}
@@ -79,19 +86,25 @@ header.topbar{align-items:center}
 #tabs-fade-arrow-left{position:absolute;left:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(270deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:flex-start;padding-left:2px;z-index:2}
 #tabs-position{font-size:.85em}
 #tabs-fade-arrow{position:absolute;right:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(90deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;padding-right:2px;z-index:2}
-details.setsec{background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:10px 14px;margin:10px 0;box-shadow:var(--shadow)}
-details.setsec>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:8px 0;list-style:none}
+details.setsec{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:8px 14px;margin:8px 0;box-shadow:var(--shadow)}
+details.setsec>summary{cursor:pointer;font-weight:700;font-size:1.05rem;letter-spacing:-.01em;padding:0;min-height:1.9rem;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;color:var(--text)}
 details.setsec>summary::-webkit-details-marker{display:none}
-details.setsec>summary::after{content:' ▸';float:right}
-details.setsec[open]>summary::after{content:' ▾'}
+details.setsec>summary::after{content:'chevron_right';font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);font-size:22px;line-height:1;padding:0 2px;transition:transform .2s cubic-bezier(.2,0,0,1);display:inline-flex;align-items:center;justify-content:center}
+details.setsec[open]>summary::after{transform:rotate(90deg)}
+details.setsec[open]>summary{margin-bottom:8px}
 .drawer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:8px}
 .drawer a,.drawer button{text-align:left;text-decoration:none}
 .orderrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
 .orderrow span{flex:1}
 .modalwrap{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 .modalcard{background:var(--surface);color:var(--text);max-width:34rem;max-height:90vh;overflow:auto;border-radius:14px;padding:20px}
-.authgrid{display:grid;gap:8px;margin:12px 0}
-.checkline{display:flex;gap:8px;align-items:flex-start;margin:10px 0}
+.authgrid{display:grid;gap:6px;margin:8px 0}
+.authgrid p{margin:4px 0 0}
+.authgrid .checkline{margin:1px 0;align-items:center}
+.drawer button.authbtn,.authbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:44px;padding:0 16px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;text-align:center;font-size:14px;font-weight:500;letter-spacing:.01em;box-shadow:none;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.drawer button.authbtn:hover,.authbtn:hover{background:color-mix(in srgb,var(--text) 6%,var(--surface));border-color:var(--steel);box-shadow:0 1px 2px rgba(16,50,92,.12)}
+.authlogo{width:20px;height:20px;flex:none;display:inline-block}
+.checkline{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
 .sharepanel{margin:14px 0}
 .sharegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px;margin:10px 0}
 .sharegrid .btn{text-align:center;text-decoration:none}
@@ -118,8 +131,8 @@ table.advtable td.subcell{padding-left:2rem}
 .item-meta input[type=number]{width:4.4rem}
 .times-pill{font-size:11px;font-weight:700;color:var(--steel);border:1px solid var(--steel);border-radius:999px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .viewswitch{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
-.viewswitch button[aria-selected=true]{background:linear-gradient(180deg,#4b7096 0%,#334f6d 100%);border-color:#2a435d;color:#fff}
-:root[data-theme='dark'] .viewswitch button[aria-selected=true]{background:linear-gradient(180deg,#406286 0%,#2b425c 100%);border-color:#5a7fa6;color:#f5f5f7}
+.viewswitch button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme='dark'] .viewswitch button[aria-selected=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
 .table-scroll-top{overflow-x:auto;overflow-y:hidden;height:30px;margin-top:8px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .table-scroll-top::-webkit-scrollbar,.table-wrap::-webkit-scrollbar{height:18px}
 .table-scroll-top::-webkit-scrollbar-track,.table-wrap::-webkit-scrollbar-track{background:var(--surface-2);border-radius:999px}
@@ -146,7 +159,7 @@ table.advtable input[type=number]{width:5.5rem;min-height:2.5rem;padding:5px 8px
 .statbar-head{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600}
 .statbar-head span:last-child{color:var(--dim);font-variant-numeric:tabular-nums}
 .stats-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:12px;margin:10px 0}
-.statbox{background:var(--surface-2);border:2px solid var(--border);border-radius:8px;padding:10px 12px}
+.statbox{background:var(--surface-2);border:2px solid var(--border);border-radius:8px;padding:7px 10px}
 .statbox .big{font-size:1.55rem}
 .dimhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
 ul{list-style:none;margin:6px 0 0;padding:0}
@@ -158,9 +171,13 @@ li label{flex:1;cursor:pointer;min-width:0}li.done label{color:var(--dim);text-d
 .notes{display:block;color:var(--dim);font-size:13px}
 textarea{width:100%;background:var(--surface);color:var(--text);border:2px solid var(--border);
 border-radius:8px;padding:8px;font:12px monospace}
-.btn{min-height:2.25rem;background:var(--surface-2);color:var(--text);border:2px solid var(--border);
-border-radius:8px;padding:5px 16px;cursor:pointer;font:inherit;font-weight:600}
-.btn:hover{background:var(--surface)}
+.btn{min-height:40px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+border-radius:9999px;padding:0 18px;cursor:pointer;font:inherit;font-size:14px;font-weight:500;letter-spacing:.01em;line-height:20px;
+display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-shadow:none;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.btn:hover{background:color-mix(in srgb,var(--text) 8%,var(--surface-2));border-color:var(--steel);box-shadow:0 1px 2px rgba(16,50,92,.12)}
+.btn:active{background:color-mix(in srgb,var(--text) 12%,var(--surface-2));box-shadow:none}
+button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none;pointer-events:none}
+button:focus-visible,summary:focus-visible,a.btn:focus-visible,label.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
 footer{color:var(--dim);font-size:13px;margin-top:36px;border-top:2px solid var(--border);padding-top:10px}
 .empty{color:var(--dim);font-style:italic}
 .profilegrid{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:8px 0 22px}
@@ -169,7 +186,7 @@ footer{color:var(--dim);font-size:13px;margin-top:36px;border-top:2px solid var(
 .profileclear{position:relative;display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
 #p-msg{position:static;white-space:normal;max-width:100%;font-size:13px;flex-basis:100%}
 .consent{margin:14px 0 4px}.consent label{display:flex;gap:9px;align-items:center;font-weight:700;cursor:pointer}.consent input{width:20px;height:20px;accent-color:var(--accent)}.consent p{margin:4px 0 0 29px;color:var(--dim);font-size:13px}
-.csvtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.csvtools label.btn{display:inline-flex;align-items:center;min-height:2.25rem;box-sizing:border-box}
+.csvtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.csvtools label.btn{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box}
 .proposalgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:12px;margin:10px 0}
 .proposalgrid label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--dim);min-width:0}
 .proposalgrid input,.proposalgrid select,.proposalgrid textarea{width:100%}
@@ -178,8 +195,8 @@ footer{color:var(--dim);font-size:13px;margin-top:36px;border-top:2px solid var(
 .peoplebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;max-width:100%}.peoplebar label{max-width:100%;min-width:0}.peoplebar select{max-width:100%;width:100%}
 .peoplebar input[type=search]{flex:1 1 13rem}
 .peoplegrid{display:flex;flex-direction:column;gap:10px;margin-top:10px}
-.personcard{background:var(--surface-2);border:2px solid var(--border);border-radius:var(--radius);padding:10px 14px;min-width:0;margin:0}
-.personcard summary.personsum{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;list-style:none;color:var(--text);min-height:1.8rem}
+.personcard{background:var(--surface-2);border:2px solid var(--border);border-radius:var(--radius);padding:7px 12px;min-width:0;margin:0}
+.personcard summary.personsum{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;list-style:none;color:var(--text);min-height:1.5rem}
 .personcard summary.personsum::-webkit-details-marker{display:none}
 .personcard .personchevron{display:inline-block;width:1em;color:var(--dim);transition:transform .15s ease}
 .personcard[open] .personchevron{transform:rotate(90deg)}
@@ -205,31 +222,56 @@ table.badges .bdesc{color:var(--dim)}
 table.badges tr.locked{color:var(--dim)}
 .bstate{font-size:12px;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
 tr.earned .bstate{color:var(--green);font-weight:700}
-details{margin-top:10px}summary{cursor:pointer;color:var(--steel);min-height:2.25rem}
-.dicon{width:18px;height:18px;vertical-align:-3px;margin-right:6px;shape-rendering:crispEdges;color:var(--text)}
+details{margin-top:6px}summary{cursor:pointer;color:var(--steel);min-height:1.5rem}
+.dicon{font-size:18px;vertical-align:middle;margin-right:6px;color:var(--steel)}
 header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,rgba(18,21,28,.12) 0%,rgba(56,189,248,.55) 28%,rgba(52,211,153,.48) 50%,rgba(244,114,182,.5) 72%,rgba(18,21,28,.12) 100%) 1}
 .domain,section.dim,details.dim,.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),var(--shadow)}
-#theme-toggle,.domain button,.tabs button,.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),2px 2px 0 rgba(18,21,28,.1)}
-#theme-toggle[aria-pressed=true],#details-toggle[aria-pressed=true],#columns-toggle[aria-pressed=true],.domain button[aria-selected=true],.tabs button[aria-selected=true]{background:linear-gradient(180deg,#4b7096 0%,#334f6d 100%);border-color:#2a435d;color:#fff}
-#theme-toggle:hover,#details-toggle:hover,#columns-toggle:hover,.domain button:hover,.tabs button:hover,.btn:hover{border-color:#8fa3ba;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 12px rgba(56,189,248,.22),0 0 6px rgba(244,114,182,.16),2px 2px 0 rgba(18,21,28,.12)}
+#theme-toggle,.domain button,.tabs button,.btn{box-shadow:none}
+#theme-toggle[aria-pressed=true],#details-toggle[aria-pressed=true],#columns-toggle[aria-pressed=true],.domain button[aria-selected=true],.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+#theme-toggle:hover,#details-toggle:hover,#columns-toggle:hover,.domain button:hover,.tabs button:hover{background:color-mix(in srgb,var(--text) 8%,var(--surface));border-color:var(--steel);box-shadow:0 1px 2px rgba(16,50,92,.12)}
+#theme-toggle[aria-pressed=true]:hover,#details-toggle[aria-pressed=true]:hover,#columns-toggle[aria-pressed=true]:hover,.domain button[aria-selected=true]:hover,.tabs button[aria-selected=true]:hover,.viewswitch button[aria-selected=true]:hover,.seg .btn[aria-pressed=true]:hover{background:color-mix(in srgb,#fff 10%,var(--accent));border-color:var(--accent);box-shadow:0 1px 3px rgba(16,50,92,.22)}
 .bar>i{background:linear-gradient(90deg,#334f6d 0%,#38bdf8 45%,#34d399 75%,#f472b6 100%)}
-.chip{border-color:rgba(59,91,124,.35);color:#1e293b;background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(56,189,248,.1) 50%,rgba(244,114,182,.1))}
+.chip{border-color:rgba(59,91,124,.35);color:var(--text);background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(56,189,248,.1) 50%,rgba(244,114,182,.1))}
 :root[data-theme='dark'] header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,rgba(255,255,255,.16) 0%,rgba(90,210,255,.45) 28%,rgba(120,255,175,.4) 50%,rgba(255,115,175,.42) 72%,rgba(255,255,255,.18) 100%) 1}
 :root[data-theme='dark'] .domain,:root[data-theme='dark'] section.dim,:root[data-theme='dark'] details.dim,:root[data-theme='dark'] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),var(--shadow)}
-:root[data-theme='dark'] #theme-toggle,:root[data-theme='dark'] #details-toggle,:root[data-theme='dark'] #columns-toggle,:root[data-theme='dark'] .domain button,:root[data-theme='dark'] .tabs button,:root[data-theme='dark'] .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),3px 3px 0 rgba(0,0,0,.85)}
-:root[data-theme='dark'] #theme-toggle[aria-pressed=true],:root[data-theme='dark'] #details-toggle[aria-pressed=true],:root[data-theme='dark'] #columns-toggle[aria-pressed=true],:root[data-theme='dark'] .domain button[aria-selected=true],:root[data-theme='dark'] .tabs button[aria-selected=true]{background:linear-gradient(180deg,#406286 0%,#2b425c 100%);border-color:#5a7fa6;color:#f5f5f7}
-:root[data-theme='dark'] #theme-toggle:hover,:root[data-theme='dark'] #details-toggle:hover,:root[data-theme='dark'] #columns-toggle:hover,:root[data-theme='dark'] .domain button:hover,:root[data-theme='dark'] .tabs button:hover,:root[data-theme='dark'] .btn:hover{border-color:rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 14px rgba(100,215,255,.18),0 0 8px rgba(255,120,185,.15),3px 3px 0 rgba(0,0,0,.9)}
+:root[data-theme='dark'] #theme-toggle,:root[data-theme='dark'] #details-toggle,:root[data-theme='dark'] #columns-toggle,:root[data-theme='dark'] .domain button,:root[data-theme='dark'] .tabs button,:root[data-theme='dark'] .btn{box-shadow:none}
+:root[data-theme='dark'] #theme-toggle[aria-pressed=true],:root[data-theme='dark'] #details-toggle[aria-pressed=true],:root[data-theme='dark'] #columns-toggle[aria-pressed=true],:root[data-theme='dark'] .domain button[aria-selected=true],:root[data-theme='dark'] .tabs button[aria-selected=true],:root[data-theme='dark'] .seg .btn[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+:root[data-theme='dark'] #theme-toggle:hover,:root[data-theme='dark'] #details-toggle:hover,:root[data-theme='dark'] #columns-toggle:hover,:root[data-theme='dark'] .domain button:hover,:root[data-theme='dark'] .tabs button:hover,:root[data-theme='dark'] .btn:hover{background:color-mix(in srgb,#fff 8%,var(--surface-2));border-color:rgba(255,255,255,.32);box-shadow:0 1px 2px rgba(0,0,0,.4)}
 :root[data-theme='dark'] .bar>i{background:linear-gradient(90deg,#f5f5f7 0%,#7ce0ff 42%,#8effbe 72%,#ff8ab8 100%)}
 :root[data-theme='dark'] .chip{border-color:rgba(255,255,255,.35);color:#f5f5f7;background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(110,215,255,.08) 50%,rgba(255,130,190,.08))}
-.chip .dicon{width:14px;height:14px;vertical-align:-2px;margin-right:4px;color:var(--green)}
-.bname .dicon{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
+.chip .dicon{font-size:15px;margin-right:4px;color:var(--green)}
+.bname .dicon{font-size:16px;margin-right:5px}
 .ic-accent{fill:var(--green)}.ic-paper{fill:var(--surface)}
 @media (max-width:560px){h1{font-size:2rem}.sub{font-size:14px}
 .item-meta{display:grid;grid-template-columns:1fr 1fr}.item-meta label:last-child{grid-column:1/-1}.item-meta input[type=date]{width:100%}
 table.badges .bname{white-space:normal}.cardstats{display:flex;overflow-x:auto;gap:14px;scrollbar-width:thin;padding-bottom:8px}.cardstats>div{flex:0 0 auto;min-width:8.5rem}.cardstats-old{gap:16px}#p-msg{left:auto;right:0}}
-.seg{display:inline-flex}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:.6rem 0 0 .6rem}.seg .btn:last-child{border-radius:0 .6rem .6rem 0;margin-left:-1px}.seg .btn[aria-pressed=true]{background:linear-gradient(180deg,#4b7096,#334f6d);color:#fff;border-color:#2a435d}
+.seg{display:inline-flex}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:9999px 0 0 9999px}.seg .btn:last-child{border-radius:0 9999px 9999px 0;margin-left:-1px}.seg .btn[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0;z-index:8;background:var(--bg)}body.freeze-header .table-wrap{max-height:70vh;overflow:auto}body.freeze-header table.advtable thead th{position:sticky;top:0;z-index:8}
-.brand{display:flex;align-items:center;gap:12px}.brand-logo{width:40px;height:40px;object-fit:contain}.wordmark-o{height:1.02em;width:1.02em;vertical-align:-.14em;margin:0 .015em}@media (max-width:560px){.brand-logo{width:34px;height:34px}}
+.brand{display:flex;align-items:center;gap:12px}.brand-logo{width:40px;height:40px;object-fit:contain}.wordmark-o{height:1.02em;width:1.02em;vertical-align:-.14em;margin:0 .015em}
+.sk-btn{position:relative;width:64px;height:64px;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;flex:none;border-radius:12px}
+.sk-img{width:100%;height:100%;object-fit:contain;transform-origin:center bottom;pointer-events:none}
+.idle-float .sk-img{animation:sk-float 2.8s ease-in-out infinite}
+@keyframes sk-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) rotate(1.5deg)}}
+.anim-hop .sk-img{animation:sk-hop .62s cubic-bezier(.28,.84,.42,1) forwards}
+@keyframes sk-hop{0%{transform:scale(1) translateY(0)}15%{transform:scale(1.12,.86) translateY(4px)}42%{transform:scale(.92,1.1) translateY(-18px) rotate(-6deg)}68%{transform:scale(1.06,.94) translateY(0) rotate(4deg)}100%{transform:scale(1) translateY(0)}}
+.anim-swing .sk-img{animation:sk-swing .58s ease-in-out forwards}
+@keyframes sk-swing{0%{transform:rotate(0)}22%{transform:rotate(-22deg) translateX(-6px)}48%{transform:rotate(24deg) translateX(8px) scale(1.08)}100%{transform:rotate(0)}}
+.anim-spin .sk-img{animation:sk-spin .68s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes sk-spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(190deg) scale(1.12) translateY(-10px)}100%{transform:rotate(360deg) scale(1)}}
+.anim-wiggle .sk-img{animation:sk-wiggle .58s ease-in-out forwards}
+@keyframes sk-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}}
+.anim-boop .sk-img{animation:sk-boop .45s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes sk-boop{0%{transform:scale(1)}28%{transform:scale(1.24,.74) translateY(6px)}55%{transform:scale(.9,1.14) translateY(-4px)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.sk-img{animation:none!important}}
+.mascot-box{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.mascot-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.mascot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px;margin-top:8px}
+.drawer button.mascot-opt,.mascot-opt{flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;border-radius:12px;padding:8px 12px;min-height:auto;height:auto;gap:2px}
+.mascot-opt strong{font-size:13px;font-weight:700;line-height:1.25}
+.mascot-opt small{font-size:11px;font-weight:400;line-height:1.25;opacity:.85}
+.mascot-opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme='dark'] .mascot-opt[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+@media (max-width:560px){.brand-logo{width:34px;height:34px}.sk-btn{width:52px;height:52px}}
 </style>
 </head>
 <body>
@@ -239,19 +281,19 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
       <div>
         <h1 aria-label="Progression">Pr<svg class="wordmark-o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff7e8" stroke="#1d2a3a" stroke-width="2.4"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#5aa9e6" stroke-width="6.5" stroke-dasharray="28.3 56.5" transform="rotate(-90 20 20)"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#57a639" stroke-width="6.5" stroke-dasharray="28.3 56.5" stroke-dashoffset="-28.3" transform="rotate(-90 20 20)"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#e23e2e" stroke-width="6.5" stroke-dasharray="28.3 56.5" stroke-dashoffset="-56.5" transform="rotate(-90 20 20)"/><path d="M13.5 20.5l4.5 4.5 8.5-9.5" fill="none" stroke="#57a639" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>gression</h1>
         <p class="sub">Track progress, share with friends.</p>
-      </div><img class="brand-logo" src="logo.png" alt="Dave" width="72" height="72">
+      </div><button class="sk-btn idle-float" id="headerMascot" type="button" aria-label="Star Knight Dave" title="Tap Dave"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Dave"></button>
     </div>
-    <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Account"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></button><button class="btn iconbtn" id="settings-open" type="button" hidden aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu">⚙</button>
+    <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Account"><span class="ms" aria-hidden="true" style="font-size:28px">account_circle</span></button><button class="btn iconbtn" id="settings-open" type="button" hidden aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu"><span class="ms" aria-hidden="true">settings</span></button>
     </div>
   </header>
   <section class="dim sharepanel" id="share-panel" aria-label="Share" hidden>
-    <h2>↗ Share <button class="btn" id="share-close" type="button" aria-label="Close share" style="float:right">✕</button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><span class="sum-title"><span class="ms" aria-hidden="true">share</span> Share</span><button class="btn iconbtn" id="share-close" type="button" aria-label="Close share"><span class="ms" aria-hidden="true">close</span></button></h2>
     <p class="muted">Share your summary, copy your full checked list, or just send the link. Your Profile ID is never included.</p>
     <textarea id="share-text" aria-label="Share text preview"></textarea>
     <div class="sharegrid">
-      <button class="btn" id="share-native" type="button">↗ Share…</button>
-      <button class="btn" id="share-copy-list" type="button">⧉ Copy my list</button>
-      <button class="btn" id="share-copy-link" type="button">⧉ Copy link</button>
+      <button class="btn" id="share-native" type="button"><span class="ms" aria-hidden="true">share</span> Share…</button>
+      <button class="btn" id="share-copy-list" type="button"><span class="ms" aria-hidden="true">content_copy</span> Copy my list</button>
+      <button class="btn" id="share-copy-link" type="button"><span class="ms" aria-hidden="true">link</span> Copy link</button>
       <a class="btn" id="share-x" target="_blank" rel="noopener">Share on X</a>
       <a class="btn" id="share-facebook" target="_blank" rel="noopener">Facebook</a>
       <a class="btn" id="share-reddit" target="_blank" rel="noopener">Reddit</a>
@@ -262,48 +304,53 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2>⚙ Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.1 Alpha</span> <button class="btn" id="settings-close" type="button" aria-label="Close settings" style="float:right">✕</button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.1 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
-    <summary class="sechead"><h2>Sign in &amp; Sync</h2><span class="secchev">▸</span></summary>
+    <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
     <div class="authgrid">
-      <p class="muted">Note: to sign in, select the group sharing or community sharing option below the sign in buttons.</p>
-      <button class="btn" type="button" data-auth="Google">Continue with Google</button>
-      <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
+      <p class="muted">Note: to sign in, select the Private Groups or Community option below the sign-in buttons.</p>
+      <button class="btn authbtn" type="button" data-auth="Google"><svg class="authlogo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.17-2 3.71-4.94 3.71-8.7z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.71-2.88c-.98.66-2.23 1.06-3.57 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/></svg><span>Log In With Google</span></button>
+      <button class="btn authbtn" type="button" data-auth="Facebook"><svg class="authlogo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path fill="#fff" d="M15.67 12.82l.43-2.82h-2.7V8.17c0-.77.38-1.52 1.59-1.52h1.23V4.25S15.1 4.06 14.03 4.06c-2.24 0-3.7 1.36-3.7 3.81V10H7.85v2.82h2.48v6.82a9.9 9.9 0 003.07 0v-6.82h2.27z"/></svg><span>Log In With Facebook</span></button>
       
-      <button class="btn" type="button" id="auth-signout">Sign out</button>
-      <button class="btn" type="button" id="sync-now">⟳ Sync now</button>
+      <button class="btn" type="button" id="auth-signout"><span class="ms" aria-hidden="true">logout</span> Sign out</button>
+      <button class="btn" type="button" id="sync-now"><span class="ms" aria-hidden="true">sync</span> Sync now</button>
       <p><strong>Who can see my list?</strong></p>
-      <label class="checkline"><input type="radio" name="share-scope-signin" value="private"> <span>Only me (anonymous outside groups)</span></label>
-      <label class="checkline"><input type="radio" name="share-scope-signin" value="groups"> <span>Private groups + dev team (required to sign in)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="private"> <span>Only Me (anonymous outside groups)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="groups"> <span>Private Groups (required to sign in)</span></label>
       <label class="checkline"><input type="radio" name="share-scope-signin" value="community"> <span>Community (includes groups)</span></label>
     </div>
     <p class="muted" id="auth-msg" role="status"></p>
   </details>
-    <h3>Your lists</h3>
-    <p class="muted">The checked lists show by default. Add or remove lists here.</p>
-    <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
-    <p><input type="search" id="catalog-filter" placeholder="Search lists to add… (e.g. Radiohead, Baroque, Saga)" aria-label="Search lists to add" style="width:100%;padding:8px"></p><div id="catalog-enabled"></div>
-    <h3>List order</h3>
-    <p class="muted">Reorder your lists.</p>
-    <div id="catalog-order"></div>
-
-    <h3>Appearance</h3>
-    <p><button class="btn" id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button></p>
-<p><label class="chk"><input type="checkbox" id="pref-freeze-header"> Freeze table headers</label><div aria-label="RGB theme"><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff3b30"></span> Red <input id="rgb-r" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#ff3b30"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#34c759"></span> Green <input id="rgb-g" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#34c759"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0a84ff"></span> Blue <input id="rgb-b" type="range" min="0" max="100" value="34" style="flex:1;accent-color:#0a84ff"></label></div></p>
-    <h3>Content filters</h3>
-    <p class="muted">Remove things you don't want to see. Applies to every list.</p>
-    <label class="checkline"><input type="checkbox" id="pref-hide-rated"> <span>Hide R / TV-MA movies &amp; shows</span></label>
-    <div class="muted" id="filter-list-rated" style="margin:2px 0 8px 28px"></div>
-    <label class="checkline"><input type="checkbox" id="pref-hide-mature"> <span>Hide Mature (M) games</span></label>
-    <div class="muted" id="filter-list-mature" style="margin:2px 0 8px 28px"></div>
-    <label class="checkline"><input type="checkbox" id="pref-hide-teen"> <span>Hide Teen (T) and up games</span></label>
-    <div class="muted" id="filter-list-teen" style="margin:2px 0 8px 28px"></div>
-    <label class="checkline"><input type="checkbox" id="pref-hide-evil"> <span>Hide evil / dark themes (e.g. Diablo)</span></label>
-    <div class="muted" id="filter-list-evil" style="margin:2px 0 8px 28px"></div>
-    <h3>Upload a list</h3>
-    <p class="muted">Upload your own list; it stays <strong>local to this browser</strong> (or share it with a group by link). Format: JSON, CSV, or plain text, as below. <button class="btn" type="button" id="upload-template">⬇ Download template</button></p>
-    <details><summary>Required format</summary><pre style="white-space:pre-wrap">JSON:
+    <details class="setsec" id="settings-list-controls">
+      <summary><span class="sum-title"><span class="ms" aria-hidden="true">tune</span> List Controls</span></summary>
+      <details class="setsec" id="settings-your-lists">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">checklist</span> Your Lists</span></summary>
+        <p class="muted">The checked lists show by default. Add or remove lists here.</p>
+        <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
+        <p><input type="search" id="catalog-filter" placeholder="Search lists to add… (e.g. Radiohead, Bach, Saga)" aria-label="Search lists to add" style="width:100%;padding:8px"></p><div id="catalog-enabled"></div>
+      </details>
+      <details class="setsec" id="settings-list-order">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">swap_vert</span> List Order</span></summary>
+        <p class="muted">Reorder your lists.</p>
+        <div id="catalog-order"></div>
+      </details>
+      <details class="setsec" id="settings-content-filters">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">filter_alt</span> Content Filters</span></summary>
+        <p class="muted">Remove things you don't want to see. Applies to every list.</p>
+        <label class="checkline"><input type="checkbox" id="pref-hide-rated"> <span>Hide R / TV-MA movies &amp; shows</span></label>
+        <div class="muted" id="filter-list-rated" style="margin:2px 0 8px 28px"></div>
+        <label class="checkline"><input type="checkbox" id="pref-hide-mature"> <span>Hide Mature (M) games</span></label>
+        <div class="muted" id="filter-list-mature" style="margin:2px 0 8px 28px"></div>
+        <label class="checkline"><input type="checkbox" id="pref-hide-teen"> <span>Hide Teen (T) and up games</span></label>
+        <div class="muted" id="filter-list-teen" style="margin:2px 0 8px 28px"></div>
+        <label class="checkline"><input type="checkbox" id="pref-hide-evil"> <span>Hide evil / dark themes (e.g. Diablo)</span></label>
+        <div class="muted" id="filter-list-evil" style="margin:2px 0 8px 28px"></div>
+      </details>
+      <details class="setsec" id="settings-upload-list">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">upload_file</span> Upload a List</span></summary>
+        <p class="muted">Upload your own list; it stays <strong>local to this browser</strong> (or share it with a group by link). Format: JSON, CSV, or plain text, as below. <button class="btn" type="button" id="upload-template"><span class="ms" aria-hidden="true">download</span> Download template</button></p>
+        <details><summary>Required format</summary><pre style="white-space:pre-wrap">JSON:
 {"name":"My List","category":"Saga","description":"Optional",
  "dimensions":[{"name":"Books","items":[
    {"title":"First Book","year":2001},
@@ -321,33 +368,64 @@ Category: Saga
 - Second Book (2003)
 
 category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV / Streaming. year is optional.</pre></details>
-    <p><input type="file" id="upload-file" accept=".json,.csv,.txt" aria-label="Upload list file"></p>
-    <p><textarea id="upload-paste" rows="4" placeholder="…or paste a list here in the format above" style="width:100%"></textarea></p>
-    <p><button class="btn" type="button" id="upload-add">＋ Add my list</button></p>
-    <p class="muted" id="upload-msg" role="status"></p>
-    <div id="custom-lists"></div>
-    <h3>Main page tiles</h3>
-    <p class="muted">Choose which tiles show on the main page, and whether each goes to the top or bottom. Unchecked tiles stay here in Settings.</p>
-    <div id="main-tiles-picker"></div>
-    <details class="dim" aria-label="Groups"><summary class="sechead"><h2><span style="color:#c75b00">👥</span> Manage Groups</h2><span class="secchev">▸</span></summary>
-    <p><button type="button" class="btn" id="groups-info-btn" aria-label="About groups">ⓘ About groups</button></p>
-    <p class="muted" id="groups-info" hidden>Sign in to create or join groups stored in the database. Share an invite link so friends join directly (or request approval). A member's name and progress show only if they choose <strong>Private groups</strong> or <strong>Community</strong> under Privacy choices.</p>
+        <p><input type="file" id="upload-file" accept=".json,.csv,.txt" aria-label="Upload list file"></p>
+        <p><textarea id="upload-paste" rows="4" placeholder="…or paste a list here in the format above" style="width:100%"></textarea></p>
+        <p><button class="btn" type="button" id="upload-add"><span class="ms" aria-hidden="true">add</span> Add my list</button></p>
+        <p class="muted" id="upload-msg" role="status"></p>
+        <div id="custom-lists"></div>
+      </details>
+    </details>
+    <details class="setsec" id="settings-appearance-ui">
+      <summary><span class="sum-title"><span class="ms" aria-hidden="true">palette</span> Appearance &amp; UI</span></summary>
+      <details class="setsec" id="settings-appearance">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">contrast</span> Appearance</span></summary>
+        <p><button class="btn" id="theme-toggle" type="button" aria-pressed="false"><span class="ms" aria-hidden="true">dark_mode</span> Dark mode</button></p>
+<p><label class="chk"><input type="checkbox" id="pref-freeze-header"> Freeze table headers</label><div aria-label="RGB theme"><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff3b30"></span> Red <input id="rgb-r" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#ff3b30"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#34c759"></span> Green <input id="rgb-g" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#34c759"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0a84ff"></span> Blue <input id="rgb-b" type="range" min="0" max="100" value="34" style="flex:1;accent-color:#0a84ff"></label></div></p>
+        <div class="mascot-box" id="mascot-controls">
+          <div class="mascot-head">
+            <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Star Knight Dave" title="Tap Dave to preview"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Dave"></button>
+            <div>
+              <strong>Star Knight "Dave" Reactions</strong>
+              <div class="muted" style="font-size:12px">Try reactions &amp; set header tap behavior.</div>
+              <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-enabled" checked> Enable animations &amp; tap reactions</label>
+              <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-float" checked> Idle float</label>
+            </div>
+          </div>
+          <div class="mascot-grid" id="mascot-reactions">
+            <button class="btn mascot-opt" type="button" data-mascot-anim="cycle" aria-pressed="false"><strong>Cycle All</strong><small>Plays each reaction in sequence</small></button>
+            <button class="btn mascot-opt" type="button" data-mascot-anim="anim-hop" aria-pressed="false"><strong>Joyful Hop</strong><small>Squash, jump &amp; sparkle burst</small></button>
+            <button class="btn mascot-opt" type="button" data-mascot-anim="anim-swing" aria-pressed="false"><strong>Sword Swing</strong><small>Heroic tilt &amp; slash lunge</small></button>
+            <button class="btn mascot-opt" type="button" data-mascot-anim="anim-spin" aria-pressed="false"><strong>Happy Spin</strong><small>360° flip with overshoot</small></button>
+            <button class="btn mascot-opt" type="button" data-mascot-anim="anim-wiggle" aria-pressed="false"><strong>Wiggle Wave</strong><small>Excited side-to-side wobble</small></button>
+            <button class="btn mascot-opt" type="button" data-mascot-anim="anim-boop" aria-pressed="true"><strong>Squishy Boop</strong><small>Cute rubbery tap bounce</small></button>
+          </div>
+        </div>
+      </details>
+      <details class="setsec" id="settings-main-tiles">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">dashboard</span> Main Page Tiles</span></summary>
+        <p class="muted">Choose which tiles show on the main page, and whether each goes to the top or bottom. Unchecked tiles stay here in Settings.</p>
+        <div id="main-tiles-picker"></div>
+      </details>
+    </details>
+    <details class="dim" aria-label="Groups"><summary class="sechead"><h2><span class="ms" aria-hidden="true">group</span> Manage Groups</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
+    <p><button type="button" class="btn" id="groups-info-btn" aria-label="About groups"><span class="ms" aria-hidden="true">info</span> About groups</button></p>
+    <p class="muted" id="groups-info" hidden>Sign in to create or join groups stored in the database. Share an invite link so friends join directly (or request approval). A member's name and progress show only if they choose <strong>Private Groups</strong> or <strong>Community</strong> under Sign In &amp; Sync.</p>
     <div class="peoplebar" id="group-create-bar">
       <input type="text" id="group-name" placeholder="Group name (e.g. Family)" maxlength="60" aria-label="Group name">
-      <select id="group-visibility" aria-label="Group visibility"><option value="private">🔒 Private</option><option value="public">🌐 Public</option></select>
+      <select id="group-visibility" aria-label="Group visibility"><option value="private">Private</option><option value="public">Public</option></select>
       <select id="group-join-mode" aria-label="Join mode"><option value="invite">Invite link joins</option><option value="approval">Owner approves</option></select>
-      <button class="btn" id="group-create" type="button">＋ Create group</button>
+      <button class="btn" id="group-create" type="button"><span class="ms" aria-hidden="true">add</span> Create group</button>
     </div>
     <p class="muted" id="groups-msg" role="status"></p>
     <div id="groups"></div>
 </details>
-    <details class="dim" aria-label="Recommendations"><summary class="sechead"><h2>✨ Recommendations</h2><span class="secchev">▸</span></summary>
+    <details class="dim" aria-label="Recommendations"><summary class="sechead"><h2><span class="ms" aria-hidden="true">auto_awesome</span> Recommendations</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted" id="rec-heading">Where should I progress next?</p>
-    <div class="peoplebar"><label>Recommendations for <select id="rec-scope" aria-label="Recommendation scope"><option value="personal">Just me (personal)</option></select></label><button class="btn" id="rec-refresh" type="button">↻ Refresh</button></div>
+    <div class="peoplebar"><label>Recommendations for <select id="rec-scope" aria-label="Recommendation scope"><option value="personal">Just me (personal)</option></select></label><button class="btn" id="rec-refresh" type="button"><span class="ms" aria-hidden="true">refresh</span> Refresh</button></div>
     <div class="peoplebar"><label>Algorithm <select id="rec-algo" aria-label="Recommendation algorithm">
       <option value="linear">Linear: next in order</option>
       <option value="group-popular">Group popular: most finished by your group</option>
-      <option value="bandit">One-armed bandit: learns from 👍/👎, explores</option>
+      <option value="bandit">One-armed bandit: learns from feedback, explores</option>
       <option value="neural">Neural (experimental): local model, learns your taste</option>
       <option value="completionist">Completionist: closest to 100% first</option>
       <option value="discovery">Discovery: random from your lists</option>
@@ -356,53 +434,54 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p class="muted" id="rec-algo-note"></p>
     <div id="rec-results"></div>
     </details>
+    <details class="setsec" id="settings-groups-community"><summary><span class="sum-title"><span class="ms" aria-hidden="true">groups</span> Groups &amp; Community</span></summary></details>
+    <details class="setsec" id="settings-progress-badges-info"><summary><span class="sum-title"><span class="ms" aria-hidden="true">workspace_premium</span> Progress, Badges &amp; Info</span></summary>
   <details class="dim" aria-label="Progress Domains">
-    <summary class="sechead"><h2>◈ Progress Domains</h2><span class="secchev">▸</span></summary>
+    <summary class="sechead"><h2><span class="ms" aria-hidden="true">category</span> Progress Domains</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Filter catalogs by domain; progress never double-counts.</p>
     <div class="domains" id="domains"></div>
   </details>
-    <details class="dim" aria-label="Voting"><summary class="sechead"><h2>🗳 Voting</h2><span class="secchev">▸</span></summary>
-    <h3>Best progress domain</h3><div id="vote-domains"></div>
-    <h3>Best list</h3><div id="vote-lists"></div>
+  <details class="dim" id="cookie-info" aria-label="Cookie info">
+    <summary class="sechead"><h2><span class="ms" aria-hidden="true">cookie</span> Cookie Info</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
+    <p class="muted">Progression uses cookies only to keep you signed in (if you sign in with Google or Facebook) and browser storage for your checklist. No ad or tracking cookies.</p>
+    <p><button class="btn" type="button" id="menu-privacy"><span class="ms" aria-hidden="true">privacy_tip</span> Cookie &amp; privacy info</button></p>
+  </details>
     </details>
-    <h3 id="privacy-choices">Privacy choices: opt in / opt out</h3>
-    <p><strong>Who can see my list?</strong></p>
-    <label class="checkline"><input type="radio" name="share-scope" value="private"> <span>Only me (anonymous outside groups)</span></label>
-    <label class="checkline"><input type="radio" name="share-scope" value="groups"> <span>Private groups + dev team (required to sign in)</span></label>
-    <label class="checkline"><input type="radio" name="share-scope" value="community"> <span>Community (includes groups)</span></label>
-    <p><button class="btn" type="button" id="menu-privacy">§ Cookie &amp; privacy info</button></p>
-    <p class="muted" id="settings-msg" role="status"></p>
-    <details class="setsec" id="settings-experimental"><summary>Experimental</summary>
-      <details class="dim" aria-label="Daily quests"><summary class="sechead"><h2>☑ Daily quests</h2><span class="secchev">▸</span></summary><div id="daily-quests"></div></details>
+    <details class="dim" aria-label="Voting"><summary class="sechead"><h2><span class="ms" aria-hidden="true">how_to_vote</span> Voting</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
+    <h3>Best Progress Domain</h3><div id="vote-domains"></div>
+    <h3>Best List</h3><div id="vote-lists"></div>
+    </details>
+    <details class="setsec" id="settings-experimental"><summary><span class="sum-title"><span class="ms" aria-hidden="true">science</span> Experimental</span></summary>
+      <details class="dim" aria-label="Daily quests"><summary class="sechead"><h2><span class="ms" aria-hidden="true">task_alt</span> Daily Quests</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary><div id="daily-quests"></div></details>
     </details>
   </section>
 
   <details class="dim" aria-label="Your profile">
-    <summary class="sechead"><h2>◎ Profile &amp; Recovery</h2><span class="secchev">▸</span></summary>
+    <summary class="sechead"><h2><span class="ms" aria-hidden="true">person</span> Profile &amp; Recovery</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Name &amp; location for your summary card.</p>
     <div class="profilegrid">
       <label>Name<input type="text" id="p-name" maxlength="40" placeholder="e.g. Bookwyrm" autocomplete="off"></label>
       <label>City<input type="text" id="p-city" maxlength="60" placeholder="e.g. Kent" autocomplete="off"></label>
       <label>Region / Country<input type="text" id="p-region" maxlength="60" placeholder="e.g. WA, USA" autocomplete="off"></label>
-      <div class="profileclear"><button class="btn" id="p-update-name" type="button">Save Profile Updates</button> <span class="muted" id="p-msg" role="status"></span></div>
+      <div class="profileclear"><button class="btn" id="p-update-name" type="button"><span class="ms" aria-hidden="true">save</span> Save profile updates</button> <span class="muted" id="p-msg" role="status"></span></div>
     </div>
     <div class="consent">
-      <p class="muted">Sharing is in <a href="#privacy-choices" id="p-privacy-link">Privacy choices</a>. <span id="p-submit-msg" role="status"></span></p>
+      <p class="muted">Sharing is in <a href="#auth-panel" id="p-privacy-link">Sign In &amp; Sync</a>. <span id="p-submit-msg" role="status"></span></p>
     </div>
-    <details class="dim" aria-label="Reset & Restore Options"><summary class="sechead"><h3>Reset & Restore Options</h3><span class="secchev">▸</span></summary>
-      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <button class="btn" type="button" id="restore-backup">↩ Restore local backup</button> <button class="btn" type="button" id="restore-cloud-backup">☁ Restore cloud backup</button> <button class="btn" type="button" data-leave-all-groups>Leave all groups</button></div>
+    <details class="dim" aria-label="Reset & Restore Options"><summary class="sechead"><h3><span class="ms" aria-hidden="true">restore</span> Reset &amp; Restore Options</h3><span class="secchev" aria-hidden="true">chevron_right</span></summary>
+      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile"><span class="ms" aria-hidden="true">restart_alt</span> Reset profile</button> <button class="btn" id="p-remove-progress" type="button"><span class="ms" aria-hidden="true">delete_sweep</span> Remove progress</button> <button class="btn" type="button" id="restore-backup"><span class="ms" aria-hidden="true">history</span> Restore local backup</button> <button class="btn" type="button" id="restore-cloud-backup"><span class="ms" aria-hidden="true">cloud_download</span> Restore cloud backup</button> <button class="btn" type="button" data-leave-all-groups><span class="ms" aria-hidden="true">logout</span> Leave all groups</button></div>
     </details>
   </details>
 
   <div id="profilecard"></div>
 
   <details class="dim" aria-label="Community">
-    <summary class="sechead"><h2>✦ Community</h2><span class="secchev">▸</span></summary>
+    <summary class="sechead"><h2><span class="ms" aria-hidden="true">public</span> Community</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Shared progress summaries. No ranking.</p>
     <div class="peoplebar">
-      <input type="search" id="people-search" placeholder="⌕ Search name, city, region…" aria-label="Search community">
-      <button class="btn" id="people-expand" type="button">▾ Expand</button>
-      <button class="btn" id="people-collapse" type="button">▸ Collapse</button>
+      <input type="search" id="people-search" placeholder="Search name, city, region…" aria-label="Search community">
+      <button class="btn" id="people-expand" type="button"><span class="ms" aria-hidden="true">unfold_more</span> Expand</button>
+      <button class="btn" id="people-collapse" type="button"><span class="ms" aria-hidden="true">unfold_less</span> Collapse</button>
       <span class="muted" id="people-count"></span>
     </div>
     <p class="muted" id="people-status" role="status"></p>
@@ -410,54 +489,54 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   </details>
 
   <div id="main-tiles-top"></div>
-  <div id="main-groups" hidden><details class="dim" open><summary class="sechead"><h2>👥 My Groups</h2><span class="muted" id="main-groups-count"></span><span class="secchev">▸</span></summary><div id="main-groups-body"></div></details></div>
+  <div id="main-groups" hidden><details class="dim" open><summary class="sechead"><h2><span class="ms" aria-hidden="true">groups</span> My Groups</h2><span class="muted" id="main-groups-count"></span><span class="secchev" aria-hidden="true">chevron_right</span></summary><div id="main-groups-body"></div></details></div>
   <div id="group-invite"></div>
   <nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
-  <p class="muted" style="margin:4px 0"><button class="btn" id="tabs-expand" type="button" aria-expanded="false">▾ Show all my lists</button> <span id="tabs-position"></span> Add more lists in Settings ⚙</p>
+  <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show all my lists</button><select id="tabs-sort" aria-label="Sort lists" style="border-radius:9999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:500"><option value="default">Sort: Default</option><option value="az">Sort: A–Z</option><option value="za">Sort: Z–A</option><option value="most">Sort: Most to Least Complete</option><option value="least">Sort: Least to Most Complete</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
-    <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true">☰ Items</button>
-    <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false">📊 Stats</button>
-    <button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel">↗ Share</button>
-    <button class="btn" id="more-open" type="button" aria-label="More options" title="More">⋮</button>
+    <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true"><span class="ms" aria-hidden="true">checklist</span> Items</button>
+    <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false"><span class="ms" aria-hidden="true">bar_chart</span> Stats</button>
+    <button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel"><span class="ms" aria-hidden="true">share</span> Share</button>
+    <button class="btn iconbtn" id="more-open" type="button" aria-label="More options" title="More"><span class="ms" aria-hidden="true">more_vert</span></button>
   </div>
   <div id="summary"></div>
   <div class="controls" id="controls">
     <select id="filter" aria-label="Filter items">
-      <option value="all">☰ All</option>
-      <option value="todo">○ Todo</option>
-      <option value="done">✓ Done</option>
+      <option value="all">All</option>
+      <option value="todo">Todo</option>
+      <option value="done">Done</option>
     </select>
-    <input type="search" id="search" placeholder="⌕ Search…" aria-label="Search titles">
-    <span class="seg" role="group" aria-label="List view"><button class="btn" id="view-simple" type="button" aria-pressed="true">☰ Basic</button><button class="btn" id="view-advanced" type="button" aria-pressed="false">⊞ Advanced</button></span>
-    <button class="btn" id="details-toggle" type="button" aria-pressed="false" title="Toggle Date 1st Complete, Date Last Complete, and Times Complete">◷ Enter dates</button>
+    <input type="search" id="search" placeholder="Search…" aria-label="Search titles">
+    <span class="seg" role="group" aria-label="List view"><button class="btn" id="view-simple" type="button" aria-pressed="true"><span class="ms" aria-hidden="true">view_list</span> Basic</button><button class="btn" id="view-advanced" type="button" aria-pressed="false"><span class="ms" aria-hidden="true">table_chart</span> Advanced</button></span>
+    <button class="btn" id="details-toggle" type="button" aria-pressed="false" title="Toggle Date 1st Complete, Date Last Complete, and Times Complete"><span class="ms" aria-hidden="true">calendar_month</span> Enter dates</button>
   </div>
   <div id="dims"></div>
   <div id="stats-view" hidden></div>
   <div id="main-tiles"></div>
 
   <details class="dim" aria-label="Badges">
-    <summary class="sechead"><h2>★ Badges</h2><span class="secchev">▸</span></summary>
+    <summary class="sechead"><h2><span class="ms" aria-hidden="true">workspace_premium</span> Badges</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Earned as you check items off.</p>
     <div id="badges"></div>
   </details>
 
   <details class="dim" aria-label="Contribute">
-    <summary class="sechead"><h2>＋ Get Help &amp; Contribute</h2><span class="secchev">▸</span></summary>
-    <details class="dim"><summary class="sechead"><h2>Get Help</h2><span class="secchev">▸</span></summary>
-    <p><strong>Sync not working?</strong> Sign in, pick Private groups or Community in Privacy choices, then Sync now.</p>
+    <summary class="sechead"><h2><span class="ms" aria-hidden="true">help</span> Get Help &amp; Contribute</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
+    <details class="dim"><summary class="sechead"><h2><span class="ms" aria-hidden="true">support</span> Get Help</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
+    <p><strong>Sync not working?</strong> Sign in, pick Private Groups or Community in Sign In &amp; Sync, then Sync now.</p>
     <p><strong>Progress missing?</strong> Check you are signed in to the same account. Try Reset &amp; Restore Options, Restore local/cloud backup.</p>
     <p><strong>Groups?</strong> Private groups need sign-in. Owner approves join requests in Manage Groups.</p>
-    <p><strong>Sharing?</strong> Only me is anonymous outside groups. Community shows name and progress to all users.</p>
-    <h3>Submit a help ticket</h3>
+    <p><strong>Sharing?</strong> Only Me is anonymous outside groups. Community shows name and progress to all users.</p>
+    <h3>Submit a Help Ticket</h3>
     <label>Profile ID (required)<input type="text" id="help-profile-id" required></label>
     <label>Display name (required)<input type="text" id="help-name" required></label>
     <label>Email (optional)<input type="email" id="help-email"></label>
     <label>Message (required)<textarea id="help-body" rows="6" placeholder="Describe the problem, steps, device/browser" required></textarea></label>
-    <p><button class="btn" type="button" id="help-submit">Submit help ticket</button></p>
+    <p><button class="btn" type="button" id="help-submit"><span class="ms" aria-hidden="true">send</span> Submit help ticket</button></p>
     <p class="muted" id="help-msg" role="status"></p></details>
-    <p><button class="btn" type="button" data-donate>♥ Donate</button> <a class="btn" id="feature-request" target="_blank" rel="noopener">✎ Feature request</a></p><p class="muted">Suggest an item or progression (<a href="CONTRIBUTING.md">guide</a>).</p>
+    <p><button class="btn" type="button" data-donate><span class="ms" aria-hidden="true">favorite</span> Donate</button> <a class="btn" id="feature-request" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">edit_note</span> Feature request</a></p><p class="muted">Suggest an item or progression (<a href="CONTRIBUTING.md">guide</a>).</p>
     <details>
-      <summary>＋ Item</summary>
+      <summary><span class="sum-title"><span class="ms" aria-hidden="true">add</span> Item</span></summary>
       <div class="proposalgrid">
         <label>Saga / catalog<select id="proposal-item-catalog"></select></label>
         <label>Dimension<select id="proposal-item-dimension"></select></label>
@@ -467,13 +546,13 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
         <label class="wide">Source (optional)<input type="text" id="proposal-item-source" maxlength="500" placeholder="Book, publisher, official page, or other source"></label>
       </div>
       <div class="proposalactions">
-        <button class="btn" id="proposal-item-submit" type="button">↑ Submit</button>
-        <button class="btn" id="proposal-item-download" type="button">↓ JSON</button>
+        <button class="btn" id="proposal-item-submit" type="button"><span class="ms" aria-hidden="true">upload</span> Submit</button>
+        <button class="btn" id="proposal-item-download" type="button"><span class="ms" aria-hidden="true">download</span> JSON</button>
         <span class="muted" id="proposal-item-msg" role="status"></span>
       </div>
     </details>
     <details>
-      <summary>＋ Progression</summary>
+      <summary><span class="sum-title"><span class="ms" aria-hidden="true">add</span> Progression</span></summary>
       <div class="proposalgrid">
         <label>Progression title<input type="text" id="proposal-progression-title" maxlength="120" placeholder="e.g. Shakespeare"></label>
         <label>Category / domain suggestion<input type="text" id="proposal-progression-category" maxlength="120" placeholder="e.g. Saga or Topic"></label>
@@ -483,38 +562,38 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
         <label class="wide">Why it fits (optional)<textarea id="proposal-progression-why" rows="3" maxlength="2000" placeholder="Why this has a definable 100%"></textarea></label>
       </div>
       <div class="proposalactions">
-        <button class="btn" id="proposal-progression-submit" type="button">↑ Submit</button>
-        <button class="btn" id="proposal-progression-download" type="button">↓ JSON</button>
+        <button class="btn" id="proposal-progression-submit" type="button"><span class="ms" aria-hidden="true">upload</span> Submit</button>
+        <button class="btn" id="proposal-progression-download" type="button"><span class="ms" aria-hidden="true">download</span> JSON</button>
         <span class="muted" id="proposal-progression-msg" role="status"></span>
       </div>
     </details>
   </details>
 
   <details class="dim" aria-label="Sync">
-    <summary class="sechead"><h2>⇄ Sync</h2><span class="secchev">▸</span></summary>
+    <summary class="sechead"><h2><span class="ms" aria-hidden="true">sync_alt</span> Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Export/import a code, CSV, or Sync ID between browsers.</p>
     <textarea id="code" rows="3" placeholder="Progress code"></textarea>
     <p>
-      <button class="btn" id="export">↑ Export</button>
-      <button class="btn" id="import">↓ Import</button>
+      <button class="btn" id="export"><span class="ms" aria-hidden="true">upload</span> Export</button>
+      <button class="btn" id="import"><span class="ms" aria-hidden="true">download</span> Import</button>
       <span class="muted" id="codemsg" role="status"></span>
     </p>
     <div class="csvtools">
-      <button class="btn" id="download-csv" type="button">↓ CSV</button>
-      <label class="btn" for="upload-csv">↑ CSV</label>
+      <button class="btn" id="download-csv" type="button"><span class="ms" aria-hidden="true">download</span> CSV</button>
+      <label class="btn" for="upload-csv"><span class="ms" aria-hidden="true">upload</span> CSV</label>
       <input id="upload-csv" type="file" accept=".csv,text/csv" hidden>
       <span class="muted" id="csvmsg" role="status"></span>
     </div>
     <div class="cloudsync">
       <span class="muted" style="font-size:13px">Sync ID:</span>
       <code id="p-id-display"></code>
-      <button class="btn" id="p-copy-id" type="button" title="Copy your Profile ID">⧉ Copy ID</button>
+      <button class="btn" id="p-copy-id" type="button" title="Copy your Profile ID"><span class="ms" aria-hidden="true">content_copy</span> Copy ID</button>
       <input type="text" id="p-load-id" placeholder="Paste Profile ID from another device…" aria-label="Profile ID to load">
-      <button class="btn" id="p-cloud-load" type="button">☁ Load</button>
+      <button class="btn" id="p-cloud-load" type="button"><span class="ms" aria-hidden="true">cloud_download</span> Load</button>
       <span class="muted" id="p-cloud-msg" role="status"></span>
     </div>
   </details>
-  <footer><p style="text-align:center"><button class="btn" type="button" data-donate style="opacity:.75">♥ Donate to support Progression</button></p><p class="muted" id="donate-msg" role="status" style="text-align:center"></p>Unofficial, fan-made, and not affiliated with or endorsed by Marvel, Disney, Lucasfilm, the Tolkien Estate, or any rights holder. Titles and facts only; no artwork. Data is community-contributed; see the project README to add titles, dimensions, catalogs, or domains.</footer>
+  <footer><p style="text-align:center"><button class="btn" type="button" data-donate style="opacity:.85"><span class="ms" aria-hidden="true">favorite</span> Donate to support Progression</button></p><p class="muted" id="donate-msg" role="status" style="text-align:center"></p>Unofficial, fan-made, and not affiliated with or endorsed by Marvel, Disney, Lucasfilm, the Tolkien Estate, or any rights holder. Titles and facts only; no artwork. Data is community-contributed; see the project README to add titles, dimensions, catalogs, or domains.</footer>
 </main>
 <script src="data.js"></script>
 <script>
@@ -523,6 +602,18 @@ var KEY='universe100-progress-v1', MKEY='universe100-meta-v1', DKEY='progression
 var progress={}, meta={}, detailsMode=false, columnsMode=false, viewMode='items', profile={name:'',city:'',region:'',storeInfo:false};
 try{progress=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){progress={}}
 try{var m=JSON.parse(localStorage.getItem(MKEY)||'{}');if(m&&typeof m==='object'&&!Array.isArray(m))meta=m}catch(e){meta={}}
+(function(){
+  var changed=false;
+  [['disney-pixar/disney-animation/','disney/movies/'],['disney-pixar/pixar/','pixar/movies/']].forEach(function(pair){
+    Object.keys(progress).forEach(function(k){
+      if(k.indexOf(pair[0])===0){var nk=pair[1]+k.slice(pair[0].length);if(progress[k])progress[nk]=progress[k];delete progress[k];changed=true}
+    });
+    Object.keys(meta).forEach(function(k){
+      if(k.indexOf(pair[0])===0){var nk=pair[1]+k.slice(pair[0].length);if(!meta[nk])meta[nk]=meta[k];delete meta[k];changed=true}
+    });
+  });
+  if(changed){try{localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}}
+})();
 try{detailsMode=localStorage.getItem(DKEY)==='1'}catch(e){}
 try{columnsMode=localStorage.getItem(CKEY)==='1'}catch(e){}
 try{var p=JSON.parse(localStorage.getItem(PKEY)||'{}');if(p&&typeof p==='object')profile={name:p.name||'',city:p.city||'',region:p.region||'',storeInfo:p.storeInfo===true}}catch(e){}
@@ -546,25 +637,23 @@ function pct(done,total){return total?Math.round(done/total*1000)/10:0}
 function key(u,d,id){return u+'/'+d+'/'+id}
 
 
-/* ---- dimension icons: one per dimension type, never per title ----
-   Tiny hand-drawn inline SVGs (16x16 grid, currentColor ink + one accent).
-   A new dimension type needs no icon: it falls back to the generic
-   marker below. To add one, add a line to ICONS keyed by dimension id. */
+/* ---- dimension icons: Material Symbols Rounded ---- */
 var ICONS={
- 'movies':'<rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="4" width="2" height="2" fill="currentColor"/><rect x="4" y="7" width="2" height="2" fill="currentColor"/><rect x="4" y="10" width="2" height="2" fill="currentColor"/><rect x="10" y="4" width="2" height="2" fill="currentColor"/><rect x="10" y="7" width="2" height="2" fill="currentColor"/><rect x="10" y="10" width="2" height="2" fill="currentColor"/><rect x="7" y="5" width="2" height="6" class="ic-accent"/>',
- 'movies-tv':'<rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="4" width="2" height="2" fill="currentColor"/><rect x="4" y="7" width="2" height="2" fill="currentColor"/><rect x="4" y="10" width="2" height="2" fill="currentColor"/><rect x="10" y="4" width="2" height="2" fill="currentColor"/><rect x="10" y="7" width="2" height="2" fill="currentColor"/><rect x="10" y="10" width="2" height="2" fill="currentColor"/><rect x="7" y="5" width="2" height="6" class="ic-accent"/>',
- 'tv':'<path d="M5 2 L8 6 L11 2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="6" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="8" width="6" height="4" class="ic-accent"/><rect x="11" y="8" width="1.5" height="1.5" fill="currentColor"/><rect x="11" y="11" width="1.5" height="1.5" fill="currentColor"/>',
- 'books':'<rect x="3" y="2" width="3" height="12" class="ic-accent"/><rect x="7" y="2" width="3" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="3" width="2.5" height="11" fill="currentColor" transform="rotate(8 12 14)"/><rect x="3" y="4" width="3" height="1.5" class="ic-paper"/>',
- 'comic-books':'<path d="M2 3 h12 v7 h-7 l-3 3 v-3 h-2 z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><rect x="4.5" y="5.5" width="2" height="2" class="ic-accent"/><rect x="7.5" y="5.5" width="2" height="2" fill="currentColor"/><rect x="10.5" y="5.5" width="2" height="2" fill="currentColor"/>',
- 'video-games':'<rect x="2" y="6" width="12" height="5" fill="currentColor"/><rect x="1" y="7" width="2" height="4" fill="currentColor"/><rect x="13" y="7" width="2" height="4" fill="currentColor"/><rect x="3" y="8" width="1" height="3" class="ic-paper"/><rect x="2" y="9" width="3" height="1" class="ic-paper"/><rect x="10" y="7" width="2" height="2" class="ic-accent"/><rect x="12" y="9" width="2" height="2" class="ic-paper"/>',
- 'short-stories':'<rect x="5" y="2" width="9" height="11" class="ic-paper" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="4" width="9" height="11" class="ic-paper" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="7" width="5" height="1.5" class="ic-accent"/><rect x="4" y="10" width="5" height="1.5" fill="currentColor"/>',
- '_generic':'<rect x="3" y="3" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="7" y="7" width="2" height="2" class="ic-accent"/>',
- '_star':'<path d="M8 2 l1.8 3.8 4.2.5 -3 2.9 .8 4.1 L8 11.4 4.2 13.3 5 9.2 2 6.3 6.2 5.8z" class="ic-accent"/>'
+ 'movies':'movie',
+ 'movies-tv':'movie',
+ 'tv':'live_tv',
+ 'books':'menu_book',
+ 'comic-books':'auto_stories',
+ 'video-games':'sports_esports',
+ 'short-stories':'article',
+ 'albums':'album',
+ '_generic':'grid_view',
+ '_star':'workspace_premium'
 };
 ICONS['old-testament']=ICONS['books'];
 ICONS['new-testament']=ICONS['books'];
 function dimIcon(id){
-  return '<svg class="dicon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'+(ICONS[id]||ICONS['_generic'])+'</svg>';
+  return '<span class="ms dicon" aria-hidden="true">'+(ICONS[id]||ICONS['_generic'])+'</span>';
 }
 
 /* ---- stats + badges (computed from progress; nothing stored) ---- */
@@ -663,7 +752,7 @@ function renderProfileCard(st,badges){
   var chips=earned.slice(0,12).map(function(b){return '<span class="chip">'+dimIcon(b.icon)+esc(b.name)+'</span>'}).join('');
   var whoName=profile.name||'Anonymous explorer';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
-    +'<summary class="sechead"><h2>◎ Current Profile <span class="muted" style="font-weight:400;font-size:14px">· '+esc(whoName)+' · ★ '+st.score.toLocaleString()+'</span></h2><span class="secchev">▸</span></summary>'
+    +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">badge</span> Current Profile <span class="muted" style="font-weight:400;font-size:14px">· '+esc(whoName)+' · ★ '+st.score.toLocaleString()+'</span></h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
     +'<div class="cardstats">'+stats+'</div>'
@@ -721,7 +810,7 @@ function renderPeople(profiles,sourceLabel){
         +'<span class="personmeta"><strong>'+pct(st.totalDone,total)+'%</strong> · ★ '+st.score.toLocaleString()+' · '+earned.length+' badges</span>'
       +'</summary>'
       +'<div class="personbody">'
-        +(pid?'<p style="margin:0 0 10px"><button class="btn" type="button" data-load-profile="'+esc(pid)+'">☁ Load into this browser</button></p>':'')
+        +(pid?'<p style="margin:0 0 10px"><button class="btn" type="button" data-load-profile="'+esc(pid)+'"><span class="ms" aria-hidden="true">cloud_download</span> Load into this browser</button></p>':'')
         +'<div class="muted">'+st.totalDone+' of '+total+' entries across all catalogs · '+earned.length+' badges earned</div>'
         +'<ul class="personstats">'+stats+'</ul>'
         +(chips?'<div class="chips">'+chips+'</div>':'')
@@ -748,7 +837,7 @@ function confirmDanger(title,body,confirmLabel,onConfirm){
   var old=document.getElementById('confirm-modal');if(old)old.remove();
   var wrap=document.createElement('div');wrap.id='confirm-modal';
   wrap.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
-  wrap.innerHTML='<div role="alertdialog" aria-modal="true" style="background:var(--card,#fffdf7);color:#222;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.3)">'
+  wrap.innerHTML='<div role="alertdialog" aria-modal="true" style="background:var(--surface,#fffdf7);color:var(--text);border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.3)">'
     +'<h3 style="margin:0 0 8px"></h3><p class="muted" style="margin:0 0 16px"></p>'
     +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" type="button" id="confirm-cancel">Cancel</button>'
     +'<button class="btn" type="button" id="confirm-yes" style="background:#b3261e;color:#fff;border-color:#b3261e"></button></div></div>';
@@ -787,6 +876,8 @@ function inviteUrlFor(g){
 function openManageGroupsPanel(){
   var sp=document.getElementById('settings-panel');
   if(sp&&sp.hidden){var btn=document.getElementById('settings-open');if(btn)btn.click()}
+  var gc=document.getElementById('settings-groups-community');
+  if(gc)gc.open=true;
   var det=document.querySelector&&document.querySelector('details[aria-label="Groups"]');
   if(det){det.open=true;if(det.scrollIntoView)det.scrollIntoView({behavior:'smooth',block:'start'})}
 }
@@ -852,7 +943,7 @@ function renderManageGroups(){
   }
   if(createBar)createBar.hidden=false;
   if(groupState.error){
-    el.innerHTML='<p class="muted">'+esc(groupState.error)+'</p><p><button type="button" class="btn" data-group-retry>↻ Retry</button></p>';
+    el.innerHTML='<p class="muted">'+esc(groupState.error)+'</p><p><button type="button" class="btn" data-group-retry><span class="ms" aria-hidden="true">refresh</span> Retry</button></p>';
     return;
   }
   if(groupState.loading&&!groupState.loaded){
@@ -868,7 +959,7 @@ function renderManageGroups(){
         var st=memberStatsText(m);
         var pctTxt=st?(' · '+st.pct+'%'):'';
         var roleTag=m.role==='owner'?' ★':'';
-        var kickBtn=(g.isOwner&&m.accountId!==groupState.me)?' <button type="button" class="btn" data-group-kick="'+esc(g.id)+'" data-account="'+esc(m.accountId)+'" aria-label="Remove member">✕</button>':'';
+        var kickBtn=(g.isOwner&&m.accountId!==groupState.me)?' <button type="button" class="btn iconbtn" style="width:28px;height:28px;min-width:28px;min-height:28px" data-group-kick="'+esc(g.id)+'" data-account="'+esc(m.accountId)+'" aria-label="Remove member"><span class="ms" aria-hidden="true" style="font-size:16px">close</span></button>':'';
         return '<span class="chip">'+esc(memberDisplayLabel(m)+roleTag+pctTxt)+kickBtn+'</span>';
       }).join(' ');
       var reqHtml=(g.isOwner&&g.requests&&g.requests.length)?'<div style="margin:8px 0"><strong>Join requests:</strong> '+g.requests.map(function(r){
@@ -876,16 +967,16 @@ function renderManageGroups(){
         return '<span class="chip">'+esc(rName)+' <button type="button" class="btn" data-group-approve="'+esc(g.id)+'" data-account="'+esc(r.accountId)+'">Approve</button> <button type="button" class="btn" data-group-reject="'+esc(g.id)+'" data-account="'+esc(r.accountId)+'">Reject</button></span>';
       }).join(' ')+'</div>':'';
       var showOnMain=hidden.indexOf(g.id)===-1;
-      var visLabel=g.visibility==='public'?'🌐 Public':'🔒 Private';
+      var visLabel=g.visibility==='public'?'Public':'Private';
       var modeLabel=g.joinMode==='approval'?'Approval required':'Invite link joins';
       return '<div class="personcard" style="padding:10px;margin-bottom:8px">'
         +'<div><strong>'+esc(g.name)+'</strong> <span class="muted">('+visLabel+' · '+modeLabel+' · '+(g.members||[]).length+' '+(g.members.length===1?'person':'people')+(g.isOwner?' · Owner':'')+')</span></div>'
         +'<div style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
         +'<label class="checkline" style="display:inline-flex;margin:0"><input type="checkbox" data-group-show="'+esc(g.id)+'" '+(showOnMain?'checked':'')+'> <span>Show in My Groups</span></label>'
-        +(g.inviteCode?'<button type="button" class="btn" data-group-invite="'+esc(g.id)+'">🔗 Copy invite link</button>':'')
-        +(g.isOwner?'<button type="button" class="btn" data-group-rotate="'+esc(g.id)+'" title="Invalidate old invite links">↻ New link</button>':'')
-        +(g.isOwner?'<button type="button" class="btn" data-group-toggle-vis="'+esc(g.id)+'">'+(g.visibility==='public'?'Make Private':'Make Public')+'</button>':'')
-        +(g.isOwner?'<button type="button" class="btn" data-group-toggle-mode="'+esc(g.id)+'">'+(g.joinMode==='approval'?'Switch to Invite joins':'Require Approval')+'</button>':'')
+        +(g.inviteCode?'<button type="button" class="btn" data-group-invite="'+esc(g.id)+'"><span class="ms" aria-hidden="true">link</span> Copy invite link</button>':'')
+        +(g.isOwner?'<button type="button" class="btn" data-group-rotate="'+esc(g.id)+'" title="Invalidate old invite links"><span class="ms" aria-hidden="true">refresh</span> New link</button>':'')
+        +(g.isOwner?'<button type="button" class="btn" data-group-toggle-vis="'+esc(g.id)+'">'+(g.visibility==='public'?'Make private':'Make public')+'</button>':'')
+        +(g.isOwner?'<button type="button" class="btn" data-group-toggle-mode="'+esc(g.id)+'">'+(g.joinMode==='approval'?'Switch to invite joins':'Require approval')+'</button>':'')
         +'<button type="button" class="btn" data-group-leave="'+esc(g.id)+'">Leave group</button>'
         +(g.isOwner?'<button type="button" class="btn" data-group-delete="'+esc(g.id)+'">Delete group</button>':'')
         +'</div>'
@@ -913,7 +1004,7 @@ function renderManageGroups(){
       var actionBtn=pg.hasRequested
         ?'<span class="muted">Request sent</span>'
         :(pg.joinMode==='approval'
-          ?'<button type="button" class="btn" data-group-request="'+esc(pg.id)+'">Request to Join</button>'
+          ?'<button type="button" class="btn" data-group-request="'+esc(pg.id)+'">Request to join</button>'
           :'<button type="button" class="btn" data-group-join-public="'+esc(pg.id)+'">Join group</button>');
       return '<div class="personcard" style="padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
         +'<span><strong>'+esc(pg.name)+'</strong> <span class="muted">(🌐 Public · '+pg.memberCount+' '+(pg.memberCount===1?'person':'people')+')</span></span>'
@@ -927,33 +1018,31 @@ function renderMyGroups(){
   var body=document.getElementById('main-groups-body');
   var countEl=document.getElementById('main-groups-count');
   if(!wrap||!body)return;
-  var enabledOnMain=(typeof prefs!=='undefined'&&Array.isArray(prefs.mainTiles)&&prefs.mainTiles.indexOf('my-groups')!==-1);
-  if(!enabledOnMain){wrap.hidden=true;return}
   wrap.hidden=false;
   if(!isSignedIn()){
     if(countEl)countEl.textContent='';
-    body.innerHTML='<p class="muted">Sign in to view your groups. <button type="button" class="btn" data-open-manage-groups>⚙ Manage Groups</button></p>';
+    body.innerHTML='<p class="muted">Sign in to view your groups. <button type="button" class="btn" data-open-manage-groups><span class="ms" aria-hidden="true">settings</span> Manage Groups</button></p>';
     return;
   }
   var hidden=hiddenGroupIds();
   var visible=groupState.myGroups.filter(function(g){return hidden.indexOf(g.id)===-1});
   if(countEl)countEl.textContent=visible.length?(visible.length+' '+(visible.length===1?'group':'groups')):'';
   if(!visible.length){
-    body.innerHTML='<p class="muted">'+(groupState.myGroups.length?'All your groups are hidden from My Groups.':'No groups yet.')+' <button type="button" class="btn" data-open-manage-groups>⚙ Manage Groups</button></p>';
+    body.innerHTML='<p class="muted">'+(groupState.myGroups.length?'All your groups are hidden from My Groups.':'No groups yet.')+' <button type="button" class="btn" data-open-manage-groups><span class="ms" aria-hidden="true">settings</span> Manage Groups</button></p>';
     return;
   }
   body.innerHTML=visible.map(function(g){
     var rows=(g.members||[]).map(function(m){
       var st=memberStatsText(m);
       var pctTxt=st?(st.pct+'% · ★ '+st.score.toLocaleString()):'Not sharing';
-      var viewBtn=(m.sharing&&m.accountId!==groupState.me)?' <button class="btn" type="button" data-view-member="'+esc(g.id)+'" data-account="'+esc(m.accountId)+'" style="padding:2px 8px">👁 View</button>':'';
+      var viewBtn=(m.sharing&&m.accountId!==groupState.me)?' <button class="btn" type="button" data-view-member="'+esc(g.id)+'" data-account="'+esc(m.accountId)+'" style="min-height:30px;padding:0 12px;font-size:12px"><span class="ms" aria-hidden="true" style="font-size:16px">visibility</span> View</button>':'';
       return '<li><span>'+esc(memberDisplayLabel(m))+viewBtn+'</span><span>'+esc(pctTxt)+'</span></li>';
     }).join('');
     return '<div class="personcard" style="padding:10px;margin:8px 0">'
       +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
       +'<strong>'+esc(g.name)+'</strong><span class="muted">'+(g.members||[]).length+' '+(g.members.length===1?'person':'people')+'</span></div>'
       +'<ul class="personstats">'+rows+'</ul></div>';
-  }).join('')+'<p style="margin:8px 0 0"><button type="button" class="btn" data-open-manage-groups>⚙ Manage Groups</button></p>';
+  }).join('')+'<p style="margin:8px 0 0"><button type="button" class="btn" data-open-manage-groups><span class="ms" aria-hidden="true">settings</span> Manage Groups</button></p>';
 }
 function renderAllGroupViews(){
   renderManageGroups();
@@ -993,7 +1082,7 @@ function saveCustom(u){var l=[];try{l=JSON.parse(localStorage.getItem('progressi
   if(prefs.catalogOrder.indexOf(u.id)<0)prefs.catalogOrder.push(u.id);savePrefs()}
 function renderCustom(){var el=document.getElementById('custom-lists');if(!el)return;var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
   el.innerHTML=l.length?'<p class="muted">Your uploaded lists (local only):</p>'+l.map(function(u){
-    return '<p>'+esc(u.name)+' <button class="btn" type="button" data-custom-share="'+esc(u.id)+'">🔗 Copy group share link</button> <button class="btn" type="button" data-custom-del="'+esc(u.id)+'">Delete</button></p>'}).join(''):'';
+    return '<p>'+esc(u.name)+' <button class="btn" type="button" data-custom-share="'+esc(u.id)+'"><span class="ms" aria-hidden="true">link</span> Copy group share link</button> <button class="btn" type="button" data-custom-del="'+esc(u.id)+'"><span class="ms" aria-hidden="true">delete</span> Delete</button></p>'}).join(''):'';
   (el.querySelectorAll?el.querySelectorAll('[data-custom-del]'):[]).forEach(function(b){b.addEventListener('click',function(){
     var u=l.filter(function(x){return x.id===b.getAttribute('data-custom-del')})[0];
     var n=u?u.dimensions.reduce(function(a,d){return a+d.items.length},0):0;
@@ -1105,8 +1194,8 @@ document.getElementById('groups').addEventListener('click',function(ev){
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(url).then(function(){
         setGroupsMsg('Invite link copied for “'+ig.name+'”.');
-        inv.textContent='✓ Copied';
-        setTimeout(function(){inv.textContent='🔗 Copy invite link'},2000);
+        inv.innerHTML='<span class="ms" aria-hidden="true">check</span> Copied';
+        setTimeout(function(){inv.innerHTML='<span class="ms" aria-hidden="true">link</span> Copy invite link'},2000);
       },function(){setGroupsMsg('Copy link: '+url)});
     }else{
       setGroupsMsg('Invite link: '+url);
@@ -1441,12 +1530,29 @@ function renderDomains(st){
   html+='<div class="domain"><p>Future progress categories may be added, see <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> to contribute ideas and new options</p></div>';
   document.getElementById('domains').innerHTML=html;
 }
-function renderTabs(){
-  var vis=visibleUniverses();
+function sortedVisibleUniverses(st){
+  var vis=visibleUniverses().slice();
+  var mode=(typeof prefs!=='undefined'&&prefs.listSort)||'default';
+  if(mode==='az')vis.sort(function(a,b){return a.name.localeCompare(b.name,undefined,{sensitivity:'base'})});
+  else if(mode==='za')vis.sort(function(a,b){return b.name.localeCompare(a.name,undefined,{sensitivity:'base'})});
+  else if(mode==='most'||mode==='least'){
+    var per=(st&&st.per)||computeStats().per;
+    var dir=(mode==='most')?-1:1;
+    vis.sort(function(a,b){
+      var sa=per[a.id]||{pct:0,done:0}, sb=per[b.id]||{pct:0,done:0};
+      if(sa.pct!==sb.pct)return (sa.pct-sb.pct)*dir;
+      if(sa.done!==sb.done)return (sa.done-sb.done)*dir;
+      return a.name.localeCompare(b.name,undefined,{sensitivity:'base'});
+    });
+  }
+  return vis;
+}
+function renderTabs(st){
+  var vis=sortedVisibleUniverses(st);
   document.getElementById('tabs').innerHTML=vis.length?vis.map(function(u){
     var lbl=(typeof prefs!=='undefined'&&prefs.labelMode==='abbr'&&ABBR[u.id])?ABBR[u.id]:((typeof prefs!=='undefined'&&prefs.labelMode==='both'&&ABBR[u.id]&&ABBR[u.id]!==u.name)?u.name+' ('+ABBR[u.id]+')':u.name);
     return '<button data-u="'+esc(u.id)+'" aria-selected="'+(u.id===current)+'" title="'+esc(u.name)+'">'+esc(lbl)+'</button>';
-  }).join('')+'<button data-add-more="1" aria-selected="false" title="Add more lists in Settings" style="border-style:dashed">＋ Add more</button>':'<span class="muted">No catalogs in this domain yet.</span>';
+  }).join('')+'<button data-add-more="1" aria-selected="false" title="Add more lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button>':'<span class="muted">No catalogs in this domain yet.</span>';
 }
 function entryMatches(e,q){
   if(!q)return true;
@@ -1603,13 +1709,13 @@ function statBarHtml(label,done,total){
 function renderStatsView(u,st,badges){
   var uStat=st.per[u.id]||{done:0,total:0,pct:0,runs:0,score:0};
   var remaining=Math.max(0,uStat.total-uStat.done);
-  var html='<details class="dim" open><summary class="sechead"><h2>📊 '+esc(u.name)+' Stats</h2><span class="secchev">▸</span></summary>'
+  var html='<details class="dim" open><summary class="sechead"><h2><span class="ms" aria-hidden="true">bar_chart</span> '+esc(u.name)+' Stats</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +'<div class="stats-cards">'
     +'<div class="statbox"><div class="big">'+uStat.done+' / '+uStat.total+'</div><div class="muted">'+uStat.pct+'% complete · '+remaining+' remaining</div></div>'
     +'<div class="statbox"><div class="big">★ '+uStat.score.toLocaleString()+'</div><div class="muted">'+uStat.runs+' completions (incl. repeats)</div></div>'
     +'<div class="statbox"><div class="big">'+u.dimensions.length+'</div><div class="muted">dimensions in '+esc(u.name)+'</div></div>'
     +'</div></details>';
-  html+='<details class="dim" open><summary class="sechead"><h2>By Dimension</h2><span class="secchev">▸</span></summary>'
+  html+='<details class="dim" open><summary class="sechead"><h2>By Dimension</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +u.dimensions.map(function(dim){
       var d=uStat.dims[dim.id]||{done:0,total:dim.entries.length};
       return statBarHtml(dim.name,d.done,d.total);
@@ -1629,7 +1735,7 @@ function renderStatsView(u,st,badges){
       });
     });
     if(order.length>1||(order.length===1&&buckets[order[0]].total>0&&gName!=='Format')){
-      html+='<details class="dim" open><summary class="sechead"><h2>By '+esc(gName)+'</h2><span class="secchev">▸</span></summary>'
+      html+='<details class="dim" open><summary class="sechead"><h2>By '+esc(gName)+'</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
         +order.map(function(val){return statBarHtml(val,buckets[val].done,buckets[val].total)}).join('')
         +'</details>';
     }
@@ -1654,7 +1760,7 @@ function renderStatsView(u,st,badges){
     });
   });
   if(mapTotal>0){
-    html+='<details class="dim" open><summary class="sechead"><h2>Screen → Comics Mapping</h2><span class="secchev">▸</span></summary>'
+    html+='<details class="dim" open><summary class="sechead"><h2>Screen → Comics Mapping</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
       +statBarHtml('Total mapped comics read',mapDone,mapTotal)
       +'<h2 style="margin-top:14px">By Relationship</h2>'
       +relOrder.map(function(r){return statBarHtml(r,relBuckets[r].done,relBuckets[r].total)}).join('')
@@ -1667,7 +1773,7 @@ function renderStatsView(u,st,badges){
   }
   var grandTotal=universes.reduce(function(a,x){return a+st.per[x.id].total},0);
   var earnedCount=badges.filter(function(b){return b.earned}).length;
-  html+='<details class="dim" open><summary class="sechead"><h2>◈ Overall Stats (All Sagas)</h2><span class="secchev">▸</span></summary>'
+  html+='<details class="dim" open><summary class="sechead"><h2><span class="ms" aria-hidden="true">analytics</span> Overall Stats (All Sagas)</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +'<div class="stats-cards">'
     +'<div class="statbox"><div class="big">'+st.totalDone+' / '+grandTotal+'</div><div class="muted">'+pct(st.totalDone,grandTotal)+'% overall</div></div>'
     +'<div class="statbox"><div class="big">★ '+st.score.toLocaleString()+'</div><div class="muted">'+st.totalRuns+' completions · '+earnedCount+'/'+badges.length+' badges</div></div>'
@@ -1681,7 +1787,7 @@ function render(){
   renderDomains(st);
   var vis=visibleUniverses();
   if(vis.length&&!vis.some(function(u){return u.id===current}))current=vis[0].id;
-  renderTabs();
+  renderTabs(st);
   renderProfileCard(st,badges);
   if(typeof renderMyGroups==='function')renderMyGroups();
   renderBadges(badges);
@@ -1718,7 +1824,7 @@ function render(){
       html+='<details class="dim" data-dim-card="'+esc(dk)+'"'+(isOpen?' open':'')+'>'
         +'<summary class="sechead"><h2>'+dimIcon(dim.id)+esc(dim.name)+'</h2>'
         +'<span class="muted" style="margin-left:auto;margin-right:8px;font-size:13px">'+dDone+' / '+dim.entries.length+' · '+pct(dDone,dim.entries.length)+'%</span>'
-        +'<span class="secchev">▸</span></summary>'
+        +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
         +'<div class="bar"><i style="width:'+pct(dDone,dim.entries.length)+'%"></i></div>'
         +(dim.description?'<p class="muted">'+esc(dim.description)+'</p>':'')
         +renderDimContent(u,dim,filtered)
@@ -1829,6 +1935,8 @@ function syncProfileInputs(){
   if(pStoreInfo)pStoreInfo.checked=profile.storeInfo===true;
   var idEl=document.getElementById('p-id-display');
   if(idEl)idEl.textContent=profileId;
+  var hp=document.getElementById('help-profile-id');if(hp)hp.value=profileId;
+  var hn=document.getElementById('help-name');if(hn&&!hn.value)hn.value=profile.name||'';
 }
 syncProfileInputs();
 /* sync-merge-helpers:start */
@@ -1910,7 +2018,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
   document.getElementById('p-msg').textContent='Profile reset locally and on server (server backup kept). New Profile ID created.';
   });
 });
-var _pl=document.getElementById('p-privacy-link');if(_pl)_pl.addEventListener('click',function(ev){ev.preventDefault();var t=document.getElementById('privacy-choices');if(t){var d=t.closest('details');if(d)d.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}});
+var _pl=document.getElementById('p-privacy-link');if(_pl)_pl.addEventListener('click',function(ev){ev.preventDefault();var sp=document.getElementById('settings-panel');if(sp&&sp.hidden){var so=document.getElementById('settings-open');if(so)so.click()}var t=document.getElementById('auth-panel');if(t){t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.getElementById('p-update-name').addEventListener('click',function(){
   confirmDanger('Save Profile Updates?','Updates your Display Name, City, Region / Country. Progression data is unchanged.','Save',function(){
   saveProfile();
@@ -2022,7 +2130,7 @@ function submitProfileToCloud(silent,options){
   if(typeof viewingProfile!=='undefined'&&viewingProfile){var _m=document.getElementById('p-cloud-msg');if(_m&&!silent)_m.textContent='Viewing another profile (read-only) - return to your profile to sync.';return}
   options=options||{};
   var msg=document.getElementById('p-submit-msg');
-  if(!profile.storeInfo||typeof prefs==='undefined'||prefs.shareScope!=='community'){if(!silent)msg.textContent='Not publishing to Community: select “Community (includes groups)” under Privacy choices. (Private groups sync privately via your account.)';return}
+  if(!profile.storeInfo||typeof prefs==='undefined'||prefs.shareScope!=='community'){if(!silent)msg.textContent='Not publishing to Community: select “Community (includes groups)” under Sign In & Sync. (Private groups sync privately via your account.)';return}
   if(!syncPullDone&&!options.skipPull){
     syncPushQueued=true;
     msg.textContent='Pulling stored progress before syncing…';
@@ -2362,7 +2470,7 @@ var TKEY='progression-theme-v1';
 var themeBtn=document.getElementById('theme-toggle');
 function applyTheme(t,store){
   document.documentElement.setAttribute('data-theme',t);
-  themeBtn.textContent=(t==='dark'?'☀ Light mode':'☾ Dark mode');
+  themeBtn.innerHTML=(t==='dark'?'<span class="ms" aria-hidden="true">light_mode</span> Light mode':'<span class="ms" aria-hidden="true">dark_mode</span> Dark mode');
   themeBtn.setAttribute('aria-pressed',String(t==='dark'));
   themeBtn.setAttribute('aria-label','Switch to '+(t==='dark'?'light':'dark')+' mode');
   themeBtn.setAttribute('title','Switch to '+(t==='dark'?'light':'dark')+' mode');
@@ -2441,10 +2549,10 @@ document.getElementById('share-copy-link').addEventListener('click',function(){c
 
 /* ---- v23 prototype: menu, settings, reorder, auth UI, privacy ---- */
 var PREFKEY='progression-prefs-v1', AGREEKEY='progression-agreement-v1';
-var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney-pixar','studio-ghibli','nintendo','dune','narnia','psych','seinfeld','friends','x-files','countries','us-states','classic-board-games','modern-board-games','radiohead','u2','beatles','nirvana','foo-fighters','bach'];
-var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney-pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
+var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney','pixar','studio-ghibli','nintendo','dune','narnia','psych','seinfeld','friends','x-files','countries','us-states','classic-board-games','modern-board-games','radiohead','u2','beatles','nirvana','foo-fighters','bach'];
+var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney','pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
-var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007','disney-pixar':'Disney/Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
+var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
 var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
@@ -2463,6 +2571,17 @@ function initCatalogPrefs(){
     prefs.labelMode='full';
     prefs.orderVersion=ORDER_VERSION;
   }
+  ['catalogOrder','enabledCatalogs'].forEach(function(k){
+    if(Array.isArray(prefs[k])){
+      var dpIdx=prefs[k].indexOf('disney-pixar');
+      if(dpIdx!==-1){
+        var add=[];
+        if(prefs[k].indexOf('disney')===-1)add.push('disney');
+        if(prefs[k].indexOf('pixar')===-1)add.push('pixar');
+        prefs[k].splice.apply(prefs[k],[dpIdx,1].concat(add));
+      }
+    }
+  });
   applyCatalogOrder();
   prefs.enabledCatalogs=(prefs.enabledCatalogs||[]).filter(function(id){return universes.some(function(u){return u.id===id})});
   if(prefs.enabledCatalogs.length<5)prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
@@ -2503,6 +2622,85 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
 });
 var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.freezeHeader;document.body.classList&&document.body.classList.toggle('freeze-header',!!prefs.freezeHeader);fh.addEventListener('change',function(){prefs.freezeHeader=fh.checked;savePrefs();document.body.classList&&document.body.classList.toggle('freeze-header',fh.checked);});}
 [['rgb-r','rgbR'],['rgb-g','rgbG'],['rgb-b','rgbB']].forEach(function(q){var el=document.getElementById(q[0]);if(el){el.value=rgbWeight(prefs[q[1]],q[1]==='rgbB'?34:33);el.addEventListener('input',function(){prefs[q[1]]=Number(el.value);savePrefs();refreshAuth();});}});
+(function(){
+  var anims=['anim-hop','anim-swing','anim-spin','anim-wiggle','anim-boop'];
+  var idx=0;
+  var headerBtn=document.getElementById('headerMascot');
+  var previewBtn=document.getElementById('previewMascot');
+  var enabledCb=document.getElementById('pref-mascot-enabled');
+  var floatCb=document.getElementById('pref-mascot-float');
+  var grid=document.getElementById('mascot-reactions');
+  function isMascotOn(){return prefs.mascotEnabled!==false}
+  function applyMascotState(){
+    var on=isMascotOn();
+    var floatOn=on&&(prefs.mascotFloat!==false);
+    [headerBtn,previewBtn].forEach(function(b){
+      if(!b)return;
+      if(b.classList){
+        b.classList.toggle('idle-float',floatOn);
+        if(!on)anims.forEach(function(a){b.classList.remove(a)});
+      }
+      if(b.style)b.style.cursor=on?'pointer':'default';
+      b.title=on?'Tap Dave':'Star Knight Dave';
+    });
+    if(floatCb)floatCb.disabled=!on;
+    document.querySelectorAll('[data-mascot-anim]').forEach(function(b){b.disabled=!on});
+  }
+  function triggerAnim(el,cls){
+    if(!isMascotOn()||!el||!el.classList)return;
+    anims.forEach(function(a){el.classList.remove(a)});
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+  function playSelected(target){
+    if(!isMascotOn())return;
+    var active=prefs.mascotAnim||'anim-boop';
+    var chosen=(active==='cycle')?anims[idx++%anims.length]:(anims.indexOf(active)!==-1?active:'anim-boop');
+    if(target)triggerAnim(target,chosen);
+    else{triggerAnim(headerBtn,chosen);triggerAnim(previewBtn,chosen)}
+  }
+  function syncButtons(){
+    var active=prefs.mascotAnim||'anim-boop';
+    document.querySelectorAll('[data-mascot-anim]').forEach(function(b){
+      b.setAttribute('aria-pressed',String(b.dataset.mascotAnim===active));
+    });
+  }
+  [headerBtn,previewBtn].forEach(function(b){
+    if(!b||!b.addEventListener)return;
+    b.addEventListener('pointerdown',function(){playSelected(b)});
+    b.addEventListener('animationend',function(ev){
+      if(ev&&ev.animationName&&ev.animationName!=='sk-float'&&b.classList){
+        anims.forEach(function(a){b.classList.remove(a)});
+      }
+    });
+  });
+  if(enabledCb){
+    enabledCb.checked=isMascotOn();
+    enabledCb.addEventListener('change',function(){
+      prefs.mascotEnabled=enabledCb.checked;savePrefs();if(window.pushPrivate)pushPrivate();applyMascotState();
+    });
+  }
+  if(floatCb){
+    floatCb.checked=(prefs.mascotFloat!==false);
+    floatCb.addEventListener('change',function(){
+      prefs.mascotFloat=floatCb.checked;savePrefs();if(window.pushPrivate)pushPrivate();applyMascotState();
+    });
+  }
+  if(grid){
+    grid.addEventListener('click',function(ev){
+      if(!isMascotOn())return;
+      var b=ev.target&&ev.target.closest&&ev.target.closest('[data-mascot-anim]');
+      if(!b)return;
+      var val=b.dataset.mascotAnim||'cycle';
+      prefs.mascotAnim=val;savePrefs();if(window.pushPrivate)pushPrivate();syncButtons();
+      var toPlay=(val==='cycle')?anims[idx++%anims.length]:val;
+      triggerAnim(headerBtn,toPlay);
+      triggerAnim(previewBtn,toPlay);
+    });
+  }
+  syncButtons();
+  applyMascotState();
+})();
 var hr=document.getElementById('pref-hide-rated');if(hr){hr.checked=!!prefs.hideRated;hr.addEventListener('change',function(){prefs.hideRated=hr.checked;savePrefs();render()})}
 [['pref-hide-mature','hideMature'],['pref-hide-teen','hideTeen'],['pref-hide-evil','hideEvil']].forEach(function(p){var el=document.getElementById(p[0]);if(el){el.checked=!!prefs[p[1]];el.addEventListener('change',function(){prefs[p[1]]=el.checked;savePrefs();render()})}});
 
@@ -2527,14 +2725,25 @@ document.getElementById('pref-label-mode').addEventListener('change',function(){
 document.getElementById('tabs-expand').addEventListener('click',function(){
   var tabs=document.getElementById('tabs'),open=tabs.classList.toggle('expanded');
   this.setAttribute('aria-expanded',String(open));
-  this.textContent=open?'▴ Show fewer lists':'▾ Show all my lists';
+  this.innerHTML=open?'<span class="ms" aria-hidden="true">expand_less</span> Show fewer lists':'<span class="ms" aria-hidden="true">expand_more</span> Show all my lists';
 });
+var _ts=document.getElementById('tabs-sort');
+if(_ts){
+  _ts.value=prefs.listSort||'default';
+  _ts.addEventListener('change',function(){
+    prefs.listSort=this.value||'default';
+    savePrefs();
+    if(window.pushPrivate)pushPrivate();
+    var tabs=document.getElementById('tabs');if(tabs)tabs.scrollLeft=0;
+    render();
+  });
+}
 
 function renderCatalogOrder(){
   document.getElementById('catalog-order').innerHTML=universes.map(function(u,i){
     return '<div class="orderrow"><span>'+esc(u.name)+'</span>'
-      +'<button class="btn" type="button" data-move="-1" data-i="'+i+'" '+(i===0?'disabled':'')+' aria-label="Move '+esc(u.name)+' up">↑</button>'
-      +'<button class="btn" type="button" data-move="1" data-i="'+i+'" '+(i===universes.length-1?'disabled':'')+' aria-label="Move '+esc(u.name)+' down">↓</button></div>';
+      +'<button class="btn iconbtn" type="button" data-move="-1" data-i="'+i+'" '+(i===0?'disabled':'')+' aria-label="Move '+esc(u.name)+' up"><span class="ms" aria-hidden="true">arrow_upward</span></button>'
+      +'<button class="btn iconbtn" type="button" data-move="1" data-i="'+i+'" '+(i===universes.length-1?'disabled':'')+' aria-label="Move '+esc(u.name)+' down"><span class="ms" aria-hidden="true">arrow_downward</span></button></div>';
   }).join('');
 }
 document.getElementById('catalog-order').addEventListener('click',function(ev){
@@ -2543,7 +2752,6 @@ document.getElementById('catalog-order').addEventListener('click',function(ev){
   var tmp=universes[i];universes[i]=universes[j];universes[j]=tmp;
   prefs.catalogOrder=universes.map(function(u){return u.id});savePrefs();
   renderCatalogOrder();render();
-  document.getElementById('settings-msg').textContent='Order saved.';
 });
 function togglePanel(id,btn){
   ['settings-panel'].forEach(function(x){
@@ -2568,25 +2776,30 @@ document.querySelectorAll('input[name="share-scope"],input[name="share-scope-sig
       prefs.publicSummary=profile.storeInfo;
       syncProfileInputs();saveProfile();savePrefs();refreshAuth();
       if(window.pushPrivate)pushPrivate();
-      document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim()
-        +(r.value==='community'?' - you will appear in Community and your groups.'
-          :(r.value==='groups'?' - visible to fellow group members only (stored privately, not in Community).'
-            :' - only you can see your list.'));
       if(r.value==='community')submitProfileToCloud(false);
     }})});
   var _ds=document.getElementById('pref-data-sharing');if(_ds)_ds.addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
-  document.getElementById('settings-msg').textContent=this.checked
-    ?'Data sharing ON. Thank you; this is optional and revocable.'
-    :'Data sharing OFF. Future sharing stopped.';
 });
-var _pgs=document.getElementById('pref-private-groups-sharing');if(_pgs)_pgs.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();refreshAuth();document.getElementById('settings-msg').textContent=this.checked?'Private groups + dev team sharing ON.':'Private groups + dev team sharing OFF.'});
+var _pgs=document.getElementById('pref-private-groups-sharing');if(_pgs)_pgs.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();refreshAuth()});
 var _sc=document.getElementById('signin-consent');if(_sc)_sc.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();var p=document.getElementById('pref-private-groups-sharing');if(p)p.checked=this.checked;refreshAuth()});
-var _hs=document.getElementById('help-submit');if(_hs){var _hp=document.getElementById('help-profile-id');if(_hp)_hp.value=profileId;var _hn=document.getElementById('help-name');if(_hn)_hn.value=profile.name||'';
-_hs.addEventListener('click',function(){var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bd=document.getElementById('help-body').value.trim();
-if(!pid||!nm||!bd){document.getElementById('help-msg').textContent='Profile ID, display name, and description are required. Email is optional.';return}
-var body='Profile ID: '+pid+'\nDisplay name: '+nm+'\nEmail: '+(em||'(none)')+'\nApp: 0.1.1 Alpha\nSharing: '+(prefs.shareScope||'private')+'\n\n'+bd;
-fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd})}).then(function(r){return r.json()}).then(function(res){document.getElementById('help-msg').textContent=res&&res.ok?'Help ticket sent. Thank you.':'Could not send ticket. Try again.'}).catch(function(){document.getElementById('help-msg').textContent='Could not send ticket. Try again.'})})}
+var _hs=document.getElementById('help-submit');if(_hs){
+  var _hp=document.getElementById('help-profile-id');if(_hp)_hp.value=profileId;
+  var _hn=document.getElementById('help-name');if(_hn)_hn.value=profile.name||'';
+  _hs.addEventListener('click',function(){
+    var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
+    if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
+    _hs.disabled=true;msg.textContent='Sending…';
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.1-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
+      .then(function(res){
+        _hs.disabled=false;
+        if(res.ok&&res.d&&res.d.ok){bdEl.value='';msg.textContent='Help ticket sent. Thank you.'}
+        else{msg.textContent=(res.d&&res.d.error)||'Could not send ticket. Try again.'}
+      })
+      .catch(function(){_hs.disabled=false;msg.textContent='Could not send ticket. Try again.'});
+  });
+}
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
 function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
 function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
@@ -2601,7 +2814,7 @@ function refreshAuth(){var _ok=(prefs.shareScope==='groups'||prefs.shareScope===
   document.getElementById('auth-signout').hidden=!prefs.demoUser;
   var chip=document.getElementById('signin-chip');
   if(chip){if(prefs.googleUser&&prefs.picture){chip.innerHTML='<img src="'+prefs.picture+'" alt="Signed in" style="width:36px;height:36px;border-radius:50%;vertical-align:middle;padding:3px;background:'+rgbRing()+'" referrerpolicy="no-referrer">'}
-    else chip.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="#8a8a8a" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>';
+    else chip.innerHTML='<span class="ms" aria-hidden="true" style="font-size:28px">account_circle</span>';
     chip.title=prefs.googleUser?('Signed in as '+prefs.googleUser+': tap for account'):'Sign in';}
   document.getElementById('auth-msg').textContent=prefs.demoUser
     ?'Signed in as '+prefs.demoUser+'.'
@@ -2617,12 +2830,26 @@ document.getElementById('settings-panel').addEventListener('click',function(ev){
   document.getElementById('auth-msg').textContent=b.dataset.auth+' sign-in is not available yet. Google works now.';
 });
 document.getElementById('auth-signout').addEventListener('click',function(){
-  try{var _a=localStorage.getItem('progression-account')||'';if(_a)localStorage.setItem('progression-acct-data:'+_a,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs}));localStorage.removeItem('progression-account')}catch(e){}
-  progress={};meta={};profile={name:'',city:'',region:'',storeInfo:false};try{localStorage.setItem(KEY,'{}');localStorage.setItem(MKEY,'{}');localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}
+  clearTimeout(privateSyncTimer);
+  var wasSignedIn=!!(prefs.accountId||prefs.googleUser);
+  var snapPayload=(wasSignedIn&&!(typeof viewingProfile!=='undefined'&&viewingProfile))?privatePayload():null;
+  try{
+    var _a=localStorage.getItem('progression-account')||'';
+    if(_a)localStorage.setItem('progression-acct-data:'+_a,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile}));
+    localStorage.setItem(KEY,JSON.stringify(progress));
+    localStorage.setItem(MKEY,JSON.stringify(meta));
+    localStorage.setItem(PKEY,JSON.stringify(profile));
+  }catch(e){}
   prefs.demoUser='';prefs.googleUser='';prefs.picture='';prefs.accountId='';savePrefs();
   groupState={loaded:false,loading:false,me:null,myGroups:[],pendingGroups:[],publicGroups:[],error:''};
   refreshAuth();renderAllGroupViews();showPendingInviteBanner();render();
-  fetch('/api/auth/logout',{method:'POST'}).catch(function(){});
+  var doLogout=function(){if(window.fetch&&location.protocol.indexOf('http')===0)fetch('/api/auth/logout',{method:'POST'}).catch(function(){})};
+  if(snapPayload&&window.fetch&&location.protocol.indexOf('http')===0){
+    fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(snapPayload)})
+      .then(doLogout,doLogout);
+  }else{
+    doLogout();
+  }
 });
 /* real OAuth session + private sync (SQLite / D1) */
 var privateSyncTimer=null;
@@ -2668,6 +2895,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched||!Object.keys(progress).some(function(k){return progress[k]})){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
         if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_scope=prefs.shareScope;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;if(!prefs.shareScope||prefs.shareScope==='private')prefs.shareScope=_scope||prefs.shareScope;savePrefs();refreshAuth();if(window.placeTiles)window.placeTiles()}
+                        if(d.prefs)prefs.demoUser=me.name||me.email;
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
         if(d.profile){var _nm=profile.name;Object.assign(profile,d.profile);if(!profile.name)profile.name=_nm;syncProfileInputs();saveProfile()}
         render()}
@@ -2749,22 +2977,18 @@ function showAgreement(force){
   if(!document.body||!document.body.appendChild)return;
   var wrap=document.createElement('div');if(!wrap.querySelector)return;wrap.className='modalwrap';wrap.id='agreement-modal';
   wrap.innerHTML='<div class="modalcard" role="dialog" aria-modal="true" aria-label="Privacy agreement">'
-    +'<h2>Cookie & privacy info</h2>'
+    +'<h2>Cookie & Privacy Info</h2>'
     +'<p>Progression works without an account. Your checklist is stored in your browser unless you choose to sync/share it.</p>'
     +'<ul><li><strong>Public summary</strong> is separate and off unless you turn it on.</li>'
     +'<li><strong>Data sharing</strong> is separate, off by default, and revocable.</li>'
     +'<li>No ads are planned.</li></ul>'
-    +'<p>🍪 Cookies: only a sign-in session cookie if you sign in with Google. Your checklist lives in browser storage. No ad or tracking cookies.</p>'
-    +'<p><a href="#" id="opt-link">Opt in / opt out of data sharing</a></p>'
+    +'<p>🍪 Cookies: only a sign-in session cookie if you sign in with Google or Facebook. Your checklist lives in browser storage. No ad or tracking cookies.</p>'
     +'<p><button class="btn" id="agree-local" type="button">OK</button></p></div>';
   document.body.appendChild(wrap);
 
   wrap.querySelector('#agree-local').addEventListener('click',function(){wrap.remove()});
-  var ol=wrap.querySelector('#opt-link');if(ol)ol.addEventListener('click',function(ev){ev.preventDefault();wrap.remove();
-    document.getElementById('settings-open').click();
-    var pc=document.getElementById('privacy-choices');if(pc)pc.scrollIntoView({behavior:'smooth'})});
 }
-document.getElementById('menu-privacy').addEventListener('click',function(){showAgreement(true)});
+var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('click',function(){showAgreement(true)});
 /* cookie bar shows info; no yes/no agreement */
 
 /* collapsible settings sections + faded-tabs arrow */
@@ -2773,26 +2997,16 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
   var panel=document.getElementById('settings-panel');
   if(panel&&!panel.dataset.collapsed){
     panel.dataset.collapsed='1';
-    Array.prototype.slice.call(panel.children||[]).forEach(function(h){
-      if(h.tagName==='H2'){
-        var t=h.textContent.trim();
-        if(t.indexOf('Settings')===-1){var h3=document.createElement('h3');h3.textContent=t;h.parentNode.replaceChild(h3,h)}
-      }
-    });
-    var kids=Array.prototype.slice.call(panel.children||[]),cur=null;
-    kids.forEach(function(el){
-      if(el.tagName==='H3'){
-        cur=document.createElement('details');cur.className='setsec';
-        var sum=document.createElement('summary');sum.textContent=el.textContent;
-        cur.appendChild(sum);panel.insertBefore(cur,el);el.remove();
-      }else if(cur){cur.appendChild(el)}
-    });
   }
   if(panel){
-    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['my-groups','My Groups'],['Groups','Manage Groups'],['Recommendations','Recommendations'],['Contribute','Get Help & Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
+    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['my-groups','My Groups'],['Groups','Manage Groups'],['Community','Community'],['Recommendations','Recommendations'],['Contribute','Get Help & Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
     function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):(id==='my-groups'?document.getElementById('main-groups'):document.querySelector('details[aria-label="'+id+'"]'))}
     var exp=document.getElementById('settings-experimental');
-    var expTargets={'Community':1,'Recommendations':1};
+    var expTargets={'Recommendations':1};
+    var gc=document.getElementById('settings-groups-community');
+    var gcTargets={'my-groups':1,'Groups':1,'Community':1};
+    var pbi=document.getElementById('settings-progress-badges-info');
+    var pbiTargets={'Badges':1};
     function orderedTiles(){var order=prefs.tileOrder||[];return TILES.slice().sort(function(a,b){var ia=order.indexOf(a[0]),ib=order.indexOf(b[0]);if(ia===-1)ia=99;if(ib===-1)ib=99;return ia-ib})}
     function tilePos(id){return (prefs.tilePositions&&prefs.tilePositions[id])||prefs.tilePosition||'top'}
     var picker=document.getElementById('main-tiles-picker');
@@ -2820,7 +3034,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
           if(el.tagName==='DETAILS')el.open=false;
           var inner=el.querySelector&&el.querySelector(':scope > details');if(inner)inner.open=false;
           var row=document.createElement('p');row.className='tile-remove-row';row.style.margin='12px 0 0';
-          row.innerHTML='<button class="btn" type="button" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span>';
+          row.innerHTML='<button class="btn" type="button" title="Remove this tile from the main page"><span class="ms" aria-hidden="true">close</span> Remove tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in Settings</span>';
           row.querySelector('button').addEventListener('click',function(){
             prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!==t[0]});
             savePrefs();if(window.pushPrivate)pushPrivate();
@@ -2828,15 +3042,38 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
           });
           (el.tagName==='DETAILS'?el:(inner||el)).appendChild(row);
         }
-        else if(t[0]==='my-groups'){el.hidden=true}
+        else if(gc&&gcTargets[t[0]]){
+          gc.appendChild(el);
+          el.hidden=false;
+          if(el.tagName==='DETAILS')el.open=false;
+          var innerGc=el.querySelector&&el.querySelector(':scope > details');if(innerGc)innerGc.open=false;
+        }
+        else if(pbi&&pbiTargets[t[0]])pbi.appendChild(el);
         else if(exp&&expTargets[t[0]])exp.appendChild(el);
         else panel.appendChild(el);
       });
+      if(pbi){
+        var ci=document.getElementById('cookie-info');
+        if(ci)pbi.appendChild(ci);
+      }
       if(exp){
         var voting=document.querySelector('details[aria-label="Voting"]');
         if(voting)exp.appendChild(voting);
-        panel.appendChild(exp);
       }
+      [
+        document.getElementById('auth-panel'),
+        tileEl('current-profile'),
+        tileEl('Your profile'),
+        pbi,
+        document.getElementById('settings-list-controls'),
+        document.getElementById('settings-appearance-ui'),
+        gc,
+        tileEl('Contribute'),
+        tileEl('Sync'),
+        exp
+      ].forEach(function(node){
+        if(node&&node.parentNode===panel)panel.appendChild(node);
+      });
       syncPickerInputs();
       if(typeof renderMyGroups==='function')renderMyGroups();
     }
@@ -2933,8 +3170,8 @@ document.getElementById('tabs').addEventListener('click',function(ev){
   if(!ev.target.closest('button[data-add-more]'))return;
   var panel=document.getElementById('settings-panel');
   if(panel.hidden)document.getElementById('settings-open').click();
-  var heads=panel.querySelectorAll('details.setsec>summary,h3');
-  heads.forEach(function(h){if(/Your lists/.test(h.textContent)&&h.parentElement.tagName==='DETAILS')h.parentElement.open=true});
+  var lc=document.getElementById('settings-list-controls');if(lc)lc.open=true;
+  var yl=document.getElementById('settings-your-lists');if(yl)yl.open=true;
   var target=document.getElementById('catalog-enabled');
   if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
 });

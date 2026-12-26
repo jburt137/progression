@@ -17,6 +17,9 @@ import { onRequestPost as authPingPost } from '../functions/api/auth/ping.js';
 import { onRequestGet as privateGet, onRequestPut as privatePut } from '../functions/api/private.js';
 import { onRequestGet as groupsGet, onRequestPost as groupsPost } from '../functions/api/groups.js';
 import { onRequestGet as profilesGet } from '../functions/api/profiles.js';
+import { onRequestPost as helpTicketPost } from '../functions/api/help-ticket.js';
+import { onRequestPost as resetProfilePost } from '../functions/api/reset-profile.js';
+import { onRequestPost as restoreBackupPost } from '../functions/api/restore-backup.js';
 
 function makeD1(sqlite) {
   function wrapStmt(sql, params = []) {
@@ -88,9 +91,10 @@ sqlite.prepare('INSERT INTO join_requests(group_id, user_id, profile_id, name) V
   'legacy-grp-1', bobId, 'legacy-bob-profile-2', 'Legacy Bob'
 );
 
-// Apply additive migrations 0003_groups_v2.sql and 0004_auth_metadata.sql on top of existing tables + data.
+// Apply additive migrations 0003, 0004, and 0005 on top of existing tables + data.
 sqlite.exec(readFileSync(new URL('../migrations/0003_groups_v2.sql', import.meta.url), 'utf8'));
 sqlite.exec(readFileSync(new URL('../migrations/0004_auth_metadata.sql', import.meta.url), 'utf8'));
+sqlite.exec(readFileSync(new URL('../migrations/0005_help_tickets.sql', import.meta.url), 'utf8'));
 
 // Verify backfill succeeded cleanly.
 const migratedAlice = sqlite.prepare('SELECT display_name, share_scope, profile_id FROM accounts WHERE account_id = ?').get(aliceId);
@@ -518,4 +522,92 @@ assert.equal(mwRes.headers.get('referrer-policy'), 'strict-origin-when-cross-ori
 assert.equal(mwRes.headers.get('cache-control'), 'no-store, private');
 assert.equal(mwRes.headers.get('vary'), 'Cookie');
 
-console.log('SQLite additive migrations (0001->0004), auth metadata, and security tests OK');
+// 12. Help ticket API: CSRF, validation, newline sanitization, salted IP hash, and 429 rate limit.
+res = await helpTicketPost({
+  env,
+  request: req('https://example.test/api/help-ticket', {
+    method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'application/json' },
+    body: JSON.stringify({ profileId: 'alice-profile-uuid-0001', displayName: 'Alice', message: 'Hi' })
+  })
+});
+assert.equal(res.status, 403, 'cross-origin help-ticket must be 403');
+
+res = await helpTicketPost({
+  env,
+  request: req('https://example.test/api/help-ticket', {
+    method: 'POST', headers: { origin: 'https://example.test', 'content-type': 'application/json' },
+    body: JSON.stringify({ profileId: 'alice-profile-uuid-0001', displayName: 'Alice', email: 'not-an-email', message: 'Hi' })
+  })
+});
+assert.equal(res.status, 400, 'invalid email must be 400');
+
+for (let i = 1; i <= 5; i++) {
+  res = await helpTicketPost({
+    env,
+    request: req('https://example.test/api/help-ticket', {
+      method: 'POST',
+      headers: { origin: 'https://example.test', 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.99' },
+      body: JSON.stringify({
+        profileId: 'alice-profile-uuid-0001',
+        displayName: 'Alice\r\nBcc: evil@example.com',
+        email: 'alice@example.com',
+        message: 'Ticket #' + i,
+        shareScope: 'groups'
+      })
+    })
+  });
+  assert.equal(res.status, 200, `ticket #${i} should succeed`);
+}
+// 6th ticket in the same hour from same IP hash is rate-limited (429).
+res = await helpTicketPost({
+  env,
+  request: req('https://example.test/api/help-ticket', {
+    method: 'POST',
+    headers: { origin: 'https://example.test', 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.99' },
+    body: JSON.stringify({ profileId: 'alice-profile-uuid-0001', displayName: 'Alice', message: 'Spam #6' })
+  })
+});
+assert.equal(res.status, 429, '6th help ticket in 1 hour must be 429');
+const savedTicket = sqlite.prepare('SELECT display_name, ip_hash FROM help_tickets LIMIT 1').get();
+assert.equal(/[\r\n]/.test(savedTicket.display_name), false, 'newlines stripped from displayName');
+assert.equal(savedTicket.ip_hash, await hashIp(env, '203.0.113.99'));
+assert.equal(JSON.stringify(sqlite.prepare('SELECT * FROM help_tickets').all()).includes('203.0.113.99'), false, 'raw IP never stored in help_tickets');
+
+// 13. reset-profile & restore-backup: CSRF 403 and D1 account-ownership protection.
+const envWithGh = { ...env, GITHUB_TOKEN: 'test-token' };
+for (const [fn, path] of [
+  [resetProfilePost, '/api/reset-profile'],
+  [restoreBackupPost, '/api/restore-backup']
+]) {
+  // Cross-origin blocked.
+  res = await fn({
+    env: envWithGh,
+    request: req('https://example.test' + path, {
+      method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'application/json' },
+      body: JSON.stringify({ profileId: 'alice-profile-uuid-0001' })
+    })
+  });
+  assert.equal(res.status, 403, `cross-origin ${path} must be 403`);
+
+  // Unauthenticated caller cannot reset/restore Alice's D1-linked profileId.
+  res = await fn({
+    env: envWithGh,
+    request: req('https://example.test' + path, {
+      method: 'POST', headers: { origin: 'https://example.test', 'content-type': 'application/json' },
+      body: JSON.stringify({ profileId: 'alice-profile-uuid-0001' })
+    })
+  });
+  assert.equal(res.status, 403, `unauthenticated ${path} on D1-owned profile must be 403`);
+
+  // Wrong signed-in user (Bob) cannot reset/restore Alice's D1-linked profileId.
+  res = await fn({
+    env: envWithGh,
+    request: req('https://example.test' + path, {
+      method: 'POST', headers: { origin: 'https://example.test', 'content-type': 'application/json' },
+      body: JSON.stringify({ profileId: 'alice-profile-uuid-0001' })
+    }, bobCookie)
+  });
+  assert.equal(res.status, 403, `wrong-user ${path} on D1-owned profile must be 403`);
+}
+
+console.log('SQLite additive migrations (0001->0005), auth metadata, help tickets, and security tests OK');
