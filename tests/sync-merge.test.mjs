@@ -79,3 +79,68 @@ await new Promise(resolve => setTimeout(resolve, 20));
 assert.equal(posts, 0);
 assert.deepEqual(Object.keys(JSON.parse(storage.get('universe100-progress-v1'))).sort(), [a,b,c]);
 console.log('sync startup pull/no-empty-post test OK');
+
+// Headless sign-out check: logging out must keep list data in the browser and flush private sync before /api/auth/logout.
+{
+  const elMap = new Map();
+  function mkEl(id) {
+    if (!elMap.has(id)) elMap.set(id, {
+      id, value: id === 'filter' ? 'all' : '', textContent: '', innerHTML: '', checked: false,
+      disabled: false, hidden: false, style: {}, dataset: {}, listeners: {},
+      addEventListener(type, handler) { this.listeners[type] = handler; },
+      appendChild() {}, remove() {}, click() { if (this.listeners.click) this.listeners.click({ target: this, preventDefault() {}, stopPropagation() {} }); },
+      setAttribute() {}, getAttribute() { return 'light'; }, closest() { return null; }, querySelectorAll() { return []; }
+    });
+    return elMap.get(id);
+  }
+  const store = new Map([
+    ['universe100-progress-v1', JSON.stringify({ [a]: 1, [b]: 1 })],
+    ['universe100-meta-v1', JSON.stringify({ [a]: { times: 2, firstDate: '2026-01-01', lastDate: '2026-01-02' } })],
+    ['universe100-profile-v1', JSON.stringify({ name: 'JB', city: 'Covington', region: 'WA, USA', storeInfo: false })],
+    ['progression-profile-id-v1', jbId],
+    ['progression-account', 'acct-jb'],
+    ['progression-prefs-v1', JSON.stringify({ accountId: 'acct-jb', googleUser: 'jb@example.com', demoUser: 'JB', shareScope: 'groups' })]
+  ]);
+  const calls = [];
+  const ctx = {
+    console,
+    localStorage: {
+      getItem: k => store.has(k) ? store.get(k) : null,
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: k => store.delete(k)
+    },
+    document: {
+      documentElement: mkEl('html'), body: mkEl('body'), getElementById: mkEl,
+      createElement: () => mkEl('created'), querySelectorAll: () => []
+    },
+    location: { protocol: 'https:', origin: 'https://example.test', pathname: '/', hash: '' },
+    crypto: globalThis.crypto, Blob: globalThis.Blob,
+    URL: { createObjectURL: () => 'blob:test', revokeObjectURL() {} },
+    fetch: async (url, options = {}) => {
+      calls.push({ url, method: options.method || 'GET', body: options.body || null });
+      if (url === '/api/auth/me') return { ok: true, status: 200, json: async () => ({ signedIn: true, accountId: 'acct-jb', email: 'jb@example.com', name: 'JB' }) };
+      if (url === '/api/private' && (!options.method || options.method === 'GET')) return { ok: true, status: 200, json: async () => ({ ok: true, data: null }) };
+      if (url === '/api/groups') return { ok: true, status: 200, json: async () => ({ ok: true, me: 'acct-jb', myGroups: [], pendingGroups: [], publicGroups: [] }) };
+      return { ok: true, status: 200, json: async () => ({ ok: true }) };
+    },
+    FileReader: class {}, setTimeout, clearTimeout, btoa, atob, addEventListener() {}
+  };
+  ctx.window = ctx; ctx.window.location = ctx.location; ctx.window.crypto = globalThis.crypto;
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(new URL('../data.js', import.meta.url), 'utf8'), ctx);
+  vm.runInContext(scripts[1], ctx);
+  await new Promise(resolve => setTimeout(resolve, 25));
+  calls.length = 0;
+  mkEl('auth-signout').click();
+  await new Promise(resolve => setTimeout(resolve, 25));
+  assert.deepEqual(Object.keys(JSON.parse(store.get('universe100-progress-v1'))).sort(), [a, b], 'sign-out must keep progress in localStorage');
+  assert.deepEqual(JSON.parse(store.get('universe100-meta-v1'))[a], { times: 2, firstDate: '2026-01-01', lastDate: '2026-01-02' }, 'sign-out must keep meta in localStorage');
+  assert.equal(JSON.parse(store.get('universe100-profile-v1')).name, 'JB', 'sign-out must keep profile in localStorage');
+  const prefsAfter = JSON.parse(store.get('progression-prefs-v1'));
+  assert.equal(prefsAfter.accountId, '', 'sign-out clears session accountId');
+  assert.equal(prefsAfter.googleUser, '', 'sign-out clears session googleUser');
+  const putIdx = calls.findIndex(c => c.url === '/api/private' && c.method === 'PUT');
+  const logoutIdx = calls.findIndex(c => c.url === '/api/auth/logout' && c.method === 'POST');
+  assert.ok(putIdx >= 0 && logoutIdx > putIdx, 'sign-out flushes PUT /api/private before POST /api/auth/logout');
+  console.log('sign-out local retention & sync flush test OK');
+}
