@@ -110,8 +110,24 @@ export async function userFileId(sub) {
   return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
 }
 
-/* Client metadata + Cloudflare edge rough geolocation (from request.cf).
-   Stored only in private D1 (accounts / auth_sessions), never in public profiles/groups. */
+/* Keyed (salted) one-way hash of the client IP. The raw IP is never stored or returned.
+   Uses HMAC-SHA256 with the secret IP_HASH_SALT (falls back to SESSION_SECRET / GOOGLE_CLIENT_SECRET).
+   Same IP + same salt => same hash, so you can spot repeat IPs / abuse without knowing the IP. */
+export function clientIp(request) {
+  const hdrs = request && request.headers;
+  const raw = String((hdrs && (hdrs.get('cf-connecting-ip') || (hdrs.get('x-forwarded-for') || '').split(',')[0])) || '').trim();
+  return /^[0-9a-fA-F:.]{3,45}$/.test(raw) ? raw : '';
+}
+export async function hashIp(env, ip) {
+  if (!ip) return '';
+  const salt = (env && (env.IP_HASH_SALT || env.SESSION_SECRET || env.GOOGLE_CLIENT_SECRET)) || 'dev-ip-salt';
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode('ip:' + salt), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(ip));
+  return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+
+/* Coarse, privacy-safe client metadata + Cloudflare edge rough geolocation (from request.cf).
+   Never stores raw IP addresses or raw User-Agent strings; stored only in private D1. */
 export function parseClientContext(request) {
   const hdrs = request && request.headers;
   const ua = String((hdrs && hdrs.get('user-agent')) || '');
@@ -136,15 +152,13 @@ export function parseClientContext(request) {
   else if (/linux/i.test(ua)) os = 'Linux';
 
   const clientHint = [browser, os].filter(Boolean).join(' / ');
-  const rawIp = String((hdrs && (hdrs.get('cf-connecting-ip') || (hdrs.get('x-forwarded-for') || '').split(',')[0])) || '').trim();
-  const signInIp = /^[0-9a-fA-F:.]{3,45}$/.test(rawIp) ? rawIp : '';
   const cf = (request && request.cf && typeof request.cf === 'object') ? request.cf : {};
   const city = typeof cf.city === 'string' ? cf.city.trim().slice(0, 80) : '';
   const region = typeof cf.region === 'string' ? cf.region.trim().slice(0, 80)
     : (typeof cf.regionCode === 'string' ? cf.regionCode.trim().slice(0, 20) : '');
   const country = typeof cf.country === 'string' ? cf.country.trim().slice(0, 8) : '';
   const timezone = typeof cf.timezone === 'string' ? cf.timezone.trim().slice(0, 64) : '';
-  return { deviceType, clientHint, signInIp, city, region, country, timezone };
+  return { deviceType, clientHint, city, region, country, timezone };
 }
 
 export async function recordSignIn(env, request, { accountId, provider, sid, now }) {
@@ -153,6 +167,7 @@ export async function recordSignIn(env, request, { accountId, provider, sid, now
   const iso = ts.toISOString();
   const dateStr = iso.slice(0, 10);
   const ctx = parseClientContext(request);
+  const ipHash = await hashIp(env, clientIp(request));
   const prov = provider === 'facebook' ? 'facebook' : 'google';
   const sessionId = sid || ('ses_' + randomToken(12));
 
@@ -163,7 +178,7 @@ export async function recordSignIn(env, request, { accountId, provider, sid, now
            account_id, provider, first_sign_in_at, first_sign_in_date,
            last_sign_in_at, last_sign_in_date, last_seen_at,
            sign_in_count, total_session_seconds, last_session_seconds,
-           last_device_type, last_client, last_sign_in_ip,
+           last_device_type, last_client, last_ip_hash,
            last_city, last_region, last_country, last_timezone,
            created_at, updated_at
          ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -178,7 +193,7 @@ export async function recordSignIn(env, request, { accountId, provider, sid, now
            last_session_seconds = 0,
            last_device_type = excluded.last_device_type,
            last_client = excluded.last_client,
-           last_sign_in_ip = CASE WHEN excluded.last_sign_in_ip != '' THEN excluded.last_sign_in_ip ELSE accounts.last_sign_in_ip END,
+           last_ip_hash = CASE WHEN excluded.last_ip_hash != '' THEN excluded.last_ip_hash ELSE accounts.last_ip_hash END,
            last_city = CASE WHEN excluded.last_city != '' THEN excluded.last_city ELSE accounts.last_city END,
            last_region = CASE WHEN excluded.last_region != '' THEN excluded.last_region ELSE accounts.last_region END,
            last_country = CASE WHEN excluded.last_country != '' THEN excluded.last_country ELSE accounts.last_country END,
@@ -186,22 +201,22 @@ export async function recordSignIn(env, request, { accountId, provider, sid, now
            updated_at = excluded.updated_at`
       ).bind(
         accountId, prov, iso, dateStr, iso, dateStr, iso,
-        ctx.deviceType, ctx.clientHint, ctx.signInIp,
+        ctx.deviceType, ctx.clientHint, ipHash,
         ctx.city, ctx.region, ctx.country, ctx.timezone, iso, iso
       ),
       env.DB.prepare(
         `INSERT OR REPLACE INTO auth_sessions (
            session_id, account_id, provider, started_at, started_date,
            last_seen_at, ended_at, end_reason, duration_seconds,
-           device_type, client_hint, sign_in_ip, city, region, country, timezone, app_version
+           device_type, client_hint, ip_hash, city, region, country, timezone, app_version
          ) VALUES (?, ?, ?, ?, ?, ?, NULL, 'active', 0, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(
         sessionId, accountId, prov, iso, dateStr, iso,
-        ctx.deviceType, ctx.clientHint, ctx.signInIp,
+        ctx.deviceType, ctx.clientHint, ipHash,
         ctx.city, ctx.region, ctx.country, ctx.timezone, APP_VERSION
       )
     ]);
-    return { sessionId, startedAt: iso, startedDate: dateStr, ...ctx };
+    return { sessionId, startedAt: iso, startedDate: dateStr, ipHash, ...ctx };
   } catch {
     // Graceful no-op if migration 0004_auth_metadata.sql has not been applied yet.
     return null;
@@ -221,23 +236,24 @@ export async function touchSession(env, user, request, { now, endReason } = {}) 
   try {
     let session = sid
       ? await env.DB.prepare(
-          'SELECT session_id, started_at, duration_seconds, ended_at FROM auth_sessions WHERE session_id = ? AND account_id = ?'
-        ).bind(sid, accountId).first()
+        'SELECT session_id, started_at, duration_seconds, ended_at FROM auth_sessions WHERE session_id = ? AND account_id = ?'
+      ).bind(sid, accountId).first()
       : null;
 
     // Backfill an auth_sessions row for cookies minted before 0004 existed.
     if (!session && sid) {
       const startedIso = user.iat ? new Date(Number(user.iat) * 1000).toISOString() : iso;
       const ctx = parseClientContext(request);
+      const ipHash = await hashIp(env, clientIp(request));
       await env.DB.prepare(
         `INSERT OR IGNORE INTO auth_sessions (
            session_id, account_id, provider, started_at, started_date,
            last_seen_at, ended_at, end_reason, duration_seconds,
-           device_type, client_hint, sign_in_ip, city, region, country, timezone, app_version
+           device_type, client_hint, ip_hash, city, region, country, timezone, app_version
          ) VALUES (?, ?, ?, ?, ?, ?, NULL, 'active', 0, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(
         sid, accountId, provider, startedIso, startedIso.slice(0, 10), startedIso,
-        ctx.deviceType, ctx.clientHint, ctx.signInIp,
+        ctx.deviceType, ctx.clientHint, ipHash,
         ctx.city, ctx.region, ctx.country, ctx.timezone, APP_VERSION
       ).run();
       session = { session_id: sid, started_at: startedIso, duration_seconds: 0, ended_at: null };
@@ -286,7 +302,7 @@ export async function endSession(env, user, request, opts = {}) {
 }
 
 /* Returns only non-sensitive summary stats to the signed-in user.
-   Sign-in IP and rough GeoIP location stay strictly server-side in D1 and are never returned over HTTP. */
+   IP hash and rough GeoIP location stay strictly server-side in D1 and are never returned over HTTP. */
 export async function readAccountAuthMeta(env, accountId) {
   if (!env || !env.DB || !accountId) return null;
   try {

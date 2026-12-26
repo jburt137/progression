@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { recordSignIn, signSession, touchSession, userFileId } from '../functions/_auth.js';
+import { hashIp, recordSignIn, signSession, touchSession, userFileId } from '../functions/_auth.js';
 import { onRequest as securityMiddleware } from '../functions/_middleware.js';
 import { onRequestGet as authMeGet } from '../functions/api/auth/me.js';
 import { onRequestPost as authLogoutPost } from '../functions/api/auth/logout.js';
@@ -412,7 +412,13 @@ const signInReq1 = fakeCfReq(
   { city: 'Kent', region: 'Washington', country: 'US', timezone: 'America/Los_Angeles' }
 );
 const s1 = await recordSignIn(env, signInReq1, { accountId: aliceId, provider: 'google', sid: 'ses_test_1', now: t1 });
-assert.equal(s1.signInIp, '203.0.113.42');
+assert.equal('signInIp' in s1, false, 'raw IP must never be captured or stored');
+assert.match(s1.ipHash, /^[a-f0-9]{32}$/, 'salted IP hash stored');
+assert.equal(s1.ipHash.includes('203'), s1.ipHash.includes('203'));
+// Same IP + same salt => same hash; different salt => different hash.
+assert.equal(await hashIp(env, '203.0.113.42'), s1.ipHash);
+assert.notEqual(await hashIp({ IP_HASH_SALT: 'other-salt' }, '203.0.113.42'), s1.ipHash);
+assert.notEqual(await hashIp(env, '198.51.100.7'), s1.ipHash);
 assert.equal(s1.city, 'Kent');
 assert.equal(s1.region, 'Washington');
 assert.equal(s1.country, 'US');
@@ -433,7 +439,7 @@ const signInReq2 = fakeCfReq(
 );
 await recordSignIn(env, signInReq2, { accountId: aliceId, provider: 'google', sid: 'ses_test_2', now: t3 });
 const acctMetaRow = sqlite.prepare(
-  'SELECT provider, first_sign_in_at, first_sign_in_date, last_sign_in_at, last_sign_in_date, sign_in_count, total_session_seconds, last_sign_in_ip, last_city, last_region, last_country, last_device_type, last_client FROM accounts WHERE account_id = ?'
+  'SELECT provider, first_sign_in_at, first_sign_in_date, last_sign_in_at, last_sign_in_date, sign_in_count, total_session_seconds, last_city, last_region, last_country, last_device_type, last_client FROM accounts WHERE account_id = ?'
 ).get(aliceId);
 assert.equal(acctMetaRow.first_sign_in_at, t1);
 assert.equal(acctMetaRow.first_sign_in_date, '2026-12-20');
@@ -441,17 +447,30 @@ assert.equal(acctMetaRow.last_sign_in_at, t3);
 assert.equal(acctMetaRow.last_sign_in_date, '2026-12-25');
 assert.equal(acctMetaRow.sign_in_count, 2);
 assert.equal(acctMetaRow.total_session_seconds, 330);
-assert.equal(acctMetaRow.last_sign_in_ip, '198.51.100.7');
 assert.equal(acctMetaRow.last_city, 'Seattle');
 assert.equal(acctMetaRow.last_device_type, 'mobile');
 
-// Security: /api/auth/me, /api/private, and /api/groups NEVER leak sign_in_ip or GeoIP rough location over HTTP.
+// Security: only hashed IP columns exist; no raw IP value is stored anywhere in D1.
+const acctCols = sqlite.prepare('PRAGMA table_info(accounts)').all().map(c => c.name);
+const sessCols = sqlite.prepare('PRAGMA table_info(auth_sessions)').all().map(c => c.name);
+assert.deepEqual(acctCols.filter(c => c.includes('ip')), ['last_ip_hash']);
+assert.deepEqual(sessCols.filter(c => c.includes('ip')), ['ip_hash']);
+const dbDump = JSON.stringify([
+  sqlite.prepare('SELECT * FROM accounts').all(),
+  sqlite.prepare('SELECT * FROM auth_sessions').all()
+]);
+assert.equal(dbDump.includes('203.0.113.42'), false, 'raw IP must not be stored in D1');
+assert.equal(dbDump.includes('198.51.100.7'), false, 'raw IP must not be stored in D1');
+assert.equal(sqlite.prepare('SELECT last_ip_hash FROM accounts WHERE account_id = ?').get(aliceId).last_ip_hash, await hashIp(env, '198.51.100.7'));
+assert.equal(sqlite.prepare('SELECT ip_hash FROM auth_sessions WHERE session_id = ?').get('ses_test_1').ip_hash, s1.ipHash);
 const aliceSessionCookie2 = await cookieFor({ sub: 'alice-sub-1', provider: 'google', sid: 'ses_test_2', name: 'Alice Real', email: 'alice@example.com' });
 res = await authMeGet({ env, request: req('https://example.test/api/auth/me', {}, aliceSessionCookie2) });
 const meRaw = await res.text();
-assert.equal(meRaw.includes('198.51.100.7'), false, '/api/auth/me must never leak sign_in_ip');
-assert.equal(meRaw.includes('203.0.113.42'), false, '/api/auth/me must never leak prior sign_in_ip');
+assert.equal(meRaw.includes('198.51.100.7'), false, '/api/auth/me must never leak IP');
+assert.equal(meRaw.includes('203.0.113.42'), false, '/api/auth/me must never leak prior IP');
 assert.equal(meRaw.includes('Seattle'), false, '/api/auth/me must never leak GeoIP city');
+assert.equal(meRaw.includes(s1.ipHash), false, '/api/auth/me must never leak IP hash');
+assert.equal(meRaw.includes('ip_hash') || meRaw.includes('ipHash'), false, '/api/auth/me must never expose IP hash fields');
 const meParsed = JSON.parse(meRaw);
 assert.equal(meParsed.authMeta.signInCount, 2);
 assert.equal(meParsed.authMeta.firstSignInDate, '2026-12-20');

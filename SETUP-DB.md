@@ -10,7 +10,11 @@ npx wrangler d1 execute progression-dev --remote --file=migrations/0004_auth_met
 ```
 
 - `0003_groups_v2.sql` keeps all existing tables intact, adds `join_mode`, `invite_code`, and `updated_at` to `groups`, creates `accounts`, `group_memberships`, and `group_join_requests`, and backfills existing `user_data` / `groups` / `group_members` / `join_requests` rows.
-- `0004_auth_metadata.sql` adds sign-in and session metadata (`provider`, `first_sign_in_at`, `first_sign_in_date`, `last_sign_in_at`, `last_sign_in_date`, `last_seen_at`, `sign_in_count`, `total_session_seconds`, `last_session_seconds`, `last_device_type`, `last_client`, `last_sign_in_ip`, and Cloudflare rough location `last_city` / `last_region` / `last_country` / `last_timezone`) on `accounts`, plus an `auth_sessions` history table.
+- `0004_auth_metadata.sql` adds privacy-safe sign-in and session metadata (`provider`, `first_sign_in_at`, `first_sign_in_date`, `last_sign_in_at`, `last_sign_in_date`, `last_seen_at`, `sign_in_count`, `total_session_seconds`, `last_session_seconds`, `last_device_type`, `last_client`, `last_ip_hash`, and Cloudflare rough location `last_city` / `last_region` / `last_country` / `last_timezone`) on `accounts`, plus an `auth_sessions` history table. Raw IPs are never stored: only a keyed HMAC-SHA256 hash (salted with the `IP_HASH_SALT` secret).
+
+### Required secret: `IP_HASH_SALT`
+
+In Cloudflare Pages -> Settings -> Variables and Secrets, add an **encrypted** secret `IP_HASH_SALT` (a long random string, e.g. `openssl rand -hex 32`) for each environment. Keep it secret and stable: changing it changes all future hashes (old ones won't match). If it ever leaks, rotate it. Without it, the code falls back to `SESSION_SECRET` / `GOOGLE_CLIENT_SECRET`.
 
 ## Fresh D1 database (e.g. new dev or future prod)
 
