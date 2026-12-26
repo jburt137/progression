@@ -1,0 +1,14 @@
+# Example Cloudflare Pages / Wrangler configuration for local dev & D1.
+# Do NOT commit real database_id values to a public repo unless you are fine
+# with the UUID being visible; you can also bind D1 purely in the Cloudflare
+# Pages dashboard (Settings -> Functions -> D1 database bindings -> Variable name: DB).
+
+name = "progression"
+pages_build_output_dir = "."
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "progression-dev"
+database_id = "REPLACE_WITH_DEV_D1_DATABASE_ID"
+migrations_dir = "migrations"

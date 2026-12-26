@@ -1,3 +1,15 @@
-import {currentUser,json} from '../../_auth.js';
-export async function onRequestGet({env,request}){const u=await currentUser(env,request);
-  return json(200,u?{ok:true,signedIn:true,name:u.name,email:u.email,picture:u.picture}:{ok:true,signedIn:false});}
+import { currentUser, json, userFileId } from '../../_auth.js';
+
+export async function onRequestGet({ env, request }) {
+  const u = await currentUser(env, request);
+  if (!u) return json(200, { ok: true, signedIn: false });
+  const accountId = await userFileId(u.sub);
+  return json(200, {
+    ok: true,
+    signedIn: true,
+    accountId,
+    name: u.name || '',
+    email: u.email || '',
+    picture: u.picture || ''
+  });
+}
