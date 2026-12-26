@@ -265,9 +265,9 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
     <h2>⚙ Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.0 Alpha</span> <button class="btn" id="settings-close" type="button" aria-label="Close settings" style="float:right">✕</button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2>Sign in</h2><span class="secchev">▸</span></summary>
-    <p class="muted">Sign in with Google or Facebook to sync your checklist privately across devices. By signing in, you agree your profile/progress may be shared privately within private groups you join (never public unless you opt in to Community).</p>
+    <p class="muted">Sync privately across devices.</p>
     <div class="authgrid">
-      <label class="checkline"><input type="checkbox" id="signin-consent"> <span>Share list data with private groups and the Progression app dev team (required to sign in)</span></label>
+      <label class="checkline"><input type="checkbox" id="signin-consent"> <span>Share with my private groups + dev team (required)</span></label>
       <button class="btn" type="button" data-auth="Google">Continue with Google</button>
       <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
       
@@ -2324,7 +2324,7 @@ function refreshAuth(){var _c=document.getElementById('signin-consent');if(_c)_c
     else chip.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="#8a8a8a" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>';
     chip.title=prefs.googleUser?('Signed in as '+prefs.googleUser+': tap for account'):'Sign in';}
   document.getElementById('auth-msg').textContent=prefs.demoUser
-    ?'Prototype signed in as '+prefs.demoUser+' in this browser only. Preferences/order are saved locally.'
+    ?'Signed in as '+prefs.demoUser+'.'
     :'Not signed in. Your checklist still works locally.';
 }
 document.getElementById('settings-backdrop').addEventListener('click',function(){
