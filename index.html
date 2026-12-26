@@ -267,15 +267,16 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
     <summary class="sechead"><h2>Sign in &amp; Sync</h2><span class="secchev">▸</span></summary>
     <p class="muted">Sync privately across devices.</p>
     <div class="authgrid">
-      <p><strong>Who can see my list?</strong></p>
-      <label class="checkline"><input type="radio" name="share-scope-signin" value="private"> <span>Only me (anonymous outside groups)</span></label>
-      <label class="checkline"><input type="radio" name="share-scope-signin" value="groups"> <span>Private groups + dev team (required to sign in)</span></label>
-      <label class="checkline"><input type="radio" name="share-scope-signin" value="community"> <span>Community (includes groups)</span></label>
+      <p class="muted">Note: to sign in, select a group or community sharing.</p>
       <button class="btn" type="button" data-auth="Google">Continue with Google</button>
       <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
       
       <button class="btn" type="button" id="auth-signout">Sign out</button>
       <button class="btn" type="button" id="sync-now">⟳ Sync now</button>
+      <p><strong>Who can see my list?</strong></p>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="private"> <span>Only me (anonymous outside groups)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="groups"> <span>Private groups + dev team (required to sign in)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="community"> <span>Community (includes groups)</span></label>
     </div>
     <p class="muted" id="auth-msg" role="status"></p>
   </details>
@@ -442,6 +443,18 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
 
   <details class="dim" aria-label="Contribute">
     <summary class="sechead"><h2>＋ Contribute</h2><span class="secchev">▸</span></summary>
+    <details class="dim"><summary class="sechead"><h2>Help / FAQ</h2><span class="secchev">▸</span></summary>
+    <p><strong>Sync not working?</strong> Sign in, pick Private groups or Community in Privacy choices, then Sync now.</p>
+    <p><strong>Progress missing?</strong> Check you are signed in to the same account. Try Reset &amp; Restore Options, Restore local/cloud backup.</p>
+    <p><strong>Groups?</strong> Private groups need sign-in. Owner approves join requests in Manage Groups.</p>
+    <p><strong>Sharing?</strong> Only me is anonymous outside groups. Community shows name and progress to all users.</p>
+    <h3>Submit a help ticket</h3>
+    <label>Profile ID (required)<input type="text" id="help-profile-id" required></label>
+    <label>Display name (required)<input type="text" id="help-name" required></label>
+    <label>Email (optional)<input type="email" id="help-email"></label>
+    <label>Message (required)<textarea id="help-body" rows="6" placeholder="Describe the problem, steps, device/browser" required></textarea></label>
+    <p><button class="btn" type="button" id="help-submit">Submit help ticket</button></p>
+    <p class="muted" id="help-msg" role="status"></p></details>
     <p><button class="btn" type="button" data-donate>♥ Donate</button> <a class="btn" id="feature-request" target="_blank" rel="noopener">✎ Feature request</a></p><p class="muted">Suggest an item or progression (<a href="CONTRIBUTING.md">guide</a>).</p>
     <details>
       <summary>＋ Item</summary>
@@ -2569,6 +2582,11 @@ document.querySelectorAll('input[name="share-scope"],input[name="share-scope-sig
 });
 var _pgs=document.getElementById('pref-private-groups-sharing');if(_pgs)_pgs.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();refreshAuth();document.getElementById('settings-msg').textContent=this.checked?'Private groups + dev team sharing ON.':'Private groups + dev team sharing OFF.'});
 var _sc=document.getElementById('signin-consent');if(_sc)_sc.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();var p=document.getElementById('pref-private-groups-sharing');if(p)p.checked=this.checked;refreshAuth()});
+var _hs=document.getElementById('help-submit');if(_hs){var _hp=document.getElementById('help-profile-id');if(_hp)_hp.value=profileId;var _hn=document.getElementById('help-name');if(_hn)_hn.value=profile.name||'';
+_hs.addEventListener('click',function(){var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bd=document.getElementById('help-body').value.trim();
+if(!pid||!nm||!bd){document.getElementById('help-msg').textContent='Profile ID, display name, and description are required. Email is optional.';return}
+var body='Profile ID: '+pid+'\nDisplay name: '+nm+'\nEmail: '+(em||'(none)')+'\nApp: 0.1.0 Alpha\nSharing: '+(prefs.shareScope||'private')+'\n\n'+bd;
+fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd})}).then(function(r){return r.json()}).then(function(res){document.getElementById('help-msg').textContent=res&&res.ok?'Help ticket sent. Thank you.':'Could not send ticket. Try again.'}).catch(function(){document.getElementById('help-msg').textContent='Could not send ticket. Try again.'})})}
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
 function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
 function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
