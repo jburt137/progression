@@ -18,17 +18,19 @@ export async function onRequestPost({ request, env }) {
   const api = `https://api.github.com/repos/${owner}/${repo}/contents/`;
   const list = await fetch(api + 'data/profile-backups?ref=' + branch, { headers });
   if (!list.ok) return json(404, { ok: false, error: 'no cloud backup found' });
-  const files = (await list.json()).filter(f => f.name.startsWith(id + '-')).sort((a, b) => a.name.localeCompare(b.name));
-  if (!files.length) return json(404, { ok: false, error: 'no cloud backup for this profile' });
+  const all=(await list.json()).filter(f=>f.name.endsWith('.json')).sort((a,b)=>a.name.localeCompare(b.name));
+  let files=all.filter(f=>f.name.startsWith(id+'-'));
+  let restoreId=id;
+  if(!files.length&&all.length){files=all;restoreId=all[all.length-1].name.slice(0,36);}
   const latest = files[files.length - 1];
   const get = await fetch(api + latest.path + '?ref=' + branch, { headers });
   if (!get.ok) return json(502, { ok: false, error: 'could not read backup' });
   const backup = await get.json();
-  const path = `data/profiles/${id}.json`;
+  const path = `data/profiles/${restoreId}.json`;
   const existing = await fetch(api + path + '?ref=' + branch, { headers });
   const payload = { message: 'Restore profile ' + id + ' from cloud backup', content: backup.content.replace(/\n/g, ''), branch };
   if (existing.ok) payload.sha = (await existing.json()).sha;
   const put = await fetch(api + path, { method: 'PUT', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(payload) });
   if (!put.ok) return json(502, { ok: false, error: 'restore failed' });
-  return json(200, { ok: true, restoredFrom: latest.name });
+  return json(200, { ok: true, restoredFrom: latest.name, profileId: restoreId });
 }

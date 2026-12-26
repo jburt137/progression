@@ -264,9 +264,13 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
     <h2>⚙ Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.0 Alpha</span> <button class="btn" id="settings-close" type="button" aria-label="Close settings" style="float:right">✕</button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
-    <summary class="sechead"><h2>Sign in</h2><span class="secchev">▸</span></summary>
-    <p class="muted">Sign in with Google or Facebook to sync your checklist privately across devices.</p>
+    <summary class="sechead"><h2>Sign in &amp; Sync</h2><span class="secchev">▸</span></summary>
+    <p class="muted">Sync privately across devices.</p>
     <div class="authgrid">
+      <p><strong>Who can see my list?</strong></p>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="private"> <span>Only me (anonymous outside groups)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="groups"> <span>Private groups + dev team (required to sign in)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="community"> <span>Community (includes groups)</span></label>
       <button class="btn" type="button" data-auth="Google">Continue with Google</button>
       <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
       
@@ -325,8 +329,15 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p class="muted">Choose which tiles show on the main page, and whether each goes to the top or bottom. Unchecked tiles stay here in Settings.</p>
     <div id="main-tiles-picker"></div>
     <details class="dim" aria-label="Groups"><summary class="sechead"><h2><span style="color:#c75b00">👥</span> Manage Groups</h2><span class="secchev">▸</span></summary>
-    <p><button type="button" class="btn" id="groups-info-btn" aria-label="About local vs server groups">ⓘ About groups</button></p><p class="muted" id="groups-info" hidden><strong>Local groups</strong> live only in this browser (per account): a private list of people you picked. Nobody else sees the group; leaving/deleting affects only you. <strong>Private server groups</strong> (☁ Move to server, sign in first) are stored on the private server: members, leave, and rejoin requests are real, and the owner approves rejoins. Either way, a member's name/% shows only if they share to groups or Community.</p>
-    <div class="peoplebar"><input type="text" id="group-name" placeholder="Group name (e.g. Family)" maxlength="60" aria-label="Group name"><select id="group-visibility" aria-label="Group visibility"><option value="private">Private</option><option value="public">Public</option></select><button class="btn" id="group-create" type="button">＋ Create group</button></div>
+    <p><button type="button" class="btn" id="groups-info-btn" aria-label="About groups">ⓘ About groups</button></p>
+    <p class="muted" id="groups-info" hidden>Sign in to create or join groups stored in the database. Share an invite link so friends join directly (or request approval). A member's name and progress show only if they choose <strong>Private groups</strong> or <strong>Community</strong> under Privacy choices.</p>
+    <div class="peoplebar" id="group-create-bar">
+      <input type="text" id="group-name" placeholder="Group name (e.g. Family)" maxlength="60" aria-label="Group name">
+      <select id="group-visibility" aria-label="Group visibility"><option value="private">🔒 Private</option><option value="public">🌐 Public</option></select>
+      <select id="group-join-mode" aria-label="Join mode"><option value="invite">Invite link joins</option><option value="approval">Owner approves</option></select>
+      <button class="btn" id="group-create" type="button">＋ Create group</button>
+    </div>
+    <p class="muted" id="groups-msg" role="status"></p>
     <div id="groups"></div>
 </details>
     <details class="dim" aria-label="Recommendations"><summary class="sechead"><h2>✨ Recommendations</h2><span class="secchev">▸</span></summary>
@@ -354,12 +365,10 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <h3>Best list</h3><div id="vote-lists"></div>
     </details>
     <h3 id="privacy-choices">Privacy choices: opt in / opt out</h3>
-    <label class="checkline"><input type="checkbox" id="p-store-info"> <span><strong>Public summary</strong>: show my name/city and percentages in Community. Checked: others see your Display Name and progress, auto-saves. Off: you are anonymous.</span></label>
-    <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Share my data</strong>: off by default, no ads either way, turn off anytime.</span></label>
     <p><strong>Who can see my list?</strong></p>
-    <label class="checkline"><input type="radio" name="share-scope" value="private"> <span>Only me</span></label>
-    <label class="checkline"><input type="radio" name="share-scope" value="groups"> <span>My groups only (not Community)</span></label>
-    <label class="checkline"><input type="radio" name="share-scope" value="community"> <span>Community: all users (most permissive — includes groups)</span></label>
+    <label class="checkline"><input type="radio" name="share-scope" value="private"> <span>Only me (anonymous outside groups)</span></label>
+    <label class="checkline"><input type="radio" name="share-scope" value="groups"> <span>Private groups + dev team (required to sign in)</span></label>
+    <label class="checkline"><input type="radio" name="share-scope" value="community"> <span>Community (includes groups)</span></label>
     <p><button class="btn" type="button" id="menu-privacy">§ Cookie &amp; privacy info</button></p>
     <p class="muted" id="settings-msg" role="status"></p>
     <details class="setsec" id="settings-experimental"><summary>Experimental</summary>
@@ -380,7 +389,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <p class="muted">Sharing is in <a href="#privacy-choices" id="p-privacy-link">Privacy choices</a>. <span id="p-submit-msg" role="status"></span></p>
     </div>
     <details class="dim" aria-label="Reset & Restore Options"><summary class="sechead"><h3>Reset & Restore Options</h3><span class="secchev">▸</span></summary>
-      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <button class="btn" type="button" id="restore-backup">↩ Restore local backup</button> <button class="btn" type="button" id="restore-cloud-backup">☁ Restore cloud backup</button></div>
+      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <button class="btn" type="button" id="restore-backup">↩ Restore local backup</button> <button class="btn" type="button" id="restore-cloud-backup">☁ Restore cloud backup</button> <button class="btn" type="button" data-leave-all-groups>Leave all groups</button></div>
     </details>
   </details>
 
@@ -400,7 +409,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   </details>
 
   <div id="main-tiles-top"></div>
-  <div id="main-groups"></div>
+  <div id="main-groups" hidden><details class="dim" open><summary class="sechead"><h2>👥 My Groups</h2><span class="muted" id="main-groups-count"></span><span class="secchev">▸</span></summary><div id="main-groups-body"></div></details></div>
   <div id="group-invite"></div>
   <nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
   <p class="muted" style="margin:4px 0"><button class="btn" id="tabs-expand" type="button" aria-expanded="false">▾ Show all my lists</button> <span id="tabs-position"></span> Add more lists in Settings ⚙</p>
@@ -517,8 +526,8 @@ function visibleUniverses(){return universes.filter(function(u){return inDomain(
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function stampDone(k){var t=todayStr(),m=Object.assign({},meta[k]);if(!(Number(m.times)>=1))m.times=1;if(!m.firstDate)m.firstDate=t;if(!m.lastDate)m.lastDate=t;meta[k]=m}
-function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}}
-function saveProfile(){try{localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
+function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}if(window.pushPrivate)pushPrivate()}
+function saveProfile(){try{localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pct(done,total){return total?Math.round(done/total*1000)/10:0}
 function key(u,d,id){return u+'/'+d+'/'+id}
@@ -657,7 +666,7 @@ function renderBadges(badges){
     +(locked.length?'<details><summary>'+locked.length+' locked badges</summary><table class="badges">'+locked.map(card).join('')+'</table></details>':'');
 }
 var peopleProfiles=Array.isArray(DATA.profiles)?DATA.profiles:[], peopleSourceLabel='';
-function renderPeople(profiles,sourceLabel){ if(typeof renderGroups==='function')setTimeout(renderGroups,0);
+function renderPeople(profiles,sourceLabel){
   if(sourceLabel!==undefined)peopleSourceLabel=sourceLabel;
   var q=(document.getElementById('people-search')?document.getElementById('people-search').value:'').trim().toLowerCase();
   var allPeople=(Array.isArray(profiles)?profiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
@@ -708,13 +717,20 @@ function renderPeople(profiles,sourceLabel){ if(typeof renderGroups==='function'
   }).join('');
 }
 
-/* ---- Community groups (local prototype) ---- */
-var GROUPKEY='progression-groups-v1', groups=[];
-function groupStorageKey(){var u=(typeof prefs!=='undefined'&&prefs.googleUser)?String(prefs.googleUser).toLowerCase():'local';return GROUPKEY+':'+u}
-function loadGroupsForAccount(){try{groups=JSON.parse(localStorage.getItem(groupStorageKey())||'[]')}catch(e){groups=[]}if(!Array.isArray(groups))groups=[]}
-loadGroupsForAccount();
-function saveGroups(){try{localStorage.setItem(groupStorageKey(),JSON.stringify(groups))}catch(e){}}
-function personKey(p){return p.profileId||('name:'+(p.profile&&p.profile.name||''))}
+/* ---- Server-authoritative Groups (SQLite / D1 via /api/groups) ---- */
+var groupState={loaded:false,loading:false,me:null,myGroups:[],pendingGroups:[],publicGroups:[],error:''};
+var PENDING_INVITE_KEY='progression-pending-invite-v1';
+function hiddenGroupIds(){return (typeof prefs!=='undefined'&&Array.isArray(prefs.hiddenGroups))?prefs.hiddenGroups:[]}
+function setGroupHidden(id,hidden){
+  if(typeof prefs==='undefined')return;
+  var list=hiddenGroupIds().filter(function(x){return x!==id});
+  if(hidden)list.push(id);
+  prefs.hiddenGroups=list;
+  savePrefs();
+  if(window.pushPrivate)pushPrivate();
+}
+function isSignedIn(){return !!(groupState.me||(typeof prefs!=='undefined'&&(prefs.accountId||prefs.googleUser)))}
+function setGroupsMsg(text){var el=document.getElementById('groups-msg');if(el)el.textContent=text||''}
 function confirmDanger(title,body,confirmLabel,onConfirm){
   var old=document.getElementById('confirm-modal');if(old)old.remove();
   var wrap=document.createElement('div');wrap.id='confirm-modal';
@@ -733,38 +749,208 @@ function confirmDanger(title,body,confirmLabel,onConfirm){
   wrap.querySelector('#confirm-yes').addEventListener('click',function(){close();onConfirm()});
   wrap.querySelector('#confirm-cancel').focus();
 }
-function renderGroups(){
-  var el=document.getElementById('groups');if(!el)return;
-  var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
-  if(!groups.length){el.innerHTML='<p class="empty">No groups yet. Create one above.</p>';return}
-  el.innerHTML=groups.map(function(g,gi){if(g.members.indexOf(profileId)===-1&&g.ownerProfileId!==profileId)return '';var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);
-    var members=g.members.map(function(k){
-      var p=all.filter(function(x){return personKey(x)===k})[0]||(memberProfileCache[k]&&!memberProfileCache[k].unknownSharing?memberProfileCache[k]:null);
-      if(!p&&k!==profileId)fetchMemberProfile(k);
-      var label=p?(p.profile.name||'Anonymous'):(k===profileId?(profile.name||'You'):((g.memberLabels&&g.memberLabels[k])||k.replace(/^name:/,'')||'Member'));
-      if(!p&&k!==profileId)label=(memberProfileCache[k]&&memberProfileCache[k].unknownSharing?'Member '+String(k).replace(/-/g,'').slice(0,8)+' (sharing state unknown, not synced)':(label===k?'Member '+String(k).replace(/-/g,'').slice(0,8):label)+' (not sharing to groups or Community)');
-      var pctTxt='';
-      if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=' · '+pct(st.totalDone,tot)+'%'}
-      return '<span class="chip">'+esc(label)+esc(pctTxt)+' <button type="button" class="btn" data-group-remove="'+gi+'" data-member="'+esc(k)+'" aria-label="Remove '+esc(label)+'">✕</button></span>';
-    }).join(' ');
-    var options=all.filter(function(p){return g.members.indexOf(personKey(p))===-1}).map(function(p){
-      return '<option value="'+esc(personKey(p))+'">'+esc(p.profile.name||'Anonymous')+(p.profile.city?' ('+esc(p.profile.city)+')':'')+'</option>';
-    }).join('');
-    return '<div class="personcard" style="padding:10px"><strong>'+esc(g.name)+'</strong> <span class="muted">('+(g.visibility==='public'?'🌐 Public':'🔒 Private')+' · '+g.members.length+' people)</span>'
-      +(isAdmin?' <button type="button" class="btn" data-group-delete="'+gi+'">Delete group</button>':'')
-      +(g.serverId?' <span class="muted">☁ server group</span>':(isAdmin?' <button type="button" class="btn" data-group-migrate="'+gi+'">☁ Move to server</button>':''))
-      +' <label class="checkline" style="display:inline-flex"><input type="checkbox" data-group-main="'+gi+'" '+(g.onMain===false?'':'checked')+'> <span>Show on main page</span></label>'
-      +((isAdmin||g.members.indexOf(profileId)!==-1)?' <button type="button" class="btn" data-group-invite="'+gi+'">🔗 Copy invite link</button>':'')
-      +((g.members.indexOf(profileId)!==-1?' <button type="button" class="btn" data-group-leave="'+gi+'">Leave group</button>':'')+(g.members.indexOf(profileId)===-1&&!g.rejoinRequested?' <button type="button" class="btn" data-group-rejoin="'+gi+'">Request to Join</button>':(g.rejoinRequested?' <span class="muted">Join requested</span>':'')))
-      +'<div style="margin:8px 0">'+(members||'<span class="muted">No people yet.</span>')+'</div>'
-      +(isAdmin&&g.requests&&g.requests.length?'<div style="margin:8px 0"><strong>Join requests:</strong> '+g.requests.map(function(r){return esc(r.name||('Member '+String(r.profileId||'').replace(/-/g,'').slice(0,8)))+' <button type="button" class="btn" data-group-approve="'+gi+'" data-sub="'+esc(r.sub)+'">Approve</button>'}).join(' ')+'</div>':'')
-      +(options?'<div class="peoplebar"><select id="group-add-'+gi+'" aria-label="Add person to '+esc(g.name)+'">'+options+'</select><button type="button" class="btn" data-group-add="'+gi+'">＋ Add person</button></div>':'<p class="muted">Everyone in Community is already in this group.</p>')
-      +'</div>';
-  }).join('');
+function memberStatsText(m){
+  var map={}, metaSrc={};
+  if(groupState.me&&m.accountId===groupState.me){
+    map=progress;metaSrc=meta;
+  }else if(m.sharing){
+    (Array.isArray(m.progress)?m.progress:[]).forEach(function(k){map[k]=true});
+    metaSrc=m.meta||{};
+  }else{
+    return null;
+  }
+  var st=computeStats(map,metaSrc);
+  var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);
+  return {pct:pct(st.totalDone,tot),score:st.score,done:st.totalDone,total:tot};
 }
+function memberDisplayLabel(m){
+  if(groupState.me&&m.accountId===groupState.me)return (profile.name||m.displayName||'You')+' (you)';
+  if(m.sharing)return m.displayName||('Member '+String(m.accountId||'').slice(0,6));
+  return 'Member '+String(m.accountId||'').slice(0,6)+' (private)';
+}
+function inviteUrlFor(g){
+  return location.origin+location.pathname+'#join-group='+encodeURIComponent(g.id)+':'+encodeURIComponent(g.inviteCode||'');
+}
+function openManageGroupsPanel(){
+  var sp=document.getElementById('settings-panel');
+  if(sp&&sp.hidden){var btn=document.getElementById('settings-open');if(btn)btn.click()}
+  var det=document.querySelector&&document.querySelector('details[aria-label="Groups"]');
+  if(det){det.open=true;if(det.scrollIntoView)det.scrollIntoView({behavior:'smooth',block:'start'})}
+}
+function refreshGroups(){
+  if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return Promise.resolve();
+  if(!isSignedIn()){
+    groupState={loaded:false,loading:false,me:null,myGroups:[],pendingGroups:[],publicGroups:[],error:''};
+    renderAllGroupViews();
+    return Promise.resolve();
+  }
+  groupState.loading=true;groupState.error='';
+  return fetch('/api/groups',{headers:{accept:'application/json'}})
+    .then(function(r){return r.json().then(function(d){return {ok:r.ok,status:r.status,d:d}})})
+    .then(function(res){
+      groupState.loading=false;
+      if(res.ok&&res.d&&res.d.ok){
+        groupState.loaded=true;
+        groupState.me=res.d.me||groupState.me;
+        groupState.myGroups=Array.isArray(res.d.myGroups)?res.d.myGroups:[];
+        groupState.pendingGroups=Array.isArray(res.d.pendingGroups)?res.d.pendingGroups:[];
+        groupState.publicGroups=Array.isArray(res.d.publicGroups)?res.d.publicGroups:[];
+        groupState.error='';
+      }else if(res.status===401){
+        groupState.loaded=false;groupState.me=null;groupState.myGroups=[];groupState.pendingGroups=[];groupState.publicGroups=[];
+      }else{
+        groupState.error=(res.d&&res.d.error)||'Could not load groups.';
+      }
+      renderAllGroupViews();
+    })
+    .catch(function(){
+      groupState.loading=false;
+      groupState.error='Could not reach groups backend.';
+      renderAllGroupViews();
+    });
+}
+function groupAction(payload,btn,okMessage){
+  if(btn)btn.disabled=true;
+  setGroupsMsg('Working…');
+  return fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(r){return r.json().then(function(d){return {ok:r.ok,status:r.status,d:d}})})
+    .then(function(res){
+      if(btn)btn.disabled=false;
+      if(!res.ok||!res.d||!res.d.ok){
+        setGroupsMsg((res.d&&res.d.error)||'Action failed - please try again.');
+        return res.d||{ok:false};
+      }
+      if(okMessage)setGroupsMsg(typeof okMessage==='function'?okMessage(res.d):okMessage);
+      return refreshGroups().then(function(){return res.d});
+    })
+    .catch(function(){
+      if(btn)btn.disabled=false;
+      setGroupsMsg('Network error - please try again.');
+      return {ok:false};
+    });
+}
+function renderManageGroups(){
+  var el=document.getElementById('groups');if(!el)return;
+  var createBar=document.getElementById('group-create-bar');
+  if(!isSignedIn()){
+    if(createBar)createBar.hidden=true;
+    el.innerHTML='<p class="empty">Sign in with Google or Facebook above to create or join groups.</p>';
+    return;
+  }
+  if(createBar)createBar.hidden=false;
+  if(groupState.error){
+    el.innerHTML='<p class="muted">'+esc(groupState.error)+'</p><p><button type="button" class="btn" data-group-retry>↻ Retry</button></p>';
+    return;
+  }
+  if(groupState.loading&&!groupState.loaded){
+    el.innerHTML='<p class="muted">Loading groups…</p>';
+    return;
+  }
+  var hidden=hiddenGroupIds();
+  var html='';
+  if(groupState.myGroups.length){
+    html+='<h4>Your groups ('+groupState.myGroups.length+')</h4>';
+    html+=groupState.myGroups.map(function(g){
+      var membersHtml=(g.members||[]).map(function(m){
+        var st=memberStatsText(m);
+        var pctTxt=st?(' · '+st.pct+'%'):'';
+        var roleTag=m.role==='owner'?' ★':'';
+        var kickBtn=(g.isOwner&&m.accountId!==groupState.me)?' <button type="button" class="btn" data-group-kick="'+esc(g.id)+'" data-account="'+esc(m.accountId)+'" aria-label="Remove member">✕</button>':'';
+        return '<span class="chip">'+esc(memberDisplayLabel(m)+roleTag+pctTxt)+kickBtn+'</span>';
+      }).join(' ');
+      var reqHtml=(g.isOwner&&g.requests&&g.requests.length)?'<div style="margin:8px 0"><strong>Join requests:</strong> '+g.requests.map(function(r){
+        var rName=r.displayName||('User '+String(r.accountId||'').slice(0,6));
+        return '<span class="chip">'+esc(rName)+' <button type="button" class="btn" data-group-approve="'+esc(g.id)+'" data-account="'+esc(r.accountId)+'">Approve</button> <button type="button" class="btn" data-group-reject="'+esc(g.id)+'" data-account="'+esc(r.accountId)+'">Reject</button></span>';
+      }).join(' ')+'</div>':'';
+      var showOnMain=hidden.indexOf(g.id)===-1;
+      var visLabel=g.visibility==='public'?'🌐 Public':'🔒 Private';
+      var modeLabel=g.joinMode==='approval'?'Approval required':'Invite link joins';
+      return '<div class="personcard" style="padding:10px;margin-bottom:8px">'
+        +'<div><strong>'+esc(g.name)+'</strong> <span class="muted">('+visLabel+' · '+modeLabel+' · '+(g.members||[]).length+' '+(g.members.length===1?'person':'people')+(g.isOwner?' · Owner':'')+')</span></div>'
+        +'<div style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
+        +'<label class="checkline" style="display:inline-flex;margin:0"><input type="checkbox" data-group-show="'+esc(g.id)+'" '+(showOnMain?'checked':'')+'> <span>Show in My Groups</span></label>'
+        +(g.inviteCode?'<button type="button" class="btn" data-group-invite="'+esc(g.id)+'">🔗 Copy invite link</button>':'')
+        +(g.isOwner?'<button type="button" class="btn" data-group-rotate="'+esc(g.id)+'" title="Invalidate old invite links">↻ New link</button>':'')
+        +(g.isOwner?'<button type="button" class="btn" data-group-toggle-vis="'+esc(g.id)+'">'+(g.visibility==='public'?'Make Private':'Make Public')+'</button>':'')
+        +(g.isOwner?'<button type="button" class="btn" data-group-toggle-mode="'+esc(g.id)+'">'+(g.joinMode==='approval'?'Switch to Invite joins':'Require Approval')+'</button>':'')
+        +'<button type="button" class="btn" data-group-leave="'+esc(g.id)+'">Leave group</button>'
+        +(g.isOwner?'<button type="button" class="btn" data-group-delete="'+esc(g.id)+'">Delete group</button>':'')
+        +'</div>'
+        +'<div style="margin:8px 0">'+(membersHtml||'<span class="muted">No members.</span>')+'</div>'
+        +reqHtml
+        +'</div>';
+    }).join('');
+    if(groupState.myGroups.length>1){
+      html+='<p style="margin:8px 0"><button type="button" class="btn" data-group-leave-all>Leave all groups</button></p>';
+    }
+  }else{
+    html+='<p class="empty">You are not in any groups yet. Create one above or join a public group below.</p>';
+  }
+  if(groupState.pendingGroups.length){
+    html+='<h4>Pending join requests ('+groupState.pendingGroups.length+')</h4>';
+    html+=groupState.pendingGroups.map(function(pg){
+      return '<div class="personcard" style="padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+        +'<span><strong>'+esc(pg.name)+'</strong> <span class="muted">(awaiting owner approval)</span></span>'
+        +'<button type="button" class="btn" data-group-cancel-req="'+esc(pg.id)+'">Cancel request</button></div>';
+    }).join('');
+  }
+  if(groupState.publicGroups.length){
+    html+='<h4>Discover public groups ('+groupState.publicGroups.length+')</h4>';
+    html+=groupState.publicGroups.map(function(pg){
+      var actionBtn=pg.hasRequested
+        ?'<span class="muted">Request sent</span>'
+        :(pg.joinMode==='approval'
+          ?'<button type="button" class="btn" data-group-request="'+esc(pg.id)+'">Request to Join</button>'
+          :'<button type="button" class="btn" data-group-join-public="'+esc(pg.id)+'">Join group</button>');
+      return '<div class="personcard" style="padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+        +'<span><strong>'+esc(pg.name)+'</strong> <span class="muted">(🌐 Public · '+pg.memberCount+' '+(pg.memberCount===1?'person':'people')+')</span></span>'
+        +actionBtn+'</div>';
+    }).join('');
+  }
+  el.innerHTML=html;
+}
+function renderMyGroups(){
+  var wrap=document.getElementById('main-groups');
+  var body=document.getElementById('main-groups-body');
+  var countEl=document.getElementById('main-groups-count');
+  if(!wrap||!body)return;
+  var enabledOnMain=(typeof prefs!=='undefined'&&Array.isArray(prefs.mainTiles)&&prefs.mainTiles.indexOf('my-groups')!==-1);
+  if(!enabledOnMain){wrap.hidden=true;return}
+  wrap.hidden=false;
+  if(!isSignedIn()){
+    if(countEl)countEl.textContent='';
+    body.innerHTML='<p class="muted">Sign in to view your groups. <button type="button" class="btn" data-open-manage-groups>⚙ Manage Groups</button></p>';
+    return;
+  }
+  var hidden=hiddenGroupIds();
+  var visible=groupState.myGroups.filter(function(g){return hidden.indexOf(g.id)===-1});
+  if(countEl)countEl.textContent=visible.length?(visible.length+' '+(visible.length===1?'group':'groups')):'';
+  if(!visible.length){
+    body.innerHTML='<p class="muted">'+(groupState.myGroups.length?'All your groups are hidden from My Groups.':'No groups yet.')+' <button type="button" class="btn" data-open-manage-groups>⚙ Manage Groups</button></p>';
+    return;
+  }
+  body.innerHTML=visible.map(function(g){
+    var rows=(g.members||[]).map(function(m){
+      var st=memberStatsText(m);
+      var pctTxt=st?(st.pct+'% · ★ '+st.score.toLocaleString()):'Not sharing';
+      var viewBtn=(m.sharing&&m.accountId!==groupState.me)?' <button class="btn" type="button" data-view-member="'+esc(g.id)+'" data-account="'+esc(m.accountId)+'" style="padding:2px 8px">👁 View</button>':'';
+      return '<li><span>'+esc(memberDisplayLabel(m))+viewBtn+'</span><span>'+esc(pctTxt)+'</span></li>';
+    }).join('');
+    return '<div class="personcard" style="padding:10px;margin:8px 0">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+      +'<strong>'+esc(g.name)+'</strong><span class="muted">'+(g.members||[]).length+' '+(g.members.length===1?'person':'people')+'</span></div>'
+      +'<ul class="personstats">'+rows+'</ul></div>';
+  }).join('')+'<p style="margin:8px 0 0"><button type="button" class="btn" data-open-manage-groups>⚙ Manage Groups</button></p>';
+}
+function renderAllGroupViews(){
+  renderManageGroups();
+  renderMyGroups();
+  if(typeof ALGO_NOTES!=='undefined'&&typeof renderRecommendations==='function')renderRecommendations();
+}
+function renderGroups(){renderAllGroupViews()}
 
 function slugify(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'list'}
-var CATMAP={'saga':'saga-progress','scripture':'scripture-progress','topic':'topic-progress','place':'place-progress','music':'music-rock','music — rock':'music-rock','music — pop & soul':'music-pop','music — jazz & blues':'music-jazz','music — country':'music-country','music — classical':'music-classical','board games':'board-games-progress','tv / streaming':'tv-progress','tv':'tv-progress'};
+var CATMAP={'saga':'saga-progress','scripture':'scripture-progress','topic':'topic-progress','place':'place-progress','music':'music-rock','music - rock':'music-rock','music - pop & soul':'music-pop','music - jazz & blues':'music-jazz','music - country':'music-country','music - classical':'music-classical','board games':'board-games-progress','tv / streaming':'tv-progress','tv':'tv-progress'};
 function parseUpload(text){
   text=String(text||'').trim();if(!text)throw new Error('Nothing to add: choose a file or paste a list.');
   var name='',cat='saga-progress',desc='',dims={};
@@ -819,104 +1005,169 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
 document.getElementById('group-create').addEventListener('click',function(){
   var input=document.getElementById('group-name'),name=input.value.trim();
   if(!name){input.focus();return}
-  var _vis=(document.getElementById('group-visibility')||{}).value||'private';var _ng={id:'g'+Date.now(),name:name,members:[profileId],ownerProfileId:profileId,visibility:_vis,onMain:true};groups.push(_ng);input.value='';saveGroups();renderGroups();
-  if(_vis==='public'){fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'create',name:name,visibility:'public',profileId:profileId})}).then(function(r){return r.json()}).then(function(res){if(res&&res.ok&&res.group){_ng.serverId=res.group.id;saveGroups();renderGroups()}else alert('Public groups live on the server — sign in to share with Community.')}).catch(function(){alert('Public groups live on the server — sign in to share with Community.')})}
-});
-document.getElementById('groups').addEventListener('click',function(ev){
-  var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]'),leave=ev.target.closest('[data-group-leave]'),rejoin=ev.target.closest('[data-group-rejoin]'),migrate=ev.target.closest('[data-group-migrate]'),approve=ev.target.closest('[data-group-approve]');
-  if(add){var gi=Number(add.dataset.groupAdd),sel=document.getElementById('group-add-'+gi);if(sel&&sel.value&&groups[gi].members.indexOf(sel.value)===-1){groups[gi].members.push(sel.value);groups[gi].memberLabels=groups[gi].memberLabels||{};groups[gi].memberLabels[sel.value]=sel.options[sel.selectedIndex].textContent.replace(/\s*\([^)]*\)\s*$/,'')}}
-  else if(del){var _g=groups[Number(del.dataset.groupDelete)];confirmDanger('Delete group?','Delete "'+(_g?_g.name:'this group')+'" and its '+(_g?_g.members.length:0)+' member(s)? This cannot be undone.','Delete group',function(){groups.splice(Number(del.dataset.groupDelete),1);saveGroups();renderGroups()});return}
-  else if(approve){var ag=groups[Number(approve.dataset.groupApprove)];
-    fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'approve',groupId:ag.serverId,sub:approve.dataset.sub})})
-    .then(function(r){return r.json()}).then(function(res){if(res&&res.ok){ag.requests=(ag.requests||[]).filter(function(r){return r.sub!==approve.dataset.sub});ag.members=res.group.members||ag.members;saveGroups();renderGroups()}else alert('Approve failed')}).catch(function(){alert('Approve failed')});
-    return}
-  else if(migrate){var mg=groups[Number(migrate.dataset.groupMigrate)];
-    fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'create',name:mg.name,visibility:mg.visibility||'private',profileId:profileId,memberLabels:mg.memberLabels||{}})})
-    .then(function(r){return r.json()}).then(function(res){
-      if(res&&res.ok&&res.group){mg.serverId=res.group.id;
-        return fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'sync-members',groupId:mg.serverId,members:mg.members,memberLabels:mg.memberLabels||{},name:mg.name,visibility:mg.visibility||'private'})});
-      }else alert('Move to server failed — sign in first.');
-    }).then(function(){saveGroups();renderGroups()}).catch(function(){alert('Move to server failed — sign in first.')});
-    return}
-  else if(leave){var lg=groups[Number(leave.dataset.groupLeave)];confirmDanger('Leave group?','Leave "'+lg.name+'"? You can request to rejoin later.','Leave group',function(){lg.members=lg.members.filter(function(k){return k!==profileId});lg.leftAt=new Date().toISOString();if(lg.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:lg.serverId,profileId:profileId})}).catch(function(){});saveGroups();renderGroups()});return}
-  else if(rejoin){var rg=groups[Number(rejoin.dataset.groupRejoin)];rg.rejoinRequested=new Date().toISOString();if(rg.serverId){fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'request',groupId:rg.serverId,profileId:profileId,name:profile.name})}).catch(function(){});}else{/* local group: no server/admin approval, request stays pending locally */}}
-  else if(rem){var g=groups[Number(rem.dataset.groupRemove)];g.members=g.members.filter(function(k){return k!==rem.dataset.member})}
-  else return;
-  saveGroups();renderGroups();
-});
-
-
-var memberProfileCache={};
-function fetchMemberProfile(k){
-  if(memberProfileCache[k]!==undefined)return;
-  memberProfileCache[k]=null;
-  fetch('/api/profiles?id='+encodeURIComponent(k),{headers:{accept:'application/json'}}).then(function(r){return r.json()}).then(function(d){
-    if(d&&Array.isArray(d.profiles)&&d.profiles[0]){
-      if(d.profiles[0].shareScope==='groups'||d.profiles[0].shareScope==='community'||d.profiles[0].demo)memberProfileCache[k]=d.profiles[0];
-      else memberProfileCache[k]={unknownSharing:true};
-      renderMainGroups();
-    }
-  }).catch(function(){});
-}
-function renderMainGroups(){
-  var el=document.getElementById('main-groups');if(!el)return;
-  var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
-  var _cards=groups.map(function(g,gi){var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false&&x.g.members.indexOf(profileId)!==-1}).map(function(x){var g=x.g;
-    var rows=g.members.map(function(k){
-      var p=all.filter(function(x){return personKey(x)===k})[0]||(memberProfileCache[k]&&!memberProfileCache[k].unknownSharing?memberProfileCache[k]:null);
-      if(!p&&k!==profileId)fetchMemberProfile(k);
-      var label=p?(p.profile.name||'Anonymous'):(k===profileId?(profile.name||'You'):((g.memberLabels&&g.memberLabels[k])||k.replace(/^name:/,'')||'Member'));
-      if(!p&&k!==profileId)label=(label===k?'Member '+String(k).replace(/-/g,'').slice(0,8):label)+' (not sharing to groups or Community)';
-      var pctTxt='-';
-      if(p){var map={};(p.progress||[]).forEach(function(x){map[x]=true});var st=computeStats(map,p.meta||{});var tot=universes.reduce(function(a,u){return a+st.per[u.id].total},0);pctTxt=pct(st.totalDone,tot)+'% · ★ '+st.score.toLocaleString()}
-      return '<li><span>'+esc(label)+(p&&p.profileId?' <button class="btn" type="button" data-load-profile="'+esc(p.profileId)+'" style="padding:2px 8px">☁ Load into this browser</button>':'')+'</span><span>'+esc(pctTxt)+'</span></li>';
-    }).join('');
-    return '<details class="dim"><summary class="sechead"><h2>👥 '+esc(g.name)+'</h2><span class="muted">'+g.members.length+' people</span><span class="secchev">▸</span></summary>'
-      +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet; add them in Settings → Groups.</p>')
-      +'<p class="tile-remove-row" style="margin:12px 0 0"><button class="btn" type="button" data-group-hide="'+x.gi+'" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span></p></details>';
+  var vis=(document.getElementById('group-visibility')||{}).value||'private';
+  var joinMode=(document.getElementById('group-join-mode')||{}).value||'invite';
+  groupAction({action:'create',name:name,visibility:vis,joinMode:joinMode},this,function(d){
+    input.value='';
+    return 'Created group “'+(d.group&&d.group.name||name)+'”.';
   });
-  var _visible=groups.filter(function(g){return g.onMain!==false&&g.members.indexOf(profileId)!==-1}).length;
-  var _leaveAll='<p style="margin:12px 0 0"><button class="btn" type="button" data-leave-all-groups>Leave all groups</button></p>';
-  el.style.display=_visible?'':'none';
-  el.innerHTML=_visible>2?'<details class="dim"><summary class="sechead"><h2>👥 My Groups</h2><span class="muted">'+_visible+' groups</span><span class="secchev">▸</span></summary>'+_cards.join('')+_leaveAll+'</details>':_cards.join('')+(_visible?_leaveAll:'');
-}
-document.getElementById('main-groups').addEventListener('click',function(ev){
-  var lb=ev.target.closest('button[data-load-profile]');
-  if(lb){loadCloudProfile(lb.dataset.loadProfile,document.getElementById('people-status'));return}
-  if(ev.target.closest('[data-leave-all-groups]')){confirmDanger('Leave all groups?','Leave all '+groups.length+' group(s)? You can Request to Join again later.','Leave all',function(){groups.forEach(function(g){g.members=g.members.filter(function(k){return k!==profileId});g.leftAt=new Date().toISOString();if(g.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:g.serverId,profileId:profileId})}).catch(function(){})});saveGroups();renderGroups()});return}
-  var b=ev.target.closest('[data-group-hide]');if(!b)return;
-  groups[Number(b.dataset.groupHide)].onMain=false;saveGroups();renderGroups();
 });
-var _renderGroups=renderGroups;
-renderGroups=function(){_renderGroups();renderMainGroups()};
+document.getElementById('groups-info-btn').addEventListener('click',function(ev){
+  ev.preventDefault();ev.stopPropagation();
+  var p=document.getElementById('groups-info');if(p)p.hidden=!p.hidden;
+});
 document.getElementById('groups').addEventListener('change',function(ev){
-  var t=ev.target.closest('[data-group-main]');if(!t)return;
-  groups[Number(t.dataset.groupMain)].onMain=t.checked;saveGroups();renderMainGroups();
+  var cb=ev.target.closest&&ev.target.closest('[data-group-show]');if(!cb)return;
+  setGroupHidden(cb.dataset.groupShow,!cb.checked);
+  renderMyGroups();
 });
-document.getElementById('groups-info-btn').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var p=document.getElementById('groups-info');p.hidden=!p.hidden});
 document.getElementById('groups').addEventListener('click',function(ev){
-  var b=ev.target.closest('[data-group-invite]');if(!b)return;
-  var g=groups[Number(b.dataset.groupInvite)];
-  var payload=btoa(unescape(encodeURIComponent(JSON.stringify({name:g.name,members:g.members}))));
-  var url=location.origin+location.pathname+'#join-group='+payload;
-  if(navigator.clipboard)navigator.clipboard.writeText(url);
-  b.textContent='✓ Invite link copied';
-});
-(function(){
-  var m=(location.hash||'').match(/#join-group=([A-Za-z0-9+/=]+)/);if(!m)return;
-  try{
-    var inv=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
-    var el=document.getElementById('group-invite');
-    el.innerHTML='<div class="personcard" style="padding:10px"><strong>You\'re invited to join “'+esc(inv.name)+'”</strong> <button type="button" class="btn" id="group-join">Join group</button> <button type="button" class="btn" id="group-decline">Decline</button></div>';
-    document.getElementById('group-join').addEventListener('click',function(){
-      if(!groups.some(function(g){return g.name===inv.name}))groups.push({id:'g'+Date.now(),name:inv.name,members:inv.members||[],onMain:true,invited:true});
-      saveGroups();renderGroups();el.innerHTML='<p class="muted">Joined “'+esc(inv.name)+'”; it now shows on your main page.</p>';
-      history.replaceState(null,'',location.pathname);
+  if(!ev.target||!ev.target.closest)return;
+  var retry=ev.target.closest('[data-group-retry]');if(retry){refreshGroups();return}
+  var del=ev.target.closest('[data-group-delete]');
+  if(del){
+    var dg=groupState.myGroups.filter(function(x){return x.id===del.dataset.groupDelete})[0];
+    confirmDanger('Delete group?','Permanently delete “'+(dg?dg.name:'this group')+'” for all '+(dg?(dg.members||[]).length:0)+' member(s)? This cannot be undone.','Delete group',function(){
+      groupAction({action:'delete',groupId:del.dataset.groupDelete},del,'Group deleted.');
     });
-    document.getElementById('group-decline').addEventListener('click',function(){el.innerHTML='';history.replaceState(null,'',location.pathname)});
+    return;
+  }
+  var leave=ev.target.closest('[data-group-leave]');
+  if(leave){
+    var lg=groupState.myGroups.filter(function(x){return x.id===leave.dataset.groupLeave})[0];
+    var note=(lg&&lg.isOwner&&lg.members&&lg.members.length<=1)?' You are the only member, so this will delete the group.':(lg&&lg.isOwner?' Ownership will transfer to the next member.':'');
+    confirmDanger('Leave group?','Leave “'+(lg?lg.name:'this group')+'”?'+note,'Leave group',function(){
+      groupAction({action:'leave',groupId:leave.dataset.groupLeave},leave,'Left group.');
+    });
+    return;
+  }
+  var leaveAll=ev.target.closest('[data-group-leave-all]');
+  if(leaveAll){
+    confirmDanger('Leave all groups?','Leave all '+groupState.myGroups.length+' group(s)?','Leave all',function(){
+      groupAction({action:'leave-all'},leaveAll,'Left all groups.');
+    });
+    return;
+  }
+  var kick=ev.target.closest('[data-group-kick]');
+  if(kick){
+    confirmDanger('Remove member?','Remove this member from the group?','Remove',function(){
+      groupAction({action:'kick',groupId:kick.dataset.groupKick,accountId:kick.dataset.account},kick,'Member removed.');
+    });
+    return;
+  }
+  var approve=ev.target.closest('[data-group-approve]');
+  if(approve){groupAction({action:'approve',groupId:approve.dataset.groupApprove,accountId:approve.dataset.account},approve,'Request approved.');return}
+  var reject=ev.target.closest('[data-group-reject]');
+  if(reject){groupAction({action:'reject',groupId:reject.dataset.groupReject,accountId:reject.dataset.account},reject,'Request rejected.');return}
+  var cancelReq=ev.target.closest('[data-group-cancel-req]');
+  if(cancelReq){groupAction({action:'cancel-request',groupId:cancelReq.dataset.groupCancelReq},cancelReq,'Request cancelled.');return}
+  var joinPub=ev.target.closest('[data-group-join-public]');
+  if(joinPub){groupAction({action:'join',groupId:joinPub.dataset.groupJoinPublic,displayName:profile.name},joinPub,'Joined group.');return}
+  var reqJoin=ev.target.closest('[data-group-request]');
+  if(reqJoin){groupAction({action:'request',groupId:reqJoin.dataset.groupRequest,displayName:profile.name},reqJoin,'Join request sent.');return}
+  var rot=ev.target.closest('[data-group-rotate]');
+  if(rot){
+    confirmDanger('Generate new invite link?','Old invite links for this group will stop working.','Generate new link',function(){
+      groupAction({action:'rotate-invite',groupId:rot.dataset.groupRotate},rot,'New invite link generated.');
+    });
+    return;
+  }
+  var togVis=ev.target.closest('[data-group-toggle-vis]');
+  if(togVis){
+    var vg=groupState.myGroups.filter(function(x){return x.id===togVis.dataset.groupToggleVis})[0];
+    if(vg)groupAction({action:'update',groupId:vg.id,visibility:vg.visibility==='public'?'private':'public'},togVis,'Group visibility updated.');
+    return;
+  }
+  var togMode=ev.target.closest('[data-group-toggle-mode]');
+  if(togMode){
+    var mg=groupState.myGroups.filter(function(x){return x.id===togMode.dataset.groupToggleMode})[0];
+    if(mg)groupAction({action:'update',groupId:mg.id,joinMode:mg.joinMode==='approval'?'invite':'approval'},togMode,'Join mode updated.');
+    return;
+  }
+  var inv=ev.target.closest('[data-group-invite]');
+  if(inv){
+    var ig=groupState.myGroups.filter(function(x){return x.id===inv.dataset.groupInvite})[0];
+    if(!ig||!ig.inviteCode)return;
+    var url=inviteUrlFor(ig);
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){
+        setGroupsMsg('Invite link copied for “'+ig.name+'”.');
+        inv.textContent='✓ Copied';
+        setTimeout(function(){inv.textContent='🔗 Copy invite link'},2000);
+      },function(){setGroupsMsg('Copy link: '+url)});
+    }else{
+      setGroupsMsg('Invite link: '+url);
+    }
+  }
+});
+document.getElementById('main-groups').addEventListener('click',function(ev){
+  if(!ev.target||!ev.target.closest)return;
+  if(ev.target.closest('[data-open-manage-groups]')){openManageGroupsPanel();return}
+  var vb=ev.target.closest('[data-view-member]');
+  if(vb){
+    var g=groupState.myGroups.filter(function(x){return x.id===vb.dataset.viewMember})[0];
+    var m=g&&(g.members||[]).filter(function(x){return x.accountId===vb.dataset.account})[0];
+    if(!m||!m.sharing)return;
+    var person={profileId:m.profileId||m.accountId,profile:{name:m.displayName||'Group member',city:m.city||'',region:m.region||''},progress:m.progress||[],meta:m.meta||{}};
+    confirmDanger('View '+(person.profile.name||'this member')+' here?','Their progress loads read-only. Your own profile remains separate and unchanged.','View profile',function(){
+      applyCloudProfile(person);
+    });
+  }
+});
+function parsePendingInvite(){
+  var m=(location.hash||'').match(/#join-group=([^:&]+):([^&]+)/);
+  if(m){
+    var inv={groupId:decodeURIComponent(m[1]),inviteCode:decodeURIComponent(m[2])};
+    try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem(PENDING_INVITE_KEY,JSON.stringify(inv))}catch(e){}
+    return inv;
+  }
+  try{
+    if(typeof sessionStorage!=='undefined'){
+      var raw=sessionStorage.getItem(PENDING_INVITE_KEY);
+      if(raw)return JSON.parse(raw);
+    }
   }catch(e){}
-})();
-renderGroups();
+  return null;
+}
+function clearPendingInvite(){
+  try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(PENDING_INVITE_KEY)}catch(e){}
+  if((location.hash||'').indexOf('#join-group=')===0&&window.history&&history.replaceState){
+    history.replaceState(null,'',location.pathname+location.search);
+  }
+}
+function showPendingInviteBanner(){
+  var el=document.getElementById('group-invite');if(!el)return;
+  var inv=parsePendingInvite();
+  if(!inv||!inv.groupId||!inv.inviteCode){el.innerHTML='';return}
+  if(!isSignedIn()){
+    el.innerHTML='<div class="personcard" style="padding:10px;margin:8px 0"><strong>You\'re invited to join a group</strong> - sign in to accept: '
+      +'<button type="button" class="btn" id="inv-google">Google</button> '
+      +'<button type="button" class="btn" id="inv-fb">Facebook</button> '
+      +'<button type="button" class="btn" id="group-decline">Decline</button></div>';
+    var ig=document.getElementById('inv-google');if(ig)ig.addEventListener('click',function(){location.href='/api/auth/start/google'});
+    var ifb=document.getElementById('inv-fb');if(ifb)ifb.addEventListener('click',function(){location.href='/api/auth/start/facebook'});
+    var gd=document.getElementById('group-decline');if(gd)gd.addEventListener('click',function(){clearPendingInvite();el.innerHTML=''});
+    return;
+  }
+  el.innerHTML='<div class="personcard" style="padding:10px;margin:8px 0"><strong>You\'re invited to join a group</strong> '
+    +'<button type="button" class="btn" id="group-join">Join group</button> '
+    +'<button type="button" class="btn" id="group-decline">Decline</button></div>';
+  var gj=document.getElementById('group-join');
+  if(gj)gj.addEventListener('click',function(){
+    groupAction({action:'join',groupId:inv.groupId,inviteCode:inv.inviteCode,displayName:profile.name},gj).then(function(res){
+      if(res&&res.ok){
+        clearPendingInvite();
+        el.innerHTML='<p class="muted">'+(res.requested?'Join request sent for “'+esc(res.name||'group')+'”; awaiting owner approval.':'Joined “'+esc(res.name||'group')+'”!')+'</p>';
+      }else{
+        el.innerHTML='<p class="muted">'+esc((res&&res.error)||'Could not join group - invite link may have expired.')+'</p>';
+      }
+    });
+  });
+  var gd2=document.getElementById('group-decline');
+  if(gd2)gd2.addEventListener('click',function(){clearPendingInvite();el.innerHTML=''});
+}
+showPendingInviteBanner();
+renderAllGroupViews();
 
 
 /* ---- Recommendations: personal + group ---- */
@@ -966,19 +1217,25 @@ function renderRecommendations(){
   var sel=document.getElementById('rec-scope'),out=document.getElementById('rec-results'),head=document.getElementById('rec-heading');
   if(!sel||!out)return;
   var cur=sel.value||'personal';
+  var myGrps=groupState.myGroups||[];
   sel.innerHTML='<option value="personal">Just me (personal)</option>'
-    +(groups.length?'<option value="all-groups">All my groups</option>':'')
-    +groups.map(function(g,i){return '<option value="group:'+i+'">Group: '+esc(g.name)+'</option>'}).join('');
+    +(myGrps.length?'<option value="all-groups">All my groups</option>':'')
+    +myGrps.map(function(g){return '<option value="group:'+esc(g.id)+'">Group: '+esc(g.name)+'</option>'}).join('');
   sel.value=(sel.options&&[].some.call(sel.options,function(o){return o.value===cur}))?cur:'personal';
   var scope=sel.value, isGroup=scope!=='personal';
   head.textContent=isGroup?'Where should we progress next?':'Where should I progress next?';
-  var memberKeys=[];
-  if(scope==='all-groups')groups.forEach(function(g){g.members.forEach(function(k){if(memberKeys.indexOf(k)===-1)memberKeys.push(k)})});
-  else if(isGroup)memberKeys=(groups[Number(scope.split(':')[1])]||{members:[]}).members.slice();
-  var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
-  var members=memberKeys.map(function(k){return all.filter(function(p){return personKey(p)===k})[0]}).filter(Boolean);
+  var seenAccounts={}, members=[];
+  function addGroupMembers(g){
+    (g.members||[]).forEach(function(m){
+      if(!m.sharing||m.accountId===groupState.me||seenAccounts[m.accountId])return;
+      seenAccounts[m.accountId]=true;
+      members.push(m);
+    });
+  }
+  if(scope==='all-groups')myGrps.forEach(addGroupMembers);
+  else if(isGroup){var hit=myGrps.filter(function(g){return 'group:'+g.id===scope})[0];if(hit)addGroupMembers(hit)}
   var counts={};
-  members.forEach(function(p){(p.progress||[]).forEach(function(k){counts[k]=(counts[k]||0)+1})});
+  members.forEach(function(m){(m.progress||[]).forEach(function(k){counts[k]=(counts[k]||0)+1})});
   var enabled=(typeof prefs!=='undefined'&&prefs.enabledCatalogs)?prefs.enabledCatalogs:null;
   var cands=[];
   universes.forEach(function(u){
@@ -1005,7 +1262,7 @@ function renderRecommendations(){
       });
     });
   });
-  var note=document.getElementById('rec-algo-note');if(note)note.textContent=ALGO_NOTES[algo()]||'';
+  var note=document.getElementById('rec-algo-note');if(note)note.textContent=(typeof ALGO_NOTES!=='undefined'&&ALGO_NOTES[algo()])||'';
   cands.forEach(function(c){c.score=algoScore(c)});
   cands.sort(function(a,b){return b.score-a.score});
   if(isGroup&&!members.length){out.innerHTML='<p class="empty">Add people to a group first (Settings → Groups), then recommendations use their progress.</p>';return}
@@ -1035,8 +1292,6 @@ document.getElementById('rec-results').addEventListener('click',function(ev){
 
 document.getElementById('rec-scope').addEventListener('change',renderRecommendations);
 document.getElementById('rec-refresh').addEventListener('click',renderRecommendations);
-var _rg2=renderGroups;
-renderGroups=function(){_rg2();renderRecommendations()};
 renderRecommendations();
 
 document.getElementById('people-search').addEventListener('input',function(){renderPeople(peopleProfiles)});
@@ -1415,6 +1670,7 @@ function render(){
   if(vis.length&&!vis.some(function(u){return u.id===current}))current=vis[0].id;
   renderTabs();
   renderProfileCard(st,badges);
+  if(typeof renderMyGroups==='function')renderMyGroups();
   renderBadges(badges);
   var u=universes.filter(function(x){return x.id===current})[0];
   var filter=document.getElementById('filter').value;
@@ -1557,7 +1813,7 @@ if(!/^[A-Za-z0-9_-]{16,80}$/.test(profileId)){
 }
 function syncProfileInputs(){
   pName.value=profile.name;pCity.value=profile.city;pRegion.value=profile.region;
-  pStoreInfo.checked=profile.storeInfo===true;
+  if(pStoreInfo)pStoreInfo.checked=profile.storeInfo===true;
   var idEl=document.getElementById('p-id-display');
   if(idEl)idEl.textContent=profileId;
 }
@@ -1609,26 +1865,27 @@ function markLocalDirty(){
 
 function profileChanged(ev){
   var wasShared=profile.storeInfo;
-  profile={name:pName.value.trim(),city:pCity.value.trim(),region:pRegion.value.trim(),storeInfo:pStoreInfo.checked};
+  var scope=(typeof prefs!=='undefined'&&prefs.shareScope)||'private';
+  profile={name:pName.value.trim(),city:pCity.value.trim(),region:pRegion.value.trim(),storeInfo:pStoreInfo?pStoreInfo.checked:(scope==='community')};
   if(typeof prefs!=='undefined'){prefs.publicSummary=profile.storeInfo;savePrefs()}
-  saveProfile();markLocalDirty();render();
+  saveProfile();markLocalDirty();render();renderAllGroupViews();
   document.getElementById('p-msg').textContent='';
   if(ev&&ev.target===pStoreInfo&&profile.storeInfo&&!wasShared){
     submitProfileToCloud(false);
-  }else if(profile.storeInfo){
+  }else if(profile.storeInfo&&scope==='community'){
     scheduleAutoSync();
   }
 }
 [pName,pCity,pRegion].forEach(function(el){el.addEventListener('input',profileChanged)});
-pStoreInfo.addEventListener('change',profileChanged);
+if(pStoreInfo)pStoreInfo.addEventListener('change',profileChanged);
 document.getElementById('p-clear').addEventListener('click',function(){
-  confirmDanger('Reset profile?','Reset name, city, sharing, and Profile ID in this browser, and remove you from all groups? Checked progress is zeroed out (enabled catalogs stay checked). Current state is saved as local backup first.','Reset profile',function(){
+  confirmDanger('Reset profile?','Reset name, city, sharing, and Profile ID in this browser, and leave all groups? Checked progress is zeroed out (enabled catalogs stay checked). Current state is saved as local backup first.','Reset profile',function(){
   try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
   var oldId=profileId;
   fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:oldId})}).catch(function(){});
-  groups.forEach(function(g){g.members=(g.members||[]).filter(function(m){return m!==profileId});if(g.memberLabels)delete g.memberLabels[profileId]});
-  saveGroups();
+  if(isSignedIn())fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave-all'})}).then(function(){refreshGroups()}).catch(function(){});
   profile={name:'',city:'',region:'',storeInfo:false};
+  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;savePrefs();refreshAuth()}
   profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'profile-'+Date.now();
   localStorage.setItem(PIDKEY,profileId);
   progress={};meta={};save();saveMeta();
@@ -1636,7 +1893,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
   syncProfileInputs();
   syncState.dirty=false;saveSyncState();saveProfile();render();showViewingBanner();
   try{localStorage.setItem('progression-reset-at',new Date().toISOString())}catch(e){}
-  fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({progress:{},meta:{},profile:profile,prefs:prefs,groups:groups,customLists:[],allowEmpty:true,resetAt:new Date().toISOString()})}).catch(function(){});
+  fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:profileId,progress:{},meta:{},profile:profile,prefs:prefs,customLists:[],allowEmpty:true,resetAt:new Date().toISOString()})}).catch(function(){});
   document.getElementById('p-msg').textContent='Profile reset locally and on server (server backup kept). New Profile ID created.';
   });
 });
@@ -1749,11 +2006,10 @@ function submitProfileToCloud(silent,options){
     confirmDanger('Sync profile?','This will update your profile with '+n+' checked entries as '+(profile.name||'(no name)')+', sharing to '+((typeof prefs!=='undefined'&&prefs.shareScope)||'private')+'.','Update profile',function(){submitProfileToCloud(false,{confirmed:true})});
     return;
   }
-  if(typeof viewingProfile!=='undefined'&&viewingProfile){var _m=document.getElementById('p-cloud-msg');if(_m&&!silent)_m.textContent='Viewing another profile (read-only) — return to your profile to sync.';return}
+  if(typeof viewingProfile!=='undefined'&&viewingProfile){var _m=document.getElementById('p-cloud-msg');if(_m&&!silent)_m.textContent='Viewing another profile (read-only) - return to your profile to sync.';return}
   options=options||{};
   var msg=document.getElementById('p-submit-msg');
-  if(!profile.storeInfo){if(!silent)msg.textContent='Check “Share my profile” first.';return}
-  if(typeof prefs==='undefined'||(prefs.shareScope!=='community'&&prefs.shareScope!=='groups')){if(!silent)msg.textContent='Not sharing: select “My groups only” or “Community: all users” under Privacy choices.';return}
+  if(!profile.storeInfo||typeof prefs==='undefined'||prefs.shareScope!=='community'){if(!silent)msg.textContent='Not publishing to Community: select “Community (includes groups)” under Privacy choices. (Private groups sync privately via your account.)';return}
   if(!syncPullDone&&!options.skipPull){
     syncPushQueued=true;
     msg.textContent='Pulling stored progress before syncing…';
@@ -1817,12 +2073,11 @@ function showViewingBanner(){
   if(!viewingProfile)return;
   var b=document.createElement('div');b.id='viewing-banner';
   b.style.cssText='background:#fff3cd;border:1px solid #e0c36a;border-radius:10px;padding:10px 14px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
-  b.innerHTML='<span>👁 Viewing <strong></strong> — read-only. Your own profile stays separate and unchanged.</span><button class="btn" type="button" id="viewing-return">Return to my profile</button><button class="btn" type="button" id="viewing-adopt">This is my profile</button>';
+  b.innerHTML='<span>👁 Viewing <strong></strong> - read-only. Your own profile stays separate and unchanged.</span><button class="btn" type="button" id="viewing-return">Return to my profile</button><button class="btn" type="button" id="viewing-adopt">This is my profile</button>';
   b.querySelector('strong').textContent=viewingProfile.name||'another profile';
   var main=document.querySelector('main')||document.body;main.insertBefore(b,main.firstChild);
   b.querySelector('#viewing-adopt').addEventListener('click',function(){
     if(viewingProfile&&viewingProfile.id){profileId=viewingProfile.id;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
-    progress={};meta={};save();saveMeta();
   viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
     profile.storeInfo=true;syncProfileInputs();saveProfile();render();showViewingBanner();
   });
@@ -1831,7 +2086,6 @@ function showViewingBanner(){
       var bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null');
       if(bk){progress=bk.progress||{};meta=bk.meta||{};profile=bk.profile||profile;if(bk.profileId){profileId=bk.profileId;localStorage.setItem(PIDKEY,profileId)}}
     }catch(e){}
-    progress={};meta={};save();saveMeta();
   viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
     syncProfileInputs();saveProfile();saveMeta();save();render();showViewingBanner();
   });
@@ -1929,12 +2183,12 @@ document.getElementById('restore-backup').addEventListener('click',function(){
     try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
     progress=bk.progress||{};meta=bk.meta||{};profile=bk.profile||profile;
     if(bk.profileId){profileId=bk.profileId;localStorage.setItem(PIDKEY,profileId)}
-    progress={};meta={};save();saveMeta();
   viewingProfile=null;try{localStorage.removeItem('progression-viewing-profile')}catch(e){}
     syncProfileInputs();saveProfile();saveMeta();save();render();showViewingBanner();
     msg.textContent='Local backup restored: '+n+' checked entries.';
   });
 });
+if(document.addEventListener)document.addEventListener('click',function(ev){if(ev.target.closest && ev.target.closest('[data-leave-all-groups]')){confirmDanger('Leave all groups?','Leave all '+groups.length+' group(s)? You can Request to Join again later.','Leave all',function(){groups.forEach(function(g){g.members=g.members.filter(function(k){return k!==profileId});g.leftAt=new Date().toISOString();if(g.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:g.serverId,profileId:profileId})}).catch(function(){})});saveGroups();renderGroups();renderMainGroups()})}});
 document.getElementById('restore-cloud-backup').addEventListener('click',function(){
   var msg=document.getElementById('p-cloud-msg');
   var bk=null;try{bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null')}catch(e){}
@@ -1943,8 +2197,8 @@ document.getElementById('restore-cloud-backup').addEventListener('click',functio
     msg.textContent='Restoring cloud backup…';
     fetch('/api/restore-backup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:id})})
     .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-    .then(function(res){msg.textContent=res.ok?('Cloud backup restored. Load profile '+id.slice(0,8)+'… to view it.'):('Restore failed: '+((res.j&&res.j.error)||'unknown'))})
-    .catch(function(){msg.textContent='Restore failed — please retry.'});
+    .then(function(res){if(res.ok){msg.textContent='Cloud backup restored. Loading it…';loadCloudProfile((res.j&&res.j.profileId)||id,msg)}else msg.textContent='Restore failed: '+((res.j&&res.j.error)||'unknown')})
+    .catch(function(){msg.textContent='Restore failed - please retry.'});
   });
 });
 document.getElementById('p-cloud-load').addEventListener('click',function(){
@@ -2202,7 +2456,6 @@ function initCatalogPrefs(){
   savePrefs();
 }
 initCatalogPrefs();
-loadGroupsForAccount();
 function renderCatalogEnabled(){
   var q=((document.getElementById('catalog-filter')||{}).value||'').toLowerCase();
   var groups={};
@@ -2291,26 +2544,39 @@ function togglePanel(id,btn){
 document.getElementById('settings-open').addEventListener('click',function(){
   var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
     renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
-    document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;
+    
   }
 });
-document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
+document.querySelectorAll('input[name="share-scope"],input[name="share-scope-signin"]').forEach(function(r){
     r.checked=(prefs.shareScope||'private')===r.value;
-    r.addEventListener('change',function(){if(r.checked){prefs.shareScope=r.value;savePrefs();
-      document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim()+(r.value==='community'&&profile.storeInfo?' — you will appear in Community.':r.value!=='community'?' — you will not appear in Community.':'');
-      if((r.value==='community'||r.value==='groups')&&profile.storeInfo)submitProfileToCloud(false);}})});
-  document.getElementById('pref-data-sharing').addEventListener('change',function(){
+    r.addEventListener('change',function(){if(r.checked){
+      prefs.shareScope=r.value;
+      profile.storeInfo=(r.value==='community');
+      prefs.publicSummary=profile.storeInfo;
+      syncProfileInputs();saveProfile();savePrefs();refreshAuth();
+      if(window.pushPrivate)pushPrivate();
+      document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim()
+        +(r.value==='community'?' - you will appear in Community and your groups.'
+          :(r.value==='groups'?' - visible to fellow group members only (stored privately, not in Community).'
+            :' - only you can see your list.'));
+      if(r.value==='community')submitProfileToCloud(false);
+    }})});
+  var _ds=document.getElementById('pref-data-sharing');if(_ds)_ds.addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
   document.getElementById('settings-msg').textContent=this.checked
     ?'Data sharing ON. Thank you; this is optional and revocable.'
     :'Data sharing OFF. Future sharing stopped.';
 });
+var _pgs=document.getElementById('pref-private-groups-sharing');if(_pgs)_pgs.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();refreshAuth();document.getElementById('settings-msg').textContent=this.checked?'Private groups + dev team sharing ON.':'Private groups + dev team sharing OFF.'});
+var _sc=document.getElementById('signin-consent');if(_sc)_sc.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();var p=document.getElementById('pref-private-groups-sharing');if(p)p.checked=this.checked;refreshAuth()});
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
 function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
 function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
 function rgbSegs(prop){var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);if(!t)return '#8e8e93 0 100%';var st=0;return c.filter(function(x){return x.weight>0;}).map(function(x){var en=st+x.weight/t*100,seg=x[prop]+' '+st+'% '+en+'%';st=en;return seg;}).join(',');}
 function rgbRing(){return 'conic-gradient(from 210deg,'+rgbSegs('color')+')';}
-function refreshAuth(){
+function refreshAuth(){var _ok=(prefs.shareScope==='groups'||prefs.shareScope==='community');document.querySelectorAll('input[name="share-scope-signin"],input[name="share-scope"]').forEach(function(r){r.checked=(prefs.shareScope||'private')===r.value});
+  document.querySelectorAll('[data-auth]').forEach(function(b){b.disabled=!_ok;b.style.opacity=_ok?'':'.45'});
+  var _sn=document.getElementById('sync-now');if(_sn){_sn.disabled=!prefs.googleUser;_sn.style.opacity=prefs.googleUser?'':'.45';_sn.title=prefs.googleUser?'Sync private backup':'Sign in to sync private backup'}
   var btn=document.getElementById('auth-open');
   if(btn)btn.innerHTML=prefs.demoUser?esc(prefs.demoUser.slice(0,1).toUpperCase()):'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   if(btn)btn.title=prefs.demoUser?('Signed in (prototype) as '+prefs.demoUser):'Sign in';
@@ -2320,7 +2586,7 @@ function refreshAuth(){
     else chip.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="#8a8a8a" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>';
     chip.title=prefs.googleUser?('Signed in as '+prefs.googleUser+': tap for account'):'Sign in';}
   document.getElementById('auth-msg').textContent=prefs.demoUser
-    ?'Prototype signed in as '+prefs.demoUser+' in this browser only. Preferences/order are saved locally.'
+    ?'Signed in as '+prefs.demoUser+'.'
     :'Not signed in. Your checklist still works locally.';
 }
 document.getElementById('settings-backdrop').addEventListener('click',function(){
@@ -2333,49 +2599,76 @@ document.getElementById('settings-panel').addEventListener('click',function(ev){
   document.getElementById('auth-msg').textContent=b.dataset.auth+' sign-in is not available yet. Google works now.';
 });
 document.getElementById('auth-signout').addEventListener('click',function(){
-  prefs.demoUser='';prefs.googleUser='';prefs.picture='';savePrefs();loadGroupsForAccount();refreshAuth();renderGroups();fetch('/api/auth/logout',{method:'POST'}).catch(function(){});
+  try{var _a=localStorage.getItem('progression-account')||'';if(_a)localStorage.setItem('progression-acct-data:'+_a,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile}));localStorage.removeItem('progression-account')}catch(e){}
+  progress={};meta={};profile={name:'',city:'',region:'',storeInfo:false};try{localStorage.setItem(KEY,'{}');localStorage.setItem(MKEY,'{}');localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}
+  prefs.demoUser='';prefs.googleUser='';prefs.picture='';prefs.accountId='';savePrefs();
+  groupState={loaded:false,loading:false,me:null,myGroups:[],pendingGroups:[],publicGroups:[],error:''};
+  refreshAuth();renderAllGroupViews();showPendingInviteBanner();render();
+  fetch('/api/auth/logout',{method:'POST'}).catch(function(){});
 });
-/* real Google session + private sync */
+/* real OAuth session + private sync (SQLite / D1) */
 var privateSyncTimer=null;
 function privatePayload(){var custom=[];try{custom=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
-  return{progress:progress,meta:meta,profile:profile,prefs:prefs,groups:groups,customLists:custom}}
-function pushPrivate(){if(!prefs.googleUser)return;clearTimeout(privateSyncTimer);
+  return{profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:custom}}
+function pushPrivate(){if(!prefs.accountId&&!prefs.googleUser)return;clearTimeout(privateSyncTimer);
   privateSyncTimer=setTimeout(function(){fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())}).catch(function(){})},1500)}
 document.getElementById('sync-now').addEventListener('click',function(){
-  confirmDanger('Sync now?','This will update your private account data with '+Object.keys(progress).length+' checked entries, '+(groups?groups.length:0)+' groups, and your current profile ('+(profile.name||'no name')+').','Sync',function(){
+  var checkedN=Object.keys(progress).filter(function(k){return progress[k]}).length;
+  confirmDanger('Sync now?','This will update your private account data with '+checkedN+' checked entries and your current profile ('+(profile.name||'no name')+').','Sync',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
-  fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})
+  fetch('/api/private').then(function(r){return r.json()}).then(function(res){
+    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});Object.assign(meta,res.data.meta||{});save();saveMeta();render()}
+    return fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-  .then(function(res){m.textContent=res.ok?('Synced ✓ '+Object.keys(progress).length+' items, '+(groups?groups.length:0)+' groups saved to your account.'):('Sync failed — please retry. '+(res.j&&res.j.error||'Sign in first.'))})
-  .catch(function(){m.textContent='Sync failed — please retry.'});});});
+  .then(function(res){
+    var n=Object.keys(progress).filter(function(k){return progress[k]}).length;
+    m.textContent=res.ok?('Synced ✓ '+n+' items saved to your account.'):('Sync failed - please retry. '+(res.j&&res.j.error==='empty_overwrite_blocked'?'Your saved account data was protected from being overwritten by an empty list.':(res.j&&res.j.error||'Sign in first.')));
+    if(res.ok)refreshGroups();
+  })
+  .catch(function(){m.textContent='Sync failed - please retry.'});});});
 if(window.fetch&&location.protocol.indexOf('http')===0){
   fetch('/api/auth/me').then(function(r){return r.json()}).then(function(me){
-    if(!me.signedIn)return;
-    prefs.googleUser=me.email||me.name;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;savePrefs();loadGroupsForAccount();refreshAuth();renderGroups();
-    document.getElementById('auth-msg').textContent='Signed in with Google as '+(me.name||me.email)+'. Your checklist syncs privately.';
+    if(!me||!me.signedIn){
+      if(prefs.accountId||prefs.googleUser){prefs.accountId='';prefs.googleUser='';prefs.demoUser='';prefs.picture='';savePrefs();refreshAuth();renderAllGroupViews()}
+      return;
+    }
+    var _acct=(me.accountId||me.email||me.name||'').toLowerCase(),_prev='';try{_prev=localStorage.getItem('progression-account')||''}catch(e){}
+    window._acctSwitched=!!(_prev&&_prev!==_acct);
+    if(window._acctSwitched){try{localStorage.setItem('progression-acct-data:'+_prev,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile}))}catch(e){}
+      var _snap=null;try{_snap=JSON.parse(localStorage.getItem('progression-acct-data:'+_acct)||'null')}catch(e){}
+      progress=_snap?_snap.progress||{}:{};meta=_snap?_snap.meta||{}:{};profile=_snap?_snap.profile||{name:'',city:'',region:'',storeInfo:false}:{name:'',city:'',region:'',storeInfo:false};
+      if(_snap&&_snap.profileId){profileId=_snap.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
+      try{localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta));localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
+    try{localStorage.setItem('progression-account',_acct)}catch(e){}
+    prefs.accountId=me.accountId||'';prefs.googleUser=me.email||me.name;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;
+    groupState.me=me.accountId||null;
+    savePrefs();refreshAuth();showPendingInviteBanner();render();
+    document.getElementById('auth-msg').textContent='Signed in as '+(me.name||me.email)+'. Your checklist and groups sync privately.';
     return fetch('/api/private').then(function(r){return r.json()}).then(function(res){
       if(res&&res.data){var d=res.data;var _resetAt='';try{_resetAt=localStorage.getItem('progression-reset-at')||''}catch(e){}
-        if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();return}
-        Object.keys(d.progress||{}).forEach(function(k){progress[k]=true});
-        Object.assign(meta,d.meta||{});save();saveMeta();
-        if(d.prefs){var _gu=prefs.googleUser,_pic=prefs.picture;Object.assign(prefs,d.prefs);prefs.googleUser=_gu;prefs.picture=_pic;savePrefs()}
-        if(Array.isArray(d.groups)&&d.groups.length){groups=d.groups;saveGroups()}
+        if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
+        if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
+        if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;savePrefs();refreshAuth();if(window.placeTiles)window.placeTiles()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
-        if(d.profile){Object.assign(profile,d.profile);saveProfile()}
+        if(d.profile){Object.assign(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
-      fetch('/api/groups').then(function(r){return r.json()}).then(function(res){
-        if(res&&res.ok&&Array.isArray(res.groups)){
-          res.groups.forEach(function(sg){
-            var local=groups.filter(function(g){return g.serverId===sg.id})[0];
-            if(local){local.name=sg.name;local.members=sg.members||local.members;local.memberLabels=sg.memberLabels||local.memberLabels;local.requests=sg.requests||[]}
-            else groups.push({id:sg.id,serverId:sg.id,name:sg.name,members:sg.members||[],memberLabels:sg.memberLabels||{},requests:sg.requests||[],onMain:true});
-          });
-          saveGroups();renderGroups();
-        }
-      }).catch(function(){});
       pushPrivate();
+      return refreshGroups();
     });
   }).catch(function(){});
+  var _lastPing=0;
+  function sendSessionPing(){
+    if(!isSignedIn())return;
+    var now=Date.now();if(now-_lastPing<15000)return;
+    _lastPing=now;
+    try{
+      if(typeof navigator!=='undefined'&&navigator.sendBeacon)navigator.sendBeacon('/api/auth/ping','');
+      else fetch('/api/auth/ping',{method:'POST',keepalive:true}).catch(function(){});
+    }catch(e){}
+  }
+  if(document.addEventListener)document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sendSessionPing()});
+  if(window.addEventListener)window.addEventListener('pagehide',sendSessionPing);
 }
 /* cookie statement */
 (function(){try{if(localStorage.getItem('progression-cookie-note-v1'))return}catch(e){return}
@@ -2462,11 +2755,13 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
   var panel=document.getElementById('settings-panel');
   if(panel&&!panel.dataset.collapsed){
     panel.dataset.collapsed='1';
-    Array.prototype.slice.call(panel.querySelectorAll('h2')).forEach(function(h){
-      var t=h.textContent.trim();
-      if(t.indexOf('Settings')===-1){var h3=document.createElement('h3');h3.textContent=t;h.parentNode.replaceChild(h3,h)}
+    Array.prototype.slice.call(panel.children||[]).forEach(function(h){
+      if(h.tagName==='H2'){
+        var t=h.textContent.trim();
+        if(t.indexOf('Settings')===-1){var h3=document.createElement('h3');h3.textContent=t;h.parentNode.replaceChild(h3,h)}
+      }
     });
-    var kids=Array.prototype.slice.call(panel.children),cur=null;
+    var kids=Array.prototype.slice.call(panel.children||[]),cur=null;
     kids.forEach(function(el){
       if(el.tagName==='H3'){
         cur=document.createElement('details');cur.className='setsec';
@@ -2482,6 +2777,14 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     var expTargets={'Community':1,'Recommendations':1};
     function orderedTiles(){var order=prefs.tileOrder||[];return TILES.slice().sort(function(a,b){var ia=order.indexOf(a[0]),ib=order.indexOf(b[0]);if(ia===-1)ia=99;if(ib===-1)ib=99;return ia-ib})}
     function tilePos(id){return (prefs.tilePositions&&prefs.tilePositions[id])||prefs.tilePosition||'top'}
+    var picker=document.getElementById('main-tiles-picker');
+    function syncPickerInputs(){
+      if(!picker)return;
+      orderedTiles().forEach(function(t){
+        var cb=picker.querySelector('input[data-tile="'+t[0]+'"]');if(cb)cb.checked=!!(prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1);
+        var sel=picker.querySelector('select[data-tile-pos="'+t[0]+'"]');if(sel)sel.value=tilePos(t[0]);
+      });
+    }
     function placeTiles(){
       var topEl=document.getElementById('main-tiles-top'),botEl=document.getElementById('main-tiles');
       var tabsEl=document.getElementById('tabs');
@@ -2492,18 +2795,22 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
       orderedTiles().forEach(function(t){
         var el=tileEl(t[0]);if(!el)return;
         var oldRow=el.querySelector(':scope > .tile-remove-row, :scope > details > .tile-remove-row');if(oldRow)oldRow.remove();
-        if(prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1){
-          (tilePos(t[0])==='bottom'?botEl:topEl).appendChild(el);if(el.tagName==='DETAILS')el.open=false;var inner=el.querySelector&&el.querySelector('details');if(inner)inner.open=false;
+        var onMain=!!(prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1);
+        if(onMain){
+          (tilePos(t[0])==='bottom'?botEl:topEl).appendChild(el);
+          el.hidden=false;
+          if(el.tagName==='DETAILS')el.open=false;
+          var inner=el.querySelector&&el.querySelector(':scope > details');if(inner)inner.open=false;
           var row=document.createElement('p');row.className='tile-remove-row';row.style.margin='12px 0 0';
           row.innerHTML='<button class="btn" type="button" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span>';
           row.querySelector('button').addEventListener('click',function(){
             prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!==t[0]});
-            savePrefs();
-            var cb=picker&&picker.querySelector('input[data-tile="'+t[0]+'"]');if(cb)cb.checked=false;
+            savePrefs();if(window.pushPrivate)pushPrivate();
             placeTiles();
           });
-          (el.tagName==='DETAILS'?el:(el.querySelector(':scope > details')||el)).appendChild(row);
+          (el.tagName==='DETAILS'?el:(inner||el)).appendChild(row);
         }
+        else if(t[0]==='my-groups'){el.hidden=true}
         else if(exp&&expTargets[t[0]])exp.appendChild(el);
         else panel.appendChild(el);
       });
@@ -2512,10 +2819,11 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
         if(voting)exp.appendChild(voting);
         panel.appendChild(exp);
       }
+      syncPickerInputs();
+      if(typeof renderMyGroups==='function')renderMyGroups();
     }
-    if(prefs.mainTiles&&prefs.mainTiles.indexOf('Groups')!==-1&&prefs.mainTiles.indexOf('my-groups')===-1)prefs.mainTiles.push('my-groups');
+    window.placeTiles=placeTiles;
     if(prefs.tilesVersion!==3){prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'});prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
-    var picker=document.getElementById('main-tiles-picker');
     if(picker){
       picker.innerHTML=orderedTiles().map(function(t){
         var on=prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1;
@@ -2531,7 +2839,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
         var i=ids.indexOf(id),j=up?i-1:i+1;
         if(j<0||j>=ids.length)return;
         var tmp=ids[i];ids[i]=ids[j];ids[j]=tmp;
-        prefs.tileOrder=ids;savePrefs();placeTiles();
+        prefs.tileOrder=ids;savePrefs();if(window.pushPrivate)pushPrivate();placeTiles();
         // re-render picker order
         picker.innerHTML=orderedTiles().map(function(t){
           var on=prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1;var pos=tilePos(t[0]);
@@ -2542,12 +2850,12 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
       });
       picker.addEventListener('change',function(ev){
         var posId=ev.target.dataset.tilePos;
-        if(posId){prefs.tilePositions=prefs.tilePositions||{};prefs.tilePositions[posId]=ev.target.value;savePrefs();placeTiles();return}
+        if(posId){prefs.tilePositions=prefs.tilePositions||{};prefs.tilePositions[posId]=ev.target.value;savePrefs();if(window.pushPrivate)pushPrivate();placeTiles();return}
         var id=ev.target.dataset.tile;if(!id)return;
         prefs.mainTiles=prefs.mainTiles||[];
         if(ev.target.checked){if(prefs.mainTiles.indexOf(id)===-1)prefs.mainTiles.push(id)}
         else prefs.mainTiles=prefs.mainTiles.filter(function(x){return x!==id});
-        savePrefs();placeTiles();
+        savePrefs();if(window.pushPrivate)pushPrivate();placeTiles();
       });
     }
     placeTiles();
