@@ -492,7 +492,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="main-groups" hidden><details class="dim" open><summary class="sechead"><h2><span class="ms" aria-hidden="true">groups</span> My Groups</h2><span class="muted" id="main-groups-count"></span><span class="secchev" aria-hidden="true">chevron_right</span></summary><div id="main-groups-body"></div></details></div>
   <div id="group-invite"></div>
   <nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
-  <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show all my lists</button><select id="tabs-sort" aria-label="Sort lists" style="border-radius:9999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:500"><option value="default">Sort: Default</option><option value="az">Sort: A–Z</option><option value="za">Sort: Z–A</option><option value="most">Sort: Most to Least Complete</option><option value="least">Sort: Least to Most Complete</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
+  <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show All Lists</button><select id="tabs-sort" aria-label="Sort lists" style="border-radius:9999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:500"><option value="default">Sort: Default</option><option value="az">Sort: A–Z</option><option value="za">Sort: Z–A</option><option value="most">Sort Completed High to Low</option><option value="least">Sort Completed Low to High</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true"><span class="ms" aria-hidden="true">checklist</span> Items</button>
     <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false"><span class="ms" aria-hidden="true">bar_chart</span> Stats</button>
@@ -2725,7 +2725,7 @@ document.getElementById('pref-label-mode').addEventListener('change',function(){
 document.getElementById('tabs-expand').addEventListener('click',function(){
   var tabs=document.getElementById('tabs'),open=tabs.classList.toggle('expanded');
   this.setAttribute('aria-expanded',String(open));
-  this.innerHTML=open?'<span class="ms" aria-hidden="true">expand_less</span> Show fewer lists':'<span class="ms" aria-hidden="true">expand_more</span> Show all my lists';
+  this.innerHTML=open?'<span class="ms" aria-hidden="true">expand_less</span> Show fewer lists':'<span class="ms" aria-hidden="true">expand_more</span> Show All Lists';
 });
 var _ts=document.getElementById('tabs-sort');
 if(_ts){
@@ -2893,11 +2893,10 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       if(res&&res.data){var d=res.data;var _resetAt='';try{_resetAt=localStorage.getItem('progression-reset-at')||''}catch(e){}
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
-        if(window._acctSwitched||!Object.keys(progress).some(function(k){return progress[k]})){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_scope=prefs.shareScope;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;if(!prefs.shareScope||prefs.shareScope==='private')prefs.shareScope=_scope||prefs.shareScope;savePrefs();refreshAuth();if(window.placeTiles)window.placeTiles()}
-                        if(d.prefs)prefs.demoUser=me.name||me.email;
+        if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';savePrefs();refreshAuth();if(window.placeTiles)window.placeTiles()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
-        if(d.profile){var _nm=profile.name;Object.assign(profile,d.profile);if(!profile.name)profile.name=_nm;syncProfileInputs();saveProfile()}
+        if(d.profile){Object.assign(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
       pushPrivate();
       return refreshGroups();
