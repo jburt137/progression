@@ -2343,9 +2343,11 @@ function pushPrivate(){if(!prefs.googleUser)return;clearTimeout(privateSyncTimer
 document.getElementById('sync-now').addEventListener('click',function(){
   confirmDanger('Sync now?','This will update your private account data with '+Object.keys(progress).length+' checked entries, '+(groups?groups.length:0)+' groups, and your current profile ('+(profile.name||'no name')+').','Sync',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
-  fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})
+  fetch('/api/private').then(function(r){return r.json()}).then(function(res){
+    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){progress[k]=true});Object.assign(meta,res.data.meta||{});save();saveMeta();render()}
+    return fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-  .then(function(res){m.textContent=res.ok?('Synced ✓ '+Object.keys(progress).length+' items, '+(groups?groups.length:0)+' groups saved to your account.'):('Sync failed — please retry. '+(res.j&&res.j.error||'Sign in first.'))})
+  .then(function(res){m.textContent=res.ok?('Synced ✓ '+Object.keys(progress).length+' items, '+(groups?groups.length:0)+' groups saved to your account.'):('Sync failed — please retry. '+(res.j&&res.j.error==='empty_overwrite_blocked'?'Your saved account data was protected from being overwritten by an empty list.':(res.j&&res.j.error||'Sign in first.')))})
   .catch(function(){m.textContent='Sync failed — please retry.'});});});
 if(window.fetch&&location.protocol.indexOf('http')===0){
   fetch('/api/auth/me').then(function(r){return r.json()}).then(function(me){
