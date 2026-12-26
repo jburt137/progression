@@ -844,7 +844,7 @@ document.getElementById('groups').addEventListener('click',function(ev){
     }).then(function(){saveGroups();renderGroups()}).catch(function(){alert('Move to server failed — sign in first.')});
     return}
   else if(leave){var lg=groups[Number(leave.dataset.groupLeave)];confirmDanger('Leave group?','Leave "'+lg.name+'"? You can request to rejoin later.','Leave group',function(){lg.members=lg.members.filter(function(k){return k!==profileId});lg.leftAt=new Date().toISOString();if(lg.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:lg.serverId,profileId:profileId})}).catch(function(){});saveGroups();renderGroups()});return}
-  else if(rejoin){var rg=groups[Number(rejoin.dataset.groupRejoin)];rg.rejoinRequested=new Date().toISOString();if(rg.serverId){fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'request',groupId:rg.serverId,profileId:profileId,name:profile.name})}).catch(function(){});}else{rg.members.push(profileId);delete rg.leftAt;}}
+  else if(rejoin){var rg=groups[Number(rejoin.dataset.groupRejoin)];rg.rejoinRequested=new Date().toISOString();if(rg.serverId){fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'request',groupId:rg.serverId,profileId:profileId,name:profile.name})}).catch(function(){});}else{/* local group: no server/admin approval, request stays pending locally */}}
   else if(rem){var g=groups[Number(rem.dataset.groupRemove)];g.members=g.members.filter(function(k){return k!==rem.dataset.member})}
   else return;
   saveGroups();renderGroups();
