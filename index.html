@@ -267,7 +267,10 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
     <summary class="sechead"><h2>Sign in</h2><span class="secchev">▸</span></summary>
     <p class="muted">Sync privately across devices.</p>
     <div class="authgrid">
-      <p class="muted">Sharing: <strong id="signin-scope"></strong> — change in Privacy choices. Private groups or Community required to sign in.</p>
+      <p><strong>Who can see my list?</strong></p>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="private"> <span>Only me (anonymous outside groups)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="groups"> <span>Private groups + dev team (required to sign in)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="community"> <span>Community (includes groups)</span></label>
       <button class="btn" type="button" data-auth="Google">Continue with Google</button>
       <button class="btn" type="button" data-auth="Facebook">Continue with Facebook</button>
       
@@ -763,7 +766,7 @@ function renderGroups(){
 }
 
 function slugify(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'list'}
-var CATMAP={'saga':'saga-progress','scripture':'scripture-progress','topic':'topic-progress','place':'place-progress','music':'music-rock','music — rock':'music-rock','music — pop & soul':'music-pop','music — jazz & blues':'music-jazz','music — country':'music-country','music — classical':'music-classical','board games':'board-games-progress','tv / streaming':'tv-progress','tv':'tv-progress'};
+var CATMAP={'saga':'saga-progress','scripture':'scripture-progress','topic':'topic-progress','place':'place-progress','music':'music-rock','music - rock':'music-rock','music - pop & soul':'music-pop','music - jazz & blues':'music-jazz','music - country':'music-country','music - classical':'music-classical','board games':'board-games-progress','tv / streaming':'tv-progress','tv':'tv-progress'};
 function parseUpload(text){
   text=String(text||'').trim();if(!text)throw new Error('Nothing to add: choose a file or paste a list.');
   var name='',cat='saga-progress',desc='',dims={};
@@ -819,7 +822,7 @@ document.getElementById('group-create').addEventListener('click',function(){
   var input=document.getElementById('group-name'),name=input.value.trim();
   if(!name){input.focus();return}
   var _vis=(document.getElementById('group-visibility')||{}).value||'private';var _ng={id:'g'+Date.now(),name:name,members:[profileId],ownerProfileId:profileId,visibility:_vis,onMain:true};groups.push(_ng);input.value='';saveGroups();renderGroups();
-  if(_vis==='public'){fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'create',name:name,visibility:'public',profileId:profileId})}).then(function(r){return r.json()}).then(function(res){if(res&&res.ok&&res.group){_ng.serverId=res.group.id;saveGroups();renderGroups()}else alert('Public groups live on the server — sign in to share with Community.')}).catch(function(){alert('Public groups live on the server — sign in to share with Community.')})}
+  if(_vis==='public'){fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'create',name:name,visibility:'public',profileId:profileId})}).then(function(r){return r.json()}).then(function(res){if(res&&res.ok&&res.group){_ng.serverId=res.group.id;saveGroups();renderGroups()}else alert('Public groups live on the server - sign in to share with Community.')}).catch(function(){alert('Public groups live on the server - sign in to share with Community.')})}
 });
 document.getElementById('groups').addEventListener('click',function(ev){
   var add=ev.target.closest('[data-group-add]'),del=ev.target.closest('[data-group-delete]'),rem=ev.target.closest('[data-group-remove]'),leave=ev.target.closest('[data-group-leave]'),rejoin=ev.target.closest('[data-group-rejoin]'),migrate=ev.target.closest('[data-group-migrate]'),approve=ev.target.closest('[data-group-approve]');
@@ -834,8 +837,8 @@ document.getElementById('groups').addEventListener('click',function(ev){
     .then(function(r){return r.json()}).then(function(res){
       if(res&&res.ok&&res.group){mg.serverId=res.group.id;
         return fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'sync-members',groupId:mg.serverId,members:mg.members,memberLabels:mg.memberLabels||{},name:mg.name,visibility:mg.visibility||'private'})});
-      }else alert('Move to server failed — sign in first.');
-    }).then(function(){saveGroups();renderGroups()}).catch(function(){alert('Move to server failed — sign in first.')});
+      }else alert('Move to server failed - sign in first.');
+    }).then(function(){saveGroups();renderGroups()}).catch(function(){alert('Move to server failed - sign in first.')});
     return}
   else if(leave){var lg=groups[Number(leave.dataset.groupLeave)];confirmDanger('Leave group?','Leave "'+lg.name+'"? You can request to rejoin later.','Leave group',function(){lg.members=lg.members.filter(function(k){return k!==profileId});lg.leftAt=new Date().toISOString();if(lg.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:lg.serverId,profileId:profileId})}).catch(function(){});saveGroups();renderGroups()});return}
   else if(rejoin){var rg=groups[Number(rejoin.dataset.groupRejoin)];rg.rejoinRequested=new Date().toISOString();if(rg.serverId){fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'request',groupId:rg.serverId,profileId:profileId,name:profile.name})}).catch(function(){});}else{/* local group: no server/admin approval, request stays pending locally */}}
@@ -1748,7 +1751,7 @@ function submitProfileToCloud(silent,options){
     confirmDanger('Sync profile?','This will update your profile with '+n+' checked entries as '+(profile.name||'(no name)')+', sharing to '+((typeof prefs!=='undefined'&&prefs.shareScope)||'private')+'.','Update profile',function(){submitProfileToCloud(false,{confirmed:true})});
     return;
   }
-  if(typeof viewingProfile!=='undefined'&&viewingProfile){var _m=document.getElementById('p-cloud-msg');if(_m&&!silent)_m.textContent='Viewing another profile (read-only) — return to your profile to sync.';return}
+  if(typeof viewingProfile!=='undefined'&&viewingProfile){var _m=document.getElementById('p-cloud-msg');if(_m&&!silent)_m.textContent='Viewing another profile (read-only) - return to your profile to sync.';return}
   options=options||{};
   var msg=document.getElementById('p-submit-msg');
   if(!profile.storeInfo){if(!silent)msg.textContent='Check “Share my profile” first.';return}
@@ -1816,7 +1819,7 @@ function showViewingBanner(){
   if(!viewingProfile)return;
   var b=document.createElement('div');b.id='viewing-banner';
   b.style.cssText='background:#fff3cd;border:1px solid #e0c36a;border-radius:10px;padding:10px 14px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
-  b.innerHTML='<span>👁 Viewing <strong></strong> — read-only. Your own profile stays separate and unchanged.</span><button class="btn" type="button" id="viewing-return">Return to my profile</button><button class="btn" type="button" id="viewing-adopt">This is my profile</button>';
+  b.innerHTML='<span>👁 Viewing <strong></strong> - read-only. Your own profile stays separate and unchanged.</span><button class="btn" type="button" id="viewing-return">Return to my profile</button><button class="btn" type="button" id="viewing-adopt">This is my profile</button>';
   b.querySelector('strong').textContent=viewingProfile.name||'another profile';
   var main=document.querySelector('main')||document.body;main.insertBefore(b,main.firstChild);
   b.querySelector('#viewing-adopt').addEventListener('click',function(){
@@ -1941,7 +1944,7 @@ document.getElementById('restore-cloud-backup').addEventListener('click',functio
     fetch('/api/restore-backup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:id})})
     .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
     .then(function(res){if(res.ok){msg.textContent='Cloud backup restored. Loading it…';loadCloudProfile((res.j&&res.j.profileId)||id,msg)}else msg.textContent='Restore failed: '+((res.j&&res.j.error)||'unknown')})
-    .catch(function(){msg.textContent='Restore failed — please retry.'});
+    .catch(function(){msg.textContent='Restore failed - please retry.'});
   });
 });
 document.getElementById('p-cloud-load').addEventListener('click',function(){
@@ -2291,10 +2294,10 @@ document.getElementById('settings-open').addEventListener('click',function(){
     
   }
 });
-document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
+document.querySelectorAll('input[name="share-scope"],input[name="share-scope-signin"]').forEach(function(r){
     r.checked=(prefs.shareScope||'private')===r.value;
     r.addEventListener('change',function(){if(r.checked){prefs.shareScope=r.value;profile.storeInfo=(r.value!=='private');saveProfile();savePrefs();refreshAuth();
-      document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim()+(r.value==='community'&&profile.storeInfo?' — you will appear in Community.':r.value!=='community'?' — you will not appear in Community.':'');
+      document.getElementById('settings-msg').textContent='List sharing: '+r.parentNode.textContent.trim()+(r.value==='community'&&profile.storeInfo?' - you will appear in Community.':r.value!=='community'?' - you will not appear in Community.':'');
       if((r.value==='community'||r.value==='groups')&&profile.storeInfo)submitProfileToCloud(false);}})});
   var _ds=document.getElementById('pref-data-sharing');if(_ds)_ds.addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
@@ -2309,7 +2312,7 @@ function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(1
 function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
 function rgbSegs(prop){var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);if(!t)return '#8e8e93 0 100%';var st=0;return c.filter(function(x){return x.weight>0;}).map(function(x){var en=st+x.weight/t*100,seg=x[prop]+' '+st+'% '+en+'%';st=en;return seg;}).join(',');}
 function rgbRing(){return 'conic-gradient(from 210deg,'+rgbSegs('color')+')';}
-function refreshAuth(){var _ok=(prefs.shareScope==='groups'||prefs.shareScope==='community');var _ss=document.getElementById('signin-scope');if(_ss)_ss.textContent=prefs.shareScope==='community'?'Community':prefs.shareScope==='groups'?'Private groups + dev team':'Only me';
+function refreshAuth(){var _ok=(prefs.shareScope==='groups'||prefs.shareScope==='community');document.querySelectorAll('input[name="share-scope-signin"],input[name="share-scope"]').forEach(function(r){r.checked=(prefs.shareScope||'private')===r.value});
   document.querySelectorAll('[data-auth]').forEach(function(b){b.disabled=!_ok;b.style.opacity=_ok?'':'.45'});
   var _sn=document.getElementById('sync-now');if(_sn){_sn.disabled=!prefs.googleUser;_sn.style.opacity=prefs.googleUser?'':'.45';_sn.title=prefs.googleUser?'Sync private backup':'Sign in to sync private backup'}
   var btn=document.getElementById('auth-open');
@@ -2351,8 +2354,8 @@ document.getElementById('sync-now').addEventListener('click',function(){
     if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){progress[k]=true});Object.assign(meta,res.data.meta||{});save();saveMeta();render()}
     return fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-  .then(function(res){m.textContent=res.ok?('Synced ✓ '+Object.keys(progress).length+' items, '+(groups?groups.length:0)+' groups saved to your account.'):('Sync failed — please retry. '+(res.j&&res.j.error==='empty_overwrite_blocked'?'Your saved account data was protected from being overwritten by an empty list.':(res.j&&res.j.error||'Sign in first.')))})
-  .catch(function(){m.textContent='Sync failed — please retry.'});});});
+  .then(function(res){m.textContent=res.ok?('Synced ✓ '+Object.keys(progress).length+' items, '+(groups?groups.length:0)+' groups saved to your account.'):('Sync failed - please retry. '+(res.j&&res.j.error==='empty_overwrite_blocked'?'Your saved account data was protected from being overwritten by an empty list.':(res.j&&res.j.error||'Sign in first.')))})
+  .catch(function(){m.textContent='Sync failed - please retry.'});});});
 if(window.fetch&&location.protocol.indexOf('http')===0){
   fetch('/api/auth/me').then(function(r){return r.json()}).then(function(me){
     if(!me.signedIn)return;
