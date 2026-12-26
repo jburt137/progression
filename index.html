@@ -942,7 +942,7 @@ function renderManageGroups(){
     return;
   }
   if(createBar)createBar.hidden=false;
-  if(groupState.error){
+  if(groupState.error&&groupState.myGroups.length){
     el.innerHTML='<p class="muted">'+esc(groupState.error)+'</p><p><button type="button" class="btn" data-group-retry><span class="ms" aria-hidden="true">refresh</span> Retry</button></p>';
     return;
   }
