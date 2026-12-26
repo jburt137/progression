@@ -198,6 +198,7 @@
     "dune/movies-tv/dune-1984",
     "dune/movies-tv/dune-part-one",
     "dune/movies-tv/dune-part-two",
+    "final-fantasy/video-games/final-fantasy-i",
     "foo-fighters/albums/foo-fighters",
     "foo-fighters/albums/the-colour-and-the-shape",
     "harry-potter/movies/fantastic-beasts-and-where-to-find-them",
@@ -3306,6 +3307,11 @@
       "firstDate": "2026-12-26",
       "lastDate": "2026-12-26",
       "times": 1
+    },
+    "final-fantasy/video-games/final-fantasy-i": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
     }
   },
   "summary": [
@@ -3449,8 +3455,8 @@
       "domains": [
         "saga-progress"
       ],
-      "pct": 0,
-      "done": 0,
+      "pct": 5,
+      "done": 1,
       "total": 20
     },
     {
@@ -4553,5 +4559,5 @@
     }
   ],
   "submittedAt": "2026-12-25T23:07:22.378Z",
-  "updatedAt": "2026-12-26T23:03:34.042Z"
+  "updatedAt": "2026-12-26T23:05:49.013Z"
 }
