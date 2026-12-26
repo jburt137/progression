@@ -79,7 +79,7 @@ header.topbar{align-items:center}
 #tabs-fade-arrow-left{position:absolute;left:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(270deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:flex-start;padding-left:2px;z-index:2}
 #tabs-position{font-size:.85em}
 #tabs-fade-arrow{position:absolute;right:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(90deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;padding-right:2px;z-index:2}
-details.setsec{border-top:1px solid var(--border);padding:6px 0}
+details.setsec{background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:10px 14px;margin:10px 0;box-shadow:var(--shadow)}
 details.setsec>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:8px 0;list-style:none}
 details.setsec>summary::-webkit-details-marker{display:none}
 details.setsec>summary::after{content:' ▸';float:right}
@@ -442,8 +442,8 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   </details>
 
   <details class="dim" aria-label="Contribute">
-    <summary class="sechead"><h2>＋ Help &amp; Contribute</h2><span class="secchev">▸</span></summary>
-    <details class="dim"><summary class="sechead"><h2>Help / FAQ</h2><span class="secchev">▸</span></summary>
+    <summary class="sechead"><h2>＋ Get Help &amp; Contribute</h2><span class="secchev">▸</span></summary>
+    <details class="dim"><summary class="sechead"><h2>Get Help</h2><span class="secchev">▸</span></summary>
     <p><strong>Sync not working?</strong> Sign in, pick Private groups or Community in Privacy choices, then Sync now.</p>
     <p><strong>Progress missing?</strong> Check you are signed in to the same account. Try Reset &amp; Restore Options, Restore local/cloud backup.</p>
     <p><strong>Groups?</strong> Private groups need sign-in. Owner approves join requests in Manage Groups.</p>
@@ -2789,7 +2789,7 @@ document.getElementById('menu-privacy').addEventListener('click',function(){show
     });
   }
   if(panel){
-    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['my-groups','My Groups'],['Groups','Manage Groups'],['Recommendations','Recommendations'],['Contribute','Help & Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
+    var TILES=[['current-profile','Current Profile'],['Your profile','Profile'],['Community','Community'],['my-groups','My Groups'],['Groups','Manage Groups'],['Recommendations','Recommendations'],['Contribute','Get Help & Contribute'],['Badges','Badges'],['Sync','Sync / Export']];
     function tileEl(id){return id==='current-profile'?document.getElementById('profilecard'):(id==='my-groups'?document.getElementById('main-groups'):document.querySelector('details[aria-label="'+id+'"]'))}
     var exp=document.getElementById('settings-experimental');
     var expTargets={'Community':1,'Recommendations':1};
