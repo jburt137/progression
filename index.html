@@ -1556,7 +1556,7 @@ if(!/^[A-Za-z0-9_-]{16,80}$/.test(profileId)){
 }
 function syncProfileInputs(){
   pName.value=profile.name;pCity.value=profile.city;pRegion.value=profile.region;
-  pStoreInfo.checked=profile.storeInfo===true;
+  if(pStoreInfo)pStoreInfo.checked=profile.storeInfo===true;
   var idEl=document.getElementById('p-id-display');
   if(idEl)idEl.textContent=profileId;
 }
@@ -1608,7 +1608,7 @@ function markLocalDirty(){
 
 function profileChanged(ev){
   var wasShared=profile.storeInfo;
-  profile={name:pName.value.trim(),city:pCity.value.trim(),region:pRegion.value.trim(),storeInfo:pStoreInfo.checked};
+  profile={name:pName.value.trim(),city:pCity.value.trim(),region:pRegion.value.trim(),storeInfo:pStoreInfo?pStoreInfo.checked:(prefs.shareScope!=='private')};
   if(typeof prefs!=='undefined'){prefs.publicSummary=profile.storeInfo;savePrefs()}
   saveProfile();markLocalDirty();render();
   document.getElementById('p-msg').textContent='';
@@ -1619,7 +1619,7 @@ function profileChanged(ev){
   }
 }
 [pName,pCity,pRegion].forEach(function(el){el.addEventListener('input',profileChanged)});
-pStoreInfo.addEventListener('change',profileChanged);
+if(pStoreInfo)pStoreInfo.addEventListener('change',profileChanged);
 document.getElementById('p-clear').addEventListener('click',function(){
   confirmDanger('Reset profile?','Reset name, city, sharing, and Profile ID in this browser, and remove you from all groups? Checked progress is zeroed out (enabled catalogs stay checked). Current state is saved as local backup first.','Reset profile',function(){
   try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
