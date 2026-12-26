@@ -2330,7 +2330,9 @@ document.getElementById('settings-panel').addEventListener('click',function(ev){
   document.getElementById('auth-msg').textContent=b.dataset.auth+' sign-in is not available yet. Google works now.';
 });
 document.getElementById('auth-signout').addEventListener('click',function(){
-  prefs.demoUser='';prefs.googleUser='';prefs.picture='';savePrefs();loadGroupsForAccount();refreshAuth();renderGroups();fetch('/api/auth/logout',{method:'POST'}).catch(function(){});
+  try{var _a=localStorage.getItem('progression-account')||'';if(_a)localStorage.setItem('progression-acct-data:'+_a,JSON.stringify({progress:progress,meta:meta,profile:profile}));localStorage.removeItem('progression-account')}catch(e){}
+  progress={};meta={};profile={name:'',city:'',region:'',storeInfo:false};try{localStorage.setItem(KEY,'{}');localStorage.setItem(MKEY,'{}');localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}
+  prefs.demoUser='';prefs.googleUser='';prefs.picture='';savePrefs();loadGroupsForAccount();refreshAuth();renderGroups();render();fetch('/api/auth/logout',{method:'POST'}).catch(function(){});
 });
 /* real Google session + private sync */
 var privateSyncTimer=null;
@@ -2348,13 +2350,19 @@ document.getElementById('sync-now').addEventListener('click',function(){
 if(window.fetch&&location.protocol.indexOf('http')===0){
   fetch('/api/auth/me').then(function(r){return r.json()}).then(function(me){
     if(!me.signedIn)return;
-    prefs.googleUser=me.email||me.name;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;savePrefs();loadGroupsForAccount();refreshAuth();renderGroups();
+    var _acct=(me.email||me.name||'').toLowerCase(),_prev='';try{_prev=localStorage.getItem('progression-account')||''}catch(e){}
+    window._acctSwitched=!!(_prev&&_prev!==_acct);
+    if(window._acctSwitched){try{localStorage.setItem('progression-acct-data:'+_prev,JSON.stringify({progress:progress,meta:meta,profile:profile}))}catch(e){}
+      var _snap=null;try{_snap=JSON.parse(localStorage.getItem('progression-acct-data:'+_acct)||'null')}catch(e){}
+      progress=_snap?_snap.progress||{}:{};meta=_snap?_snap.meta||{}:{};profile=_snap?_snap.profile||{name:'',city:'',region:'',storeInfo:false}:{name:'',city:'',region:'',storeInfo:false};
+      try{localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta));localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
+    try{localStorage.setItem('progression-account',_acct)}catch(e){}
+    prefs.googleUser=me.email||me.name;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;savePrefs();loadGroupsForAccount();refreshAuth();renderGroups();render();
     document.getElementById('auth-msg').textContent='Signed in with Google as '+(me.name||me.email)+'. Your checklist syncs privately.';
     return fetch('/api/private').then(function(r){return r.json()}).then(function(res){
       if(res&&res.data){var d=res.data;var _resetAt='';try{_resetAt=localStorage.getItem('progression-reset-at')||''}catch(e){}
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();return}
-        Object.keys(d.progress||{}).forEach(function(k){progress[k]=true});
-        Object.assign(meta,d.meta||{});save();saveMeta();
+        if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
         if(d.prefs){var _gu=prefs.googleUser,_pic=prefs.picture;Object.assign(prefs,d.prefs);prefs.googleUser=_gu;prefs.picture=_pic;savePrefs()}
         if(Array.isArray(d.groups)&&d.groups.length){groups=d.groups;saveGroups()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
