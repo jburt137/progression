@@ -382,7 +382,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <p class="muted">Sharing is in <a href="#privacy-choices" id="p-privacy-link">Privacy choices</a>. <span id="p-submit-msg" role="status"></span></p>
     </div>
     <details class="dim" aria-label="Reset Options"><summary class="sechead"><h3>Reset Options</h3><span class="secchev">▸</span></summary>
-      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button></div>
+      <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button> <button class="btn" type="button" id="restore-backup-2">↩ Restore local backup</button> <button class="btn" type="button" id="restore-cloud-backup-2">☁ Restore cloud backup</button></div>
     </details>
   </details>
 
@@ -1640,6 +1640,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
   document.getElementById('p-msg').textContent='Profile reset locally and on server (server backup kept). New Profile ID created.';
   });
 });
+['restore-backup','restore-cloud-backup'].forEach(function(id){var b=document.getElementById(id+'-2');if(b)b.addEventListener('click',function(){var o=document.getElementById(id);if(o)o.click()})});
 var _pl=document.getElementById('p-privacy-link');if(_pl)_pl.addEventListener('click',function(ev){ev.preventDefault();var t=document.getElementById('privacy-choices');if(t){var d=t.closest('details');if(d)d.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.getElementById('p-update-name').addEventListener('click',function(){
   confirmDanger('Save Profile Updates?','Updates your Display Name, City, Region / Country. Progression data is unchanged.','Save',function(){
