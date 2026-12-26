@@ -355,6 +355,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </details>
     <h3 id="privacy-choices">Privacy choices: opt in / opt out</h3>
     <label class="checkline"><input type="checkbox" id="p-store-info"> <span><strong>Public summary</strong>: show my name/city and percentages in Community. Checked: others see your Display Name and progress, auto-saves. Off: you are anonymous.</span></label>
+    <label class="checkline"><input type="checkbox" id="pref-private-groups-sharing"> <span><strong>Share list data with private groups and the Progression app dev team</strong>: off by default, turn off anytime.</span></label>
     <label class="checkline"><input type="checkbox" id="pref-data-sharing"> <span><strong>Share my data</strong>: off by default, no ads either way, turn off anytime.</span></label>
     <p><strong>Who can see my list?</strong></p>
     <label class="checkline"><input type="radio" name="share-scope" value="private"> <span>Only me</span></label>
@@ -2289,7 +2290,7 @@ function togglePanel(id,btn){
 document.getElementById('settings-open').addEventListener('click',function(){
   var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
     renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
-    document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;
+    document.getElementById('pref-data-sharing').checked=!!prefs.dataSharing;var _pg=document.getElementById('pref-private-groups-sharing');if(_pg)_pg.checked=!!prefs.privateGroupsSharing;
   }
 });
 document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
@@ -2303,6 +2304,7 @@ document.querySelectorAll('input[name="share-scope"]').forEach(function(r){
     ?'Data sharing ON. Thank you; this is optional and revocable.'
     :'Data sharing OFF. Future sharing stopped.';
 });
+var _pgs=document.getElementById('pref-private-groups-sharing');if(_pgs)_pgs.addEventListener('change',function(){prefs.privateGroupsSharing=this.checked;savePrefs();document.getElementById('settings-msg').textContent=this.checked?'Private groups + dev team sharing ON.':'Private groups + dev team sharing OFF.'});
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
 function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
 function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
