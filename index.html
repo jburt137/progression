@@ -379,7 +379,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <div class="profileclear"><button class="btn" id="p-update-name" type="button">Save Profile Updates</button> <span class="muted" id="p-msg" role="status"></span></div>
     </div>
     <div class="consent">
-      <p><button class="btn" id="p-submit" type="button" disabled>Save now</button> <span class="muted" id="p-submit-msg" role="status"></span></p>
+      <p><span class="muted" id="p-submit-msg" role="status"></span></p>
     </div>
     <details class="dim" aria-label="Reset Options"><summary class="sechead"><h3>Reset Options</h3><span class="secchev">▸</span></summary>
       <div class="profileclear"><button class="btn" id="p-clear" type="button" title="Reset profile">↺ Reset profile</button> <button class="btn" id="p-remove-progress" type="button">✕ Remove progress</button></div>
@@ -1550,7 +1550,7 @@ document.getElementById('search').addEventListener('input',render);
    that action posts to the optional Cloudflare Pages Function, which
    commits one JSON profile file to GitHub. Without that backend, the
    client reports that nothing was stored and offers the CSV path. */
-var pName=document.getElementById('p-name'),pCity=document.getElementById('p-city'),pRegion=document.getElementById('p-region'),pStoreInfo=document.getElementById('p-store-info'),pSubmit=document.getElementById('p-submit');
+var pName=document.getElementById('p-name'),pCity=document.getElementById('p-city'),pRegion=document.getElementById('p-region'),pStoreInfo=document.getElementById('p-store-info');
 var profileId='';
 try{profileId=localStorage.getItem(PIDKEY)||''}catch(e){}
 if(!/^[A-Za-z0-9_-]{16,80}$/.test(profileId)){
@@ -1560,7 +1560,6 @@ if(!/^[A-Za-z0-9_-]{16,80}$/.test(profileId)){
 function syncProfileInputs(){
   pName.value=profile.name;pCity.value=profile.city;pRegion.value=profile.region;
   pStoreInfo.checked=profile.storeInfo===true;
-  pSubmit.disabled=!pStoreInfo.checked;
   var idEl=document.getElementById('p-id-display');
   if(idEl)idEl.textContent=profileId;
 }
@@ -1613,7 +1612,6 @@ function markLocalDirty(){
 function profileChanged(ev){
   var wasShared=profile.storeInfo;
   profile={name:pName.value.trim(),city:pCity.value.trim(),region:pRegion.value.trim(),storeInfo:pStoreInfo.checked};
-  pSubmit.disabled=!profile.storeInfo;
   if(typeof prefs!=='undefined'){prefs.publicSummary=profile.storeInfo;savePrefs()}
   saveProfile();markLocalDirty();render();
   document.getElementById('p-msg').textContent='';
@@ -1785,7 +1783,7 @@ function submitProfileToCloud(silent,options){
     baseUpdatedAt:syncState.baseUpdatedAt||'',
     allowEmptyOverwrite:options.allowEmptyOverwrite===true,
     summary:universes.map(function(u){var x=st.per[u.id];return {universe:u.id,domains:u.domains||[],pct:x.pct,done:x.done,runs:x.runs,score:x.score,total:x.total}})};
-  pSubmit.disabled=true;msg.textContent=silent?'Auto-syncing…':'Storing…';
+  msg.textContent=silent?'Auto-syncing…':'Storing…';
   fetch('/api/submit-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
     .then(function(res){return res.text().then(function(text){
       var data=null;try{data=JSON.parse(text)}catch(e){}
@@ -1810,9 +1808,7 @@ function submitProfileToCloud(silent,options){
       }
     })})
     .catch(function(){msg.textContent='Could not reach backend; use Sync at the bottom.'})
-    .then(function(){pSubmit.disabled=!profile.storeInfo});
 }
-pSubmit.addEventListener('click',function(){submitProfileToCloud(false)});
 var viewingProfile=null;
 try{viewingProfile=JSON.parse(localStorage.getItem('progression-viewing-profile')||'null')}catch(e){}
 function showViewingBanner(){
