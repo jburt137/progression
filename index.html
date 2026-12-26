@@ -862,7 +862,7 @@ function fetchMemberProfile(k){
 function renderMainGroups(){
   var el=document.getElementById('main-groups');if(!el)return;
   var all=(Array.isArray(peopleProfiles)?peopleProfiles:[]).filter(function(p){return p&&p.consent===true&&p.profile});
-  var _cards=groups.map(function(g,gi){var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false}).map(function(x){var g=x.g;
+  var _cards=groups.map(function(g,gi){var isAdmin=(g.ownerProfileId===profileId)||(!g.ownerProfileId&&g.members[0]===profileId);return {g:g,gi:gi}}).filter(function(x){return x.g.onMain!==false&&x.g.members.indexOf(profileId)!==-1}).map(function(x){var g=x.g;
     var rows=g.members.map(function(k){
       var p=all.filter(function(x){return personKey(x)===k})[0]||(memberProfileCache[k]&&!memberProfileCache[k].unknownSharing?memberProfileCache[k]:null);
       if(!p&&k!==profileId)fetchMemberProfile(k);
@@ -876,14 +876,14 @@ function renderMainGroups(){
       +(rows?'<ul class="personstats">'+rows+'</ul>':'<p class="muted">No people yet; add them in Settings → Groups.</p>')
       +'<p class="tile-remove-row" style="margin:12px 0 0"><button class="btn" type="button" data-group-hide="'+x.gi+'" title="Remove this tile from the main page">✕ Remove Tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in settings</span></p></details>';
   });
-  var _visible=groups.filter(function(g){return g.onMain!==false}).length;
+  var _visible=groups.filter(function(g){return g.onMain!==false&&g.members.indexOf(profileId)!==-1}).length;
   var _leaveAll='<p style="margin:12px 0 0"><button class="btn" type="button" data-leave-all-groups>Leave all groups</button></p>';
   el.innerHTML=_visible>2?'<details class="dim"><summary class="sechead"><h2>👥 My Groups</h2><span class="muted">'+_visible+' groups</span><span class="secchev">▸</span></summary>'+_cards.join('')+_leaveAll+'</details>':_cards.join('')+(_visible?_leaveAll:'');
 }
 document.getElementById('main-groups').addEventListener('click',function(ev){
   var lb=ev.target.closest('button[data-load-profile]');
   if(lb){loadCloudProfile(lb.dataset.loadProfile,document.getElementById('people-status'));return}
-  if(ev.target.closest('[data-leave-all-groups]')){confirmDanger('Leave all groups?','Leave all '+groups.length+' group(s)? You can Request to Join again later.','Leave all',function(){groups.forEach(function(g){g.members=g.members.filter(function(k){return k!==profileId});if(g.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:g.serverId,profileId:profileId})}).catch(function(){})});saveGroups();renderGroups()});return}
+  if(ev.target.closest('[data-leave-all-groups]')){confirmDanger('Leave all groups?','Leave all '+groups.length+' group(s)? You can Request to Join again later.','Leave all',function(){groups.forEach(function(g){g.members=g.members.filter(function(k){return k!==profileId});g.leftAt=new Date().toISOString();if(g.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:g.serverId,profileId:profileId})}).catch(function(){})});saveGroups();renderGroups()});return}
   var b=ev.target.closest('[data-group-hide]');if(!b)return;
   groups[Number(b.dataset.groupHide)].onMain=false;saveGroups();renderGroups();
 });
