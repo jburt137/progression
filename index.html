@@ -441,12 +441,17 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </details>
     <details class="setsec" id="settings-groups-community"><summary><span class="sum-title"><span class="ms" aria-hidden="true">groups</span> Groups &amp; Community</span></summary></details>
     <details class="setsec" id="settings-progress-badges-info"><summary><span class="sum-title"><span class="ms" aria-hidden="true">workspace_premium</span> Progress, Badges &amp; Info</span></summary>
+  <details class="dim" id="overall-score-tile" aria-label="Overall progression score">
+    <summary class="sechead"><h2><span class="ms" aria-hidden="true">analytics</span> Overall progression score</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
+    <p class="muted">Choose what counts toward your Overall Progression on Current Profile. Uncheck a category to remove it from the score for all lists, or pick a list below to remove (or add back) a category for that list only. Your checked items and badges do not change.</p>
+    <div id="overall-score-controls"></div>
+  </details>
   <details class="dim" aria-label="Progress Domains">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">category</span> Progress Domains</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Filter catalogs by domain; progress never double-counts.</p>
     <div class="domains" id="domains"></div>
   </details>
-  <details class="dim"><summary class="sechead"><h2><span class="ms" aria-hidden="true">menu_book</span> Dictionary</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary><p><b>Domain</b>: broad area. <b>Catalog</b>: shared master set for a topic, the denominator. <b>List</b>: your selected catalog / your copy to track. <b>Dimension / Sublist</b>: slice inside catalog (e.g. Marvel Movies, Books, Short Stories; an album's songs and a book's chapters are entry sublists). Sublists can be turned on/off or joined into a timeline in List Controls. <b>Item/Entry</b>: one thing to complete. <b>List version</b>: a dated revision of a catalog (e.g. Marvel v2 split Movies from TV / Streaming); pick a version in List Controls, default is current, progress carries across versions. <b>Progression</b>: your % complete.</p></details><details class="dim" id="cookie-info" aria-label="Cookie info">
+  <details class="dim"><summary class="sechead"><h2><span class="ms" aria-hidden="true">menu_book</span> Dictionary</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary><p><b>Domain</b>: broad area. <b>Catalog</b>: shared master set for a topic, the denominator. <b>List</b>: your selected catalog / your copy to track. <b>Dimension / Sublist</b>: slice inside catalog (e.g. Marvel Movies, Books, Short Stories; an album's songs and a book's chapters are entry sublists). Sublists can be turned on/off or joined into a timeline in List Controls. <b>Item/Entry</b>: one thing to complete. <b>List version</b>: a dated revision of a catalog (e.g. Marvel v2 split Movies from TV / Streaming); pick a version in List Controls, default is current, progress carries across versions. <b>Progression</b>: your % complete. <b>Overall Progression</b>: % and score across your lists counting only the categories included in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score (all categories, or e.g. only Movies and TV / Streaming; removable for all lists or for certain lists).</p></details><details class="dim" id="cookie-info" aria-label="Cookie info">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">cookie</span> Cookie Info</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Progression uses cookies only to keep you signed in (if you sign in with Google or Facebook) and browser storage for your checklist. No ad or tracking cookies.</p>
     <p><button class="btn" type="button" id="menu-privacy"><span class="ms" aria-hidden="true">privacy_tip</span> Cookie &amp; privacy info</button></p>
@@ -647,6 +652,99 @@ function visibleUniverses(){return universes.filter(function(u){return inDomain(
 function catalogEntryCount(u){return (u.dimensions||[]).reduce(function(a,d){return a+((d.entries||[]).length)},0)}
 function showEmptyLists(){return typeof prefs!=='undefined'&&!!prefs&&prefs.showEmptyLists===true}
 function dimEnabled(uId,dimId){return !(typeof prefs!=='undefined'&&prefs&&prefs.hiddenDimensions&&prefs.hiddenDimensions[uId+'/'+dimId])}
+/* ---- Overall progression score inclusion ----
+   prefs.scoreExcludedCategories: {"movies":true} = category removed from
+   the Overall Progression score for ALL lists (default: all included).
+   prefs.scoreListOverrides: {"marvel":{"comic-books":false}} = per-list
+   override (false removes for that list only, true adds it back for that
+   list even if removed globally). Categories come from the entry type
+   (movie/tv/book/comic/...), falling back to the sublist, so a combined
+   Movies & TV / Streaming sublist still splits Movies from TV / Streaming. */
+var SCORE_CATEGORIES=[
+  {id:'movies',name:'Movies'},
+  {id:'tv-streaming',name:'TV / Streaming'},
+  {id:'books',name:'Books'},
+  {id:'comic-books',name:'Comic Books / Graphic Novels'},
+  {id:'short-stories',name:'Short Stories'},
+  {id:'video-games',name:'Video Games'},
+  {id:'board-games',name:'Board Games'},
+  {id:'albums',name:'Albums / Works'},
+  {id:'scripture',name:'Scripture'},
+  {id:'plays',name:'Plays'},
+  {id:'places',name:'Places'}
+];
+var SCORE_TYPE_CATEGORY={'movie':'movies','tv':'tv-streaming','special':'tv-streaming','short':'tv-streaming',
+  'book':'books','comic':'comic-books','short story':'short-stories','short story anthology':'short-stories',
+  'video game':'video-games','video-game':'video-games','board game':'board-games','album':'albums',
+  'scripture':'scripture','play':'plays','place':'places'};
+var SCORE_DIM_CATEGORY={'movies':'movies','sony-spider-man':'movies','classic-films':'movies','family-films':'movies',
+  'tv':'tv-streaming','tv-streaming':'tv-streaming','seasons':'tv-streaming','animated-specials':'tv-streaming',
+  'christmas-episodes-from-your-lists':'tv-streaming','books':'books','comic-books':'comic-books',
+  'short-stories':'short-stories','video-games':'video-games','games':'board-games','albums':'albums',
+  'christmas-albums':'albums','plays':'plays','parks':'places','countries':'places','states':'places',
+  'old-testament':'scripture','new-testament':'scripture','book-of-mormon':'scripture',
+  'doctrine-and-covenants':'scripture','pearl-of-great-price':'scripture'};
+function scoreCategory(dim,entry){
+  var byType=entry&&SCORE_TYPE_CATEGORY[String(entry.type||'').toLowerCase()];
+  if(byType)return byType;
+  var dimId=(entry&&entry._dimId)||(dim&&dim.id)||'';
+  if(SCORE_DIM_CATEGORY[dimId])return SCORE_DIM_CATEGORY[dimId];
+  if(/movie|film/i.test(dimId))return 'movies';
+  if(/tv|streaming|season|episode|special/i.test(dimId))return 'tv-streaming';
+  if(/comic|graphic/i.test(dimId))return 'comic-books';
+  if(/short-stor/i.test(dimId))return 'short-stories';
+  if(/book|novel/i.test(dimId))return 'books';
+  if(/album|work|song/i.test(dimId))return 'albums';
+  if(/game/i.test(dimId))return 'video-games';
+  return 'dim:'+dimId;
+}
+function scoreCategoryName(catId){
+  var c=SCORE_CATEGORIES.filter(function(x){return x.id===catId})[0];
+  if(c)return c.name;
+  if(String(catId).indexOf('dim:')===0){
+    var dimId=String(catId).slice(4),found='';
+    (typeof universes!=='undefined'?universes:[]).forEach(function(u){(u.dimensions||[]).forEach(function(d){if(d.id===dimId)found=d.name})});
+    return found||dimId;
+  }
+  return catId;
+}
+function scoreCategories(){
+  var seen={},out=[];
+  SCORE_CATEGORIES.forEach(function(c){seen[c.id]=1;out.push(c)});
+  (typeof universes!=='undefined'?universes:[]).forEach(function(u){(u.dimensions||[]).forEach(function(d){
+    (d.entries||[]).forEach(function(e){var cat=scoreCategory(d,e);if(!seen[cat]){seen[cat]=1;out.push({id:cat,name:scoreCategoryName(cat)})}});
+  })});
+  return out;
+}
+function scoreCategoryIncluded(catId,catalogId){
+  var p=(typeof prefs!=='undefined'&&prefs)?prefs:{};
+  var over=catalogId&&p.scoreListOverrides?p.scoreListOverrides[catalogId]:null;
+  if(over&&typeof over[catId]==='boolean')return over[catId];
+  return !(p.scoreExcludedCategories&&p.scoreExcludedCategories[catId]);
+}
+function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCategory(dim,entry),u&&u.id)}
+function scoreBasisNote(){
+  var cats=scoreCategories();
+  var included=cats.filter(function(c){return scoreCategoryIncluded(c.id)});
+  var overrides=(typeof prefs!=='undefined'&&prefs&&prefs.scoreListOverrides)?prefs.scoreListOverrides:{};
+  var exceptions=[];
+  Object.keys(overrides).forEach(function(listId){
+    var u=(typeof universes!=='undefined'?universes:[]).filter(function(x){return x.id===listId})[0];
+    var parts=Object.keys(overrides[listId]||{}).map(function(cat){
+      return (overrides[listId][cat]?'+':'no ')+scoreCategoryName(cat);
+    });
+    if(parts.length)exceptions.push((u?u.name:listId)+': '+parts.join(', '));
+  });
+  var basis;
+  if(!included.length)basis=exceptions.length?'no categories for all lists':'no categories included';
+  else if(included.length===cats.length)basis='All categories';
+  else if(included.length===1)basis=included[0].name+' only';
+  else if(cats.length-included.length<=3)basis='All except '+cats.filter(function(c){return !scoreCategoryIncluded(c.id)}).map(function(c){return c.name}).join(', ');
+  else basis=included.map(function(c){return c.name}).join(', ');
+  var note='Score basis: '+basis;
+  if(exceptions.length)note+=' \u00b7 list exceptions ('+exceptions.join('; ')+')';
+  return note;
+}
 function visibleDimensions(u){return (u.dimensions||[]).filter(function(d){return dimEnabled(u.id,d.id)&&((d.entries||[]).length>0||showEmptyLists())})}
 function catalogVersions(u){return (u.versions&&u.versions.length)?u.versions:[{version:u.version||1,label:'Version '+(u.version||1)+' (current)'}]}
 function currentListVersion(u){return u.version||catalogVersions(u)[catalogVersions(u).length-1].version}
@@ -781,16 +879,24 @@ function dimIcon(id){
 }
 
 /* ---- stats + badges (computed from progress; nothing stored) ---- */
-function computeStats(progressMap,metaMap){
+function computeStats(progressMap,metaMap,opts){
+  opts=opts||{};
   var source=migrateLegacyKeys(Object.assign({},progressMap||progress));
   var mSource=migrateLegacyKeys(Object.assign({},metaMap||meta));
-  var per={}, totalDone=0, totalRuns=0, maxTimes=0, datedCount=0, fullDatedCount=0, score=0, byDimType={}, universesTouched=0, dimTypesTouched={};
+  var per={}, totalDone=0, totalRuns=0, maxTimes=0, datedCount=0, fullDatedCount=0, score=0, byDimType={}, byCategory={}, total=0, universesTouched=0, dimTypesTouched={};
   universes.forEach(function(u){
-    var tot=0,done=0,uRuns=0,uScore=0,dims={};
+    var listOn=typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1;
+    var tot=0,done=0,uRuns=0,uScore=0,dims={},uCats={};
     u.dimensions.forEach(function(dim){
-      if(!dimEnabled(u.id,dim.id))return;
-      var d=0,dRuns=0;
+      var d=0,dRuns=0,dTotal=0;
+      if(!dimEnabled(u.id,dim.id)){dims[dim.id]={name:dim.name,done:0,runs:0,total:0};return}
       dim.entries.forEach(function(e){
+        if(opts.scoreOnly&&!scoreEntryIncluded(u,dim,e))return;
+        dTotal++;
+        var cat=scoreCategory(dim,e);
+        var bc=byCategory[cat]||(byCategory[cat]={name:scoreCategoryName(cat),done:0,runs:0,score:0,total:0});
+        var uc=uCats[cat]||(uCats[cat]={name:scoreCategoryName(cat),done:0,runs:0,score:0,total:0});
+        if(!opts.enabledOnly||listOn){bc.total++;uc.total++}
         var k=key(u.id,e._dimId||dim.id,e.id);
         if(!source[k])return;
         d++;
@@ -803,14 +909,16 @@ function computeStats(progressMap,metaMap){
         if(hasFirst&&hasLast)fullDatedCount++;
         var itemScore=100+(t-1)*50+(hasFirst||hasLast?25:0)+(hasFirst&&hasLast?25:0);
         dRuns+=t;uRuns+=t;uScore+=itemScore;
+        if(!opts.enabledOnly||listOn){bc.done++;bc.runs+=t;bc.score+=itemScore;uc.done++;uc.runs+=t;uc.score+=itemScore}
       });
-      dims[dim.id]={name:dim.name,done:d,runs:dRuns,total:dim.entries.length};
-      tot+=dim.entries.length;done+=d;
+      dims[dim.id]={name:dim.name,done:d,runs:dRuns,total:dTotal};
+      tot+=dTotal;done+=d;
       byDimType[dim.id]=(byDimType[dim.id]||0)+d;
       if(d>0)dimTypesTouched[dim.id]=1;
     });
-    per[u.id]={name:u.name,done:done,runs:uRuns,score:uScore,total:tot,pct:pct(done,tot),dims:dims};
-    totalDone+=done;totalRuns+=uRuns;score+=uScore;
+    Object.keys(uCats).forEach(function(cat){uCats[cat].pct=pct(uCats[cat].done,uCats[cat].total)});
+    per[u.id]={name:u.name,done:done,runs:uRuns,score:uScore,total:tot,pct:pct(done,tot),dims:dims,byCategory:uCats};
+    if(!opts.enabledOnly||listOn){totalDone+=done;totalRuns+=uRuns;score+=uScore;total+=tot}
     if(done>0)universesTouched++;
   });
   var perDomain={};
@@ -820,8 +928,9 @@ function computeStats(progressMap,metaMap){
     members.forEach(function(u){dd+=per[u.id].done;tt+=per[u.id].total});
     perDomain[d.id]={name:d.name,catalogs:members.length,done:dd,total:tt,pct:pct(dd,tt)};
   });
-  return {per:per,perDomain:perDomain,totalDone:totalDone,totalRuns:totalRuns,maxTimes:maxTimes,
-          datedCount:datedCount,fullDatedCount:fullDatedCount,score:score,byDimType:byDimType,
+  Object.keys(byCategory).forEach(function(cat){byCategory[cat].pct=pct(byCategory[cat].done,byCategory[cat].total)});
+  return {per:per,perDomain:perDomain,totalDone:totalDone,total:total,pct:pct(totalDone,total),totalRuns:totalRuns,maxTimes:maxTimes,
+          datedCount:datedCount,fullDatedCount:fullDatedCount,score:score,byDimType:byDimType,byCategory:byCategory,
           universesTouched:universesTouched,dimTypesTouched:Object.keys(dimTypesTouched).length};
 }
 function computeBadges(st){
@@ -835,7 +944,7 @@ function computeBadges(st){
     });
     u.dimensions.forEach(function(dim){
       var d=s.dims[dim.id];
-      if(d.total>0)add(dim.name+' Complete: '+u.name,'Finish every '+dim.name.toLowerCase()+' entry in '+u.name+' ('+d.done+'/'+d.total+')',d.done===d.total,dim.id);
+      if(d&&d.total>0)add(dim.name+' Complete: '+u.name,'Finish every '+dim.name.toLowerCase()+' entry in '+u.name+' ('+d.done+'/'+d.total+')',d.done===d.total,dim.id);
     });
   });
   add('First Steps','Check off your very first entry',st.totalDone>=1);
@@ -870,18 +979,30 @@ function renderProfileCard(st,badges){
   var wasOpen=!!(el.firstElementChild&&el.firstElementChild.open);
   var earned=badges.filter(function(b){return b.earned});
   var where=[profile.city,profile.region].filter(Boolean).join(', ');
-  var stats=universes.filter(function(u){return typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1}).map(function(u){
-    var s=st.per[u.id];
-    return '<div><div class="big" style="font-size:1.4rem">'+s.pct+'%</div><div class="muted">'+esc(u.name)+'<br>'+s.done+' of '+s.total+' · ★ '+s.score.toLocaleString()+'<br>'+esc((u.domains||[]).map(domainName).join(' · '))+'</div></div>';
+  /* Overall Progression + list subscores count only the categories included
+     in Settings > Progress, Badges & Info > Overall progression score. */
+  var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  var enabledLists=universes.filter(function(u){return typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1});
+  var overallItem='<div><div class="big" style="font-size:1.4rem">'+ost.pct+'%</div><div class="muted"><strong>Overall Progression</strong><br>'+ost.totalDone+' of '+ost.total+' included items \u00b7 \u2605 '+ost.score.toLocaleString()+'<br>'+enabledLists.length+' lists</div></div>';
+  var stats=enabledLists.map(function(u){
+    var s=ost.per[u.id];
+    return '<div><div class="big" style="font-size:1.4rem">'+s.pct+'%</div><div class="muted">'+esc(u.name)+'<br>'+s.done+' of '+s.total+' included \u00b7 \u2605 '+s.score.toLocaleString()+'<br>'+esc((u.domains||[]).map(domainName).join(' \u00b7 '))+(s.total?'':'<br>not in score')+'</div></div>';
   }).join('');
+  var catSubs=scoreCategories().filter(function(c){return ost.byCategory[c.id]&&ost.byCategory[c.id].total>0}).map(function(c){
+    var b=ost.byCategory[c.id];
+    return '<span class="chip">'+esc(c.name)+' '+b.pct+'% \u00b7 '+b.done+'/'+b.total+' \u00b7 \u2605 '+b.score.toLocaleString()+'</span>';
+  }).join(' ');
+  var _oss=document.getElementById('overall-score-summary');if(_oss)_oss.textContent='Overall Progression now: '+ost.pct+'% \u00b7 '+ost.totalDone+' of '+ost.total+' included items \u00b7 \u2605 '+ost.score.toLocaleString()+' \u00b7 '+scoreBasisNote();
   var chips=earned.slice(0,12).map(function(b){return '<span class="chip">'+dimIcon(b.icon)+esc(b.name)+'</span>'}).join('');
   var whoName=profile.name||'Anonymous explorer';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
-    +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">badge</span> Current Profile <span class="muted" style="font-weight:400;font-size:14px">· '+esc(whoName)+' · ★ '+st.score.toLocaleString()+'</span></h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">badge</span> Current Profile <span class="muted" style="font-weight:400;font-size:14px">\u00b7 '+esc(whoName)+' \u00b7 Overall Progression '+ost.pct+'% \u00b7 \u2605 '+ost.score.toLocaleString()+'</span></h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
-    +'<div class="cardstats">'+stats+'</div>'
-    +'<p class="muted" style="margin:10px 0 0">★ Score '+st.score.toLocaleString()+' · '+st.totalRuns+' completions ('+st.totalDone+' unique) · '+earned.length+'/'+badges.length+' badges</p>'
+    +'<p class="muted" style="margin:6px 0">'+esc(scoreBasisNote())+'</p>'
+    +'<div class="cardstats">'+overallItem+stats+'</div>'
+    +(catSubs?'<div class="chips" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
+    +'<p class="muted" style="margin:10px 0 0">Overall Progression \u2605 Score '+ost.score.toLocaleString()+' \u00b7 '+ost.totalRuns+' completions ('+ost.totalDone+' unique included) \u00b7 '+earned.length+'/'+badges.length+' badges</p>'
     +(chips?'<div class="chips">'+chips+'</div>':'')
     +'</details>';
 }
@@ -2681,7 +2802,7 @@ var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scri
 var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney','pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,scoreExcludedCategories:{},scoreListOverrides:{},rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -2792,7 +2913,93 @@ function renderCatalogEnabled(){
       }).join('')+'</details>';
   }).join('')||'<p class="muted">No lists match that search.</p>';
   syncSelectAll();markIndeterminate();
+  if(typeof renderOverallScoreControls==='function')renderOverallScoreControls();
 }
+
+/* ---- Overall progression score tile (Settings > Progress, Badges & Info) ---- */
+var overallScoreListId='';
+function scoreCountsFor(listId){
+  var counts={};
+  universes.forEach(function(u){
+    if(listId&&u.id!==listId)return;
+    if(!listId&&prefs.enabledCatalogs&&prefs.enabledCatalogs.indexOf(u.id)===-1)return;
+    (u.dimensions||[]).forEach(function(d){
+      if(!dimEnabled(u.id,d.id))return;
+      (d.entries||[]).forEach(function(e){var cat=scoreCategory(d,e);counts[cat]=(counts[cat]||0)+1});
+    });
+  });
+  return counts;
+}
+function renderOverallScoreControls(){
+  var el=document.getElementById('overall-score-controls');if(!el)return;
+  var cats=scoreCategories();
+  var included=cats.filter(function(c){return scoreCategoryIncluded(c.id)});
+  var counts=scoreCountsFor('');
+  var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  if(!overallScoreListId||!universes.some(function(u){return u.id===overallScoreListId})){
+    var firstOn=universes.filter(function(u){return !prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1})[0];
+    overallScoreListId=(firstOn||universes[0]||{}).id||'';
+  }
+  var listU=universes.filter(function(u){return u.id===overallScoreListId})[0];
+  var listCounts=listU?scoreCountsFor(listU.id):{};
+  var overrides=(listU&&prefs.scoreListOverrides&&prefs.scoreListOverrides[listU.id])||{};
+  var html='<p class="muted" id="overall-score-summary">Overall Progression now: '+ost.pct+'% \u00b7 '+ost.totalDone+' of '+ost.total+' included items \u00b7 \u2605 '+ost.score.toLocaleString()+' \u00b7 '+esc(scoreBasisNote())+'</p>'
+    +'<label class="checkline"><input type="checkbox" id="overall-score-all" data-score-all="1" '+(included.length===cats.length?'checked':'')+'> <span><strong>Include in score: All</strong> <span class="muted">('+included.length+' of '+cats.length+' categories, for all lists)</span></span></label>'
+    +'<div aria-label="Include in score by category">'
+    +cats.map(function(c){
+      return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id)?'checked':'')+'> <span>Include in score: '+esc(c.name)+' <span class="muted">\u00b7 '+(counts[c.id]||0)+' items in your lists</span></span></label>';
+    }).join('')
+    +'</div>'
+    +'<h3 style="margin:14px 0 6px">For certain lists</h3>'
+    +'<p class="muted">Remove a category from one list only, or add it back for that list if it is removed above.</p>'
+    +'<label style="display:block;margin:4px 0">List <select id="overall-score-list" aria-label="List for Overall Progression score exceptions">'
+    +universes.map(function(u){
+      var on=!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1;
+      return '<option value="'+esc(u.id)+'"'+(u.id===overallScoreListId?' selected':'')+'>'+esc(u.name)+(on?' (in your lists)':'')+'</option>';
+    }).join('')
+    +'</select></label>';
+  if(listU){
+    var listCats=cats.filter(function(c){return listCounts[c.id]>0});
+    html+='<div aria-label="Include in score for '+esc(listU.name)+'">'
+      +(listCats.length?listCats.map(function(c){
+        var isOverride=typeof overrides[c.id]==='boolean';
+        return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-list-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id,listU.id)?'checked':'')+'> <span>Include in score: '+esc(c.name)+' <span class="muted">\u00b7 '+listCounts[c.id]+' items in '+esc(listU.name)+(isOverride?' \u00b7 this list only':'')+'</span></span></label>';
+      }).join(''):'<p class="muted">No included sublists with items in this list.</p>')
+      +'</div>'
+      +(Object.keys(overrides).length?'<p><button class="btn" type="button" data-score-list-reset="1">Reset '+esc(listU.name)+' to the all-lists choices above</button></p>':'');
+  }
+  el.innerHTML=html;
+  var all=document.getElementById('overall-score-all');
+  if(all)all.indeterminate=included.length>0&&included.length<cats.length;
+}
+(function(){
+  var el=document.getElementById('overall-score-controls');if(!el)return;
+  el.addEventListener('change',function(ev){
+    var t=ev.target;
+    if(t.id==='overall-score-list'){overallScoreListId=t.value;renderOverallScoreControls();return}
+    prefs.scoreExcludedCategories=prefs.scoreExcludedCategories||{};
+    prefs.scoreListOverrides=prefs.scoreListOverrides||{};
+    if(t.dataset&&t.dataset.scoreAll){
+      if(t.checked){prefs.scoreExcludedCategories={};prefs.scoreListOverrides={}}
+      else{scoreCategories().forEach(function(c){prefs.scoreExcludedCategories[c.id]=true});prefs.scoreListOverrides={}}
+    }else if(t.dataset&&t.dataset.scoreCategory){
+      if(t.checked)delete prefs.scoreExcludedCategories[t.dataset.scoreCategory];
+      else prefs.scoreExcludedCategories[t.dataset.scoreCategory]=true;
+    }else if(t.dataset&&t.dataset.scoreListCategory&&overallScoreListId){
+      var cat=t.dataset.scoreListCategory;
+      var over=prefs.scoreListOverrides[overallScoreListId]||(prefs.scoreListOverrides[overallScoreListId]={});
+      if(t.checked===scoreCategoryIncluded(cat))delete over[cat];else over[cat]=t.checked;
+      if(!Object.keys(over).length)delete prefs.scoreListOverrides[overallScoreListId];
+    }else return;
+    savePrefs();if(window.pushPrivate)pushPrivate();renderOverallScoreControls();render();
+  });
+  el.addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-score-list-reset]');if(!b)return;
+    if(prefs.scoreListOverrides)delete prefs.scoreListOverrides[overallScoreListId];
+    savePrefs();if(window.pushPrivate)pushPrivate();renderOverallScoreControls();render();
+  });
+})();
+
 document.getElementById('catalog-filter').addEventListener('input',renderCatalogEnabled);
 document.getElementById('catalog-enabled').addEventListener('change',function(ev){
   var subAll=ev.target.dataset&&ev.target.dataset.sublistAll;
@@ -3004,7 +3211,7 @@ function togglePanel(id,btn){
 }
 document.getElementById('settings-open').addEventListener('click',function(){
   var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
-    renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
+    renderCatalogOrder();renderCatalogEnabled();renderOverallScoreControls();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
     
   }
 });
@@ -3134,7 +3341,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
         if(d.profile){Object.assign(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
