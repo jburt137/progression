@@ -685,10 +685,13 @@ var SCORE_DIM_CATEGORY={'movies':'movies','sony-spider-man':'movies','classic-fi
   'old-testament':'scripture','new-testament':'scripture','book-of-mormon':'scripture',
   'doctrine-and-covenants':'scripture','pearl-of-great-price':'scripture'};
 function scoreCategory(dim,entry){
+  var dimId=(entry&&entry._dimId)||(dim&&dim.id)||'';
+  /* Known sublist wins over entry type: Bible books are type "book" but
+     category Scripture; Christmas albums are type "movie" but Albums.
+     Combined sublists (movies-tv) aren't in the map, so type splits them. */
+  if(SCORE_DIM_CATEGORY[dimId])return SCORE_DIM_CATEGORY[dimId];
   var byType=entry&&SCORE_TYPE_CATEGORY[String(entry.type||'').toLowerCase()];
   if(byType)return byType;
-  var dimId=(entry&&entry._dimId)||(dim&&dim.id)||'';
-  if(SCORE_DIM_CATEGORY[dimId])return SCORE_DIM_CATEGORY[dimId];
   if(/movie|film/i.test(dimId))return 'movies';
   if(/tv|streaming|season|episode|special/i.test(dimId))return 'tv-streaming';
   if(/comic|graphic/i.test(dimId))return 'comic-books';
