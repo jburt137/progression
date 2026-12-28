@@ -443,7 +443,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <details class="setsec" id="settings-progress-badges-info"><summary><span class="sum-title"><span class="ms" aria-hidden="true">workspace_premium</span> Progress, Badges &amp; Info</span></summary>
   <details class="dim" id="overall-score-tile" aria-label="Overall progression score">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">analytics</span> Overall progression score</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
-    <p class="muted">Choose what counts toward your Overall Progression on Current Profile. Uncheck a category to remove it from the score for all lists, or pick a list below to remove (or add back) a category for that list only. Your checked items and badges do not change.</p>
+    <p class="muted">Choose what counts toward your Overall Progression on Current Profile. Uncheck a category to remove it from the score for all lists, or expand a category to remove (or add back) individual sagas / lists like Marvel or Star Wars for that category only. Your checked items and badges do not change.</p>
     <div id="overall-score-controls"></div>
   </details>
   <details class="dim" aria-label="Progress Domains">
@@ -1961,7 +1961,7 @@ function renderStatsView(u,st,badges){
   var remaining=Math.max(0,uStat.total-uStat.done);
   var html='<details class="dim" open><summary class="sechead"><h2><span class="ms" aria-hidden="true">bar_chart</span> '+esc(u.name)+' Stats</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +'<div class="stats-cards">'
-    +'<div class="statbox"><div class="big">'+uStat.done+' / '+uStat.total+'</div><div class="muted">'+uStat.pct+'% complete · '+remaining+' remaining</div></div>'
+    +'<div class="statbox"><div class="big">'+uStat.done+' / '+uStat.total+'</div><div class="muted">'+uStat.pct+'% complete (included in score) · '+remaining+' included remaining</div></div>'
     +'<div class="statbox"><div class="big">★ '+uStat.score.toLocaleString()+'</div><div class="muted">'+uStat.runs+' completions (incl. repeats)</div></div>'
     +'<div class="statbox"><div class="big">'+visibleDimensions(u).length+'</div><div class="muted">sublists on in '+esc(u.name)+'</div></div>'
     +'</div></details>';
@@ -1975,6 +1975,7 @@ function renderStatsView(u,st,badges){
     var buckets={}, order=[];
     u.dimensions.forEach(function(dim){
       dim.entries.forEach(function(e){
+        if(!scoreEntryIncluded(u,dim,e))return;
         var raw=(gName==='Format')?(e.format||''):(e.cols&&e.cols[gName]?String(e.cols[gName]):'');
         if(!raw)return;
         raw.split(';').map(function(x){return x.trim()}).filter(Boolean).forEach(function(val){
@@ -1993,6 +1994,7 @@ function renderStatsView(u,st,badges){
   var mapTotal=0, mapDone=0, relBuckets={}, relOrder=[], screenBuckets={}, screenOrder=[];
   u.dimensions.forEach(function(dim){
     dim.entries.forEach(function(e){
+      if(!scoreEntryIncluded(u,dim,e))return;
       if(!Array.isArray(e.mappings)||!e.mappings.length)return;
       var isDone=!!progress[key(u.id,e._dimId||dim.id,e.id)];
       e.mappings.forEach(function(mp){
@@ -2034,10 +2036,13 @@ function renderStatsView(u,st,badges){
 }
 function render(){
   var st=computeStats(), badges=computeBadges(st);
-  renderDomains(st);
+  /* Saga page %/counts follow Overall score inclusion (categories and
+     nested saga choices); badges/checked items still use full stats. */
+  var sst=computeStats(null,null,{scoreOnly:true});
+  renderDomains(sst);
   var vis=visibleUniverses();
   if(vis.length&&!vis.some(function(u){return u.id===current}))current=vis[0].id;
-  renderTabs(st);
+  renderTabs(sst);
   renderProfileCard(st,badges);
   if(typeof renderMyGroups==='function')renderMyGroups();
   renderBadges(badges);
@@ -2064,6 +2069,10 @@ function render(){
   });
   displayDimensions(u).forEach(function(dim){
     var dDone=dim.entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
+    var dIncl=dim.entries.filter(function(e){return scoreEntryIncluded(u,dim,e)});
+    var dInclDone=dIncl.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
+    var dCountHtml=dIncl.length?dInclDone+' / '+dIncl.length+' included \u00b7 '+pct(dInclDone,dIncl.length)+'%'
+      :(dim.entries.length?'not in score \u00b7 '+dDone+' / '+dim.entries.length+' checked':'0 / 0');
     if(!isStats){
       var filtered=dim.entries.filter(function(e){if(prefs.hideRated&&(e.contentRating==='R'||e.contentRating==='TV-MA'||e.contentRating==='NC-17'))return false;if(prefs.hideMature&&e.contentRating==='M')return false;if(prefs.hideTeen&&(e.contentRating==='T'||e.contentRating==='M'))return false;if(prefs.hideEvil&&e.themes&&(e.themes.indexOf('evil')>=0||e.themes.indexOf('dark')>=0))return false;
         var isDone=!!progress[key(u.id,e._dimId||dim.id,e.id)];
@@ -2075,20 +2084,22 @@ function render(){
       var isOpen=(dk in openDims)?openDims[dk]:true;
       html+='<details class="dim" data-dim-card="'+esc(dk)+'"'+(isOpen?' open':'')+'>'
         +'<summary class="sechead"><h2>'+dimIcon(dim.id)+esc(dim.name)+'</h2>'
-        +'<span class="muted" style="margin-left:auto;margin-right:8px;font-size:13px">'+dDone+' / '+dim.entries.length+' · '+pct(dDone,dim.entries.length)+'%</span>'
+        +'<span class="muted" style="margin-left:auto;margin-right:8px;font-size:13px">'+dCountHtml+'</span>'
         +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
-        +'<div class="bar"><i style="width:'+pct(dDone,dim.entries.length)+'%"></i></div>'
+        +'<div class="bar"><i style="width:'+pct(dInclDone,dIncl.length)+'%"></i></div>'
         +(dim.description?'<p class="muted">'+esc(dim.description)+'</p>':'')
         +renderDimContent(u,dim,filtered)
         +'</details>';
     }
   });
-  var uStat=st.per[u.id]||{score:0,runs:done};
+  var uStat=sst.per[u.id]||{done:0,total:0,pct:0,score:0,runs:0};
+  var excludedChecked=Math.max(0,done-uStat.done), excludedTotal=Math.max(0,tot-uStat.total);
   document.getElementById('summary').innerHTML='<p class="muted" style="margin-bottom:2px">'
     +esc((u.domains||[]).map(domainName).join(' · '))+': '+esc(u.description)+'</p>'
-    +'<div><span class="big">'+pct(done,tot)+'%</span> <span class="muted">of '+esc(u.name)+' · '+done+'/'+tot+' · '+uStat.runs+'× · ★ '+uStat.score.toLocaleString()+'</span></div>'
-    +'<div class="bar"><i style="width:'+pct(done,tot)+'%"></i></div>';
-  if(isStats){renderStatsView(u,st,badges)}
+    +'<div><span class="big">'+uStat.pct+'%</span> <span class="muted">of '+esc(u.name)+' \u00b7 '+uStat.done+'/'+uStat.total+' included in score \u00b7 '+uStat.runs+'\u00d7 \u00b7 \u2605 '+uStat.score.toLocaleString()
+    +(excludedTotal?' \u00b7 '+excludedChecked+' checked of '+excludedTotal+' not in score':'')+'<br>'+esc(scoreBasisNote())+'</span></div>'
+    +'<div class="bar"><i style="width:'+uStat.pct+'%"></i></div>';
+  if(isStats){renderStatsView(u,sst,badges)}
   else{document.getElementById('dims').innerHTML=html||'<p class="empty">No sublists on. Turn sublists on in Settings &gt; List Controls &gt; Your Lists'+(showEmptyLists()?'':' (empty sublists are hidden; turn on Show empty lists / sublists there to see them)')+'.</p>';if(columnsMode)syncTableScrollbars();markIndeterminate()}
 }
 var colsBtn=document.getElementById('view-advanced'),simpleBtn=document.getElementById('view-simple');
@@ -2920,57 +2931,58 @@ function renderCatalogEnabled(){
 }
 
 /* ---- Overall progression score tile (Settings > Progress, Badges & Info) ---- */
-var overallScoreListId='';
-function scoreCountsFor(listId){
-  var counts={};
+var overallScoreOpenSagas={};
+function scoreCountsByList(){
+  var byList={};
   universes.forEach(function(u){
-    if(listId&&u.id!==listId)return;
-    if(!listId&&prefs.enabledCatalogs&&prefs.enabledCatalogs.indexOf(u.id)===-1)return;
+    if(prefs.enabledCatalogs&&prefs.enabledCatalogs.indexOf(u.id)===-1)return;
+    var counts={};
     (u.dimensions||[]).forEach(function(d){
       if(!dimEnabled(u.id,d.id))return;
       (d.entries||[]).forEach(function(e){var cat=scoreCategory(d,e);counts[cat]=(counts[cat]||0)+1});
     });
+    byList[u.id]={u:u,counts:counts};
   });
-  return counts;
+  return byList;
 }
 function renderOverallScoreControls(){
   var el=document.getElementById('overall-score-controls');if(!el)return;
+  /* Keep expanded saga sublists expanded across re-renders (toggling a
+     nested checkbox re-renders this tile). */
+  el.querySelectorAll('details[data-score-sagas]').forEach(function(d){overallScoreOpenSagas[d.dataset.scoreSagas]=d.open});
   var cats=scoreCategories();
   var included=cats.filter(function(c){return scoreCategoryIncluded(c.id)});
-  var counts=scoreCountsFor('');
+  var byList=scoreCountsByList();
+  var counts={};
+  Object.keys(byList).forEach(function(id){Object.keys(byList[id].counts).forEach(function(cat){counts[cat]=(counts[cat]||0)+byList[id].counts[cat]})});
   var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
-  if(!overallScoreListId||!universes.some(function(u){return u.id===overallScoreListId})){
-    var firstOn=universes.filter(function(u){return !prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1})[0];
-    overallScoreListId=(firstOn||universes[0]||{}).id||'';
-  }
-  var listU=universes.filter(function(u){return u.id===overallScoreListId})[0];
-  var listCounts=listU?scoreCountsFor(listU.id):{};
-  var overrides=(listU&&prefs.scoreListOverrides&&prefs.scoreListOverrides[listU.id])||{};
   var html='<p class="muted" id="overall-score-summary">Overall Progression now: '+ost.pct+'% \u00b7 '+ost.totalDone+' of '+ost.total+' included items \u00b7 \u2605 '+ost.score.toLocaleString()+' \u00b7 '+esc(scoreBasisNote())+'</p>'
     +'<label class="checkline"><input type="checkbox" id="overall-score-all" data-score-all="1" '+(included.length===cats.length?'checked':'')+'> <span><strong>Include in score: All</strong> <span class="muted">('+included.length+' of '+cats.length+' categories, for all lists)</span></span></label>'
     +'<div aria-label="Include in score by category">'
     +cats.map(function(c){
-      return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id)?'checked':'')+'> <span>Include in score: '+esc(c.name)+' <span class="muted">\u00b7 '+(counts[c.id]||0)+' items in your lists</span></span></label>';
+      /* Nested sublist: the actual sagas/lists (Marvel, Star Wars, ...)
+         that have this category in your lists. Unchecking a saga here
+         removes only that saga's items in this category (per-list
+         override); checking it when the category is off above adds
+         that saga back for this category only. */
+      var sagas=Object.keys(byList).filter(function(id){return byList[id].counts[c.id]>0})
+        .map(function(id){return byList[id]})
+        .sort(function(a,b){return a.u.name.localeCompare(b.u.name)});
+      var on=sagas.filter(function(x){return scoreCategoryIncluded(c.id,x.u.id)}).length;
+      var sub=sagas.length
+        ?'<details data-score-sagas="'+esc(c.id)+'" style="margin:2px 0 6px 56px"'+(overallScoreOpenSagas[c.id]?' open':'')+'>'
+          +'<summary>Sagas / lists in '+esc(c.name)+' <span class="muted">('+on+' of '+sagas.length+' on)</span></summary>'
+          +sagas.map(function(x){
+            var over=prefs.scoreListOverrides&&prefs.scoreListOverrides[x.u.id];
+            var isOverride=!!(over&&typeof over[c.id]==='boolean');
+            return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-saga="'+esc(x.u.id)+'" data-score-list-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id,x.u.id)?'checked':'')+'> <span>Include in score: '+esc(x.u.name)+' <span class="muted">\u00b7 '+x.counts[c.id]+' '+esc(c.name)+' items'+(isOverride?' \u00b7 this list only':'')+'</span></span></label>';
+          }).join('')
+          +'</details>'
+        :'';
+      return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id)?'checked':'')+'> <span>Include in score: '+esc(c.name)+' <span class="muted">\u00b7 '+(counts[c.id]||0)+' items in your lists</span></span></label>'+sub;
     }).join('')
     +'</div>'
-    +'<h3 style="margin:14px 0 6px">For certain lists</h3>'
-    +'<p class="muted">Remove a category from one list only, or add it back for that list if it is removed above.</p>'
-    +'<label style="display:block;margin:4px 0">List <select id="overall-score-list" aria-label="List for Overall Progression score exceptions">'
-    +universes.map(function(u){
-      var on=!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1;
-      return '<option value="'+esc(u.id)+'"'+(u.id===overallScoreListId?' selected':'')+'>'+esc(u.name)+(on?' (in your lists)':'')+'</option>';
-    }).join('')
-    +'</select></label>';
-  if(listU){
-    var listCats=cats.filter(function(c){return listCounts[c.id]>0});
-    html+='<div aria-label="Include in score for '+esc(listU.name)+'">'
-      +(listCats.length?listCats.map(function(c){
-        var isOverride=typeof overrides[c.id]==='boolean';
-        return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-list-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id,listU.id)?'checked':'')+'> <span>Include in score: '+esc(c.name)+' <span class="muted">\u00b7 '+listCounts[c.id]+' items in '+esc(listU.name)+(isOverride?' \u00b7 this list only':'')+'</span></span></label>';
-      }).join(''):'<p class="muted">No included sublists with items in this list.</p>')
-      +'</div>'
-      +(Object.keys(overrides).length?'<p><button class="btn" type="button" data-score-list-reset="1">Reset '+esc(listU.name)+' to the all-lists choices above</button></p>':'');
-  }
+    +'<p class="muted">Expand a category to include or remove individual sagas / lists (e.g. Marvel, Star Wars) for that category only.</p>';
   el.innerHTML=html;
   var all=document.getElementById('overall-score-all');
   if(all)all.indeterminate=included.length>0&&included.length<cats.length;
@@ -2979,7 +2991,6 @@ function renderOverallScoreControls(){
   var el=document.getElementById('overall-score-controls');if(!el)return;
   el.addEventListener('change',function(ev){
     var t=ev.target;
-    if(t.id==='overall-score-list'){overallScoreListId=t.value;renderOverallScoreControls();return}
     prefs.scoreExcludedCategories=prefs.scoreExcludedCategories||{};
     prefs.scoreListOverrides=prefs.scoreListOverrides||{};
     if(t.dataset&&t.dataset.scoreAll){
@@ -2988,17 +2999,12 @@ function renderOverallScoreControls(){
     }else if(t.dataset&&t.dataset.scoreCategory){
       if(t.checked)delete prefs.scoreExcludedCategories[t.dataset.scoreCategory];
       else prefs.scoreExcludedCategories[t.dataset.scoreCategory]=true;
-    }else if(t.dataset&&t.dataset.scoreListCategory&&overallScoreListId){
-      var cat=t.dataset.scoreListCategory;
-      var over=prefs.scoreListOverrides[overallScoreListId]||(prefs.scoreListOverrides[overallScoreListId]={});
+    }else if(t.dataset&&t.dataset.scoreListCategory&&t.dataset.scoreSaga){
+      var cat=t.dataset.scoreListCategory,listId=t.dataset.scoreSaga;
+      var over=prefs.scoreListOverrides[listId]||(prefs.scoreListOverrides[listId]={});
       if(t.checked===scoreCategoryIncluded(cat))delete over[cat];else over[cat]=t.checked;
-      if(!Object.keys(over).length)delete prefs.scoreListOverrides[overallScoreListId];
+      if(!Object.keys(over).length)delete prefs.scoreListOverrides[listId];
     }else return;
-    savePrefs();if(window.pushPrivate)pushPrivate();renderOverallScoreControls();render();
-  });
-  el.addEventListener('click',function(ev){
-    var b=ev.target.closest&&ev.target.closest('[data-score-list-reset]');if(!b)return;
-    if(prefs.scoreListOverrides)delete prefs.scoreListOverrides[overallScoreListId];
     savePrefs();if(window.pushPrivate)pushPrivate();renderOverallScoreControls();render();
   });
 })();
