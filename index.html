@@ -726,20 +726,32 @@ function scoreCategoryIncluded(catId,catalogId){
   return !(p.scoreExcludedCategories&&p.scoreExcludedCategories[catId]);
 }
 function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCategory(dim,entry),u&&u.id)}
-function scoreBasisNote(){
-  var cats=scoreCategories();
-  var included=cats.filter(function(c){return scoreCategoryIncluded(c.id)});
+function scoreBasisNote(u){
+  /* Per-saga note lists only categories that saga actually has (enabled,
+     non-empty sublists): Marvel with Movies+Scripture selected globally
+     reads "Movies only", never Scripture. No argument = global note. */
+  var cats;
+  if(u){
+    var present={};
+    (u.dimensions||[]).forEach(function(d){
+      if(!dimEnabled(u.id,d.id))return;
+      (d.entries||[]).forEach(function(e){present[scoreCategory(d,e)]=1});
+    });
+    cats=scoreCategories().filter(function(c){return present[c.id]});
+  }else cats=scoreCategories();
+  var included=cats.filter(function(c){return scoreCategoryIncluded(c.id,u&&u.id)});
   var overrides=(typeof prefs!=='undefined'&&prefs&&prefs.scoreListOverrides)?prefs.scoreListOverrides:{};
   var exceptions=[];
-  Object.keys(overrides).forEach(function(listId){
-    var u=(typeof universes!=='undefined'?universes:[]).filter(function(x){return x.id===listId})[0];
+  if(!u)Object.keys(overrides).forEach(function(listId){
+    var lu=(typeof universes!=='undefined'?universes:[]).filter(function(x){return x.id===listId})[0];
     var parts=Object.keys(overrides[listId]||{}).map(function(cat){
       return (overrides[listId][cat]?'+':'no ')+scoreCategoryName(cat);
     });
-    if(parts.length)exceptions.push((u?u.name:listId)+': '+parts.join(', '));
+    if(parts.length)exceptions.push((lu?lu.name:listId)+': '+parts.join(', '));
   });
   var basis;
   if(!included.length)basis=exceptions.length?'no categories for all lists':'no categories included';
+  else if(u)basis=included.length===1?included[0].name+' only':included.map(function(c){return c.name}).join(', ');
   else if(included.length===cats.length)basis='All categories';
   else if(included.length===1)basis=included[0].name+' only';
   else if(cats.length-included.length<=3)basis='All except '+cats.filter(function(c){return !scoreCategoryIncluded(c.id)}).map(function(c){return c.name}).join(', ');
@@ -2097,7 +2109,7 @@ function render(){
   document.getElementById('summary').innerHTML='<p class="muted" style="margin-bottom:2px">'
     +esc((u.domains||[]).map(domainName).join(' · '))+': '+esc(u.description)+'</p>'
     +'<div><span class="big">'+uStat.pct+'%</span> <span class="muted">of '+esc(u.name)+' \u00b7 '+uStat.done+'/'+uStat.total+' included in score \u00b7 '+uStat.runs+'\u00d7 \u00b7 \u2605 '+uStat.score.toLocaleString()
-    +(excludedTotal?' \u00b7 '+excludedChecked+' checked of '+excludedTotal+' not in score':'')+'<br>'+esc(scoreBasisNote())+'</span></div>'
+    +(excludedTotal?' \u00b7 '+excludedChecked+' checked of '+excludedTotal+' not in score':'')+'<br>'+esc(scoreBasisNote(u))+'</span></div>'
     +'<div class="bar"><i style="width:'+uStat.pct+'%"></i></div>';
   if(isStats){renderStatsView(u,sst,badges)}
   else{document.getElementById('dims').innerHTML=html||'<p class="empty">No sublists on. Turn sublists on in Settings &gt; List Controls &gt; Your Lists'+(showEmptyLists()?'':' (empty sublists are hidden; turn on Show empty lists / sublists there to see them)')+'.</p>';if(columnsMode)syncTableScrollbars();markIndeterminate()}
