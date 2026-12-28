@@ -326,7 +326,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
       <summary><span class="sum-title"><span class="ms" aria-hidden="true">tune</span> List Controls</span></summary>
       <details class="setsec" id="settings-your-lists">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">checklist</span> Your Lists</span></summary>
-        <p class="muted">The checked lists show by default. Add or remove lists here. Open <strong>Sublists</strong> under a checked list to turn its sublists (dimensions) on or off, or join them into one timeline.</p>
+        <p class="muted">The checked lists show by default. Add or remove lists here. Open <strong>Sublists</strong> under a checked list to turn its sublists (dimensions) on or off, or join them into one timeline, and pick a list version (default: current).</p>
         <label class="checkline"><input type="checkbox" id="select-all-lists"> <span>Select all lists <span class="muted" id="select-all-lists-count"></span></span></label>
         <label class="checkline"><input type="checkbox" id="select-all-sublists"> <span>Select all sublists (every list) <span class="muted" id="select-all-sublists-count"></span></span></label>
         <label class="checkline"><input type="checkbox" id="pref-show-empty-lists"> <span>Show empty lists / sublists (e.g. Marvel Short Stories)</span></label>
@@ -446,7 +446,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p class="muted">Filter catalogs by domain; progress never double-counts.</p>
     <div class="domains" id="domains"></div>
   </details>
-  <details class="dim"><summary class="sechead"><h2><span class="ms" aria-hidden="true">menu_book</span> Dictionary</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary><p><b>Domain</b>: broad area. <b>Catalog</b>: shared master set for a topic, the denominator. <b>List</b>: your selected catalog / your copy to track. <b>Dimension / Sublist</b>: slice inside catalog (e.g. Marvel Movies, Books, Short Stories; an album's songs and a book's chapters are entry sublists). Sublists can be turned on/off or joined into a timeline in List Controls. <b>Item/Entry</b>: one thing to complete. <b>Progression</b>: your % complete.</p></details><details class="dim" id="cookie-info" aria-label="Cookie info">
+  <details class="dim"><summary class="sechead"><h2><span class="ms" aria-hidden="true">menu_book</span> Dictionary</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary><p><b>Domain</b>: broad area. <b>Catalog</b>: shared master set for a topic, the denominator. <b>List</b>: your selected catalog / your copy to track. <b>Dimension / Sublist</b>: slice inside catalog (e.g. Marvel Movies, Books, Short Stories; an album's songs and a book's chapters are entry sublists). Sublists can be turned on/off or joined into a timeline in List Controls. <b>Item/Entry</b>: one thing to complete. <b>List version</b>: a dated revision of a catalog (e.g. Marvel v2 split Movies from TV / Streaming); pick a version in List Controls, default is current, progress carries across versions. <b>Progression</b>: your % complete.</p></details><details class="dim" id="cookie-info" aria-label="Cookie info">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">cookie</span> Cookie Info</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Progression uses cookies only to keep you signed in (if you sign in with Google or Facebook) and browser storage for your checklist. No ad or tracking cookies.</p>
     <p><button class="btn" type="button" id="menu-privacy"><span class="ms" aria-hidden="true">privacy_tip</span> Cookie &amp; privacy info</button></p>
@@ -636,11 +636,72 @@ function visibleUniverses(){return universes.filter(function(u){return inDomain(
    prefs.hiddenDimensions: {"catalog/dimension":true} = sublist off (default: all on).
    prefs.joinedLists: {"catalog":"timeline"|"all"} = join sublists into one list.
    prefs.showEmptyLists / albumsBySong / booksByChapter: booleans, default off.
-   Progress keys are unchanged by joining: catalog/dimension/entry. */
+   Progress keys are unchanged by joining: catalog/dimension/entry.
+   List versioning: each catalog has version (current) + versions[] in its
+   manifest; prefs.listVersions {"catalog":n} selects a version (default:
+   current). A version may mergeDimensions (e.g. Marvel v1 recombines
+   Movies + TV / Streaming into the old combined sublist); entries keep
+   their canonical _dimId so progress keys never change across versions.
+   keyAliases migrates legacy keys (marvel/movies-tv/<id>) to the split
+   dimensions (marvel/movies/<id>, marvel/tv-streaming/<id>). */
 function catalogEntryCount(u){return (u.dimensions||[]).reduce(function(a,d){return a+((d.entries||[]).length)},0)}
 function showEmptyLists(){return typeof prefs!=='undefined'&&!!prefs&&prefs.showEmptyLists===true}
 function dimEnabled(uId,dimId){return !(typeof prefs!=='undefined'&&prefs&&prefs.hiddenDimensions&&prefs.hiddenDimensions[uId+'/'+dimId])}
 function visibleDimensions(u){return (u.dimensions||[]).filter(function(d){return dimEnabled(u.id,d.id)&&((d.entries||[]).length>0||showEmptyLists())})}
+function catalogVersions(u){return (u.versions&&u.versions.length)?u.versions:[{version:u.version||1,label:'Version '+(u.version||1)+' (current)'}]}
+function currentListVersion(u){return u.version||catalogVersions(u)[catalogVersions(u).length-1].version}
+function selectedListVersion(u){var v=(typeof prefs!=='undefined'&&prefs&&prefs.listVersions)?Number(prefs.listVersions[u.id]):NaN;return catalogVersions(u).some(function(x){return x.version===v})?v:currentListVersion(u)}
+function applyListVersion(u){
+  if(!u._baseDimensions)u._baseDimensions=u.dimensions||[];
+  var def=catalogVersions(u).filter(function(x){return x.version===selectedListVersion(u)})[0]||{};
+  var dims=u._baseDimensions.slice();
+  (def.mergeDimensions||[]).forEach(function(m){
+    var from=dims.filter(function(d){return (m.from||[]).indexOf(d.id)!==-1});
+    if(from.length<2)return;
+    var entries=[];
+    from.forEach(function(d){(d.entries||[]).forEach(function(e){var c=Object.assign({},e);c._dimId=e._dimId||d.id;c._dimName=e._dimName||d.name;entries.push(c)})});
+    entries.sort(function(a,b){var ya=(a.year==null?99999:Number(a.year)),yb=(b.year==null?99999:Number(b.year));if(ya!==yb)return ya-yb;return String(a.title).localeCompare(String(b.title))});
+    var merged={id:m.id,name:m.name,description:'Combined sublist from '+u.name+' list version '+def.version+' ('+from.map(function(d){return d.name}).join(' + ')+'). Checking an item here updates its current sublist.',entries:entries};
+    var idx=dims.indexOf(from[0]);
+    dims=dims.filter(function(d){return from.indexOf(d)===-1});
+    dims.splice(idx,0,merged);
+  });
+  u.dimensions=dims;
+  return u;
+}
+function applyListVersions(){if(typeof universes!=='undefined')universes.forEach(applyListVersion)}
+function legacyKeyTarget(k){
+  if(typeof universes==='undefined')return null;
+  var parts=String(k).split('/');if(parts.length<3)return null;
+  var u=universes.filter(function(x){return x.id===parts[0]})[0];if(!u)return null;
+  var alias=(u.keyAliases||[]).filter(function(a){return a.from===parts[1]})[0];if(!alias)return null;
+  var dims=u._baseDimensions||u.dimensions||[];
+  for(var i=0;i<dims.length;i++){
+    if((alias.to||[]).indexOf(dims[i].id)===-1)continue;
+    if((dims[i].entries||[]).some(function(e){return e.id===parts[2]}))return [parts[0],dims[i].id].concat(parts.slice(2)).join('/');
+  }
+  return null;
+}
+function migrateLegacyKeys(map){
+  if(!map||typeof map!=='object')return map;
+  Object.keys(map).forEach(function(k){
+    var nk=legacyKeyTarget(k);
+    if(nk&&nk!==k){if(map[k]&&!map[nk])map[nk]=map[k];delete map[k]}
+  });
+  return map;
+}
+function migrateHiddenDimensions(){
+  if(typeof prefs==='undefined'||!prefs||!prefs.hiddenDimensions||typeof universes==='undefined')return;
+  universes.forEach(function(u){(u.keyAliases||[]).forEach(function(a){
+    if(prefs.hiddenDimensions[u.id+'/'+a.from]){(a.to||[]).forEach(function(d){prefs.hiddenDimensions[u.id+'/'+d]=true});delete prefs.hiddenDimensions[u.id+'/'+a.from]}
+  })});
+}
+(function(){ /* migrate own saved progress/meta once on load */
+  if(typeof progress==='undefined'||typeof meta==='undefined')return;
+  var before=Object.keys(progress).length+Object.keys(meta).length;
+  migrateLegacyKeys(progress);migrateLegacyKeys(meta);
+  try{localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}
+})();
 function joinMode(uId){var m=(typeof prefs!=='undefined'&&prefs&&prefs.joinedLists)?prefs.joinedLists[uId]:'';return (m==='timeline'||m==='all')?m:''}
 /* Default joined template: Movies, TV / Streaming, Books, Comic Books / Graphic Novels, Short Stories. */
 var TIMELINE_DIM_RE=/(movie|film|tv|streaming|book|comic|graphic|short-stor|novel)/i;
@@ -704,6 +765,7 @@ var ICONS={
  'movies':'movie',
  'movies-tv':'movie',
  'tv':'live_tv',
+ 'tv-streaming':'live_tv',
  'books':'menu_book',
  'comic-books':'auto_stories',
  'video-games':'sports_esports',
@@ -720,8 +782,8 @@ function dimIcon(id){
 
 /* ---- stats + badges (computed from progress; nothing stored) ---- */
 function computeStats(progressMap,metaMap){
-  var source=progressMap||progress;
-  var mSource=metaMap||meta;
+  var source=migrateLegacyKeys(Object.assign({},progressMap||progress));
+  var mSource=migrateLegacyKeys(Object.assign({},metaMap||meta));
   var per={}, totalDone=0, totalRuns=0, maxTimes=0, datedCount=0, fullDatedCount=0, score=0, byDimType={}, universesTouched=0, dimTypesTouched={};
   universes.forEach(function(u){
     var tot=0,done=0,uRuns=0,uScore=0,dims={};
@@ -729,7 +791,7 @@ function computeStats(progressMap,metaMap){
       if(!dimEnabled(u.id,dim.id))return;
       var d=0,dRuns=0;
       dim.entries.forEach(function(e){
-        var k=key(u.id,dim.id,e.id);
+        var k=key(u.id,e._dimId||dim.id,e.id);
         if(!source[k])return;
         d++;
         var im=mSource[k];
@@ -1407,9 +1469,9 @@ function renderRecommendations(){
     if(enabled&&enabled.indexOf(u.id)===-1)return;
     u.dimensions.forEach(function(dim){
       var entries=dim.entries.slice().sort(function(a,b){return (a.order||0)-(b.order||0)});
-      var myDone=entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
+      var myDone=entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
       entries.forEach(function(e,idx){
-        var k=key(u.id,dim.id,e.id);
+        var k=key(u.id,e._dimId||dim.id,e.id);
         if(progress[k])return;
         var groupDone=counts[k]||0;
         var score=0,reason='';
@@ -1794,7 +1856,7 @@ function renderStatsView(u,st,badges){
         raw.split(';').map(function(x){return x.trim()}).filter(Boolean).forEach(function(val){
           if(!buckets[val]){buckets[val]={done:0,total:0};order.push(val)}
           buckets[val].total++;
-          if(progress[key(u.id,dim.id,e.id)])buckets[val].done++;
+          if(progress[key(u.id,e._dimId||dim.id,e.id)])buckets[val].done++;
         });
       });
     });
@@ -1808,7 +1870,7 @@ function renderStatsView(u,st,badges){
   u.dimensions.forEach(function(dim){
     dim.entries.forEach(function(e){
       if(!Array.isArray(e.mappings)||!e.mappings.length)return;
-      var isDone=!!progress[key(u.id,dim.id,e.id)];
+      var isDone=!!progress[key(u.id,e._dimId||dim.id,e.id)];
       e.mappings.forEach(function(mp){
         mapTotal++;
         if(isDone)mapDone++;
@@ -1874,7 +1936,7 @@ function render(){
   document.querySelectorAll('#dims details.dim[data-dim-card]').forEach(function(el){openDims[el.dataset.dimCard]=el.open});
   var tot=0,done=0,html='';
   visibleDimensions(u).forEach(function(dim){
-    tot+=dim.entries.length;done+=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
+    tot+=dim.entries.length;done+=dim.entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
   });
   displayDimensions(u).forEach(function(dim){
     var dDone=dim.entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
@@ -2445,7 +2507,7 @@ function makeCsv(){
   rows.push(['profile','profile_id',profileId,'','','','','','','','','','']);
   var lookup={};
   universes.forEach(function(u){u.dimensions.forEach(function(dim){dim.entries.forEach(function(e){
-    lookup[key(u.id,dim.id,e.id)]={catalog:u,dimension:dim,entry:e};
+    lookup[key(u.id,e._dimId||dim.id,e.id)]={catalog:u,dimension:dim,entry:e};
   })})});
   Object.keys(progress).filter(function(k){return progress[k]}).sort().forEach(function(k){
     var hit=lookup[k], im=meta[k]||{};
@@ -2564,7 +2626,7 @@ function shareListText(){
   universes.forEach(function(u){
     var any=false;
     u.dimensions.forEach(function(dim){
-      var done=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]});
+      var done=dim.entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]});
       if(!done.length)return;
       if(!any){lines.push('',''+u.name);any=true}
       lines.push(dim.name+' ('+done.length+'/'+dim.entries.length+'):');
@@ -2619,7 +2681,7 @@ var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scri
 var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney','pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -2651,12 +2713,20 @@ function initCatalogPrefs(){
   applyCatalogOrder();
   prefs.enabledCatalogs=(prefs.enabledCatalogs||[]).filter(function(id){return universes.some(function(u){return u.id===id})});
   if(prefs.enabledCatalogs.length<5)prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
+  migrateHiddenDimensions();
+  applyListVersions();
   savePrefs();
 }
 initCatalogPrefs();
+function listVersionHtml(u){
+  var sel=selectedListVersion(u),cur=currentListVersion(u);
+  var def=catalogVersions(u).filter(function(x){return x.version===sel})[0]||{};
+  return '<label style="display:block;margin:4px 0 4px 28px">List version <select data-list-version="'+esc(u.id)+'" aria-label="List version for '+esc(u.name)+'">'
+    +catalogVersions(u).map(function(v){return '<option value="'+v.version+'"'+(v.version===sel?' selected':'')+'>'+esc(v.label||('Version '+v.version))+(v.version===cur?'':'')+'</option>'}).join('')
+    +'</select>'+(def.notes?' <span class="muted">'+esc(def.notes)+'</span>':'')+'</label>';
+}
 function sublistControlsHtml(u){
   var dims=u.dimensions||[];
-  if(dims.length<2&&!dims.some(function(d){return !(d.entries||[]).length}))return '';
   var onDims=dims.filter(function(d){return dimEnabled(u.id,d.id)}).length;
   var mode=joinMode(u.id);
   var rows=dims.map(function(d){
@@ -2671,7 +2741,7 @@ function sublistControlsHtml(u){
     +'<option value="timeline"'+(mode==='timeline'?' selected':'')+'>Joined: Timeline (Movies, TV / Streaming, Books, Comics / Graphic Novels, Short Stories)</option>'
     +'<option value="all"'+(mode==='all'?' selected':'')+'>Joined: All sublists</option></select></label>':'';
   var allRow='<label class="checkline" style="margin-left:28px"><input type="checkbox" data-sublist-all="'+esc(u.id)+'" '+(onDims===dims.length?'checked':'')+(onDims>0&&onDims<dims.length?' data-indeterminate="1"':'')+'> <span><strong>Select all sublists</strong></span></label>';
-  return '<details class="sublists" style="margin:0 0 6px 28px"><summary>Sublists <span class="muted" data-sub-summary="'+esc(u.id)+'">('+onDims+' of '+dims.length+' on'+(mode?', joined: '+mode:'')+')</span></summary>'+join+allRow+rows+'</details>';
+  return '<details class="sublists" style="margin:0 0 6px 28px"><summary>Sublists <span class="muted" data-sub-summary="'+esc(u.id)+'">('+onDims+' of '+dims.length+' on'+(mode?', joined: '+mode:'')+', v'+selectedListVersion(u)+')</span></summary>'+listVersionHtml(u)+join+allRow+rows+'</details>';
 }
 function matchingCatalogs(){
   var q=((document.getElementById('catalog-filter')||{}).value||'').trim().toLowerCase();
@@ -2717,7 +2787,7 @@ function renderCatalogEnabled(){
       +items.map(function(u){
         var on=prefs.enabledCatalogs.indexOf(u.id)!==-1;
         var total=visibleDimensions(u).reduce(function(s,d){return s+((d.entries||[]).length)},0);
-        return '<label class="checkline"><input type="checkbox" data-enable="'+esc(u.id)+'" '+(on?'checked':'')+'> <span>'+esc(u.name)+(ABBR[u.id]&&ABBR[u.id]!==u.name?' <span class="muted">('+esc(ABBR[u.id])+')</span>':'')+' <span class="muted">· '+total+' items</span></span></label>'
+        return '<label class="checkline"><input type="checkbox" data-enable="'+esc(u.id)+'" '+(on?'checked':'')+'> <span>'+esc(u.name)+(ABBR[u.id]&&ABBR[u.id]!==u.name?' <span class="muted">('+esc(ABBR[u.id])+')</span>':'')+' <span class="muted">· '+total+' items · v'+selectedListVersion(u)+'</span></span></label>'
           +(on?sublistControlsHtml(u):'');
       }).join('')+'</details>';
   }).join('')||'<p class="muted">No lists match that search.</p>';
@@ -2740,6 +2810,15 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
     prefs.hiddenDimensions=prefs.hiddenDimensions||{};
     if(ev.target.checked)delete prefs.hiddenDimensions[sub];else prefs.hiddenDimensions[sub]=true;
     savePrefs();if(window.pushPrivate)pushPrivate();syncSelectAll();render();return;
+  }
+  var verId=ev.target.dataset&&ev.target.dataset.listVersion;
+  if(verId){
+    prefs.listVersions=prefs.listVersions||{};
+    var vu=universes.filter(function(x){return x.id===verId})[0];
+    if(vu&&Number(ev.target.value)===currentListVersion(vu))delete prefs.listVersions[verId];
+    else prefs.listVersions[verId]=Number(ev.target.value);
+    applyListVersions();
+    savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render();return;
   }
   var joinId=ev.target.dataset&&ev.target.dataset.joinLists;
   if(joinId){
@@ -3055,7 +3134,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';savePrefs();refreshAuth();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
         if(d.profile){Object.assign(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
