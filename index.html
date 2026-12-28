@@ -326,7 +326,12 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
       <summary><span class="sum-title"><span class="ms" aria-hidden="true">tune</span> List Controls</span></summary>
       <details class="setsec" id="settings-your-lists">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">checklist</span> Your Lists</span></summary>
-        <p class="muted">The checked lists show by default. Add or remove lists here.</p>
+        <p class="muted">The checked lists show by default. Add or remove lists here. Open <strong>Sublists</strong> under a checked list to turn its sublists (dimensions) on or off, or join them into one timeline.</p>
+        <label class="checkline"><input type="checkbox" id="select-all-lists"> <span>Select all lists <span class="muted" id="select-all-lists-count"></span></span></label>
+        <label class="checkline"><input type="checkbox" id="select-all-sublists"> <span>Select all sublists (every list) <span class="muted" id="select-all-sublists-count"></span></span></label>
+        <label class="checkline"><input type="checkbox" id="pref-show-empty-lists"> <span>Show empty lists / sublists (e.g. Marvel Short Stories)</span></label>
+        <label class="checkline"><input type="checkbox" id="pref-albums-by-song"> <span>Albums by song (song sublist under each album)</span></label>
+        <label class="checkline"><input type="checkbox" id="pref-books-by-chapter"> <span>Books by chapter (chapter sublist under each book)</span></label>
         <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
         <p><input type="search" id="catalog-filter" placeholder="Search lists to add… (e.g. Radiohead, Bach, Saga)" aria-label="Search lists to add" style="width:100%;padding:8px"></p><div id="catalog-enabled"></div>
       </details>
@@ -353,7 +358,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
         <details><summary>Required format</summary><pre style="white-space:pre-wrap">JSON:
 {"name":"My List","category":"Saga","description":"Optional",
  "dimensions":[{"name":"Books","items":[
-   {"title":"First Book","year":2001},
+   {"title":"First Book","year":2001,"chapters":[{"title":"Chapter 1"}]},
    {"title":"Second Book","year":2003}]}]}
 
 CSV (header required):
@@ -441,7 +446,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p class="muted">Filter catalogs by domain; progress never double-counts.</p>
     <div class="domains" id="domains"></div>
   </details>
-  <details class="dim"><summary class="sechead"><h2><span class="ms" aria-hidden="true">menu_book</span> Dictionary</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary><p><b>Domain</b>: broad area. <b>Catalog</b>: shared master set for a topic, the denominator. <b>List</b>: your selected catalog / your copy to track. <b>Dimension</b>: slice inside catalog. <b>Item/Entry</b>: one thing to complete. <b>Progression</b>: your % complete.</p></details><details class="dim" id="cookie-info" aria-label="Cookie info">
+  <details class="dim"><summary class="sechead"><h2><span class="ms" aria-hidden="true">menu_book</span> Dictionary</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary><p><b>Domain</b>: broad area. <b>Catalog</b>: shared master set for a topic, the denominator. <b>List</b>: your selected catalog / your copy to track. <b>Dimension / Sublist</b>: slice inside catalog (e.g. Marvel Movies, Books, Short Stories; an album's songs and a book's chapters are entry sublists). Sublists can be turned on/off or joined into a timeline in List Controls. <b>Item/Entry</b>: one thing to complete. <b>Progression</b>: your % complete.</p></details><details class="dim" id="cookie-info" aria-label="Cookie info">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">cookie</span> Cookie Info</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Progression uses cookies only to keep you signed in (if you sign in with Google or Facebook) and browser storage for your checklist. No ad or tracking cookies.</p>
     <p><button class="btn" type="button" id="menu-privacy"><span class="ms" aria-hidden="true">privacy_tip</span> Cookie &amp; privacy info</button></p>
@@ -626,7 +631,64 @@ var currentDomain='all';
 var current=universes.length?universes[0].id:null;
 function domainName(id){var d=domains.filter(function(x){return x.id===id})[0];return d?d.name:id}
 function inDomain(u){return currentDomain==='all'||(u.domains||[]).indexOf(currentDomain)!==-1}
-function visibleUniverses(){return universes.filter(function(u){return inDomain(u)&&(typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1)})}
+function visibleUniverses(){return universes.filter(function(u){return inDomain(u)&&(typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1)&&(showEmptyLists()||catalogEntryCount(u)>0)})}
+/* ---- List Controls: sublists (dimensions), joined lists, empty lists ----
+   prefs.hiddenDimensions: {"catalog/dimension":true} = sublist off (default: all on).
+   prefs.joinedLists: {"catalog":"timeline"|"all"} = join sublists into one list.
+   prefs.showEmptyLists / albumsBySong / booksByChapter: booleans, default off.
+   Progress keys are unchanged by joining: catalog/dimension/entry. */
+function catalogEntryCount(u){return (u.dimensions||[]).reduce(function(a,d){return a+((d.entries||[]).length)},0)}
+function showEmptyLists(){return typeof prefs!=='undefined'&&!!prefs&&prefs.showEmptyLists===true}
+function dimEnabled(uId,dimId){return !(typeof prefs!=='undefined'&&prefs&&prefs.hiddenDimensions&&prefs.hiddenDimensions[uId+'/'+dimId])}
+function visibleDimensions(u){return (u.dimensions||[]).filter(function(d){return dimEnabled(u.id,d.id)&&((d.entries||[]).length>0||showEmptyLists())})}
+function joinMode(uId){var m=(typeof prefs!=='undefined'&&prefs&&prefs.joinedLists)?prefs.joinedLists[uId]:'';return (m==='timeline'||m==='all')?m:''}
+/* Default joined template: Movies, TV / Streaming, Books, Comic Books / Graphic Novels, Short Stories. */
+var TIMELINE_DIM_RE=/(movie|film|tv|streaming|book|comic|graphic|short-stor|novel)/i;
+function isTimelineDim(dim){return TIMELINE_DIM_RE.test(dim.id+' '+dim.name)}
+function displayDimensions(u){
+  var dims=visibleDimensions(u),mode=joinMode(u.id);
+  if(!mode||dims.length<2)return dims;
+  var joined=dims.filter(function(d){return mode==='all'||isTimelineDim(d)});
+  if(joined.length<2)return dims;
+  var rest=dims.filter(function(d){return joined.indexOf(d)===-1});
+  var entries=[];
+  joined.forEach(function(d){d.entries.forEach(function(e){var c=Object.assign({},e);c._dimId=d.id;c._dimName=d.name;entries.push(c)})});
+  entries.sort(function(a,b){
+    var ya=(a.year==null?99999:Number(a.year)),yb=(b.year==null?99999:Number(b.year));
+    if(ya!==yb)return ya-yb;
+    if((a.order||0)!==(b.order||0))return (a.order||0)-(b.order||0);
+    return String(a.title).localeCompare(String(b.title));
+  });
+  var counts=joined.filter(function(d){return d.entries.length>0||showEmptyLists()}).map(function(d){return d.name+' ('+d.entries.length+')'}).join(' \u00b7 ');
+  var pseudo={id:'__joined-'+mode,name:(mode==='timeline'?u.name+' Timeline':u.name+' (all sublists joined)'),
+    description:'Joined '+(mode==='timeline'?'timeline template (Movies, TV / Streaming, Books, Comic Books / Graphic Novels, Short Stories)':'list')+': '+counts+'. Checking an item here updates its original sublist.',
+    entries:entries,joined:true};
+  return [pseudo].concat(rest);
+}
+/* Entry sublists: albums by song, books by chapter.
+   Real data: entry.tracks / entry.chapters / entry.subitems = [{id,title}].
+   Without data the sublist still shows (empty) when its toggle is on. */
+function entrySublist(u,dim,e){
+  var kind=null,label='',items=null;
+  if(Array.isArray(e.tracks)||e.type==='album'||dim.id==='albums'||e._dimId==='albums'){kind='songs';label='Songs';items=e.tracks}
+  else if(Array.isArray(e.chapters)||e.type==='book'||dim.id==='books'||e._dimId==='books'){kind='chapters';label='Chapters';items=e.chapters}
+  else if(Array.isArray(e.subitems)){kind='subitems';label='Sublist';items=e.subitems}
+  if(!kind)return null;
+  var on=(typeof prefs!=='undefined'&&prefs)&&((kind==='songs'&&prefs.albumsBySong)||(kind==='chapters'&&prefs.booksByChapter)||kind==='subitems');
+  if(!on)return null;
+  return {kind:kind,label:label,items:Array.isArray(items)?items:[]};
+}
+function entrySublistHtml(u,dim,e){
+  var sub=entrySublist(u,dim,e);if(!sub)return '';
+  var base=key(u.id,e._dimId||dim.id,e.id);
+  var done=sub.items.filter(function(c){return progress[base+'/'+c.id]}).length;
+  var body=sub.items.length?'<ul>'+sub.items.map(function(c){
+      var k=base+'/'+c.id;
+      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(c.title||c.id)+'</label></div><span class="year">'+(c.year||'')+'</span></li>';
+    }).join('')+'</ul>'
+    :'<p class="empty">No '+sub.label.toLowerCase()+' added yet; this sublist is waiting for its first contribution.</p>';
+  return '<details class="sublist" style="margin:2px 0 6px 28px"><summary>'+esc(sub.label)+' <span class="muted">\u00b7 '+done+' / '+sub.items.length+'</span></summary>'+body+'</details>';
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function stampDone(k){var t=todayStr(),m=Object.assign({},meta[k]);if(!(Number(m.times)>=1))m.times=1;if(!m.firstDate)m.firstDate=t;if(!m.lastDate)m.lastDate=t;meta[k]=m}
@@ -664,6 +726,7 @@ function computeStats(progressMap,metaMap){
   universes.forEach(function(u){
     var tot=0,done=0,uRuns=0,uScore=0,dims={};
     u.dimensions.forEach(function(dim){
+      if(!dimEnabled(u.id,dim.id))return;
       var d=0,dRuns=0;
       dim.entries.forEach(function(e){
         var k=key(u.id,dim.id,e.id);
@@ -1059,7 +1122,7 @@ function parseUpload(text){
   function addItem(dim,title,year){dim=dim||'Items';title=String(title||'').trim();if(!title)return;(dims[dim]=dims[dim]||[]).push({id:slugify(title)+'-'+(dims[dim].length+1),title:title,year:year?parseInt(year,10)||null:null,type:'item',order:dims[dim].length+1})}
   if(text[0]==='{'){var j=JSON.parse(text);name=j.name;desc=j.description||'';
     cat=CATMAP[String(j.category||'Saga').toLowerCase()]||null;if(!cat)throw new Error('category must be Saga, Scripture, Topic, Place, Music, Board Games, or TV / Streaming.');
-    (j.dimensions||[]).forEach(function(d){(d.items||d.entries||[]).forEach(function(it){addItem(d.name,it.title,it.year)})});
+    (j.dimensions||[]).forEach(function(d){(d.items||d.entries||[]).forEach(function(it){addItem(d.name,it.title,it.year);var arr=dims[d.name||'Items'];var made=arr[arr.length-1];['tracks','chapters','subitems'].forEach(function(k){if(Array.isArray(it[k]))made[k]=it[k].map(function(c,i){return{id:c.id||slugify(c.title||k)+'-'+(i+1),title:c.title||String(c),year:c.year||null}})})})});
     if(!Object.keys(dims).length&&(j.items||j.entries)){(j.items||j.entries).forEach(function(it){addItem('Items',it.title,it.year)})}
   }else if(/^list_name\s*,/i.test(text)){var lines=text.split(/\r?\n/).slice(1);
     lines.forEach(function(ln){if(!ln.trim())return;var p=ln.split(',').map(function(x){return x.trim()});
@@ -1551,7 +1614,7 @@ function renderTabs(st){
   var vis=sortedVisibleUniverses(st);
   document.getElementById('tabs').innerHTML=vis.length?vis.map(function(u){
     var lbl=(typeof prefs!=='undefined'&&prefs.labelMode==='abbr'&&ABBR[u.id])?ABBR[u.id]:((typeof prefs!=='undefined'&&prefs.labelMode==='both'&&ABBR[u.id]&&ABBR[u.id]!==u.name)?u.name+' ('+ABBR[u.id]+')':u.name);
-    return '<button data-u="'+esc(u.id)+'" aria-selected="'+(u.id===current)+'" title="'+esc(u.name)+'">'+esc(lbl)+'</button>';
+    return '<button data-u="'+esc(u.id)+'" aria-selected="'+(u.id===current)+'" title="'+esc(u.name)+' - Source: '+esc(u.category||u.domain||'Catalog')+'">'+esc(lbl)+' <small class="muted">'+esc(u.category||'')+'</small></button>';
   }).join('')+'<button data-add-more="1" aria-selected="false" title="Add more lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button>':'<span class="muted">None selected, see Settings</span>';
 }
 function entryMatches(e,q){
@@ -1573,7 +1636,7 @@ function dimColKeys(dim){
 }
 var sortState={dim:null,col:null,dir:1};
 function colSortVal(e,uId,dimId,col){
-  var k=key(uId,dimId,e.id), im=meta[k]||{};
+  var k=key(uId,e._dimId||dimId,e.id), im=meta[k]||{};
   if(col==='__done')return progress[k]?1:0;
   if(col==='__title')return e.title||'';
   if(col==='__year')return e.year!=null?Number(e.year):'';
@@ -1617,8 +1680,8 @@ function syncTableScrollbars(){
 window.addEventListener('resize',syncTableScrollbars);
 function markIndeterminate(){document.querySelectorAll('[data-indeterminate]').forEach(function(el){el.indeterminate=true})}
 function selectAllHtml(u,dim){
-  if(dim.entries.length<=5)return '';
-  var done=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
+  if(dim.joined||dim.entries.length<=5)return '';
+  var done=dim.entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
   return '<label class="checkline" style="text-transform:none;letter-spacing:0"><input type="checkbox" data-select-all="'+esc(u.id+'/'+dim.id)+'" '+(done===dim.entries.length?'checked':'')+(done>0&&done<dim.entries.length?' data-indeterminate="1"':'')+' aria-label="Select all in '+esc(dim.name)+'"> <span>'+(done===dim.entries.length?'Deselect all':'Select all')+' ('+dim.entries.length+')</span></label>';
 }
 function renderDimContent(u,dim,filtered){
@@ -1639,10 +1702,10 @@ function renderDimContent(u,dim,filtered){
       if(e.group&&e.group!==lastGroup){
         lastGroup=e.group;
         var ge=dim.entries.filter(function(x){return x.group===e.group});
-        var gd=ge.filter(function(x){return progress[key(u.id,dim.id,x.id)]}).length;
+        var gd=ge.filter(function(x){return progress[key(u.id,x._dimId||dim.id,x.id)]}).length;
         groupHtml='<li class="grouphead">'+esc(e.group)+' <span class="muted">· '+gd+' / '+ge.length+' seasons</span></li>';
       }
-      var k=key(u.id,dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
+      var k=key(u.id,e._dimId||dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
       var times=Number(im.times)||0;
       var metaHtml=detailsMode?('<div class="item-meta">'
         +'<label>First Completion <input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></label>'
@@ -1653,7 +1716,8 @@ function renderDimContent(u,dim,filtered){
         +'<div class="item-main"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)
         +(e.contentRating?' <span class="tag" title="Content rating">'+esc(e.contentRating)+'</span>':'')+(e.format?' <span class="tag">'+esc(e.format)+'</span>':'')
         +(times>1?' <span class="times-pill">×'+times+'</span>':'')
-        +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'+metaHtml+'</div>'
+        +(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')
+        +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'+metaHtml+entrySublistHtml(u,dim,e)+'</div>'
         +'<span class="year">'+(e.year||'')+'</span></li>';
     }).join('');
     return head+'<ul>'+rows+'</ul>';
@@ -1673,13 +1737,13 @@ function renderDimContent(u,dim,filtered){
     if(e.group&&e.group!==lastGroupAdv){
       lastGroupAdv=e.group;
       var ge2=dim.entries.filter(function(x){return x.group===e.group});
-      var gd2=ge2.filter(function(x){return progress[key(u.id,dim.id,x.id)]}).length;
+      var gd2=ge2.filter(function(x){return progress[key(u.id,x._dimId||dim.id,x.id)]}).length;
       groupRow='<tr class="grouprow"><td colspan="99">'+esc(e.group)+' <span class="muted">· '+gd2+' / '+ge2.length+' seasons</span></td></tr>';
     }
-    var k=key(u.id,dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
+    var k=key(u.id,e._dimId||dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
     var times=Number(im.times)||0;
     var cells='<td><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'" aria-label="'+esc(e.title)+'"></td>'
-      +'<td class="titlecell'+(e.group?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)+(e.contentRating?' <span class="tag">'+esc(e.contentRating)+'</span>':'')+'</label>'
+      +'<td class="titlecell'+(e.group?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)+(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')+(e.contentRating?' <span class="tag">'+esc(e.contentRating)+'</span>':'')+'</label>'+entrySublistHtml(u,dim,e)
       +(times>1?' <span class="times-pill">×'+times+'</span>':'')+'</td>'
       +'<td class="numcell">'+(e.year||'')+'</td>'
       +(hasFormat?'<td>'+(e.format?'<span class="tag">'+esc(e.format)+'</span>':'')+'</td>':'');
@@ -1713,10 +1777,10 @@ function renderStatsView(u,st,badges){
     +'<div class="stats-cards">'
     +'<div class="statbox"><div class="big">'+uStat.done+' / '+uStat.total+'</div><div class="muted">'+uStat.pct+'% complete · '+remaining+' remaining</div></div>'
     +'<div class="statbox"><div class="big">★ '+uStat.score.toLocaleString()+'</div><div class="muted">'+uStat.runs+' completions (incl. repeats)</div></div>'
-    +'<div class="statbox"><div class="big">'+u.dimensions.length+'</div><div class="muted">dimensions in '+esc(u.name)+'</div></div>'
+    +'<div class="statbox"><div class="big">'+visibleDimensions(u).length+'</div><div class="muted">sublists on in '+esc(u.name)+'</div></div>'
     +'</div></details>';
   html+='<details class="dim" open><summary class="sechead"><h2>By Dimension</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
-    +u.dimensions.map(function(dim){
+    +visibleDimensions(u).map(function(dim){
       var d=uStat.dims[dim.id]||{done:0,total:dim.entries.length};
       return statBarHtml(dim.name,d.done,d.total);
     }).join('')+'</details>';
@@ -1809,12 +1873,14 @@ function render(){
   var openDims={};
   document.querySelectorAll('#dims details.dim[data-dim-card]').forEach(function(el){openDims[el.dataset.dimCard]=el.open});
   var tot=0,done=0,html='';
-  u.dimensions.forEach(function(dim){
-    var dDone=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
-    tot+=dim.entries.length;done+=dDone;
+  visibleDimensions(u).forEach(function(dim){
+    tot+=dim.entries.length;done+=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
+  });
+  displayDimensions(u).forEach(function(dim){
+    var dDone=dim.entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
     if(!isStats){
       var filtered=dim.entries.filter(function(e){if(prefs.hideRated&&(e.contentRating==='R'||e.contentRating==='TV-MA'||e.contentRating==='NC-17'))return false;if(prefs.hideMature&&e.contentRating==='M')return false;if(prefs.hideTeen&&(e.contentRating==='T'||e.contentRating==='M'))return false;if(prefs.hideEvil&&e.themes&&(e.themes.indexOf('evil')>=0||e.themes.indexOf('dark')>=0))return false;
-        var isDone=!!progress[key(u.id,dim.id,e.id)];
+        var isDone=!!progress[key(u.id,e._dimId||dim.id,e.id)];
         if(filter==='done'&&!isDone)return false;
         if(filter==='todo'&&isDone)return false;
         return entryMatches(e,q);
@@ -1837,7 +1903,7 @@ function render(){
     +'<div><span class="big">'+pct(done,tot)+'%</span> <span class="muted">of '+esc(u.name)+' · '+done+'/'+tot+' · '+uStat.runs+'× · ★ '+uStat.score.toLocaleString()+'</span></div>'
     +'<div class="bar"><i style="width:'+pct(done,tot)+'%"></i></div>';
   if(isStats){renderStatsView(u,st,badges)}
-  else{document.getElementById('dims').innerHTML=html;if(columnsMode)syncTableScrollbars();markIndeterminate()}
+  else{document.getElementById('dims').innerHTML=html||'<p class="empty">No sublists on. Turn sublists on in Settings &gt; List Controls &gt; Your Lists'+(showEmptyLists()?'':' (empty sublists are hidden; turn on Show empty lists / sublists there to see them)')+'.</p>';if(columnsMode)syncTableScrollbars();markIndeterminate()}
 }
 var colsBtn=document.getElementById('view-advanced'),simpleBtn=document.getElementById('view-simple');
 function syncColsBtn(){
@@ -2553,7 +2619,7 @@ var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scri
 var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney','pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -2588,12 +2654,55 @@ function initCatalogPrefs(){
   savePrefs();
 }
 initCatalogPrefs();
+function sublistControlsHtml(u){
+  var dims=u.dimensions||[];
+  if(dims.length<2&&!dims.some(function(d){return !(d.entries||[]).length}))return '';
+  var onDims=dims.filter(function(d){return dimEnabled(u.id,d.id)}).length;
+  var mode=joinMode(u.id);
+  var rows=dims.map(function(d){
+    var n=(d.entries||[]).length;
+    var extra='';
+    if(d.id==='albums')extra=' <span class="muted">(albums by song: '+(prefs.albumsBySong?'on':'off, toggle above')+')</span>';
+    if(d.id==='books')extra=' <span class="muted">(books by chapter: '+(prefs.booksByChapter?'on':'off, toggle above')+')</span>';
+    return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-sublist="'+esc(u.id+'/'+d.id)+'" '+(dimEnabled(u.id,d.id)?'checked':'')+'> <span>'+esc(d.name)+' <span class="muted">· '+n+' items'+(n?'':' (empty)')+'</span>'+extra+'</span></label>';
+  }).join('');
+  var join=dims.length>1?'<label style="display:block;margin:4px 0 4px 28px">Join sublists <select data-join-lists="'+esc(u.id)+'" aria-label="Join sublists for '+esc(u.name)+'">'
+    +'<option value=""'+(mode===''?' selected':'')+'>Separate sublists</option>'
+    +'<option value="timeline"'+(mode==='timeline'?' selected':'')+'>Joined: Timeline (Movies, TV / Streaming, Books, Comics / Graphic Novels, Short Stories)</option>'
+    +'<option value="all"'+(mode==='all'?' selected':'')+'>Joined: All sublists</option></select></label>':'';
+  var allRow='<label class="checkline" style="margin-left:28px"><input type="checkbox" data-sublist-all="'+esc(u.id)+'" '+(onDims===dims.length?'checked':'')+(onDims>0&&onDims<dims.length?' data-indeterminate="1"':'')+'> <span><strong>Select all sublists</strong></span></label>';
+  return '<details class="sublists" style="margin:0 0 6px 28px"><summary>Sublists <span class="muted" data-sub-summary="'+esc(u.id)+'">('+onDims+' of '+dims.length+' on'+(mode?', joined: '+mode:'')+')</span></summary>'+join+allRow+rows+'</details>';
+}
+function matchingCatalogs(){
+  var q=((document.getElementById('catalog-filter')||{}).value||'').trim().toLowerCase();
+  if(!q)return universes.slice();
+  return universes.filter(function(u){
+    var dn=domainName((u.domains||[])[0]||'');
+    var hay=(u.name+' '+dn+' '+(u.dimensions||[]).map(function(d){return d.name}).join(' ')).toLowerCase();
+    return hay.indexOf(q)!==-1;
+  });
+}
+function syncSelectAll(){
+  var match=matchingCatalogs();
+  var on=match.filter(function(u){return prefs.enabledCatalogs.indexOf(u.id)!==-1}).length;
+  var el=document.getElementById('select-all-lists');
+  if(el){el.checked=match.length>0&&on===match.length;el.indeterminate=on>0&&on<match.length}
+  var c=document.getElementById('select-all-lists-count');
+  if(c)c.textContent='('+on+' of '+match.length+(match.length===universes.length?'':' matching search')+' on)';
+  var totalSub=0,onSub=0;
+  universes.forEach(function(u){(u.dimensions||[]).forEach(function(d){totalSub++;if(dimEnabled(u.id,d.id))onSub++})});
+  var el2=document.getElementById('select-all-sublists');
+  if(el2){el2.checked=totalSub>0&&onSub===totalSub;el2.indeterminate=onSub>0&&onSub<totalSub}
+  var c2=document.getElementById('select-all-sublists-count');
+  if(c2)c2.textContent='('+onSub+' of '+totalSub+' on)';
+}
 function renderCatalogEnabled(){
-  var q=((document.getElementById('catalog-filter')||{}).value||'').toLowerCase();
+  var q=((document.getElementById('catalog-filter')||{}).value||'').trim().toLowerCase();
   var groups={};
   universes.forEach(function(u){
     var dn=domainName((u.domains||[])[0]||'');
-    if(q&&(u.name+' '+dn).toLowerCase().indexOf(q)===-1)return;
+    var hay=(u.name+' '+dn+' '+(u.dimensions||[]).map(function(d){return d.name}).join(' ')).toLowerCase();
+    if(q&&hay.indexOf(q)===-1)return;
     (groups[dn]=groups[dn]||[]).push(u);
   });
   var domainOrder=domains.map(function(d){return d.name});
@@ -2607,18 +2716,70 @@ function renderCatalogEnabled(){
     return '<details open><summary><strong>'+esc(dn)+'</strong> <span class="muted">('+onCount+' of '+items.length+' on)</span></summary>'
       +items.map(function(u){
         var on=prefs.enabledCatalogs.indexOf(u.id)!==-1;
-        var total=(u.dimensions||[]).reduce(function(s,d){return s+((d.entries||[]).length||d.count||0)},0);
-        return '<label class="checkline"><input type="checkbox" data-enable="'+esc(u.id)+'" '+(on?'checked':'')+'> <span>'+esc(u.name)+(ABBR[u.id]&&ABBR[u.id]!==u.name?' <span class="muted">('+esc(ABBR[u.id])+')</span>':'')+' <span class="muted">· '+total+' items</span></span></label>';
+        var total=visibleDimensions(u).reduce(function(s,d){return s+((d.entries||[]).length)},0);
+        return '<label class="checkline"><input type="checkbox" data-enable="'+esc(u.id)+'" '+(on?'checked':'')+'> <span>'+esc(u.name)+(ABBR[u.id]&&ABBR[u.id]!==u.name?' <span class="muted">('+esc(ABBR[u.id])+')</span>':'')+' <span class="muted">· '+total+' items</span></span></label>'
+          +(on?sublistControlsHtml(u):'');
       }).join('')+'</details>';
   }).join('')||'<p class="muted">No lists match that search.</p>';
+  syncSelectAll();markIndeterminate();
 }
 document.getElementById('catalog-filter').addEventListener('input',renderCatalogEnabled);
 document.getElementById('catalog-enabled').addEventListener('change',function(ev){
+  var subAll=ev.target.dataset&&ev.target.dataset.sublistAll;
+  if(subAll){
+    var uu=universes.filter(function(x){return x.id===subAll})[0];
+    prefs.hiddenDimensions=prefs.hiddenDimensions||{};
+    (uu?uu.dimensions:[]).forEach(function(d){
+      if(ev.target.checked)delete prefs.hiddenDimensions[subAll+'/'+d.id];
+      else prefs.hiddenDimensions[subAll+'/'+d.id]=true;
+    });
+    savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render();return;
+  }
+  var sub=ev.target.dataset&&ev.target.dataset.sublist;
+  if(sub){
+    prefs.hiddenDimensions=prefs.hiddenDimensions||{};
+    if(ev.target.checked)delete prefs.hiddenDimensions[sub];else prefs.hiddenDimensions[sub]=true;
+    savePrefs();if(window.pushPrivate)pushPrivate();syncSelectAll();render();return;
+  }
+  var joinId=ev.target.dataset&&ev.target.dataset.joinLists;
+  if(joinId){
+    prefs.joinedLists=prefs.joinedLists||{};
+    if(ev.target.value)prefs.joinedLists[joinId]=ev.target.value;else delete prefs.joinedLists[joinId];
+    savePrefs();if(window.pushPrivate)pushPrivate();render();return;
+  }
   var id=ev.target.dataset.enable;if(!id)return;
   if(ev.target.checked){if(prefs.enabledCatalogs.indexOf(id)===-1)prefs.enabledCatalogs.push(id)}
   else prefs.enabledCatalogs=prefs.enabledCatalogs.filter(function(x){return x!==id});
   if(!prefs.enabledCatalogs.length)prefs.enabledCatalogs=[id];
-  savePrefs();render();
+  savePrefs();renderCatalogEnabled();render();
+});
+(function(){
+  var allLists=document.getElementById('select-all-lists');
+  if(allLists)allLists.addEventListener('change',function(){
+    var match=matchingCatalogs();
+    if(allLists.checked){
+      match.forEach(function(u){if(prefs.enabledCatalogs.indexOf(u.id)===-1)prefs.enabledCatalogs.push(u.id)});
+    }else{
+      var drop={};match.forEach(function(u){drop[u.id]=1});
+      prefs.enabledCatalogs=prefs.enabledCatalogs.filter(function(id){return !drop[id]});
+      if(!prefs.enabledCatalogs.length&&match.length)prefs.enabledCatalogs=[match[0].id];
+    }
+    savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render();
+  });
+  var allSubs=document.getElementById('select-all-sublists');
+  if(allSubs)allSubs.addEventListener('change',function(){
+    if(allSubs.checked){prefs.hiddenDimensions={}}
+    else{
+      prefs.hiddenDimensions=prefs.hiddenDimensions||{};
+      universes.forEach(function(u){(u.dimensions||[]).forEach(function(d){prefs.hiddenDimensions[u.id+'/'+d.id]=true})});
+    }
+    savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render();
+  });
+})();
+[['pref-show-empty-lists','showEmptyLists'],['pref-albums-by-song','albumsBySong'],['pref-books-by-chapter','booksByChapter']].forEach(function(pair){
+  var el=document.getElementById(pair[0]);if(!el)return;
+  el.checked=!!prefs[pair[1]];
+  el.addEventListener('change',function(){prefs[pair[1]]=el.checked;savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render()});
 });
 var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.freezeHeader;document.body.classList&&document.body.classList.toggle('freeze-header',!!prefs.freezeHeader);fh.addEventListener('change',function(){prefs.freezeHeader=fh.checked;savePrefs();document.body.classList&&document.body.classList.toggle('freeze-header',fh.checked);});}
 [['rgb-r','rgbR'],['rgb-g','rgbG'],['rgb-b','rgbB']].forEach(function(q){var el=document.getElementById(q[0]);if(el){el.value=rgbWeight(prefs[q[1]],q[1]==='rgbB'?34:33);el.addEventListener('input',function(){prefs[q[1]]=Number(el.value);savePrefs();refreshAuth();});}});
@@ -2894,7 +3055,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';savePrefs();refreshAuth();if(window.placeTiles)window.placeTiles()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';savePrefs();refreshAuth();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
         if(d.profile){Object.assign(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
