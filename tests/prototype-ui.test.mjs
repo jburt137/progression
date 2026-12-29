@@ -669,6 +669,38 @@ assert(!html.includes('enabledCatalogs.length<5'), 'chosen set of fewer than 5 l
 assert(html.includes('new account = fresh defaults'), 'account switch resets to fresh defaults');
 assert(html.includes("profile={name:'',city:'',region:'',storeInfo:false}"), 'anonymous profile by default');
 
+// Profile tile starts on the main page by default (top), for new users,
+// new accounts, and existing users via a one-time migration; removing
+// it afterwards sticks.
+assert(html.includes("DEFAULT_MAIN_TILES=['current-profile']"), 'profile tile is the default main-page tile');
+assert.equal(html.split('mainTiles:DEFAULT_MAIN_TILES.slice()').length-1, 2,
+  'initial prefs and account-switch fresh defaults both use the default tiles');
+assert.equal(html.split("tilePositions:{'current-profile':'top'}").length-1, 2,
+  'profile tile defaults to the top in both default pref sets');
+{
+  const start = html.indexOf('function ensureProfileTileDefault');
+  const end = html.indexOf('var picker=', start);
+  assert(start > 0 && end > start, 'profile tile default migration found');
+  const make = new Function('prefs', 'savePrefs', html.slice(start, end) + '; return ensureProfileTileDefault;');
+  let saved = 0;
+  const fresh = { mainTiles: [], tilesVersion: 3 };
+  make(fresh, () => saved++)();
+  assert.deepEqual(fresh.mainTiles, ['current-profile'], 'existing user gets profile tile on main page');
+  assert.equal(fresh.tilePositions['current-profile'], 'top', 'profile tile migrates to top');
+  assert.equal(fresh.tilesVersion, 4, 'migration marks tilesVersion 4');
+  assert.equal(saved, 1, 'migration saves prefs');
+  // Removal after migration sticks: version 4 never re-adds it.
+  fresh.mainTiles = [];
+  make(fresh, () => saved++)();
+  assert.deepEqual(fresh.mainTiles, [], 'removing profile tile after migration sticks');
+  assert.equal(saved, 1, 'no re-save once migrated');
+  // Already-chosen tiles/positions are preserved; stale tiles cleaned.
+  const chosen = { mainTiles: ['my-groups', 'Your profile', 'Community'], tilePositions: { 'current-profile': 'bottom' }, tilesVersion: 2 };
+  make(chosen, () => {})();
+  assert.deepEqual(chosen.mainTiles, ['current-profile', 'my-groups'], 'profile added first, chosen tiles kept, stale tiles removed');
+  assert.equal(chosen.tilePositions['current-profile'], 'bottom', 'chosen profile position preserved');
+}
+
 // No long dashes in UI text: static copy uses plain hyphens, and catalog/API/
 // user text is normalized at render (stored data and progress keys unchanged).
 assert(!html.includes('\u2014') && !html.includes('\u2013') && !html.includes('&mdash;') && !html.includes('&ndash;'),
