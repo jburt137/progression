@@ -360,8 +360,10 @@ details.profile-subtile[open]>summary.profile-subtile-head{margin-bottom:8px}
 details.profile-subtile>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
 details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 /* Onboarding tile: below Current Profile for users under 5% overall. */
-#onboarding-tile{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
-#onboarding-tile[hidden]{display:none}
+#onboarding-tile,#what-is-app-tile{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#onboarding-tile[hidden],#what-is-app-tile[hidden]{display:none}
+.what-is-app-body p{margin:6px 0}
+.what-is-app-body ul{margin:6px 0;padding-left:20px}
 .onboarding-head{display:flex;gap:12px;align-items:center;min-width:0}
 .onboarding-head>div{min-width:0}
 .onboarding-head p{margin:4px 0 0}
@@ -912,6 +914,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </details>
   </details>
 
+  <div id="what-is-app-tile" hidden></div>
   <div id="profilecard"></div>
   <div id="onboarding-tile" hidden></div>
 
@@ -3154,6 +3157,48 @@ function openProfileRecovery(){
   var head=det.querySelector?det.querySelector('summary'):null;
   if(head&&head.focus)head.focus({preventScroll:true});
 }
+/* ---- What is this app? ----
+   For new people (Overall Progression 2% or less, own profile) this
+   tile sits at the very top of the main page, above Current Profile
+   and onboarding. Past 2% it leaves the main page and lives in
+   Settings > Progress, Badges & Info, so it stays findable. The
+   summary description expands when the tile is clicked. */
+function whatIsAppAtTop(pctValue,viewing){
+  return !viewing&&Number(pctValue)<=2;
+}
+function whatIsAppHtml(){
+  return '<details class="dim" aria-label="What is this app?">'
+    +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">info</span> What is this app?</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +'<div class="what-is-app-body">'
+    +'<p><strong>Progression tracks how much of the things you love you have finished.</strong> Pick lists like Star Wars, Marvel, Disney, the Beatles, board games, national parks, or scripture, then check off the movies, shows, books, albums, games, and places you have already done.</p>'
+    +'<ul>'
+    +'<li>Your <strong>Overall Progression</strong> is your percent complete across your lists, with a star score and badges as you go.</li>'
+    +'<li><strong>Davy</strong>, your starfish companion, earns XP and levels up as you check things off, unlocking new forms and costumes.</li>'
+    +'<li>Go deeper when you want: episodes, songs, classical movements, chapters, sublists, and joined timelines.</li>'
+    +'<li>Add your own lists by API search or upload, and share progress with private groups or the community only if you choose to.</li>'
+    +'<li>No account is needed to start. Your checklist stays in your browser unless you sign in to sync it.</li>'
+    +'</ul>'
+    +'<p class="muted">New here? Use Get started with Davy below to pick your first lists. This tile moves to Settings &gt; Progress, Badges &amp; Info once your Overall Progression passes 2%.</p>'
+    +'</div></details>';
+}
+function renderWhatIsApp(){
+  var el=document.getElementById('what-is-app-tile');
+  if(!el)return;
+  var viewing=typeof viewingProfile!=='undefined'&&!!viewingProfile;
+  var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  var atTop=whatIsAppAtTop(ost.pct,viewing);
+  el.dataset=el.dataset||{};
+  if(!el.dataset.rendered){el.innerHTML=whatIsAppHtml();el.dataset.rendered='1'}
+  el.hidden=false;
+  var topEl=document.getElementById('main-tiles-top');
+  var infoEl=document.getElementById('settings-progress-badges-info');
+  if(atTop&&topEl&&topEl.insertBefore){
+    if(el.parentNode!==topEl||topEl.firstChild!==el)topEl.insertBefore(el,topEl.firstChild);
+  }else if(!atTop&&infoEl&&infoEl.appendChild&&el.parentNode!==infoEl){
+    infoEl.appendChild(el);
+  }
+  el.dataset.placement=atTop?'top':'info';
+}
 /* ---- Onboarding (Get started) ----
    A tile below Current Profile for brand new users and anyone whose
    Overall Progression is under 5%. It can be turned off in Settings
@@ -5333,6 +5378,7 @@ function render(){
   if(vis.length&&!vis.some(function(u){return u.id===current}))current=vis[0].id;
   renderTabs(sst);
   renderProfileCard(st,badges);
+  if(typeof renderWhatIsApp==='function')renderWhatIsApp();
   if(typeof renderOnboarding==='function')renderOnboarding();
   if(typeof renderMyGroups==='function')renderMyGroups();
   renderBadges(badges);
@@ -7398,6 +7444,13 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
         if(prof&&(prof.parentNode===topEl||prof.parentNode===botEl))prof.parentNode.insertBefore(ob,prof.nextSibling);
         else topEl.insertBefore(ob,topEl.firstChild);
       }
+      /* What is this app? stays at the very top while it is placed
+         there; past 2% renderWhatIsApp parks it in the Info section. */
+      var wia=document.getElementById('what-is-app-tile');
+      if(wia&&topEl&&wia.dataset&&wia.dataset.placement==='top'&&topEl.firstChild!==wia)
+        topEl.insertBefore(wia,topEl.firstChild);
+      else if(wia&&pbi&&wia.dataset&&wia.dataset.placement==='info'&&wia.parentNode!==pbi)
+        pbi.appendChild(wia);
       syncPickerInputs();
       if(typeof renderMyGroups==='function')renderMyGroups();
     }
