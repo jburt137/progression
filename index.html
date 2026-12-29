@@ -420,9 +420,7 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .onboarding-entry span{flex:1;min-width:0}
 .onboarding-entry small{color:var(--dim);flex:none}
 .onboarding-search{width:100%;box-sizing:border-box;margin:8px 0}
-.onboarding-path-own{display:flex;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
-.onboarding-path-main{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.onboarding-custom{border-top:1px dashed var(--border);padding-top:10px;margin-top:6px;width:100%;box-sizing:border-box}
+.onboarding-custom{border-top:1px dashed var(--border);padding-top:10px;margin-top:14px;width:100%;box-sizing:border-box}
 .onboarding-custom p{margin:0 0 8px;font-size:13px}
 .onboarding-custom .onboarding-actions{margin:0}
 .profile-auto-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;min-width:0}
@@ -3337,7 +3335,8 @@ function onboardingListsHtml(){
       ||'<p class="muted">No lists match yet. Go back and pick an interest.</p>';
   }
   html+='</div><p class="muted" data-onboarding-count></p>'
-    +onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'bottom');
+    +onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'bottom')
+    +onboardingCustomHtml();
   return html;
 }
 function onboardingDimDone(u,dim){
@@ -3428,9 +3427,7 @@ function renderOnboarding(){
       +'<div class="onboarding-paths">'
       +'<button class="btn onboarding-path" type="button" data-onboarding-path="popular"><strong>Most popular + Davy\u2019s favorites</strong><small>'+esc(ONBOARDING_PACKS.popular.desc)+'</small></button>'
       +'<button class="btn onboarding-path" type="button" data-onboarding-path="interests"><strong>What are your interests?</strong><small>Answer with a few taps and Davy lines up lists that match you.</small></button>'
-      +'<div class="onboarding-path onboarding-path-own">'
-      +'<button class="onboarding-path-main" type="button" data-onboarding-path="own"><strong>Pick my own lists</strong><small>Every list, grouped and searchable.</small></button>'
-      +onboardingCustomHtml()+'</div>'
+      +'<button class="btn onboarding-path" type="button" data-onboarding-path="own"><strong>Pick my own lists</strong><small>Every list, grouped and searchable.</small></button>'
       +'</div>';
   }
   el.innerHTML='<details class="dim" aria-label="Onboarding"'+(onboardingState.open?' open':'')+'>'
