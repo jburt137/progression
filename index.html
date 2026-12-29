@@ -408,7 +408,12 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 /* Davy companion: XP/stats derived from checked entries (nothing new
    stored). Mind=blue (books), Heart=red (movies/TV), Rhythm=green
    (music) - the RGB channel colors, fixed by meaning. */
+.davy-current{border:2px solid var(--border);border-radius:14px;padding:10px;background:color-mix(in srgb,var(--surface) 92%,var(--accent))}
+.davy-section-label{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
 .davy-companion{display:flex;align-items:center;gap:12px;min-width:0}
+.davy-xp-track{height:14px;margin-top:8px;border:1px solid var(--border);border-radius:999px;background:rgba(127,127,127,.28);overflow:hidden}
+.davy-xp-fill{display:block;height:100%;min-width:8px;border-radius:inherit;background:linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))}
+.davy-costume-box{margin-top:12px;padding:10px;border:2px solid var(--border);border-radius:14px}
 .davy-companion-btn{width:84px;height:84px}
 .davy-companion-main{flex:1 1 auto;min-width:0}
 .davy-level{font-size:1.2rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
@@ -1185,7 +1190,7 @@ function davyCompanion(byCategory,totalScore,subitemCount){
   [4,11,19,20,25].forEach(function(t){if(nextTitleLevel===null&&lv.level<t)nextTitleLevel=t});
   var unlockNextId=davyUnlockAtLevel(lv.level+1);
   var nextUnlockId=davyNextUnlock(lv.level);
-  return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,weakest:weakest.id,
+  return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,levelStartXp:lv.cur,nextLevelXp:lv.next,levelXp:xp-lv.cur,levelSpan:lv.next-lv.cur,weakest:weakest.id,
     nextLevel:lv.level+1,nextLevelTitle:davyTitle(lv.level+1),
     nextTitleLevel:nextTitleLevel,nextTitle:nextTitleLevel?davyTitle(nextTitleLevel):null,
     starterId:davyStarterVersion(lv.level),nextPreviewId:davyNextPreviewVersion(lv.level),
@@ -2997,12 +3002,12 @@ function renderProfileCard(st,badges){
   var nextUp=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.nextUp&&prefs.nextUp.key&&!(typeof progress!=='undefined'&&progress&&progress[prefs.nextUp.key]))?prefs.nextUp:null;
   var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
   var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('pets','Davy companion')
-    +'<div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="'+davyImgSrc()+'" alt="'+davyImgLabel()+'"></button>'
+    +'<section class="davy-current" aria-label="Current Davy"><div class="davy-section-label">Current Davy</div><div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="'+davyImgSrc()+'" alt="'+davyImgLabel()+'"></button>'
     +'<div class="davy-companion-main"><div class="davy-level">Level '+davy.level+' · '+esc(davy.title)+'</div>'
     +'<div class="davy-mood">'+esc(davy.mood)+'</div>'
-    +scoreBar(davy.pct)
-    +'<div class="davy-xp-meta">'+davy.xp.toLocaleString()+' XP · '+davy.toNext.toLocaleString()+' XP to Level '+(davy.level+1)+'</div></div></div>'
-    +'<div class="davy-next-level" aria-label="Next level preview">'
+    +'<div class="davy-xp-track" role="progressbar" aria-label="XP progress in Level '+davy.level+'" aria-valuemin="0" aria-valuemax="'+davy.levelSpan+'" aria-valuenow="'+davy.levelXp+'" aria-valuetext="'+davy.levelXp.toLocaleString()+' of '+davy.levelSpan.toLocaleString()+' XP in Level '+davy.level+'"><i class="davy-xp-fill" style="width:'+Math.max(0,Math.min(100,davy.pct))+'%"></i></div>'
+    +'<div class="davy-xp-meta">'+davy.xp.toLocaleString()+' XP total · '+davy.levelXp.toLocaleString()+' / '+davy.levelSpan.toLocaleString()+' XP in Level '+davy.level+' ('+davy.pct+'%) · '+davy.toNext.toLocaleString()+' XP to Level '+(davy.level+1)+'</div></div></div></section>'
+    +'<section class="davy-next-level" aria-label="Next level preview">'
     +'<button class="sk-btn davy-next-btn'+davyFloat+'" type="button" data-davy-next-preview aria-label="Preview Level '+(davy.level+1)+' '+esc(nextDavyVersion.label)+'" title="Tap to preview next level Davy"><img class="sk-img" src="'+nextDavyVersion.src+'" alt="'+esc(nextDavyVersion.label)+'"></button>'
     +'<div class="davy-next-main"><div class="davy-next-title">Next level preview: Level '+(davy.level+1)+' \u00b7 '+esc(davy.nextLevelTitle||davy.title)+'</div>'
     +'<div class="davy-next-meta">'+davy.toNext.toLocaleString()+' XP to go (about '+davy.itemsToLevel+' more completion'+(davy.itemsToLevel===1?'':'s')+').'
@@ -3010,9 +3015,8 @@ function renderProfileCard(st,badges){
     +(davy.unlockNextId?' '+esc(davy.nextUnlockLabel)+' costume and '+esc(davy.nextUnlockTheme)+' unlock at Level '+davy.nextUnlockLevel+'.'
       :(davy.nextUnlockId?' Next costume unlock: '+esc(davy.nextUnlockLabel)+' at Level '+davy.nextUnlockLevel+'.'
         :' All Davy costumes are unlocked.'))
-    +' Tap preview Davy to try his animations.</div>'
-    +(viewingOther?'':'<div class="davy-costume-label">Davy costumes</div><div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml(davy.level)+'</div><div class="mascot-theme-row"><button class="btn" type="button" data-davy-theme-play><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" data-davy-theme-name>'+esc(davyThemeName())+'</span></div>')
-    +'</div></div>'
+    +' Tap preview Davy to try his animations.</div></div></section>'
+    +(viewingOther?'':'<section class="davy-costume-box" aria-label="Davy costumes"><div class="davy-section-label">Davy costumes</div><div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml(davy.level)+'</div><div class="mascot-theme-row"><button class="btn" type="button" data-davy-theme-play><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" data-davy-theme-name>'+esc(davyThemeName())+'</span></div></section>')
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
     +nextPinHtml
