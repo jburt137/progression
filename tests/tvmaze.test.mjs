@@ -44,6 +44,22 @@ assert.equal(pickShow(trekSearch, 'Star Trek: The Original Series', 1987), null,
 assert.equal(pickShow(trekSearch, 'Star Trek: The Next Generation', 1987).id, 633);
 assert.equal(pickShow(trekSearch, 'Daredevil', 2016), null, 'no fuzzy substitution');
 
+// Clone Wars 2003 vs The Clone Wars 2008 are distinct exact matches.
+{
+  const cloneSearch = [
+    { score: 0.9, show: { id: 1259, name: 'Star Wars: Clone Wars', premiered: '2003-11-07' } },
+    { score: 0.95, show: { id: 563, name: 'Star Wars: The Clone Wars', premiered: '2008-10-03' } },
+  ];
+  assert.equal(pickShow(cloneSearch, 'Star Wars: Clone Wars', 2003).id, 1259);
+  assert.equal(pickShow(cloneSearch, 'Star Wars: The Clone Wars', 2008).id, 563);
+  const eps2003 = normalizeEpisodes([
+    { id: 1, name: 'Chapter I', season: 1, number: 1, type: 'regular', airdate: '2003-11-07' },
+    { id: 25, name: 'Chapter XXV', season: 3, number: 5, type: 'regular', airdate: '2005-03-25' },
+  ], null, 2003, '2026-12-28');
+  assert.deepEqual(eps2003.map(e => [e.season, e.number]), [[1, 1], [3, 5]],
+    '2003 micro-series keeps its seasons');
+}
+
 // Normalization: specials, unaired dropped, stable ids, season filter.
 {
   const eps = normalizeEpisodes(trekEpisodes, null, 1966, '2026-12-28');
