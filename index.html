@@ -420,6 +420,9 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .onboarding-entry span{flex:1;min-width:0}
 .onboarding-entry small{color:var(--dim);flex:none}
 .onboarding-search{width:100%;box-sizing:border-box;margin:8px 0}
+.onboarding-custom{border:2px dashed var(--border);border-radius:12px;padding:10px 12px;margin:14px 0 4px;background:var(--surface-2)}
+.onboarding-custom p{margin:4px 0 8px}
+.onboarding-custom .onboarding-actions{margin:0}
 .profile-auto-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;min-width:0}
 .profile-auto-row .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}
 .profile-auto-dir{display:inline-flex;gap:6px;flex:none}
@@ -690,7 +693,7 @@ body.davy-drop-open{overflow:hidden}
       </details>
       <details class="setsec" id="settings-upload-list">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">upload_file</span> Upload a List</span></summary>
-        <p class="muted">Upload your own list; it stays <strong>local to this browser</strong> (or share it with a group by link). Format: JSON, CSV, or plain text, as below. <button class="btn" type="button" id="upload-template"><span class="ms" aria-hidden="true">download</span> Download template</button></p>
+        <p class="muted">Upload your own list; it stays <strong>local to this browser</strong> (or share it with a group by link). <strong>No template needed:</strong> paste one item per line below and press Add my list, or use JSON, CSV, or plain text as below. <button class="btn" type="button" id="upload-template"><span class="ms" aria-hidden="true">download</span> Download template</button></p>
         <details><summary>Required format</summary><pre style="white-space:pre-wrap">JSON:
 {"name":"My List","category":"Saga","description":"Optional",
  "dimensions":[{"name":"Books","items":[
@@ -710,21 +713,28 @@ Category: Saga
 
 category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV / Streaming. year is optional.</pre></details>
         <p><input type="file" id="upload-file" accept=".json,.csv,.txt" aria-label="Upload list file"></p>
-        <p><textarea id="upload-paste" rows="4" placeholder="…or paste a list here in the format above" style="width:100%"></textarea></p>
+        <p><textarea id="upload-paste" rows="4" placeholder="…or paste one item per line, no template needed (e.g.&#10;First item&#10;Second item)" style="width:100%"></textarea></p>
         <p><button class="btn" type="button" id="upload-add"><span class="ms" aria-hidden="true">add</span> Add my list</button></p>
         <p class="muted" id="upload-msg" role="status"></p>
         <div id="custom-lists"></div>
       </details>
       <details class="setsec" id="settings-api-list-add">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
-        <p class="muted">Search public APIs for specific albums, TV series, books, or board games and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
+        <p class="muted">Search public APIs for every category - movies, TV series, books, comics, short stories, video games, board games, albums, scripture, plays, and places - and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
         <p><select id="api-add-source" aria-label="API source">
-          <option value="tv">TV series (TVmaze)</option>
-          <option value="album">Albums (MusicBrainz)</option>
+          <option value="movie">Movies (Wikidata)</option>
+          <option value="tv">TV / Streaming (TVmaze)</option>
           <option value="book">Books (Open Library)</option>
+          <option value="comic">Comic Books / Graphic Novels (Wikidata)</option>
+          <option value="shortstory">Short Stories (Wikidata)</option>
+          <option value="videogame">Video Games (Wikidata)</option>
           <option value="boardgame">Board games (The Board Game Database)</option>
+          <option value="album">Albums / Works (MusicBrainz)</option>
+          <option value="scripture">Scripture (Wikidata)</option>
+          <option value="play">Plays (Wikidata)</option>
+          <option value="place">Places (OpenStreetMap)</option>
         </select>
-        <input type="search" id="api-add-q" placeholder="Search… (e.g. Star Trek, OK Computer, Dune, Catan)" aria-label="API search" style="padding:8px;min-width:min(320px,70%)">
+        <input type="search" id="api-add-q" placeholder="Search… (e.g. Star Wars, Dune, Zelda, Genesis, Yellowstone)" aria-label="API search" style="padding:8px;min-width:min(320px,70%)">
         <button class="btn" type="button" id="api-add-search"><span class="ms" aria-hidden="true">search</span> Search</button></p>
         <div id="api-add-results" aria-live="polite"></div>
         <div id="api-add-recommend" aria-live="polite"></div>
@@ -1098,7 +1108,7 @@ var SCORE_DIM_CATEGORY={'movies':'movies','sony-spider-man':'movies','classic-fi
   'tv':'tv-streaming','tv-streaming':'tv-streaming','seasons':'tv-streaming','animated-specials':'tv-streaming',
   'christmas-episodes-from-your-lists':'tv-streaming','books':'books','comic-books':'comic-books',
   'short-stories':'short-stories','video-games':'video-games','games':'board-games','albums':'albums',
-  'christmas-albums':'albums','plays':'plays','parks':'places','countries':'places','states':'places',
+  'christmas-albums':'albums','plays':'plays','scripture':'scripture','places':'places','parks':'places','countries':'places','states':'places',
   'old-testament':'scripture','new-testament':'scripture','book-of-mormon':'scripture',
   'doctrine-and-covenants':'scripture','pearl-of-great-price':'scripture'};
 function scoreCategory(dim,entry){
@@ -3352,6 +3362,23 @@ function onboardingMarkHtml(){
   html+=onboardingActionsHtml('finish','<span class="ms" aria-hidden="true">check</span> Finish onboarding',false,'bottom');
   return html;
 }
+function onboardingCustomHtml(){
+  return '<div class="onboarding-custom"><strong>Don\u2019t see what you like?</strong>'
+    +'<p class="muted">Add a custom list via API (movies, TV, books, comics, short stories, video games, board games, albums, scripture, plays, places) or upload your own, no template needed: one item per line works.</p>'
+    +'<div class="onboarding-actions"><button class="btn" type="button" data-onboarding-custom="api"><span class="ms" aria-hidden="true">travel_explore</span> Add via API</button>'
+    +'<button class="btn" type="button" data-onboarding-custom="upload"><span class="ms" aria-hidden="true">upload_file</span> Upload a list</button></div></div>';
+}
+function openSettingsSection(id){
+  var panel=document.getElementById('settings-panel');
+  if(panel&&panel.hidden){var openBtn=document.getElementById('settings-open');
+    if(openBtn&&openBtn.click)openBtn.click();else panel.hidden=false}
+  var det=document.getElementById(id);if(!det)return;
+  var node=det;
+  while(node){if(node.tagName==='DETAILS')node.open=true;node=node.parentElement}
+  if(det.scrollIntoView)det.scrollIntoView({behavior:'smooth',block:'start'});
+  var focusEl=det.querySelector?det.querySelector('select,input,textarea,summary'):null;
+  if(focusEl&&focusEl.focus)focusEl.focus({preventScroll:true});
+}
 function renderOnboarding(){
   var el=document.getElementById('onboarding-tile');
   if(!el)return;
@@ -3392,7 +3419,7 @@ function renderOnboarding(){
     +'<div class="onboarding-head">'+onboardingDavyHtml()
     +'<div><strong>New here? Set up your lists in a minute.</strong>'
     +'<p class="muted">Your Overall Progression is '+ost.pct+'%. Pick lists you love, mark what you have already finished, and Davy starts growing.</p></div></div>'
-    +body
+    +body+onboardingCustomHtml()
     +'<label class="onboarding-off"><input type="checkbox" data-onboarding-off> Turn off onboarding</label>'
     +'</details>';
   onboardingSyncCounts(el);
@@ -3507,6 +3534,12 @@ function onboardingWire(el){
     }
   });
   el.addEventListener('click',function(ev){
+    var customBtn=ev.target.closest('[data-onboarding-custom]');
+    if(customBtn){
+      openSettingsSection(customBtn.getAttribute('data-onboarding-custom')==='api'
+        ?'settings-api-list-add':'settings-upload-list');
+      return;
+    }
     var pathBtn=ev.target.closest('[data-onboarding-path]');
     if(pathBtn){
       onboardingState.active=true;onboardingState.open=true;
@@ -4314,6 +4347,7 @@ function parseUpload(text){
     else if(ln[0]==='#'){name=name||ln.slice(1).trim()}
     else if(/^category:/i.test(ln)){var c=CATMAP[ln.slice(9).trim().toLowerCase()];if(!c)throw new Error('Unknown category: '+ln.slice(9).trim());cat=c}
     else{var m=ln.replace(/^[-*]\s*/,'').match(/^(.*?)(?:\s*\((\d{3,4})\))?$/);addItem(dim,m[1],m[2])}})}
+  if(!name&&Object.keys(dims).length)name='My Custom List'; /* no template: one item per line */
   if(!name)throw new Error('List needs a name (JSON "name", CSV list_name, or "# Name" first line).');
   var dimArr=Object.keys(dims).map(function(k){return{id:slugify(k),name:k,entries:dims[k]}});
   if(!dimArr.length||!dimArr[0].entries.length)throw new Error('No items found. Check the format.');
@@ -4451,8 +4485,10 @@ function apiAddRecommendCatalogs(query,picked){
     if(score)out.push({id:u.id,name:u.name,score:score,reason:reason,
       alreadyListed:already,allAlready:!!(picked||[]).length&&already>=(picked||[]).length})});
   return out.sort(function(a,b){return b.score-a.score||a.name.localeCompare(b.name)}).slice(0,3)}
-function apiAddDimName(source){return source==='tv'?'TV / Streaming':source==='album'?'Albums':source==='boardgame'?'Games':'Books'}
-function apiAddDomain(source){return source==='tv'?'tv-progress':source==='album'?'music-rock':source==='boardgame'?'board-games-progress':'saga-progress'}
+var API_ADD_DIM_NAMES={movie:'Movies',tv:'TV / Streaming',book:'Books',comic:'Comic Books / Graphic Novels',shortstory:'Short Stories',videogame:'Video Games',boardgame:'Games',album:'Albums',scripture:'Scripture',play:'Plays',place:'Places'};
+var API_ADD_DOMAINS={movie:'saga-progress',tv:'tv-progress',book:'saga-progress',comic:'saga-progress',shortstory:'saga-progress',videogame:'saga-progress',boardgame:'board-games-progress',album:'music-rock',scripture:'scripture-progress',play:'saga-progress',place:'place-progress'};
+function apiAddDimName(source){return API_ADD_DIM_NAMES[source]||'Books'}
+function apiAddDomain(source){return API_ADD_DOMAINS[source]||'saga-progress'}
 function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' - '+r.title:r.title;
   return{id:slugify(title)+'-'+(i+1),title:title,year:r.year||null,type:r.type||'item',order:i+1,apiId:r.id}}
 function apiAddBuildList(name,source,picked){
