@@ -452,6 +452,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
               <div class="muted" style="font-size:12px">Try reactions &amp; set header tap behavior.</div>
               <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-enabled" checked> Enable animations &amp; tap reactions</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-float" checked> Idle float</label>
+              <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-sound" checked> Tap sound</label>
             </div>
           </div>
           <div class="mascot-grid" id="mascot-reactions">
@@ -909,10 +910,10 @@ function displayDimensions(u){
    Results cache in localStorage, so each album/work is fetched once;
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
-var MB_CACHE_KEY='progression-musicbrainz-tracks-v4'; /* v4: drop partial MusicBrainz-parts lists cached before single-work album expansion (St John Passion showed Part I's 11, not 40 movements) */
+var MB_CACHE_KEY='progression-musicbrainz-tracks-v5'; /* v5: drop not-found entries cached when the proxy 404d classical works (Apple/iTunes rate-limits Cloudflare's shared egress IPs, so St John Passion showed no movements) before the client learned to retry direct from the browser */
 var MB_USER_AGENT='Progression/0.1.3 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
-var MB_NOT_FOUND_TTL_MS=7*24*60*60*1000;
+var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=24*60*60*1000; /* constituent-only fallback retries next day */
 var mbCache=null,mbQueue=null,mbLastAt=0,openSublists={};
 function mbSlug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'track'}
@@ -1167,7 +1168,7 @@ function mbAppleCollection(constituents,composerName,album,spaced,headers,openOp
     return sc;
   }
   function itunes(path){
-    return spaced('https://itunes.apple.com'+path,headers)
+    return spaced('https://itunes.apple.com'+path+'&country=US',headers)
       .then(function(res){return res.ok?res.json():null}).catch(function(){return null});
   }
   var terms=[surname+' '+album,
@@ -1334,7 +1335,7 @@ function mbAppleSingle(composerName,album,canonical,spaced,headers,openOpus){
     return sc;
   }
   function itunes(path){
-    return spaced('https://itunes.apple.com'+path,headers)
+    return spaced('https://itunes.apple.com'+path+'&country=US',headers)
       .then(function(res){return res.ok?res.json():null}).catch(function(){return null});
   }
   var terms=[surname+' '+album];
@@ -1558,8 +1559,14 @@ function mbFetchTracks(artist,album,year,opts){
       });
   }
   if(!proxyBase)return direct();
-  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=4';
+  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=5';
   return spaced(url,{Accept:'application/json'}).then(function(res){
+    /* Classical proxy 404 is not proof of absence: Apple/iTunes
+       rate-limits Cloudflare's shared egress IPs, so the dedicated-
+       album lookup fails server-side for big works (St John Passion)
+       while the same lookup from this browser succeeds. Retry the
+       whole classical flow direct before caching a not-found. */
+    if(res.status===404&&kind==='classical')return direct();
     if(res.status===404)return {notFound:true,tracks:[]};
     if(!res.ok)throw new Error('proxy '+res.status);
     return res.json();
@@ -1571,7 +1578,7 @@ function mbFetchTracks(artist,album,year,opts){
     /* Local preview / no Pages Function: go direct to MusicBrainz.
        (Browsers ignore the User-Agent header; the proxy is the
        etiquette-correct path in production.) */
-    if(err&&/proxy (404|405|501)/.test(err.message)||err instanceof TypeError)return direct();
+    if(err&&/proxy (404|405|501)/.test(err.message)||err instanceof TypeError||(kind==='classical'&&err&&/proxy 502/.test(err.message)))return direct();
     throw err;
   });
 }
@@ -3982,6 +3989,7 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
   var previewBtn=document.getElementById('previewMascot');
   var enabledCb=document.getElementById('pref-mascot-enabled');
   var floatCb=document.getElementById('pref-mascot-float');
+  var soundCb=document.getElementById('pref-mascot-sound');
   var grid=document.getElementById('mascot-reactions');
   function isMascotOn(){return prefs.mascotEnabled!==false}
   function applyMascotState(){
@@ -3997,7 +4005,47 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       b.title=on?'Tap Dave':'Star Knight Dave';
     });
     if(floatCb)floatCb.disabled=!on;
+    if(soundCb)soundCb.disabled=!on;
     document.querySelectorAll('[data-mascot-anim]').forEach(function(b){b.disabled=!on});
+  }
+  var audioCtx=null;
+  function isSoundOn(){return isMascotOn()&&prefs.mascotSound!==false}
+  /* Tiny WebAudio synth, no audio file: each reaction gets its own
+     cute blip. Only ever called from a tap/click handler, so the
+     browser autoplay policy is satisfied. */
+  function playDaveSound(cls){
+    if(!isSoundOn())return;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      if(!audioCtx)audioCtx=new AC();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      var t=audioCtx.currentTime;
+      var master=audioCtx.createGain();
+      master.gain.value=0.16;master.connect(audioCtx.destination);
+      function tone(type,f0,f1,at,dur,vol){
+        var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type=type;
+        o.frequency.setValueAtTime(f0,t+at);
+        o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+at+dur);
+        g.gain.setValueAtTime(0,t+at);
+        g.gain.linearRampToValueAtTime(vol,t+at+0.012);
+        g.gain.exponentialRampToValueAtTime(0.001,t+at+dur);
+        o.connect(g);g.connect(master);
+        o.start(t+at);o.stop(t+at+dur+0.05);
+      }
+      if(cls==='anim-hop'){tone('sine',380,880,0,0.18,0.9);tone('triangle',1320,1760,0.14,0.16,0.5)}
+      else if(cls==='anim-swing'){tone('sawtooth',1400,300,0,0.16,0.25);tone('triangle',700,180,0.02,0.14,0.4)}
+      else if(cls==='anim-spin'){[523,659,784,1047].forEach(function(f,i){tone('triangle',f,f, i*0.07,0.16,0.6)})}
+      else if(cls==='anim-wiggle'){var o2=audioCtx.createOscillator(),g2=audioCtx.createGain(),lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
+        o2.type='sine';o2.frequency.value=620;lfo.frequency.value=14;lg.gain.value=140;
+        lfo.connect(lg);lg.connect(o2.frequency);
+        g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(0.7,t+0.02);
+        g2.gain.exponentialRampToValueAtTime(0.001,t+0.32);
+        o2.connect(g2);g2.connect(master);
+        o2.start(t);o2.stop(t+0.36);lfo.start(t);lfo.stop(t+0.36)}
+      else{tone('sine',520,190,0,0.16,1)} /* squishy boop */
+    }catch(err){}
   }
   function triggerAnim(el,cls){
     if(!isMascotOn()||!el||!el.classList)return;
@@ -4009,6 +4057,7 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
     if(!isMascotOn())return;
     var active=prefs.mascotAnim||'anim-boop';
     var chosen=(active==='cycle')?anims[idx++%anims.length]:(anims.indexOf(active)!==-1?active:'anim-boop');
+    playDaveSound(chosen);
     if(target)triggerAnim(target,chosen);
     else{triggerAnim(headerBtn,chosen);triggerAnim(previewBtn,chosen)}
   }
@@ -4033,6 +4082,13 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       prefs.mascotEnabled=enabledCb.checked;savePrefs();if(window.pushPrivate)pushPrivate();applyMascotState();
     });
   }
+  if(soundCb){
+    soundCb.checked=(prefs.mascotSound!==false);
+    soundCb.addEventListener('change',function(){
+      prefs.mascotSound=soundCb.checked;savePrefs();if(window.pushPrivate)pushPrivate();
+      if(soundCb.checked)playDaveSound('anim-boop'); /* preview */
+    });
+  }
   if(floatCb){
     floatCb.checked=(prefs.mascotFloat!==false);
     floatCb.addEventListener('change',function(){
@@ -4047,6 +4103,7 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       var val=b.dataset.mascotAnim||'cycle';
       prefs.mascotAnim=val;savePrefs();if(window.pushPrivate)pushPrivate();syncButtons();
       var toPlay=(val==='cycle')?anims[idx++%anims.length]:val;
+      playDaveSound(toPlay);
       triggerAnim(headerBtn,toPlay);
       triggerAnim(previewBtn,toPlay);
     });
