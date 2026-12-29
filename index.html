@@ -310,6 +310,24 @@ details.dim[aria-label='Current Profile']>summary.sechead .secchev{flex:none}
 .profile-photo>.ms{font-size:30px;color:var(--dim)}
 .profile-photo-add{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--surface)}
 .profile-photo-add .ms{font-size:13px}
+body.profile-crop-open{overflow:hidden}
+.profile-crop-wrap{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.profile-crop-card{background:var(--surface);color:var(--text);width:min(30rem,100%);max-height:calc(100dvh - 24px);overflow-y:auto;border:2px solid var(--border);border-radius:18px;padding:16px;box-sizing:border-box;box-shadow:var(--shadow)}
+.profile-crop-card h3{margin:0 0 4px;font-size:1.2rem}
+.profile-crop-help{margin:0 0 12px;color:var(--dim)}
+.profile-crop-stage{position:relative;width:min(78vw,380px);aspect-ratio:1;margin:0 auto;overflow:hidden;border-radius:14px;background:#111;touch-action:none;cursor:grab;outline:none}
+.profile-crop-stage:active{cursor:grabbing}
+.profile-crop-stage:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+.profile-crop-stage img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.profile-crop-guide{position:absolute;inset:0;border:3px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.48);pointer-events:none;box-sizing:border-box}
+.profile-crop-zoom{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.profile-crop-zoom label{font-weight:700;flex:none}
+.profile-crop-zoom input{flex:1;min-width:0;accent-color:var(--accent)}
+.profile-crop-zoom output{flex:none;min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+.profile-crop-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.profile-crop-actions .btn{min-height:44px}
+.profile-crop-actions .primary{margin-left:auto;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
+.profile-photo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .profile-head-text{display:flex;flex-direction:column;gap:1px;min-width:0}
 .profile-head-name{font-size:1.25rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .profile-head-progress{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -2524,41 +2542,210 @@ function wireProfileScoreScroll(root){
   });
   syncAutoUi();startAuto();
 }
-/* Profile photo upload: tap the circle in the Current Profile header.
-   The button lives inside <summary>, so its click must not toggle the
-   tile; it opens a hidden file input placed outside the summary.
-   The image is center-cropped square and downscaled to 256px JPEG
-   before storing in prefs.profilePhoto (private-synced with prefs,
-   never part of the public profile). */
+/* Profile photo upload + cropper: tap the circle in the Current
+   Profile header. The button lives inside <summary>, so its click
+   must not toggle the tile. A new photo opens the cropper first:
+   drag to pan, pinch / slider / buttons / wheel to zoom, then the
+   circular crop is downscaled to a 384px JPEG in prefs.profilePhoto
+   (private-synced with prefs, never part of the public profile).
+   Tapping an existing photo reopens the cropper on it, with a
+   "Choose another" escape hatch back to the file picker. */
+function profileCropState(imgW,imgH,zoom,centerX,centerY){
+  imgW=Math.max(1,Number(imgW)||1);imgH=Math.max(1,Number(imgH)||1);
+  zoom=Math.max(1,Math.min(4,Number(zoom)||1));
+  var side=Math.min(imgW,imgH)/zoom;
+  var cx=isFinite(Number(centerX))?Number(centerX):imgW/2;
+  var cy=isFinite(Number(centerY))?Number(centerY):imgH/2;
+  cx=Math.max(side/2,Math.min(imgW-side/2,cx));
+  cy=Math.max(side/2,Math.min(imgH-side/2,cy));
+  return {zoom:zoom,side:side,centerX:cx,centerY:cy,x:cx-side/2,y:cy-side/2};
+}
+function openProfilePhotoCropper(img,srcUrl,revokeUrl,onChooseAnother,returnFocus){
+  var old=document.getElementById('profile-photo-cropper');
+  if(old)old.remove();
+  var state=profileCropState(img.naturalWidth,img.naturalHeight,1);
+  var wrap=document.createElement('div');
+  wrap.className='profile-crop-wrap';wrap.id='profile-photo-cropper';
+  wrap.innerHTML='<div class="profile-crop-card" role="dialog" aria-modal="true" aria-label="Crop profile photo">'
+    +'<h3>Crop profile photo</h3>'
+    +'<p class="profile-crop-help">Drag the photo to position it. Pinch, use the slider, or tap + and - to zoom.</p>'
+    +'<div class="profile-crop-stage" tabindex="0" role="application" aria-label="Photo crop area. Drag to pan. Arrow keys pan, plus and minus zoom.">'
+    +'<img alt="" draggable="false"><div class="profile-crop-guide" aria-hidden="true"></div></div>'
+    +'<div class="profile-crop-zoom"><label for="profile-crop-zoom-range">Zoom</label>'
+    +'<button class="btn iconbtn" type="button" data-crop-zoom-out aria-label="Zoom out"><span class="ms" aria-hidden="true">remove</span></button>'
+    +'<input id="profile-crop-zoom-range" type="range" min="100" max="400" step="1" value="100" aria-label="Zoom">'
+    +'<button class="btn iconbtn" type="button" data-crop-zoom-in aria-label="Zoom in"><span class="ms" aria-hidden="true">add</span></button>'
+    +'<output aria-live="polite">100%</output></div>'
+    +'<div class="profile-crop-actions">'
+    +'<button class="btn" type="button" data-crop-cancel>Cancel</button>'
+    +(onChooseAnother?'<button class="btn" type="button" data-crop-choose>Choose another</button>':'')
+    +'<button class="btn" type="button" data-crop-reset>Reset</button>'
+    +'<button class="btn primary" type="button" data-crop-use>Use photo</button>'
+    +'</div></div>';
+  document.body.appendChild(wrap);
+  document.body.classList.add('profile-crop-open');
+  var stage=wrap.querySelector('.profile-crop-stage');
+  var preview=stage.querySelector('img');
+  var range=wrap.querySelector('#profile-crop-zoom-range');
+  var output=wrap.querySelector('output');
+  preview.src=srcUrl;
+  var closed=false;
+  function cleanup(){
+    if(closed)return;closed=true;
+    document.removeEventListener('keydown',onKey,true);
+    window.removeEventListener('resize',draw);
+    wrap.remove();
+    document.body.classList.remove('profile-crop-open');
+    if(revokeUrl)URL.revokeObjectURL(srcUrl);
+    if(returnFocus&&returnFocus.focus)returnFocus.focus();
+  }
+  function draw(){
+    state=profileCropState(img.naturalWidth,img.naturalHeight,state.zoom,state.centerX,state.centerY);
+    var size=stage.clientWidth||300;
+    var scale=size/state.side;
+    preview.style.width=(img.naturalWidth*scale)+'px';
+    preview.style.height=(img.naturalHeight*scale)+'px';
+    preview.style.left=(-state.x*scale)+'px';
+    preview.style.top=(-state.y*scale)+'px';
+    range.value=String(Math.round(state.zoom*100));
+    output.textContent=Math.round(state.zoom*100)+'%';
+  }
+  function setZoom(zoom){state.zoom=zoom;draw()}
+  range.addEventListener('input',function(){setZoom(Number(range.value)/100)});
+  wrap.querySelector('[data-crop-zoom-in]').addEventListener('click',function(){setZoom(state.zoom*1.2)});
+  wrap.querySelector('[data-crop-zoom-out]').addEventListener('click',function(){setZoom(state.zoom/1.2)});
+  wrap.querySelector('[data-crop-reset]').addEventListener('click',function(){
+    state=profileCropState(img.naturalWidth,img.naturalHeight,1);draw();
+  });
+  wrap.querySelector('[data-crop-cancel]').addEventListener('click',cleanup);
+  var choose=wrap.querySelector('[data-crop-choose]');
+  if(choose)choose.addEventListener('click',function(){cleanup();onChooseAnother()});
+  wrap.addEventListener('click',function(e){if(e.target===wrap)cleanup()});
+  function onKey(e){
+    if(e.key==='Escape'){e.preventDefault();cleanup()}
+  }
+  document.addEventListener('keydown',onKey,true);
+  window.addEventListener('resize',draw);
+  stage.addEventListener('keydown',function(e){
+    var step=state.side*0.04,used=true;
+    if(e.key==='ArrowLeft')state.centerX-=step;
+    else if(e.key==='ArrowRight')state.centerX+=step;
+    else if(e.key==='ArrowUp')state.centerY-=step;
+    else if(e.key==='ArrowDown')state.centerY+=step;
+    else if(e.key==='+'||e.key==='=')state.zoom*=1.15;
+    else if(e.key==='-'||e.key==='_')state.zoom/=1.15;
+    else used=false;
+    if(used){e.preventDefault();draw()}
+  });
+  stage.addEventListener('wheel',function(e){
+    e.preventDefault();setZoom(state.zoom*Math.exp(-e.deltaY*0.0015));
+  },{passive:false});
+  /* Pointer pan + two-finger pinch zoom. */
+  var pointers=new Map(),lastPinch=0,lastMid=null;
+  stage.addEventListener('pointerdown',function(e){
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    lastPinch=0;lastMid=null;
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!pointers.has(e.pointerId))return;
+    var prev=pointers.get(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    var pts=Array.from(pointers.values());
+    var scale=(stage.clientWidth||300)/state.side;
+    if(pts.length===1){
+      state.centerX-=(e.clientX-prev.x)/scale;
+      state.centerY-=(e.clientY-prev.y)/scale;
+      draw();
+    }else if(pts.length>=2){
+      var dx=pts[0].x-pts[1].x,dy=pts[0].y-pts[1].y;
+      var dist=Math.hypot(dx,dy);
+      var mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
+      if(lastPinch&&dist)state.zoom*=dist/lastPinch;
+      if(lastMid){
+        var s2=(stage.clientWidth||300)/profileCropState(img.naturalWidth,img.naturalHeight,state.zoom).side;
+        state.centerX-=(mid.x-lastMid.x)/s2;
+        state.centerY-=(mid.y-lastMid.y)/s2;
+      }
+      lastPinch=dist;lastMid=mid;draw();
+    }
+  });
+  function endPointer(e){
+    pointers.delete(e.pointerId);lastPinch=0;lastMid=null;
+  }
+  stage.addEventListener('pointerup',endPointer);
+  stage.addEventListener('pointercancel',endPointer);
+  wrap.querySelector('[data-crop-use]').addEventListener('click',function(){
+    try{
+      var rect=profileCropState(img.naturalWidth,img.naturalHeight,state.zoom,state.centerX,state.centerY);
+      var canvas=document.createElement('canvas');canvas.width=384;canvas.height=384;
+      canvas.getContext('2d').drawImage(img,rect.x,rect.y,rect.side,rect.side,0,0,384,384);
+      if(typeof prefs!=='undefined'&&prefs){
+        prefs.profilePhoto=canvas.toDataURL('image/jpeg',0.87);
+        if(typeof savePrefs==='function')savePrefs();
+        if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+      }
+      cleanup();
+      if(typeof render==='function')render();
+    }catch(err){
+      alert('That photo could not be saved. Try choosing the photo file instead.');
+    }
+  });
+  draw();
+  stage.focus();
+}
+function loadProfilePhotoForCrop(src,revokeUrl,onChooseAnother,returnFocus){
+  var img=new Image();
+  if(/^https:\/\//.test(src))img.crossOrigin='anonymous';
+  img.onload=function(){
+    try{
+      var test=document.createElement('canvas');test.width=1;test.height=1;
+      test.getContext('2d').drawImage(img,0,0,1,1);test.toDataURL();
+    }catch(err){
+      if(revokeUrl)URL.revokeObjectURL(src);
+      alert('That account photo cannot be cropped here. Use Change photo to choose the photo file instead.');
+      return;
+    }
+    openProfilePhotoCropper(img,src,revokeUrl,onChooseAnother,returnFocus);
+  };
+  img.onerror=function(){
+    if(revokeUrl)URL.revokeObjectURL(src);
+    alert('That photo could not be read. Try another image.');
+  };
+  img.src=src;
+}
 function wireProfilePhoto(root){
   if(!root||!root.querySelector)return;
   var btn=root.querySelector('[data-profile-photo]'),input=root.querySelector('#profile-photo-file');
+  function chooseFile(){if(input)input.click()}
+  function currentPhotoSrc(){
+    if(typeof prefs==='undefined'||!prefs)return '';
+    if(/^data:image\/(png|jpeg|webp|gif);base64,/.test(prefs.profilePhoto||''))return prefs.profilePhoto;
+    if(/^https:\/\//.test(prefs.picture||''))return prefs.picture;
+    return '';
+  }
+  function cropCurrent(returnFocus){
+    var src=currentPhotoSrc();
+    if(src)loadProfilePhotoForCrop(src,false,chooseFile,returnFocus||btn);
+    else chooseFile();
+  }
   if(btn&&input){
-    btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();input.click()});
+    btn.addEventListener('click',function(e){
+      e.preventDefault();e.stopPropagation();
+      if(currentPhotoSrc())cropCurrent(btn);else chooseFile();
+    });
     input.addEventListener('click',function(e){e.stopPropagation()});
     input.addEventListener('change',function(){
       var f=input.files&&input.files[0];input.value='';
       if(!f)return;
       if(!/^image\//.test(f.type||'')){alert('Please choose an image file.');return}
-      var url=URL.createObjectURL(f),img=new Image();
-      img.onload=function(){
-        try{
-          var side=Math.min(img.naturalWidth,img.naturalHeight);
-          var canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
-          canvas.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,256,256);
-          if(typeof prefs!=='undefined'&&prefs){
-            prefs.profilePhoto=canvas.toDataURL('image/jpeg',0.85);
-            if(typeof savePrefs==='function')savePrefs();
-            if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
-          }
-          URL.revokeObjectURL(url);
-          if(typeof render==='function')render();
-        }catch(err){URL.revokeObjectURL(url);alert('That photo could not be read. Try another image.')}
-      };
-      img.onerror=function(){URL.revokeObjectURL(url);alert('That photo could not be read. Try another image.')};
-      img.src=url;
+      loadProfilePhotoForCrop(URL.createObjectURL(f),true,chooseFile,btn);
     });
   }
+  var cropBtn=root.querySelector('[data-profile-photo-crop]');
+  if(cropBtn)cropBtn.addEventListener('click',function(){cropCurrent(cropBtn)});
+  var changeBtn=root.querySelector('[data-profile-photo-change]');
+  if(changeBtn)changeBtn.addEventListener('click',chooseFile);
   var rm=root.querySelector('[data-profile-photo-remove]');
   if(rm)rm.addEventListener('click',function(){
     if(typeof prefs!=='undefined'&&prefs){
@@ -2633,7 +2820,7 @@ function renderProfileCard(st,badges){
     +(viewingOther?'':'<span class="profile-photo-add" aria-hidden="true"><span class="ms">add_a_photo</span></span>');
   var photoHtml=viewingOther
     ?'<span class="profile-photo" aria-hidden="true">'+photoInner+'</span>'
-    :'<button class="profile-photo" type="button" data-profile-photo aria-label="Upload profile photo" title="Upload profile photo">'+photoInner+'</button>';
+    :'<button class="profile-photo" type="button" data-profile-photo aria-label="'+(photoSrc?'Crop or change profile photo':'Upload profile photo')+'" title="'+(photoSrc?'Crop or change profile photo':'Upload profile photo')+'">'+photoInner+'</button>';
   /* Davy companion counts every enabled list, not just score-included
      categories: excluding Movies from the score shouldn't starve him. */
   var cst=computeStats(null,null,{enabledOnly:true});
@@ -2674,7 +2861,9 @@ function renderProfileCard(st,badges){
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
     +scoreBasisHtml()
-    +((!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<p style="margin:10px 0 0"><button class="btn" type="button" data-profile-photo-remove>Remove photo</button></p>':'')
+    +((!viewingOther&&photoSrc)?'<div class="profile-photo-actions"><button class="btn" type="button" data-profile-photo-crop><span class="ms" aria-hidden="true">crop</span> Crop / zoom photo</button><button class="btn" type="button" data-profile-photo-change>Change photo</button>'
+      +((typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<button class="btn" type="button" data-profile-photo-remove>Remove photo</button>':'')
+      +'</div>':'')
     +'</details>'
     +davyHtml
     +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
