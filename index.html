@@ -422,7 +422,10 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .davy-drop-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 body.davy-drop-open{overflow:hidden}
 #davy-drop{position:fixed;inset:8px;z-index:80;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--border);border-radius:20px;padding:14px;background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 90%,#8b5cf6),var(--surface) 42%,color-mix(in srgb,var(--surface) 90%,#1c8fd6));box-shadow:0 0 0 100vmax rgba(0,0,0,.55),var(--shadow)}
-.davy-drop{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px}
+/* flex-shrink 0 (here and on the board) so a short screen scrolls the
+   overlay instead of squeezing the board below its rows' minimum
+   height, which spilled the last row over the Yes/Maybe/Not now row. */
+.davy-drop{display:flex;flex-direction:column;flex:1 0 auto;gap:10px}
 .davy-drop-top{display:flex;align-items:center;gap:10px}
 .davy-drop-top h4{margin:0;font-size:1.15rem;flex:1;min-width:0}
 .davy-drop-progress{font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -437,7 +440,7 @@ body.davy-drop-open{overflow:hidden}
 .davy-drop-head-kicker{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .davy-drop-head-title{font-size:1.45rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .davy-drop-head-meta{color:var(--dim);overflow-wrap:anywhere}
-.davy-drop-board{flex:1;min-height:240px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px}
+.davy-drop-board{flex:1 0 auto;min-height:240px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(72px,1fr);gap:10px}
 .davy-block{border:0;border-radius:18px;cursor:pointer;color:#fff;font-size:clamp(2rem,9vw,3.2rem);line-height:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:transform .15s ease,opacity .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}
 .davy-block:active{transform:scale(.96)}
 .davy-block:focus-visible{outline:3px solid var(--text);outline-offset:2px}
