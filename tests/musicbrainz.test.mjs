@@ -771,6 +771,24 @@ console.log('partitas degraded fallback retry ok');
     { title: 'St John Passion', type: 'album' }).kind, 'movements', 'classical catalog');
   assert.equal(h.entryMusicKind({}, { name: 'Works' }, { title: 'X', type: 'album' }).kind,
     'movements', 'Works sublist');
+  // Real built-in Armstrong catalog shape: music-jazz domain, shared
+  // "Albums / Works" sublist name, entries with no genre. That name
+  // alone must not turn jazz album tracks into Movements.
+  const armstrongCatalog = { id: 'louis-armstrong', name: 'Louis Armstrong', domains: ['music-jazz'] };
+  const albumsWorks = { id: 'albums', name: 'Albums / Works' };
+  assert.equal(h.entryMusicKind(armstrongCatalog, albumsWorks,
+    { title: 'All Time Greatest Hits', type: 'album' }).kind,
+    'songs', 'Armstrong catalog Albums / Works = songs/tracks, not movements');
+  assert.equal(h.entryMusicKind({ domains: ['music-classical'] }, albumsWorks,
+    { title: 'St John Passion', type: 'album' }).kind,
+    'movements', 'classical catalog Albums / Works still movements');
+  assert.equal(h.entryMusicKind({}, { name: 'Works' },
+    { title: 'X', type: 'album', genre: 'Jazz' }).kind,
+    'songs', 'non-classical genre wins over Works sublist name');
+  const armOut = h.entrySublistHtml(armstrongCatalog, albumsWorks,
+    { id: 'greatest-hits', title: 'Louis Armstrong - All Time Greatest Hits', type: 'album', artist: 'Louis Armstrong' });
+  assert(armOut.includes('>Songs') && !armOut.includes('>Movements'),
+    'Armstrong Greatest Hits sublist labeled Songs');
   assert.equal(h.entryMusicKind({}, albums, { title: 'X', type: 'work' }).kind,
     'movements', 'work entry');
   assert.deepEqual(h.mbArtistAlbum(armstrong,
