@@ -721,6 +721,15 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
         <p class="muted">Choose which tiles show on the main page, and whether each goes to the top or bottom. Unchecked tiles stay here in Settings.</p>
         <div id="main-tiles-picker"></div>
       </details>
+      <details class="setsec" id="settings-profile-tiles">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">person</span> Profile Tiles</span></summary>
+        <p class="muted">Choose which tiles show inside Current Profile. Category subscores and Totals &amp; badges are off by default; check them here to add them.</p>
+        <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="summary" checked> Profile summary</label>
+        <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="davy" checked> Davy companion</label>
+        <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="scores" checked> Progression scores</label>
+        <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="categories"> Category subscores</label>
+        <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="totals"> Totals &amp; badges</label>
+      </details>
     </details>
     <details class="dim" aria-label="Groups"><summary class="sechead"><h2><span class="ms" aria-hidden="true">group</span> Manage Groups</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p><button type="button" class="btn" id="groups-info-btn" aria-label="About groups"><span class="ms" aria-hidden="true">info</span> About groups</button></p>
@@ -2581,6 +2590,7 @@ function wireProfileScoreScroll(root){
       if(typeof prefs==='undefined'||!prefs)return;
       prefs.profileSubtiles=prefs.profileSubtiles||{};
       prefs.profileSubtiles[d.getAttribute('data-profile-subtile')]=!!d.open;
+      if(d.getAttribute('data-profile-subtile')==='davy'&&typeof renderProfileCard==='function')renderProfileCard._davyStartupClosed=false;
       if(typeof savePrefs==='function')savePrefs();
       if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
     });
@@ -2887,7 +2897,12 @@ function wireProfilePhoto(root){
 }
 function renderProfileCard(st,badges){
   var el=document.getElementById('profilecard');
-  var wasOpen=!!(el.firstElementChild&&el.firstElementChild.open);
+  /* Startup: Current Profile starts expanded, with the Davy companion
+     tile visible but collapsed. The guard keeps Davy collapsed through
+     the sign-in prefs pull/render; toggling Davy clears it, and later
+     renders preserve whatever the user chose this session. */
+  if(renderProfileCard._davyStartupClosed===undefined)renderProfileCard._davyStartupClosed=true;
+  var wasOpen=el.firstElementChild?!!el.firstElementChild.open:true;
   var earned=badges.filter(function(b){return b.earned});
   var where=[profile.city,profile.region].filter(Boolean).join(', ');
   /* Overall Progression + list subscores count only the categories included
@@ -2932,7 +2947,18 @@ function renderProfileCard(st,badges){
   var chips=earned.slice(0,12).map(function(b){return '<span class="chip">'+dimIcon(b.icon)+esc(b.name)+'</span>'}).join('');
   var whoName=profile.name||'Anonymous explorer';
   var subtileState=(typeof prefs!=='undefined'&&prefs&&prefs.profileSubtiles)||{};
-  function subtileOpen(id){return subtileState[id]===false?'':' open'}
+  function subtileOpen(id){
+    if(id==='davy'&&renderProfileCard._davyStartupClosed)return '';
+    return subtileState[id]===false?'':' open';
+  }
+  /* Profile Tiles options (Settings > Appearance & UI): summary, Davy,
+     and scores show by default; Category subscores and Totals & badges
+     are opt-in additions from Settings. */
+  var subtileVisible=(typeof prefs!=='undefined'&&prefs&&prefs.profileSubtileVisible)||{};
+  function subtileShown(id){
+    if(Object.prototype.hasOwnProperty.call(subtileVisible,id))return !!subtileVisible[id];
+    return id!=='categories'&&id!=='totals';
+  }
   var autoScrollOn=!!(typeof prefs!=='undefined'&&prefs&&prefs.profileScoreAutoScroll);
   var autoScrollDir=(typeof prefs!=='undefined'&&prefs&&Number(prefs.profileScoreAutoDir)<0)?-1:1;
   function subtileHead(icon,title){return '<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">'+icon+'</span> '+title+'</h3><span class="secchev" aria-hidden="true">chevron_right</span></summary>'}
@@ -2999,28 +3025,28 @@ function renderProfileCard(st,badges){
     +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +(viewingOther?'':'<input type="file" id="profile-photo-file" accept="image/*" hidden aria-label="Upload profile photo">')
     +'<div class="profile-subtiles">'
-    +'<details class="profile-subtile profile-identity" data-profile-subtile="summary" aria-label="Profile summary"'+subtileOpen('summary')+'>'+subtileHead('person','Profile summary')
+    +(subtileShown('summary')?'<details class="profile-subtile profile-identity" data-profile-subtile="summary" aria-label="Profile summary"'+subtileOpen('summary')+'>'+subtileHead('person','Profile summary')
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
     +scoreBasisHtml()
     +((!viewingOther&&photoSrc)?'<div class="profile-photo-actions"><button class="btn" type="button" data-profile-photo-crop><span class="ms" aria-hidden="true">crop</span> Crop / zoom photo</button><button class="btn" type="button" data-profile-photo-change>Change photo</button>'
       +((typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<button class="btn" type="button" data-profile-photo-remove>Remove photo</button>':'')
       +'</div>':'')
-    +'</details>'
-    +davyHtml
-    +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
+    +'</details>':'')
+    +(subtileShown('davy')?davyHtml:'')
+    +(subtileShown('scores')?'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
     +'<div class="profile-auto-row"><label class="chk"><input type="checkbox" id="profile-score-auto"'+(autoScrollOn?' checked':'')+'> Auto-scroll</label>'
     +'<span class="profile-auto-dir" role="group" aria-label="Score scroll controls"><button class="btn iconbtn" type="button" data-profile-jump="home" aria-label="First score" title="Home"><span class="ms" aria-hidden="true">first_page</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right"><span class="ms" aria-hidden="true">chevron_right</span></button><button class="btn iconbtn" type="button" data-profile-jump="end" aria-label="Last score" title="End"><span class="ms" aria-hidden="true">last_page</span></button></span>'
     +'</div>'
     +'<div class="cardstats profile-scores" id="profile-scores" tabindex="0" aria-label="Overall and list progression scores">'+overallItem+stats+'</div>'
-    +'<p class="muted profile-scroll-hint">Turn on Auto-scroll to drift through scores; the arrows pick the direction, or tap one to page when Auto-scroll is off.</p></details>'
-    +'<details class="profile-subtile" data-profile-subtile="categories" aria-label="Category subscores"'+subtileOpen('categories')+'>'+subtileHead('category','Category subscores')
+    +'<p class="muted profile-scroll-hint">Turn on Auto-scroll to drift through scores; the arrows pick the direction, or tap one to page when Auto-scroll is off.</p></details>':'')
+    +(subtileShown('categories')?'<details class="profile-subtile" data-profile-subtile="categories" aria-label="Category subscores"'+subtileOpen('categories')+'>'+subtileHead('category','Category subscores')
     +(catSubs?'<div class="profile-cat-grid" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
-    +'</details>'
-    +'<details class="profile-subtile" data-profile-subtile="totals" aria-label="Totals and badges"'+subtileOpen('totals')+'>'+subtileHead('emoji_events','Totals &amp; badges')
+    +'</details>':'')
+    +(subtileShown('totals')?'<details class="profile-subtile" data-profile-subtile="totals" aria-label="Totals and badges"'+subtileOpen('totals')+'>'+subtileHead('emoji_events','Totals &amp; badges')
     +'<div class="profile-totals-grid"><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length)+'"><div class="big">\u2605 '+ost.score.toLocaleString()+'</div><div class="muted">Overall Progression score</div></div><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length+1)+'"><div class="big">'+ost.totalRuns+'</div><div class="muted">completions ('+ost.totalDone+' unique included)</div></div><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length+2)+'"><div class="big">'+earned.length+'/'+badges.length+'</div><div class="muted">badges earned</div></div></div>'
     +(chips?'<div class="chips">'+chips+'</div>':'')
-    +'</details></div>'
+    +'</details>':'')+'</div>'
     +'</details>';
   if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
   if(typeof wireProfilePhoto==='function')wireProfilePhoto(el);
@@ -5395,7 +5421,7 @@ var ORDER_VERSION=4;
    Anonymous explorer header; users can remove it in Settings. */
 var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -5657,6 +5683,21 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
   el.checked=!!prefs[pair[1]];
   el.addEventListener('change',function(){prefs[pair[1]]=el.checked;savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render()});
 });
+function syncProfileTileOptions(){
+  var vis=prefs.profileSubtileVisible||{};
+  document.querySelectorAll('[data-profile-subtile-visible]').forEach(function(cb){
+    var id=cb.getAttribute('data-profile-subtile-visible');
+    cb.checked=Object.prototype.hasOwnProperty.call(vis,id)?!!vis[id]:(id!=='categories'&&id!=='totals');
+  });
+}
+document.querySelectorAll('[data-profile-subtile-visible]').forEach(function(cb){
+  cb.addEventListener('change',function(){
+    prefs.profileSubtileVisible=prefs.profileSubtileVisible||{};
+    prefs.profileSubtileVisible[cb.getAttribute('data-profile-subtile-visible')]=!!cb.checked;
+    savePrefs();if(window.pushPrivate)pushPrivate();render();
+  });
+});
+syncProfileTileOptions();
 var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.freezeHeader;document.body.classList&&document.body.classList.toggle('freeze-header',!!prefs.freezeHeader);fh.addEventListener('change',function(){prefs.freezeHeader=fh.checked;savePrefs();document.body.classList&&document.body.classList.toggle('freeze-header',fh.checked);});}
 [['rgb-r','rgbR'],['rgb-g','rgbG'],['rgb-b','rgbB']].forEach(function(q){var el=document.getElementById(q[0]);if(el){el.value=rgbWeight(prefs[q[1]],q[1]==='rgbB'?34:33);el.addEventListener('input',function(){prefs[q[1]]=Number(el.value);savePrefs();refreshAuth();});el.addEventListener('change',function(){if(typeof render==='function')render();});}});
 (function(){
@@ -6071,7 +6112,7 @@ function togglePanel(id,btn){
 }
 document.getElementById('settings-open').addEventListener('click',function(){
   var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
-    renderCatalogOrder();renderCatalogEnabled();renderOverallScoreControls();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
+    renderCatalogOrder();renderCatalogEnabled();renderOverallScoreControls();syncProfileTileOptions();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
     
   }
 });
@@ -6217,7 +6258,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
          unless this account has its own snapshot; server prefs override below */
       var _keepAuth={accountId:prefs.accountId,googleUser:prefs.googleUser,picture:prefs.picture,demoUser:prefs.demoUser};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
       Object.assign(prefs,_keepAuth);current='star-wars';applyCatalogOrder();savePrefs();
       try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify((_snap&&_snap.customLists)||[]))}catch(e){}
       if(_snap&&_snap.profileId){profileId=_snap.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
@@ -6233,7 +6274,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){applyCustomList(u)})}
         if(d.profile){profile=mergeProfileFields(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
@@ -6382,7 +6423,8 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
           (tilePos(t[0])==='bottom'?botEl:topEl).appendChild(el);
           el.hidden=false;
           if(el.tagName==='DETAILS')el.open=false;
-          var inner=el.querySelector&&el.querySelector(':scope > details');if(inner)inner.open=false;
+          var inner=el.querySelector&&el.querySelector(':scope > details');
+          if(inner&&t[0]!=='current-profile')inner.open=false;
           var row=document.createElement('p');row.className='tile-remove-row';row.style.margin='12px 0 0';
           row.innerHTML='<button class="btn" type="button" title="Remove this tile from the main page"><span class="ms" aria-hidden="true">close</span> Remove tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in Settings</span>';
           row.querySelector('button').addEventListener('click',function(){
