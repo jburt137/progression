@@ -23,9 +23,14 @@ for u in index['universes']:
                      'description': doc.get('description', ''),
                      'entries': sorted(doc['entries'], key=lambda e: e['order'])})
     man_path.write_text(json.dumps(man, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    version = man.get('version', 1)
+    versions = man.get('versions') or [
+        {'version': version, 'label': f'Version {version} (current)'}]
     universes.append({'id': man['id'], 'name': man['name'],
                       'description': man.get('description', ''),
-                      'domains': man.get('domains', []), 'dimensions': dims})
+                      'domains': man.get('domains', []), 'dimensions': dims,
+                      'version': version, 'versions': versions,
+                      'keyAliases': man.get('keyAliases', [])})
 
 # Only demo profiles go in the bundle. Real stored profiles are runtime
 # data: the backend commits them to data/profiles/ on main and the site
