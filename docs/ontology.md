@@ -76,6 +76,20 @@ One checkable entry: a title, a year (or `null`), a type, a display
 order, optional factual notes. Facts only — no artwork, no copied
 summaries, and never anyone's personal progress.
 
+## List versioning
+
+Each catalog manifest carries `version` (current, default 1) and may
+carry `versions[]`: dated revisions with a label and notes. Users pick a
+version per catalog in List Controls (`prefs.listVersions`); the default
+is the current version. A version may declare `mergeDimensions` to
+recombine current dimensions into an older layout (Marvel v1 recombines
+Movies + TV / Streaming; v2 keeps them separate). Entries always keep
+their canonical dimension in progress keys, so progress carries across
+versions. When a dimension is split or renamed, declare `keyAliases`
+(`from` old dimension, `to` new dimensions) in the manifest: the client
+migrates saved progress/meta keys on load, and stored public profiles
+with legacy keys stay valid.
+
 ## Adding things
 
 - **An item:** append it to the dimension file. See CONTRIBUTING.md.
