@@ -791,7 +791,7 @@ async function classicalMovements(artist, title, year, minIntervalMs) {
     return {
       ok: true, kind: 'movements', source: 'Open Opus',
       sourceUrl: 'https://openopus.org/', workId: null, openOpus,
-      artist: composerName, album: canonicalTitle, year, cacheSeconds: 3600,
+      artist: composerName, album: canonicalTitle, year, cacheSeconds: 300,
       tracks: constituents.map((w, i) => ({
         id: slug(w.title) + '-' + (i + 1),
         title: cleanText(w.title, 300),
