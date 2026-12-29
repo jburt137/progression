@@ -848,6 +848,14 @@ assert(html.includes('id="settings-onboarding"') && html.includes('id="pref-onbo
   'onboarding can be turned off in Settings');
 assert(html.includes('data-onboarding-off') && html.includes('Turn off onboarding'),
   'onboarding tile has its own turn-off checkbox');
+for (const label of ['Don\\u2019t see what you like?', 'Add a custom list via API',
+  'no template needed', 'data-onboarding-custom="api"', 'data-onboarding-custom="upload"',
+  'onboardingCustomHtml()', "openSettingsSection(customBtn.getAttribute('data-onboarding-custom')==='api'",
+  "'settings-api-list-add':'settings-upload-list'", 'No template needed:',
+  "name='My Custom List'"])
+  assert(html.includes(label), `onboarding custom-list prompt: ${label}`);
+assert(html.includes('+body+onboardingCustomHtml()'),
+  'custom-list prompt sits at the end of every onboarding step');
 assert(html.includes("onboardingOff:false,onboardingDone:false"), 'onboarding on by default for new users');
 for (const label of ['Most popular + Davy\\u2019s favorites', 'Add Davy\\u2019s favorites',
                      'What are your interests?', 'Pick my own lists',
