@@ -653,7 +653,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
             <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Star Knight Davy" title="Tap Davy to preview"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>
             <div>
               <strong>"Davy" Reactions</strong>
-              <div class="muted" style="font-size:12px">Pick a Davy costume, try reactions &amp; set header tap behavior. Every animation and sound works with every costume, and each costume has its own theme song. Mega Knight unlocks at Level 20.</div>
+              <div class="muted" style="font-size:12px">Pick a Davy costume, try reactions &amp; set header tap behavior. Every animation and sound works with every costume, and each costume has its own theme song. Costumes unlock as Davy levels up: Mega Knight at Level 20, Cool Guy Music at Level 21, Pirate at Level 22, and King at Level 23.</div>
               <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-enabled" checked> Enable animations &amp; tap reactions</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-float" checked> Idle float</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-sound" checked> Tap sound</label>
@@ -662,10 +662,10 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
           <div class="davy-costume-label">Davy costumes</div>
           <div class="mascot-versions" id="mascot-versions" role="group" aria-label="Davy costume">
             <button class="btn mascot-version" type="button" data-mascot-version="knight" aria-pressed="true"><img src="star_knight_header.png" alt=""><strong>Star Knight Davy</strong><small>Star Knight Fanfare</small></button>
-            <button class="btn mascot-version" type="button" data-mascot-version="pirate" aria-pressed="false"><img src="pirate_davy.png" alt=""><strong>Pirate Davy</strong><small>Pirate Davy Shanty</small></button>
-            <button class="btn mascot-version" type="button" data-mascot-version="king" aria-pressed="false"><img src="king_davy.png" alt=""><strong>King Davy</strong><small>King Davy Royal March</small></button>
-            <button class="btn mascot-version" type="button" data-mascot-version="music" aria-pressed="false"><img src="music_davy.png" alt=""><strong>Cool Guy Music Davy</strong><small>Cool Guy Music Groove</small></button>
             <button class="btn mascot-version locked" type="button" data-mascot-version="mega" aria-pressed="false" aria-label="Mega Knight Davy unlocks at Level 20. Tap to preview his theme song." title="Unlocks at Level 20"><img src="mega_knight_davy.png" alt=""><strong>Mega Knight Davy</strong><small data-mascot-lock>Unlocks Level 20</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="music" aria-pressed="false" aria-label="Cool Guy Music Davy unlocks at Level 21. Tap to preview his theme song." title="Unlocks at Level 21"><img src="music_davy.png" alt=""><strong>Cool Guy Music Davy</strong><small data-mascot-lock>Unlocks Level 21</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="pirate" aria-pressed="false" aria-label="Pirate Davy unlocks at Level 22. Tap to preview his theme song." title="Unlocks at Level 22"><img src="pirate_davy.png" alt=""><strong>Pirate Davy</strong><small data-mascot-lock>Unlocks Level 22</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="king" aria-pressed="false" aria-label="King Davy unlocks at Level 23. Tap to preview his theme song." title="Unlocks at Level 23"><img src="king_davy.png" alt=""><strong>King Davy</strong><small data-mascot-lock>Unlocks Level 23</small></button>
           </div>
           <div class="mascot-theme-row"><button class="btn" type="button" id="mascot-theme-play"><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" id="mascot-theme-name">Star Knight Fanfare</span><span class="muted" style="font-size:12px">Picking a costume plays its theme. Tap sound controls themes too.</span></div>
           <div class="mascot-grid" id="mascot-reactions">
@@ -1044,18 +1044,19 @@ function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCateg
    unchecking, sync, reset, and account switching just work. */
 /* Davy costumes: same animations/sounds, different art and an
    original synthesized theme song each. The choice lives in
-   prefs.mascotVersion ('knight' default, 'pirate', 'king', 'music',
-   'mega') and private-syncs with the rest of prefs. Mega Knight is
-   the Level 20 unlock: before that he is preview-only (art + theme),
-   so a saved 'mega' choice falls back to Star Knight until Level 20.
+   prefs.mascotVersion ('knight' default, 'mega', 'music', 'pirate',
+   'king') and private-syncs with the rest of prefs. Costumes unlock
+   by Davy level: Mega Knight 20, Cool Guy Music 21, Pirate 22, King
+   23. Before that each is preview-only (art + theme), so a saved
+   locked choice falls back to Star Knight until its level.
    All costumes share the .sk-img animation classes, so
    hop/swing/spin/wiggle/boop and idle float work on every one. */
 var DAVY_VERSIONS={
   knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',theme:'Star Knight Fanfare'},
-  pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',theme:'Pirate Davy Shanty'},
-  king:{src:'king_davy.png',label:'King Davy',short:'King',theme:'King Davy Royal March'},
-  music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',theme:'Cool Guy Music Groove'},
-  mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',theme:'Mega Knight Anthem',unlockLevel:20}
+  mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',theme:'Mega Knight Anthem',unlockLevel:20},
+  music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',theme:'Cool Guy Music Groove',unlockLevel:21},
+  pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',theme:'Pirate Davy Shanty',unlockLevel:22},
+  king:{src:'king_davy.png',label:'King Davy',short:'King',theme:'King Davy Royal March',unlockLevel:23}
 };
 /* Theme songs are tiny original WebAudio melodies, no audio files.
    notes/bass are [frequencyHz, startBeat, lengthBeats]; beat is
@@ -1072,6 +1073,19 @@ function davyCostumeUnlocked(id,level){
   var v=DAVY_VERSIONS[id];if(!v)return false;
   var lv=Number(level);if(!isFinite(lv))lv=currentDavyLevel;
   return !v.unlockLevel||lv>=v.unlockLevel;
+}
+function davyUnlockAtLevel(level){
+  var ids=Object.keys(DAVY_VERSIONS);
+  for(var i=0;i<ids.length;i++)if(DAVY_VERSIONS[ids[i]].unlockLevel===level)return ids[i];
+  return null;
+}
+function davyNextUnlock(level){
+  var best=null;
+  Object.keys(DAVY_VERSIONS).forEach(function(id){
+    var v=DAVY_VERSIONS[id];
+    if(v.unlockLevel&&level<v.unlockLevel&&(!best||v.unlockLevel<DAVY_VERSIONS[best].unlockLevel))best=id;
+  });
+  return best;
 }
 function davyVersion(level){
   var v=(typeof prefs!=='undefined'&&prefs)?prefs.mascotVersion:null;
@@ -1140,9 +1154,17 @@ function davyCompanion(byCategory,totalScore,subitemCount){
   var itemsToLevel=Math.max(1,Math.ceil(lv.toNext/10));
   var nextTitleLevel=null;
   [3,5,8,12,18,20,25].forEach(function(t){if(nextTitleLevel===null&&lv.level<t)nextTitleLevel=t});
+  var unlockNextId=davyUnlockAtLevel(lv.level+1);
+  var nextUnlockId=davyNextUnlock(lv.level);
   return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,weakest:weakest.id,
     nextLevel:lv.level+1,nextLevelTitle:davyTitle(lv.level+1),
     nextTitleLevel:nextTitleLevel,nextTitle:nextTitleLevel?davyTitle(nextTitleLevel):null,
+    unlockNextId:unlockNextId,
+    nextUnlockId:nextUnlockId,
+    nextUnlockLevel:nextUnlockId?DAVY_VERSIONS[nextUnlockId].unlockLevel:null,
+    nextUnlockLabel:nextUnlockId?DAVY_VERSIONS[nextUnlockId].label:null,
+    nextUnlockTheme:nextUnlockId?DAVY_VERSIONS[nextUnlockId].theme:null,
+    allCostumesUnlocked:!nextUnlockId,
     megaUnlocked:lv.level>=20,megaUnlocksNext:lv.level===19,
     toNext:lv.toNext,itemsToLevel:itemsToLevel,mood:mood,stats:stats,
     quest:'Next quest: '+weakest.quest+' to grow '+weakest.name+
@@ -2918,7 +2940,7 @@ function renderProfileCard(st,badges){
   }
   var davy=davyCompanion(cst.byCategory,cst.score,subitemCount);
   currentDavyLevel=davy.level;
-  var nextDavyVersion=davy.megaUnlocksNext?DAVY_VERSIONS.mega:DAVY_VERSIONS[davyVersion(davy.level)];
+  var nextDavyVersion=davy.unlockNextId?DAVY_VERSIONS[davy.unlockNextId]:DAVY_VERSIONS[davyVersion(davy.level)];
   var davyFloat=(typeof prefs==='undefined'||!prefs||(prefs.mascotEnabled!==false&&prefs.mascotFloat!==false))?' idle-float':'';
   var davyStatsHtml=davy.stats.map(function(s){
     return '<article class="davy-stat '+s.channel+'"><div class="davy-stat-name"><span class="ms" aria-hidden="true">'+s.icon+'</span>'+s.name+' Level '+s.level+'</div>'
@@ -2938,8 +2960,9 @@ function renderProfileCard(st,badges){
     +'<div class="davy-next-main"><div class="davy-next-title">Next level preview: Level '+(davy.level+1)+' \u00b7 '+esc(davy.nextLevelTitle||davy.title)+'</div>'
     +'<div class="davy-next-meta">'+davy.toNext.toLocaleString()+' XP to go (about '+davy.itemsToLevel+' more completion'+(davy.itemsToLevel===1?'':'s')+').'
     +(davy.nextTitle&&davy.nextTitle!==davy.title?' New title ahead: '+esc(davy.nextTitle)+' at Level '+davy.nextTitleLevel+'.':'')
-    +(davy.megaUnlocksNext?' Mega Knight Davy costume and Mega Knight Anthem unlock at Level 20.':'')
-    +(davy.megaUnlocked?' Mega Knight Davy is unlocked.':'')
+    +(davy.unlockNextId?' '+esc(davy.nextUnlockLabel)+' costume and '+esc(davy.nextUnlockTheme)+' unlock at Level '+davy.nextUnlockLevel+'.'
+      :(davy.nextUnlockId?' Next costume unlock: '+esc(davy.nextUnlockLabel)+' at Level '+davy.nextUnlockLevel+'.'
+        :' All Davy costumes are unlocked.'))
     +' Tap preview Davy to try his animations.</div>'
     +(viewingOther?'':'<div class="davy-costume-label">Davy costumes</div><div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml(davy.level)+'</div><div class="mascot-theme-row"><button class="btn" type="button" data-davy-theme-play><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" data-davy-theme-name>'+esc(davyThemeName())+'</span></div>')
     +'</div></div>'
@@ -5634,9 +5657,10 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       b.setAttribute('aria-label',(b===previewBtn?'Preview ':'')+label);
     });
     document.querySelectorAll('[data-davy-companion] img').forEach(function(img){img.src=src;img.alt=label});
-    /* At Level 19 the next-level preview is Mega Knight himself, so
-       do not overwrite it with the currently worn costume. */
-    if(currentDavyLevel!==19)document.querySelectorAll('[data-davy-next-preview] img').forEach(function(img){img.src=src;img.alt=label});
+    /* When the next level unlocks a costume (Levels 19-22), the
+       next-level preview shows that costume, so do not overwrite it
+       with the currently worn costume. */
+    if(!davyUnlockAtLevel(currentDavyLevel+1))document.querySelectorAll('[data-davy-next-preview] img').forEach(function(img){img.src=src;img.alt=label});
     document.querySelectorAll('[data-mascot-version]').forEach(function(b){
       var id=b.dataset.mascotVersion,v=DAVY_VERSIONS[id],locked=v&&!davyCostumeUnlocked(id);
       b.setAttribute('aria-pressed',String(id===davyVersion()));
@@ -5899,9 +5923,20 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
     var companion=document.querySelector('[data-davy-companion]');
     var nextPreview=document.querySelector('[data-davy-next-preview]');
     if(!davyCostumeUnlocked(id)){
-      /* Locked Mega Knight: preview art animation + theme, wear later. */
+      /* Locked costume: preview its art animation + theme, wear later.
+         Swap the preview art in briefly, then put the worn/next-level
+         art back; nothing is saved. */
+      var lockedArt=DAVY_VERSIONS[id],swapped=[];
+      [previewBtn,nextPreview].forEach(function(btn){
+        var img=btn&&btn.querySelector?btn.querySelector('img'):null;
+        if(img){swapped.push({img:img,src:img.getAttribute('src'),alt:img.alt});img.src=lockedArt.src;img.alt=lockedArt.label}
+      });
       playSelected(nextPreview||previewBtn,true);
+      if(previewBtn&&nextPreview)triggerAnim(previewBtn,prefs.mascotAnim&&anims.indexOf(prefs.mascotAnim)!==-1?prefs.mascotAnim:'anim-boop');
       playDavyTheme(id);
+      if(swapped.length&&typeof setTimeout==='function')setTimeout(function(){
+        swapped.forEach(function(s){if(s.img.getAttribute('src')===lockedArt.src){s.img.src=s.src;s.img.alt=s.alt}});
+      },2800);
       return;
     }
     prefs.mascotVersion=id;
