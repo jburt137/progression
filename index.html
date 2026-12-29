@@ -353,6 +353,7 @@ body.profile-photo-options-open{overflow:hidden}
 .profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0}
 .profile-subtile-head h3{margin:0;font-size:1rem;display:inline-flex;align-items:center;gap:7px;min-width:0}
 .profile-subtile-head h3 .ms{color:var(--steel)}
+.profile-subtile-head h3 .ms.davy-star-icon{color:#e8930c;font-size:23px;font-variation-settings:'FILL' 1,'wght' 600,'GRAD' 0,'opsz' 24;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 details.profile-subtile>summary.profile-subtile-head{cursor:pointer;list-style:none;margin-bottom:0;-webkit-tap-highlight-color:transparent}
 details.profile-subtile>summary.profile-subtile-head::-webkit-details-marker{display:none}
 details.profile-subtile[open]>summary.profile-subtile-head{margin-bottom:8px}
@@ -3635,7 +3636,7 @@ function renderProfileCard(st,badges){
   }
   var autoScrollOn=!!(typeof prefs!=='undefined'&&prefs&&prefs.profileScoreAutoScroll);
   var autoScrollDir=(typeof prefs!=='undefined'&&prefs&&Number(prefs.profileScoreAutoDir)<0)?-1:1;
-  function subtileHead(icon,title){return '<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">'+icon+'</span> '+title+'</h3><span class="secchev" aria-hidden="true">chevron_right</span></summary>'}
+  function subtileHead(icon,title,iconClass){return '<summary class="profile-subtile-head"><h3><span class="ms'+(iconClass?' '+iconClass:'')+'" aria-hidden="true">'+icon+'</span> '+title+'</h3><span class="secchev" aria-hidden="true">chevron_right</span></summary>'}
   /* Simplified header: photo upload circle, display name only, and
      "Progress: N% ★ score". Uploaded photo wins; otherwise the
      signed-in account picture; viewing someone else shows neither. */
@@ -3670,7 +3671,7 @@ function renderProfileCard(st,badges){
   }).join('');
   var nextUp=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.nextUp&&prefs.nextUp.key&&!(typeof progress!=='undefined'&&progress&&progress[prefs.nextUp.key]))?prefs.nextUp:null;
   var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
-  var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('pets','Davy companion')
+  var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('star','Davy companion','davy-star-icon')
     +'<section class="davy-current" aria-label="Current Davy"><div class="davy-section-label">Current Davy</div><div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="'+davyImgSrc()+'" alt="'+davyImgLabel()+'"></button>'
     +'<div class="davy-companion-main"><div class="davy-level">Level '+davy.level+' · '+esc(davy.title)+'</div>'
     +'<div class="davy-mood">'+esc(davy.mood)+'</div>'
