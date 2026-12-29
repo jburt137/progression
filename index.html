@@ -420,8 +420,10 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .onboarding-entry span{flex:1;min-width:0}
 .onboarding-entry small{color:var(--dim);flex:none}
 .onboarding-search{width:100%;box-sizing:border-box;margin:8px 0}
-.onboarding-custom{border:2px dashed var(--border);border-radius:12px;padding:10px 12px;margin:14px 0 4px;background:var(--surface-2)}
-.onboarding-custom p{margin:4px 0 8px}
+.onboarding-path-own{display:flex;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+.onboarding-path-main{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.onboarding-custom{border-top:1px dashed var(--border);padding-top:10px;margin-top:6px;width:100%;box-sizing:border-box}
+.onboarding-custom p{margin:0 0 8px;font-size:13px}
 .onboarding-custom .onboarding-actions{margin:0}
 .profile-auto-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;min-width:0}
 .profile-auto-row .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}
@@ -3378,8 +3380,8 @@ function onboardingMarkHtml(){
   return html;
 }
 function onboardingCustomHtml(){
-  return '<div class="onboarding-custom"><strong>Don\u2019t see what you like?</strong>'
-    +'<p class="muted">Add a custom list via API (movies, TV, books, comics, short stories, video games, board games, albums, scripture, plays, places) or upload your own, no template needed: one item per line works.</p>'
+  return '<div class="onboarding-custom">'
+    +'<p class="muted">Don\u2019t see what you like? Add your own list:</p>'
     +'<div class="onboarding-actions"><button class="btn" type="button" data-onboarding-custom="api"><span class="ms" aria-hidden="true">travel_explore</span> Add via API</button>'
     +'<button class="btn" type="button" data-onboarding-custom="upload"><span class="ms" aria-hidden="true">upload_file</span> Upload a list</button></div></div>';
 }
@@ -3426,8 +3428,10 @@ function renderOnboarding(){
       +'<div class="onboarding-paths">'
       +'<button class="btn onboarding-path" type="button" data-onboarding-path="popular"><strong>Most popular + Davy\u2019s favorites</strong><small>'+esc(ONBOARDING_PACKS.popular.desc)+'</small></button>'
       +'<button class="btn onboarding-path" type="button" data-onboarding-path="interests"><strong>What are your interests?</strong><small>Answer with a few taps and Davy lines up lists that match you.</small></button>'
-      +'<button class="btn onboarding-path" type="button" data-onboarding-path="own"><strong>Pick my own lists</strong><small>Every list, grouped and searchable, at a detailed level.</small></button>'
-      +'</div>'+onboardingCustomHtml();
+      +'<div class="onboarding-path onboarding-path-own">'
+      +'<button class="onboarding-path-main" type="button" data-onboarding-path="own"><strong>Pick my own lists</strong><small>Every list, grouped and searchable.</small></button>'
+      +onboardingCustomHtml()+'</div>'
+      +'</div>';
   }
   el.innerHTML='<details class="dim" aria-label="Onboarding"'+(onboardingState.open?' open':'')+'>'
     +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">explore</span> Get started with Davy</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
