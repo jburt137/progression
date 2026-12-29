@@ -397,40 +397,71 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .davy-stat .score-track>i{background:var(--score-color)}
 .davy-quest{margin:10px 0 0;overflow-wrap:anywhere}
 .davy-note{margin:6px 0 0;font-size:12px}
-/* Davy Drop: falling-block What's Next sorter. Blocks are DOM so titles
-   stay readable and buttons/keys work without canvas. */
+/* Davy Drop: near-fullscreen block-matching What's Next game. The
+   header names the current item; blocks carry only color + shape. */
 .davy-next-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:9px 10px;border:2px solid color-mix(in srgb,var(--rgb-g) 55%,transparent);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 84%,var(--rgb-g)),var(--surface) 74%)}
 .davy-next-pin strong{overflow-wrap:anywhere}
 .davy-drop-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
-.davy-drop{margin-top:10px;border:2px solid var(--border);border-radius:14px;padding:12px;background:var(--surface);min-width:0;overflow:hidden}
-.davy-drop h4{margin:0 0 6px;font-size:1.05rem}
+body.davy-drop-open{overflow:hidden}
+#davy-drop{position:fixed;inset:8px;z-index:80;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--border);border-radius:20px;padding:14px;background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 90%,#8b5cf6),var(--surface) 42%,color-mix(in srgb,var(--surface) 90%,#1c8fd6));box-shadow:0 0 0 100vmax rgba(0,0,0,.55),var(--shadow)}
+.davy-drop{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px}
+.davy-drop-top{display:flex;align-items:center;gap:10px}
+.davy-drop-top h4{margin:0;font-size:1.15rem;flex:1;min-width:0}
+.davy-drop-progress{font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.davy-drop-quit{flex:none}
 .davy-drop .muted{overflow-wrap:anywhere}
 .davy-drop-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.davy-drop-chip{min-height:48px;padding:0 22px;font-size:1rem}
 .davy-drop-chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
-.davy-drop-board{position:relative;height:190px;border:2px dashed var(--border);border-radius:12px;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 88%,var(--rgb-b)),var(--surface));touch-action:pan-y}
-.davy-drop-lanes{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr 1fr}
-.davy-drop-lanes span{border-right:1px dashed color-mix(in srgb,var(--border) 70%,transparent)}
-.davy-drop-lanes span:last-child{border-right:0}
-.davy-drop-lanes span.on{background:color-mix(in srgb,var(--rgb-y,#f5b301) 14%,transparent)}
-.davy-drop-block{position:absolute;top:8px;width:31%;min-height:64px;padding:8px;border:2px solid var(--text);border-radius:12px;background:var(--surface);box-shadow:var(--shadow);font-weight:700;line-height:1.25;overflow-wrap:anywhere;transition:left .18s ease,transform linear;will-change:transform}
-.davy-drop-block small{display:block;font-weight:400;color:var(--dim);margin-top:3px}
-.davy-drop-block.lane-0{left:1%}.davy-drop-block.lane-1{left:34.5%}.davy-drop-block.lane-2{left:68%}
-.davy-drop-block.rgb-r{border-color:var(--rgb-r)}.davy-drop-block.rgb-g{border-color:var(--rgb-g)}.davy-drop-block.rgb-b{border-color:var(--rgb-b)}
-.davy-drop-stacks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-.davy-drop-stack{min-width:0;border:2px solid var(--border);border-radius:12px;padding:8px;min-height:92px;display:flex;flex-direction:column}
-.davy-drop-stack.yes{border-color:color-mix(in srgb,var(--rgb-g) 65%,transparent)}
-.davy-drop-stack.maybe{border-color:color-mix(in srgb,#f5b301 70%,transparent)}
-.davy-drop-stack.notnow{border-color:color-mix(in srgb,var(--rgb-r) 55%,transparent)}
-.davy-drop-stack h5{margin:0 0 6px;font-size:.92rem}
-.davy-drop-pile{display:flex;flex-direction:column-reverse;gap:4px;margin-top:auto}
-.davy-drop-mini{border:1.5px solid var(--border);border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.25;overflow-wrap:anywhere;background:var(--surface);animation:davy-thud .22s ease}
-@keyframes davy-thud{0%{transform:translateY(-8px) scale(1.04)}60%{transform:translateY(1px) scale(.98)}100%{transform:none}}
-.davy-drop-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-.davy-drop-controls .btn{min-height:48px}
-.davy-drop-final{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px;margin:10px 0}
-.davy-drop-final .btn{height:auto;min-height:76px;white-space:normal;text-align:left;justify-content:flex-start}
-.davy-drop-winner{font-size:1.25rem;font-weight:800;overflow-wrap:anywhere;margin:6px 0}
-@media (prefers-reduced-motion:reduce){.davy-drop-block{transition:none}.davy-drop-mini{animation:none}}
+.davy-drop-bigbtn{min-height:56px;padding:0 28px;font-size:1.05rem;font-weight:700;border-radius:9999px}
+.davy-drop-head{display:flex;gap:12px;align-items:center;border:2px solid var(--border);border-radius:16px;padding:12px;background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.davy-drop-head-text{flex:1;min-width:0}
+.davy-drop-head-kicker{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.davy-drop-head-title{font-size:1.45rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.davy-drop-head-meta{color:var(--dim);overflow-wrap:anywhere}
+.davy-drop-board{flex:1;min-height:240px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px}
+.davy-block{border:0;border-radius:18px;cursor:pointer;color:#fff;font-size:clamp(2rem,9vw,3.2rem);line-height:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:transform .15s ease,opacity .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}
+.davy-block:active{transform:scale(.96)}
+.davy-block:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.dd-c0{background:linear-gradient(150deg,#ff7a5c,#e23e2e)}
+.dd-c1{background:linear-gradient(150deg,#ffb03a,#f07d18)}
+.dd-c2{background:linear-gradient(150deg,#ffd23f,#e8a400)}
+.dd-c3{background:linear-gradient(150deg,#5fd97a,#1f9d4d)}
+.dd-c4{background:linear-gradient(150deg,#4fc3f7,#1479c9)}
+.dd-c5{background:linear-gradient(150deg,#c39bff,#7c3aed)}
+.dd-c6{background:linear-gradient(150deg,#ff9ecb,#e5488c)}
+.davy-block.matched{outline:4px solid var(--text);outline-offset:2px;animation:davy-pop .3s ease;z-index:1}
+.davy-block.sorted{opacity:.38;filter:saturate(.55);cursor:default;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.davy-block.wrong{animation:davy-wiggle .32s ease}
+.davy-block:disabled{cursor:default}
+@keyframes davy-pop{0%{transform:scale(1)}45%{transform:scale(1.14) rotate(-2deg)}100%{transform:scale(1.05)}}
+@keyframes davy-wiggle{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}
+.davy-drop-chipblock{flex:none;width:74px;height:74px;border-radius:16px;color:#fff;font-size:2.4rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.davy-drop-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.davy-drop-controls .btn{min-height:58px;font-size:1.05rem;font-weight:800;border-radius:16px;border:2px solid transparent;color:#fff}
+.davy-drop-controls .btn:disabled{opacity:.35;cursor:default}
+.davy-drop-controls [data-drop-choice=yes]{background:linear-gradient(150deg,#5fd97a,#1f9d4d)}
+.davy-drop-controls [data-drop-choice=maybe]{background:linear-gradient(150deg,#ffd23f,#e8a400);color:#4a3200}
+.davy-drop-controls [data-drop-choice=notnow]{background:linear-gradient(150deg,#ff7a5c,#d63a2a)}
+.davy-drop-stacks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.davy-drop-stack{min-width:0;border:2px solid var(--border);border-radius:14px;padding:7px 9px;background:color-mix(in srgb,var(--surface) 85%,transparent)}
+.davy-drop-stack.yes{border-color:color-mix(in srgb,#1f9d4d 65%,transparent)}
+.davy-drop-stack.maybe{border-color:color-mix(in srgb,#e8a400 70%,transparent)}
+.davy-drop-stack.notnow{border-color:color-mix(in srgb,#e23e2e 55%,transparent)}
+.davy-drop-stack h5{margin:0 0 5px;font-size:.92rem}
+.davy-drop-pile{display:flex;flex-wrap:wrap;gap:4px;min-height:26px;align-content:flex-start}
+.davy-drop-mini{width:26px;height:26px;border-radius:7px;color:#fff;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.2);animation:davy-pop .25s ease}
+.davy-drop-deco{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.davy-drop-deco .davy-drop-chipblock{width:58px;height:58px;font-size:1.9rem}
+.davy-drop-final{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+.davy-drop-finalist{display:flex;flex-direction:column;gap:10px;align-items:stretch;background:none;border:0;padding:0;cursor:pointer;color:var(--text);font:inherit;text-align:left}
+.davy-drop-finalist .davy-block{min-height:150px;font-size:4rem}
+.davy-drop-finalist strong{font-size:1.15rem;overflow-wrap:anywhere}
+.davy-drop-winner{font-size:1.6rem;font-weight:800;overflow-wrap:anywhere;margin:6px 0}
+.davy-drop-hero{display:flex;justify-content:center;margin:16px 0 6px}
+.davy-drop-hero .davy-drop-chipblock{width:120px;height:120px;border-radius:24px;font-size:4rem}
+@media (min-width:700px){#davy-drop{inset:16px;padding:22px}.davy-drop-board{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){.davy-block,.davy-drop-mini{transition:none;animation:none}}
 .profile-subtile .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;margin-right:0}
 :root[data-theme='dark'] .profile-subtile{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 :root[data-theme='dark'] .rgb-r{--score-ink:#ff8a80}
@@ -1015,7 +1046,7 @@ function davyCompanion(byCategory,totalScore,subitemCount){
       ' to Level '+(lv.level+1)+').'};
 }
 
-/* ---- Davy Drop: block sorter that picks What's Next ----
+/* ---- Davy Drop: block matching that picks What's Next ----
    Pool = next unchecked entry in each started sublist (in order, so
    no spoilers) plus a few wildcards from unstarted enabled lists.
    Weighted toward Davy's weakest stat; snoozed items are excluded
@@ -2630,7 +2661,7 @@ function renderProfileCard(st,badges){
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
     +nextPinHtml
-    +(viewingOther?'':'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button></div><div id="davy-drop" hidden></div>')
+    +(viewingOther?'':'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div>')
     +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, movements, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><span class="profile-head">'+photoHtml
@@ -2662,134 +2693,214 @@ function renderProfileCard(st,badges){
     +'</details>';
   if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
   if(typeof wireProfilePhoto==='function')wireProfilePhoto(el);
+  if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
+  if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
 }
-/* ---- Davy Drop game UI (inline in the Davy companion subtile) ---- */
+/* ---- Davy Drop game UI: near-fullscreen block matching ----
+   The header names the current item and shows its color + shape chip;
+   the board is text-free colored blocks. Tap the matching block, then
+   sort it Yes / Maybe / Not now. No falling, no timer. */
 var davyDropState=null;
+var DAVY_BLOCK_COLORS=['red','orange','amber','green','blue','purple','pink'];
+var DAVY_BLOCK_SHAPES=[{glyph:'\u2605',name:'star'},{glyph:'\u2665',name:'heart'},
+  {glyph:'\u25CF',name:'circle'},{glyph:'\u25B2',name:'triangle'}];
+function davyDropBlockStyle(i){
+  /* 6 colors x 4 shapes dealt so every color+shape pair is unique for
+     a 12-block round, while each color and each shape repeat: matching
+     takes both, not just color. */
+  i=Math.max(0,Math.floor(Number(i)||0));
+  return {color:i%6,shape:(i%4+Math.floor(i/6))%4};
+}
 function davyDropSavePrefs(){if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
 function davyDropReact(){if(typeof window!=='undefined'&&window.davyReact)window.davyReact()}
 function davyDropEl(){return typeof document!=='undefined'&&document.getElementById?document.getElementById('davy-drop'):null}
+function davyDropClose(){
+  var st=davyDropState;
+  if(st&&st.timer)clearTimeout(st.timer);
+  davyDropState=null;
+  var el=davyDropEl();if(el){el.hidden=true;el.innerHTML=''}
+  if(typeof document!=='undefined'&&document.body&&document.body.classList)
+    document.body.classList.remove('davy-drop-open');
+}
 function davyDropOpen(weakest){
   var el=davyDropEl();if(!el)return;
   el.hidden=false;
-  davyDropState={phase:'setup',timeFilter:'any',weakest:weakest||'',pool:[],idx:0,lane:1,
-    stacks:{yes:[],maybe:[],notnow:[]},combo:0,bestCombo:0,spawnedAt:0,timer:null,winner:null};
+  if(typeof document!=='undefined'&&document.body&&document.body.classList)
+    document.body.classList.add('davy-drop-open');
+  davyDropState={phase:'setup',timeFilter:'any',weakest:weakest||'',pool:[],board:[],idx:0,
+    matched:false,wrong:-1,sorted:{},stacks:{yes:[],maybe:[],notnow:[]},
+    combo:0,bestCombo:0,spawnedAt:0,timer:null,winner:null,finalists:null};
   renderDavyDrop();
-  if(el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function davyDropStart(){
   var st=davyDropState;if(!st)return;
   st.pool=davyDropPool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
     hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,downweighted:prefs.nextDownweighted,
     weakestStat:st.weakest,timeFilter:st.timeFilter,limit:12});
-  st.idx=0;st.lane=1;st.combo=0;st.bestCombo=0;st.winner=null;
+  st.pool.forEach(function(c,i){var s=davyDropBlockStyle(i);c._ddColor=s.color;c._ddShape=s.shape});
+  /* Shuffle where blocks sit so the match is a visual search. */
+  st.board=st.pool.map(function(c,i){return i});
+  for(var i=st.board.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1)),tmp=st.board[i];st.board[i]=st.board[j];st.board[j]=tmp;
+  }
+  st.idx=0;st.matched=false;st.wrong=-1;st.sorted={};
+  st.combo=0;st.bestCombo=0;st.winner=null;st.finalists=null;
   st.stacks={yes:[],maybe:[],notnow:[]};
   st.phase=st.pool.length?'playing':'empty';
+  st.spawnedAt=Date.now();
   renderDavyDrop();
+}
+function davyBlockHtml(c,cls){
+  return '<span class="davy-drop-chipblock dd-c'+c._ddColor+(cls?' '+cls:'')+'" aria-hidden="true">'
+    +DAVY_BLOCK_SHAPES[c._ddShape].glyph+'</span>';
 }
 function davyDropStackHtml(id,label){
   var st=davyDropState,items=st.stacks[id];
   return '<div class="davy-drop-stack '+id+'"><h5>'+label+' · '+items.length+'</h5><div class="davy-drop-pile">'
-    +items.map(function(c){return '<div class="davy-drop-mini">'+esc(c.title)+'</div>'}).join('')+'</div></div>';
+    +items.map(function(c){
+      return '<span class="davy-drop-mini dd-c'+c._ddColor+'" title="'+esc(c.title)+'" aria-hidden="true">'
+        +DAVY_BLOCK_SHAPES[c._ddShape].glyph+'</span>'}).join('')+'</div></div>';
+}
+function davyDropStacksHtml(){
+  return '<div class="davy-drop-stacks">'+davyDropStackHtml('yes','Yes')
+    +davyDropStackHtml('maybe','Maybe')+davyDropStackHtml('notnow','Not now')+'</div>';
+}
+function davyDropTopHtml(title,progress){
+  return '<div class="davy-drop-top"><h4>'+esc(title)+'</h4>'
+    +(progress?'<span class="davy-drop-progress">'+esc(progress)+'</span>':'')
+    +'<button class="btn davy-drop-quit" type="button" data-drop-close aria-label="Close Davy Drop">'
+    +'<span class="ms" aria-hidden="true">close</span></button></div>';
 }
 function renderDavyDrop(){
   var el=davyDropEl(),st=davyDropState;if(!el||!st)return;
-  if(st.timer){clearTimeout(st.timer);st.timer=null}
   if(st.phase==='setup'){
-    el.innerHTML='<div class="davy-drop"><h4>Davy Drop - What\'s next?</h4>'
-      +'<p class="muted">Blocks fall with real next items from your lists. Sort each into Yes, Maybe, or Not now. The top Yes blocks face off and one gets crowned your next thing. About a minute, no spoilers.</p>'
+    var deco=[0,1,2,3,4,5,6].map(function(i){
+      return '<span class="davy-drop-chipblock dd-c'+i+'" aria-hidden="true">'
+        +DAVY_BLOCK_SHAPES[i%4].glyph+'</span>'}).join('');
+    el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop">'
+      +davyDropTopHtml('Davy Drop - What\'s next?','')
+      +'<p class="muted">The header names a real next item from your lists and shows its block. '
+      +'Tap the matching color and shape on the board, then sort it Yes, Maybe, or Not now. '
+      +'The top Yes blocks face off and one gets crowned your next thing. About a minute, no spoilers.</p>'
+      +'<div class="davy-drop-deco" aria-hidden="true">'+deco+'</div>'
+      +'<p><strong>How much time do you have?</strong></p>'
       +'<div class="davy-drop-chips" role="group" aria-label="How much time do you have">'
       +['short','tonight','any'].map(function(t){return '<button class="btn davy-drop-chip" type="button" data-drop-time="'+t+'" aria-pressed="'+(st.timeFilter===t)+'">'+DAVY_DROP_TIME[t].label+'</button>'}).join('')
-      +'</div><div class="davy-drop-actions"><button class="btn" type="button" data-drop-start>Start drop</button>'
-      +'<button class="btn" type="button" data-drop-close>Close</button></div></div>';
+      +'</div><div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-drop-start>Start matching</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-drop-close>Close</button></div></div>';
     return;
   }
   if(st.phase==='empty'){
-    el.innerHTML='<div class="davy-drop"><h4>Davy Drop</h4><p class="muted">No blocks to drop for that time filter - everything matching is done, snoozed, or in lists that are turned off. Try Any, or enable more lists in List Controls.</p>'
-      +'<div class="davy-drop-actions"><button class="btn" type="button" data-drop-again>Back</button><button class="btn" type="button" data-drop-close>Close</button></div></div>';
+    el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop">'
+      +davyDropTopHtml('Davy Drop','')
+      +'<p class="muted">No blocks to match for that time filter - everything matching is done, snoozed, or in lists that are turned off. Try Any, or enable more lists in List Controls.</p>'
+      +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-drop-again>Back</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-drop-close>Close</button></div></div>';
     return;
   }
   if(st.phase==='playing'){
     var c=st.pool[st.idx];
-    var channel=c.stat==='heart'?'rgb-r':(c.stat==='rhythm'?'rgb-g':'rgb-b');
-    var reduced=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var fallMs=Math.max(2600,4400-st.idx*160);
-    el.innerHTML='<div class="davy-drop"><h4>Davy Drop</h4>'
-      +'<p class="muted">Block '+(st.idx+1)+' of '+st.pool.length+(st.combo>1?' · Combo x'+st.combo:'')+'. Swipe or use arrow keys to pick a stack, then drop. Left/right moves, down drops.</p>'
-      +'<div class="davy-drop-board" data-drop-board tabindex="0" aria-label="Falling block: '+esc(c.title)+'. Choose Yes, Maybe, or Not now.">'
-      +'<div class="davy-drop-lanes">'+[0,1,2].map(function(i){return '<span class="'+(st.lane===i?'on':'')+'"></span>'}).join('')+'</div>'
-      +'<div class="davy-drop-block lane-'+st.lane+' '+channel+'" data-drop-block>'+esc(c.title)
-      +'<small>'+esc(c.catalog)+' · '+esc(c.dim)+(c.year?' · '+esc(c.year):'')+(c.wildcard?' · wildcard':'')+'</small></div></div>'
-      +'<div class="davy-drop-controls"><button class="btn" type="button" data-drop-choice="yes">Yes</button>'
-      +'<button class="btn" type="button" data-drop-choice="maybe">Maybe</button>'
-      +'<button class="btn" type="button" data-drop-choice="notnow">Not now</button></div>'
-      +'<div class="davy-drop-stacks">'+davyDropStackHtml('yes','Yes')+davyDropStackHtml('maybe','Maybe')+davyDropStackHtml('notnow','Not now')+'</div>'
-      +'<div class="davy-drop-actions"><button class="btn" type="button" data-drop-close>Quit</button></div></div>';
-    st.spawnedAt=Date.now();
-    var board=el.querySelector('[data-drop-board]'),block=el.querySelector('[data-drop-block]');
-    if(board&&board.focus)board.focus({preventScroll:true});
-    if(block&&!reduced){
-      block.style.transform='translateY(0)';
-      requestAnimationFrame(function(){requestAnimationFrame(function(){
-        block.style.transitionDuration=fallMs+'ms';
-        block.style.transform='translateY(104px)';
-      })});
-      /* No choice before it lands: it settles in Maybe, no lose state. */
-      st.timer=setTimeout(function(){davyDropChoose('maybe',true)},fallMs+60);
+    var styleName=DAVY_BLOCK_COLORS[c._ddColor]+' '+DAVY_BLOCK_SHAPES[c._ddShape].name;
+    var board=st.board.map(function(poolIdx,pos){
+      var b=st.pool[poolIdx],choice=st.sorted[poolIdx];
+      var cls='davy-block dd-c'+b._ddColor
+        +(choice?' sorted':'')
+        +(st.matched&&poolIdx===st.idx?' matched':'')
+        +(st.wrong===poolIdx?' wrong':'');
+      var label=choice?(b.title+' - sorted '+choice)
+        :(DAVY_BLOCK_COLORS[b._ddColor]+' '+DAVY_BLOCK_SHAPES[b._ddShape].name+' block');
+      return '<button class="'+cls+'" type="button" data-drop-block="'+poolIdx+'"'
+        +((choice||st.matched)?' disabled':'')
+        +' aria-label="'+esc(label)+'">'+DAVY_BLOCK_SHAPES[b._ddShape].glyph+'</button>';
+    }).join('');
+    el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop matching board">'
+      +davyDropTopHtml('Davy Drop','Block '+(st.idx+1)+' of '+st.pool.length+(st.combo>1?' · Combo x'+st.combo:''))
+      +'<div class="davy-drop-head">'+davyBlockHtml(c)
+      +'<div class="davy-drop-head-text"><div class="davy-drop-head-kicker">'
+      +(st.matched?'Matched - sort it':'Match this block')+'</div>'
+      +'<div class="davy-drop-head-title">'+esc(c.title)+'</div>'
+      +'<div class="davy-drop-head-meta">'+esc(c.catalog)+' · '+esc(c.dim)
+      +(c.year?' · '+esc(c.year):'')+(c.wildcard?' · wildcard':'')
+      +' · '+esc(styleName)+'</div></div></div>'
+      +'<div class="davy-drop-board" data-drop-board aria-label="Matching blocks. Find the '+esc(styleName)+' block for '+esc(c.title)+'.">'
+      +board+'</div>'
+      +'<div class="davy-drop-controls">'
+      +'<button class="btn" type="button" data-drop-choice="yes"'+(st.matched?'':' disabled')+'>Yes</button>'
+      +'<button class="btn" type="button" data-drop-choice="maybe"'+(st.matched?'':' disabled')+'>Maybe</button>'
+      +'<button class="btn" type="button" data-drop-choice="notnow"'+(st.matched?'':' disabled')+'>Not now</button></div>'
+      +davyDropStacksHtml()+'</div>';
+    if(st.matched){
+      var yes=el.querySelector('[data-drop-choice="yes"]');
+      if(yes&&yes.focus)yes.focus({preventScroll:true});
     }
     return;
   }
   if(st.phase==='final'){
     var fins=davyDropFinalists(st.stacks);
-    el.innerHTML='<div class="davy-drop"><h4>Final drop</h4><p class="muted">Your top Yes blocks face off. Tap the one you actually want next.</p>'
-      +'<div class="davy-drop-final">'+fins.map(function(c,i){
-        return '<button class="btn" type="button" data-drop-final="'+i+'"><span><strong>'+esc(c.title)+'</strong><br><span class="muted">'+esc(c.catalog)+' · '+esc(c.dim)+'</span></span></button>'}).join('')
-      +'</div><div class="davy-drop-stacks">'+davyDropStackHtml('yes','Yes')+davyDropStackHtml('maybe','Maybe')+davyDropStackHtml('notnow','Not now')+'</div></div>';
     st.finalists=fins;
+    el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop final match">'
+      +davyDropTopHtml('Final match','')
+      +'<p class="muted">Your top Yes blocks face off. Tap the one you actually want next.</p>'
+      +'<div class="davy-drop-final">'+fins.map(function(c,i){
+        return '<button class="davy-drop-finalist" type="button" data-drop-final="'+i+'">'
+          +'<span class="davy-block dd-c'+c._ddColor+'" aria-hidden="true">'+DAVY_BLOCK_SHAPES[c._ddShape].glyph+'</span>'
+          +'<strong>'+esc(c.title)+'</strong>'
+          +'<span class="muted">'+esc(c.catalog)+' · '+esc(c.dim)+(c.year?' · '+esc(c.year):'')+'</span></button>'}).join('')
+      +'</div>'+davyDropStacksHtml()+'</div>';
     return;
   }
   if(st.phase==='done'){
     var w=st.winner;
     if(!w){
-      el.innerHTML='<div class="davy-drop"><h4>Davy Drop</h4><p class="muted">Everything landed in Not now. Fair enough - Davy will offer different blocks next time.</p>'
-        +'<div class="davy-drop-actions"><button class="btn" type="button" data-drop-again>Drop again</button><button class="btn" type="button" data-drop-close>Close</button></div></div>';
+      el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop">'
+        +davyDropTopHtml('Davy Drop','')
+        +'<p class="muted">Everything landed in Not now. Fair enough - Davy will offer different blocks next time.</p>'
+        +davyDropStacksHtml()
+        +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-drop-again>Match again</button>'
+        +'<button class="btn davy-drop-bigbtn" type="button" data-drop-close>Close</button></div></div>';
       return;
     }
     var perfect=!st.stacks.maybe.length;
-    el.innerHTML='<div class="davy-drop"><h4>Your next thing</h4>'
+    el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop winner">'
+      +davyDropTopHtml('Your next thing','')
+      +'<div class="davy-drop-hero">'+davyBlockHtml(w)+'</div>'
       +'<div class="davy-drop-winner">'+esc(w.title)+'</div>'
       +'<p class="muted">'+esc(w.catalog)+' · '+esc(w.dim)+(w.year?' · '+esc(w.year):'')+'<br>'+esc(w.reason)
       +(perfect?'<br>Perfect stack - no Maybes.':'')+(st.bestCombo>2?'<br>Best combo x'+st.bestCombo+'.':'')
       +'<br>Finish it to feed Davy'+(w.stat?' ('+esc(w.stat)+')':'')+'.</p>'
-      +'<div class="davy-drop-actions"><button class="btn" type="button" data-drop-start-this>Start this</button>'
-      +'<button class="btn" type="button" data-drop-again>Drop again</button>'
-      +'<button class="btn" type="button" data-drop-snooze>Snooze 7 days</button>'
-      +'<button class="btn" type="button" data-drop-close>Close</button></div></div>';
+      +davyDropStacksHtml()
+      +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-drop-start-this>Start this</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-drop-again>Match again</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-drop-snooze>Snooze 7 days</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-drop-close>Close</button></div></div>';
   }
 }
-function davyDropMoveLane(delta){
-  var st=davyDropState;if(!st||st.phase!=='playing')return;
-  st.lane=Math.max(0,Math.min(2,st.lane+delta));
-  var el=davyDropEl();if(!el||!el.querySelector)return;
-  var block=el.querySelector('[data-drop-block]');
-  if(block)block.className=block.className.replace(/lane-\d/,'lane-'+st.lane);
-  var lanes=el.querySelectorAll('.davy-drop-lanes span');
-  lanes.forEach(function(span,i){span.classList.toggle('on',i===st.lane)});
+function davyDropMatch(poolIdx){
+  var st=davyDropState;if(!st||st.phase!=='playing'||st.matched)return;
+  if(poolIdx!==st.idx){
+    st.wrong=poolIdx;st.combo=0;
+    renderDavyDrop();
+    return;
+  }
+  st.wrong=-1;st.matched=true;
+  davyDropReact();
+  renderDavyDrop();
 }
-function davyDropChoose(choice,auto){
-  var st=davyDropState;if(!st||st.phase!=='playing')return;
-  if(st.timer){clearTimeout(st.timer);st.timer=null}
+function davyDropChoose(choice){
+  var st=davyDropState;if(!st||st.phase!=='playing'||!st.matched)return;
   var c=st.pool[st.idx];if(!c)return;
-  var fast=Date.now()-st.spawnedAt<1800;
-  if(!auto&&choice!=='maybe'&&fast){st.combo++;st.bestCombo=Math.max(st.bestCombo,st.combo)}
-  else if(choice==='maybe'||auto)st.combo=0;
+  var fast=Date.now()-st.spawnedAt<6000;
+  if(choice!=='maybe'&&fast){st.combo++;st.bestCombo=Math.max(st.bestCombo,st.combo)}
+  else if(choice==='maybe')st.combo=0;
   st.stacks[choice].push(c);
+  st.sorted[st.idx]=choice;
   if(choice==='notnow'){
     prefs.nextDownweighted=prefs.nextDownweighted||{};
     prefs.nextDownweighted[c.key]=(Number(prefs.nextDownweighted[c.key])||0)+1;
     davyDropSavePrefs();
   }
   if(choice==='yes')davyDropReact();
-  st.idx++;st.lane=1;
+  st.idx++;st.matched=false;st.wrong=-1;st.spawnedAt=Date.now();
   if(st.idx>=st.pool.length){
     var fins=davyDropFinalists(st.stacks);
     if(fins.length>=2)st.phase='final';
@@ -2804,6 +2915,7 @@ function davyDropPin(c){
 function davyDropJump(c){
   if(!c)return;
   davyDropPin(c);
+  davyDropClose();
   current=c.catalogId;
   if(typeof render==='function')render();
   setTimeout(function(){
@@ -2826,12 +2938,10 @@ if(typeof document!=='undefined'&&document.addEventListener){
     var timeBtn=t.closest('[data-drop-time]');
     if(timeBtn){st.timeFilter=timeBtn.dataset.dropTime;renderDavyDrop();return}
     if(t.closest('[data-drop-start]')){davyDropStart();return}
-    if(t.closest('[data-drop-close]')){
-      if(st.timer)clearTimeout(st.timer);
-      davyDropState=null;var el=davyDropEl();if(el){el.hidden=true;el.innerHTML=''}
-      return;
-    }
+    if(t.closest('[data-drop-close]')){davyDropClose();return}
     if(t.closest('[data-drop-again]')){st.phase='setup';renderDavyDrop();return}
+    var block=t.closest('[data-drop-block]');
+    if(block){davyDropMatch(Number(block.dataset.dropBlock));return}
     var choice=t.closest('[data-drop-choice]');
     if(choice){davyDropChoose(choice.dataset.dropChoice);return}
     var fin=t.closest('[data-drop-final]');
@@ -2845,30 +2955,12 @@ if(typeof document!=='undefined'&&document.addEventListener){
     }
   });
   document.addEventListener('keydown',function(ev){
-    var st=davyDropState;if(!st||st.phase!=='playing')return;
-    if(!ev.target||!ev.target.closest||!ev.target.closest('[data-drop-board]'))return;
-    var lanes=['yes','maybe','notnow'];
-    if(ev.key==='ArrowLeft'){davyDropMoveLane(-1);ev.preventDefault()}
-    else if(ev.key==='ArrowRight'){davyDropMoveLane(1);ev.preventDefault()}
-    else if(ev.key==='ArrowDown'||ev.key==='Enter'){davyDropChoose(lanes[st.lane]);ev.preventDefault()}
-    else if(ev.key==='y'||ev.key==='Y')davyDropChoose('yes');
+    var st=davyDropState;if(!st)return;
+    if(ev.key==='Escape'){davyDropClose();return}
+    if(st.phase!=='playing'||!st.matched)return;
+    if(ev.key==='y'||ev.key==='Y')davyDropChoose('yes');
     else if(ev.key==='m'||ev.key==='M')davyDropChoose('maybe');
     else if(ev.key==='n'||ev.key==='N')davyDropChoose('notnow');
-  });
-  var dropTouch=null;
-  document.addEventListener('pointerdown',function(ev){
-    if(ev.target&&ev.target.closest&&ev.target.closest('[data-drop-board]'))
-      dropTouch={x:ev.clientX,y:ev.clientY};
-  });
-  document.addEventListener('pointerup',function(ev){
-    var st=davyDropState;
-    if(!dropTouch||!st||st.phase!=='playing'){dropTouch=null;return}
-    var dx=ev.clientX-dropTouch.x,dy=ev.clientY-dropTouch.y;dropTouch=null;
-    if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){
-      davyDropMoveLane(dx>0?1:-1);
-    }else if(dy>36){
-      davyDropChoose(['yes','maybe','notnow'][st.lane]);
-    }
   });
 }
 function renderBadges(badges){
