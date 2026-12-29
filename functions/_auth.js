@@ -1,5 +1,5 @@
 /* Shared auth, encoding, and privacy-safe session-metadata helpers. No external deps. */
-export const APP_VERSION = '0.1.5-alpha';
+export const APP_VERSION = '0.1.6-alpha';
 
 export function b64u(bytes) {
   let s = '';

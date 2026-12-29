@@ -417,7 +417,7 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.5 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.6 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -801,7 +801,7 @@ try{var _cl=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]'
 try{if((location.hash||'').indexOf('#add-list=')===0){var _u=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(10)))));var _l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');if(!_l.some(function(x){return x.id===_u.id})){_l.push(_u);localStorage.setItem('progression-custom-lists-v1',JSON.stringify(_l));applyCustomList(_u)}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
 var universes=DATA.universes||[];
 var currentDomain='all';
-var current=universes.length?universes[0].id:null;
+var current=universes.some(function(u){return u.id==='star-wars'})?'star-wars':(universes.length?universes[0].id:null); /* new users start on Star Wars */
 function domainName(id){var d=domains.filter(function(x){return x.id===id})[0];return d?d.name:id}
 function inDomain(u){return currentDomain==='all'||(u.domains||[]).indexOf(currentDomain)!==-1}
 function visibleUniverses(){return universes.filter(function(u){return inDomain(u)&&(typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1)&&(showEmptyLists()||catalogEntryCount(u)>0)})}
@@ -1101,7 +1101,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v5'; /* v5: drop not-found entries cached when the proxy 404d classical works (Apple/iTunes rate-limits Cloudflare's shared egress IPs, so St John Passion showed no movements) before the client learned to retry direct from the browser */
-var MB_USER_AGENT='Progression/0.1.5 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.6 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=24*60*60*1000; /* constituent-only fallback retries next day */
@@ -1964,13 +1964,15 @@ function tvEpisodesBodyHtml(base,cached){
   var html=seasons.map(function(s){
     var eps=bySeason[s];
     var done=eps.filter(function(c){return progress[base+'/'+c.id]}).length;
-    var head=seasons.length>1||s!=='Specials'
-      ?'<p class="muted" style="margin:8px 0 2px"><strong>'+(s==='Specials'?'Specials':'Season '+s)+'</strong> \u00b7 '+done+' / '+eps.length+'</p>':'';
-    return head+'<ul>'+eps.map(function(c){
+    var label=s==='Specials'?'Specials':'Season '+s;
+    /* Season header checkbox selects/deselects the whole season:
+       checked when every episode is done, indeterminate when some are. */
+    var head='<p class="muted" style="margin:8px 0 2px"><label class="checkline" style="margin:0;align-items:center"><input type="checkbox" data-season-all="'+esc(base)+'" data-season="'+esc(s)+'" '+(done===eps.length?'checked':'')+(done>0&&done<eps.length?' data-indeterminate="1"':'')+' aria-label="Select all '+esc(label)+' episodes"> <span><strong>'+esc(label)+'</strong> \u00b7 '+done+' / '+eps.length+'</span></label></p>';
+    return '<div data-season-group>'+head+'<ul>'+eps.map(function(c){
       var k=base+'/'+c.id;
       var num=c.special?'Special':('S'+c.season+' E'+c.number);
       return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+' \u00b7 '+(c.title||c.id))+'</label></div><span class="year">'+esc(c.airdate||'')+'</span></li>';
-    }).join('')+'</ul>';
+    }).join('')+'</ul></div>';
   }).join('');
   return html+'<p class="muted" style="margin:4px 0 0">Episodes: '+
     (cached.sourceUrl?'<a href="'+esc(cached.sourceUrl)+'" target="_blank" rel="noopener">TVmaze</a>':'TVmaze')+'</p>';
@@ -1992,6 +1994,7 @@ function tvLoadEpisodes(details){
     details.dataset.tvState='done';
     var body=details.querySelector('[data-tv-body]');
     if(body)body.innerHTML=tvEpisodesBodyHtml(base,value);
+    if(typeof markIndeterminate==='function')markIndeterminate();
     var count=details.querySelector('[data-mb-count]');
     if(count&&value.episodes.length){
       var done=value.episodes.filter(function(c){return progress[base+'/'+c.id]}).length;
@@ -2847,26 +2850,36 @@ function apiAddNorm(s){var t=String(s||'').toLowerCase();
   if(t.normalize)t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   return ' '+t.replace(/[^a-z0-9]+/g,' ').trim()+' '}
 function apiAddRecommendCatalogs(query,picked){
+  /* Subtitles are deliberately excluded: a TV network/streamer in the
+     subtitle ("Disney+ · Ended") is not the franchise, and must not
+     recommend Disney for Star Wars: The Clone Wars. */
   var texts=[query];
-  (picked||[]).forEach(function(r){texts.push(r.title,r.artist,r.subtitle)});
+  (picked||[]).forEach(function(r){texts.push(r.title,r.artist)});
   var hay=apiAddNorm(texts.join(' '));
   if(hay.trim().length<2)return[];
   var pickedTitles={};
-  (picked||[]).forEach(function(r){pickedTitles[apiAddNorm(r.title).trim()]=1});
+  (picked||[]).forEach(function(r){pickedTitles[apiAddNorm(r.title).trim()]=r});
   var out=[];
   (typeof universes!=='undefined'?universes:[]).forEach(function(u){
     if(u.custom)return;
-    var score=0,reason='';
+    var score=0,reason='',already=0,alreadyTitles=[];
     (API_ADD_CATALOG_HINTS[u.id]||[]).forEach(function(h){
       if(score<10&&hay.indexOf(apiAddNorm(h))!==-1){score=10;reason='matches '+titleCaseListName(h)}});
     [u.name,String(u.name).replace(/\s*\([^)]*\)\s*/g,' ').replace(/,.*$/,'').replace(/^the\s+/i,'')]
       .forEach(function(n){var nn=apiAddNorm(n);
         if(score<8&&nn.trim().length>=3&&hay.indexOf(nn)!==-1){score=8;reason='matches '+u.name}});
-    if(score<6&&(picked||[]).length)(u.dimensions||[]).forEach(function(d){
+    /* Exact title+year already in the catalog outranks franchise hints:
+       both Clone Wars series already live in Star Wars, so API List Add
+       dedupes them there instead of adding duplicates. */
+    if((picked||[]).length)(u.dimensions||[]).forEach(function(d){
       (d.entries||[]).forEach(function(e){
         var t=apiAddNorm(String(e.title).replace(/\s*\([^)]*\)\s*$/,'')).trim();
-        if(t&&pickedTitles[t]){score=6;reason='already lists '+e.title}})});
-    if(score)out.push({id:u.id,name:u.name,score:score,reason:reason})});
+        var r=t&&pickedTitles[t];
+        if(r&&(!r.year||!e.year||String(e.year)===String(r.year))){
+          already++;alreadyTitles.push(e.title)}})});
+    if(already){score=20+already;reason='already lists '+alreadyTitles.join(', ')}
+    if(score)out.push({id:u.id,name:u.name,score:score,reason:reason,
+      alreadyListed:already,allAlready:!!(picked||[]).length&&already>=(picked||[]).length})});
   return out.sort(function(a,b){return b.score-a.score||a.name.localeCompare(b.name)}).slice(0,3)}
 function apiAddDimName(source){return source==='tv'?'TV / Streaming':source==='album'?'Albums':source==='boardgame'?'Games':'Books'}
 function apiAddDomain(source){return source==='tv'?'tv-progress':source==='album'?'music-rock':source==='boardgame'?'board-games-progress':'saga-progress'}
@@ -2921,13 +2934,36 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
     var recs=apiAddRecommendCatalogs(qEl.value,picked());
     renderApiAddTargets(recs);
     if(!recEl)return;
-    recEl.innerHTML=recs.length
-      ?'<p class="muted">Recommended: this could go in '
-        +recs.map(function(r){return '<strong>'+esc(r.name)+'</strong> ('+esc(r.reason)+')'}).join(', ')
-        +'. Add it there, or keep it as its own new list.</p><p>'
-        +recs.map(function(r){return '<button class="btn" type="button" data-api-rec="'+esc(r.id)+'">Add to '+esc(r.name)+'</button>'}).join(' ')
-        +' <button class="btn" type="button" data-api-rec="">Keep as its own list</button></p>'
-      :'';
+    var top=recs[0];
+    if(top&&top.allAlready){
+      /* e.g. both Clone Wars series are already Star Wars catalog
+         entries: adding via API would only duplicate them, so dedupe
+         skips it. Seasons/episodes come from the by-episode toggle on
+         the existing entries, not from re-adding the series. */
+      recEl.innerHTML='<p class="muted">Already in <strong>'+esc(top.name)+'</strong> ('
+        +esc(top.reason)+'), so API List Add will not add duplicates there. '
+        +(srcEl.value==='tv'
+          ?'For seasons &amp; episodes, turn on <strong>TV / Streaming by episode</strong> in List Controls, open '+esc(top.name)+' &rarr; TV / Streaming, and expand <strong>Episodes</strong> under the series.</p><p>'
+            +'<button class="btn" type="button" data-api-enable-episodes>Turn on episodes</button> '
+          :'</p><p>')
+        +'<button class="btn" type="button" data-api-rec="">Keep as its own list</button></p>';
+    }else{
+      recEl.innerHTML=recs.length
+        ?'<p class="muted">Recommended: this could go in '
+          +recs.map(function(r){return '<strong>'+esc(r.name)+'</strong> ('+esc(r.reason)+')'}).join(', ')
+          +'. Add it there, or keep it as its own new list.</p><p>'
+          +recs.map(function(r){return '<button class="btn" type="button" data-api-rec="'+esc(r.id)+'">Add to '+esc(r.name)+'</button>'}).join(' ')
+          +' <button class="btn" type="button" data-api-rec="">Keep as its own list</button></p>'
+        :'';
+    }
+    recEl.querySelectorAll('[data-api-enable-episodes]').forEach(function(b){
+      b.addEventListener('click',function(){
+        if(typeof prefs!=='undefined'&&prefs){prefs.tvByEpisode=true;
+          var cb=document.getElementById('pref-tv-by-episode');if(cb)cb.checked=true;
+          if(typeof savePrefs==='function')savePrefs();
+          if(window.pushPrivate)window.pushPrivate()}
+        msg.textContent='Episodes on: open the catalog TV / Streaming list and expand Episodes under the series.';
+        render()})});
     recEl.querySelectorAll('[data-api-rec]').forEach(function(b){
       b.addEventListener('click',function(){
         var target=document.getElementById('api-add-target');
@@ -2973,7 +3009,8 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
                   &&(!r.year||!e.year||String(e.year)===String(r.year)))})})});
       var n=apiAddAppend(overlay,srcEl.value,fresh);saveCustom(overlay);
       msg.textContent=n?('Added '+n+' item(s) to '+catalog.name+' (your local additions; shared catalog unchanged).')
-        :('Already in '+catalog.name+'; nothing added.');
+        :('Already in '+catalog.name+'; nothing added (duplicates are skipped).'
+          +(srcEl.value==='tv'?' For seasons & episodes, turn on TV / Streaming by episode in List Controls and expand Episodes under the series in '+catalog.name+'.':''));
     }else if(target){var l2=[];try{l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
       var u=l2.filter(function(x){return x.id===target})[0];if(!u){msg.textContent='That list is gone; pick New list.';return}
       var n2=apiAddAppend(u,srcEl.value,sel);saveCustom(u);
@@ -3793,6 +3830,21 @@ document.getElementById('dims').addEventListener('click',function(ev){
   }
 });
 document.getElementById('dims').addEventListener('change',function(ev){
+  var seasonAll=ev.target.closest('input[type=checkbox][data-season-all]');
+  if(seasonAll){
+    /* Toggle every episode in this season group only; other seasons
+       and the parent series entry are left as they are. */
+    var group=seasonAll.closest('[data-season-group]');
+    if(group){
+      group.querySelectorAll('input[type=checkbox][data-k]').forEach(function(box){
+        var k=box.dataset.k;
+        if(seasonAll.checked){progress[k]=1;stampDone(k)}
+        else delete progress[k];
+      });
+      save();saveMeta();render();scheduleAutoSync();
+    }
+    return;
+  }
   var sa=ev.target.closest('input[type=checkbox][data-select-all]');
   if(sa){
     var parts=sa.dataset.selectAll.split('/'),uu=universes.filter(function(x){return x.id===parts[0]})[0];
@@ -3883,6 +3935,16 @@ function mergeMetaMaps(localMeta,serverMeta,progressList){
   return out;
 }
 function isEmptyOverwrite(localList,serverList){return !(localList||[]).length&&(serverList||[]).length>0}
+/* Display name/city/region: a non-empty server value is the account truth,
+   but a blank server value must never erase a name set locally (e.g. typed
+   before signing in) — the merged result is pushed back, healing the DB. */
+function mergeProfileFields(local,server){
+  local=local||{};server=server||{};
+  function pick(sv,lv){return (typeof sv==='string'&&sv.trim())?sv:(lv||'')}
+  return {name:pick(server.name,local.name),city:pick(server.city,local.city),
+    region:pick(server.region,local.region),
+    storeInfo:typeof server.storeInfo==='boolean'?server.storeInfo:local.storeInfo===true};
+}
 /* sync-merge-helpers:end */
 var syncState={profileId:'',baseUpdatedAt:'',baseProgress:null,dirty:false,knownServerProgress:null};
 try{var ss=JSON.parse(localStorage.getItem(SYNCKEY)||'{}');if(ss&&typeof ss==='object')syncState=Object.assign(syncState,ss)}catch(e){}
@@ -3936,6 +3998,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
 var _pl=document.getElementById('p-privacy-link');if(_pl)_pl.addEventListener('click',function(ev){ev.preventDefault();var sp=document.getElementById('settings-panel');if(sp&&sp.hidden){var so=document.getElementById('settings-open');if(so)so.click()}var t=document.getElementById('auth-panel');if(t){t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.getElementById('p-update-name').addEventListener('click',function(){
   confirmDanger('Save Profile Updates?','Updates your Display Name, City, Region / Country. Progression data is unchanged.','Save',function(){
+  if(typeof _allowBlankProfile!=='undefined')_allowBlankProfile=true;
   saveProfile();
   document.getElementById('p-msg').textContent='Display name updated to '+(profile.name||'(no name)')+'. Entries unchanged ('+Object.keys(progress).filter(function(k){return progress[k]}).length+').';
   if(profile.storeInfo)submitProfileToCloud(false);
@@ -4481,9 +4544,10 @@ function applyCatalogOrder(){
 }
 function initCatalogPrefs(){
   if(prefs.orderVersion!==ORDER_VERSION){
-    prefs.catalogOrder=DEFAULT_ORDER.slice();
-    prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
-    prefs.labelMode='full';
+    /* defaults only for new users; never clobber a chosen order/list set */
+    if(!Array.isArray(prefs.catalogOrder)||!prefs.catalogOrder.length)prefs.catalogOrder=DEFAULT_ORDER.slice();
+    if(!Array.isArray(prefs.enabledCatalogs))prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
+    if(!prefs.labelMode)prefs.labelMode='full';
     prefs.orderVersion=ORDER_VERSION;
   }
   ['catalogOrder','enabledCatalogs'].forEach(function(k){
@@ -4499,7 +4563,7 @@ function initCatalogPrefs(){
   });
   applyCatalogOrder();
   prefs.enabledCatalogs=(prefs.enabledCatalogs||[]).filter(function(id){return universes.some(function(u){return u.id===id})});
-  if(prefs.enabledCatalogs.length<5)prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
+  if(!Array.isArray(prefs.enabledCatalogs))prefs.enabledCatalogs=DEFAULT_CATALOGS.slice(); /* a chosen set of <5 (even 0) stays chosen */
   migrateHiddenDimensions();
   applyListVersions();
   savePrefs();
@@ -5047,7 +5111,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.5-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.6-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
@@ -5123,16 +5187,28 @@ document.getElementById('auth-signout').addEventListener('click',function(){
 });
 /* real OAuth session + private sync (SQLite / D1) */
 var privateSyncTimer=null;
+/* Set only by the explicit Save Profile Updates button, so intentionally
+   clearing the display name sticks; accidental blank pushes never erase it. */
+var _allowBlankProfile=false;
 function privatePayload(){var custom=[];try{custom=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
-  return{profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:custom}}
+  var payload={profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:custom};
+  if(_allowBlankProfile){payload.allowBlankProfile=true;_allowBlankProfile=false}
+  return payload}
 function pushPrivate(){if(!prefs.accountId&&!prefs.googleUser)return;clearTimeout(privateSyncTimer);
-  privateSyncTimer=setTimeout(function(){fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())}).catch(function(){})},1500)}
+  privateSyncTimer=setTimeout(function(){privateSyncTimer=null;fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())}).catch(function(){})},1500)}
+/* Flush a pending debounced push if the tab closes first (e.g. name typed,
+   then app closed within the debounce window). */
+if(window.addEventListener)window.addEventListener('pagehide',function(){
+  if(!privateSyncTimer||(!prefs.accountId&&!prefs.googleUser))return;
+  clearTimeout(privateSyncTimer);privateSyncTimer=null;
+  try{fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload()),keepalive:true}).catch(function(){})}catch(e){}
+});
 document.getElementById('sync-now').addEventListener('click',function(){
   var checkedN=Object.keys(progress).filter(function(k){return progress[k]}).length;
   confirmDanger('Sync now?','This will update your private account data with '+checkedN+' checked entries and your current profile ('+(profile.name||'no name')+').','Sync',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
   fetch('/api/private').then(function(r){return r.json()}).then(function(res){
-    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});Object.assign(meta,res.data.meta||{});save();saveMeta();render()}
+    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});Object.assign(meta,res.data.meta||{});if(res.data.profile){profile=mergeProfileFields(profile,res.data.profile);syncProfileInputs()}save();saveMeta();render()}
     return fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
   .then(function(res){
@@ -5149,12 +5225,19 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
     }
     var _acct=(me.accountId||me.email||me.name||'').toLowerCase(),_prev='';try{_prev=localStorage.getItem('progression-account')||''}catch(e){}
     window._acctSwitched=!!(_prev&&_prev!==_acct);
-    if(window._acctSwitched){try{localStorage.setItem('progression-acct-data:'+_prev,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile}))}catch(e){}
+    if(window._acctSwitched){try{localStorage.setItem('progression-acct-data:'+_prev,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}))}catch(e){}
       var _snap=null;try{_snap=JSON.parse(localStorage.getItem('progression-acct-data:'+_acct)||'null')}catch(e){}
       progress=_snap?_snap.progress||{}:{};meta=_snap?_snap.meta||{}:{};profile=_snap?_snap.profile||{name:'',city:'',region:'',storeInfo:false}:{name:'',city:'',region:'',storeInfo:false};
+      /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
+         unless this account has its own snapshot; server prefs override below */
+      var _keepAuth={accountId:prefs.accountId,googleUser:prefs.googleUser,picture:prefs.picture,demoUser:prefs.demoUser};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      Object.assign(prefs,_keepAuth);current='star-wars';applyCatalogOrder();savePrefs();
+      try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify((_snap&&_snap.customLists)||[]))}catch(e){}
       if(_snap&&_snap.profileId){profileId=_snap.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
       try{localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta));localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
     try{localStorage.setItem('progression-account',_acct)}catch(e){}
+    if(window._acctSwitched){location.reload();return} /* clean slate: unapply prior custom lists, then pull this account */
     prefs.accountId=me.accountId||'';prefs.googleUser=me.email||me.name;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;
     groupState.me=me.accountId||null;
     savePrefs();refreshAuth();showPendingInviteBanner();render();
@@ -5166,7 +5249,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
         if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){applyCustomList(u)})}
-        if(d.profile){Object.assign(profile,d.profile);syncProfileInputs();saveProfile()}
+        if(d.profile){profile=mergeProfileFields(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
       pushPrivate();
       return refreshGroups();
