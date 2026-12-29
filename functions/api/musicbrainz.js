@@ -33,7 +33,7 @@
 const MB_BASE = 'https://musicbrainz.org/ws/2';
 const OPEN_OPUS_BASE = 'https://api.openopus.org';
 const ITUNES_BASE = 'https://itunes.apple.com';
-const MB_USER_AGENT = 'Progression/0.1.6 ( https://progressionapp.pages.dev/ )';
+const MB_USER_AGENT = 'Progression/0.1.7 ( https://progressionapp.pages.dev/ )';
 const DEFAULT_MIN_INTERVAL_MS = 1100; // MusicBrainz: ~1 request/second
 const CACHE_SECONDS = 7 * 24 * 60 * 60;
 
@@ -399,7 +399,7 @@ async function itunesFetch(path) {
      the whole lookup direct from the user's browser on our 404. */
   const url = ITUNES_BASE + path + (path.includes('?') ? '&' : '?') + 'country=US';
   for (const ua of [MB_USER_AGENT,
-      'Mozilla/5.0 (compatible; Progression/0.1.6; +https://progressionapp.pages.dev/)']) {
+      'Mozilla/5.0 (compatible; Progression/0.1.7; +https://progressionapp.pages.dev/)']) {
     try {
       const res = await fetch(url, {
         headers: { 'user-agent': ua, accept: 'application/json' }

@@ -131,15 +131,19 @@ export async function onRequestPut({ env, request }) {
     const customLists = Array.isArray(body.customLists) ? body.customLists : [];
     const profileId = cleanProfileId(body.profileId);
     const resetAt = typeof body.resetAt === 'string' ? body.resetAt.slice(0, 40) : null;
+    // A blank display name/city/region from a stale or freshly-reset client
+    // must not erase the stored value. Only an explicit profile save
+    // (allowBlankProfile) or a full reset (allowEmpty) may clear them.
+    const allowBlank = body.allowEmpty || body.allowBlankProfile ? 1 : 0;
 
     await env.DB.prepare(
       `INSERT INTO accounts (account_id, profile_id, display_name, city, region, share_scope, progress_json, meta_json, prefs_json, custom_lists_json, reset_at, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(account_id) DO UPDATE SET
          profile_id = COALESCE(excluded.profile_id, accounts.profile_id),
-         display_name = excluded.display_name,
-         city = excluded.city,
-         region = excluded.region,
+         display_name = CASE WHEN ? = 1 OR excluded.display_name <> '' THEN excluded.display_name ELSE accounts.display_name END,
+         city = CASE WHEN ? = 1 OR excluded.city <> '' THEN excluded.city ELSE accounts.city END,
+         region = CASE WHEN ? = 1 OR excluded.region <> '' THEN excluded.region ELSE accounts.region END,
          share_scope = excluded.share_scope,
          progress_json = excluded.progress_json,
          meta_json = excluded.meta_json,
@@ -160,7 +164,10 @@ export async function onRequestPut({ env, request }) {
       JSON.stringify(customLists),
       resetAt,
       now,
-      now
+      now,
+      allowBlank,
+      allowBlank,
+      allowBlank
     ).run();
 
     return json(200, { ok: true, storage: 'd1', updatedAt: now });
@@ -180,6 +187,14 @@ export async function onRequestPut({ env, request }) {
     const newCount = countTruthy(body.progress);
     if (oldCount > 0 && newCount === 0 && !body.allowEmpty) {
       return json(409, { ok: false, error: 'empty_overwrite_blocked' });
+    }
+    // Same blank-profile guard as D1: keep stored name/city/region unless
+    // the client explicitly saved a blank profile or reset.
+    if (!body.allowEmpty && !body.allowBlankProfile && old.profile) {
+      body.profile = body.profile && typeof body.profile === 'object' ? { ...body.profile } : {};
+      for (const f of ['name', 'city', 'region']) {
+        if (!cleanText(body.profile[f], 60) && old.profile[f]) body.profile[f] = old.profile[f];
+      }
     }
   }
   const cleanBody = { ...body };
