@@ -853,6 +853,10 @@ assert(!html.includes('data-onboarding-path="davy"'),
   'Most popular and Davy favorites are one combined path, not two cards');
 assert(html.includes('data-onboarding-davy-favorites'),
   'combined path has a checkbox to toggle Davy favorites');
+assert(html.includes("+' more lists handpicked by Davy</small>"),
+  'Davy favorites card says N more lists handpicked by Davy');
+assert(!html.includes('the rest of the default profile, outside Most popular'),
+  'Davy favorites card drops the default-profile explanation');
 {
   const start = html.indexOf('var ONBOARDING_PACKS=');
   const end = html.indexOf('function onboardingApplyLists', start);
