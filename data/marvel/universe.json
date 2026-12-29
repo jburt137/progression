@@ -7,10 +7,16 @@
   ],
   "dimensions": [
     {
-      "id": "movies-tv",
-      "name": "Movies & TV / Streaming",
-      "file": "movies-tv.json",
-      "count": 97
+      "id": "movies",
+      "name": "Movies",
+      "file": "movies.json",
+      "count": 53
+    },
+    {
+      "id": "tv-streaming",
+      "name": "TV / Streaming",
+      "file": "tv-streaming.json",
+      "count": 44
     },
     {
       "id": "sony-spider-man",
@@ -41,6 +47,40 @@
       "name": "Short Stories",
       "file": "short-stories.json",
       "count": 0
+    }
+  ],
+  "version": 2,
+  "versions": [
+    {
+      "version": 1,
+      "label": "Version 1 — Movies & TV combined",
+      "date": "2026-12-28",
+      "notes": "Original layout: one combined Movies & TV / Streaming sublist.",
+      "mergeDimensions": [
+        {
+          "id": "movies-tv",
+          "name": "Movies & TV / Streaming",
+          "from": [
+            "movies",
+            "tv-streaming"
+          ]
+        }
+      ]
+    },
+    {
+      "version": 2,
+      "label": "Version 2 — Movies and TV / Streaming separate (current)",
+      "date": "2026-12-28",
+      "notes": "Movies and TV / Streaming are separate; Joined Timeline still combines them."
+    }
+  ],
+  "keyAliases": [
+    {
+      "from": "movies-tv",
+      "to": [
+        "movies",
+        "tv-streaming"
+      ]
     }
   ]
 }
