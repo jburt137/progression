@@ -341,7 +341,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
         <label class="checkline"><input type="checkbox" id="select-all-lists"> <span>Select all lists <span class="muted" id="select-all-lists-count"></span></span></label>
         <label class="checkline"><input type="checkbox" id="select-all-sublists"> <span>Select all sublists (every list) <span class="muted" id="select-all-sublists-count"></span></span></label>
         <label class="checkline"><input type="checkbox" id="pref-show-empty-lists"> <span>Show empty lists / sublists (e.g. Marvel Short Stories)</span></label>
-        <label class="checkline"><input type="checkbox" id="pref-albums-by-song"> <span>Albums by song / classical works by movement (MusicBrainz + Open Opus)</span></label>
+        <label class="checkline"><input type="checkbox" id="pref-albums-by-song"> <span>Albums by song / classical works by movement (MusicBrainz + Open Opus + Apple Music)</span></label>
         <label class="checkline"><input type="checkbox" id="pref-books-by-chapter"> <span>Books by chapter (chapter sublist under each book)</span></label>
         <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
         <p><input type="search" id="catalog-filter" placeholder="Search lists to add… (e.g. Radiohead, Bach, Saga)" aria-label="Search lists to add" style="width:100%;padding:8px"></p><div id="catalog-enabled"></div>
@@ -517,7 +517,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true"><span class="ms" aria-hidden="true">checklist</span> Items</button>
     <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false"><span class="ms" aria-hidden="true">bar_chart</span> Stats</button>
-    <button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel"><span class="ms" aria-hidden="true">share</span> Share</button>
+    <button class="btn iconbtn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel" aria-label="Share" title="Share"><span class="ms" aria-hidden="true">share</span></button>
     <button class="btn iconbtn" id="more-open" type="button" aria-label="More options" title="More"><span class="ms" aria-hidden="true">more_vert</span></button>
   </div>
   <div id="summary"></div>
@@ -862,10 +862,11 @@ function displayDimensions(u){
    Results cache in localStorage, so each album/work is fetched once;
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
-var MB_CACHE_KEY='progression-musicbrainz-tracks-v2'; /* v2: drop not-found entries cached before collection matching (Bach Partitas) */
+var MB_CACHE_KEY='progression-musicbrainz-tracks-v3'; /* v3: drop constituent-only lists cached before complete-set album expansion (Bach Partitas showed 6, not 40 movements) */
 var MB_USER_AGENT='Progression/0.1.3 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=7*24*60*60*1000;
+var MB_FALLBACK_TTL_MS=24*60*60*1000; /* constituent-only fallback retries next day */
 var mbCache=null,mbQueue=null,mbLastAt=0,openSublists={};
 function mbSlug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'track'}
 function mbArtistAlbum(u,e){
@@ -897,7 +898,7 @@ function mbCached(u,e,kind){
   if(hit.notFound&&Date.now()-(hit.fetchedAt||0)>MB_NOT_FOUND_TTL_MS)return null;
   /* Constituent-list fallback (MusicBrainz was down) expires too, so
      real movements can replace it on a later visit. */
-  if(hit.source==='Open Opus'&&Date.now()-(hit.fetchedAt||0)>MB_NOT_FOUND_TTL_MS)return null;
+  if(hit.source==='Open Opus'&&Date.now()-(hit.fetchedAt||0)>MB_FALLBACK_TTL_MS)return null;
   return hit;
 }
 function mbNormalizeTracks(release){
@@ -1046,6 +1047,117 @@ function mbNormalizeMovements(work){
     return {id:mbSlug(title)+'-'+(i+1),title:title,position:i+1,disc:1,lengthMs:null,workId:r.work.id||null};
   });
 }
+/* Complete-set album tracklist from Apple Music/iTunes Search (no
+   key) for a classical collection: one album's tracks are the
+   movements (Bach: Complete Partitas = 40 tracks). Accepted only
+   if tracks cover every constituent, by catalog number when they
+   have them (BWV 825..830), else form + number. Mirrors
+   appleCollectionMovements in functions/api/musicbrainz.js. */
+function mbAppleCollection(constituents,composerName,album,spaced,headers,openOpus){
+  var surname=mbSurname(composerName);
+  if(!surname)return Promise.resolve(null);
+  var formsSet={'partita':1,'sonata':1,'sonatina':1,'concerto':1,'suite':1,
+    'symphony':1,'quartet':1,'trio':1,'quintet':1,'sextet':1,'cantata':1,
+    'prelude':1,'fugue':1,'invention':1,'sinfonia':1,'variation':1,
+    'nocturne':1,'etude':1,'mazurka':1,'polonaise':1,'waltz':1,
+    'rhapsody':1,'overture':1,'oratorio':1,'mass':1,'requiem':1,'aria':1,
+    'chorale':1,'toccata':1,'fantasia':1,'capriccio':1,'divertimento':1,
+    'serenade':1,'ballade':1,'scherzo':1,'rondo':1};
+  function catalogOf(title){
+    var m=String(title||'').match(/\b(?:bwv|op|k|hob|d|rv)\.?\s*(\d+)/i);
+    return m?Number(m[1]):null;
+  }
+  function tracksFor(results){
+    var raw=(results||[]).filter(function(r){return r&&r.wrapperType==='track'&&r.trackName})
+      .sort(function(a,b){return ((Number(a.discNumber)||1)-(Number(b.discNumber)||1))||
+        ((Number(a.trackNumber)||0)-(Number(b.trackNumber)||0))});
+    if(raw.length<=constituents.length)return null;
+    var byCatalog={},catCount=0;
+    constituents.forEach(function(w){var c=catalogOf(w.title);
+      if(c!=null){byCatalog[c]=w;catCount++}});
+    var useCatalog=catCount===constituents.length,covered={},tracks=[];
+    raw.forEach(function(track){
+      var name=String(track.trackName),constituent=null;
+      if(useCatalog){
+        var cat=catalogOf(name);
+        if(cat!=null&&!byCatalog[cat])return;
+        constituent=cat!=null?byCatalog[cat]:null;
+      }else{
+        var tokens=mbTitleTokens(name);
+        constituent=constituents.filter(function(w){
+          var no=String(w.title).match(/\bno\.?\s*(\d+)/i);
+          var wt=mbTitleTokens(w.title);
+          return no&&Object.keys(wt).some(function(f){return formsSet[f]&&tokens[f]})&&
+            new RegExp('\\bno\\.?\\s*'+no[1]+'\\b','i').test(name);
+        })[0]||null;
+      }
+      if(constituent)covered[constituent.id||constituent.title]=1;
+      var title=name,colon=name.indexOf(': ');
+      if(constituent&&colon>0){
+        var m=String(constituent.title).match(/^(.+?\bno\.?\s*\d+)/i);
+        var label=m?m[1]:String(constituent.title).split(/\s+in\s+|,/)[0];
+        title=label+': '+name.slice(colon+2).trim();
+      }
+      tracks.push({id:mbSlug(title)+'-'+(tracks.length+1),title:title,
+        position:tracks.length+1,disc:Number(track.discNumber)||1,
+        lengthMs:Number(track.trackTimeMillis)||null,
+        workId:constituent&&constituent.id?String(constituent.id):null});
+    });
+    return (Object.keys(covered).length>=constituents.length&&
+      tracks.length>constituents.length)?tracks:null;
+  }
+  function score(albumObj){
+    var name=String(albumObj.collectionName||''),tokens=mbTitleTokens(name);
+    if(!tokens[surname]&&!mbTitleTokens(albumObj.artistName||'')[surname])return -1;
+    var forms=Object.keys(mbTitleTokens(album)).filter(function(t){return formsSet[t]});
+    if(forms.length&&!forms.some(function(f){return tokens[f]}))return -1;
+    if(albumObj.trackCount&&albumObj.trackCount<=constituents.length)return -1;
+    var sc=mbTitleSimilarity(name,surname+' '+album)*4;
+    if(tokens.complete)sc+=3;
+    if(tokens[surname])sc+=2;
+    if(/classical/i.test(albumObj.primaryGenreName||''))sc+=1;
+    if(/\b(vol|volume|part|disc|highlights|best|selection)\b/i.test(name)&&!tokens.complete)sc-=4;
+    return sc;
+  }
+  function itunes(path){
+    return spaced('https://itunes.apple.com'+path,headers)
+      .then(function(res){return res.ok?res.json():null}).catch(function(){return null});
+  }
+  var terms=[surname+' '+album,
+    surname+' complete '+album.replace(/\s+for\s+.*$/i,'')];
+  var seen={},candidates=[];
+  function search(i){
+    if(i>=terms.length||candidates.length)return Promise.resolve();
+    return itunes('/search?term='+encodeURIComponent(terms[i])+
+      '&entity=album&media=music&limit=25').then(function(data){
+      ((data&&data.results)||[]).forEach(function(a){
+        if(!a||!a.collectionId||seen[a.collectionId])return;
+        seen[a.collectionId]=1;
+        var sc=score(a);
+        if(sc>=0)candidates.push({album:a,score:sc});
+      });
+      return search(i+1);
+    });
+  }
+  return search(0).then(function(){
+    candidates.sort(function(a,b){return b.score-a.score});
+    var chain=Promise.resolve(null);
+    candidates.slice(0,6).forEach(function(c){
+      chain=chain.then(function(found){
+        if(found)return found;
+        return itunes('/lookup?id='+encodeURIComponent(c.album.collectionId)+
+          '&entity=song&limit=200').then(function(data){
+          var tracks=tracksFor(data&&data.results);
+          return tracks?{ok:true,kind:'movements',source:'Apple Music',
+            sourceUrl:c.album.collectionViewUrl||'https://music.apple.com/',
+            openOpus:openOpus,artist:composerName,
+            album:c.album.collectionName||album,tracks:tracks}:null;
+        });
+      });
+    });
+    return chain;
+  });
+}
 /* Serial queue spacing every MusicBrainz-bound request ~1.1s apart,
    per MusicBrainz rate-limit etiquette. opts: {fetchFn,intervalMs,
    proxyBase} exist for tests. Resolves {tracks,releaseId,sourceUrl}
@@ -1108,9 +1220,16 @@ function mbFetchTracks(artist,album,year,opts){
            constituent to its movements, else list constituents. */
         var constituents=mbCollectionConstituents(works,matched,album);
         if(constituents.length>=2){
-          var tracks=[],expanded=0,chain2=Promise.resolve();
+          /* Complete-set album first (2 calls, every movement);
+             per-constituent MusicBrainz expansion is the fallback. */
+          return mbAppleCollection(constituents,composerName,album,spaced,headers,openOpus)
+          .then(function(apple){
+          if(apple)return apple;
+          var tracks=[],expanded=0,tried=0,chain2=Promise.resolve();
           constituents.forEach(function(constituent){
             chain2=chain2.then(function(){
+              if(tried>=2&&expanded===0)return null; /* MusicBrainz down: stop early */
+              tried++;
               var searchTitle=constituent.title.replace(/\b(BWV|Op|K|Hob|D|RV)\.(\d)/gi,'$1 $2');
               var q2='work:"'+searchTitle.replace(/"/g,'')+'" AND artist:"'+composerName.replace(/"/g,'')+'"';
               return spaced('https://musicbrainz.org/ws/2/work/?query='+encodeURIComponent(q2)+'&fmt=json&limit=10',headers)
@@ -1153,6 +1272,7 @@ function mbFetchTracks(artist,album,year,opts){
                 return {id:mbSlug(w.title)+'-'+(i+1),title:w.title,position:i+1,
                   disc:1,lengthMs:null,workId:w.id?String(w.id):null};
               })};
+          });
           });
         }
         var q='work:"'+canonical.replace(/"/g,'')+'" AND artist:"'+composerName.replace(/"/g,'')+'"';
@@ -1213,7 +1333,7 @@ function mbFetchTracks(artist,album,year,opts){
       });
   }
   if(!proxyBase)return direct();
-  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=2';
+  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=3';
   return spaced(url,{Accept:'application/json'}).then(function(res){
     if(res.status===404)return {notFound:true,tracks:[]};
     if(!res.ok)throw new Error('proxy '+res.status);
@@ -1235,7 +1355,7 @@ function mbLoadSongs(details){
   var artist=details.dataset.mbArtist,album=details.dataset.mbAlbum;
   var kind=details.dataset.mbKind==='classical'?'movements':'songs';
   var noun=kind==='movements'?'movements':'songs';
-  var from=kind==='movements'?'Open Opus / MusicBrainz':'MusicBrainz';
+  var from=kind==='movements'?'Open Opus / MusicBrainz / Apple Music':'MusicBrainz';
   var year=details.dataset.mbYear?Number(details.dataset.mbYear):null;
   var base=details.dataset.sublistKey;
   var status=details.querySelector('[data-mb-status]');
@@ -1271,7 +1391,7 @@ function mbTrackLength(ms){
 function mbSongsBodyHtml(base,cached,kind){
   if(!cached||!cached.tracks||!cached.tracks.length)
     return '<p class="empty" data-mb-status>'+(kind==='movements'
-      ?'No movements found for this work on Open Opus / MusicBrainz yet.'
+      ?'No movements found for this work yet.'
       :'No tracklist found on MusicBrainz for this album yet.')+'</p>';
   var multiDisc=cached.tracks.some(function(c){return c.disc>1});
   var list='<ul>'+cached.tracks.map(function(c){
@@ -1314,7 +1434,7 @@ function entrySublistHtml(u,dim,e){
     var aa=mbArtistAlbum(u,e);
     attrs+=' data-mb-artist="'+esc(aa.artist)+'" data-mb-album="'+esc(aa.album)+'"'+(aa.year?' data-mb-year="'+esc(aa.year)+'"':'')+(sub.kind==='movements'?' data-mb-kind="classical"':'');
     body='<div data-mb-body><p class="empty" data-mb-status>'+(sub.kind==='movements'
-      ?'Expand to load movements from Open Opus / MusicBrainz\u2026'
+      ?'Expand to load movements\u2026'
       :'Expand to load songs from MusicBrainz\u2026')+'</p></div>';
   }else if((sub.kind==='songs'||sub.kind==='movements')&&sub.musicbrainz){
     body='<div data-mb-body>'+mbSongsBodyHtml(base,sub.musicbrainz,sub.kind)+'</div>';
