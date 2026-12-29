@@ -109,7 +109,7 @@ const album = beatles.dimensions[0].entries[0];
     releaseId: 'official-1', sourceUrl: 'https://musicbrainz.org/release/official-1',
     fetchedAt: Date.now(),
   });
-  assert(store['progression-musicbrainz-tracks-v5'], 'tracklist cached in localStorage');
+  assert(store['progression-musicbrainz-tracks-v6'], 'tracklist cached in localStorage');
   const out = h.entrySublistHtml(beatles, beatles.dimensions[0], album);
   assert(out.includes('Come Together') && out.includes('1 / 1') && out.includes('4:19'),
     'cached songs render with count and length');
@@ -709,3 +709,46 @@ function inventionsFetch(u, rangeAlbum) {
   assert.match(data.tracks[29].title, /Sinfonia No\. 15.*BWV 801/);
 }
 console.log('inventions sinfonias ok');
+
+// Regression (Dec 29 2026, Jared screenshot): Partitas for Keyboard
+// showed Movements 0/6, source Open Opus. Apple/MusicBrainz failed
+// server-side, proxy returned constituent-only fallback as success,
+// client cached it a day and never retried direct (where Apple gives
+// every movement, 40 live). Degraded Open Opus success must retry
+// direct and keep the longer list; cache key v6 drops the stuck 6.
+{
+  const h = runClient({ albumsBySong: true }, {}, {});
+  const urls = [];
+  const data = await h.mbFetchTracks('Bach', 'Partitas for Keyboard', 1731, {
+    kind: 'classical', intervalMs: 0,
+    fetchFn: async url => {
+      const u = String(url); urls.push(u);
+      if (u.startsWith('/api/')) return { ok: true, status: 200, json: async () => ({
+        ok: true, kind: 'movements', source: 'Open Opus',
+        tracks: [1,2,3,4,5,6].map(i => ({ id: 'p'+i, title: 'Partita no. '+i, position: i })),
+      }) };
+      if (u.includes('/composer/list/search/'))
+        return { ok: true, status: 200, json: async () => ooComposer };
+      if (u.includes('/work/list/composer/'))
+        return { ok: true, status: 200, json: async () => ooPartitas };
+      if (u.includes('itunes.apple.com/search'))
+        return { ok: true, status: 200, json: async () => appleSearchPayload() };
+      if (u.includes('itunes.apple.com/lookup?id=1325581979'))
+        return { ok: true, status: 200, json: async () => applePartitaTracks };
+      if (u.includes('itunes.apple.com/lookup?id=1452811954'))
+        return { ok: true, status: 200, json: async () => appleViolinTracks };
+      if (u.includes('itunes.apple.com/'))
+        return { ok: true, status: 200, json: async () => ({ results: [] }) };
+      return { ok: false, status: 503, json: async () => ({}) };
+    },
+  });
+  assert(urls[0].includes('&v=6'), 'proxy URL busts CDN-cached fallback');
+  assert.equal(data.source, 'Apple Music',
+    'constituent-only proxy success retries direct for real movements');
+  assert.equal(data.tracks.length, 12, 'expanded movements beat 6 constituents');
+  assert.match(html, /MB_CACHE_KEY='progression-musicbrainz-tracks-v6'/,
+    'cache v6 drops stuck constituent fallback');
+  assert.match(html, /MB_FALLBACK_TTL_MS=60\*60\*1000/,
+    'constituent fallback expires within the hour');
+}
+console.log('partitas degraded fallback retry ok');
