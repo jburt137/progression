@@ -1964,13 +1964,15 @@ function tvEpisodesBodyHtml(base,cached){
   var html=seasons.map(function(s){
     var eps=bySeason[s];
     var done=eps.filter(function(c){return progress[base+'/'+c.id]}).length;
-    var head=seasons.length>1||s!=='Specials'
-      ?'<p class="muted" style="margin:8px 0 2px"><strong>'+(s==='Specials'?'Specials':'Season '+s)+'</strong> \u00b7 '+done+' / '+eps.length+'</p>':'';
-    return head+'<ul>'+eps.map(function(c){
+    var label=s==='Specials'?'Specials':'Season '+s;
+    /* Season header checkbox selects/deselects the whole season:
+       checked when every episode is done, indeterminate when some are. */
+    var head='<p class="muted" style="margin:8px 0 2px"><label class="checkline" style="margin:0;align-items:center"><input type="checkbox" data-season-all="'+esc(base)+'" data-season="'+esc(s)+'" '+(done===eps.length?'checked':'')+(done>0&&done<eps.length?' data-indeterminate="1"':'')+' aria-label="Select all '+esc(label)+' episodes"> <span><strong>'+esc(label)+'</strong> \u00b7 '+done+' / '+eps.length+'</span></label></p>';
+    return '<div data-season-group>'+head+'<ul>'+eps.map(function(c){
       var k=base+'/'+c.id;
       var num=c.special?'Special':('S'+c.season+' E'+c.number);
       return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+' \u00b7 '+(c.title||c.id))+'</label></div><span class="year">'+esc(c.airdate||'')+'</span></li>';
-    }).join('')+'</ul>';
+    }).join('')+'</ul></div>';
   }).join('');
   return html+'<p class="muted" style="margin:4px 0 0">Episodes: '+
     (cached.sourceUrl?'<a href="'+esc(cached.sourceUrl)+'" target="_blank" rel="noopener">TVmaze</a>':'TVmaze')+'</p>';
@@ -1992,6 +1994,7 @@ function tvLoadEpisodes(details){
     details.dataset.tvState='done';
     var body=details.querySelector('[data-tv-body]');
     if(body)body.innerHTML=tvEpisodesBodyHtml(base,value);
+    if(typeof markIndeterminate==='function')markIndeterminate();
     var count=details.querySelector('[data-mb-count]');
     if(count&&value.episodes.length){
       var done=value.episodes.filter(function(c){return progress[base+'/'+c.id]}).length;
@@ -3827,6 +3830,21 @@ document.getElementById('dims').addEventListener('click',function(ev){
   }
 });
 document.getElementById('dims').addEventListener('change',function(ev){
+  var seasonAll=ev.target.closest('input[type=checkbox][data-season-all]');
+  if(seasonAll){
+    /* Toggle every episode in this season group only; other seasons
+       and the parent series entry are left as they are. */
+    var group=seasonAll.closest('[data-season-group]');
+    if(group){
+      group.querySelectorAll('input[type=checkbox][data-k]').forEach(function(box){
+        var k=box.dataset.k;
+        if(seasonAll.checked){progress[k]=1;stampDone(k)}
+        else delete progress[k];
+      });
+      save();saveMeta();render();scheduleAutoSync();
+    }
+    return;
+  }
   var sa=ev.target.closest('input[type=checkbox][data-select-all]');
   if(sa){
     var parts=sa.dataset.selectAll.split('/'),uu=universes.filter(function(x){return x.id===parts[0]})[0];
