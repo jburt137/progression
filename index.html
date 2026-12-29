@@ -404,6 +404,10 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .onboarding-actions .spacer{flex:1}
 .onboarding-off{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);cursor:pointer}
 .onboarding-off input{width:1.15rem;height:1.15rem;accent-color:var(--accent)}
+.onboarding-favorites{display:flex;gap:8px;align-items:flex-start;border:2px solid var(--border);border-radius:12px;padding:10px;margin:8px 0;background:var(--surface-2);cursor:pointer;min-width:0}
+.onboarding-favorites input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--accent)}
+.onboarding-favorites strong{display:block}
+.onboarding-favorites small{color:var(--dim);line-height:1.3}
 .onboarding-catalog{border:2px solid var(--border);border-radius:12px;padding:8px 10px;margin:8px 0;background:var(--surface)}
 .onboarding-catalog>summary{cursor:pointer;font-weight:700;min-height:2rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .onboarding-catalog>summary .muted{font-weight:400;font-size:13px}
@@ -3128,19 +3132,41 @@ function openProfileRecovery(){
    A tile below Current Profile for brand new users and anyone whose
    Overall Progression is under 5%. It can be turned off in Settings
    (Appearance & UI > Onboarding) or with the checkbox on the tile.
-   Wizard: pick a path (Most popular / Davy's favorites / interests /
-   pick my own lists), adjust the lists at a detailed level, then
+   Wizard: pick a path (Most popular combined with Davy's favorites /
+   interests / pick my own lists), adjust the lists at a detailed level, then
    quick-mark what is already done (whole sublists or single items).
    Finishing makes the chosen lists the user's lists; checked
    progress is never deleted, even for lists left unselected. While
    the wizard is open this session it stays visible even if marking
    things done crosses 5%, so it never vanishes mid-flow. */
 var ONBOARDING_PACKS={
-  popular:{label:'Most popular',desc:'The lists most people start with: Star Wars, Marvel, Harry Potter, Disney, Friends, Beatles and more.',
-    catalogs:['star-wars','marvel','harry-potter','lord-of-the-rings','disney','pixar','friends','the-office','beatles','nintendo','james-bond','modern-board-games']},
-  davy:{label:"Davy's favorites",desc:'Davy picked these himself: quests, animation, games, parks and a good book or two.',
-    catalogs:['star-wars','lord-of-the-rings','harry-potter','disney','pixar','studio-ghibli','nintendo','beatles','classic-board-games','national-parks']}
+  popular:{label:'Most popular',desc:'The lists most people start with: Star Wars, Marvel, Harry Potter, Disney, Friends, Beatles and more. Opens with these selected; add Davy\u2019s favorites with one checkbox.',
+    catalogs:['star-wars','marvel','harry-potter','lord-of-the-rings','disney','pixar','friends','the-office','beatles','nintendo','james-bond','modern-board-games']}
 };
+/* Davy's favorites are the rest of the default profile: every list in
+   DEFAULT_CATALOGS outside Most popular. Derived, not a second list to
+   keep in sync, so changing the defaults changes his favorites too.
+   DEFAULT_CATALOGS is assigned later in this file; read it at call
+   time, never while this block first runs. */
+function onboardingDavyFavorites(){
+  var popular=ONBOARDING_PACKS.popular.catalogs;
+  var defaults=(typeof DEFAULT_CATALOGS!=='undefined'&&DEFAULT_CATALOGS)||[];
+  return defaults.filter(function(id){
+    return popular.indexOf(id)===-1&&!!onboardingCatalog(id);
+  });
+}
+function onboardingDavyFavoritesState(){
+  var favs=onboardingDavyFavorites();
+  var sel=onboardingState.selected||{};
+  var n=favs.filter(function(id){return !!sel[id]}).length;
+  return {selected:n,total:favs.length,all:favs.length>0&&n===favs.length,some:n>0&&n<favs.length};
+}
+function onboardingSetDavyFavorites(on){
+  onboardingState.davyFavorites=!!on;
+  onboardingState.selected=onboardingState.selected||{};
+  onboardingDavyFavorites().forEach(function(id){onboardingState.selected[id]=!!on});
+  return onboardingDavyFavoritesState();
+}
 var ONBOARDING_INTERESTS=[
   {id:'sagas',label:'Movies & story sagas',desc:'Star Wars, Marvel, Lord of the Rings, Harry Potter, DC',catalogs:['star-wars','marvel','lord-of-the-rings','harry-potter','dc','dune','narnia','james-bond']},
   {id:'family',label:'Family & animation',desc:'Disney, Pixar, Studio Ghibli, Christmas classics',catalogs:['disney','pixar','studio-ghibli','harry-potter','narnia','christmas-classics']},
@@ -3153,7 +3179,7 @@ var ONBOARDING_INTERESTS=[
   {id:'places',label:'Places to visit',desc:'US National Parks, States of USA, Countries',catalogs:['national-parks','us-states','countries']},
   {id:'scripture',label:'Scripture',desc:'Bible and Latter-Day Saints scripture',catalogs:['bible','lds-scripture']}
 ];
-var onboardingState={step:'path',path:'',interests:{},selected:null,search:'',markSearch:'',expanded:{},expandedDims:{},active:false,open:true,davyAnimStart:0};
+var onboardingState={step:'path',path:'',interests:{},selected:null,search:'',markSearch:'',expanded:{},expandedDims:{},active:false,open:true,davyAnimStart:0,davyFavorites:false};
 function onboardingEligible(pct,off,done,viewing,active){
   if(off||done||viewing)return false;
   return Number(pct)<5||!!active;
@@ -3178,8 +3204,9 @@ function onboardingInterestCatalogs(interests){
   return out;
 }
 function onboardingCandidateIds(){
-  if(onboardingState.path==='popular'||onboardingState.path==='davy')
-    return ONBOARDING_PACKS[onboardingState.path].catalogs.filter(function(id){return !!onboardingCatalog(id)});
+  if(onboardingState.path==='popular')
+    return ONBOARDING_PACKS.popular.catalogs.filter(function(id){return !!onboardingCatalog(id)})
+      .concat(onboardingDavyFavorites());
   if(onboardingState.path==='interests')return onboardingInterestCatalogs(onboardingState.interests);
   return (typeof universes!=='undefined'?universes:[]).map(function(u){return u.id});
 }
@@ -3252,9 +3279,12 @@ function onboardingListsHtml(){
   var ids=onboardingCandidateIds();
   var head=onboardingState.path==='own'?'Pick your own lists'
     :onboardingState.path==='interests'?'Lists for your interests'
-    :ONBOARDING_PACKS[onboardingState.path].label;
+    :'Most popular + Davy\u2019s favorites';
+  var favState=onboardingState.path==='popular'?onboardingDavyFavoritesState():null;
   var html='<div class="onboarding-step">Step 2 of 3 \u00b7 '+esc(head)+'</div>'
     +'<p class="muted">Check the lists you want to track. You can change lists anytime in Settings, and progress you already checked stays saved even if a list is not selected.</p>'
+    +(favState?'<label class="onboarding-favorites"><input type="checkbox" data-onboarding-davy-favorites'+(favState.all?' checked':'')+'>'
+      +'<span><strong>Add Davy\u2019s favorites</strong><small>'+favState.total+' more lists: the rest of the default profile, outside Most popular. Most popular starts selected either way.</small></span></label>':'')
     +'<input type="search" class="onboarding-search" data-onboarding-search placeholder="Search lists\u2026" aria-label="Search lists" value="'+esc(onboardingState.search)+'">'
     +onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'top')
     +'<div class="onboarding-list">';
@@ -3268,6 +3298,12 @@ function onboardingListsHtml(){
     ids.forEach(function(id){var u=onboardingCatalog(id);if(u&&(u.domains||[]).length)grouped[id]=1});
     var rest=ids.filter(function(id){return !grouped[id]}).map(onboardingCatalog).filter(Boolean);
     if(rest.length)html+='<h3>More lists</h3>'+rest.map(onboardingCatalogRow).join('');
+  }else if(onboardingState.path==='popular'){
+    var favIds=onboardingDavyFavorites();
+    html+='<h3>Most popular</h3>'
+      +ONBOARDING_PACKS.popular.catalogs.map(onboardingCatalog).filter(Boolean).map(onboardingCatalogRow).join('')
+      +'<h3>Davy\u2019s favorites</h3>'
+      +favIds.map(onboardingCatalog).filter(Boolean).map(onboardingCatalogRow).join('');
   }else{
     html+=ids.map(onboardingCatalog).filter(Boolean).map(onboardingCatalogRow).join('')
       ||'<p class="muted">No lists match yet. Go back and pick an interest.</p>';
@@ -3345,8 +3381,7 @@ function renderOnboarding(){
   }else{
     body='<div class="onboarding-step">Step 1 of 3 \u00b7 How do you want to start?</div>'
       +'<div class="onboarding-paths">'
-      +'<button class="btn onboarding-path" type="button" data-onboarding-path="popular"><strong>Most popular</strong><small>'+esc(ONBOARDING_PACKS.popular.desc)+'</small></button>'
-      +'<button class="btn onboarding-path" type="button" data-onboarding-path="davy"><strong>Davy\u2019s favorites</strong><small>'+esc(ONBOARDING_PACKS.davy.desc)+'</small></button>'
+      +'<button class="btn onboarding-path" type="button" data-onboarding-path="popular"><strong>Most popular + Davy\u2019s favorites</strong><small>'+esc(ONBOARDING_PACKS.popular.desc)+'</small></button>'
       +'<button class="btn onboarding-path" type="button" data-onboarding-path="interests"><strong>What are your interests?</strong><small>Answer with a few taps and Davy lines up lists that match you.</small></button>'
       +'<button class="btn onboarding-path" type="button" data-onboarding-path="own"><strong>Pick my own lists</strong><small>Every list, grouped and searchable, at a detailed level.</small></button>'
       +'</div>';
@@ -3368,6 +3403,13 @@ function onboardingSyncCounts(el){
   var c=el.querySelector('[data-onboarding-count]');
   if(c)c.textContent=n+' list'+(n===1?'':'s')+' selected.';
   el.querySelectorAll('[data-onboarding-action="to-mark"]').forEach(function(next){next.disabled=!n});
+  var favToggle=el.querySelector('[data-onboarding-davy-favorites]');
+  if(favToggle){
+    var favState=onboardingDavyFavoritesState();
+    favToggle.checked=favState.all;
+    favToggle.indeterminate=favState.some;
+    onboardingState.davyFavorites=favState.all;
+  }
   el.querySelectorAll('[data-onboarding-dim]').forEach(function(cb){
     var parts=cb.getAttribute('data-onboarding-dim').split('/');
     var u=onboardingCatalog(parts[0]);if(!u)return;
@@ -3426,6 +3468,15 @@ function onboardingWire(el){
       el.querySelectorAll('[data-onboarding-action="interests-next"]').forEach(function(next){next.disabled=!any});
       return;
     }
+    if(t.hasAttribute('data-onboarding-davy-favorites')){
+      onboardingSetDavyFavorites(!!t.checked);
+      onboardingDavyFavorites().forEach(function(id){
+        var box=el.querySelector('[data-onboarding-catalog="'+id+'"]');
+        if(box)box.checked=!!t.checked;
+      });
+      onboardingSyncCounts(el);
+      return;
+    }
     if(t.hasAttribute('data-onboarding-catalog')){
       onboardingState.selected=onboardingState.selected||{};
       onboardingState.selected[t.getAttribute('data-onboarding-catalog')]=!!t.checked;
@@ -3464,7 +3515,10 @@ function onboardingWire(el){
         onboardingSetSelected((typeof prefs!=='undefined'&&prefs&&prefs.enabledCatalogs)||[]);
         onboardingState.step='lists';
       }else{
-        onboardingSetSelected(ONBOARDING_PACKS[onboardingState.path].catalogs);
+        /* Combined Most popular + Davy's favorites opens with Most
+           popular selected and the favorites checkbox off. */
+        onboardingState.davyFavorites=false;
+        onboardingSetSelected(ONBOARDING_PACKS.popular.catalogs);
         onboardingState.step='lists';
       }
       renderOnboarding();
