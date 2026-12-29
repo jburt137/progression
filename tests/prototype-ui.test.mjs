@@ -784,6 +784,20 @@ assert(html.includes('defaults only for new users; never clobber'), 'chosen list
 assert(!html.includes('enabledCatalogs.length<5'), 'chosen set of fewer than 5 lists stays chosen');
 assert(html.includes('new account = fresh defaults'), 'account switch resets to fresh defaults');
 assert(html.includes("profile={name:'',city:'',region:'',storeInfo:false}"), 'anonymous profile by default');
+// Account switch isolation: a different signed-in account (e.g. an empty
+// second Google account) must not assume the previous account's state.
+assert(html.includes('accountSnapshotForProfile(profileId,[_acct,_curEmail])'),
+  'local state owned by another account snapshot triggers a switch');
+assert(html.includes("_prevEmail.indexOf('@')>0&&_curEmail&&_prevEmail!==_curEmail"),
+  'previous account email in prefs triggers a switch even if progression-account was lost');
+assert(html.includes("profileId=(_snap&&_snap.profileId)?_snap.profileId:((window.crypto&&crypto.randomUUID)?crypto.randomUUID()"),
+  'new account gets its own Profile ID, not the previous account one');
+assert(html.includes('prefs.accountId=me.accountId||\'\';prefs.googleUser=me.email||me.name||\'\';prefs.picture=me.picture||\'\''),
+  'switch writes the new account identity into prefs before reload');
+assert(html.includes('function pushPrivate(){if(!_authVerified||'),
+  'private pushes wait until the session account is verified against local state');
+assert(html.includes('accountSnapshotForProfile(d.profileId,[_acct,_curEmail])') && html.includes('_clean.allowEmpty=true'),
+  'server private data copied from another account is refused and cleaned');
 
 // Profile tile starts on the main page by default (top), for new users,
 // new accounts, and existing users via a one-time migration; removing
