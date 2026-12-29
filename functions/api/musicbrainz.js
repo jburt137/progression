@@ -13,7 +13,13 @@
    tracklist from the Apple Music/iTunes Search API (no key) is
    tried first -- one album's tracks are the movements, the way
    Spotify/Apple break them out -- verified against every
-   constituent's catalog number before it is accepted.
+   constituent's catalog number before it is accepted. Single works
+   get the same treatment: MusicBrainz "parts" can be incomplete
+   (St John Passion, BWV 245, has only Part I's 11 movements there,
+   vs 40 on a complete album), so a dedicated Apple album is tried
+   first and accepted only when its tracks verify against the work
+   -- catalog number (BWV 245 on every track, St Matthew BWV 244
+   rejected) or title -- with MusicBrainz parts as fallback.
    (https://musicbrainz.org/doc/MusicBrainz_API). No API key exists or is
    needed; MusicBrainz asks for a meaningful User-Agent identifying the
    app and at most ~1 request/second, both handled here server-side
@@ -187,7 +193,7 @@ export function pickOpenOpusWork(works, title) {
       w.searchterms ? titleSimilarity(w.searchterms, title) : 0);
     if (score > bestScore) { best = w; bestScore = score; }
   });
-  return bestScore >= 0.45 ? { work: best, score: bestScore } : null;
+  return bestScore >= 0.55 ? { work: best, score: bestScore } : null;
 }
 /* Conservative Open Opus fallback: constituent works of a collection.
    Two shapes: (a) stem prefix, e.g. "Brandenburg Concerto no. 1 ..."
@@ -394,8 +400,29 @@ async function itunesFetch(path) {
   } catch (err) { return null; }
 }
 function trackCatalogNumber(title) {
-  const m = String(title || '').match(/\b(?:bwv|op|k|hob|d|rv)\.?\s*(\d+)/i);
+  const m = String(title || '').match(/\b(?:bwv|op|k|hob|d|rv|hwv)\.?\s*(\d+)/i);
   return m ? Number(m[1]) : null;
+}
+/* Catalog identity incl. prefix and sub-number, so BWV 245 != BWV 244
+   and op. 27 no. 2 != op. 27 no. 1 (both Moonlight-album neighbours). */
+export function catalogKey(title) {
+  const m = String(title || '').match(
+    /\b(bwv|op|k|hob|d|rv|hwv)\.?\s*(\d+)(?:\s*,?\s*no\.?\s*(\d+))?/i);
+  return m ? m[1].toLowerCase() + m[2] + (m[3] ? '-' + m[3] : '') : null;
+}
+/* Catalog range, e.g. Inventions & Sinfonias BWV 772-801, Well-
+   Tempered Clavier Book I BWV 846-869: each number is a constituent
+   piece, so an album verifies by covering the range. */
+export function catalogRange(text) {
+  const m = String(text || '').match(
+    /\b(bwv|op|k|hob|d|rv|hwv)\.?\s*(\d+)\s*[-\u2013]\s*(\d+)/i);
+  if (!m) return null;
+  const lo = Number(m[2]), hi = Number(m[3]);
+  return hi > lo ? { prefix: m[1].toLowerCase(), lo, hi } : null;
+}
+function catalogLabel(key) {
+  const m = String(key || '').match(/^([a-z]+)(\d+)(?:-(\d+))?$/);
+  return m ? m[1].toUpperCase() + ' ' + m[2] + (m[3] ? ' no. ' + m[3] : '') : '';
 }
 export function appleCollectionTracks(results, constituents) {
   const raw = (results || []).filter(r => r && r.wrapperType === 'track' && r.trackName)
@@ -494,6 +521,203 @@ async function appleCollectionMovements(constituents, composerName, title) {
   return null;
 }
 
+/* Single-work album tracklist from Apple Music/iTunes Search: a
+   dedicated album's tracks are the movements (Bach: St. John Passion
+   = 40 tracks, every one tagged BWV 245). Accepted only when the
+   tracks verify against the work: with a catalog number, at least
+   half the tracks must carry it (other catalog numbers dropped, so
+   a paired St Matthew BWV 244 cannot leak in), or the album name
+   itself carries it with no foreign catalog numbers; without one,
+   most track titles must name the work, or the album title must be
+   the work title. Fewer than 3 verified tracks rejects, so a
+   2-movement work (Toccata and Fugue) still falls through to
+   MusicBrainz parts. Returns {album, tracks} or null. */
+export function appleSingleTracks(results, albumName, title, canonicalTitle) {
+  const raw = (results || []).filter(r => r && r.wrapperType === 'track' && r.trackName)
+    .sort((a, b) => ((Number(a.discNumber) || 1) - (Number(b.discNumber) || 1)) ||
+      ((Number(a.trackNumber) || 0) - (Number(b.trackNumber) || 0)));
+  if (raw.length < 3) return null;
+  const wantedRange = catalogRange(canonicalTitle) || catalogRange(title);
+  const albumRange = catalogRange(albumName);
+  /* Album-named range is trusted only when the album actually names
+     the work (Inventions & Sinfonias, BWV 772-801). */
+  const range = wantedRange || (albumRange &&
+    Math.max(titleSimilarity(albumName, title),
+      titleSimilarity(albumName, canonicalTitle)) >= 0.5 ? albumRange : null);
+  const wanted = range ? null : (catalogKey(canonicalTitle) || catalogKey(title));
+  const albumKey = catalogKey(albumName);
+  const titleMatch = name => {
+    const colon = name.indexOf(': ');
+    const prefix = colon > 0 ? name.slice(0, colon) : name;
+    return Math.max(titleSimilarity(prefix, title),
+      titleSimilarity(prefix, canonicalTitle)) >= 0.6;
+  };
+  let matched = 0, other = 0;
+  const coveredNumbers = new Set();
+  const verdict = raw.map(track => {
+    const name = cleanText(track.trackName, 300);
+    if (!name) return 'drop';
+    const key = catalogKey(name);
+    if (range && key) {
+      const m = key.match(/^([a-z]+)(\d+)/);
+      const n = m ? Number(m[2]) : null;
+      if (m && m[1] === range.prefix && n >= range.lo && n <= range.hi) {
+        matched++; coveredNumbers.add(n); return 'keep';
+      }
+      other++; return 'drop'; // outside BWV 772-801: another work
+    }
+    if (wanted && key === wanted) { matched++; return 'keep'; }
+    if (wanted && key) { other++; return 'drop'; }
+    if (!wanted && titleMatch(name)) { matched++; return 'keep'; }
+    /* Spoken bonus tracks on otherwise-verified albums (the Gould
+       Goldberg interview) are not movements. */
+    if (/\b(interview|discusses|commentary|spoken|bonus track|trailer)\b/i.test(name))
+      return 'drop';
+    return 'unknown';
+  });
+  let keepUnknown = false;
+  if (range) {
+    const size = range.hi - range.lo + 1;
+    if (matched < 3 || coveredNumbers.size < Math.ceil(size * 0.9)) return null;
+    /* Untagged tracks only when numbers are missing (they may be the
+       missing pieces); full coverage means untagged is bonus. */
+    const unknownCount = verdict.filter(v => v === 'unknown').length;
+    keepUnknown = coveredNumbers.size < size &&
+      unknownCount <= (size - coveredNumbers.size) + 2;
+  } else if (wanted) {
+    if (matched >= 3 && matched >= raw.length / 2)
+      /* Mostly catalog-tagged: untagged remainder is bonus material.
+         Half-tagged: untagged tracks are likely movements too. */
+      keepUnknown = other === 0 && matched < raw.length * 0.8;
+    else if (albumKey === wanted && other === 0) keepUnknown = true;
+    else return null;
+  } else if (matched >= 3 && matched >= raw.length * 0.6) {
+    keepUnknown = false;
+  } else if (Math.max(titleSimilarity(albumName, title),
+      titleSimilarity(albumName, canonicalTitle)) >= 0.85) {
+    keepUnknown = true;
+  } else return null;
+  /* Exact-album acceptance with catalog-tagged tracks: keep the
+     dominant consecutive run (772-801) and drop extras (BWV 832,
+     996 on a 46-track Inventions album). */
+  if (!range && !wanted && keepUnknown) {
+    const numbers = raw.map(t => {
+      const m = String(catalogKey(t.trackName) || '').match(/^([a-z]+)(\d+)/);
+      return m ? { prefix: m[1], n: Number(m[2]) } : null;
+    });
+    const tagged = numbers.filter(Boolean);
+    const distinct = [...new Set(tagged.map(x => x.n))].sort((a, b) => a - b);
+    if (tagged.length >= raw.length * 0.8 && distinct.length >= 10) {
+      let runStart = distinct[0], bestRun = [distinct[0], distinct[0]];
+      for (let i = 1; i <= distinct.length; i++) {
+        if (i === distinct.length || distinct[i] !== distinct[i - 1] + 1) {
+          if (distinct[i - 1] - runStart > bestRun[1] - bestRun[0])
+            bestRun = [runStart, distinct[i - 1]];
+          runStart = distinct[i];
+        }
+      }
+      if (bestRun[1] - bestRun[0] + 1 >= distinct.length * 0.8) {
+        numbers.forEach((x, i) => {
+          if (x && (x.n < bestRun[0] || x.n > bestRun[1])) verdict[i] = 'drop';
+        });
+      }
+    }
+  }
+  const tracks = [];
+  const seenVersion = new Set();
+  raw.forEach((track, i) => {
+    if (verdict[i] === 'drop' || (verdict[i] === 'unknown' && !keepUnknown)) return;
+    const name = cleanText(track.trackName, 300);
+    let text = name;
+    const colon = name.indexOf(': ');
+    if (colon > 0) {
+      const prefix = name.slice(0, colon);
+      /* "St. John Passion, BWV 245: No. 1, Chorus: ..." -> "No. 1, ..." */
+      if ((wanted && catalogKey(prefix) === wanted) || titleMatch(name))
+        text = name.slice(colon + 2).trim() || name;
+    }
+    /* Alternate-version duplicates (BWV 772 first/second version on
+       the Complete Inventions album) are one movement, not two. */
+    const versionKey = slug(text.replace(
+      /\s*\((?:first|second|alternate|early|late) version\)\s*$/i, ''));
+    if (versionKey !== slug(text)) {
+      if (seenVersion.has(versionKey)) return;
+      seenVersion.add(versionKey);
+    }
+    tracks.push({
+      id: slug(text) + '-' + (tracks.length + 1),
+      title: text,
+      position: tracks.length + 1,
+      disc: Number(track.discNumber) || 1,
+      lengthMs: Number(track.trackTimeMillis) || null,
+      workId: null
+    });
+  });
+  return tracks.length >= 3 ? tracks : null;
+}
+function appleSingleCandidateScore(album, surname, title, canonicalTitle, wanted, rank) {
+  const name = String(album.collectionName || '');
+  const tokens = titleTokens(name);
+  if (!tokens.has(surname) &&
+      !titleTokens(album.artistName || '').has(surname)) return -1;
+  const albumKey = catalogKey(name);
+  if (wanted && albumKey && albumKey !== wanted) return -1; // BWV 244 album
+  const wantedRange = catalogRange(canonicalTitle) || catalogRange(title);
+  const albumRange = catalogRange(name);
+  if (wantedRange && albumRange &&
+      (albumRange.prefix !== wantedRange.prefix ||
+       albumRange.lo !== wantedRange.lo || albumRange.hi !== wantedRange.hi))
+    return -1; // partial set, e.g. BWV 772-786 for 772-801
+  const similarity = Math.max(
+    titleSimilarity(name, surname + ' ' + title),
+    titleSimilarity(name, surname + ' ' + canonicalTitle),
+    titleSimilarity(name, title));
+  if (similarity < 0.5 && !(wanted && albumKey === wanted)) return -1;
+  const count = Number(album.trackCount) || 0;
+  if (count && (count < 3 || count > 200)) return -1;
+  let score = similarity * 4 - rank * 0.05;
+  if (wanted && albumKey === wanted) score += 3;
+  if (albumRange) score += 3; // range-named album verifies by coverage
+  if (tokens.has(surname)) score += 2;
+  if (/classical/i.test(album.primaryGenreName || '')) score += 1;
+  if (/\b(highlights|best|selection|favourites|favorites|vol|volume|part|disc)\b/i
+      .test(name)) score -= 4;
+  if (/\b(deluxe|live|remaster)/i.test(name)) score -= 1;
+  return score;
+}
+async function appleSingleWorkMovements(composerName, title, canonicalTitle) {
+  const surname = surnameOf(composerName);
+  if (!surname) return null;
+  const range = catalogRange(canonicalTitle) || catalogRange(title);
+  const wanted = range ? null : (catalogKey(canonicalTitle) || catalogKey(title));
+  const terms = [surname + ' ' + title];
+  if (wanted) terms.push(surname + ' ' + catalogLabel(wanted));
+  if (range) terms.push(surname + ' ' + range.prefix.toUpperCase() +
+    ' ' + range.lo + '-' + range.hi);
+  const tried = new Set();
+  for (const term of terms) {
+    const data = await itunesFetch('/search?term=' + encodeURIComponent(term) +
+      '&entity=album&media=music&limit=25');
+    const candidates = [];
+    ((data && data.results) || []).forEach((album, rank) => {
+      if (!album || !album.collectionId || tried.has(album.collectionId)) return;
+      const score = appleSingleCandidateScore(
+        album, surname, title, canonicalTitle, wanted, rank);
+      if (score >= 0) candidates.push({ album, score });
+    });
+    candidates.sort((a, b) => b.score - a.score);
+    for (const { album } of candidates.slice(0, 6)) {
+      tried.add(album.collectionId);
+      const lookup = await itunesFetch('/lookup?id=' +
+        encodeURIComponent(album.collectionId) + '&entity=song&limit=200');
+      const tracks = appleSingleTracks(lookup && lookup.results,
+        album.collectionName || '', title, canonicalTitle);
+      if (tracks) return { album, tracks };
+    }
+  }
+  return null;
+}
+
 async function classicalMovements(artist, title, year, minIntervalMs) {
   /* 1. Open Opus identifies composer + canonical work (best effort;
         MusicBrainz alone still works if Open Opus is down). */
@@ -566,7 +790,23 @@ async function classicalMovements(artist, title, year, minIntervalMs) {
     };
   }
 
-  /* 3. MusicBrainz work search, then parts of the best candidate. */
+  /* 3. Single work: dedicated Apple album first (its tracks are all
+        the movements; MusicBrainz parts can be partial, e.g. only
+        Part I of BWV 245), verified by catalog number/title. */
+  const appleSingle = await appleSingleWorkMovements(composerName, title, canonicalTitle);
+  if (appleSingle) {
+    return {
+      ok: true, kind: 'movements', source: 'Apple Music',
+      sourceUrl: cleanText(appleSingle.album.collectionViewUrl || '', 500) ||
+        'https://music.apple.com/',
+      workId: null, openOpus,
+      artist: composerName,
+      album: cleanText(appleSingle.album.collectionName || title, 300), year,
+      tracks: appleSingle.tracks
+    };
+  }
+
+  /* 4. MusicBrainz work search, then parts of the best candidate. */
   const queries = [
     'work:' + luceneQuote(canonicalTitle) + ' AND artist:' + luceneQuote(composerName)
   ];
