@@ -76,6 +76,14 @@ assert((html.match(/shareScope:'private'/g) || []).length >= 2, 'fresh prefs def
 assert(html.includes('To share data in Groups, select the Private Groups or Community option'), 'note explains sharing is separate from sign-in');
 assert(!html.includes('required to sign in') && !html.includes('to sign in, select'), 'sign-in no longer requires sharing');
 assert(html.includes("querySelectorAll('[data-auth]').forEach(function(b){b.disabled=false"), 'sign-in buttons always enabled');
+// Leaving Community unpublishes the public profile file, not just the radio:
+// Only Me / Private Groups remove data/profiles/<id>.json (backed up server
+// side), and a still-listed own profile self-heals after the private pull.
+assert(html.includes('function removeFromCommunity()') && html.includes("fetch('/api/reset-profile'"), 'leaving Community unpublishes the public profile');
+assert(html.includes('else if(_wasCommunity||ownProfileListed())removeFromCommunity()'), 'radio change away from Community removes the listing');
+assert(html.includes('function healCommunityVisibility()') && html.includes('healCommunityVisibility();'), 'stuck Community profile self-heals once server scope is known');
+assert(html.includes('Removed from Community. Your progress and private sync are unchanged.'), 'removal confirms progress/private sync untouched');
+assert(html.includes('Switching back to Only Me or Private Groups removes your profile from Community.'), 'FAQ says leaving Community removes the profile');
 assert(html.includes('publicSummary:false') && html.includes('dataSharing:false'),
   'opt-ins default off');
 
