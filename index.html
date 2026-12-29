@@ -283,6 +283,17 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .mascot-opt small{font-size:11px;font-weight:400;line-height:1.25;opacity:.85}
 .mascot-opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme='dark'] .mascot-opt[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+.mascot-versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:8px;margin-top:8px}
+.drawer button.mascot-version,.mascot-version{flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:12px;padding:8px;min-height:auto;height:auto;gap:4px}
+.mascot-version img{width:64px;height:64px;object-fit:contain;pointer-events:none}
+.mascot-version strong{font-size:13px;font-weight:700;line-height:1.25}
+.mascot-version[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.mascot-version small{font-size:11px;font-weight:700;line-height:1.2;opacity:.82}
+.mascot-version.locked img{filter:grayscale(.35);opacity:.72}
+.mascot-version.locked{border-style:dashed}
+.mascot-theme-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.mascot-theme-name{font-size:13px;font-weight:700}
+:root[data-theme='dark'] .mascot-version[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
 .mascot-sounds{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
 .mascot-sounds h3{font-size:13px;margin:0 0 2px}
 .mascot-sound-anim{border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px}
@@ -327,7 +338,13 @@ body.profile-crop-open{overflow:hidden}
 .profile-crop-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .profile-crop-actions .btn{min-height:44px}
 .profile-crop-actions .primary{margin-left:auto;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
-.profile-photo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+body.profile-photo-options-open{overflow:hidden}
+.profile-photo-options-wrap{position:fixed;inset:0;z-index:89;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.profile-photo-options-card{background:var(--surface);color:var(--text);width:min(22rem,100%);max-height:calc(100dvh - 24px);overflow-y:auto;border:2px solid var(--border);border-radius:18px;padding:16px;box-sizing:border-box;box-shadow:var(--shadow);text-align:center}
+.profile-photo-options-card h3{margin:0 0 12px;font-size:1.2rem}
+.profile-photo-options-preview{width:96px;height:96px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--border);object-fit:cover;display:block;background:var(--surface-2)}
+.profile-photo-options-actions{display:grid;gap:8px}
+.profile-photo-options-actions .btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .profile-head-text{display:flex;flex-direction:column;gap:1px;min-width:0}
 .profile-head-name{font-size:1.25rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .profile-head-progress{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -350,6 +367,8 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 :root[data-theme='dark'] .profile-auto-dir .btn[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
 .profile-identity .who{font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
 .profile-identity .where{color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.profile-edit-row{margin:12px 0 0}
+.profile-edit-row .btn{display:inline-flex;align-items:center;gap:7px;min-height:44px}
 .profile-basis{margin:8px 0 0;color:var(--dim);overflow-wrap:anywhere;white-space:pre-line}
 .profile-scoring{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;min-width:0}
 .profile-scoring-label{font-weight:700;color:var(--dim);margin-right:2px}
@@ -397,7 +416,12 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 /* Davy companion: XP/stats derived from checked entries (nothing new
    stored). Mind=blue (books), Heart=red (movies/TV), Rhythm=green
    (music) - the RGB channel colors, fixed by meaning. */
+.davy-current{border:2px solid var(--border);border-radius:14px;padding:10px;background:color-mix(in srgb,var(--surface) 92%,var(--accent))}
+.davy-section-label{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
 .davy-companion{display:flex;align-items:center;gap:12px;min-width:0}
+.davy-xp-track{height:14px;margin-top:8px;border:1px solid var(--border);border-radius:999px;background:rgba(127,127,127,.28);overflow:hidden}
+.davy-xp-fill{display:block;height:100%;min-width:8px;border-radius:inherit;background:linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))}
+.davy-costume-box{margin-top:12px;padding:10px;border:2px solid var(--border);border-radius:14px}
 .davy-companion-btn{width:84px;height:84px}
 .davy-companion-main{flex:1 1 auto;min-width:0}
 .davy-level{font-size:1.2rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
@@ -414,7 +438,36 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .davy-stat .score-track{margin-top:7px}
 .davy-stat .score-track>i{background:var(--score-color)}
 .davy-quest{margin:10px 0 0;overflow-wrap:anywhere}
+.davy-next-level{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:10px;border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:14px;background:color-mix(in srgb,var(--surface) 88%,var(--accent))}
+.davy-next-btn{width:72px;height:72px}
+.davy-next-btn .sk-img{opacity:.62;filter:saturate(.75)}
+.davy-next-main{flex:1 1 auto;min-width:0}
+.davy-next-title{font-weight:800;overflow-wrap:anywhere}
+.davy-next-meta{color:var(--dim);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.davy-costume-label{font-weight:700;font-size:13px;margin-top:8px}
+.davy-costumes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.davy-costumes .mascot-version{padding:6px 2px}
+.davy-costumes .mascot-version img{width:44px;height:44px}
+.davy-costumes .mascot-version strong{font-size:11px}
+@media (max-width:420px){.davy-costumes{grid-template-columns:repeat(3,1fr)}}
 .davy-note{margin:6px 0 0;font-size:12px}
+/* Level-up celebration: confetti falls over a congrats card. The
+   overlay does not block the page (only the card takes taps), so
+   checking things off can continue underneath it. */
+#davy-level-up{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none;overflow:hidden}
+.davy-level-up-card{position:relative;z-index:2;pointer-events:auto;width:min(24rem,100%);box-sizing:border-box;text-align:center;border:3px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:22px;padding:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--surface) 88%,#ffd23f),var(--surface) 55%,color-mix(in srgb,var(--surface) 88%,#4fc3f7));color:var(--text);box-shadow:0 18px 50px rgba(0,0,0,.35);animation:davy-level-up-in .45s cubic-bezier(.2,1.4,.4,1)}
+.davy-level-up-card img{width:112px;height:112px;object-fit:contain;animation:davy-level-up-bounce .8s ease}
+.davy-level-up-title{font-size:1.55rem;font-weight:900;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
+.davy-level-up-sub{color:var(--dim);margin-top:6px;line-height:1.45;overflow-wrap:anywhere}
+.davy-level-up-card .btn{margin-top:14px;min-height:46px;padding:0 28px;font-weight:800}
+.davy-confetti{position:absolute;inset:0;z-index:1;overflow:hidden}
+.davy-confetti i{position:absolute;top:-4vh;left:var(--x);width:9px;height:15px;background:var(--c);opacity:0;animation:davy-confetti-fall var(--dur) ease-in var(--delay) forwards}
+.davy-confetti i:nth-child(3n){border-radius:50%;width:10px;height:10px}
+.davy-confetti i:nth-child(4n){width:7px;height:7px;transform:rotate(45deg)}
+@keyframes davy-confetti-fall{0%{opacity:0;transform:translate3d(0,-4vh,0) rotate(0)}8%{opacity:1}100%{opacity:.9;transform:translate3d(var(--drift),108vh,0) rotate(var(--rot))}}
+@keyframes davy-level-up-in{0%{opacity:0;transform:scale(.82) translateY(18px)}100%{opacity:1;transform:none}}
+@keyframes davy-level-up-bounce{0%,100%{transform:none}35%{transform:translateY(-14px) rotate(-4deg) scale(1.06)}65%{transform:translateY(3px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.davy-level-up-card,.davy-level-up-card img{animation:none}.davy-confetti{display:none}}
 /* Davy Drop: near-fullscreen block-matching What's Next game. The
    header names the current item; blocks carry only color + shape. */
 .davy-next-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:9px 10px;border:2px solid color-mix(in srgb,var(--rgb-g) 55%,transparent);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 84%,var(--rgb-g)),var(--surface) 74%)}
@@ -422,7 +475,10 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .davy-drop-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 body.davy-drop-open{overflow:hidden}
 #davy-drop{position:fixed;inset:8px;z-index:80;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--border);border-radius:20px;padding:14px;background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 90%,#8b5cf6),var(--surface) 42%,color-mix(in srgb,var(--surface) 90%,#1c8fd6));box-shadow:0 0 0 100vmax rgba(0,0,0,.55),var(--shadow)}
-.davy-drop{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px}
+/* flex-shrink 0 (here and on the board) so a short screen scrolls the
+   overlay instead of squeezing the board below its rows' minimum
+   height, which spilled the last row over the Yes/Maybe/Not now row. */
+.davy-drop{display:flex;flex-direction:column;flex:1 0 auto;gap:10px}
 .davy-drop-top{display:flex;align-items:center;gap:10px}
 .davy-drop-top h4{margin:0;font-size:1.15rem;flex:1;min-width:0}
 .davy-drop-progress{font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -437,7 +493,7 @@ body.davy-drop-open{overflow:hidden}
 .davy-drop-head-kicker{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .davy-drop-head-title{font-size:1.45rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .davy-drop-head-meta{color:var(--dim);overflow-wrap:anywhere}
-.davy-drop-board{flex:1;min-height:240px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px}
+.davy-drop-board{flex:1 0 auto;min-height:240px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(72px,1fr);gap:10px}
 .davy-block{border:0;border-radius:18px;cursor:pointer;color:#fff;font-size:clamp(2rem,9vw,3.2rem);line-height:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:transform .15s ease,opacity .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}
 .davy-block:active{transform:scale(.96)}
 .davy-block:focus-visible{outline:3px solid var(--text);outline-offset:2px}
@@ -521,7 +577,7 @@ body.davy-drop-open{overflow:hidden}
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.7 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.8 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -624,15 +680,27 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
 <p><label class="chk"><input type="checkbox" id="pref-freeze-header"> Freeze table headers</label><div aria-label="RGB theme"><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff3b30"></span> Red <input id="rgb-r" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#ff3b30"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#34c759"></span> Green <input id="rgb-g" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#34c759"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0a84ff"></span> Blue <input id="rgb-b" type="range" min="0" max="100" value="34" style="flex:1;accent-color:#0a84ff"></label></div></p>
         <div class="mascot-box" id="mascot-controls">
           <div class="mascot-head">
-            <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Star Knight Davy" title="Tap Davy to preview"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>
+            <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Baby Davy" title="Tap Davy to preview"><img class="sk-img" src="baby_davy.png" alt="Baby Davy"></button>
             <div>
-              <strong>Star Knight "Davy" Reactions</strong>
-              <div class="muted" style="font-size:12px">Try reactions &amp; set header tap behavior.</div>
+              <strong>"Davy" Reactions</strong>
+              <div class="muted" style="font-size:12px">Davy grows with your progress: Baby Davy at Levels 1 to 3, Page Davy at Levels 4 to 10, Squire Davy at Levels 11 to 18, and Star Knight Davy at Level 19. Then costumes unlock: Mega Knight at Level 20, Cool Guy Music at Level 21, Pirate at Level 22, and King at Level 23. Every animation and sound works with every Davy, and each has its own theme song. Pick any unlocked Davy to wear him. The Davy at the top always stays Star Knight Davy.</div>
               <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-enabled" checked> Enable animations &amp; tap reactions</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-float" checked> Idle float</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-sound" checked> Tap sound</label>
             </div>
           </div>
+          <div class="davy-costume-label">Davy costumes</div>
+          <div class="mascot-versions" id="mascot-versions" role="group" aria-label="Davy costume">
+            <button class="btn mascot-version" type="button" data-mascot-version="baby" aria-pressed="true"><img src="baby_davy.png" alt=""><strong>Baby Davy</strong><small>Baby Davy Lullaby</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="page" aria-pressed="false" aria-label="Page Davy unlocks at Level 4. Tap to preview his theme song." title="Unlocks at Level 4"><img src="page_davy.png" alt=""><strong>Page Davy</strong><small data-mascot-lock>Unlocks Level 4</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="squire" aria-pressed="false" aria-label="Squire Davy unlocks at Level 11. Tap to preview his theme song." title="Unlocks at Level 11"><img src="squire_davy.png" alt=""><strong>Squire Davy</strong><small data-mascot-lock>Unlocks Level 11</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="knight" aria-pressed="false" aria-label="Star Knight Davy unlocks at Level 19. Tap to preview his theme song." title="Unlocks at Level 19"><img src="star_knight_header.png" alt=""><strong>Star Knight Davy</strong><small data-mascot-lock>Unlocks Level 19</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="mega" aria-pressed="false" aria-label="Mega Knight Davy unlocks at Level 20. Tap to preview his theme song." title="Unlocks at Level 20"><img src="mega_knight_davy.png" alt=""><strong>Mega Knight Davy</strong><small data-mascot-lock>Unlocks Level 20</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="music" aria-pressed="false" aria-label="Cool Guy Music Davy unlocks at Level 21. Tap to preview his theme song." title="Unlocks at Level 21"><img src="music_davy.png" alt=""><strong>Cool Guy Music Davy</strong><small data-mascot-lock>Unlocks Level 21</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="pirate" aria-pressed="false" aria-label="Pirate Davy unlocks at Level 22. Tap to preview his theme song." title="Unlocks at Level 22"><img src="pirate_davy.png" alt=""><strong>Pirate Davy</strong><small data-mascot-lock>Unlocks Level 22</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="king" aria-pressed="false" aria-label="King Davy unlocks at Level 23. Tap to preview his theme song." title="Unlocks at Level 23"><img src="king_davy.png" alt=""><strong>King Davy</strong><small data-mascot-lock>Unlocks Level 23</small></button>
+          </div>
+          <div class="mascot-theme-row"><button class="btn" type="button" id="mascot-theme-play"><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" id="mascot-theme-name">Baby Davy Lullaby</span><span class="muted" style="font-size:12px">Picking a costume plays its theme. Tap sound controls themes too.</span></div>
           <div class="mascot-grid" id="mascot-reactions">
             <button class="btn mascot-opt" type="button" data-mascot-anim="cycle" aria-pressed="false"><strong>Cycle All</strong><small>Plays each reaction in sequence</small></button>
             <button class="btn mascot-opt" type="button" data-mascot-anim="anim-hop" aria-pressed="false"><strong>Joyful Hop</strong><small>Squash, jump &amp; sparkle burst</small></button>
@@ -682,6 +750,15 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">dashboard</span> Main Page Tiles</span></summary>
         <p class="muted">Choose which tiles show on the main page, and whether each goes to the top or bottom. Unchecked tiles stay here in Settings.</p>
         <div id="main-tiles-picker"></div>
+      </details>
+      <details class="setsec" id="settings-profile-tiles">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">person</span> Profile Tiles</span></summary>
+        <p class="muted">Choose which tiles show inside Current Profile. Category subscores and Totals &amp; badges are off by default; check them here to add them.</p>
+        <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="summary" checked> Profile summary</label>
+        <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="davy" checked> Davy companion</label>
+        <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="scores" checked> Progression scores</label>
+        <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="categories"> Category subscores</label>
+        <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="totals"> Totals &amp; badges</label>
       </details>
     </details>
     <details class="dim" aria-label="Groups"><summary class="sechead"><h2><span class="ms" aria-hidden="true">group</span> Manage Groups</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
@@ -738,7 +815,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </details>
   </section>
 
-  <details class="dim" aria-label="Your profile">
+  <details class="dim" id="profile-recovery" aria-label="Your profile">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">person</span> Profile &amp; Recovery</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Name &amp; location for your summary card.</p>
     <div class="profilegrid">
@@ -1007,6 +1084,84 @@ function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCateg
    thresholds grow quadratically so early levels come fast and later
    ones stay meaningful. Everything recomputes from progress, so
    unchecking, sync, reset, and account switching just work. */
+/* Davy forms and costumes: same animations/sounds, different art
+   and an original synthesized theme song each. Starter progress
+   grows Davy automatically: Baby Levels 1-3, Page 4-10, Squire
+   11-18, Star Knight 19. Then Mega Knight 20, Cool Guy Music 21,
+   Pirate 22, and King 23 unlock as costumes. The choice lives in
+   prefs.mascotVersion and private-syncs with the rest of prefs;
+   with no unlocked choice saved, Davy wears his starter form for
+   his level. Locked forms are preview-only (art + theme), so a
+   saved locked choice falls back to the starter form until its
+   level. All forms share the .sk-img animation classes, so
+   hop/swing/spin/wiggle/boop and idle float work on every one. */
+var DAVY_VERSIONS={
+  baby:{src:'baby_davy.png',label:'Baby Davy',short:'Baby',theme:'Baby Davy Lullaby',unlockLevel:1,stage:'Levels 1 to 3'},
+  page:{src:'page_davy.png',label:'Page Davy',short:'Page',theme:'Page Davy Trail Tune',unlockLevel:4,stage:'Levels 4 to 10'},
+  squire:{src:'squire_davy.png',label:'Squire Davy',short:'Squire',theme:'Squire Davy Training March',unlockLevel:11,stage:'Levels 11 to 18'},
+  knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',theme:'Star Knight Fanfare',unlockLevel:19,stage:'Level 19'},
+  mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',theme:'Mega Knight Anthem',unlockLevel:20},
+  music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',theme:'Cool Guy Music Groove',unlockLevel:21},
+  pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',theme:'Pirate Davy Shanty',unlockLevel:22},
+  king:{src:'king_davy.png',label:'King Davy',short:'King',theme:'King Davy Royal March',unlockLevel:23}
+};
+/* Theme songs are tiny original WebAudio melodies, no audio files.
+   notes/bass are [frequencyHz, startBeat, lengthBeats]; beat is
+   seconds per beat. Played on costume pick and from Play theme. */
+var DAVY_THEMES={
+  baby:{beat:.26,wave:'sine',notes:[[659,0,1],[784,1,1],[880,2,2],[784,4,1],[659,5,1],[587,6,2],[659,8,3]],bass:[[262,0,4],[196,4,4],[262,8,3]]},
+  page:{beat:.18,wave:'triangle',notes:[[523,0,.75],[587,.75,.75],[659,1.5,.75],[784,2.25,.75],[659,3,1],[587,4,1],[523,5,2],[587,7,.75],[659,7.75,1.25]],bass:[[131,0,2],[175,2,2],[131,4,2],[196,6,3]]},
+  squire:{beat:.17,wave:'square',notes:[[392,0,.5],[392,.5,.5],[523,1,1],[587,2,1],[659,3,1],[587,4,.5],[523,4.5,.5],[587,5,1],[784,6,2]],bass:[[98,0,2],[131,2,2],[98,4,2],[147,6,2]]},
+  knight:{beat:.19,wave:'triangle',notes:[[523,0,1],[659,1,1],[784,2,1],[1047,3,2],[784,5,1],[1047,6,3]],bass:[[131,0,3],[196,3,3],[262,6,3]]},
+  pirate:{beat:.17,wave:'square',notes:[[587,0,.75],[659,.75,.75],[784,1.5,.75],[659,2.25,.75],[587,3,1],[494,4,1],[587,5,2],[880,7,1],[784,8,2]],bass:[[147,0,2],[147,2,2],[196,4,2],[147,6,4]]},
+  king:{beat:.24,wave:'triangle',notes:[[392,0,1],[523,1,1],[659,2,2],[587,4,1],[659,5,1],[784,6,3],[659,9,1],[784,10,3]],bass:[[98,0,3],[131,3,3],[98,6,3],[131,9,4]]},
+  music:{beat:.16,wave:'sawtooth',notes:[[440,0,.5],[523,.5,.5],[659,1,.5],[523,1.5,.5],[587,2,.5],[659,2.5,.5],[784,3,1],[659,4,.5],[587,4.5,.5],[523,5,1.5]],bass:[[110,0,.5],[110,1,.5],[131,2,.5],[98,3,.5],[110,4,.5],[147,5,1.5]]},
+  mega:{beat:.21,wave:'triangle',notes:[[392,0,1],[523,1,1],[659,2,1],[784,3,2],[659,5,1],[784,6,1],[1047,7,3],[784,10,1],[1047,11,4]],bass:[[98,0,3],[131,3,3],[98,6,4],[131,10,5]]}
+};
+var currentDavyLevel=1;
+function davyCostumeUnlocked(id,level){
+  var v=DAVY_VERSIONS[id];if(!v)return false;
+  var lv=Number(level);if(!isFinite(lv))lv=currentDavyLevel;
+  return !v.unlockLevel||lv>=v.unlockLevel;
+}
+function davyUnlockAtLevel(level){
+  var ids=Object.keys(DAVY_VERSIONS);
+  for(var i=0;i<ids.length;i++)if(DAVY_VERSIONS[ids[i]].unlockLevel===level)return ids[i];
+  return null;
+}
+function davyNextUnlock(level){
+  var best=null;
+  Object.keys(DAVY_VERSIONS).forEach(function(id){
+    var v=DAVY_VERSIONS[id];
+    if(v.unlockLevel&&level<v.unlockLevel&&(!best||v.unlockLevel<DAVY_VERSIONS[best].unlockLevel))best=id;
+  });
+  return best;
+}
+function davyStarterVersion(level){
+  var lv=Number(level);if(!isFinite(lv))lv=currentDavyLevel;
+  if(lv<=3)return 'baby';
+  if(lv<=10)return 'page';
+  if(lv<=18)return 'squire';
+  return 'knight';
+}
+function davyVersion(level){
+  var v=(typeof prefs!=='undefined'&&prefs)?prefs.mascotVersion:null;
+  return (DAVY_VERSIONS[v]&&davyCostumeUnlocked(v,level))?v:davyStarterVersion(level);
+}
+function davyNextPreviewVersion(level){
+  var lv=Number(level);if(!isFinite(lv))lv=currentDavyLevel;
+  return davyUnlockAtLevel(lv+1)||davyVersion(lv+1);
+}
+function davyImgSrc(){return DAVY_VERSIONS[davyVersion()].src}
+function davyImgLabel(){return DAVY_VERSIONS[davyVersion()].label}
+function davyThemeName(id){var v=DAVY_VERSIONS[id]||DAVY_VERSIONS[davyVersion()];return v.theme}
+function davyCostumeButtonsHtml(level){
+  var cur=davyVersion(level);
+  return Object.keys(DAVY_VERSIONS).map(function(id){
+    var v=DAVY_VERSIONS[id],locked=!davyCostumeUnlocked(id,level);
+    return '<button class="btn mascot-version'+(locked?' locked':'')+'" type="button" data-mascot-version="'+id+'" aria-pressed="'+(id===cur)+'" aria-label="'+(locked?v.label+' unlocks at Level '+v.unlockLevel+'. Tap to preview his theme song.':'Wear '+v.label+' costume and play '+v.theme)+'" title="'+(locked?'Unlocks at Level '+v.unlockLevel:v.label+' - '+v.theme)+'"><img src="'+v.src+'" alt=""><strong>'+v.short+'</strong><small>'+(locked?'Unlocks Level '+v.unlockLevel:v.theme)+'</small></button>';
+  }).join('');
+}
 var DAVY_STATS=[
   {id:'mind',name:'Mind',label:'Intelligence / Mana',icon:'auto_stories',channel:'rgb-b',
    cats:['books','comic-books','short-stories','scripture','plays'],
@@ -1026,12 +1181,11 @@ function davyLevelFor(xp,scale){
 }
 function davyTitle(level){
   if(level>=25)return 'Legend of the Lists';
-  if(level>=18)return 'Grand Star Knight';
-  if(level>=12)return 'Star Knight';
-  if(level>=8)return 'Lore Knight';
-  if(level>=5)return 'Story Knight';
-  if(level>=3)return 'Page Squire';
-  return 'Star Pup';
+  if(level>=20)return 'Mega Knight';
+  if(level>=19)return 'Grand Star Knight';
+  if(level>=11)return 'Squire';
+  if(level>=4)return 'Page';
+  return 'Baby Star Pup';
 }
 function davyCompanion(byCategory,totalScore,subitemCount){
   var cats=byCategory||{};
@@ -1057,11 +1211,95 @@ function davyCompanion(byCategory,totalScore,subitemCount){
   else if(weakest.xp>0&&strongest.xp<=weakest.xp*1.25)mood='In harmony - books, screen, and music in balance';
   else mood=strongest.mood+' - '+strongest.source.toLowerCase()+' is feeding Davy most';
   var itemsToLevel=Math.max(1,Math.ceil(lv.toNext/10));
-  return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,weakest:weakest.id,
+  var nextTitleLevel=null;
+  [4,11,19,20,25].forEach(function(t){if(nextTitleLevel===null&&lv.level<t)nextTitleLevel=t});
+  var unlockNextId=davyUnlockAtLevel(lv.level+1);
+  var nextUnlockId=davyNextUnlock(lv.level);
+  return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,levelStartXp:lv.cur,nextLevelXp:lv.next,levelXp:xp-lv.cur,levelSpan:lv.next-lv.cur,weakest:weakest.id,
+    nextLevel:lv.level+1,nextLevelTitle:davyTitle(lv.level+1),
+    nextTitleLevel:nextTitleLevel,nextTitle:nextTitleLevel?davyTitle(nextTitleLevel):null,
+    starterId:davyStarterVersion(lv.level),nextPreviewId:davyNextPreviewVersion(lv.level),
+    unlockNextId:unlockNextId,
+    nextUnlockId:nextUnlockId,
+    nextUnlockLevel:nextUnlockId?DAVY_VERSIONS[nextUnlockId].unlockLevel:null,
+    nextUnlockLabel:nextUnlockId?DAVY_VERSIONS[nextUnlockId].label:null,
+    nextUnlockTheme:nextUnlockId?DAVY_VERSIONS[nextUnlockId].theme:null,
+    allCostumesUnlocked:!nextUnlockId,
+    megaUnlocked:lv.level>=20,megaUnlocksNext:lv.level===19,
     toNext:lv.toNext,itemsToLevel:itemsToLevel,mood:mood,stats:stats,
     quest:'Next quest: '+weakest.quest+' to grow '+weakest.name+
       ' (about '+itemsToLevel+' more completion'+(itemsToLevel===1?'':'s')+
       ' to Level '+(lv.level+1)+').'};
+}
+
+/* ---- Davy level-up celebration ----
+   Only a completion change in the list can trigger this: the change
+   handler captures Davy's level before checking something off and
+   compares it after the re-render. Loading the app, signing in,
+   syncing, importing, or restoring a higher level never celebrates,
+   because none of those is reaching a new level in the moment. */
+function davyLevelUpInfo(fromLevel,davy){
+  var from=Math.floor(Number(fromLevel)||0),level=davy?Math.floor(Number(davy.level)||0):0;
+  if(!from||!level||level<=from)return null;
+  /* Latest form or costume unlocked on the way up (a select-all can
+     jump several levels at once, past an unlock level). */
+  var unlockId=null;
+  Object.keys(DAVY_VERSIONS).forEach(function(id){
+    var at=DAVY_VERSIONS[id].unlockLevel;
+    if(at>from&&at<=level&&(!unlockId||at>DAVY_VERSIONS[unlockId].unlockLevel))unlockId=id;
+  });
+  var unlock=unlockId?DAVY_VERSIONS[unlockId]:null;
+  return {fromLevel:from,level:level,title:davy.title||davyTitle(level),
+    message:'Congrats! You reached Level '+level+'!',
+    unlockId:unlockId,
+    unlockLabel:unlock?unlock.label:null,
+    unlockText:unlock?(unlock.label+(unlock.unlockLevel>=20?' costume':'')+' unlocked!'):null};
+}
+var davyLevelUpTimer=null;
+function celebrateDavyLevelUp(info){
+  if(!info||typeof document==='undefined'||!document.body||!document.createElement)return false;
+  var old=document.getElementById?document.getElementById('davy-level-up'):null;
+  if(old&&old.remove)old.remove();
+  if(davyLevelUpTimer)clearTimeout(davyLevelUpTimer);
+  var animationsOn=typeof prefs==='undefined'||!prefs||prefs.mascotEnabled!==false;
+  var reducedMotion=false;
+  try{reducedMotion=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  var wrap=document.createElement('div');
+  wrap.id='davy-level-up';
+  var confetti='';
+  if(animationsOn&&!reducedMotion){
+    var colors=['#e23e2e','#f07d18','#e8a400','#1f9d4d','#1479c9','#7c3aed','#e5488c'];
+    for(var i=0;i<90;i++){
+      confetti+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--c:'+colors[i%colors.length]
+        +';--delay:'+(Math.random()*0.7).toFixed(2)+'s;--dur:'+(2.4+Math.random()*1.6).toFixed(2)
+        +'s;--drift:'+Math.round(Math.random()*160-80)+'px;--rot:'+Math.round(360+Math.random()*720)+'deg"></i>';
+    }
+    confetti='<div class="davy-confetti" aria-hidden="true">'+confetti+'</div>';
+  }
+  var art=DAVY_VERSIONS[info.unlockId||davyVersion(info.level)]||DAVY_VERSIONS.baby;
+  wrap.innerHTML=confetti
+    +'<div class="davy-level-up-card" role="status" aria-live="polite">'
+    +'<img src="'+art.src+'" alt="'+esc(art.label)+'">'
+    +'<div class="davy-level-up-title">'+esc(info.message)+'</div>'
+    +'<div class="davy-level-up-sub">Davy is now Level '+info.level+' \u00b7 '+esc(info.title)+'.'
+    +(info.unlockText?'<br><strong>'+esc(info.unlockText)+'</strong>':'')
+    +'</div><button class="btn" type="button" data-davy-level-up-close>Yay!</button></div>';
+  document.body.appendChild(wrap);
+  var close=function(){
+    if(davyLevelUpTimer)clearTimeout(davyLevelUpTimer);
+    davyLevelUpTimer=null;
+    if(wrap.remove)wrap.remove();
+  };
+  var btn=wrap.querySelector?wrap.querySelector('[data-davy-level-up-close]'):null;
+  if(btn&&btn.addEventListener)btn.addEventListener('click',close);
+  davyLevelUpTimer=setTimeout(close,6000);
+  if(typeof window!=='undefined'&&window.playDavyLevelUpDing)window.playDavyLevelUpDing();
+  return true;
+}
+function maybeCelebrateDavyLevelUp(fromLevel){
+  if(typeof viewingProfile!=='undefined'&&viewingProfile)return false;
+  var info=davyLevelUpInfo(fromLevel,{level:currentDavyLevel,title:davyTitle(currentDavyLevel)});
+  return info?celebrateDavyLevelUp(info):false;
 }
 
 /* ---- Davy Drop: block matching that picks What's Next ----
@@ -1348,7 +1586,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v5'; /* v5: drop not-found entries cached when the proxy 404d classical works (Apple/iTunes rate-limits Cloudflare's shared egress IPs, so St John Passion showed no movements) before the client learned to retry direct from the browser */
-var MB_USER_AGENT='Progression/0.1.7 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.8 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=24*60*60*1000; /* constituent-only fallback retries next day */
@@ -2452,6 +2690,7 @@ function wireProfileScoreScroll(root){
       if(typeof prefs==='undefined'||!prefs)return;
       prefs.profileSubtiles=prefs.profileSubtiles||{};
       prefs.profileSubtiles[d.getAttribute('data-profile-subtile')]=!!d.open;
+      if(typeof renderProfileCard==='function'){var _sid=d.getAttribute('data-profile-subtile');if(renderProfileCard._subtileStartupClosed)renderProfileCard._subtileStartupClosed[_sid]=false;if(_sid==='davy')renderProfileCard._davyStartupClosed=false}
       if(typeof savePrefs==='function')savePrefs();
       if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
     });
@@ -2548,8 +2787,10 @@ function wireProfileScoreScroll(root){
    drag to pan, pinch / slider / buttons / wheel to zoom, then the
    circular crop is downscaled to a 384px JPEG in prefs.profilePhoto
    (private-synced with prefs, never part of the public profile).
-   Tapping an existing photo reopens the cropper on it, with a
-   "Choose another" escape hatch back to the file picker. */
+   Tapping an existing photo opens its edit options (crop / zoom,
+   change, and remove when an uploaded photo is saved); those options
+   are not shown anywhere else. The cropper keeps a "Choose another"
+   escape hatch back to the file picker. */
 function profileCropState(imgW,imgH,zoom,centerX,centerY){
   imgW=Math.max(1,Number(imgW)||1);imgH=Math.max(1,Number(imgH)||1);
   zoom=Math.max(1,Math.min(4,Number(zoom)||1));
@@ -2703,7 +2944,7 @@ function loadProfilePhotoForCrop(src,revokeUrl,onChooseAnother,returnFocus){
       test.getContext('2d').drawImage(img,0,0,1,1);test.toDataURL();
     }catch(err){
       if(revokeUrl)URL.revokeObjectURL(src);
-      alert('That account photo cannot be cropped here. Use Change photo to choose the photo file instead.');
+      alert('That account photo cannot be cropped here. Tap your photo again and choose Change photo to pick the photo file instead.');
       return;
     }
     openProfilePhotoCropper(img,src,revokeUrl,onChooseAnother,returnFocus);
@@ -2729,10 +2970,66 @@ function wireProfilePhoto(root){
     if(src)loadProfilePhotoForCrop(src,false,chooseFile,returnFocus||btn);
     else chooseFile();
   }
+  function removePhoto(){
+    if(typeof prefs!=='undefined'&&prefs){
+      prefs.profilePhoto='';
+      if(typeof savePrefs==='function')savePrefs();
+      if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+    }
+    if(typeof render==='function')render();
+    var nextBtn=document.querySelector('[data-profile-photo]');
+    if(nextBtn&&nextBtn.focus)nextBtn.focus();
+  }
+  /* Photo edit options live only behind a click on the photo itself:
+     nothing in Profile summary (or anywhere else) shows them. With no
+     photo yet, clicking goes straight to the file picker. */
+  function openProfilePhotoOptions(){
+    var src=currentPhotoSrc();
+    if(!src){chooseFile();return}
+    var old=document.getElementById('profile-photo-options');
+    if(old)old.remove();
+    var wrap=document.createElement('div');
+    wrap.className='profile-photo-options-wrap';wrap.id='profile-photo-options';
+    wrap.innerHTML='<div class="profile-photo-options-card" role="dialog" aria-modal="true" aria-label="Profile photo options">'
+      +'<h3>Profile photo</h3>'
+      +'<img class="profile-photo-options-preview" alt="" referrerpolicy="no-referrer">'
+      +'<div class="profile-photo-options-actions">'
+      +'<button class="btn" type="button" data-profile-photo-crop><span class="ms" aria-hidden="true">crop</span> Crop / zoom photo</button>'
+      +'<button class="btn" type="button" data-profile-photo-change><span class="ms" aria-hidden="true">photo_library</span> Change photo</button>'
+      +((typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<button class="btn" type="button" data-profile-photo-remove><span class="ms" aria-hidden="true">delete</span> Remove photo</button>':'')
+      +'<button class="btn" type="button" data-profile-photo-options-close>Cancel</button>'
+      +'</div></div>';
+    wrap.querySelector('.profile-photo-options-preview').src=src;
+    document.body.appendChild(wrap);
+    document.body.classList.add('profile-photo-options-open');
+    var closed=false;
+    function cleanup(returnFocus){
+      if(closed)return;closed=true;
+      document.removeEventListener('keydown',onKey,true);
+      wrap.remove();
+      document.body.classList.remove('profile-photo-options-open');
+      if(returnFocus!==false&&btn&&btn.focus)btn.focus();
+    }
+    function onKey(e){
+      if(e.key==='Escape'){e.preventDefault();cleanup()}
+    }
+    document.addEventListener('keydown',onKey,true);
+    wrap.addEventListener('click',function(e){if(e.target===wrap)cleanup()});
+    wrap.querySelector('[data-profile-photo-crop]').addEventListener('click',function(){
+      cleanup(false);cropCurrent(btn);
+    });
+    wrap.querySelector('[data-profile-photo-change]').addEventListener('click',function(){
+      cleanup(false);chooseFile();
+    });
+    var rm=wrap.querySelector('[data-profile-photo-remove]');
+    if(rm)rm.addEventListener('click',function(){cleanup(false);removePhoto()});
+    wrap.querySelector('[data-profile-photo-options-close]').addEventListener('click',function(){cleanup()});
+    wrap.querySelector('[data-profile-photo-crop]').focus();
+  }
   if(btn&&input){
     btn.addEventListener('click',function(e){
       e.preventDefault();e.stopPropagation();
-      if(currentPhotoSrc())cropCurrent(btn);else chooseFile();
+      openProfilePhotoOptions();
     });
     input.addEventListener('click',function(e){e.stopPropagation()});
     input.addEventListener('change',function(){
@@ -2742,23 +3039,45 @@ function wireProfilePhoto(root){
       loadProfilePhotoForCrop(URL.createObjectURL(f),true,chooseFile,btn);
     });
   }
-  var cropBtn=root.querySelector('[data-profile-photo-crop]');
-  if(cropBtn)cropBtn.addEventListener('click',function(){cropCurrent(cropBtn)});
-  var changeBtn=root.querySelector('[data-profile-photo-change]');
-  if(changeBtn)changeBtn.addEventListener('click',chooseFile);
-  var rm=root.querySelector('[data-profile-photo-remove]');
-  if(rm)rm.addEventListener('click',function(){
-    if(typeof prefs!=='undefined'&&prefs){
-      prefs.profilePhoto='';
-      if(typeof savePrefs==='function')savePrefs();
-      if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
-    }
-    if(typeof render==='function')render();
-  });
+}
+/* Edit profile jumps to the Profile & Recovery menu wherever it
+   currently lives: inside the Settings drawer by default, or on the
+   main page if the user placed the Profile tile there. */
+function openProfileRecovery(){
+  var det=document.getElementById('profile-recovery')||
+    (document.querySelector?document.querySelector('details[aria-label="Your profile"]'):null);
+  if(!det)return;
+  var panel=document.getElementById('settings-panel');
+  var inPanel=!!(panel&&panel.contains&&panel.contains(det));
+  if(panel&&inPanel&&panel.hidden){
+    var openBtn=document.getElementById('settings-open');
+    if(openBtn&&openBtn.click)openBtn.click();else panel.hidden=false;
+  }else if(panel&&!inPanel&&!panel.hidden){
+    var closeBtn=document.getElementById('settings-close');
+    if(closeBtn&&closeBtn.click)closeBtn.click();else panel.hidden=true;
+  }
+  det.open=true;
+  if(det.scrollIntoView)det.scrollIntoView({behavior:'smooth',block:'start'});
+  var head=det.querySelector?det.querySelector('summary'):null;
+  if(head&&head.focus)head.focus({preventScroll:true});
 }
 function renderProfileCard(st,badges){
   var el=document.getElementById('profilecard');
-  var wasOpen=!!(el.firstElementChild&&el.firstElementChild.open);
+  /* Startup: Current Profile starts expanded, with its subtiles
+     (Profile summary, Davy companion, Progression scores) visible but
+     collapsed. Explicit startup guards, not the existing DOM state,
+     decide this: placeTiles runs before the first render, async
+     sign-in/private pulls re-render and re-place tiles afterwards,
+     and a bfcache restore can resurrect a collapsed tile, so reading
+     wasOpen off the DOM alone let it start collapsed. The guards hold
+     through those async renders; the user toggling the profile or a
+     subtile clears that guard, and later renders then preserve
+     whatever the user chose this session. */
+  if(renderProfileCard._profileStartupOpen===undefined)renderProfileCard._profileStartupOpen=true;
+  if(renderProfileCard._davyStartupClosed===undefined)renderProfileCard._davyStartupClosed=true;
+  if(renderProfileCard._subtileStartupClosed===undefined)
+    renderProfileCard._subtileStartupClosed={summary:true,davy:true,scores:true,categories:true,totals:true};
+  var wasOpen=renderProfileCard._profileStartupOpen?true:(el.firstElementChild?!!el.firstElementChild.open:true);
   var earned=badges.filter(function(b){return b.earned});
   var where=[profile.city,profile.region].filter(Boolean).join(', ');
   /* Overall Progression + list subscores count only the categories included
@@ -2803,7 +3122,19 @@ function renderProfileCard(st,badges){
   var chips=earned.slice(0,12).map(function(b){return '<span class="chip">'+dimIcon(b.icon)+esc(b.name)+'</span>'}).join('');
   var whoName=profile.name||'Anonymous explorer';
   var subtileState=(typeof prefs!=='undefined'&&prefs&&prefs.profileSubtiles)||{};
-  function subtileOpen(id){return subtileState[id]===false?'':' open'}
+  function subtileOpen(id){
+    if(renderProfileCard._subtileStartupClosed&&renderProfileCard._subtileStartupClosed[id])return '';
+    if(id==='davy'&&renderProfileCard._davyStartupClosed)return '';
+    return subtileState[id]===false?'':' open';
+  }
+  /* Profile Tiles options (Settings > Appearance & UI): summary, Davy,
+     and scores show by default; Category subscores and Totals & badges
+     are opt-in additions from Settings. */
+  var subtileVisible=(typeof prefs!=='undefined'&&prefs&&prefs.profileSubtileVisible)||{};
+  function subtileShown(id){
+    if(Object.prototype.hasOwnProperty.call(subtileVisible,id))return !!subtileVisible[id];
+    return id!=='categories'&&id!=='totals';
+  }
   var autoScrollOn=!!(typeof prefs!=='undefined'&&prefs&&prefs.profileScoreAutoScroll);
   var autoScrollDir=(typeof prefs!=='undefined'&&prefs&&Number(prefs.profileScoreAutoDir)<0)?-1:1;
   function subtileHead(icon,title){return '<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">'+icon+'</span> '+title+'</h3><span class="secchev" aria-hidden="true">chevron_right</span></summary>'}
@@ -2820,7 +3151,7 @@ function renderProfileCard(st,badges){
     +(viewingOther?'':'<span class="profile-photo-add" aria-hidden="true"><span class="ms">add_a_photo</span></span>');
   var photoHtml=viewingOther
     ?'<span class="profile-photo" aria-hidden="true">'+photoInner+'</span>'
-    :'<button class="profile-photo" type="button" data-profile-photo aria-label="'+(photoSrc?'Crop or change profile photo':'Upload profile photo')+'" title="'+(photoSrc?'Crop or change profile photo':'Upload profile photo')+'">'+photoInner+'</button>';
+    :'<button class="profile-photo" type="button" data-profile-photo'+(photoSrc?' aria-haspopup="dialog"':'')+' aria-label="'+(photoSrc?'Edit profile photo':'Upload profile photo')+'" title="'+(photoSrc?'Edit profile photo':'Upload profile photo')+'">'+photoInner+'</button>';
   /* Davy companion counts every enabled list, not just score-included
      categories: excluding Movies from the score shouldn't starve him. */
   var cst=computeStats(null,null,{enabledOnly:true});
@@ -2831,6 +3162,8 @@ function renderProfileCard(st,badges){
     });
   }
   var davy=davyCompanion(cst.byCategory,cst.score,subitemCount);
+  currentDavyLevel=davy.level;
+  var nextDavyVersion=DAVY_VERSIONS[davy.nextPreviewId]||DAVY_VERSIONS[davyVersion(davy.level)];
   var davyFloat=(typeof prefs==='undefined'||!prefs||(prefs.mascotEnabled!==false&&prefs.mascotFloat!==false))?' idle-float':'';
   var davyStatsHtml=davy.stats.map(function(s){
     return '<article class="davy-stat '+s.channel+'"><div class="davy-stat-name"><span class="ms" aria-hidden="true">'+s.icon+'</span>'+s.name+' Level '+s.level+'</div>'
@@ -2840,11 +3173,21 @@ function renderProfileCard(st,badges){
   var nextUp=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.nextUp&&prefs.nextUp.key&&!(typeof progress!=='undefined'&&progress&&progress[prefs.nextUp.key]))?prefs.nextUp:null;
   var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
   var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('pets','Davy companion')
-    +'<div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>'
+    +'<section class="davy-current" aria-label="Current Davy"><div class="davy-section-label">Current Davy</div><div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="'+davyImgSrc()+'" alt="'+davyImgLabel()+'"></button>'
     +'<div class="davy-companion-main"><div class="davy-level">Level '+davy.level+' · '+esc(davy.title)+'</div>'
     +'<div class="davy-mood">'+esc(davy.mood)+'</div>'
-    +scoreBar(davy.pct)
-    +'<div class="davy-xp-meta">'+davy.xp.toLocaleString()+' XP · '+davy.toNext.toLocaleString()+' XP to Level '+(davy.level+1)+'</div></div></div>'
+    +'<div class="davy-xp-track" role="progressbar" aria-label="XP progress in Level '+davy.level+'" aria-valuemin="0" aria-valuemax="'+davy.levelSpan+'" aria-valuenow="'+davy.levelXp+'" aria-valuetext="'+davy.levelXp.toLocaleString()+' of '+davy.levelSpan.toLocaleString()+' XP in Level '+davy.level+'"><i class="davy-xp-fill" style="width:'+Math.max(0,Math.min(100,davy.pct))+'%"></i></div>'
+    +'<div class="davy-xp-meta">'+davy.xp.toLocaleString()+' XP total · '+davy.levelXp.toLocaleString()+' / '+davy.levelSpan.toLocaleString()+' XP in Level '+davy.level+' ('+davy.pct+'%) · '+davy.toNext.toLocaleString()+' XP to Level '+(davy.level+1)+'</div></div></div></section>'
+    +'<section class="davy-next-level" aria-label="Next level preview">'
+    +'<button class="sk-btn davy-next-btn'+davyFloat+'" type="button" data-davy-next-preview aria-label="Preview Level '+(davy.level+1)+' '+esc(nextDavyVersion.label)+'" title="Tap to preview next level Davy"><img class="sk-img" src="'+nextDavyVersion.src+'" alt="'+esc(nextDavyVersion.label)+'"></button>'
+    +'<div class="davy-next-main"><div class="davy-next-title">Next level preview: Level '+(davy.level+1)+' \u00b7 '+esc(davy.nextLevelTitle||davy.title)+'</div>'
+    +'<div class="davy-next-meta">'+davy.toNext.toLocaleString()+' XP to go (about '+davy.itemsToLevel+' more completion'+(davy.itemsToLevel===1?'':'s')+').'
+    +(davy.nextTitle&&davy.nextTitle!==davy.title?' New title ahead: '+esc(davy.nextTitle)+' at Level '+davy.nextTitleLevel+'.':'')
+    +(davy.unlockNextId?' '+esc(davy.nextUnlockLabel)+' costume and '+esc(davy.nextUnlockTheme)+' unlock at Level '+davy.nextUnlockLevel+'.'
+      :(davy.nextUnlockId?' Next costume unlock: '+esc(davy.nextUnlockLabel)+' at Level '+davy.nextUnlockLevel+'.'
+        :' All Davy costumes are unlocked.'))
+    +' Tap preview Davy to try his animations.</div></div></section>'
+    +(viewingOther?'':'<section class="davy-costume-box" aria-label="Davy costumes"><div class="davy-section-label">Davy costumes</div><div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml(davy.level)+'</div><div class="mascot-theme-row"><button class="btn" type="button" data-davy-theme-play><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" data-davy-theme-name>'+esc(davyThemeName())+'</span></div></section>')
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
     +nextPinHtml
@@ -2857,31 +3200,41 @@ function renderProfileCard(st,badges){
     +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +(viewingOther?'':'<input type="file" id="profile-photo-file" accept="image/*" hidden aria-label="Upload profile photo">')
     +'<div class="profile-subtiles">'
-    +'<details class="profile-subtile profile-identity" data-profile-subtile="summary" aria-label="Profile summary"'+subtileOpen('summary')+'>'+subtileHead('person','Profile summary')
+    +(subtileShown('summary')?'<details class="profile-subtile profile-identity" data-profile-subtile="summary" aria-label="Profile summary"'+subtileOpen('summary')+'>'+subtileHead('person','Profile summary')
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
     +scoreBasisHtml()
-    +((!viewingOther&&photoSrc)?'<div class="profile-photo-actions"><button class="btn" type="button" data-profile-photo-crop><span class="ms" aria-hidden="true">crop</span> Crop / zoom photo</button><button class="btn" type="button" data-profile-photo-change>Change photo</button>'
-      +((typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<button class="btn" type="button" data-profile-photo-remove>Remove photo</button>':'')
-      +'</div>':'')
-    +'</details>'
-    +davyHtml
-    +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
+    +(viewingOther?'':'<p class="profile-edit-row"><button class="btn" type="button" data-edit-profile aria-controls="profile-recovery"><span class="ms" aria-hidden="true">edit</span> Edit profile</button></p>')
+    +'</details>':'')
+    +(subtileShown('davy')?davyHtml:'')
+    +(subtileShown('scores')?'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
     +'<div class="profile-auto-row"><label class="chk"><input type="checkbox" id="profile-score-auto"'+(autoScrollOn?' checked':'')+'> Auto-scroll</label>'
     +'<span class="profile-auto-dir" role="group" aria-label="Score scroll controls"><button class="btn iconbtn" type="button" data-profile-jump="home" aria-label="First score" title="Home"><span class="ms" aria-hidden="true">first_page</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right"><span class="ms" aria-hidden="true">chevron_right</span></button><button class="btn iconbtn" type="button" data-profile-jump="end" aria-label="Last score" title="End"><span class="ms" aria-hidden="true">last_page</span></button></span>'
     +'</div>'
     +'<div class="cardstats profile-scores" id="profile-scores" tabindex="0" aria-label="Overall and list progression scores">'+overallItem+stats+'</div>'
-    +'<p class="muted profile-scroll-hint">Turn on Auto-scroll to drift through scores; the arrows pick the direction, or tap one to page when Auto-scroll is off.</p></details>'
-    +'<details class="profile-subtile" data-profile-subtile="categories" aria-label="Category subscores"'+subtileOpen('categories')+'>'+subtileHead('category','Category subscores')
+    +'<p class="muted profile-scroll-hint">Turn on Auto-scroll to drift through scores; the arrows pick the direction, or tap one to page when Auto-scroll is off.</p></details>':'')
+    +(subtileShown('categories')?'<details class="profile-subtile" data-profile-subtile="categories" aria-label="Category subscores"'+subtileOpen('categories')+'>'+subtileHead('category','Category subscores')
     +(catSubs?'<div class="profile-cat-grid" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
-    +'</details>'
-    +'<details class="profile-subtile" data-profile-subtile="totals" aria-label="Totals and badges"'+subtileOpen('totals')+'>'+subtileHead('emoji_events','Totals &amp; badges')
+    +'</details>':'')
+    +(subtileShown('totals')?'<details class="profile-subtile" data-profile-subtile="totals" aria-label="Totals and badges"'+subtileOpen('totals')+'>'+subtileHead('emoji_events','Totals &amp; badges')
     +'<div class="profile-totals-grid"><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length)+'"><div class="big">\u2605 '+ost.score.toLocaleString()+'</div><div class="muted">Overall Progression score</div></div><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length+1)+'"><div class="big">'+ost.totalRuns+'</div><div class="muted">completions ('+ost.totalDone+' unique included)</div></div><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length+2)+'"><div class="big">'+earned.length+'/'+badges.length+'</div><div class="muted">badges earned</div></div></div>'
     +(chips?'<div class="chips">'+chips+'</div>':'')
-    +'</details></div>'
+    +'</details>':'')+'</div>'
     +'</details>';
+  if(el.querySelector){
+    var _profSummary=el.querySelector('details[aria-label="Current Profile"] > summary');
+    if(_profSummary)_profSummary.addEventListener('click',function(ev){
+      if(ev.target&&ev.target.closest&&ev.target.closest('[data-profile-photo]'))return;
+      renderProfileCard._profileStartupOpen=false;
+    });
+    var _editProfile=el.querySelector('[data-edit-profile]');
+    if(_editProfile)_editProfile.addEventListener('click',function(){
+      if(typeof openProfileRecovery==='function')openProfileRecovery();
+    });
+  }
   if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
   if(typeof wireProfilePhoto==='function')wireProfilePhoto(el);
+  if(typeof window!=='undefined'&&window.applyMascotVersion)window.applyMascotVersion();
   if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
   if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
 }
@@ -4548,6 +4901,9 @@ document.getElementById('dims').addEventListener('click',function(ev){
   }
 });
 document.getElementById('dims').addEventListener('change',function(ev){
+  /* Davy's level before this completion change, for the level-up
+     ding + confetti + congrats after the re-render. */
+  var davyLevelBefore=currentDavyLevel;
   var seasonAll=ev.target.closest('input[type=checkbox][data-season-all]');
   if(seasonAll){
     /* Toggle every episode in this season group only; other seasons
@@ -4559,7 +4915,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
         if(seasonAll.checked){progress[k]=1;stampDone(k)}
         else delete progress[k];
       });
-      save();saveMeta();render();scheduleAutoSync();
+      save();saveMeta();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();
     }
     return;
   }
@@ -4570,7 +4926,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
     if(dd){dd.entries.forEach(function(e){var k=key(uu.id,dd.id,e.id);
       if(sa.checked){progress[k]=1;stampDone(k)}
       else delete progress[k];
-    });save();saveMeta();render();scheduleAutoSync();}
+    });save();saveMeta();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();}
     return;
   }
   var cb=ev.target.closest('input[type=checkbox][data-k]');
@@ -4582,7 +4938,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
     }else{
       delete progress[k];
     }
-    save();render();scheduleAutoSync();return;
+    save();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();return;
   }
   var inp=ev.target.closest('input[data-k][data-field]');
   if(!inp)return;
@@ -4598,7 +4954,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
   }
   if(!cur.firstDate&&!cur.lastDate&&!(Number(cur.times)>=1))delete meta[k];
   else meta[k]=cur;
-  save();saveMeta();render();scheduleAutoSync();
+  save();saveMeta();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();
 });
 document.getElementById('filter').addEventListener('change',render);
 document.getElementById('search').addEventListener('input',render);
@@ -5248,8 +5604,11 @@ var PREFKEY='progression-prefs-v1', AGREEKEY='progression-agreement-v1';
 var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney','pixar','studio-ghibli','nintendo','dune','narnia','psych','seinfeld','friends','x-files','countries','us-states','classic-board-games','modern-board-games','radiohead','u2','beatles','nirvana','foo-fighters','bach'];
 var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney','pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
+/* Start with the Current Profile tile on the main page (top), like the
+   Anonymous explorer header; users can remove it in Settings. */
+var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -5511,6 +5870,21 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
   el.checked=!!prefs[pair[1]];
   el.addEventListener('change',function(){prefs[pair[1]]=el.checked;savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render()});
 });
+function syncProfileTileOptions(){
+  var vis=prefs.profileSubtileVisible||{};
+  document.querySelectorAll('[data-profile-subtile-visible]').forEach(function(cb){
+    var id=cb.getAttribute('data-profile-subtile-visible');
+    cb.checked=Object.prototype.hasOwnProperty.call(vis,id)?!!vis[id]:(id!=='categories'&&id!=='totals');
+  });
+}
+document.querySelectorAll('[data-profile-subtile-visible]').forEach(function(cb){
+  cb.addEventListener('change',function(){
+    prefs.profileSubtileVisible=prefs.profileSubtileVisible||{};
+    prefs.profileSubtileVisible[cb.getAttribute('data-profile-subtile-visible')]=!!cb.checked;
+    savePrefs();if(window.pushPrivate)pushPrivate();render();
+  });
+});
+syncProfileTileOptions();
 var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.freezeHeader;document.body.classList&&document.body.classList.toggle('freeze-header',!!prefs.freezeHeader);fh.addEventListener('change',function(){prefs.freezeHeader=fh.checked;savePrefs();document.body.classList&&document.body.classList.toggle('freeze-header',fh.checked);});}
 [['rgb-r','rgbR'],['rgb-g','rgbG'],['rgb-b','rgbB']].forEach(function(q){var el=document.getElementById(q[0]);if(el){el.value=rgbWeight(prefs[q[1]],q[1]==='rgbB'?34:33);el.addEventListener('input',function(){prefs[q[1]]=Number(el.value);savePrefs();refreshAuth();});el.addEventListener('change',function(){if(typeof render==='function')render();});}});
 (function(){
@@ -5525,6 +5899,43 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
   var soundCatalog={'anim-hop':['boing','sparkle-hop','double-bounce'],'anim-swing':['whoosh','heroic-slash','shing'],'anim-spin':['arpeggio','twirl','star-chime'],'anim-wiggle':['wobble','giggle-wobble','bubble-wiggle'],'anim-boop':['boop','pop','squeak']};
   var soundIdx={},lastSound={};
   var grid=document.getElementById('mascot-reactions');
+  var versionGrid=document.getElementById('mascot-versions');
+  function applyMascotVersion(){
+    var src=davyImgSrc(),label=davyImgLabel();
+    /* The mascot at the top always stays the Level 19 Star Knight
+       Davy, whatever form or costume Davy is wearing elsewhere. */
+    if(headerBtn){
+      var headerImg=headerBtn.querySelector?headerBtn.querySelector('img'):null;
+      if(headerImg){headerImg.src=DAVY_VERSIONS.knight.src;headerImg.alt=DAVY_VERSIONS.knight.label}
+      headerBtn.setAttribute('aria-label',DAVY_VERSIONS.knight.label);
+    }
+    if(previewBtn){
+      var previewImg=previewBtn.querySelector?previewBtn.querySelector('img'):null;
+      if(previewImg){previewImg.src=src;previewImg.alt=label}
+      previewBtn.setAttribute('aria-label','Preview '+label);
+    }
+    document.querySelectorAll('[data-davy-companion] img').forEach(function(img){img.src=src;img.alt=label});
+    /* When the next level grows or unlocks a new Davy (for example
+       Baby to Page at Level 4, or Mega Knight at Level 20), the
+       next-level preview shows that Davy, so do not overwrite it
+       with the currently worn form. */
+    if(davyNextPreviewVersion(currentDavyLevel)===davyVersion())document.querySelectorAll('[data-davy-next-preview] img').forEach(function(img){img.src=src;img.alt=label});
+    document.querySelectorAll('[data-mascot-version]').forEach(function(b){
+      var id=b.dataset.mascotVersion,v=DAVY_VERSIONS[id],locked=v&&!davyCostumeUnlocked(id);
+      b.setAttribute('aria-pressed',String(id===davyVersion()));
+      if(b.classList)b.classList.toggle('locked',!!locked);
+      if(v){
+        b.setAttribute('aria-label',locked?v.label+' unlocks at Level '+v.unlockLevel+'. Tap to preview his theme song.':'Wear '+v.label+' costume and play '+v.theme);
+        b.title=locked?'Unlocks at Level '+v.unlockLevel:v.label+' - '+v.theme;
+        var small=b.querySelector?b.querySelector('small'):null;
+        if(small)small.textContent=locked?'Unlocks Level '+v.unlockLevel:v.theme;
+      }
+    });
+    var themeName=davyThemeName();
+    var settingsTheme=document.getElementById('mascot-theme-name');
+    if(settingsTheme)settingsTheme.textContent=themeName;
+    document.querySelectorAll('[data-davy-theme-name]').forEach(function(el){el.textContent=themeName});
+  }
   function isMascotOn(){return prefs.mascotEnabled!==false}
   function applyMascotState(){
     var on=isMascotOn();
@@ -5536,7 +5947,7 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
         if(!on)anims.forEach(function(a){b.classList.remove(a)});
       }
       if(b.style)b.style.cursor=on?'pointer':'default';
-      b.title=on?'Tap Davy':'Star Knight Davy';
+      b.title=on?'Tap Davy':(b===headerBtn?DAVY_VERSIONS.knight.label:davyImgLabel());
     });
     if(floatCb)floatCb.disabled=!on;
     if(soundCb)soundCb.disabled=!on;
@@ -5618,6 +6029,67 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       else{tone('sine',520,190,0,0.16,1)} /* squishy boop */
     }catch(err){}
   }
+  var themeNodes=[];
+  function stopDavyTheme(){
+    themeNodes.forEach(function(n){try{n.stop()}catch(err){}});
+    themeNodes=[];
+  }
+  function playDavyTheme(id){
+    if(!isSoundOn())return false;
+    var theme=DAVY_THEMES[id]||DAVY_THEMES[davyVersion()];
+    if(!theme)return false;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return false;
+      if(!audioCtx)audioCtx=new AC();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      stopDavyTheme();
+      var t=audioCtx.currentTime+0.03;
+      var master=audioCtx.createGain();
+      master.gain.value=0.14;master.connect(audioCtx.destination);
+      function note(freq,startBeats,lenBeats,wave,vol){
+        var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        var at=t+startBeats*theme.beat,dur=Math.max(.08,lenBeats*theme.beat*.92);
+        o.type=wave;o.frequency.value=freq;
+        g.gain.setValueAtTime(0,at);
+        g.gain.linearRampToValueAtTime(vol,at+0.015);
+        g.gain.exponentialRampToValueAtTime(0.001,at+dur);
+        o.connect(g);g.connect(master);
+        o.start(at);o.stop(at+dur+0.05);themeNodes.push(o);
+      }
+      theme.notes.forEach(function(n){note(n[0],n[1],n[2],theme.wave,.72)});
+      (theme.bass||[]).forEach(function(n){note(n[0],n[1],n[2],'sine',.55)});
+      return true;
+    }catch(err){return false}
+  }
+  window.playDavyTheme=playDavyTheme;
+  /* Level-up ding: one bright bell strike with harmonics, synthesized
+     like every other Davy sound. Respects the Tap sound toggle (and
+     the animations toggle, via isSoundOn). Called from the checkbox
+     change that crossed the level, so autoplay policy is satisfied. */
+  function playDavyLevelUpDing(){
+    if(!isSoundOn())return false;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return false;
+      if(!audioCtx)audioCtx=new AC();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      var t=audioCtx.currentTime;
+      var master=audioCtx.createGain();
+      master.gain.value=0.2;master.connect(audioCtx.destination);
+      [[1568,0.9],[2093,0.45],[2637,0.22],[3136,0.1]].forEach(function(p){
+        var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type='sine';o.frequency.value=p[0];
+        g.gain.setValueAtTime(0,t);
+        g.gain.linearRampToValueAtTime(p[1],t+0.008);
+        g.gain.exponentialRampToValueAtTime(0.001,t+1.1);
+        o.connect(g);g.connect(master);
+        o.start(t);o.stop(t+1.15);
+      });
+      return true;
+    }catch(err){return false}
+  }
+  window.playDavyLevelUpDing=playDavyLevelUpDing;
   function triggerAnim(el,cls){
     if(!isMascotOn()||!el||!el.classList)return;
     anims.forEach(function(a){el.classList.remove(a)});
@@ -5625,11 +6097,11 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
     el.classList.add(cls);
   }
   window.davyReact=function(){playSelected(document.querySelector('[data-davy-companion]'))};
-  function playSelected(target){
+  function playSelected(target,silent){
     if(!isMascotOn())return;
     var active=prefs.mascotAnim||'anim-boop';
     var chosen=(active==='cycle')?anims[idx++%anims.length]:(anims.indexOf(active)!==-1?active:'anim-boop');
-    playDavySound(chosen);
+    if(!silent)playDavySound(chosen);
     if(target)triggerAnim(target,chosen);
     else{triggerAnim(headerBtn,chosen);triggerAnim(previewBtn,chosen)}
   }
@@ -5663,11 +6135,11 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
   /* Davy companion button is re-rendered with the profile card, so its
      tap is delegated; it plays the same selected reaction + sound. */
   if(document.addEventListener)document.addEventListener('pointerdown',function(ev){
-    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion]');
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion],[data-davy-next-preview]');
     if(b)playSelected(b);
   });
   if(document.addEventListener)document.addEventListener('animationend',function(ev){
-    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion]');
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion],[data-davy-next-preview]');
     if(b&&ev.animationName&&ev.animationName!=='sk-float'&&b.classList){
       anims.forEach(function(a){b.classList.remove(a)});
     }
@@ -5726,6 +6198,44 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       triggerAnim(previewBtn,toPlay);
     });
   }
+  /* Costume buttons live in Settings and in the Davy companion
+     next-level preview, so selection is delegated document-wide. */
+  if(document.addEventListener)document.addEventListener('click',function(ev){
+    var themeBtn=ev.target&&ev.target.closest&&ev.target.closest('#mascot-theme-play,[data-davy-theme-play]');
+    if(themeBtn){playDavyTheme(davyVersion());return}
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-mascot-version]');
+    if(!b||!DAVY_VERSIONS[b.dataset.mascotVersion])return;
+    var id=b.dataset.mascotVersion;
+    var companion=document.querySelector('[data-davy-companion]');
+    var nextPreview=document.querySelector('[data-davy-next-preview]');
+    if(!davyCostumeUnlocked(id)){
+      /* Locked costume: preview its art animation + theme, wear later.
+         Swap the preview art in briefly, then put the worn/next-level
+         art back; nothing is saved. */
+      var lockedArt=DAVY_VERSIONS[id],swapped=[];
+      [previewBtn,nextPreview].forEach(function(btn){
+        var img=btn&&btn.querySelector?btn.querySelector('img'):null;
+        if(img){swapped.push({img:img,src:img.getAttribute('src'),alt:img.alt});img.src=lockedArt.src;img.alt=lockedArt.label}
+      });
+      playSelected(nextPreview||previewBtn,true);
+      if(previewBtn&&nextPreview)triggerAnim(previewBtn,prefs.mascotAnim&&anims.indexOf(prefs.mascotAnim)!==-1?prefs.mascotAnim:'anim-boop');
+      playDavyTheme(id);
+      if(swapped.length&&typeof setTimeout==='function')setTimeout(function(){
+        swapped.forEach(function(s){if(s.img.getAttribute('src')===lockedArt.src){s.img.src=s.src;s.img.alt=s.alt}});
+      },2800);
+      return;
+    }
+    prefs.mascotVersion=id;
+    savePrefs();if(window.pushPrivate)pushPrivate();
+    applyMascotVersion();applyMascotState();
+    /* preview the current animation on the new costume everywhere,
+       with that costume's theme song instead of a tap sound */
+    playSelected(companion||previewBtn,true);
+    if(companion&&previewBtn){var active=prefs.mascotAnim||'anim-boop';var cls=(active!=='cycle'&&anims.indexOf(active)!==-1)?active:'anim-boop';triggerAnim(previewBtn,cls);if(nextPreview)triggerAnim(nextPreview,cls)}
+    playDavyTheme(id);
+  });
+  window.applyMascotVersion=applyMascotVersion;
+  applyMascotVersion();
   syncButtons();
   document.querySelectorAll('[data-sound-anim]').forEach(function(d){d.open=(d.dataset.soundAnim===(prefs.mascotAnim||'anim-boop'))});
   applyMascotState();
@@ -5816,7 +6326,7 @@ function togglePanel(id,btn){
 }
 document.getElementById('settings-open').addEventListener('click',function(){
   var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
-    renderCatalogOrder();renderCatalogEnabled();renderOverallScoreControls();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
+    renderCatalogOrder();renderCatalogEnabled();renderOverallScoreControls();syncProfileTileOptions();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
     
   }
 });
@@ -5842,7 +6352,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.7-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.8-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
@@ -5962,7 +6472,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
          unless this account has its own snapshot; server prefs override below */
       var _keepAuth={accountId:prefs.accountId,googleUser:prefs.googleUser,picture:prefs.picture,demoUser:prefs.demoUser};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
       Object.assign(prefs,_keepAuth);current='star-wars';applyCatalogOrder();savePrefs();
       try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify((_snap&&_snap.customLists)||[]))}catch(e){}
       if(_snap&&_snap.profileId){profileId=_snap.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
@@ -5978,7 +6488,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){applyCustomList(u)})}
         if(d.profile){profile=mergeProfileFields(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
@@ -6092,6 +6602,17 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
     var pbiTargets={'Badges':1};
     function orderedTiles(){var order=prefs.tileOrder||[];return TILES.slice().sort(function(a,b){var ia=order.indexOf(a[0]),ib=order.indexOf(b[0]);if(ia===-1)ia=99;if(ib===-1)ib=99;return ia-ib})}
     function tilePos(id){return (prefs.tilePositions&&prefs.tilePositions[id])||prefs.tilePosition||'top'}
+    /* One-time (tilesVersion 4): profile tile starts on the main page.
+       Runs in placeTiles so prefs pulled from the server migrate too.
+       Removing the tile afterwards sticks, since the version stays 4. */
+    function ensureProfileTileDefault(){
+      if((prefs.tilesVersion||0)>=4)return;
+      prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'&&x!=='Your profile'&&x!=='Community'});
+      if(prefs.mainTiles.indexOf('current-profile')===-1)prefs.mainTiles.unshift('current-profile');
+      prefs.tilePositions=prefs.tilePositions||{};
+      if(!prefs.tilePositions['current-profile'])prefs.tilePositions['current-profile']='top';
+      prefs.tilesVersion=4;savePrefs();
+    }
     var picker=document.getElementById('main-tiles-picker');
     function syncPickerInputs(){
       if(!picker)return;
@@ -6101,6 +6622,7 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
       });
     }
     function placeTiles(){
+      ensureProfileTileDefault();
       var topEl=document.getElementById('main-tiles-top'),botEl=document.getElementById('main-tiles');
       var tabsEl=document.getElementById('tabs');
       if(topEl&&tabsEl){
@@ -6115,7 +6637,11 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
           (tilePos(t[0])==='bottom'?botEl:topEl).appendChild(el);
           el.hidden=false;
           if(el.tagName==='DETAILS')el.open=false;
-          var inner=el.querySelector&&el.querySelector(':scope > details');if(inner)inner.open=false;
+          var inner=el.querySelector&&el.querySelector(':scope > details');
+          if(inner&&t[0]==='current-profile'){
+            if(typeof renderProfileCard==='function'&&renderProfileCard._profileStartupOpen)inner.open=true;
+          }
+          else if(inner)inner.open=false;
           var row=document.createElement('p');row.className='tile-remove-row';row.style.margin='12px 0 0';
           row.innerHTML='<button class="btn" type="button" title="Remove this tile from the main page"><span class="ms" aria-hidden="true">close</span> Remove tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in Settings</span>';
           row.querySelector('button').addEventListener('click',function(){
@@ -6161,7 +6687,7 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
       if(typeof renderMyGroups==='function')renderMyGroups();
     }
     window.placeTiles=placeTiles;
-    if(prefs.tilesVersion!==3){prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'});prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
+    ensureProfileTileDefault();
     if(picker){
       picker.innerHTML=orderedTiles().map(function(t){
         var on=prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1;
@@ -6260,6 +6786,15 @@ document.getElementById('tabs').addEventListener('click',function(ev){
 });
 initProposals();
 render();
+if(window.placeTiles)placeTiles();
+if(window.addEventListener)window.addEventListener('pageshow',function(ev){
+  if(!ev.persisted)return;
+  renderProfileCard._profileStartupOpen=true;
+  renderProfileCard._davyStartupClosed=true;
+  renderProfileCard._subtileStartupClosed={summary:true,davy:true,scores:true,categories:true,totals:true};
+  render();
+  if(window.placeTiles)placeTiles();
+});
 loadPeople();
 pullAndReconcileOwnProfile();
 </script>
