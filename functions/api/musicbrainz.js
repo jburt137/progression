@@ -31,7 +31,7 @@ function json(status, body, cacheable) {
     headers: {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': cacheable
-        ? 'public, max-age=' + CACHE_SECONDS
+        ? 'public, max-age=' + (typeof cacheable === 'number' ? cacheable : CACHE_SECONDS)
         : 'no-store'
     }
   });
@@ -116,9 +116,16 @@ function normalizeTitle(text) {
     .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
 }
 const TITLE_STOP = new Set(['the', 'a', 'an', 'and', 'of', 'in', 'for', 'to']);
+/* Light plural stemming so collections match their constituents:
+   partitas->partita, sonatas->sonata, concertos->concerto. */
+export function stemToken(t) {
+  if (t.length > 3 && t.endsWith('ies')) return t.slice(0, -3) + 'y';
+  if (t.length > 3 && t.endsWith('s') && !/(ss|us|is)$/.test(t)) return t.slice(0, -1);
+  return t;
+}
 function titleTokens(text) {
   return new Set(normalizeTitle(text).split(' ')
-    .filter(t => t && !TITLE_STOP.has(t)));
+    .filter(t => t && !TITLE_STOP.has(t)).map(stemToken));
 }
 /* Dice similarity over title tokens; exact/containment wins outright. */
 export function titleSimilarity(a, b) {
@@ -163,9 +170,36 @@ export function pickOpenOpusWork(works, title) {
   });
   return bestScore >= 0.45 ? { work: best, score: bestScore } : null;
 }
-/* Conservative Open Opus fallback: constituent works listed under a
-   collection title, e.g. "Brandenburg Concerto no. 1 ..." under
-   "Brandenburg Concertos". Only numbered/book/part constituents. */
+/* Conservative Open Opus fallback: constituent works of a collection.
+   Two shapes: (a) stem prefix, e.g. "Brandenburg Concerto no. 1 ..."
+   under "Brandenburg Concertos"; (b) plural form + qualifier, e.g.
+   "Partitas for Keyboard" -> "Partita no. 1 in B flat major, BWV.825"
+   .. no. 6 (genre Keyboard), "Violin Sonatas and Partitas" -> the six
+   solo-violin works BWV 1001-1006. Open Opus has no collection entry
+   for those, and plural "partitas" never token-matched "partita", so
+   they used to return not-found. */
+const WORK_FORMS = new Set(['partita', 'sonata', 'sonatina', 'concerto',
+  'suite', 'symphony', 'quartet', 'trio', 'quintet', 'sextet', 'cantata',
+  'prelude', 'fugue', 'invention', 'sinfonia', 'variation', 'nocturne',
+  'etude', 'mazurka', 'polonaise', 'waltz', 'rhapsody', 'overture',
+  'oratorio', 'mass', 'requiem', 'aria', 'chorale', 'toccata', 'fantasia',
+  'capriccio', 'divertimento', 'serenade', 'ballade', 'scherzo', 'rondo']);
+const QUALIFIER_SYNONYMS = { keyboard: ['keyboard', 'harpsichord', 'piano', 'clavier'],
+  cello: ['cello', 'violoncello'], violin: ['violin'] };
+function catalogNumber(title) {
+  const m = String(title || '').match(/\b(?:bwv|op|k|hob|d|rv)\.?\s*(\d+)/i);
+  return m ? Number(m[1]) : null;
+}
+function sortConstituents(list) {
+  const withCat = list.filter(w => catalogNumber(w.title) != null);
+  return list.slice().sort((a, b) => {
+    if (withCat.length === list.length)
+      return catalogNumber(a.title) - catalogNumber(b.title);
+    const no = w => { const m = String(w.title).match(/\bno\.?\s*(\d+)/i);
+      return m ? Number(m[1]) : 999; };
+    return no(a) - no(b) || String(a.title).localeCompare(String(b.title));
+  });
+}
 export function openOpusConstituents(works, matched, title) {
   const bases = [matched && matched.title, title].filter(Boolean).map(t =>
     normalizeTitle(String(t).replace(/,?\s*(op\.?|bwv|k\.?|hob\.?|d\.?)\s*[\w.-]+$/i, '')));
@@ -178,21 +212,59 @@ export function openOpusConstituents(works, matched, title) {
       stems.add(words.join(' '));
     }
   });
-  const out = [];
+  const seen = new Set(), out = [];
+  const add = w => {
+    const key = String(w.id || normalizeTitle(w.title));
+    if (!seen.has(key)) { seen.add(key); out.push(w); }
+  };
   (works || []).forEach(w => {
     if (!w || !w.title || (matched && String(w.id) === String(matched.id))) return;
     const nt = normalizeTitle(w.title);
     for (const stem of stems) {
       if (stem && nt.startsWith(stem + ' ')) {
         const rest = nt.slice(stem.length + 1);
-        if (/^(no|number|book|part|volume|vol|act|scene|\d|i{1,3}\b|iv\b|v\b)/.test(rest)) {
-          out.push(w);
-        }
+        if (/^(no|number|book|part|volume|vol|act|scene|\d|i{1,3}\b|iv\b|v\b)/.test(rest)) add(w);
         break;
       }
     }
   });
-  return out.length >= 2 ? out : [];
+  if (out.length >= 2) return sortConstituents(out);
+
+  /* Plural-form collection: "Partitas for Keyboard",
+     "Violin Sonatas and Partitas", "Cello Suites". */
+  const rawTokens = normalizeTitle(title).split(' ').filter(t => t && !TITLE_STOP.has(t));
+  const forms = [], qualifiers = [];
+  let pluralForm = false;
+  rawTokens.forEach(t => {
+    const stem = stemToken(t);
+    if (WORK_FORMS.has(stem)) {
+      if (!forms.includes(stem)) forms.push(stem);
+      if (t !== stem) pluralForm = true;
+    } else if (!/^(complete|selected|works|work|collection|cycle|book|volume|vol|the)$/.test(t)
+        && !/^\d+$/.test(t)) {
+      qualifiers.push(stem);
+    }
+  });
+  if (!pluralForm || !forms.length || !qualifiers.length) return [];
+  const found = [];
+  (works || []).forEach(w => {
+    if (!w || !w.title || (matched && String(w.id) === String(matched.id))) return;
+    if (!/\bno\.?\s*\d+/i.test(w.title)) return; // numbered constituents only
+    const tokens = titleTokens(w.title);
+    if (!forms.some(f => tokens.has(f))) return;
+    const genreTokens = titleTokens(w.genre || '');
+    const qualifierOk = qualifiers.every(q =>
+      (QUALIFIER_SYNONYMS[q] || [q]).some(syn => tokens.has(syn) || genreTokens.has(syn)));
+    if (qualifierOk) found.push(w);
+  });
+  /* "Violin Sonatas and Partitas" is the solo set BWV 1001-1006, not
+     the violin+harpsichord sonatas BWV 1014-1019: prefer a solo subset
+     when it still covers every requested form. */
+  const solo = found.filter(w => titleTokens(w.title).has('solo'));
+  const soloForms = new Set();
+  solo.forEach(w => forms.forEach(f => { if (titleTokens(w.title).has(f)) soloForms.add(f); }));
+  const chosen = (solo.length >= 2 && soloForms.size === forms.length) ? solo : found;
+  return chosen.length >= 2 ? sortConstituents(chosen) : [];
 }
 function stripParentPrefix(title, parentTitle) {
   const text = cleanText(title, 300);
@@ -229,6 +301,54 @@ async function openOpusFetch(path) {
   if (!res.ok) return null;
   try { return await res.json(); } catch (err) { return null; }
 }
+function shortWorkLabel(title) {
+  const m = String(title || '').match(/^(.+?\bno\.?\s*\d+)/i);
+  if (m) return cleanText(m[1], 120);
+  return cleanText(String(title || '').split(/\s+in\s+|,/)[0], 120);
+}
+/* Collection (e.g. Partitas for Keyboard): expand each constituent
+   work to its MusicBrainz movements, prefixed "Partita no. 1: ...".
+   Returns null when MusicBrainz cannot expand at least half of them
+   (rate-limited/down/no parts), so the caller can list the
+   constituents themselves instead of showing nothing. */
+async function expandConstituents(constituents, composerName, minIntervalMs) {
+  const tracks = [];
+  let expanded = 0;
+  for (const constituent of constituents) {
+    const searchTitle = constituent.title.replace(/\b(BWV|Op|K|Hob|D|RV)\.(\d)/gi, '$1 $2');
+    const query = 'work:' + luceneQuote(searchTitle) +
+      ' AND artist:' + luceneQuote(composerName);
+    let candidates = [];
+    try {
+      const res = await mbFetch(MB_BASE + '/work/?query=' +
+        encodeURIComponent(query) + '&fmt=json&limit=10', minIntervalMs);
+      if (res.ok) candidates = ((await res.json()).works || []).filter(w => w && w.id);
+    } catch (err) { /* fall through to constituents list */ }
+    candidates = candidates
+      .filter(w => !String(w.title || '').includes(':'))
+      .sort((a, b) => titleSimilarity(b.title, searchTitle) -
+        titleSimilarity(a.title, searchTitle));
+    const candidate = candidates[0];
+    if (!candidate || titleSimilarity(candidate.title, searchTitle) < 0.7) continue;
+    let movements = [];
+    try {
+      const res = await mbFetch(MB_BASE + '/work/' + encodeURIComponent(candidate.id) +
+        '?inc=work-rels+artist-rels&fmt=json', minIntervalMs);
+      if (res.ok) movements = normalizeMovements(await res.json());
+    } catch (err) { /* fall through */ }
+    if (!movements.length) continue;
+    expanded++;
+    const label = shortWorkLabel(constituent.title);
+    movements.forEach(m => {
+      const title = label + ': ' + m.title;
+      tracks.push({ id: slug(title) + '-' + (tracks.length + 1), title,
+        position: tracks.length + 1, disc: 1, lengthMs: null, workId: m.workId });
+    });
+  }
+  return expanded >= Math.ceil(constituents.length / 2) && tracks.length
+    ? tracks : null;
+}
+
 async function classicalMovements(artist, title, year, minIntervalMs) {
   /* 1. Open Opus identifies composer + canonical work (best effort;
         MusicBrainz alone still works if Open Opus is down). */
@@ -256,7 +376,37 @@ async function classicalMovements(artist, title, year, minIntervalMs) {
     genre: matched ? (matched.genre || null) : null
   } : null;
 
-  /* 2. MusicBrainz work search, then parts of the best candidate. */
+  /* 2. Collection of constituent works (Partitas for Keyboard,
+        Violin Sonatas and Partitas, Brandenburg Concertos): expand
+        each to its movements; if MusicBrainz cannot, list the
+        constituents themselves rather than nothing. */
+  const constituents = openOpusConstituents(works, matched, title);
+  if (constituents.length >= 2) {
+    const expanded = await expandConstituents(constituents, composerName, minIntervalMs);
+    if (expanded) {
+      return {
+        ok: true, kind: 'movements', source: 'MusicBrainz',
+        sourceUrl: 'https://musicbrainz.org/search?query=' +
+          encodeURIComponent(title) + '&type=work',
+        workId: null, openOpus,
+        artist: composerName, album: cleanText(title, 300), year,
+        tracks: expanded
+      };
+    }
+    return {
+      ok: true, kind: 'movements', source: 'Open Opus',
+      sourceUrl: 'https://openopus.org/', workId: null, openOpus,
+      artist: composerName, album: canonicalTitle, year, cacheSeconds: 86400,
+      tracks: constituents.map((w, i) => ({
+        id: slug(w.title) + '-' + (i + 1),
+        title: cleanText(w.title, 300),
+        position: i + 1, disc: 1, lengthMs: null,
+        workId: w.id ? String(w.id) : null
+      }))
+    };
+  }
+
+  /* 3. MusicBrainz work search, then parts of the best candidate. */
   const queries = [
     'work:' + luceneQuote(canonicalTitle) + ' AND artist:' + luceneQuote(composerName)
   ];
@@ -301,21 +451,6 @@ async function classicalMovements(artist, title, year, minIntervalMs) {
     };
   }
 
-  /* 3. Open Opus constituent-works fallback for collections. */
-  const constituents = openOpusConstituents(works, matched, title);
-  if (constituents.length) {
-    return {
-      ok: true, kind: 'movements', source: 'Open Opus',
-      sourceUrl: 'https://openopus.org/', workId: null, openOpus,
-      artist: composerName, album: canonicalTitle, year,
-      tracks: constituents.map((w, i) => ({
-        id: slug(w.title) + '-' + (i + 1),
-        title: cleanText(w.title, 300),
-        position: i + 1, disc: 1, lengthMs: null,
-        workId: w.id ? String(w.id) : null
-      }))
-    };
-  }
   return null;
 }
 
@@ -338,9 +473,11 @@ export async function onRequestGet({ request, env }) {
     if (kind === 'classical') {
       const result = await classicalMovements(artist, album, year, minIntervalMs);
       if (!result) {
-        return json(404, { ok: false, error: 'not_found', kind: 'movements', artist, album }, true);
+        return json(404, { ok: false, error: 'not_found', kind: 'movements', artist, album });
       }
-      return json(200, result, true);
+      const cacheSeconds = result.cacheSeconds;
+      delete result.cacheSeconds;
+      return json(200, result, cacheSeconds || true);
     }
     const query = 'release:' + luceneQuote(album) + ' AND artist:' + luceneQuote(artist);
     const searchUrl = MB_BASE + '/release/?query=' + encodeURIComponent(query) +
@@ -352,7 +489,7 @@ export async function onRequestGet({ request, env }) {
     const search = await searchRes.json();
     const release = pickRelease(search.releases, year);
     if (!release) {
-      return json(404, { ok: false, error: 'not_found', artist, album }, true);
+      return json(404, { ok: false, error: 'not_found', artist, album });
     }
 
     const releaseUrl = MB_BASE + '/release/' + encodeURIComponent(release.id) +
@@ -364,7 +501,7 @@ export async function onRequestGet({ request, env }) {
     const full = await releaseRes.json();
     const tracks = normalizeTracks(full);
     if (!tracks.length) {
-      return json(404, { ok: false, error: 'not_found', artist, album }, true);
+      return json(404, { ok: false, error: 'not_found', artist, album });
     }
     return json(200, {
       ok: true,
