@@ -260,7 +260,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -334,12 +334,34 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('.cardstats.profile-scores.auto-scrolling{scroll-snap-type:none}') &&
     html.includes("matchMedia('(hover: hover)')"),
     'icon-only arrows plus Home/End jumps; auto-scroll disables scroll-snap and gates hover-pause');
-  assert((card.match(/data-profile-subtile=/g)||[]).length===4 &&
-    (card.match(/class="secchev"/g)||[]).length>=5 &&
-    card.includes('data-profile-subtile="summary"') && card.includes('data-profile-subtile="scores"') &&
+  assert((card.match(/data-profile-subtile=/g)||[]).length===5 &&
+    (card.match(/class="secchev"/g)||[]).length>=6 &&
+    card.includes('data-profile-subtile="summary"') && card.includes('data-profile-subtile="davy"') &&
+    card.includes('data-profile-subtile="scores"') &&
     card.includes('data-profile-subtile="categories"') && card.includes('data-profile-subtile="totals"') &&
     html.includes('prefs.profileSubtiles') && html.includes("addEventListener('toggle'"),
     'every Current Profile subtile is collapsible with an expansion arrow and remembered state');
+  // Davy companion: derived XP/stats — Mind books, Heart movies/TV,
+  // Rhythm albums; nothing stored, tap reuses Davy reactions/sounds.
+  const davy0=h.davyCompanion({},0,0);
+  assert.deepEqual([davy0.level,davy0.title,davy0.xp],[1,'Star Pup',0],'new Davy starts Level 1 Star Pup at 0 XP');
+  assert(davy0.mood.includes('Sleepy') && davy0.quest.includes('Next quest:'),'sleepy Davy still offers a next quest');
+  const davy1=h.davyCompanion({
+    books:{done:10,runs:10,score:1000},'comic-books':{done:10,runs:10,score:1000},
+    movies:{done:20,runs:20,score:2000},'tv-streaming':{done:10,runs:10,score:1000},
+    albums:{done:5,runs:5,score:500}},5500,7);
+  assert.deepEqual(davy1.stats.map(s=>[s.id,s.done,s.xp]),
+    [['mind',20,200],['heart',30,300],['rhythm',5,50]],
+    'Mind/Heart/Rhythm XP from books, movies+TV, albums');
+  assert.equal(davy1.xp,557,'total XP is score/10 plus sub-item bonus');
+  assert(davy1.level>1 && davy1.toNext>0 && davy1.quest.includes('grow Rhythm'),
+    'level, XP-to-next, and weakest-stat quest');
+  assert(card.includes('Davy companion') && card.includes('data-davy-companion') &&
+    card.includes('Mind Lv') && card.includes('Heart Lv') && card.includes('Rhythm Lv') &&
+    card.includes('Intelligence / Mana') && card.includes('Stamina / Story') &&
+    card.includes('Speed / Mood') && card.includes('Next quest:') &&
+    html.includes("closest('[data-davy-companion]')") && html.includes('playSelected(b)'),
+    'Davy companion subtile renders stats/quest and tap plays Davy reaction');
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
     card.includes('aria-label="Auto-scroll left"') && card.includes('aria-label="Auto-scroll right"') &&
