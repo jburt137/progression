@@ -358,6 +358,43 @@ details.profile-subtile>summary.profile-subtile-head::-webkit-details-marker{dis
 details.profile-subtile[open]>summary.profile-subtile-head{margin-bottom:8px}
 details.profile-subtile>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
 details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
+/* Onboarding tile: below Current Profile for users under 5% overall. */
+#onboarding-tile{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#onboarding-tile[hidden]{display:none}
+.onboarding-head{display:flex;gap:12px;align-items:center;min-width:0}
+.onboarding-head img{width:64px;height:64px;object-fit:contain;flex:none}
+.onboarding-head p{margin:4px 0 0}
+.onboarding-step{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin:10px 0 6px}
+.onboarding-paths,.onboarding-interests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:8px;margin:8px 0}
+.onboarding-path{flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;border-radius:12px;padding:12px;min-height:88px;height:auto;gap:4px;white-space:normal}
+.onboarding-path strong{font-size:15px}
+.onboarding-path small{font-size:12px;font-weight:400;line-height:1.35;opacity:.85}
+.onboarding-interest{display:flex;gap:8px;align-items:flex-start;border:2px solid var(--border);border-radius:12px;padding:10px;background:var(--surface-2);cursor:pointer;min-width:0}
+.onboarding-interest input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--accent)}
+.onboarding-interest strong{display:block}
+.onboarding-interest small{color:var(--dim);line-height:1.3}
+.onboarding-list{max-height:24rem;overflow:auto;border:2px solid var(--border);border-radius:12px;padding:6px 10px;margin:8px 0;background:var(--surface)}
+.onboarding-list h3{margin:10px 0 4px;font-size:.95rem}
+.onboarding-row{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;min-width:0}
+.onboarding-row:last-child{border-bottom:0}
+.onboarding-row input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--accent)}
+.onboarding-row .onboarding-row-main{flex:1;min-width:0}
+.onboarding-row small{color:var(--dim);display:block;line-height:1.3}
+.onboarding-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+.onboarding-actions .spacer{flex:1}
+.onboarding-off{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);cursor:pointer}
+.onboarding-off input{width:1.15rem;height:1.15rem;accent-color:var(--accent)}
+.onboarding-catalog{border:2px solid var(--border);border-radius:12px;padding:8px 10px;margin:8px 0;background:var(--surface)}
+.onboarding-catalog>summary{cursor:pointer;font-weight:700;min-height:2rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.onboarding-catalog>summary .muted{font-weight:400;font-size:13px}
+.onboarding-dim{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--border);min-width:0}
+.onboarding-dim label{flex:1;min-width:0;display:flex;gap:8px;align-items:center;cursor:pointer}
+.onboarding-dim input,.onboarding-entry input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--accent)}
+.onboarding-entries{margin:2px 0 8px 1.6rem}
+.onboarding-entry{display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer;min-width:0}
+.onboarding-entry span{flex:1;min-width:0}
+.onboarding-entry small{color:var(--dim);flex:none}
+.onboarding-search{width:100%;box-sizing:border-box;margin:8px 0}
 .profile-auto-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;min-width:0}
 .profile-auto-row .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}
 .profile-auto-dir{display:inline-flex;gap:6px;flex:none}
@@ -760,6 +797,11 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
         <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="categories"> Category subscores</label>
         <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="totals"> Totals &amp; badges</label>
       </details>
+      <details class="setsec" id="settings-onboarding">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">explore</span> Onboarding</span></summary>
+        <p class="muted">The Get started tile shows below Current Profile while your Overall Progression is under 5%. Turn it off here, or with the checkbox on the tile itself. Turning it back on brings it back if you are still under 5%.</p>
+        <label class="chk" style="display:block"><input type="checkbox" id="pref-onboarding" checked> Show onboarding</label>
+      </details>
     </details>
     <details class="dim" aria-label="Groups"><summary class="sechead"><h2><span class="ms" aria-hidden="true">group</span> Manage Groups</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p><button type="button" class="btn" id="groups-info-btn" aria-label="About groups"><span class="ms" aria-hidden="true">info</span> About groups</button></p>
@@ -833,6 +875,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   </details>
 
   <div id="profilecard"></div>
+  <div id="onboarding-tile" hidden></div>
 
   <details class="dim" aria-label="Community">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">public</span> Community</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
@@ -3061,6 +3104,350 @@ function openProfileRecovery(){
   var head=det.querySelector?det.querySelector('summary'):null;
   if(head&&head.focus)head.focus({preventScroll:true});
 }
+/* ---- Onboarding (Get started) ----
+   A tile below Current Profile for brand new users and anyone whose
+   Overall Progression is under 5%. It can be turned off in Settings
+   (Appearance & UI > Onboarding) or with the checkbox on the tile.
+   Wizard: pick a path (Most popular / Davy's favorites / interests /
+   pick my own lists), adjust the lists at a detailed level, then
+   quick-mark what is already done (whole sublists or single items).
+   Finishing makes the chosen lists the user's lists; checked
+   progress is never deleted, even for lists left unselected. While
+   the wizard is open this session it stays visible even if marking
+   things done crosses 5%, so it never vanishes mid-flow. */
+var ONBOARDING_PACKS={
+  popular:{label:'Most popular',desc:'The lists most people start with: Star Wars, Marvel, Harry Potter, Disney, Friends, Beatles and more.',
+    catalogs:['star-wars','marvel','harry-potter','lord-of-the-rings','disney','pixar','friends','the-office','beatles','nintendo','james-bond','modern-board-games']},
+  davy:{label:"Davy's favorites",desc:'Davy picked these himself: quests, animation, games, parks and a good book or two.',
+    catalogs:['star-wars','lord-of-the-rings','harry-potter','disney','pixar','studio-ghibli','nintendo','beatles','classic-board-games','national-parks']}
+};
+var ONBOARDING_INTERESTS=[
+  {id:'sagas',label:'Movies & story sagas',desc:'Star Wars, Marvel, Lord of the Rings, Harry Potter, DC',catalogs:['star-wars','marvel','lord-of-the-rings','harry-potter','dc','dune','narnia','james-bond']},
+  {id:'family',label:'Family & animation',desc:'Disney, Pixar, Studio Ghibli, Christmas classics',catalogs:['disney','pixar','studio-ghibli','harry-potter','narnia','christmas-classics']},
+  {id:'tv',label:'TV & streaming',desc:'Friends, Seinfeld, The Office, Psych, X-Files, Doctor Who',catalogs:['friends','seinfeld','the-office','psych','x-files','the-simpsons','doctor-who','star-trek','stranger-things']},
+  {id:'books',label:'Books & classics',desc:'Harry Potter, Dune, Stephen King, Shakespeare, Sherlock Holmes',catalogs:['harry-potter','lord-of-the-rings','dune','narnia','stephen-king','shakespeare','sherlock-holmes','classic-authors','percy-jackson']},
+  {id:'music',label:'Music',desc:'Beatles, Queen, Michael Jackson, Madonna, Johnny Cash',catalogs:['beatles','queen','michael-jackson','madonna','elton-john','abba','johnny-cash','radiohead']},
+  {id:'classical',label:'Classical & jazz',desc:'Bach, Mozart, Beethoven, Miles Davis, Ella Fitzgerald',catalogs:['bach','mozart','beethoven','miles-davis','louis-armstrong','duke-ellington','ella-fitzgerald']},
+  {id:'games',label:'Video games',desc:'Nintendo, Blizzard, Final Fantasy, Kingdom Hearts',catalogs:['nintendo','blizzard','final-fantasy','kingdom-hearts']},
+  {id:'board',label:'Board games',desc:'Classic and modern board games, Catan, Ticket to Ride',catalogs:['classic-board-games','modern-board-games','catan','ticket-to-ride']},
+  {id:'places',label:'Places to visit',desc:'US National Parks, States of USA, Countries',catalogs:['national-parks','us-states','countries']},
+  {id:'scripture',label:'Scripture',desc:'Bible and Latter-Day Saints scripture',catalogs:['bible','lds-scripture']}
+];
+var onboardingState={step:'path',path:'',interests:{},selected:null,search:'',markSearch:'',expanded:{},expandedDims:{},active:false,open:true};
+function onboardingEligible(pct,off,done,viewing,active){
+  if(off||done||viewing)return false;
+  return Number(pct)<5||!!active;
+}
+function onboardingCatalog(id){
+  return (typeof universes!=='undefined'?universes:[]).filter(function(u){return u.id===id})[0]||null;
+}
+function onboardingSelectedIds(){
+  var sel=onboardingState.selected||{};
+  return Object.keys(sel).filter(function(id){return sel[id]&&onboardingCatalog(id)});
+}
+function onboardingSetSelected(ids){
+  onboardingState.selected={};
+  (ids||[]).forEach(function(id){if(onboardingCatalog(id))onboardingState.selected[id]=true});
+}
+function onboardingInterestCatalogs(interests){
+  var seen={},out=[];
+  ONBOARDING_INTERESTS.forEach(function(it){
+    if(!interests||!interests[it.id])return;
+    it.catalogs.forEach(function(id){if(!seen[id]&&onboardingCatalog(id)){seen[id]=1;out.push(id)}});
+  });
+  return out;
+}
+function onboardingCandidateIds(){
+  if(onboardingState.path==='popular'||onboardingState.path==='davy')
+    return ONBOARDING_PACKS[onboardingState.path].catalogs.filter(function(id){return !!onboardingCatalog(id)});
+  if(onboardingState.path==='interests')return onboardingInterestCatalogs(onboardingState.interests);
+  return (typeof universes!=='undefined'?universes:[]).map(function(u){return u.id});
+}
+function onboardingApplyLists(){
+  var ids=onboardingSelectedIds();
+  if(!ids.length||typeof prefs==='undefined'||!prefs)return false;
+  prefs.enabledCatalogs=ids.slice();
+  var rest=(prefs.catalogOrder||[]).filter(function(id){return ids.indexOf(id)===-1});
+  prefs.catalogOrder=ids.concat(rest);
+  if(typeof applyCatalogOrder==='function')applyCatalogOrder();
+  current=ids[0];
+  savePrefs();if(window.pushPrivate)pushPrivate();
+  if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();
+  if(typeof renderCatalogOrder==='function')renderCatalogOrder();
+  return true;
+}
+function onboardingDavyLevel(){
+  var cst=computeStats(null,null,{enabledOnly:true});
+  var sub=0;
+  Object.keys(progress||{}).forEach(function(k){if(progress[k]&&String(k).split('/').length>3)sub++});
+  return davyCompanion(cst.byCategory,cst.score,sub).level;
+}
+function onboardingCatalogRow(u){
+  var on=!!(onboardingState.selected&&onboardingState.selected[u.id]);
+  var meta=(u.domains||[]).map(domainName).join(' \u00b7 ')+' \u00b7 '+catalogEntryCount(u)+' items';
+  return '<label class="onboarding-row" data-onboarding-row="'+esc((u.name+' '+meta).toLowerCase())+'">'
+    +'<input type="checkbox" data-onboarding-catalog="'+esc(u.id)+'"'+(on?' checked':'')+'>'
+    +'<span class="onboarding-row-main"><strong>'+esc(u.name)+'</strong><small>'+esc(meta)+'</small></span></label>';
+}
+function onboardingListsHtml(){
+  var ids=onboardingCandidateIds();
+  var head=onboardingState.path==='own'?'Pick your own lists'
+    :onboardingState.path==='interests'?'Lists for your interests'
+    :ONBOARDING_PACKS[onboardingState.path].label;
+  var html='<div class="onboarding-step">Step 2 of 3 \u00b7 '+esc(head)+'</div>'
+    +'<p class="muted">Check the lists you want to track. You can change lists anytime in Settings, and progress you already checked stays saved even if a list is not selected.</p>'
+    +'<input type="search" class="onboarding-search" data-onboarding-search placeholder="Search lists\u2026" aria-label="Search lists" value="'+esc(onboardingState.search)+'">'
+    +'<div class="onboarding-list">';
+  if(onboardingState.path==='own'){
+    (typeof domains!=='undefined'?domains:[]).forEach(function(d){
+      var members=ids.map(onboardingCatalog).filter(function(u){return u&&(u.domains||[]).indexOf(d.id)!==-1});
+      if(!members.length)return;
+      html+='<h3>'+esc(plainDashes(d.name))+'</h3>'+members.map(onboardingCatalogRow).join('');
+    });
+    var grouped={};
+    ids.forEach(function(id){var u=onboardingCatalog(id);if(u&&(u.domains||[]).length)grouped[id]=1});
+    var rest=ids.filter(function(id){return !grouped[id]}).map(onboardingCatalog).filter(Boolean);
+    if(rest.length)html+='<h3>More lists</h3>'+rest.map(onboardingCatalogRow).join('');
+  }else{
+    html+=ids.map(onboardingCatalog).filter(Boolean).map(onboardingCatalogRow).join('')
+      ||'<p class="muted">No lists match yet. Go back and pick an interest.</p>';
+  }
+  html+='</div><p class="muted" data-onboarding-count></p>'
+    +'<div class="onboarding-actions"><button class="btn" type="button" data-onboarding-action="back">Back</button><span class="spacer"></span>'
+    +'<button class="btn" type="button" data-onboarding-action="to-mark">Next: mark what I have done</button></div>';
+  return html;
+}
+function onboardingDimDone(u,dim){
+  var entries=dim.entries||[],done=0;
+  entries.forEach(function(e){if(progress[key(u.id,e._dimId||dim.id,e.id)])done++});
+  return {done:done,total:entries.length};
+}
+function onboardingMarkHtml(){
+  var ids=onboardingSelectedIds();
+  var html='<div class="onboarding-step">Step 3 of 3 \u00b7 Mark what you have already done</div>'
+    +'<p class="muted">Optional, but it wakes Davy up fast. Check a whole sublist, or open Items to check single movies, books, albums and more.</p>'
+    +'<input type="search" class="onboarding-search" data-onboarding-mark-search placeholder="Search items\u2026" aria-label="Search items" value="'+esc(onboardingState.markSearch)+'">';
+  ids.forEach(function(id){
+    var u=onboardingCatalog(id);if(!u)return;
+    var tot=0,done=0;
+    (u.dimensions||[]).forEach(function(dim){var c=onboardingDimDone(u,dim);done+=c.done;tot+=c.total});
+    html+='<details class="onboarding-catalog" data-onboarding-catalog-details="'+esc(u.id)+'"'+(onboardingState.expanded[u.id]?' open':'')+'>'
+      +'<summary>'+esc(u.name)+' <span class="muted" data-onboarding-catalog-count="'+esc(u.id)+'">'+done+' of '+tot+' done</span></summary>';
+    (u.dimensions||[]).forEach(function(dim){
+      if(!(dim.entries||[]).length)return;
+      var c=onboardingDimDone(u,dim);
+      var dimKey=u.id+'/'+dim.id;
+      var showItems=!!onboardingState.expandedDims[dimKey];
+      html+='<div class="onboarding-dim"><label><input type="checkbox" data-onboarding-dim="'+esc(dimKey)+'"'+(c.total&&c.done===c.total?' checked':'')+'>'
+        +'<span><strong>'+esc(dim.name)+'</strong> <span class="muted" data-onboarding-dim-count="'+esc(dimKey)+'">'+c.done+' of '+c.total+'</span></span></label>'
+        +'<button class="btn" type="button" data-onboarding-items="'+esc(dimKey)+'" aria-expanded="'+showItems+'">'+(showItems?'Hide items':'Items')+'</button></div>';
+      if(showItems){
+        html+='<div class="onboarding-entries">'+dim.entries.map(function(e){
+          var k=key(u.id,e._dimId||dim.id,e.id);
+          return '<label class="onboarding-entry" data-onboarding-row="'+esc((e.title+' '+u.name+' '+dim.name).toLowerCase())+'">'
+            +'<input type="checkbox" data-onboarding-entry="'+esc(k)+'"'+(progress[k]?' checked':'')+'>'
+            +'<span>'+esc(e.title)+'</span>'+(e.year?'<small>'+esc(String(e.year))+'</small>':'')+'</label>';
+        }).join('')+'</div>';
+      }
+    });
+    html+='</details>';
+  });
+  html+='<div class="onboarding-actions"><button class="btn" type="button" data-onboarding-action="back">Back</button><span class="spacer"></span>'
+    +'<button class="btn" type="button" data-onboarding-action="finish"><span class="ms" aria-hidden="true">check</span> Finish onboarding</button></div>';
+  return html;
+}
+function renderOnboarding(){
+  var el=document.getElementById('onboarding-tile');
+  if(!el)return;
+  var viewing=typeof viewingProfile!=='undefined'&&!!viewingProfile;
+  var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  var show=onboardingEligible(ost.pct,
+    typeof prefs!=='undefined'&&prefs&&prefs.onboardingOff,
+    typeof prefs!=='undefined'&&prefs&&prefs.onboardingDone,
+    viewing,onboardingState.active);
+  el.hidden=!show;
+  if(!show){el.innerHTML='';return}
+  onboardingWire(el);
+  var body='';
+  if(onboardingState.step==='interests'){
+    var anyInterest=ONBOARDING_INTERESTS.some(function(it){return onboardingState.interests[it.id]});
+    body='<div class="onboarding-step">Step 1 of 3 \u00b7 What are your interests?</div>'
+      +'<p class="muted">Pick a few. Davy will line up lists that match, and you can adjust them next.</p>'
+      +'<div class="onboarding-interests">'+ONBOARDING_INTERESTS.map(function(it){
+        return '<label class="onboarding-interest"><input type="checkbox" data-onboarding-interest="'+esc(it.id)+'"'+(onboardingState.interests[it.id]?' checked':'')+'>'
+          +'<span><strong>'+esc(it.label)+'</strong><small>'+esc(it.desc)+'</small></span></label>';
+      }).join('')+'</div>'
+      +'<div class="onboarding-actions"><button class="btn" type="button" data-onboarding-action="back">Back</button><span class="spacer"></span>'
+      +'<button class="btn" type="button" data-onboarding-action="interests-next"'+(anyInterest?'':' disabled')+'>Next: see my lists</button></div>';
+  }else if(onboardingState.step==='lists'){
+    body=onboardingListsHtml();
+  }else if(onboardingState.step==='mark'){
+    body=onboardingMarkHtml();
+  }else{
+    body='<div class="onboarding-step">Step 1 of 3 \u00b7 How do you want to start?</div>'
+      +'<div class="onboarding-paths">'
+      +'<button class="btn onboarding-path" type="button" data-onboarding-path="popular"><strong>Most popular</strong><small>'+esc(ONBOARDING_PACKS.popular.desc)+'</small></button>'
+      +'<button class="btn onboarding-path" type="button" data-onboarding-path="davy"><strong>Davy\u2019s favorites</strong><small>'+esc(ONBOARDING_PACKS.davy.desc)+'</small></button>'
+      +'<button class="btn onboarding-path" type="button" data-onboarding-path="interests"><strong>What are your interests?</strong><small>Answer with a few taps and Davy lines up lists that match you.</small></button>'
+      +'<button class="btn onboarding-path" type="button" data-onboarding-path="own"><strong>Pick my own lists</strong><small>Every list, grouped and searchable, at a detailed level.</small></button>'
+      +'</div>';
+  }
+  el.innerHTML='<details class="dim" aria-label="Onboarding"'+(onboardingState.open?' open':'')+'>'
+    +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">explore</span> Get started with Davy</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +'<div class="onboarding-head"><img src="'+esc(davyImgSrc())+'" alt="'+esc(davyImgLabel())+'">'
+    +'<div><strong>New here? Set up your lists in a minute.</strong>'
+    +'<p class="muted">Your Overall Progression is '+ost.pct+'%. Pick lists you love, mark what you have already finished, and Davy starts growing.</p></div></div>'
+    +body
+    +'<label class="onboarding-off"><input type="checkbox" data-onboarding-off> Turn off onboarding</label>'
+    +'</details>';
+  onboardingSyncCounts(el);
+  onboardingFilterRows(el,onboardingState.step==='mark'?onboardingState.markSearch:onboardingState.search);
+}
+function onboardingSyncCounts(el){
+  el=el||document.getElementById('onboarding-tile');if(!el||!el.querySelector)return;
+  var n=onboardingSelectedIds().length;
+  var c=el.querySelector('[data-onboarding-count]');
+  if(c)c.textContent=n+' list'+(n===1?'':'s')+' selected.';
+  var next=el.querySelector('[data-onboarding-action="to-mark"]');
+  if(next)next.disabled=!n;
+  el.querySelectorAll('[data-onboarding-dim]').forEach(function(cb){
+    var parts=cb.getAttribute('data-onboarding-dim').split('/');
+    var u=onboardingCatalog(parts[0]);if(!u)return;
+    var dim=(u.dimensions||[]).filter(function(d){return d.id===parts.slice(1).join('/')})[0];if(!dim)return;
+    var counts=onboardingDimDone(u,dim);
+    cb.checked=counts.total>0&&counts.done===counts.total;
+    cb.indeterminate=counts.done>0&&counts.done<counts.total;
+    var label=el.querySelector('[data-onboarding-dim-count="'+cb.getAttribute('data-onboarding-dim')+'"]');
+    if(label)label.textContent=counts.done+' of '+counts.total;
+  });
+  el.querySelectorAll('[data-onboarding-catalog-count]').forEach(function(span){
+    var u=onboardingCatalog(span.getAttribute('data-onboarding-catalog-count'));if(!u)return;
+    var tot=0,done=0;
+    (u.dimensions||[]).forEach(function(dim){var cc=onboardingDimDone(u,dim);done+=cc.done;tot+=cc.total});
+    span.textContent=done+' of '+tot+' done';
+  });
+}
+function onboardingFilterRows(el,q){
+  if(!el||!el.querySelectorAll)return;
+  q=String(q||'').trim().toLowerCase();
+  el.querySelectorAll('[data-onboarding-row]').forEach(function(row){
+    row.style.display=(!q||row.getAttribute('data-onboarding-row').indexOf(q)!==-1)?'':'none';
+  });
+}
+function onboardingWire(el){
+  if(!el||!el.addEventListener||el._onboardingWired)return;
+  el._onboardingWired=true;
+  el.addEventListener('toggle',function(ev){
+    var d=ev.target;
+    if(d&&d.getAttribute&&d.getAttribute('aria-label')==='Onboarding')onboardingState.open=!!d.open;
+    if(d&&d.getAttribute&&d.getAttribute('data-onboarding-catalog-details'))
+      onboardingState.expanded[d.getAttribute('data-onboarding-catalog-details')]=!!d.open;
+  },true);
+  el.addEventListener('input',function(ev){
+    if(ev.target.hasAttribute&&ev.target.hasAttribute('data-onboarding-search')){
+      onboardingState.search=ev.target.value;onboardingFilterRows(el,ev.target.value);
+    }
+    if(ev.target.hasAttribute&&ev.target.hasAttribute('data-onboarding-mark-search')){
+      onboardingState.markSearch=ev.target.value;onboardingFilterRows(el,ev.target.value);
+    }
+  });
+  el.addEventListener('change',function(ev){
+    var t=ev.target;
+    if(t.hasAttribute('data-onboarding-off')){
+      if(t.checked&&typeof prefs!=='undefined'&&prefs){
+        prefs.onboardingOff=true;onboardingState.active=false;
+        savePrefs();if(window.pushPrivate)pushPrivate();
+        if(typeof syncOnboardingOption==='function')syncOnboardingOption();
+        renderOnboarding();
+      }
+      return;
+    }
+    if(t.hasAttribute('data-onboarding-interest')){
+      onboardingState.interests[t.getAttribute('data-onboarding-interest')]=!!t.checked;
+      var any=ONBOARDING_INTERESTS.some(function(it){return onboardingState.interests[it.id]});
+      var next=el.querySelector('[data-onboarding-action="interests-next"]');
+      if(next)next.disabled=!any;
+      return;
+    }
+    if(t.hasAttribute('data-onboarding-catalog')){
+      onboardingState.selected=onboardingState.selected||{};
+      onboardingState.selected[t.getAttribute('data-onboarding-catalog')]=!!t.checked;
+      onboardingSyncCounts(el);
+      return;
+    }
+    if(t.hasAttribute('data-onboarding-entry')||t.hasAttribute('data-onboarding-dim')){
+      var levelBefore=onboardingDavyLevel();
+      if(t.hasAttribute('data-onboarding-entry')){
+        var k=t.getAttribute('data-onboarding-entry');
+        if(t.checked)progress[k]=true;else delete progress[k];
+      }else{
+        var parts=t.getAttribute('data-onboarding-dim').split('/');
+        var u=onboardingCatalog(parts[0]);
+        var dim=u&&(u.dimensions||[]).filter(function(d){return d.id===parts.slice(1).join('/')})[0];
+        if(dim)dim.entries.forEach(function(e){
+          var kk=key(u.id,e._dimId||dim.id,e.id);
+          if(t.checked)progress[kk]=true;else delete progress[kk];
+          var box=el.querySelector('[data-onboarding-entry="'+kk+'"]');
+          if(box)box.checked=!!t.checked;
+        });
+      }
+      save();if(typeof scheduleAutoSync==='function')scheduleAutoSync();
+      onboardingSyncCounts(el);
+      currentDavyLevel=onboardingDavyLevel();
+      if(typeof maybeCelebrateDavyLevelUp==='function')maybeCelebrateDavyLevelUp(levelBefore);
+    }
+  });
+  el.addEventListener('click',function(ev){
+    var pathBtn=ev.target.closest('[data-onboarding-path]');
+    if(pathBtn){
+      onboardingState.active=true;onboardingState.open=true;
+      onboardingState.path=pathBtn.getAttribute('data-onboarding-path');
+      if(onboardingState.path==='interests'){onboardingState.step='interests'}
+      else if(onboardingState.path==='own'){
+        onboardingSetSelected((typeof prefs!=='undefined'&&prefs&&prefs.enabledCatalogs)||[]);
+        onboardingState.step='lists';
+      }else{
+        onboardingSetSelected(ONBOARDING_PACKS[onboardingState.path].catalogs);
+        onboardingState.step='lists';
+      }
+      renderOnboarding();
+      return;
+    }
+    var itemsBtn=ev.target.closest('[data-onboarding-items]');
+    if(itemsBtn){
+      var dk=itemsBtn.getAttribute('data-onboarding-items');
+      onboardingState.expandedDims[dk]=!onboardingState.expandedDims[dk];
+      renderOnboarding();
+      return;
+    }
+    var btn=ev.target.closest('[data-onboarding-action]');
+    if(!btn)return;
+    var action=btn.getAttribute('data-onboarding-action');
+    if(action==='back'){
+      onboardingState.step=onboardingState.step==='mark'?'lists':'path';
+      renderOnboarding();
+    }else if(action==='interests-next'){
+      onboardingSetSelected(onboardingInterestCatalogs(onboardingState.interests));
+      onboardingState.step='lists';renderOnboarding();
+    }else if(action==='to-mark'){
+      if(!onboardingSelectedIds().length)return;
+      onboardingApplyLists();
+      onboardingState.step='mark';
+      render();
+      if(window.placeTiles)placeTiles();
+    }else if(action==='finish'){
+      onboardingApplyLists();
+      if(typeof prefs!=='undefined'&&prefs){prefs.onboardingDone=true;savePrefs();if(window.pushPrivate)pushPrivate()}
+      onboardingState.active=false;onboardingState.step='path';
+      if(typeof syncOnboardingOption==='function')syncOnboardingOption();
+      render();
+      if(window.placeTiles)placeTiles();
+      var head=document.getElementById('lists-header');
+      if(head&&head.scrollIntoView)head.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  });
+}
+
 function renderProfileCard(st,badges){
   var el=document.getElementById('profilecard');
   /* Startup: Current Profile starts expanded, with its subtiles
@@ -4782,6 +5169,7 @@ function render(){
   if(vis.length&&!vis.some(function(u){return u.id===current}))current=vis[0].id;
   renderTabs(sst);
   renderProfileCard(st,badges);
+  if(typeof renderOnboarding==='function')renderOnboarding();
   if(typeof renderMyGroups==='function')renderMyGroups();
   renderBadges(badges);
   var u=universes.filter(function(x){return x.id===current})[0];
@@ -5608,7 +5996,7 @@ var ORDER_VERSION=4;
    Anonymous explorer header; users can remove it in Settings. */
 var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -5885,6 +6273,22 @@ document.querySelectorAll('[data-profile-subtile-visible]').forEach(function(cb)
   });
 });
 syncProfileTileOptions();
+/* Onboarding on/off in Settings: unchecked turns the tile off;
+   checking it again clears off/done so it returns while under 5%. */
+function syncOnboardingOption(){
+  var cb=document.getElementById('pref-onboarding');if(!cb)return;
+  cb.checked=!(prefs.onboardingOff||prefs.onboardingDone);
+}
+(function(){
+  var cb=document.getElementById('pref-onboarding');if(!cb)return;
+  cb.addEventListener('change',function(){
+    if(cb.checked){prefs.onboardingOff=false;prefs.onboardingDone=false}
+    else prefs.onboardingOff=true;
+    savePrefs();if(window.pushPrivate)pushPrivate();render();
+    if(window.placeTiles)placeTiles();
+  });
+  syncOnboardingOption();
+})();
 var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.freezeHeader;document.body.classList&&document.body.classList.toggle('freeze-header',!!prefs.freezeHeader);fh.addEventListener('change',function(){prefs.freezeHeader=fh.checked;savePrefs();document.body.classList&&document.body.classList.toggle('freeze-header',fh.checked);});}
 [['rgb-r','rgbR'],['rgb-g','rgbG'],['rgb-b','rgbB']].forEach(function(q){var el=document.getElementById(q[0]);if(el){el.value=rgbWeight(prefs[q[1]],q[1]==='rgbB'?34:33);el.addEventListener('input',function(){prefs[q[1]]=Number(el.value);savePrefs();refreshAuth();});el.addEventListener('change',function(){if(typeof render==='function')render();});}});
 (function(){
@@ -6326,7 +6730,7 @@ function togglePanel(id,btn){
 }
 document.getElementById('settings-open').addEventListener('click',function(){
   var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
-    renderCatalogOrder();renderCatalogEnabled();renderOverallScoreControls();syncProfileTileOptions();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
+    renderCatalogOrder();renderCatalogEnabled();renderOverallScoreControls();syncProfileTileOptions();if(typeof syncOnboardingOption==='function')syncOnboardingOption();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
     
   }
 });
@@ -6472,7 +6876,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
          unless this account has its own snapshot; server prefs override below */
       var _keepAuth={accountId:prefs.accountId,googleUser:prefs.googleUser,picture:prefs.picture,demoUser:prefs.demoUser};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
       Object.assign(prefs,_keepAuth);current='star-wars';applyCatalogOrder();savePrefs();
       try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify((_snap&&_snap.customLists)||[]))}catch(e){}
       if(_snap&&_snap.profileId){profileId=_snap.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
@@ -6488,7 +6892,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();if(typeof syncOnboardingOption==='function')syncOnboardingOption();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){applyCustomList(u)})}
         if(d.profile){profile=mergeProfileFields(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
@@ -6683,6 +7087,15 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
       ].forEach(function(node){
         if(node&&node.parentNode===panel)panel.appendChild(node);
       });
+      /* Onboarding sits directly below the Current Profile tile on
+         the main page; if the profile tile is not on the main page,
+         it goes at the top of the main page instead. */
+      var ob=document.getElementById('onboarding-tile');
+      if(ob&&topEl){
+        var prof=tileEl('current-profile');
+        if(prof&&(prof.parentNode===topEl||prof.parentNode===botEl))prof.parentNode.insertBefore(ob,prof.nextSibling);
+        else topEl.insertBefore(ob,topEl.firstChild);
+      }
       syncPickerInputs();
       if(typeof renderMyGroups==='function')renderMyGroups();
     }
