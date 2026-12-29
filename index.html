@@ -338,7 +338,13 @@ body.profile-crop-open{overflow:hidden}
 .profile-crop-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .profile-crop-actions .btn{min-height:44px}
 .profile-crop-actions .primary{margin-left:auto;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
-.profile-photo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+body.profile-photo-options-open{overflow:hidden}
+.profile-photo-options-wrap{position:fixed;inset:0;z-index:89;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.profile-photo-options-card{background:var(--surface);color:var(--text);width:min(22rem,100%);max-height:calc(100dvh - 24px);overflow-y:auto;border:2px solid var(--border);border-radius:18px;padding:16px;box-sizing:border-box;box-shadow:var(--shadow);text-align:center}
+.profile-photo-options-card h3{margin:0 0 12px;font-size:1.2rem}
+.profile-photo-options-preview{width:96px;height:96px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--border);object-fit:cover;display:block;background:var(--surface-2)}
+.profile-photo-options-actions{display:grid;gap:8px}
+.profile-photo-options-actions .btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .profile-head-text{display:flex;flex-direction:column;gap:1px;min-width:0}
 .profile-head-name{font-size:1.25rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .profile-head-progress{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -361,6 +367,8 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 :root[data-theme='dark'] .profile-auto-dir .btn[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
 .profile-identity .who{font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
 .profile-identity .where{color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.profile-edit-row{margin:12px 0 0}
+.profile-edit-row .btn{display:inline-flex;align-items:center;gap:7px;min-height:44px}
 .profile-basis{margin:8px 0 0;color:var(--dim);overflow-wrap:anywhere;white-space:pre-line}
 .profile-scoring{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;min-width:0}
 .profile-scoring-label{font-weight:700;color:var(--dim);margin-right:2px}
@@ -443,6 +451,23 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .davy-costumes .mascot-version strong{font-size:11px}
 @media (max-width:420px){.davy-costumes{grid-template-columns:repeat(3,1fr)}}
 .davy-note{margin:6px 0 0;font-size:12px}
+/* Level-up celebration: confetti falls over a congrats card. The
+   overlay does not block the page (only the card takes taps), so
+   checking things off can continue underneath it. */
+#davy-level-up{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none;overflow:hidden}
+.davy-level-up-card{position:relative;z-index:2;pointer-events:auto;width:min(24rem,100%);box-sizing:border-box;text-align:center;border:3px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:22px;padding:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--surface) 88%,#ffd23f),var(--surface) 55%,color-mix(in srgb,var(--surface) 88%,#4fc3f7));color:var(--text);box-shadow:0 18px 50px rgba(0,0,0,.35);animation:davy-level-up-in .45s cubic-bezier(.2,1.4,.4,1)}
+.davy-level-up-card img{width:112px;height:112px;object-fit:contain;animation:davy-level-up-bounce .8s ease}
+.davy-level-up-title{font-size:1.55rem;font-weight:900;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
+.davy-level-up-sub{color:var(--dim);margin-top:6px;line-height:1.45;overflow-wrap:anywhere}
+.davy-level-up-card .btn{margin-top:14px;min-height:46px;padding:0 28px;font-weight:800}
+.davy-confetti{position:absolute;inset:0;z-index:1;overflow:hidden}
+.davy-confetti i{position:absolute;top:-4vh;left:var(--x);width:9px;height:15px;background:var(--c);opacity:0;animation:davy-confetti-fall var(--dur) ease-in var(--delay) forwards}
+.davy-confetti i:nth-child(3n){border-radius:50%;width:10px;height:10px}
+.davy-confetti i:nth-child(4n){width:7px;height:7px;transform:rotate(45deg)}
+@keyframes davy-confetti-fall{0%{opacity:0;transform:translate3d(0,-4vh,0) rotate(0)}8%{opacity:1}100%{opacity:.9;transform:translate3d(var(--drift),108vh,0) rotate(var(--rot))}}
+@keyframes davy-level-up-in{0%{opacity:0;transform:scale(.82) translateY(18px)}100%{opacity:1;transform:none}}
+@keyframes davy-level-up-bounce{0%,100%{transform:none}35%{transform:translateY(-14px) rotate(-4deg) scale(1.06)}65%{transform:translateY(3px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.davy-level-up-card,.davy-level-up-card img{animation:none}.davy-confetti{display:none}}
 /* Davy Drop: near-fullscreen block-matching What's Next game. The
    header names the current item; blocks carry only color + shape. */
 .davy-next-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:9px 10px;border:2px solid color-mix(in srgb,var(--rgb-g) 55%,transparent);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 84%,var(--rgb-g)),var(--surface) 74%)}
@@ -790,7 +815,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </details>
   </section>
 
-  <details class="dim" aria-label="Your profile">
+  <details class="dim" id="profile-recovery" aria-label="Your profile">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">person</span> Profile &amp; Recovery</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Name &amp; location for your summary card.</p>
     <div class="profilegrid">
@@ -1205,6 +1230,76 @@ function davyCompanion(byCategory,totalScore,subitemCount){
     quest:'Next quest: '+weakest.quest+' to grow '+weakest.name+
       ' (about '+itemsToLevel+' more completion'+(itemsToLevel===1?'':'s')+
       ' to Level '+(lv.level+1)+').'};
+}
+
+/* ---- Davy level-up celebration ----
+   Only a completion change in the list can trigger this: the change
+   handler captures Davy's level before checking something off and
+   compares it after the re-render. Loading the app, signing in,
+   syncing, importing, or restoring a higher level never celebrates,
+   because none of those is reaching a new level in the moment. */
+function davyLevelUpInfo(fromLevel,davy){
+  var from=Math.floor(Number(fromLevel)||0),level=davy?Math.floor(Number(davy.level)||0):0;
+  if(!from||!level||level<=from)return null;
+  /* Latest form or costume unlocked on the way up (a select-all can
+     jump several levels at once, past an unlock level). */
+  var unlockId=null;
+  Object.keys(DAVY_VERSIONS).forEach(function(id){
+    var at=DAVY_VERSIONS[id].unlockLevel;
+    if(at>from&&at<=level&&(!unlockId||at>DAVY_VERSIONS[unlockId].unlockLevel))unlockId=id;
+  });
+  var unlock=unlockId?DAVY_VERSIONS[unlockId]:null;
+  return {fromLevel:from,level:level,title:davy.title||davyTitle(level),
+    message:'Congrats! You reached Level '+level+'!',
+    unlockId:unlockId,
+    unlockLabel:unlock?unlock.label:null,
+    unlockText:unlock?(unlock.label+(unlock.unlockLevel>=20?' costume':'')+' unlocked!'):null};
+}
+var davyLevelUpTimer=null;
+function celebrateDavyLevelUp(info){
+  if(!info||typeof document==='undefined'||!document.body||!document.createElement)return false;
+  var old=document.getElementById?document.getElementById('davy-level-up'):null;
+  if(old&&old.remove)old.remove();
+  if(davyLevelUpTimer)clearTimeout(davyLevelUpTimer);
+  var animationsOn=typeof prefs==='undefined'||!prefs||prefs.mascotEnabled!==false;
+  var reducedMotion=false;
+  try{reducedMotion=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  var wrap=document.createElement('div');
+  wrap.id='davy-level-up';
+  var confetti='';
+  if(animationsOn&&!reducedMotion){
+    var colors=['#e23e2e','#f07d18','#e8a400','#1f9d4d','#1479c9','#7c3aed','#e5488c'];
+    for(var i=0;i<90;i++){
+      confetti+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--c:'+colors[i%colors.length]
+        +';--delay:'+(Math.random()*0.7).toFixed(2)+'s;--dur:'+(2.4+Math.random()*1.6).toFixed(2)
+        +'s;--drift:'+Math.round(Math.random()*160-80)+'px;--rot:'+Math.round(360+Math.random()*720)+'deg"></i>';
+    }
+    confetti='<div class="davy-confetti" aria-hidden="true">'+confetti+'</div>';
+  }
+  var art=DAVY_VERSIONS[info.unlockId||davyVersion(info.level)]||DAVY_VERSIONS.baby;
+  wrap.innerHTML=confetti
+    +'<div class="davy-level-up-card" role="status" aria-live="polite">'
+    +'<img src="'+art.src+'" alt="'+esc(art.label)+'">'
+    +'<div class="davy-level-up-title">'+esc(info.message)+'</div>'
+    +'<div class="davy-level-up-sub">Davy is now Level '+info.level+' \u00b7 '+esc(info.title)+'.'
+    +(info.unlockText?'<br><strong>'+esc(info.unlockText)+'</strong>':'')
+    +'</div><button class="btn" type="button" data-davy-level-up-close>Yay!</button></div>';
+  document.body.appendChild(wrap);
+  var close=function(){
+    if(davyLevelUpTimer)clearTimeout(davyLevelUpTimer);
+    davyLevelUpTimer=null;
+    if(wrap.remove)wrap.remove();
+  };
+  var btn=wrap.querySelector?wrap.querySelector('[data-davy-level-up-close]'):null;
+  if(btn&&btn.addEventListener)btn.addEventListener('click',close);
+  davyLevelUpTimer=setTimeout(close,6000);
+  if(typeof window!=='undefined'&&window.playDavyLevelUpDing)window.playDavyLevelUpDing();
+  return true;
+}
+function maybeCelebrateDavyLevelUp(fromLevel){
+  if(typeof viewingProfile!=='undefined'&&viewingProfile)return false;
+  var info=davyLevelUpInfo(fromLevel,{level:currentDavyLevel,title:davyTitle(currentDavyLevel)});
+  return info?celebrateDavyLevelUp(info):false;
 }
 
 /* ---- Davy Drop: block matching that picks What's Next ----
@@ -2692,8 +2787,10 @@ function wireProfileScoreScroll(root){
    drag to pan, pinch / slider / buttons / wheel to zoom, then the
    circular crop is downscaled to a 384px JPEG in prefs.profilePhoto
    (private-synced with prefs, never part of the public profile).
-   Tapping an existing photo reopens the cropper on it, with a
-   "Choose another" escape hatch back to the file picker. */
+   Tapping an existing photo opens its edit options (crop / zoom,
+   change, and remove when an uploaded photo is saved); those options
+   are not shown anywhere else. The cropper keeps a "Choose another"
+   escape hatch back to the file picker. */
 function profileCropState(imgW,imgH,zoom,centerX,centerY){
   imgW=Math.max(1,Number(imgW)||1);imgH=Math.max(1,Number(imgH)||1);
   zoom=Math.max(1,Math.min(4,Number(zoom)||1));
@@ -2847,7 +2944,7 @@ function loadProfilePhotoForCrop(src,revokeUrl,onChooseAnother,returnFocus){
       test.getContext('2d').drawImage(img,0,0,1,1);test.toDataURL();
     }catch(err){
       if(revokeUrl)URL.revokeObjectURL(src);
-      alert('That account photo cannot be cropped here. Use Change photo to choose the photo file instead.');
+      alert('That account photo cannot be cropped here. Tap your photo again and choose Change photo to pick the photo file instead.');
       return;
     }
     openProfilePhotoCropper(img,src,revokeUrl,onChooseAnother,returnFocus);
@@ -2873,10 +2970,66 @@ function wireProfilePhoto(root){
     if(src)loadProfilePhotoForCrop(src,false,chooseFile,returnFocus||btn);
     else chooseFile();
   }
+  function removePhoto(){
+    if(typeof prefs!=='undefined'&&prefs){
+      prefs.profilePhoto='';
+      if(typeof savePrefs==='function')savePrefs();
+      if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+    }
+    if(typeof render==='function')render();
+    var nextBtn=document.querySelector('[data-profile-photo]');
+    if(nextBtn&&nextBtn.focus)nextBtn.focus();
+  }
+  /* Photo edit options live only behind a click on the photo itself:
+     nothing in Profile summary (or anywhere else) shows them. With no
+     photo yet, clicking goes straight to the file picker. */
+  function openProfilePhotoOptions(){
+    var src=currentPhotoSrc();
+    if(!src){chooseFile();return}
+    var old=document.getElementById('profile-photo-options');
+    if(old)old.remove();
+    var wrap=document.createElement('div');
+    wrap.className='profile-photo-options-wrap';wrap.id='profile-photo-options';
+    wrap.innerHTML='<div class="profile-photo-options-card" role="dialog" aria-modal="true" aria-label="Profile photo options">'
+      +'<h3>Profile photo</h3>'
+      +'<img class="profile-photo-options-preview" alt="" referrerpolicy="no-referrer">'
+      +'<div class="profile-photo-options-actions">'
+      +'<button class="btn" type="button" data-profile-photo-crop><span class="ms" aria-hidden="true">crop</span> Crop / zoom photo</button>'
+      +'<button class="btn" type="button" data-profile-photo-change><span class="ms" aria-hidden="true">photo_library</span> Change photo</button>'
+      +((typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<button class="btn" type="button" data-profile-photo-remove><span class="ms" aria-hidden="true">delete</span> Remove photo</button>':'')
+      +'<button class="btn" type="button" data-profile-photo-options-close>Cancel</button>'
+      +'</div></div>';
+    wrap.querySelector('.profile-photo-options-preview').src=src;
+    document.body.appendChild(wrap);
+    document.body.classList.add('profile-photo-options-open');
+    var closed=false;
+    function cleanup(returnFocus){
+      if(closed)return;closed=true;
+      document.removeEventListener('keydown',onKey,true);
+      wrap.remove();
+      document.body.classList.remove('profile-photo-options-open');
+      if(returnFocus!==false&&btn&&btn.focus)btn.focus();
+    }
+    function onKey(e){
+      if(e.key==='Escape'){e.preventDefault();cleanup()}
+    }
+    document.addEventListener('keydown',onKey,true);
+    wrap.addEventListener('click',function(e){if(e.target===wrap)cleanup()});
+    wrap.querySelector('[data-profile-photo-crop]').addEventListener('click',function(){
+      cleanup(false);cropCurrent(btn);
+    });
+    wrap.querySelector('[data-profile-photo-change]').addEventListener('click',function(){
+      cleanup(false);chooseFile();
+    });
+    var rm=wrap.querySelector('[data-profile-photo-remove]');
+    if(rm)rm.addEventListener('click',function(){cleanup(false);removePhoto()});
+    wrap.querySelector('[data-profile-photo-options-close]').addEventListener('click',function(){cleanup()});
+    wrap.querySelector('[data-profile-photo-crop]').focus();
+  }
   if(btn&&input){
     btn.addEventListener('click',function(e){
       e.preventDefault();e.stopPropagation();
-      if(currentPhotoSrc())cropCurrent(btn);else chooseFile();
+      openProfilePhotoOptions();
     });
     input.addEventListener('click',function(e){e.stopPropagation()});
     input.addEventListener('change',function(){
@@ -2886,19 +3039,27 @@ function wireProfilePhoto(root){
       loadProfilePhotoForCrop(URL.createObjectURL(f),true,chooseFile,btn);
     });
   }
-  var cropBtn=root.querySelector('[data-profile-photo-crop]');
-  if(cropBtn)cropBtn.addEventListener('click',function(){cropCurrent(cropBtn)});
-  var changeBtn=root.querySelector('[data-profile-photo-change]');
-  if(changeBtn)changeBtn.addEventListener('click',chooseFile);
-  var rm=root.querySelector('[data-profile-photo-remove]');
-  if(rm)rm.addEventListener('click',function(){
-    if(typeof prefs!=='undefined'&&prefs){
-      prefs.profilePhoto='';
-      if(typeof savePrefs==='function')savePrefs();
-      if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
-    }
-    if(typeof render==='function')render();
-  });
+}
+/* Edit profile jumps to the Profile & Recovery menu wherever it
+   currently lives: inside the Settings drawer by default, or on the
+   main page if the user placed the Profile tile there. */
+function openProfileRecovery(){
+  var det=document.getElementById('profile-recovery')||
+    (document.querySelector?document.querySelector('details[aria-label="Your profile"]'):null);
+  if(!det)return;
+  var panel=document.getElementById('settings-panel');
+  var inPanel=!!(panel&&panel.contains&&panel.contains(det));
+  if(panel&&inPanel&&panel.hidden){
+    var openBtn=document.getElementById('settings-open');
+    if(openBtn&&openBtn.click)openBtn.click();else panel.hidden=false;
+  }else if(panel&&!inPanel&&!panel.hidden){
+    var closeBtn=document.getElementById('settings-close');
+    if(closeBtn&&closeBtn.click)closeBtn.click();else panel.hidden=true;
+  }
+  det.open=true;
+  if(det.scrollIntoView)det.scrollIntoView({behavior:'smooth',block:'start'});
+  var head=det.querySelector?det.querySelector('summary'):null;
+  if(head&&head.focus)head.focus({preventScroll:true});
 }
 function renderProfileCard(st,badges){
   var el=document.getElementById('profilecard');
@@ -2990,7 +3151,7 @@ function renderProfileCard(st,badges){
     +(viewingOther?'':'<span class="profile-photo-add" aria-hidden="true"><span class="ms">add_a_photo</span></span>');
   var photoHtml=viewingOther
     ?'<span class="profile-photo" aria-hidden="true">'+photoInner+'</span>'
-    :'<button class="profile-photo" type="button" data-profile-photo aria-label="'+(photoSrc?'Crop or change profile photo':'Upload profile photo')+'" title="'+(photoSrc?'Crop or change profile photo':'Upload profile photo')+'">'+photoInner+'</button>';
+    :'<button class="profile-photo" type="button" data-profile-photo'+(photoSrc?' aria-haspopup="dialog"':'')+' aria-label="'+(photoSrc?'Edit profile photo':'Upload profile photo')+'" title="'+(photoSrc?'Edit profile photo':'Upload profile photo')+'">'+photoInner+'</button>';
   /* Davy companion counts every enabled list, not just score-included
      categories: excluding Movies from the score shouldn't starve him. */
   var cst=computeStats(null,null,{enabledOnly:true});
@@ -3043,9 +3204,7 @@ function renderProfileCard(st,badges){
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
     +scoreBasisHtml()
-    +((!viewingOther&&photoSrc)?'<div class="profile-photo-actions"><button class="btn" type="button" data-profile-photo-crop><span class="ms" aria-hidden="true">crop</span> Crop / zoom photo</button><button class="btn" type="button" data-profile-photo-change>Change photo</button>'
-      +((typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<button class="btn" type="button" data-profile-photo-remove>Remove photo</button>':'')
-      +'</div>':'')
+    +(viewingOther?'':'<p class="profile-edit-row"><button class="btn" type="button" data-edit-profile aria-controls="profile-recovery"><span class="ms" aria-hidden="true">edit</span> Edit profile</button></p>')
     +'</details>':'')
     +(subtileShown('davy')?davyHtml:'')
     +(subtileShown('scores')?'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
@@ -3067,6 +3226,10 @@ function renderProfileCard(st,badges){
     if(_profSummary)_profSummary.addEventListener('click',function(ev){
       if(ev.target&&ev.target.closest&&ev.target.closest('[data-profile-photo]'))return;
       renderProfileCard._profileStartupOpen=false;
+    });
+    var _editProfile=el.querySelector('[data-edit-profile]');
+    if(_editProfile)_editProfile.addEventListener('click',function(){
+      if(typeof openProfileRecovery==='function')openProfileRecovery();
     });
   }
   if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
@@ -4738,6 +4901,9 @@ document.getElementById('dims').addEventListener('click',function(ev){
   }
 });
 document.getElementById('dims').addEventListener('change',function(ev){
+  /* Davy's level before this completion change, for the level-up
+     ding + confetti + congrats after the re-render. */
+  var davyLevelBefore=currentDavyLevel;
   var seasonAll=ev.target.closest('input[type=checkbox][data-season-all]');
   if(seasonAll){
     /* Toggle every episode in this season group only; other seasons
@@ -4749,7 +4915,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
         if(seasonAll.checked){progress[k]=1;stampDone(k)}
         else delete progress[k];
       });
-      save();saveMeta();render();scheduleAutoSync();
+      save();saveMeta();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();
     }
     return;
   }
@@ -4760,7 +4926,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
     if(dd){dd.entries.forEach(function(e){var k=key(uu.id,dd.id,e.id);
       if(sa.checked){progress[k]=1;stampDone(k)}
       else delete progress[k];
-    });save();saveMeta();render();scheduleAutoSync();}
+    });save();saveMeta();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();}
     return;
   }
   var cb=ev.target.closest('input[type=checkbox][data-k]');
@@ -4772,7 +4938,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
     }else{
       delete progress[k];
     }
-    save();render();scheduleAutoSync();return;
+    save();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();return;
   }
   var inp=ev.target.closest('input[data-k][data-field]');
   if(!inp)return;
@@ -4788,7 +4954,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
   }
   if(!cur.firstDate&&!cur.lastDate&&!(Number(cur.times)>=1))delete meta[k];
   else meta[k]=cur;
-  save();saveMeta();render();scheduleAutoSync();
+  save();saveMeta();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();
 });
 document.getElementById('filter').addEventListener('change',render);
 document.getElementById('search').addEventListener('input',render);
@@ -5897,6 +6063,33 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
     }catch(err){return false}
   }
   window.playDavyTheme=playDavyTheme;
+  /* Level-up ding: one bright bell strike with harmonics, synthesized
+     like every other Davy sound. Respects the Tap sound toggle (and
+     the animations toggle, via isSoundOn). Called from the checkbox
+     change that crossed the level, so autoplay policy is satisfied. */
+  function playDavyLevelUpDing(){
+    if(!isSoundOn())return false;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return false;
+      if(!audioCtx)audioCtx=new AC();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      var t=audioCtx.currentTime;
+      var master=audioCtx.createGain();
+      master.gain.value=0.2;master.connect(audioCtx.destination);
+      [[1568,0.9],[2093,0.45],[2637,0.22],[3136,0.1]].forEach(function(p){
+        var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type='sine';o.frequency.value=p[0];
+        g.gain.setValueAtTime(0,t);
+        g.gain.linearRampToValueAtTime(p[1],t+0.008);
+        g.gain.exponentialRampToValueAtTime(0.001,t+1.1);
+        o.connect(g);g.connect(master);
+        o.start(t);o.stop(t+1.15);
+      });
+      return true;
+    }catch(err){return false}
+  }
+  window.playDavyLevelUpDing=playDavyLevelUpDing;
   function triggerAnim(el,cls){
     if(!isMascotOn()||!el||!el.classList)return;
     anims.forEach(function(a){el.classList.remove(a)});
