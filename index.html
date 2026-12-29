@@ -724,7 +724,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       </details>
       <details class="setsec" id="settings-api-list-add">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
-        <p class="muted">Search public APIs for every category - movies, TV series, books, comics, short stories, video games, board games, albums, scripture, plays, and places - and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes expand by episode and albums expand by song, both with the toggle in List Controls.</p>
+        <p class="muted">Search public APIs for every category - movies, TV series, books, comics, short stories, video games, board games, albums, scripture, plays, and places - and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists), and the items you add are <strong>automatically sent to the maintainer as a GitHub issue for approval</strong> to join the shared catalog (item titles and list name only - no profile or account info). TV episodes expand by episode and albums expand by song, both with the toggle in List Controls.</p>
         <p><select id="api-add-source" aria-label="API source">
           <option value="movie">Movies (Wikidata)</option>
           <option value="tv">TV / Streaming (TVmaze)</option>
@@ -4750,6 +4750,53 @@ function apiAddNormalizeAppleAlbums(data){
       subtitle:[r.artistName,r.primaryGenreName].filter(Boolean).join(' \u00b7 '),
       genre:r.primaryGenreName||'',type:'album'})});
   return out}
+/* Items in picked that are not already in existingEntries (and not
+   repeated inside picked), using the same duplicate rule as
+   apiAddAppend. Only these newly added items are sent for approval. */
+function apiAddFreshItems(existingEntries,picked){
+  var seen={},out=[];
+  (picked||[]).forEach(function(r){
+    var title=r.type==='album'&&r.artist?r.artist+' - '+r.title:r.title;
+    var key=(r.id||'')+'|'+title.toLowerCase()+'|'+(r.year||'');
+    if(seen[key])return;seen[key]=1;
+    var dup=(existingEntries||[]).some(function(x){
+      return (r.id&&x.apiId&&r.id===x.apiId)
+        ||(String(x.title).toLowerCase()===title.toLowerCase()
+           &&(!r.year||!x.year||String(x.year)===String(r.year)))});
+    if(!dup)out.push(r)});
+  return out}
+function apiAddExistingEntries(u){
+  var out=[];(u&&u.dimensions||[]).forEach(function(d){
+    (d.entries||d.items||[]).forEach(function(e){out.push(e)})});return out}
+/* Automatically file the approval issue for an API add batch. Fire and
+   forget: the local add already succeeded, so a failure here only
+   updates the status line, never undoes the add. */
+function sendApiAddIssue(payload,msg){
+  if(!payload||!payload.items||!payload.items.length)return;
+  if(!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function')return;
+  fetch('/api/api-add-issue',{method:'POST',keepalive:true,
+    headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(res){return res.json().catch(function(){return null})
+      .then(function(data){return{ok:res.ok,data:data}})})
+    .then(function(result){
+      if(!msg)return;
+      if(result.ok&&result.data&&result.data.ok&&result.data.url
+          &&/^https:\/\/github\.com\//.test(result.data.url)){
+        msg.innerHTML=esc(msg.textContent)+' Sent for maintainer approval: '
+          +'<a href="'+esc(result.data.url)+'" target="_blank" rel="noopener">GitHub issue'
+          +(result.data.number?' #'+esc(result.data.number):'')+'</a>'
+          +(result.data.duplicate?' (already filed).':'.');
+      }else{
+        msg.textContent+=' (Could not send the approval issue; your list is still added.)';
+      }})
+    .catch(function(){if(msg)msg.textContent+=
+      ' (Could not send the approval issue; your list is still added.)'})}
+function apiAddIssuePayload(source,targetKind,targetName,catalogId,query,items){
+  return{source:source,targetKind:targetKind,targetName:targetName,
+    catalogId:catalogId||'',query:query||'',
+    items:(items||[]).map(function(r){return{title:r.title,year:r.year||null,
+      type:r.type||'',artist:r.artist||'',genre:r.genre||'',
+      subtitle:r.subtitle||'',apiId:r.id||''}})}}
 function renderApiAddTargets(recs){var sel=document.getElementById('api-add-target');if(!sel)return;
   var prev=sel.value;
   var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
@@ -4846,7 +4893,7 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
       .catch(function(){msg.textContent='Search failed; try again in a moment.'})}
   btn.addEventListener('click',search);
   qEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();search()}});
-  addBtn.addEventListener('click',function(){var sel=picked();if(!sel.length)return;var openId=null;
+  addBtn.addEventListener('click',function(){var sel=picked();if(!sel.length)return;var openId=null,issuePayload=null;
     var target=document.getElementById('api-add-target').value;
     if(target.indexOf('catalog:')===0){
       var catalog=universes.filter(function(x){return x.id===target.slice(8)})[0];
@@ -4861,19 +4908,24 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
               ||((plainDashes(e.title).toLowerCase()===plainDashes(r.title).toLowerCase()
                    ||plainDashes(e.title).toLowerCase()===plainDashes((r.artist?r.artist+' - ':'')+r.title).toLowerCase())
                   &&(!r.year||!e.year||String(e.year)===String(r.year)))})})});
+      var freshNew=apiAddFreshItems(apiAddExistingEntries(overlay),fresh);
       var n=apiAddAppend(overlay,srcEl.value,fresh);openId=saveCustom(overlay);
+      if(n)issuePayload=apiAddIssuePayload(srcEl.value,'catalog',catalog.name,catalog.id,qEl.value.trim(),freshNew);
       msg.textContent=n?('Added '+n+' item(s) to '+catalog.name+' (your local additions; shared catalog unchanged).')
         :('Already in '+catalog.name+'; nothing added (duplicates are skipped).'
           +(srcEl.value==='tv'?' For seasons & episodes, turn on TV / Streaming by episode in List Controls and expand Episodes under the series in '+catalog.name+'.':''));
     }else if(target){var l2=[];try{l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
       var u=l2.filter(function(x){return x.id===target})[0];if(!u){msg.textContent='That list is gone; pick New list.';return}
+      var fresh2=apiAddFreshItems(apiAddExistingEntries(u),sel);
       var n2=apiAddAppend(u,srcEl.value,sel);openId=saveCustom(u);
+      if(n2)issuePayload=apiAddIssuePayload(srcEl.value,'existing-list',u.name,'',qEl.value.trim(),fresh2);
       msg.textContent=n2?('Added '+n2+' item(s) to "'+u.name+'".'):'Already in "'+u.name+'"; nothing added.';
     }else{var name=titleCaseListName(nameEl.value.trim()||qEl.value.trim()||'My API List');
       nameEl.value=name;
       var nu=apiAddBuildList(name,srcEl.value,sel);openId=saveCustom(nu);
+      issuePayload=apiAddIssuePayload(srcEl.value,'new-list',nu.name,'',qEl.value.trim(),apiAddFreshItems([],sel));
       msg.textContent='Added "'+nu.name+'" ('+sel.length+' item(s)); opening it below.'}
-    renderCustom();refreshRecommend();openAddedList(openId)})})();
+    renderCustom();refreshRecommend();openAddedList(openId);sendApiAddIssue(issuePayload,msg)})})();
 document.getElementById('group-create').addEventListener('click',function(){
   var input=document.getElementById('group-name'),name=input.value.trim();
   if(!name){input.focus();return}
