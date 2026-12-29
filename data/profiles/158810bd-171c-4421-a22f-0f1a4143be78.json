@@ -15,11 +15,13 @@
     "star-wars/movies/star-wars-episode-ii-attack-of-the-clones",
     "star-wars/movies/star-wars-episode-iii-revenge-of-the-sith",
     "star-wars/movies/star-wars-episode-iv-a-new-hope",
+    "star-wars/movies/star-wars-episode-ix-the-rise-of-skywalker",
     "star-wars/movies/star-wars-episode-v-the-empire-strikes-back",
     "star-wars/movies/star-wars-episode-vi-return-of-the-jedi",
     "star-wars/movies/star-wars-episode-vii-the-force-awakens",
     "star-wars/movies/star-wars-episode-viii-the-last-jedi",
-    "star-wars/movies/star-wars-the-clone-wars"
+    "star-wars/movies/star-wars-the-clone-wars",
+    "star-wars/movies/the-mandalorian-and-grogu"
   ],
   "meta": {
     "star-wars/movies/star-wars-episode-iv-a-new-hope": {
@@ -76,6 +78,16 @@
       "firstDate": "2026-12-29",
       "lastDate": "2026-12-29",
       "times": 1
+    },
+    "star-wars/movies/star-wars-episode-ix-the-rise-of-skywalker": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "star-wars/movies/the-mandalorian-and-grogu": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
     }
   },
   "summary": [
@@ -84,8 +96,8 @@
       "domains": [
         "saga-progress"
       ],
-      "pct": 12.4,
-      "done": 11,
+      "pct": 14.6,
+      "done": 13,
       "total": 89
     },
     {
@@ -1323,5 +1335,5 @@
     }
   ],
   "submittedAt": "2026-12-25T23:07:22.378Z",
-  "updatedAt": "2026-12-29T09:07:48.346Z"
+  "updatedAt": "2026-12-29T09:07:50.341Z"
 }
