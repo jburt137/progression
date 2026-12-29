@@ -5391,8 +5391,11 @@ var PREFKEY='progression-prefs-v1', AGREEKEY='progression-agreement-v1';
 var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','james-bond','disney','pixar','studio-ghibli','nintendo','dune','narnia','psych','seinfeld','friends','x-files','countries','us-states','classic-board-games','modern-board-games','radiohead','u2','beatles','nirvana','foo-fighters','bach'];
 var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney','pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
+/* Start with the Current Profile tile on the main page (top), like the
+   Anonymous explorer header; users can remove it in Settings. */
+var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -6208,7 +6211,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
          unless this account has its own snapshot; server prefs override below */
       var _keepAuth={accountId:prefs.accountId,googleUser:prefs.googleUser,picture:prefs.picture,demoUser:prefs.demoUser};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
       Object.assign(prefs,_keepAuth);current='star-wars';applyCatalogOrder();savePrefs();
       try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify((_snap&&_snap.customLists)||[]))}catch(e){}
       if(_snap&&_snap.profileId){profileId=_snap.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
@@ -6338,6 +6341,17 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
     var pbiTargets={'Badges':1};
     function orderedTiles(){var order=prefs.tileOrder||[];return TILES.slice().sort(function(a,b){var ia=order.indexOf(a[0]),ib=order.indexOf(b[0]);if(ia===-1)ia=99;if(ib===-1)ib=99;return ia-ib})}
     function tilePos(id){return (prefs.tilePositions&&prefs.tilePositions[id])||prefs.tilePosition||'top'}
+    /* One-time (tilesVersion 4): profile tile starts on the main page.
+       Runs in placeTiles so prefs pulled from the server migrate too.
+       Removing the tile afterwards sticks, since the version stays 4. */
+    function ensureProfileTileDefault(){
+      if((prefs.tilesVersion||0)>=4)return;
+      prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'&&x!=='Your profile'&&x!=='Community'});
+      if(prefs.mainTiles.indexOf('current-profile')===-1)prefs.mainTiles.unshift('current-profile');
+      prefs.tilePositions=prefs.tilePositions||{};
+      if(!prefs.tilePositions['current-profile'])prefs.tilePositions['current-profile']='top';
+      prefs.tilesVersion=4;savePrefs();
+    }
     var picker=document.getElementById('main-tiles-picker');
     function syncPickerInputs(){
       if(!picker)return;
@@ -6347,6 +6361,7 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
       });
     }
     function placeTiles(){
+      ensureProfileTileDefault();
       var topEl=document.getElementById('main-tiles-top'),botEl=document.getElementById('main-tiles');
       var tabsEl=document.getElementById('tabs');
       if(topEl&&tabsEl){
@@ -6407,7 +6422,7 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
       if(typeof renderMyGroups==='function')renderMyGroups();
     }
     window.placeTiles=placeTiles;
-    if(prefs.tilesVersion!==3){prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Progress Domains'});prefs.tilesVersion=3;prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='Your profile'&&x!=='Community'});savePrefs()}
+    ensureProfileTileDefault();
     if(picker){
       picker.innerHTML=orderedTiles().map(function(t){
         var on=prefs.mainTiles&&prefs.mainTiles.indexOf(t[0])!==-1;
