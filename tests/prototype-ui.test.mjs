@@ -934,6 +934,24 @@ for (const label of ['What is this app?', 'function whatIsAppAtTop(pctValue,view
 }
 
 assert(html.includes("onboardingOff:false,onboardingDone:false"), 'onboarding on by default for new users');
+// Not-showing hardening: onboarding places itself on every render and
+// placeTiles re-places both new-user tiles after shuffling, so async
+// pulls / tile moves cannot strand them in a hidden container. The
+// Settings status line says why the tile is hidden when it is.
+for (const label of ['id="onboarding-status"',
+                     'profEl.parentNode.insertBefore(el,profEl.nextSibling)',
+                     'topEl2.insertBefore(el,anchorEl)',
+                     'Not showing: ', 'onboarding was finished on this account',
+                     'the tile only shows under 5%'])
+  assert(html.includes(label), `onboarding not-showing hardening: ${label}`);
+{
+  const ptStart=html.indexOf('function placeTiles()');
+  const ptEnd=html.indexOf('window.placeTiles=placeTiles',ptStart);
+  const ptBody=html.slice(ptStart,ptEnd);
+  assert(ptStart>0 && ptBody.includes("if(typeof renderWhatIsApp==='function')renderWhatIsApp();") &&
+    ptBody.includes("if(typeof renderOnboarding==='function')renderOnboarding();"),
+    'placeTiles re-places what-is-app and onboarding after every shuffle');
+}
 for (const label of ['Most popular + Davy\\u2019s favorites', 'Add Davy\\u2019s favorites',
                      'What are your interests?', 'Pick my own lists',
                      'Mark what you have already done', 'Finish onboarding'])
