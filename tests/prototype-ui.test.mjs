@@ -341,10 +341,42 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     'uploaded profile photo renders with crop/change/remove options');
   assert(card.indexOf('Overall Progression') < card.indexOf('>Marvel<') || card.includes('<strong>Overall Progression</strong>'),
     'Overall Progression item on Current Profile');
-  assert(card.includes('Movies 100%'),'category subscore chip follows inclusion');
+  assert(card.startsWith('<details class="dim" aria-label="Current Profile" open>'),
+    'Current Profile starts expanded on startup');
+  assert(card.includes('data-profile-subtile="davy" aria-label="Davy companion">'),
+    'Davy companion tile is visible but collapsed on startup');
   assert(card.includes('profile-subtile profile-identity') && card.includes('profile-scores-tile') &&
-    card.includes('Category subscores') && card.includes('Totals &amp; badges'),
-    'Current Profile sections are subtiles');
+    !card.includes('Category subscores') && !card.includes('Totals &amp; badges'),
+    'Category subscores and Totals & badges are opt-in, absent by default');
+  assert(html.includes('id="settings-profile-tiles"') && html.includes('Profile Tiles') &&
+    ['summary','davy','scores'].every(id=>html.includes('data-profile-subtile-visible="'+id+'" checked')) &&
+    html.includes('data-profile-subtile-visible="categories"> Category subscores') &&
+    html.includes('data-profile-subtile-visible="totals"> Totals &amp; badges') &&
+    html.includes('Category subscores and Totals &amp; badges are off by default; check them here to add them') &&
+    html.includes('prefs.profileSubtileVisible') && html.includes('function syncProfileTileOptions') &&
+    html.split('profileSubtileVisible:{categories:false,totals:false}').length-1===2 &&
+    html.includes("if(inner&&t[0]!=='current-profile')inner.open=false"),
+    'Settings Profile Tiles options add Category/Totals (off by default); placeTiles keeps profile expanded');
+  {
+    let pTiles=basePrefs();pTiles.profileSubtileVisible={categories:true,totals:true};
+    pTiles.profileSubtiles={davy:true};
+    let hTiles=runScore(pTiles,[marvel2]);hTiles.renderProfileCard(hTiles.computeStats(),[]);
+    const cardTiles=hTiles.els.profilecard.innerHTML;
+    assert(cardTiles.includes('Category subscores') && cardTiles.includes('Totals &amp; badges') &&
+      cardTiles.includes('Movies 100%') &&
+      (cardTiles.match(/data-profile-subtile=/g)||[]).length===5,
+      'checking Category/Totals in Settings adds both subtiles back');
+    assert(cardTiles.includes('data-profile-subtile="davy" aria-label="Davy companion">'),
+      'Davy stays collapsed on startup even if prefs saved him open');
+    let pHide=basePrefs();pHide.profileSubtileVisible={summary:false,davy:false,scores:false,categories:true,totals:true};
+    let hHide=runScore(pHide,[marvel2]);hHide.renderProfileCard(hHide.computeStats(),[]);
+    const cardHide=hHide.els.profilecard.innerHTML;
+    assert(!cardHide.includes('data-profile-subtile="summary"') &&
+      !cardHide.includes('data-profile-subtile="davy"') &&
+      !cardHide.includes('data-profile-subtile="scores"') &&
+      cardHide.includes('data-profile-subtile="categories"'),
+      'Profile Tiles options can hide summary, Davy, and scores too');
+  }
   assert(!card.includes('data-profile-scroll') && !html.includes('profile-scroll-btn') &&
     (card.match(/data-profile-auto-dir=/g)||[]).length===2 &&
     (card.match(/data-profile-jump=/g)||[]).length===2 &&
@@ -357,13 +389,13 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('.cardstats.profile-scores.auto-scrolling{scroll-snap-type:none}') &&
     html.includes("matchMedia('(hover: hover)')"),
     'icon-only arrows plus Home/End jumps; auto-scroll disables scroll-snap and gates hover-pause');
-  assert((card.match(/data-profile-subtile=/g)||[]).length===5 &&
-    (card.match(/class="secchev"/g)||[]).length>=6 &&
+  assert((card.match(/data-profile-subtile=/g)||[]).length===3 &&
+    (card.match(/class="secchev"/g)||[]).length>=4 &&
     card.includes('data-profile-subtile="summary"') && card.includes('data-profile-subtile="davy"') &&
     card.includes('data-profile-subtile="scores"') &&
-    card.includes('data-profile-subtile="categories"') && card.includes('data-profile-subtile="totals"') &&
-    html.includes('prefs.profileSubtiles') && html.includes("addEventListener('toggle'"),
-    'every Current Profile subtile is collapsible with an expansion arrow and remembered state');
+    html.includes('prefs.profileSubtiles') && html.includes("addEventListener('toggle'") &&
+    html.includes('renderProfileCard._davyStartupClosed'),
+    'default Current Profile subtiles are collapsible with expansion arrows; Davy startup-collapsed guard present');
   // Davy companion: derived XP/stats — Mind books, Heart movies/TV,
   // Rhythm albums; nothing stored, tap reuses Davy reactions/sounds.
   const davy0=h.davyCompanion({},0,0);
