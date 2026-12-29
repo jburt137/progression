@@ -1663,11 +1663,11 @@ function displayDimensions(u){
    Results cache in localStorage, so each album/work is fetched once;
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
-var MB_CACHE_KEY='progression-musicbrainz-tracks-v5'; /* v5: drop not-found entries cached when the proxy 404d classical works (Apple/iTunes rate-limits Cloudflare's shared egress IPs, so St John Passion showed no movements) before the client learned to retry direct from the browser */
+var MB_CACHE_KEY='progression-musicbrainz-tracks-v6'; /* v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
 var MB_USER_AGENT='Progression/0.1.8 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
-var MB_FALLBACK_TTL_MS=24*60*60*1000; /* constituent-only fallback retries next day */
+var MB_FALLBACK_TTL_MS=60*60*1000; /* constituent-only fallback retries within the hour, not next day */
 var mbCache=null,mbQueue=null,mbLastAt=0,openSublists={};
 function mbSlug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'track'}
 function mbArtistAlbum(u,e){
@@ -2312,7 +2312,7 @@ function mbFetchTracks(artist,album,year,opts){
       });
   }
   if(!proxyBase)return direct();
-  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=5';
+  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=6'; /* v6 busts CDN-cached constituent-only fallbacks */
   return spaced(url,{Accept:'application/json'}).then(function(res){
     /* Classical proxy 404 is not proof of absence: Apple/iTunes
        rate-limits Cloudflare's shared egress IPs, so the dedicated-
@@ -2324,6 +2324,18 @@ function mbFetchTracks(artist,album,year,opts){
     if(!res.ok)throw new Error('proxy '+res.status);
     return res.json();
   }).then(function(data){
+    /* Degraded success is still degraded: when Apple/MusicBrainz fail
+       server-side (Cloudflare egress rate limits), the proxy returns
+       only the Open Opus constituents (Partitas: 6 works, not their
+       40 movements). Retry direct from this browser, where the same
+       Apple lookup succeeds, and keep whichever list is longer. */
+    if(kind==='classical'&&data&&data.ok&&data.source==='Open Opus'&&
+       Array.isArray(data.tracks)&&data.tracks.length){
+      return direct().then(function(directData){
+        return (directData&&Array.isArray(directData.tracks)&&
+          directData.tracks.length>data.tracks.length)?directData:data;
+      }).catch(function(){return data});
+    }
     if(data&&data.ok&&Array.isArray(data.tracks))return data;
     if(data&&data.notFound)return data;
     throw new Error('proxy bad response');
