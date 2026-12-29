@@ -481,6 +481,22 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
         <p class="muted" id="upload-msg" role="status"></p>
         <div id="custom-lists"></div>
       </details>
+      <details class="setsec" id="settings-api-list-add">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
+        <p class="muted">Search public APIs for specific albums, TV series, or books and add them to a list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
+        <p><select id="api-add-source" aria-label="API source">
+          <option value="tv">TV series (TVmaze)</option>
+          <option value="album">Albums (MusicBrainz)</option>
+          <option value="book">Books (Open Library)</option>
+        </select>
+        <input type="search" id="api-add-q" placeholder="Search… (e.g. Star Trek, OK Computer, Dune)" aria-label="API search" style="padding:8px;min-width:min(320px,70%)">
+        <button class="btn" type="button" id="api-add-search"><span class="ms" aria-hidden="true">search</span> Search</button></p>
+        <div id="api-add-results" aria-live="polite"></div>
+        <p><label>List name <input type="text" id="api-add-name" placeholder="My API list" maxlength="80" style="padding:8px"></label>
+        <label>Add to <select id="api-add-target"><option value="">New list</option></select></label>
+        <button class="btn" type="button" id="api-add-add" disabled><span class="ms" aria-hidden="true">add</span> Add selected</button></p>
+        <p class="muted" id="api-add-msg" role="status"></p>
+      </details>
     </details>
     <details class="setsec" id="settings-appearance-ui">
       <summary><span class="sum-title"><span class="ms" aria-hidden="true">palette</span> Appearance &amp; UI</span></summary>
@@ -2678,6 +2694,75 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
     var f=document.getElementById('upload-file').files[0];
     if(f){var r=new FileReader();r.onload=function(){done(r.result)};r.readAsText(f)}
     else done(document.getElementById('upload-paste').value)})})();
+
+
+/* API List Add: search TVmaze / MusicBrainz / Open Library via
+   /api/api-search and add picked results to a custom (local/group)
+   list. Entries keep their type (tv/album/book) so the by-episode /
+   by-song toggles expand them like catalog entries. Album titles are
+   stored "Artist — Album" so the songs lookup finds the artist. */
+var apiAddResults=[];
+function apiAddDimName(source){return source==='tv'?'TV / Streaming':source==='album'?'Albums':'Books'}
+function apiAddDomain(source){return source==='tv'?'tv-progress':source==='album'?'music-rock':'saga-progress'}
+function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' \u2014 '+r.title:r.title;
+  return{id:slugify(title)+'-'+(i+1),title:title,year:r.year||null,type:r.type||'item',order:i+1,apiId:r.id}}
+function apiAddBuildList(name,source,picked){
+  return{id:'custom-'+slugify(name),name:name,
+    description:'Added with API List Add (local/group only).',
+    domains:[apiAddDomain(source)],
+    dimensions:[{id:slugify(apiAddDimName(source)),name:apiAddDimName(source),
+      entries:picked.map(apiAddEntry)}],custom:true}}
+function apiAddAppend(u,source,picked){
+  var dimName=apiAddDimName(source);
+  var dim=(u.dimensions||[]).filter(function(d){return d.name===dimName})[0];
+  if(!dim){dim={id:slugify(dimName),name:dimName,entries:[]};u.dimensions.push(dim)}
+  dim.entries=dim.entries||dim.items||[];
+  var have={};dim.entries.forEach(function(e){have[(e.apiId||'')+'|'+String(e.title).toLowerCase()]=1});
+  var added=0;
+  picked.forEach(function(r){var e=apiAddEntry(r,dim.entries.length);
+    if(have[(e.apiId||'')+'|'+e.title.toLowerCase()])return;
+    dim.entries.push(e);added++});
+  dim.entries.forEach(function(e,i){e.order=i+1});
+  return added}
+function renderApiAddTargets(){var sel=document.getElementById('api-add-target');if(!sel)return;
+  var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
+  sel.innerHTML='<option value="">New list</option>'+l.map(function(u){
+    return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>'}).join('')}
+(function(){var btn=document.getElementById('api-add-search');if(!btn)return;renderApiAddTargets();
+  var qEl=document.getElementById('api-add-q'),srcEl=document.getElementById('api-add-source'),
+      resEl=document.getElementById('api-add-results'),msg=document.getElementById('api-add-msg'),
+      addBtn=document.getElementById('api-add-add'),nameEl=document.getElementById('api-add-name');
+  function picked(){return apiAddResults.filter(function(r,i){
+    var c=resEl.querySelector('[data-api-pick="'+i+'"]');return c&&c.checked})}
+  function syncAdd(){addBtn.disabled=!picked().length}
+  function search(){var q=qEl.value.trim();if(q.length<2){msg.textContent='Type at least 2 characters to search.';return}
+    msg.textContent='Searching\u2026';resEl.innerHTML='';apiAddResults=[];syncAdd();
+    fetch('/api/api-search?source='+encodeURIComponent(srcEl.value)+'&q='+encodeURIComponent(q))
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(function(d){apiAddResults=d.results||[];
+        if(!nameEl.value)nameEl.value=q;
+        resEl.innerHTML=apiAddResults.length?apiAddResults.map(function(r,i){
+          return '<label class="checkline"><input type="checkbox" data-api-pick="'+i+'"> <span>'
+            +esc(r.type==='album'&&r.artist?r.artist+' \u2014 '+r.title:r.title)
+            +(r.year?' ('+r.year+')':'')
+            +(r.subtitle?' <span class="muted">'+esc(r.subtitle)+'</span>':'')+'</span></label>'}).join('')
+          +'<p class="muted">Source: '+esc(d.credit||'')+'</p>'
+          :'<p class="muted">No results. Try another search.</p>';
+        msg.textContent=apiAddResults.length?apiAddResults.length+' result(s); check the ones to add.':'';
+        resEl.querySelectorAll('[data-api-pick]').forEach(function(c){c.addEventListener('change',syncAdd)})})
+      .catch(function(){msg.textContent='Search failed; try again in a moment.'})}
+  btn.addEventListener('click',search);
+  qEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();search()}});
+  addBtn.addEventListener('click',function(){var sel=picked();if(!sel.length)return;
+    var target=document.getElementById('api-add-target').value;
+    if(target){var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
+      var u=l.filter(function(x){return x.id===target})[0];if(!u){msg.textContent='That list is gone; pick New list.';return}
+      var n=apiAddAppend(u,srcEl.value,sel);saveCustom(u);
+      msg.textContent=n?('Added '+n+' item(s) to "'+u.name+'".'):'Already in "'+u.name+'"; nothing added.';
+    }else{var name=nameEl.value.trim()||qEl.value.trim()||'My API list';
+      var nu=apiAddBuildList(name,srcEl.value,sel);saveCustom(nu);
+      msg.textContent='Added "'+nu.name+'" ('+sel.length+' item(s)) locally; it is on your main page now.'}
+    renderCustom();renderApiAddTargets();render()})})();
 
 document.getElementById('group-create').addEventListener('click',function(){
   var input=document.getElementById('group-name'),name=input.value.trim();
