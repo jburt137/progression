@@ -4,7 +4,11 @@
    - tv:     TVmaze shows (CC BY-SA 4.0, credited in the client)
    - album:  MusicBrainz release-groups (core data CC0; ~1 req/s, UA)
    - book:   Open Library works
-   Not an open proxy: only source/q accepted, only the three fixed
+   - boardgame: The Board Game Database (free, no key), falling back
+     to Wikidata (CC0) search restricted to items with a BoardGameGeek
+     ID if the primary fails or finds nothing. BoardGameGeek's own API
+     needs a registered-app token since 2025, so it is not used.
+   Not an open proxy: only source/q accepted, only the fixed
    searches below, results normalized to {id,title,year,subtitle,type}.
    Cached a day. */
 const USER_AGENT = 'Progression/0.1.5 ( https://progressionapp.pages.dev/ )';
@@ -46,6 +50,46 @@ export function normalizeBooks(data) {
     title: d.title, year: yearOf(d.first_publish_year),
     subtitle: (d.author_name || []).slice(0, 2).join(', '), type: 'book' }));
 }
+export function normalizeBoardGames(data) {
+  const rows = data && Array.isArray(data.data) ? data.data : [];
+  return rows.slice(0, 20).filter(g => g && g.name && (g.slug || g.id)).map(g => {
+    const pl = g.players || {};
+    const players = pl.min && pl.max
+      ? (pl.min === pl.max ? pl.min + ' players' : pl.min + '\u2013' + pl.max + ' players') : '';
+    return { id: 'bgdb-' + (g.slug || g.id), title: g.name,
+      year: yearOf(g.yearPublished),
+      subtitle: [g.kind === 'expansion' ? 'Expansion' : '', players].filter(Boolean).join(' \u00b7 '),
+      type: 'board game' };
+  });
+}
+export function normalizeWikidataBoardGames(data, q) {
+  const rows = data && data.results && Array.isArray(data.results.bindings)
+    ? data.results.bindings : [];
+  const seen = new Set(); const out = [];
+  for (const b of rows) {
+    const uri = b && b.item && b.item.value || '';
+    const qid = uri.split('/').pop();
+    const title = b && b.itemLabel && b.itemLabel.value;
+    if (!qid || !title || seen.has(qid)) continue;
+    seen.add(qid);
+    out.push({ id: 'wikidata-' + qid, title, year: yearOf(b.year && b.year.value),
+      subtitle: 'Board game', type: 'board game' });
+  }
+  const needle = String(q || '').trim().toLowerCase();
+  const rank = t => { const x = t.toLowerCase();
+    return x === needle ? 0 : x.startsWith(needle) ? 1 : x.includes(needle) ? 2 : 3; };
+  return out.sort((a, b) => rank(a.title) - rank(b.title)).slice(0, 20);
+}
+function wikidataBoardGameUrl(q) {
+  const safe = q.replace(/["\\]/g, ' ');
+  const sparql = 'SELECT ?item ?itemLabel ?year WHERE { SERVICE wikibase:mwapi { '
+    + 'bd:serviceParam wikibase:endpoint "www.wikidata.org"; wikibase:api "Search"; '
+    + 'mwapi:srsearch "' + safe + ' haswbstatement:P2339"; mwapi:srlimit "20". '
+    + '?item wikibase:apiOutputItem mwapi:title. } '
+    + 'OPTIONAL { ?item wdt:P577|wdt:P571 ?date. BIND(YEAR(?date) AS ?year) } '
+    + 'SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } LIMIT 20';
+  return 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(sparql);
+}
 const SOURCES = {
   tv: q => ({ url: 'https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(q), norm: normalizeTv, credit: 'TVmaze' }),
   album: q => ({ url: 'https://musicbrainz.org/ws/2/release-group/?query=' +
@@ -53,28 +97,43 @@ const SOURCES = {
     norm: normalizeAlbums, credit: 'MusicBrainz', slow: true }),
   book: q => ({ url: 'https://openlibrary.org/search.json?title=' + encodeURIComponent(q) +
       '&limit=20&fields=key,title,author_name,first_publish_year',
-    norm: normalizeBooks, credit: 'Open Library' })
+    norm: normalizeBooks, credit: 'Open Library' }),
+  boardgame: q => ({ attempts: [
+    { url: 'https://api.theboardgamedb.com/v1/search?q=' + encodeURIComponent(q) + '&limit=20',
+      norm: normalizeBoardGames, credit: 'The Board Game Database' },
+    { url: wikidataBoardGameUrl(q), norm: normalizeWikidataBoardGames,
+      credit: 'Wikidata', accept: 'application/sparql-results+json' } ] })
 };
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const source = clean(url.searchParams.get('source') || '', 20);
   const q = clean(url.searchParams.get('q') || '', 120);
-  if (!SOURCES[source] || q.length < 2) return json(400, { error: 'source (tv|album|book) and q (2+ chars) required' });
+  if (!SOURCES[source] || q.length < 2) return json(400, { error: 'source (tv|album|book|boardgame) and q (2+ chars) required' });
   const spec = SOURCES[source](q);
+  const attempts = spec.attempts || [spec];
   const run = async () => {
-    if (spec.slow) { const wait = Math.max(0, lastAt + 1100 - Date.now());
-      if (wait) await new Promise(r => setTimeout(r, wait)); }
-    lastAt = Date.now();
-    let res = await fetch(spec.url, { headers: { 'user-agent': USER_AGENT, accept: 'application/json' } });
-    if ((res.status === 503 || res.status === 429) && spec.slow) {
-      await new Promise(r => setTimeout(r, 1200)); lastAt = Date.now();
-      res = await fetch(spec.url, { headers: { 'user-agent': USER_AGENT, accept: 'application/json' } });
+    let lastError = null;
+    for (const attempt of attempts) {
+      try {
+        if (spec.slow) { const wait = Math.max(0, lastAt + 1100 - Date.now());
+          if (wait) await new Promise(r => setTimeout(r, wait)); }
+        lastAt = Date.now();
+        const headers = { 'user-agent': USER_AGENT, accept: attempt.accept || 'application/json' };
+        let res = await fetch(attempt.url, { headers });
+        if ((res.status === 503 || res.status === 429) && spec.slow) {
+          await new Promise(r => setTimeout(r, 1200)); lastAt = Date.now();
+          res = await fetch(attempt.url, { headers });
+        }
+        if (!res.ok) throw new Error('upstream ' + res.status);
+        const results = attempt.norm(await res.json(), q);
+        if (results.length || attempt === attempts[attempts.length - 1])
+          return { results, credit: attempt.credit };
+      } catch (e) { lastError = e; }
     }
-    if (!res.ok) throw new Error('upstream ' + res.status);
-    return spec.norm(await res.json());
+    throw lastError || new Error('upstream');
   };
   try {
-    const results = await (chain = chain.then(run, run));
-    return json(200, { source, credit: spec.credit, results }, true);
+    const { results, credit } = await (chain = chain.then(run, run));
+    return json(200, { source, credit, results }, true);
   } catch (e) { return json(502, { error: 'Search failed upstream; try again.' }); }
 }
