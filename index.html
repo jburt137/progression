@@ -330,7 +330,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
         <label class="checkline"><input type="checkbox" id="select-all-lists"> <span>Select all lists <span class="muted" id="select-all-lists-count"></span></span></label>
         <label class="checkline"><input type="checkbox" id="select-all-sublists"> <span>Select all sublists (every list) <span class="muted" id="select-all-sublists-count"></span></span></label>
         <label class="checkline"><input type="checkbox" id="pref-show-empty-lists"> <span>Show empty lists / sublists (e.g. Marvel Short Stories)</span></label>
-        <label class="checkline"><input type="checkbox" id="pref-albums-by-song"> <span>Albums by song (song sublist under each album)</span></label>
+        <label class="checkline"><input type="checkbox" id="pref-albums-by-song"> <span>Albums by song (loads each album’s songs from MusicBrainz)</span></label>
         <label class="checkline"><input type="checkbox" id="pref-books-by-chapter"> <span>Books by chapter (chapter sublist under each book)</span></label>
         <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
         <p><input type="search" id="catalog-filter" placeholder="Search lists to add… (e.g. Radiohead, Bach, Saga)" aria-label="Search lists to add" style="width:100%;padding:8px"></p><div id="catalog-enabled"></div>
@@ -841,27 +841,218 @@ function displayDimensions(u){
 }
 /* Entry sublists: albums by song, books by chapter.
    Real data: entry.tracks / entry.chapters / entry.subitems = [{id,title}].
-   Without data the sublist still shows (empty) when its toggle is on. */
+   Albums without contributed tracks fetch their tracklist from
+   MusicBrainz (no API key; core data CC0) when the Songs sublist is
+   first expanded, via /api/musicbrainz (the Pages Function sends the
+   identifying User-Agent browsers cannot set, and spaces upstream
+   calls to ~1/second). Results cache in localStorage, so each album
+   is fetched once; checking songs uses the usual progress keys
+   catalog/dimension/entry/track. */
+var MB_CACHE_KEY='progression-musicbrainz-tracks-v1';
+var MB_USER_AGENT='Progression/0.1.3 ( https://progressionapp.pages.dev/ )';
+var MB_MIN_INTERVAL_MS=1100;
+var MB_NOT_FOUND_TTL_MS=7*24*60*60*1000;
+var mbCache=null,mbQueue=null,mbLastAt=0,openSublists={};
+function mbSlug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'track'}
+function mbArtistAlbum(u,e){
+  var artist=e.artist||'',album=e.title||'';
+  var split=album.split(/\s+[\u2014\u2013]\s+/);
+  if(!artist&&split.length>1){artist=split[0];album=split.slice(1).join(' - ')}
+  if(!artist)artist=String(u.name||'').replace(/,\s*Band$/i,'');
+  return {artist:String(artist).trim(),album:String(album).trim(),year:e.year||null};
+}
+function mbCacheKey(artist,album){return mbSlug(artist)+'|'+mbSlug(album)}
+function mbCacheLoad(){
+  if(mbCache)return mbCache;
+  mbCache={};
+  try{
+    if(typeof localStorage!=='undefined'&&localStorage.getItem){
+      var raw=JSON.parse(localStorage.getItem(MB_CACHE_KEY)||'{}');
+      if(raw&&typeof raw==='object')mbCache=raw;
+    }
+  }catch(err){}
+  return mbCache;
+}
+function mbCacheStore(cacheKey,value){
+  mbCacheLoad()[cacheKey]=value;
+  try{localStorage.setItem(MB_CACHE_KEY,JSON.stringify(mbCache))}catch(err){}
+}
+function mbCached(u,e){
+  var aa=mbArtistAlbum(u,e),hit=mbCacheLoad()[mbCacheKey(aa.artist,aa.album)];
+  if(!hit)return null;
+  if(hit.notFound&&Date.now()-(hit.fetchedAt||0)>MB_NOT_FOUND_TTL_MS)return null;
+  return hit;
+}
+function mbNormalizeTracks(release){
+  var tracks=[];
+  ((release&&release.media)||[]).forEach(function(medium,mediumIndex){
+    (medium.tracks||[]).forEach(function(track){
+      var title=track.title||(track.recording&&track.recording.title)||'';
+      if(!title)return;
+      var position=Number(track.position)||tracks.length+1;
+      tracks.push({id:mbSlug(title)+'-'+(mediumIndex+1)+'-'+position,title:title,
+        position:position,disc:mediumIndex+1,lengthMs:Number(track.length)||null});
+    });
+  });
+  return tracks;
+}
+function mbPickRelease(releases,year){
+  var usable=(releases||[]).filter(function(r){return r&&r.id&&r['track-count']>0});
+  if(!usable.length)return null;
+  var wanted=Number(year)||null;
+  return usable.slice().sort(function(a,b){
+    var scoreDiff=(Number(b.score)||0)-(Number(a.score)||0);
+    if(Math.abs(scoreDiff)>5)return scoreDiff;
+    var official=function(r){return r.status==='Official'?0:1};
+    if(official(a)!==official(b))return official(a)-official(b);
+    var yearOf=function(r){return Number(String(r.date||'').slice(0,4))||null};
+    if(wanted){
+      var am=yearOf(a)===wanted?0:1,bm=yearOf(b)===wanted?0:1;
+      if(am!==bm)return am-bm;
+    }
+    var ad=String(a.date||'9999'),bd=String(b.date||'9999');
+    if(ad!==bd)return ad<bd?-1:1;
+    return scoreDiff;
+  })[0];
+}
+/* Serial queue spacing every MusicBrainz-bound request ~1.1s apart,
+   per MusicBrainz rate-limit etiquette. opts: {fetchFn,intervalMs,
+   proxyBase} exist for tests. Resolves {tracks,releaseId,sourceUrl}
+   or {notFound:true}; rejects on network/upstream failure. */
+function mbFetchTracks(artist,album,year,opts){
+  opts=opts||{};
+  var fetchFn=opts.fetchFn||(typeof fetch!=='undefined'?fetch:null);
+  if(!fetchFn)return Promise.reject(new Error('fetch unavailable'));
+  var interval=opts.intervalMs!=null?opts.intervalMs:MB_MIN_INTERVAL_MS;
+  var proxyBase=opts.proxyBase!=null?opts.proxyBase:'/api/musicbrainz';
+  function spaced(url,headers){
+    var run=(mbQueue||Promise.resolve()).then(function(){
+      var wait=mbLastAt+interval-Date.now();
+      return (wait>0?new Promise(function(r){setTimeout(r,wait)}):Promise.resolve())
+        .then(function(){mbLastAt=Date.now();return fetchFn(url,{headers:headers||{}})});
+    });
+    mbQueue=run.then(function(){},function(){});
+    return run;
+  }
+  function direct(){
+    var q='release:"'+album.replace(/"/g,'')+'" AND artist:"'+artist.replace(/"/g,'')+'"';
+    var headers={'User-Agent':MB_USER_AGENT,Accept:'application/json'};
+    return spaced('https://musicbrainz.org/ws/2/release/?query='+encodeURIComponent(q)+'&fmt=json&limit=10',headers)
+      .then(function(res){if(!res.ok)throw new Error('MusicBrainz search '+res.status);return res.json()})
+      .then(function(search){
+        var release=mbPickRelease(search.releases,year);
+        if(!release)return {notFound:true,tracks:[]};
+        return spaced('https://musicbrainz.org/ws/2/release/'+encodeURIComponent(release.id)+'?inc=recordings&fmt=json',headers)
+          .then(function(res){if(!res.ok)throw new Error('MusicBrainz release '+res.status);return res.json()})
+          .then(function(full){
+            var tracks=mbNormalizeTracks(full);
+            return tracks.length?{tracks:tracks,releaseId:release.id,
+              sourceUrl:'https://musicbrainz.org/release/'+release.id}:{notFound:true,tracks:[]};
+          });
+      });
+  }
+  if(!proxyBase)return direct();
+  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'');
+  return spaced(url,{Accept:'application/json'}).then(function(res){
+    if(res.status===404)return {notFound:true,tracks:[]};
+    if(!res.ok)throw new Error('proxy '+res.status);
+    return res.json();
+  }).then(function(data){
+    if(data&&data.ok&&Array.isArray(data.tracks))return data;
+    if(data&&data.notFound)return data;
+    throw new Error('proxy bad response');
+  }).catch(function(err){
+    /* Local preview / no Pages Function: go direct to MusicBrainz.
+       (Browsers ignore the User-Agent header; the proxy is the
+       etiquette-correct path in production.) */
+    if(err&&/proxy (404|405|501)/.test(err.message)||err instanceof TypeError)return direct();
+    throw err;
+  });
+}
+function mbLoadSongs(details){
+  if(!details||details.dataset.mbState==='loading'||details.dataset.mbState==='done')return;
+  var artist=details.dataset.mbArtist,album=details.dataset.mbAlbum;
+  var year=details.dataset.mbYear?Number(details.dataset.mbYear):null;
+  var base=details.dataset.sublistKey;
+  var status=details.querySelector('[data-mb-status]');
+  details.dataset.mbState='loading';
+  if(status)status.textContent='Loading songs from MusicBrainz\u2026';
+  mbFetchTracks(artist,album,year).then(function(result){
+    var value=result.notFound
+      ?{notFound:true,tracks:[],fetchedAt:Date.now()}
+      :{tracks:result.tracks,releaseId:result.releaseId||null,
+        sourceUrl:result.sourceUrl||null,fetchedAt:Date.now()};
+    mbCacheStore(mbCacheKey(artist,album),value);
+    details.dataset.mbState='done';
+    var body=details.querySelector('[data-mb-body]');
+    if(body)body.innerHTML=mbSongsBodyHtml(base,value);
+    var count=details.querySelector('[data-mb-count]');
+    if(count&&value.tracks.length){
+      var done=value.tracks.filter(function(c){return progress[base+'/'+c.id]}).length;
+      count.textContent='\u00b7 '+done+' / '+value.tracks.length;
+    }
+  }).catch(function(){
+    details.dataset.mbState='error';
+    if(status)status.innerHTML='Could not load songs from MusicBrainz. '+
+      '<button type="button" class="btn" data-mb-retry>Retry</button>';
+  });
+}
+function mbTrackLength(ms){
+  if(!ms)return '';
+  var s=Math.round(ms/1000);
+  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+function mbSongsBodyHtml(base,cached){
+  if(!cached||!cached.tracks||!cached.tracks.length)
+    return '<p class="empty" data-mb-status>No tracklist found on MusicBrainz for this album yet.</p>';
+  var multiDisc=cached.tracks.some(function(c){return c.disc>1});
+  var list='<ul>'+cached.tracks.map(function(c){
+      var k=base+'/'+c.id;
+      var num=(multiDisc?c.disc+'-':'')+(c.position||'')+'. ';
+      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+(c.title||c.id))+'</label></div><span class="year">'+esc(mbTrackLength(c.lengthMs))+'</span></li>';
+    }).join('')+'</ul>';
+  var credit='<p class="muted" style="margin:4px 0 0">Tracklist: '+
+    (cached.sourceUrl?'<a href="'+esc(cached.sourceUrl)+'" target="_blank" rel="noopener">MusicBrainz</a>':'MusicBrainz')+'</p>';
+  return list+credit;
+}
 function entrySublist(u,dim,e){
   var kind=null,label='',items=null;
-  if(Array.isArray(e.tracks)||e.type==='album'||dim.id==='albums'||e._dimId==='albums'){kind='songs';label='Songs';items=e.tracks}
+  var dimId=e._dimId||dim.id;
+  if(Array.isArray(e.tracks)||e.type==='album'||/album/.test(dimId)){kind='songs';label='Songs';items=e.tracks}
   else if(Array.isArray(e.chapters)||e.type==='book'||dim.id==='books'||e._dimId==='books'){kind='chapters';label='Chapters';items=e.chapters}
   else if(Array.isArray(e.subitems)){kind='subitems';label='Sublist';items=e.subitems}
   if(!kind)return null;
   var on=(typeof prefs!=='undefined'&&prefs)&&((kind==='songs'&&prefs.albumsBySong)||(kind==='chapters'&&prefs.booksByChapter)||kind==='subitems');
   if(!on)return null;
-  return {kind:kind,label:label,items:Array.isArray(items)?items:[]};
+  var sub={kind:kind,label:label,items:Array.isArray(items)?items:[],musicbrainz:null};
+  if(kind==='songs'&&!sub.items.length){
+    var cached=mbCached(u,e);
+    if(cached&&cached.tracks&&cached.tracks.length){sub.items=cached.tracks;sub.musicbrainz=cached}
+    else if(cached&&cached.notFound){sub.musicbrainz=cached}
+    else sub.musicbrainz='pending';
+  }
+  return sub;
 }
 function entrySublistHtml(u,dim,e){
   var sub=entrySublist(u,dim,e);if(!sub)return '';
   var base=key(u.id,e._dimId||dim.id,e.id);
   var done=sub.items.filter(function(c){return progress[base+'/'+c.id]}).length;
-  var body=sub.items.length?'<ul>'+sub.items.map(function(c){
-      var k=base+'/'+c.id;
-      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(c.title||c.id)+'</label></div><span class="year">'+(c.year||'')+'</span></li>';
-    }).join('')+'</ul>'
-    :'<p class="empty">No '+sub.label.toLowerCase()+' added yet; this sublist is waiting for its first contribution.</p>';
-  return '<details class="sublist" style="margin:2px 0 6px 28px"><summary>'+esc(sub.label)+' <span class="muted">\u00b7 '+done+' / '+sub.items.length+'</span></summary>'+body+'</details>';
+  var body,attrs=' data-sublist-key="'+esc(base)+'"';
+  if(sub.kind==='songs'&&sub.musicbrainz==='pending'){
+    var aa=mbArtistAlbum(u,e);
+    attrs+=' data-mb-artist="'+esc(aa.artist)+'" data-mb-album="'+esc(aa.album)+'"'+(aa.year?' data-mb-year="'+esc(aa.year)+'"':'');
+    body='<div data-mb-body><p class="empty" data-mb-status>Expand to load songs from MusicBrainz\u2026</p></div>';
+  }else if(sub.kind==='songs'&&sub.musicbrainz){
+    body='<div data-mb-body>'+mbSongsBodyHtml(base,sub.musicbrainz)+'</div>';
+  }else{
+    body=sub.items.length?'<ul>'+sub.items.map(function(c){
+        var k=base+'/'+c.id;
+        return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(c.title||c.id)+'</label></div><span class="year">'+(c.year||'')+'</span></li>';
+      }).join('')+'</ul>'
+      :'<p class="empty">No '+sub.label.toLowerCase()+' added yet; this sublist is waiting for its first contribution.</p>';
+  }
+  var count=sub.musicbrainz==='pending'?'':' \u00b7 '+done+' / '+sub.items.length;
+  return '<details class="sublist" style="margin:2px 0 6px 28px"'+attrs+(openSublists[base]?' open':'')+'><summary>'+esc(sub.label)+' <span class="muted" data-mb-count>'+count+'</span></summary>'+body+'</details>';
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -2151,6 +2342,21 @@ document.getElementById('dims').addEventListener('click',function(ev){
   if(sortState.dim===dk&&sortState.col===col){sortState.dir=sortState.dir===1?-1:1}
   else{sortState={dim:dk,col:col,dir:1}}
   render();
+});
+/* Albums by song: expanding a Songs sublist lazily loads its
+   MusicBrainz tracklist (cached after first load); open sublists
+   stay open across re-renders, e.g. after checking a song. */
+document.getElementById('dims').addEventListener('toggle',function(ev){
+  var d=ev.target.closest?ev.target.closest('details.sublist[data-sublist-key]'):null;
+  if(!d)return;
+  if(d.open){openSublists[d.dataset.sublistKey]=1;if(d.dataset.mbArtist)mbLoadSongs(d)}
+  else delete openSublists[d.dataset.sublistKey];
+},true);
+document.getElementById('dims').addEventListener('click',function(ev){
+  var retry=ev.target.closest('[data-mb-retry]');
+  if(!retry)return;
+  var d=retry.closest('details.sublist[data-mb-artist]');
+  if(d){d.dataset.mbState='';mbLoadSongs(d)}
 });
 document.getElementById('dims').addEventListener('change',function(ev){
   var sa=ev.target.closest('input[type=checkbox][data-select-all]');
