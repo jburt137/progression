@@ -306,6 +306,18 @@ details.dim[aria-label='Current Profile']>summary.sechead .secchev{flex:none}
 .profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0}
 .profile-subtile-head h3{margin:0;font-size:1rem;display:inline-flex;align-items:center;gap:7px;min-width:0}
 .profile-subtile-head h3 .ms{color:var(--steel)}
+details.profile-subtile>summary.profile-subtile-head{cursor:pointer;list-style:none;margin-bottom:0;-webkit-tap-highlight-color:transparent}
+details.profile-subtile>summary.profile-subtile-head::-webkit-details-marker{display:none}
+details.profile-subtile[open]>summary.profile-subtile-head{margin-bottom:8px}
+details.profile-subtile>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
+details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
+.profile-auto-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;min-width:0}
+.profile-auto-row .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}
+.profile-auto-dir{display:inline-flex;gap:6px;flex:none}
+.profile-auto-dir .btn{min-height:38px;padding:4px 12px;border-radius:999px}
+.profile-auto-dir .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme='dark'] .profile-auto-dir .btn[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+.profile-auto-row .profile-scroll-btns{margin-left:auto}
 .profile-identity .who{font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
 .profile-identity .where{color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
 .profile-basis{margin:8px 0 0;color:var(--dim);overflow-wrap:anywhere}
@@ -1868,6 +1880,16 @@ function computeBadges(st){
    holding auto-scrolls until release. Buttons disable at either end. */
 function wireProfileScoreScroll(root){
   if(!root||!root.querySelector||!root.querySelectorAll)return;
+  /* Collapsible subtiles: remember each one's open/closed state. */
+  root.querySelectorAll('details[data-profile-subtile]').forEach(function(d){
+    d.addEventListener('toggle',function(){
+      if(typeof prefs==='undefined'||!prefs)return;
+      prefs.profileSubtiles=prefs.profileSubtiles||{};
+      prefs.profileSubtiles[d.getAttribute('data-profile-subtile')]=!!d.open;
+      if(typeof savePrefs==='function')savePrefs();
+      if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+    });
+  });
   var strip=root.querySelector('#profile-scores');
   var btns=root.querySelectorAll('[data-profile-scroll]');
   if(!strip||!btns.length)return;
@@ -1911,6 +1933,63 @@ function wireProfileScoreScroll(root){
   });
   strip.addEventListener('scroll',update,{passive:true});
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(update);else update();
+  /* Optional hands-free auto-scroll, left or right (toggle + direction
+     buttons, persisted in prefs). Wraps around at either end, pauses
+     while the user is touching/hovering/focusing the strip or the
+     subtile is collapsed, and stays off under reduced-motion. */
+  var autoCb=root.querySelector('#profile-score-auto');
+  var dirBtns=root.querySelectorAll('[data-profile-auto-dir]');
+  var autoDir=(typeof prefs!=='undefined'&&prefs&&Number(prefs.profileScoreAutoDir)<0)?-1:1;
+  var autoOn=!!(typeof prefs!=='undefined'&&prefs&&prefs.profileScoreAutoScroll)&&!reduced;
+  var autoRaf=null,autoLast=0,autoPaused=false,resumeTimer=null;
+  function syncAutoUi(){
+    if(autoCb)autoCb.checked=autoOn;
+    dirBtns.forEach(function(b){b.setAttribute('aria-pressed',Number(b.getAttribute('data-profile-auto-dir'))===autoDir?'true':'false')});
+  }
+  function autoStep(ts){
+    autoRaf=null;
+    if(!autoOn||!strip.isConnected)return;
+    var tile=strip.closest?strip.closest('details[data-profile-subtile]'):null;
+    var hidden=typeof document!=='undefined'&&document.hidden;
+    if(!autoPaused&&!hidden&&(!tile||tile.open)&&autoLast){
+      var max=Math.max(0,strip.scrollWidth-strip.clientWidth);
+      if(max>2){
+        strip.scrollLeft+=autoDir*Math.min(48,(ts-autoLast)*0.045);
+        if(autoDir>0&&strip.scrollLeft>=max-1)strip.scrollLeft=0;
+        else if(autoDir<0&&strip.scrollLeft<=1)strip.scrollLeft=max;
+        update();
+      }
+    }
+    autoLast=ts;
+    if(typeof requestAnimationFrame==='function')autoRaf=requestAnimationFrame(autoStep);
+  }
+  function startAuto(){
+    autoLast=0;
+    if(autoOn&&!autoRaf&&typeof requestAnimationFrame==='function')autoRaf=requestAnimationFrame(autoStep);
+  }
+  function pauseAuto(ms){
+    autoPaused=true;
+    if(resumeTimer)clearTimeout(resumeTimer);
+    resumeTimer=setTimeout(function(){autoPaused=false},ms||2500);
+  }
+  ['pointerdown','touchstart','wheel','focusin'].forEach(function(type){
+    strip.addEventListener(type,function(){pauseAuto(3000)},{passive:true});
+  });
+  strip.addEventListener('mouseenter',function(){autoPaused=true});
+  strip.addEventListener('mouseleave',function(){autoPaused=false});
+  if(autoCb)autoCb.addEventListener('change',function(){
+    autoOn=!!autoCb.checked&&!reduced;
+    if(typeof prefs!=='undefined'&&prefs){prefs.profileScoreAutoScroll=!!autoCb.checked;if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
+    syncAutoUi();startAuto();
+  });
+  dirBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      autoDir=Number(b.getAttribute('data-profile-auto-dir'))<0?-1:1;
+      if(typeof prefs!=='undefined'&&prefs){prefs.profileScoreAutoDir=autoDir;if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
+      syncAutoUi();startAuto();
+    });
+  });
+  syncAutoUi();startAuto();
 }
 function renderProfileCard(st,badges){
   var el=document.getElementById('profilecard');
@@ -1957,22 +2036,31 @@ function renderProfileCard(st,badges){
   var _oss=document.getElementById('overall-score-summary');if(_oss)_oss.textContent='Overall Progression now: '+ost.pct+'% \u00b7 '+ost.totalDone+' of '+ost.total+' included items \u00b7 \u2605 '+ost.score.toLocaleString()+' \u00b7 '+scoreBasisNote();
   var chips=earned.slice(0,12).map(function(b){return '<span class="chip">'+dimIcon(b.icon)+esc(b.name)+'</span>'}).join('');
   var whoName=profile.name||'Anonymous explorer';
+  var subtileState=(typeof prefs!=='undefined'&&prefs&&prefs.profileSubtiles)||{};
+  function subtileOpen(id){return subtileState[id]===false?'':' open'}
+  var autoScrollOn=!!(typeof prefs!=='undefined'&&prefs&&prefs.profileScoreAutoScroll);
+  var autoScrollDir=(typeof prefs!=='undefined'&&prefs&&Number(prefs.profileScoreAutoDir)<0)?-1:1;
+  function subtileHead(icon,title){return '<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">'+icon+'</span> '+title+'</h3><span class="secchev" aria-hidden="true">chevron_right</span></summary>'}
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">badge</span> Current Profile <span class="muted" style="font-weight:400;font-size:14px">\u00b7 '+esc(whoName)+' \u00b7 Overall Progression '+ost.pct+'% \u00b7 \u2605 '+ost.score.toLocaleString()+'</span></h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +'<div class="profile-subtiles">'
-    +'<section class="profile-subtile profile-identity" aria-label="Profile summary"><div class="who">'+esc(whoName)+'</div>'
+    +'<details class="profile-subtile profile-identity" data-profile-subtile="summary" aria-label="Profile summary"'+subtileOpen('summary')+'>'+subtileHead('person','Profile summary')
+    +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
-    +'<p class="profile-basis">'+esc(scoreBasisNote())+'</p></section>'
-    +'<section class="profile-subtile profile-scores-tile" aria-label="Progression scores"><div class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">trending_up</span> Progression scores</h3><span class="profile-scroll-btns"><button class="btn profile-scroll-btn" type="button" data-profile-scroll="-1" aria-label="Scroll progression scores left" title="Scroll left (hold to keep scrolling)"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn profile-scroll-btn" type="button" data-profile-scroll="1" aria-label="Scroll progression scores right" title="Scroll right (hold to keep scrolling)"><span class="ms" aria-hidden="true">chevron_right</span></button></span></div>'
+    +'<p class="profile-basis">'+esc(scoreBasisNote())+'</p></details>'
+    +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
+    +'<div class="profile-auto-row"><label class="chk"><input type="checkbox" id="profile-score-auto"'+(autoScrollOn?' checked':'')+'> Auto-scroll</label>'
+    +'<span class="profile-auto-dir" role="group" aria-label="Auto-scroll direction"><button class="btn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span> Left</button><button class="btn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right">Right <span class="ms" aria-hidden="true">chevron_right</span></button></span>'
+    +'<span class="profile-scroll-btns"><button class="btn profile-scroll-btn" type="button" data-profile-scroll="-1" aria-label="Scroll progression scores left" title="Scroll left (hold to keep scrolling)"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn profile-scroll-btn" type="button" data-profile-scroll="1" aria-label="Scroll progression scores right" title="Scroll right (hold to keep scrolling)"><span class="ms" aria-hidden="true">chevron_right</span></button></span></div>'
     +'<div class="cardstats profile-scores" id="profile-scores" tabindex="0" aria-label="Overall and list progression scores">'+overallItem+stats+'</div>'
-    +'<p class="muted profile-scroll-hint">Tap an arrow to page through scores, or hold it to auto-scroll.</p></section>'
-    +'<section class="profile-subtile" aria-label="Category subscores"><div class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">category</span> Category subscores</h3></div>'
+    +'<p class="muted profile-scroll-hint">Tap an arrow to page through scores, hold it to keep scrolling, or turn on Auto-scroll.</p></details>'
+    +'<details class="profile-subtile" data-profile-subtile="categories" aria-label="Category subscores"'+subtileOpen('categories')+'>'+subtileHead('category','Category subscores')
     +(catSubs?'<div class="profile-cat-grid" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
-    +'</section>'
-    +'<section class="profile-subtile" aria-label="Totals and badges"><div class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">emoji_events</span> Totals &amp; badges</h3></div>'
+    +'</details>'
+    +'<details class="profile-subtile" data-profile-subtile="totals" aria-label="Totals and badges"'+subtileOpen('totals')+'>'+subtileHead('emoji_events','Totals &amp; badges')
     +'<div class="profile-totals-grid"><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length)+'"><div class="big">\u2605 '+ost.score.toLocaleString()+'</div><div class="muted">Overall Progression score</div></div><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length+1)+'"><div class="big">'+ost.totalRuns+'</div><div class="muted">completions ('+ost.totalDone+' unique included)</div></div><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length+2)+'"><div class="big">'+earned.length+'/'+badges.length+'</div><div class="muted">badges earned</div></div></div>'
     +(chips?'<div class="chips">'+chips+'</div>':'')
-    +'</section></div>'
+    +'</details></div>'
     +'</details>';
   if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
 }
@@ -3798,7 +3886,7 @@ var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scri
 var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney','pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,scoreExcludedCategories:{},scoreListOverrides:{},rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
