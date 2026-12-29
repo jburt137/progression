@@ -233,7 +233,7 @@ const helpers = new Function('slugify', 'universes', 'DATA',
      html.indexOf('function apiAddEntry')),
    extractFn('apiAddEntry'), extractFn('apiAddEntry'),
    extractFn('apiAddBuildList'), extractFn('apiAddCatalogOverlay'), extractFn('apiAddAppend'),
-  ].join('\n') + ';return {titleCaseListName,applyCustomList,apiAddRecommendCatalogs,apiAddBuildList,apiAddCatalogOverlay,apiAddAppend,apiAddDimName,apiAddDomain};'
+  ].join('\n') + ';return {titleCaseListName,applyCustomList,apiAddRecommendCatalogs,apiAddBuildList,apiAddCatalogOverlay,apiAddAppend,apiAddDimName,apiAddDomain,apiAddCatalogMatchesSource,apiAddTargetDimName};'
 )(slugify, universes, { universes });
 
 assert.equal(helpers.titleCaseListName('donald duck'), 'Donald Duck');
@@ -300,6 +300,54 @@ const placeList = helpers.apiAddBuildList('national parks', 'place',
   [{ id: 'osm-relation-1', title: 'Yellowstone National Park', type: 'place' }]);
 assert.equal(placeList.dimensions[0].name, 'Places');
 assert.equal(placeList.dimensions[0].entries[0].type, 'place');
+// Any existing catalog is an Add to target, not just recommended
+// ones: a board game with no franchise hint (Overturn: Rising Sands)
+// must still be addable to Board Games, Modern/Classic, listed under
+// Existing catalogs for this category ahead of unrelated catalogs.
+{
+  const modern = { id: 'modern-board-games', name: 'Board Games, Modern',
+    domains: ['board-games-progress'],
+    dimensions: [{ id: 'games', name: 'Games', entries: [{ title: 'Catan', year: 1995 }] }] };
+  const classic = { id: 'classic-board-games', name: 'Board Games, Classic',
+    domains: ['board-games-progress'],
+    dimensions: [{ id: 'games', name: 'Games', entries: [] }] };
+  assert.equal(helpers.apiAddCatalogMatchesSource(modern, 'boardgame'), true);
+  assert.equal(helpers.apiAddCatalogMatchesSource(modern, 'movie'), false);
+  assert.equal(helpers.apiAddCatalogMatchesSource(universes[0], 'movie'), true, 'Disney Movies');
+  assert.equal(helpers.apiAddCatalogMatchesSource(universes[3], 'tv'), false, 'custom list is not a catalog');
+  assert.equal(helpers.apiAddTargetDimName(modern, 'boardgame'), 'Games');
+  assert.equal(helpers.apiAddTargetDimName(
+    { dimensions: [{ name: 'Albums / Works' }] }, 'album'), 'Albums / Works',
+    'overlay merges into the catalog sublist, not a new Albums sublist');
+  const bgOverlay = helpers.apiAddCatalogOverlay(modern, 'boardgame');
+  assert.equal(helpers.apiAddAppend(bgOverlay, 'boardgame',
+    [{ id: 'bgdb-overturn', title: 'Overturn: Rising Sands', year: 2017, type: 'board game' }],
+    helpers.apiAddTargetDimName(modern, 'boardgame')), 1);
+  assert.equal(bgOverlay.dimensions[0].name, 'Games');
+  // Rendered Add to menu for a boardgame search with no recommendation
+  // and one custom list (the screenshot: only New list + donald duck).
+  const sel = { value: '', innerHTML: '', options: [] };
+  const renderTargets = new Function('document', 'localStorage', 'esc', 'universes', 'prefs',
+    'apiAddCatalogMatchesSource',
+    extractFn('renderApiAddTargets') + ';return renderApiAddTargets;')(
+    { getElementById: () => sel },
+    { getItem: () => JSON.stringify([{ id: 'custom-donald-duck', name: 'donald duck', dimensions: [] }]) },
+    x => String(x), [universes[0], classic, modern], { enabledCatalogs: ['modern-board-games'] },
+    helpers.apiAddCatalogMatchesSource);
+  renderTargets([], 'boardgame');
+  for (const needle of ['New list (its own list)', 'Existing catalogs for this category',
+    'value="catalog:modern-board-games"', 'value="catalog:classic-board-games"',
+    'My lists', 'donald duck', 'All other existing catalogs', 'value="catalog:disney"'])
+    assert.ok(sel.innerHTML.includes(needle), 'Add to menu missing ' + needle);
+  assert.ok(sel.innerHTML.indexOf('catalog:modern-board-games')
+    < sel.innerHTML.indexOf('catalog:classic-board-games'),
+    'enabled category catalog first');
+  assert.ok(sel.innerHTML.indexOf('catalog:classic-board-games')
+    < sel.innerHTML.indexOf('catalog:disney'), 'category catalogs before other catalogs');
+  for (const needle of ['any existing catalog', 'renderApiAddTargets(recs,srcEl.value)',
+    "srcEl.addEventListener('change',refreshRecommend)"])
+    assert.ok(html.includes(needle), 'index.html missing ' + needle);
+}
 console.log('api-search title-case/recommend tests passed');
 
 // Added-list visibility: saveCustom syncs, add opens the list, and a
