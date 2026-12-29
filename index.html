@@ -303,7 +303,7 @@ details.dim[aria-label='Current Profile']>summary.sechead{min-width:0}
 details.dim[aria-label='Current Profile']>summary.sechead h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 details.dim[aria-label='Current Profile']>summary.sechead .secchev{flex:none}
 /* Simplified Current Profile header: photo (tap to upload), display
-   name only, then "Progress: N% ★ score" — no dots, no tile title. */
+   name only, then "Progress: N% ★ score" - no dots, no tile title. */
 .profile-head{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
 .profile-photo{position:relative;flex:none;width:56px;height:56px;padding:0;border-radius:50%;border:2px solid var(--border);background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .profile-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
@@ -378,7 +378,7 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .profile-subtile .chips{display:flex;flex-wrap:wrap;gap:5px;line-height:1.6}
 /* Davy companion: XP/stats derived from checked entries (nothing new
    stored). Mind=blue (books), Heart=red (movies/TV), Rhythm=green
-   (music) — the RGB channel colors, fixed by meaning. */
+   (music) - the RGB channel colors, fixed by meaning. */
 .davy-companion{display:flex;align-items:center;gap:12px;min-width:0}
 .davy-companion-btn{width:84px;height:84px}
 .davy-companion-main{flex:1 1 auto;min-width:0}
@@ -516,7 +516,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       </details>
       <details class="setsec" id="settings-api-list-add">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
-        <p class="muted">Search public APIs for specific albums, TV series, books, or board games and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below &mdash; or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
+        <p class="muted">Search public APIs for specific albums, TV series, books, or board games and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
         <p><select id="api-add-source" aria-label="API source">
           <option value="tv">TV series (TVmaze)</option>
           <option value="album">Albums (MusicBrainz)</option>
@@ -691,7 +691,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="main-groups" hidden><details class="dim" open><summary class="sechead"><h2><span class="ms" aria-hidden="true">groups</span> My Groups</h2><span class="muted" id="main-groups-count"></span><span class="secchev" aria-hidden="true">chevron_right</span></summary><div id="main-groups-body"></div></details></div>
   <div id="group-invite"></div>
   <h2 id="lists-header" style="margin:16px 0 8px">My Catalogs</h2><nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
-  <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" style="font-size:12px;padding:0 12px;min-height:40px;border-radius:9999px;white-space:nowrap" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show All</button><select id="tabs-sort" aria-label="Sort lists" style="border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="default">Sort</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="most">High to Low</option><option value="least">Low to High</option></select><select id="domains-btn" aria-label="Domains" style="max-width:110px;border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="all">Catalogs</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
+  <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" style="font-size:12px;padding:0 12px;min-height:40px;border-radius:9999px;white-space:nowrap" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show All</button><select id="tabs-sort" aria-label="Sort lists" style="border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="default">Sort</option><option value="az">A-Z</option><option value="za">Z-A</option><option value="most">High to Low</option><option value="least">Low to High</option></select><select id="domains-btn" aria-label="Domains" style="max-width:110px;border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="all">Catalogs</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true"><span class="ms" aria-hidden="true">checklist</span> Items</button>
     <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false"><span class="ms" aria-hidden="true">bar_chart</span> Stats</button>
@@ -915,7 +915,7 @@ function scoreCategoryIncluded(catId,catalogId){
   return !(p.scoreExcludedCategories&&p.scoreExcludedCategories[catId]);
 }
 function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCategory(dim,entry),u&&u.id)}
-/* ---- Davy companion (mini-game layer, derived — nothing stored) ----
+/* ---- Davy companion (mini-game layer, derived - nothing stored) ----
    Checked entries feed Davy: books/reading = Mind (Intelligence /
    Mana), movies + TV / Streaming = Heart (Stamina / Story), albums /
    works = Rhythm (Speed / Mood). XP is the existing entry score / 10
@@ -970,9 +970,9 @@ function davyCompanion(byCategory,totalScore,subitemCount){
   var strongest=stats.slice().sort(function(a,b){return b.xp-a.xp})[0];
   var weakest=stats.slice().sort(function(a,b){return a.xp-b.xp})[0];
   var mood;
-  if(!xp)mood='Sleepy — check something off to wake Davy';
-  else if(weakest.xp>0&&strongest.xp<=weakest.xp*1.25)mood='In harmony — books, screen, and music in balance';
-  else mood=strongest.mood+' — '+strongest.source.toLowerCase()+' is feeding Davy most';
+  if(!xp)mood='Sleepy - check something off to wake Davy';
+  else if(weakest.xp>0&&strongest.xp<=weakest.xp*1.25)mood='In harmony - books, screen, and music in balance';
+  else mood=strongest.mood+' - '+strongest.source.toLowerCase()+' is feeding Davy most';
   var itemsToLevel=Math.max(1,Math.ceil(lv.toNext/10));
   return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,
     toNext:lv.toNext,itemsToLevel:itemsToLevel,mood:mood,stats:stats,
@@ -1195,7 +1195,7 @@ var mbCache=null,mbQueue=null,mbLastAt=0,openSublists={};
 function mbSlug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'track'}
 function mbArtistAlbum(u,e){
   var artist=e.artist||'',album=e.title||'';
-  var split=album.split(/\s+[\u2014\u2013]\s+/);
+  var split=album.split(/\s+[-\u2014\u2013]\s+/);
   if(!artist&&split.length>1){artist=split[0];album=split.slice(1).join(' - ')}
   if(!artist)artist=String(u.name||'').replace(/,\s*Band$/i,'');
   return {artist:String(artist).trim(),album:String(album).trim(),year:e.year||null};
@@ -2157,7 +2157,8 @@ function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMont
 function stampDone(k){var t=todayStr(),m=Object.assign({},meta[k]);if(!(Number(m.times)>=1))m.times=1;if(!m.firstDate)m.firstDate=t;if(!m.lastDate)m.lastDate=t;meta[k]=m}
 function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function saveProfile(){try{localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}if(window.pushPrivate)pushPrivate()}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function plainDashes(s){return String(s==null?'':s).replace(/[\u2014\u2013]/g,'-')}
+function esc(s){return plainDashes(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pct(done,total){return total?Math.round(done/total*1000)/10:0}
 function key(u,d,id){return u+'/'+d+'/'+id}
 
@@ -2627,8 +2628,8 @@ function confirmDanger(title,body,confirmLabel,onConfirm){
     +'<h3 style="margin:0 0 8px"></h3><p class="muted" style="margin:0 0 16px"></p>'
     +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" type="button" id="confirm-cancel">Cancel</button>'
     +'<button class="btn" type="button" id="confirm-yes" style="background:#b3261e;color:#fff;border-color:#b3261e"></button></div></div>';
-  wrap.querySelector('h3').textContent=title;
-  wrap.querySelector('p').textContent=body;
+  wrap.querySelector('h3').textContent=plainDashes(title);
+  wrap.querySelector('p').textContent=plainDashes(body);
   wrap.querySelector('#confirm-yes').textContent=confirmLabel||'Delete';
   document.body.appendChild(wrap);
   function close(){wrap.remove()}
@@ -2897,7 +2898,7 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
    /api/api-search and add picked results to a custom (local/group)
    list. Entries keep their type (tv/album/book/board game) so the by-episode /
    by-song toggles expand them like catalog entries. Album titles are
-   stored "Artist — Album" so the songs lookup finds the artist.
+   stored "Artist - Album" so the songs lookup finds the artist.
    New list names are forced to Title Case. Picks that fit an existing
    catalog are recommended for it (e.g. Donald Duck -> Disney): choosing
    the catalog stores a local overlay (extendsCatalog) merged into that
@@ -2995,7 +2996,7 @@ function apiAddRecommendCatalogs(query,picked){
   return out.sort(function(a,b){return b.score-a.score||a.name.localeCompare(b.name)}).slice(0,3)}
 function apiAddDimName(source){return source==='tv'?'TV / Streaming':source==='album'?'Albums':source==='boardgame'?'Games':'Books'}
 function apiAddDomain(source){return source==='tv'?'tv-progress':source==='album'?'music-rock':source==='boardgame'?'board-games-progress':'saga-progress'}
-function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' \u2014 '+r.title:r.title;
+function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' - '+r.title:r.title;
   return{id:slugify(title)+'-'+(i+1),title:title,year:r.year||null,type:r.type||'item',order:i+1,apiId:r.id}}
 function apiAddBuildList(name,source,picked){
   name=titleCaseListName(name)||'My API List';
@@ -3093,7 +3094,7 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
         if(!nameEl.value||nameEl.value===autoName){autoName=titleCaseListName(q);nameEl.value=autoName}
         resEl.innerHTML=apiAddResults.length?apiAddResults.map(function(r,i){
           return '<label class="checkline"><input type="checkbox" data-api-pick="'+i+'"> <span>'
-            +esc(r.type==='album'&&r.artist?r.artist+' \u2014 '+r.title:r.title)
+            +esc(r.type==='album'&&r.artist?r.artist+' - '+r.title:r.title)
             +(r.year?' ('+r.year+')':'')
             +(r.subtitle?' <span class="muted">'+esc(r.subtitle)+'</span>':'')+'</span></label>'}).join('')
           +'<p class="muted">Source: '+esc(d.credit||'')+'</p>'
@@ -3116,8 +3117,8 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
         return !(catalog.dimensions||[]).some(function(d){
           return (d.entries||[]).some(function(e){
             return (r.id&&e.apiId&&r.id===e.apiId)
-              ||((String(e.title).toLowerCase()===String(r.title).toLowerCase()
-                   ||String(e.title).toLowerCase()===String((r.artist?r.artist+' \u2014 ':'')+r.title).toLowerCase())
+              ||((plainDashes(e.title).toLowerCase()===plainDashes(r.title).toLowerCase()
+                   ||plainDashes(e.title).toLowerCase()===plainDashes((r.artist?r.artist+' - ':'')+r.title).toLowerCase())
                   &&(!r.year||!e.year||String(e.year)===String(r.year)))})})});
       var n=apiAddAppend(overlay,srcEl.value,fresh);saveCustom(overlay);
       msg.textContent=n?('Added '+n+' item(s) to '+catalog.name+' (your local additions; shared catalog unchanged).')
@@ -4049,7 +4050,7 @@ function mergeMetaMaps(localMeta,serverMeta,progressList){
 function isEmptyOverwrite(localList,serverList){return !(localList||[]).length&&(serverList||[]).length>0}
 /* Display name/city/region: a non-empty server value is the account truth,
    but a blank server value must never erase a name set locally (e.g. typed
-   before signing in) — the merged result is pushed back, healing the DB. */
+   before signing in) - the merged result is pushed back, healing the DB. */
 function mergeProfileFields(local,server){
   local=local||{};server=server||{};
   function pick(sv,lv){return (typeof sv==='string'&&sv.trim())?sv:(lv||'')}
@@ -5144,7 +5145,7 @@ renderFilterLists();
 document.getElementById('pref-label-mode').addEventListener('change',function(){
   prefs.labelMode=this.value;savePrefs();render();
 });
-var _db=document.getElementById('domains-btn');domains.forEach(function(d){var o=document.createElement('option');o.value=d.id;o.textContent=d.name;_db.appendChild(o)});_db.addEventListener('change',function(){currentDomain=_db.value;render()});document.getElementById('tabs-expand').addEventListener('click',function(){
+var _db=document.getElementById('domains-btn');domains.forEach(function(d){var o=document.createElement('option');o.value=d.id;o.textContent=plainDashes(d.name);_db.appendChild(o)});_db.addEventListener('change',function(){currentDomain=_db.value;render()});document.getElementById('tabs-expand').addEventListener('click',function(){
   var tabs=document.getElementById('tabs'),open=tabs.classList.toggle('expanded');
   this.setAttribute('aria-expanded',String(open));
   this.innerHTML=open?'<span class="ms" aria-hidden="true">expand_less</span> Show fewer lists':'<span class="ms" aria-hidden="true">expand_more</span> Show All';
@@ -5619,7 +5620,7 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
             if(b.offsetLeft<tabs.scrollLeft+tabs.clientWidth-4)last=i+1;
           });
           if(first>total)first=total; if(last<first)last=first;
-          pos.textContent=first+'–'+last+' of '+total+(atLeft?' · start':'')+(atRight?' · end':'')+' · ';
+          pos.textContent=first+'-'+last+' of '+total+(atLeft?' · start':'')+(atRight?' · end':'')+' · ';
         }
       }
     }
