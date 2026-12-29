@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { normalizeTv, normalizeAlbums, normalizeBooks, normalizeBoardGames,
+import { normalizeTv, normalizeAlbums, normalizeAppleAlbums, albumMusicBrainzQuery,
+  normalizeBooks, normalizeBoardGames,
   normalizeWikidataBoardGames, normalizeWikidata, normalizePlaces, onRequestGet }
   from '../functions/api/api-search.js';
 
@@ -14,6 +15,31 @@ const alb = normalizeAlbums({ 'release-groups': [{ id: 'x1', title: 'OK Computer
   'artist-credit': [{ name: 'Radiohead' }] }] });
 assert.deepEqual([alb[0].title, alb[0].artist, alb[0].year, alb[0].type],
   ['OK Computer', 'Radiohead', 1997, 'album']);
+
+// "ravel debussy bolero": loose terms, not exact-phrase title only.
+assert.equal(albumMusicBrainzQuery('ravel debussy bolero'),
+  '(releasegroup:(ravel debussy bolero) OR artist:(ravel debussy bolero))');
+assert.ok(!albumMusicBrainzQuery('a+b "c"').includes('"'), 'lucene specials stripped');
+// Relevance score beats type/date; duplicate title+artist collapsed.
+const bolero = normalizeAlbums({ 'release-groups': [
+  { id: 'old', title: 'Bolero', score: 40, 'first-release-date': '1950-01-01',
+    'primary-type': 'Album', 'artist-credit': [{ name: 'Someone' }] },
+  { id: 'hit', title: 'Ravel: Bolero / Debussy: La Mer', score: 95,
+    'first-release-date': '1989-03-02', 'primary-type': 'Album',
+    'artist-credit': [{ name: 'Maurice Ravel' }, { name: 'Claude Debussy' }] },
+  { id: 'dup', title: 'Ravel: Boléro / Debussy: La Mer', score: 90,
+    'first-release-date': '1985-01-01', 'primary-type': 'Album',
+    'artist-credit': [{ name: 'Maurice Ravel' }, { name: 'Claude Debussy' }] } ] });
+assert.equal(bolero.length, 2, 'accent duplicate collapsed');
+assert.equal(bolero[0].id, 'mb-hit', 'best score first');
+const apple = normalizeAppleAlbums({ results: [
+  { collectionId: 968867217, artistName: 'Berlin Philharmonic Orchestra & Herbert von Karajan',
+    collectionName: 'Ravel: Boléro, M. 81 - Debussy: La mer, L. 109',
+    releaseDate: '1995-01-01T00:00:00Z', primaryGenreName: 'Classical' },
+  { collectionId: 1, collectionName: 'Ravel: Boléro, M. 81 - Debussy: La mer, L. 109',
+    artistName: 'Berlin Philharmonic Orchestra & Herbert von Karajan' } ] });
+assert.equal(apple.length, 1);
+assert.deepEqual([apple[0].id, apple[0].year, apple[0].type], ['apple-968867217', 1995, 'album']);
 
 const bk = normalizeBooks({ docs: [{ key: '/works/OL1W', title: 'Dune',
   author_name: ['Frank Herbert'], first_publish_year: 1965 }] });
@@ -127,6 +153,32 @@ try {
   assert.equal(body.results[0].type, 'board game');
 } finally { globalThis.fetch = realFetch; }
 
+// Albums: MusicBrainz throttled (503, retried once) falls back to Apple.
+try {
+  const seen = [];
+  globalThis.fetch = async url => {
+    seen.push(String(url));
+    if (String(url).includes('musicbrainz.org')) {
+      assert.ok(decodeURIComponent(String(url)).includes(
+        'releasegroup:(ravel debussy bolero)'), url);
+      return new Response('busy', { status: 503 });
+    }
+    assert.ok(String(url).includes('itunes.apple.com/search'), url);
+    return new Response(JSON.stringify({ results: [
+      { collectionId: 968867217, artistName: 'Berlin Philharmonic Orchestra',
+        collectionName: 'Ravel: Boléro, M. 81 - Debussy: La mer, L. 109',
+        releaseDate: '1995-01-01T00:00:00Z', primaryGenreName: 'Classical' } ] }),
+      { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const r = await onRequestGet({ request: new Request(
+    'https://x/api/api-search?source=album&q=ravel%20debussy%20bolero') });
+  assert.equal(r.status, 200);
+  const body = await r.json();
+  assert.equal(body.credit, 'Apple Music');
+  assert.ok(body.results[0].title.includes('Boléro'), body.results[0].title);
+  assert.equal(seen.filter(u => u.includes('itunes.apple.com')).length, 1);
+} finally { globalThis.fetch = realFetch; }
+
 // Bad params rejected without upstream call.
 let res = await onRequestGet({ request: new Request('https://x/api/api-search?source=nope&q=ab') });
 assert.equal(res.status, 400);
@@ -141,7 +193,9 @@ for (const needle of ['API List Add', 'api-add-source', 'api-add-search', 'api-a
   'value="movie"', 'Movies (Wikidata)', 'value="comic"', 'Comic Books / Graphic Novels (Wikidata)',
   'value="shortstory"', 'Short Stories (Wikidata)', 'value="videogame"', 'Video Games (Wikidata)',
   'value="scripture"', 'Scripture (Wikidata)', 'value="play"', 'Plays (Wikidata)',
-  'value="place"', 'Places (OpenStreetMap)', 'API_ADD_DIM_NAMES', 'API_ADD_DOMAINS'])
+  'value="place"', 'Places (OpenStreetMap)', 'API_ADD_DIM_NAMES', 'API_ADD_DOMAINS',
+  'Albums / Works (MusicBrainz + Apple Music)', 'apiAddNormalizeAppleAlbums',
+  'https://itunes.apple.com/search?term='])
   assert.ok(html.includes(needle), 'index.html missing ' + needle);
 console.log('api-search tests passed');
 
