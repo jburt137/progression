@@ -912,7 +912,7 @@ for (const label of ['What is this app?', 'function whatIsAppAtTop(pctValue,view
                      'topEl.insertBefore(el,topEl.firstChild)',
                      "try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}",
                      'Progression tracks how much of the things you love you have finished',
-                     'moves to Settings &gt; Progress, Badges &amp; Info once your Overall Progression passes 2%'])
+                     'This tile moves to Settings &gt; Progress, Badges &amp; Info once your Overall Progression passes 2%'])
   assert(html.includes(label), `what-is-app tile: ${label}`);
 {
   const start = html.indexOf('function whatIsAppAtTop');
@@ -928,9 +928,12 @@ for (const label of ['What is this app?', 'function whatIsAppAtTop(pctValue,view
   assert(body.includes('<details class="dim" aria-label="What is this app?">') &&
     body.includes('<summary class="sechead">') && body.includes('What is this app?</h2>'),
     'what-is-app description expands on click (details/summary)');
-  for (const phrase of ['Overall Progression', 'Davy', 'episodes, songs, classical movements',
-                        'Add your own lists by API search or upload', 'No account is needed'])
+  for (const phrase of ['What counts as a completion?', 'Watched it, read it, listened to it, played it, visited it, finished it',
+                        'Future ideas:', 'memorized it, learned to play it (and on which instrument)',
+                        'other completion types proposed by the user community', 'No account needed'])
     assert(body.includes(phrase), `what-is-app summary covers: ${phrase}`);
+  assert(!body.includes('<ul>') && body.length < 1200,
+    'what-is-app summary stays short (no verbose bullet list)');
 }
 
 assert(html.includes("onboardingOff:false,onboardingDone:false"), 'onboarding on by default for new users');
