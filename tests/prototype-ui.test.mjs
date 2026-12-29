@@ -914,6 +914,12 @@ for (const label of ['Most popular', "Davy\\u2019s favorites", 'What are your in
     && davyHtml.includes('animation-delay:10.500s'), 'each Davy form gets its own slot in the loop');
   for (const label of ['Levels 1 to 3', 'Levels 4 to 10', 'Levels 11 to 18', 'Level 19', 'Level 23'])
     assert(davyHtml.includes(label), `onboarding Davy label shows ${label}`);
+  // Stage text wraps under Davy on two lines instead of spilling
+  // sideways into the onboarding text beside him.
+  assert(davyHtml.includes('Levels 11 to 18<br>Squire'),
+    'onboarding Davy stage label breaks between stage and name');
+  assert(!davyHtml.includes('Levels 11 to 18 \u00b7 Squire'),
+    'onboarding Davy stage label is not one long line');
   // Re-renders keep the phase instead of restarting at Baby.
   assert(ob.onboardingDavyHtml(2500, true).includes('animation-delay:-1.500s'),
     'onboarding Davy animation phase survives re-renders');
@@ -924,6 +930,10 @@ for (const label of ['Most popular', "Davy\\u2019s favorites", 'What are your in
 }
 assert(html.includes('@keyframes onboarding-davy-grow') && html.includes('@keyframes onboarding-davy-label'),
   'onboarding Davy level-change animation CSS present');
+assert(html.includes('.onboarding-davy{margin:0;width:108px')
+  && html.includes('.onboarding-davy figcaption{position:relative;height:32px')
+  && html.includes('white-space:normal;overflow-wrap:break-word'),
+  'onboarding Davy stage label wraps inside his column');
 assert(html.includes('onboardingDavyHtml()'), 'onboarding header uses the animated Davy');
 // Back / Next controls sit at both the top and bottom of each long
 // onboarding step, so Jared never has to scroll the list to continue.
