@@ -317,14 +317,11 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .profile-auto-dir .btn{min-height:38px;padding:4px 12px;border-radius:999px}
 .profile-auto-dir .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme='dark'] .profile-auto-dir .btn[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
-.profile-auto-row .profile-scroll-btns{margin-left:auto}
 .profile-identity .who{font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
 .profile-identity .where{color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
 .profile-basis{margin:8px 0 0;color:var(--dim);overflow-wrap:anywhere}
-.profile-scroll-btns{display:inline-flex;gap:6px;flex:none}
-.profile-scroll-btn{width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:999px}
-.profile-scroll-btn .ms{font-size:24px}
 .cardstats.profile-scores{width:100%;max-width:100%;min-width:0;box-sizing:border-box;gap:10px;padding:2px 2px 10px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.cardstats.profile-scores.auto-scrolling{scroll-snap-type:none}
 .cardstats.profile-scores>.score-card{flex:0 0 min(11.75rem,78%);min-width:0;box-sizing:border-box}
 .rgb-r{--score-color:var(--rgb-r);--score-ink:#b42318}
 .rgb-g{--score-color:var(--rgb-g);--score-ink:#157347}
@@ -1876,8 +1873,9 @@ function computeBadges(st){
 }
 
 
-/* Left/right buttons for the Current Profile score strip: tap pages,
-   holding auto-scrolls until release. Buttons disable at either end. */
+/* Current Profile score strip controls: one Left/Right button set.
+   With Auto-scroll on they pick the drift direction; with it off a tap
+   pages the strip that way. */
 function wireProfileScoreScroll(root){
   if(!root||!root.querySelector||!root.querySelectorAll)return;
   /* Collapsible subtiles: remember each one's open/closed state. */
@@ -1891,60 +1889,25 @@ function wireProfileScoreScroll(root){
     });
   });
   var strip=root.querySelector('#profile-scores');
-  var btns=root.querySelectorAll('[data-profile-scroll]');
-  if(!strip||!btns.length)return;
+  if(!strip)return;
   var reduced=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function update(){
-    var max=Math.max(0,strip.scrollWidth-strip.clientWidth);
-    btns.forEach(function(b){
-      var dir=Number(b.getAttribute('data-profile-scroll'))||1;
-      b.disabled=max<=2||(dir<0?strip.scrollLeft<=2:strip.scrollLeft>=max-2);
-    });
-  }
-  btns.forEach(function(btn){
-    var dir=Number(btn.getAttribute('data-profile-scroll'))||1;
-    var holdTimer=null,raf=null,held=false,suppressClick=false,last=0;
-    function stop(){
-      if(holdTimer){clearTimeout(holdTimer);holdTimer=null}
-      if(raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(raf);
-      raf=null;
-      if(held)suppressClick=true;
-      held=false;
-    }
-    function step(ts){
-      if(!held)return;
-      if(last)strip.scrollLeft+=dir*Math.min(48,(ts-last)*0.55);
-      last=ts;update();
-      if(!btn.disabled&&typeof requestAnimationFrame==='function')raf=requestAnimationFrame(step);
-      else stop();
-    }
-    btn.addEventListener('pointerdown',function(){
-      suppressClick=false;held=false;last=0;
-      holdTimer=setTimeout(function(){
-        held=true;
-        if(typeof requestAnimationFrame==='function')raf=requestAnimationFrame(step);
-      },320);
-    });
-    ['pointerup','pointerleave','pointercancel','blur'].forEach(function(type){btn.addEventListener(type,stop)});
-    btn.addEventListener('click',function(){
-      if(suppressClick){suppressClick=false;return}
-      strip.scrollBy({left:dir*Math.max(180,strip.clientWidth*0.8),behavior:reduced?'auto':'smooth'});
-    });
-  });
-  strip.addEventListener('scroll',update,{passive:true});
-  if(typeof requestAnimationFrame==='function')requestAnimationFrame(update);else update();
-  /* Optional hands-free auto-scroll, left or right (toggle + direction
-     buttons, persisted in prefs). Wraps around at either end, pauses
-     while the user is touching/hovering/focusing the strip or the
-     subtile is collapsed, and stays off under reduced-motion. */
+  /* Hands-free auto-scroll, left or right (toggle + direction buttons,
+     persisted in prefs). Wraps around at either end and pauses briefly
+     while the user is touching the strip or the subtile is collapsed.
+     Two mobile traps fixed here: scroll-snap proximity snapped the
+     sub-pixel per-frame increments straight back to the card edge (the
+     strip never moved), so snap is disabled while auto-scrolling; and
+     the position is accumulated in `pos` instead of read back from
+     scrollLeft, which some browsers round to whole pixels. */
   var autoCb=root.querySelector('#profile-score-auto');
   var dirBtns=root.querySelectorAll('[data-profile-auto-dir]');
   var autoDir=(typeof prefs!=='undefined'&&prefs&&Number(prefs.profileScoreAutoDir)<0)?-1:1;
   var autoOn=!!(typeof prefs!=='undefined'&&prefs&&prefs.profileScoreAutoScroll)&&!reduced;
-  var autoRaf=null,autoLast=0,autoPaused=false,resumeTimer=null;
+  var autoRaf=null,autoLast=0,autoPaused=false,resumeTimer=null,pos=null;
   function syncAutoUi(){
     if(autoCb)autoCb.checked=autoOn;
     dirBtns.forEach(function(b){b.setAttribute('aria-pressed',Number(b.getAttribute('data-profile-auto-dir'))===autoDir?'true':'false')});
+    if(strip.classList)strip.classList.toggle('auto-scrolling',autoOn);
   }
   function autoStep(ts){
     autoRaf=null;
@@ -1954,39 +1917,49 @@ function wireProfileScoreScroll(root){
     if(!autoPaused&&!hidden&&(!tile||tile.open)&&autoLast){
       var max=Math.max(0,strip.scrollWidth-strip.clientWidth);
       if(max>2){
-        strip.scrollLeft+=autoDir*Math.min(48,(ts-autoLast)*0.045);
-        if(autoDir>0&&strip.scrollLeft>=max-1)strip.scrollLeft=0;
-        else if(autoDir<0&&strip.scrollLeft<=1)strip.scrollLeft=max;
-        update();
+        if(pos===null||Math.abs(pos-strip.scrollLeft)>2)pos=strip.scrollLeft;
+        pos+=autoDir*Math.min(48,(ts-autoLast)*0.055);
+        if(autoDir>0&&pos>=max)pos=0;
+        else if(autoDir<0&&pos<=0)pos=max;
+        strip.scrollLeft=pos;
       }
     }
     autoLast=ts;
     if(typeof requestAnimationFrame==='function')autoRaf=requestAnimationFrame(autoStep);
   }
   function startAuto(){
-    autoLast=0;
+    autoLast=0;pos=null;
     if(autoOn&&!autoRaf&&typeof requestAnimationFrame==='function')autoRaf=requestAnimationFrame(autoStep);
   }
   function pauseAuto(ms){
     autoPaused=true;
     if(resumeTimer)clearTimeout(resumeTimer);
-    resumeTimer=setTimeout(function(){autoPaused=false},ms||2500);
+    resumeTimer=setTimeout(function(){autoPaused=false;pos=null},ms||2500);
   }
-  ['pointerdown','touchstart','wheel','focusin'].forEach(function(type){
+  ['pointerdown','touchstart','wheel'].forEach(function(type){
     strip.addEventListener(type,function(){pauseAuto(3000)},{passive:true});
   });
-  strip.addEventListener('mouseenter',function(){autoPaused=true});
-  strip.addEventListener('mouseleave',function(){autoPaused=false});
+  /* Hover pause only where hover is real: on touch screens mouseenter
+     fires on tap and mouseleave may never follow, which left
+     auto-scroll paused forever. */
+  if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(hover: hover)').matches){
+    strip.addEventListener('mouseenter',function(){autoPaused=true});
+    strip.addEventListener('mouseleave',function(){autoPaused=false;pos=null});
+  }
   if(autoCb)autoCb.addEventListener('change',function(){
     autoOn=!!autoCb.checked&&!reduced;
+    autoPaused=false;
     if(typeof prefs!=='undefined'&&prefs){prefs.profileScoreAutoScroll=!!autoCb.checked;if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
     syncAutoUi();startAuto();
   });
   dirBtns.forEach(function(b){
     b.addEventListener('click',function(){
       autoDir=Number(b.getAttribute('data-profile-auto-dir'))<0?-1:1;
+      autoPaused=false;
       if(typeof prefs!=='undefined'&&prefs){prefs.profileScoreAutoDir=autoDir;if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
-      syncAutoUi();startAuto();
+      syncAutoUi();
+      if(autoOn)startAuto();
+      else strip.scrollBy({left:autoDir*Math.max(180,strip.clientWidth*0.8),behavior:reduced?'auto':'smooth'});
     });
   });
   syncAutoUi();startAuto();
@@ -2051,9 +2024,9 @@ function renderProfileCard(st,badges){
     +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
     +'<div class="profile-auto-row"><label class="chk"><input type="checkbox" id="profile-score-auto"'+(autoScrollOn?' checked':'')+'> Auto-scroll</label>'
     +'<span class="profile-auto-dir" role="group" aria-label="Auto-scroll direction"><button class="btn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span> Left</button><button class="btn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right">Right <span class="ms" aria-hidden="true">chevron_right</span></button></span>'
-    +'<span class="profile-scroll-btns"><button class="btn profile-scroll-btn" type="button" data-profile-scroll="-1" aria-label="Scroll progression scores left" title="Scroll left (hold to keep scrolling)"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn profile-scroll-btn" type="button" data-profile-scroll="1" aria-label="Scroll progression scores right" title="Scroll right (hold to keep scrolling)"><span class="ms" aria-hidden="true">chevron_right</span></button></span></div>'
+    +'</div>'
     +'<div class="cardstats profile-scores" id="profile-scores" tabindex="0" aria-label="Overall and list progression scores">'+overallItem+stats+'</div>'
-    +'<p class="muted profile-scroll-hint">Tap an arrow to page through scores, hold it to keep scrolling, or turn on Auto-scroll.</p></details>'
+    +'<p class="muted profile-scroll-hint">Turn on Auto-scroll to drift through scores; Left/Right picks the direction, or tap one to page when Auto-scroll is off.</p></details>'
     +'<details class="profile-subtile" data-profile-subtile="categories" aria-label="Category subscores"'+subtileOpen('categories')+'>'+subtileHead('category','Category subscores')
     +(catSubs?'<div class="profile-cat-grid" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
     +'</details>'
