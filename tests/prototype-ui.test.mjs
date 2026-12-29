@@ -910,7 +910,7 @@ for (const label of ['What is this app?', 'function whatIsAppAtTop(pctValue,view
                      'function renderWhatIsApp()', "el.dataset.placement=atTop?'top':'info'",
                      "document.getElementById('settings-progress-badges-info')",
                      'topEl.insertBefore(el,topEl.firstChild)',
-                     "if(typeof renderWhatIsApp==='function')renderWhatIsApp();",
+                     "try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}",
                      'Progression tracks how much of the things you love you have finished',
                      'moves to Settings &gt; Progress, Badges &amp; Info once your Overall Progression passes 2%'])
   assert(html.includes(label), `what-is-app tile: ${label}`);
@@ -948,10 +948,18 @@ for (const label of ['id="onboarding-status"',
   const ptStart=html.indexOf('function placeTiles()');
   const ptEnd=html.indexOf('window.placeTiles=placeTiles',ptStart);
   const ptBody=html.slice(ptStart,ptEnd);
-  assert(ptStart>0 && ptBody.includes("if(typeof renderWhatIsApp==='function')renderWhatIsApp();") &&
-    ptBody.includes("if(typeof renderOnboarding==='function')renderOnboarding();"),
+  assert(ptStart>0 && ptBody.includes("try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}") &&
+    ptBody.includes("try{if(typeof renderOnboarding==='function')renderOnboarding()}catch(e){}"),
     'placeTiles re-places what-is-app and onboarding after every shuffle');
 }
+// Regression (Dec 29, 2026): el.dataset=el.dataset||{} throws in real
+// browsers (dataset is a read-only getter), which killed render() and
+// hid BOTH new-user tiles. Stub-DOM tests missed it; a real-DOM
+// (jsdom) load caught it. Never assign to .dataset itself.
+assert(!/\.dataset\s*=[^=]/.test(html),
+  'never assign to el.dataset itself (read-only in real browsers)');
+assert(html.includes("try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}"),
+  'a what-is-app error must not kill the rest of render');
 for (const label of ['Most popular + Davy\\u2019s favorites', 'Add Davy\\u2019s favorites',
                      'What are your interests?', 'Pick my own lists',
                      'Mark what you have already done', 'Finish onboarding'])
