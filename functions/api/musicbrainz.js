@@ -5,7 +5,15 @@
    composer and canonical work, then MusicBrainz work "parts"
    relationships supply the movements. Open Opus catalogues works,
    not movements, so it is the identifier/fallback, not the source
-   of movement titles when MusicBrainz has parts.
+   of movement titles when MusicBrainz has parts. Collections
+   (Partitas for Keyboard = BWV 825-830) expand constituent by
+   constituent, which is 12 MusicBrainz calls and fails outright
+   when MusicBrainz is busy (503, seen live Dec 28 2026, leaving
+   only the 6 constituents listed); for those, a complete-set album
+   tracklist from the Apple Music/iTunes Search API (no key) is
+   tried first -- one album's tracks are the movements, the way
+   Spotify/Apple break them out -- verified against every
+   constituent's catalog number before it is accepted.
    (https://musicbrainz.org/doc/MusicBrainz_API). No API key exists or is
    needed; MusicBrainz asks for a meaningful User-Agent identifying the
    app and at most ~1 request/second, both handled here server-side
@@ -18,6 +26,7 @@
 
 const MB_BASE = 'https://musicbrainz.org/ws/2';
 const OPEN_OPUS_BASE = 'https://api.openopus.org';
+const ITUNES_BASE = 'https://itunes.apple.com';
 const MB_USER_AGENT = 'Progression/0.1.3 ( https://progressionapp.pages.dev/ )';
 const DEFAULT_MIN_INTERVAL_MS = 1100; // MusicBrainz: ~1 request/second
 const CACHE_SECONDS = 7 * 24 * 60 * 60;
@@ -51,7 +60,7 @@ function slug(text) {
 
 /* Serialize upstream calls and space them out, across requests sharing
    this isolate, to stay inside the MusicBrainz rate limit. */
-function mbFetch(url, minIntervalMs) {
+function mbFetchOnce(url, minIntervalMs) {
   const run = upstreamChain.then(async () => {
     const wait = lastUpstreamAt + minIntervalMs - Date.now();
     if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
@@ -62,6 +71,16 @@ function mbFetch(url, minIntervalMs) {
   });
   upstreamChain = run.then(() => {}, () => {});
   return run;
+}
+/* MusicBrainz answers 503 "web server is currently busy" under load
+   (and 429 when rate-limited); one spaced retry rides out the
+   transient case instead of failing the whole lookup. */
+async function mbFetch(url, minIntervalMs) {
+  const res = await mbFetchOnce(url, minIntervalMs);
+  if (res.status !== 503 && res.status !== 429) return res;
+  if (minIntervalMs > 0)
+    await new Promise(resolve => setTimeout(resolve, 1500));
+  return mbFetchOnce(url, minIntervalMs);
 }
 
 function luceneQuote(text) {
@@ -313,8 +332,15 @@ function shortWorkLabel(title) {
    constituents themselves instead of showing nothing. */
 async function expandConstituents(constituents, composerName, minIntervalMs) {
   const tracks = [];
-  let expanded = 0;
+  let expanded = 0, tried = 0;
   for (const constituent of constituents) {
+    /* Give up early when MusicBrainz is down (first two constituents
+       unexpandable) or half can no longer be reached, rather than
+       spending a dozen spaced calls to learn the same thing. */
+    if (tried >= 2 && expanded === 0) break;
+    if (expanded + (constituents.length - tried) <
+        Math.ceil(constituents.length / 2)) break;
+    tried++;
     const searchTitle = constituent.title.replace(/\b(BWV|Op|K|Hob|D|RV)\.(\d)/gi, '$1 $2');
     const query = 'work:' + luceneQuote(searchTitle) +
       ' AND artist:' + luceneQuote(composerName);
@@ -347,6 +373,125 @@ async function expandConstituents(constituents, composerName, minIntervalMs) {
   }
   return expanded >= Math.ceil(constituents.length / 2) && tracks.length
     ? tracks : null;
+}
+
+/* Complete-set album tracklist from Apple Music/iTunes Search (no
+   key): for a collection, one album's tracks ARE the movements
+   (Bach: Complete Partitas = 40 tracks, BWV 825-830 broken out).
+   An album is accepted only if its tracks cover every constituent
+   -- by catalog number when constituents have them (BWV 825..830
+   all present, so the solo-violin partitas album cannot pass for
+   the keyboard set), else by form + number -- and it has more
+   tracks than constituents. Tracks belonging to other catalog
+   numbers are dropped. Returns {album, tracks} or null. */
+async function itunesFetch(path) {
+  try {
+    const res = await fetch(ITUNES_BASE + path, {
+      headers: { 'user-agent': MB_USER_AGENT, accept: 'application/json' }
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (err) { return null; }
+}
+function trackCatalogNumber(title) {
+  const m = String(title || '').match(/\b(?:bwv|op|k|hob|d|rv)\.?\s*(\d+)/i);
+  return m ? Number(m[1]) : null;
+}
+export function appleCollectionTracks(results, constituents) {
+  const raw = (results || []).filter(r => r && r.wrapperType === 'track' && r.trackName)
+    .sort((a, b) => ((Number(a.discNumber) || 1) - (Number(b.discNumber) || 1)) ||
+      ((Number(a.trackNumber) || 0) - (Number(b.trackNumber) || 0)));
+  if (raw.length <= constituents.length) return null;
+  const byCatalog = new Map();
+  constituents.forEach(w => {
+    const cat = catalogNumber(w.title);
+    if (cat != null) byCatalog.set(cat, w);
+  });
+  const useCatalog = byCatalog.size === constituents.length;
+  const covered = new Set();
+  const tracks = [];
+  for (const track of raw) {
+    const name = cleanText(track.trackName, 300);
+    if (!name) continue;
+    let constituent = null;
+    if (useCatalog) {
+      const cat = trackCatalogNumber(name);
+      if (cat != null && !byCatalog.has(cat)) continue; // other work on the album
+      constituent = cat != null ? byCatalog.get(cat) : null;
+    } else {
+      const tokens = titleTokens(name);
+      constituent = constituents.find(w => {
+        const no = String(w.title).match(/\bno\.?\s*(\d+)/i);
+        const forms = [...titleTokens(w.title)].filter(t => WORK_FORMS.has(t));
+        return no && forms.some(f => tokens.has(f)) &&
+          new RegExp('\\bno\\.?\\s*' + no[1] + '\\b', 'i').test(name);
+      }) || null;
+    }
+    if (constituent) covered.add(String(constituent.id || constituent.title));
+    let title = name;
+    const colon = name.indexOf(': ');
+    if (constituent && colon > 0) {
+      /* "Partita No. 1 in B-Flat Major, BWV 825: I. Praeludium"
+         -> "Partita no. 1: I. Praeludium" */
+      title = shortWorkLabel(constituent.title) + ': ' + name.slice(colon + 2).trim();
+    }
+    tracks.push({
+      id: slug(title) + '-' + (tracks.length + 1),
+      title,
+      position: tracks.length + 1,
+      disc: Number(track.discNumber) || 1,
+      lengthMs: Number(track.trackTimeMillis) || null,
+      workId: constituent && constituent.id ? String(constituent.id) : null
+    });
+  }
+  if (covered.size < constituents.length) return null;
+  if (tracks.length <= constituents.length) return null;
+  return tracks;
+}
+function appleCandidateScore(album, surname, title, constituents) {
+  const name = String(album.collectionName || '');
+  const tokens = titleTokens(name);
+  if (!tokens.has(surname) &&
+      !titleTokens(album.artistName || '').has(surname)) return -1;
+  const forms = [...titleTokens(title)].filter(t => WORK_FORMS.has(t));
+  if (forms.length && !forms.some(f => tokens.has(f))) return -1;
+  const count = Number(album.trackCount) || 0;
+  if (count && count <= constituents.length) return -1;
+  let score = titleSimilarity(name, surname + ' ' + title) * 4;
+  if (tokens.has('complete')) score += 3;
+  if (tokens.has(surname)) score += 2;
+  if (/classical/i.test(album.primaryGenreName || '')) score += 1;
+  if (/\b(vol|volume|part|disc|highlights|best|selection|favourites|favorites)\b/i
+      .test(name) && !tokens.has('complete')) score -= 4;
+  return score;
+}
+async function appleCollectionMovements(constituents, composerName, title) {
+  const surname = surnameOf(composerName);
+  if (!surname) return null;
+  const terms = [
+    surname + ' ' + title,
+    surname + ' complete ' + title.replace(/\s+for\s+.*$/i, '')
+  ].filter((t, i, a) => a.indexOf(t) === i);
+  const candidates = new Map();
+  for (const term of terms) {
+    const data = await itunesFetch('/search?term=' + encodeURIComponent(term) +
+      '&entity=album&media=music&limit=25');
+    ((data && data.results) || []).forEach(album => {
+      if (!album || !album.collectionId || candidates.has(album.collectionId)) return;
+      const score = appleCandidateScore(album, surname, title, constituents);
+      if (score >= 0) candidates.set(album.collectionId, { album, score });
+    });
+    if (candidates.size) break;
+  }
+  const ranked = [...candidates.values()]
+    .sort((a, b) => b.score - a.score).slice(0, 6);
+  for (const { album } of ranked) {
+    const data = await itunesFetch('/lookup?id=' +
+      encodeURIComponent(album.collectionId) + '&entity=song&limit=200');
+    const tracks = appleCollectionTracks(data && data.results, constituents);
+    if (tracks) return { album, tracks };
+  }
+  return null;
 }
 
 async function classicalMovements(artist, title, year, minIntervalMs) {
@@ -382,6 +527,21 @@ async function classicalMovements(artist, title, year, minIntervalMs) {
         constituents themselves rather than nothing. */
   const constituents = openOpusConstituents(works, matched, title);
   if (constituents.length >= 2) {
+    /* Complete-set album first: 2 fast calls and every movement,
+       vs 12 spaced MusicBrainz calls that all fail when it is busy
+       (which is how Partitas ended up listing only 6 constituents). */
+    const apple = await appleCollectionMovements(constituents, composerName, title);
+    if (apple) {
+      return {
+        ok: true, kind: 'movements', source: 'Apple Music',
+        sourceUrl: cleanText(apple.album.collectionViewUrl || '', 500) ||
+          'https://music.apple.com/',
+        workId: null, openOpus,
+        artist: composerName,
+        album: cleanText(apple.album.collectionName || title, 300), year,
+        tracks: apple.tracks
+      };
+    }
     const expanded = await expandConstituents(constituents, composerName, minIntervalMs);
     if (expanded) {
       return {
@@ -396,7 +556,7 @@ async function classicalMovements(artist, title, year, minIntervalMs) {
     return {
       ok: true, kind: 'movements', source: 'Open Opus',
       sourceUrl: 'https://openopus.org/', workId: null, openOpus,
-      artist: composerName, album: canonicalTitle, year, cacheSeconds: 86400,
+      artist: composerName, album: canonicalTitle, year, cacheSeconds: 3600,
       tracks: constituents.map((w, i) => ({
         id: slug(w.title) + '-' + (i + 1),
         title: cleanText(w.title, 300),
