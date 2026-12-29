@@ -1759,15 +1759,19 @@ function mbPickRelease(releases,year){
    SONGS (tracks) = the tracks of a recording/album in every other
    genre (jazz, rock, pop...; e.g. a Louis Armstrong album), looked
    up as that album's tracklist. Explicit contributed movements /
-   tracks data always wins over this inference. */
+   tracks data always wins over this inference. Note: the shared
+   "Albums / Works" sublist name is NOT a movements signal by
+   itself - most artist catalogs (Armstrong, Adele...) use it for
+   plain albums; classical ones are caught by domain/genre above. */
 function entryMusicKind(u,dim,e){
   if(e&&Array.isArray(e.movements))return{kind:'movements',reason:'contributed movements'};
   if(e&&(e.type==='work'||e.type==='classical'))return{kind:'movements',reason:'classical work'};
   var genre=String((e&&e.genre)||'').toLowerCase();
   if(/classical|opera/.test(genre))return{kind:'movements',reason:'classical genre: parts of the work'};
+  if(genre)return{kind:'songs',reason:'non-classical genre: album tracks'};
   if(u&&(u.domains||[]).indexOf('music-classical')!==-1)return{kind:'movements',reason:'classical catalog: parts of the work'};
   var dimName=String((dim&&dim.name)||'').toLowerCase();
-  if(dimName==='works'||dimName==='albums / works')return{kind:'movements',reason:'works sublist'};
+  if(dimName==='works')return{kind:'movements',reason:'works sublist'};
   return{kind:'songs',reason:'album recording: its tracks'};
 }
 function isClassicalCatalog(u,dim,e){return entryMusicKind(u,dim,e).kind==='movements'}
