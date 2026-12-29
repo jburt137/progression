@@ -841,6 +841,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">explore</span> Onboarding</span></summary>
         <p class="muted">The Get started tile shows below Current Profile while your Overall Progression is under 5%. Turn it off here, or with the checkbox on the tile itself. Turning it back on brings it back if you are still under 5%.</p>
         <label class="chk" style="display:block"><input type="checkbox" id="pref-onboarding" checked> Show onboarding</label>
+        <p class="muted" id="onboarding-status" role="status"></p>
       </details>
     </details>
     <details class="dim" aria-label="Groups"><summary class="sechead"><h2><span class="ms" aria-hidden="true">group</span> Manage Groups</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
@@ -3450,7 +3451,31 @@ function renderOnboarding(){
     typeof prefs!=='undefined'&&prefs&&prefs.onboardingDone,
     viewing,onboardingState.active);
   el.hidden=!show;
+  var statusEl=document.getElementById('onboarding-status');
+  if(statusEl)statusEl.textContent=show
+    ?'Showing now: Get started with Davy is below Current Profile (Overall Progression '+ost.pct+'%). What is this app? sits at the very top while Overall Progression is 2% or less, then moves to Settings > Progress, Badges & Info.'
+    :('Not showing: '+(viewing?'you are viewing another profile (return to your profile to see it).'
+      :(typeof prefs!=='undefined'&&prefs&&prefs.onboardingDone?'onboarding was finished on this account. Check Show onboarding above to bring it back while under 5%.'
+      :(typeof prefs!=='undefined'&&prefs&&prefs.onboardingOff?'onboarding is turned off. Check Show onboarding above to bring it back while under 5%.'
+      :'Overall Progression is '+ost.pct+'%, and the tile only shows under 5%.'))));
   if(!show){el.innerHTML='';return}
+  /* Place ourselves on every render, not only when placeTiles runs:
+     async sign-in/private pulls and tile shuffles move Current Profile
+     around, and a tile left behind in a hidden container (Settings
+     drawer / Info section) looks exactly like "not showing". Below
+     Current Profile when it is on the main page, otherwise at the top
+     of the main page, under What is this app? when that is up there. */
+  var profEl=document.getElementById('profilecard');
+  var topEl2=document.getElementById('main-tiles-top');
+  var botEl2=document.getElementById('main-tiles');
+  if(profEl&&profEl.parentNode&&profEl.parentNode.insertBefore&&(profEl.parentNode===topEl2||profEl.parentNode===botEl2)){
+    if(el.parentNode!==profEl.parentNode||profEl.nextSibling!==el)
+      profEl.parentNode.insertBefore(el,profEl.nextSibling);
+  }else if(topEl2&&topEl2.insertBefore){
+    var wiaEl=document.getElementById('what-is-app-tile');
+    var anchorEl=(wiaEl&&wiaEl.parentNode===topEl2)?wiaEl.nextSibling:topEl2.firstChild;
+    if(el.parentNode!==topEl2||anchorEl!==el)topEl2.insertBefore(el,anchorEl);
+  }
   onboardingWire(el);
   var body='';
   if(onboardingState.step==='interests'){
@@ -7452,6 +7477,11 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
       else if(wia&&pbi&&wia.dataset&&wia.dataset.placement==='info'&&wia.parentNode!==pbi)
         pbi.appendChild(wia);
       syncPickerInputs();
+      /* Tile shuffles move Current Profile (and can strand the new-user
+         tiles in a hidden container), so re-place both after every
+         shuffle. Neither render calls placeTiles, so no loop. */
+      if(typeof renderWhatIsApp==='function')renderWhatIsApp();
+      if(typeof renderOnboarding==='function')renderOnboarding();
       if(typeof renderMyGroups==='function')renderMyGroups();
     }
     window.placeTiles=placeTiles;
