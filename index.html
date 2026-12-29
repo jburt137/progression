@@ -116,6 +116,17 @@ border:2px solid var(--border);border-radius:8px;padding:5px 9px;font:inherit;ma
 li.grouphead{display:block;font-weight:700;background:var(--surface-2);border-radius:8px;padding:8px 10px;margin-top:8px}
 li.grouphead .muted{font-weight:400;font-size:13px}
 li.subitem{margin-left:1.6rem;border-left:3px solid var(--surface-2);padding-left:10px}
+/* Entry sublists (Songs/Movements/Chapters): keep them wide and
+   tight to the left so long titles wrap less on mobile. The sublist
+   already sits inside .item-main (past the entry checkbox), so it
+   needs almost no extra indent of its own. */
+details.sublist{margin:2px 0 6px 2px}
+details.sublist>ul{margin-left:0}
+details.sublist li.subitem{margin-left:0;border-left-width:2px;padding:6px 0 6px 7px;gap:7px}
+details.sublist .year{min-width:0;flex:none}
+details.sublist .year:empty{display:none}
+@media (max-width:560px){details.sublist{margin-left:0;font-size:14px}
+details.sublist li.subitem{padding-left:5px;gap:6px}}
 table.advtable tr.grouprow td{background:var(--surface-2);font-weight:700}
 table.advtable td.subcell{padding-left:2rem}
 .item-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
@@ -271,8 +282,98 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .mascot-opt small{font-size:11px;font-weight:400;line-height:1.25;opacity:.85}
 .mascot-opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme='dark'] .mascot-opt[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+.mascot-sounds{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.mascot-sounds h3{font-size:13px;margin:0 0 2px}
+.mascot-sound-anim{border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px}
+.mascot-sound-anim summary{cursor:pointer;font-size:13px;font-weight:700}
+.mascot-sound-anim.current{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.mascot-sound-anim .chk{display:block;font-size:13px;margin:4px 0 4px 8px}
 @media (max-width:560px){.brand-logo{width:34px;height:34px}.sk-btn{width:52px;height:52px}}
-.sk-btn{outline:none!important;-webkit-tap-highlight-color:transparent}.sk-btn:focus,.sk-btn:active,.sk-btn:focus-visible{background:transparent!important;outline:none!important;box-shadow:none!important;border:0!important}</style>
+.sk-btn{outline:none!important;-webkit-tap-highlight-color:transparent}.sk-btn:focus,.sk-btn:active,.sk-btn:focus-visible{background:transparent!important;outline:none!important;box-shadow:none!important;border:0!important}
+/* Current Profile subtiles + RGB-theme progression scores.
+   Colors come only from the Red/Green/Blue theme sliders: each card
+   takes one channel, assigned in slider proportion (see
+   renderProfileCard), and Overall uses a proportional R/G/B gradient.
+   --rgb-*-share are set on :root by applyRgbTheme() from the sliders. */
+:root{--rgb-r:#ff3b30;--rgb-g:#34c759;--rgb-b:#0a84ff;--rgb-none:#8e8e93;
+--rgb-r-share:33%;--rgb-g-share:33%;--rgb-b-share:34%}
+details.dim[aria-label='Current Profile']{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+details.dim[aria-label='Current Profile']>summary.sechead{min-width:0}
+details.dim[aria-label='Current Profile']>summary.sechead h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+details.dim[aria-label='Current Profile']>summary.sechead .secchev{flex:none}
+.profile-subtiles{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:2px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.profile-subtile{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;border:2px solid var(--border);border-radius:14px;padding:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--surface) 92%,var(--rgb-r)) 0 var(--rgb-r-share),color-mix(in srgb,var(--surface) 92%,var(--rgb-g)) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),color-mix(in srgb,var(--surface) 92%,var(--rgb-b)) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
+.profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0}
+.profile-subtile-head h3{margin:0;font-size:1rem;display:inline-flex;align-items:center;gap:7px;min-width:0}
+.profile-subtile-head h3 .ms{color:var(--steel)}
+details.profile-subtile>summary.profile-subtile-head{cursor:pointer;list-style:none;margin-bottom:0;-webkit-tap-highlight-color:transparent}
+details.profile-subtile>summary.profile-subtile-head::-webkit-details-marker{display:none}
+details.profile-subtile[open]>summary.profile-subtile-head{margin-bottom:8px}
+details.profile-subtile>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
+details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
+.profile-auto-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;min-width:0}
+.profile-auto-row .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}
+.profile-auto-dir{display:inline-flex;gap:6px;flex:none}
+.profile-auto-dir .btn{min-height:38px;padding:4px 12px;border-radius:999px}
+.profile-auto-dir .btn.iconbtn{width:42px;height:42px;min-width:42px;min-height:42px;padding:0}
+.profile-auto-dir .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme='dark'] .profile-auto-dir .btn[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+.profile-identity .who{font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
+.profile-identity .where{color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.profile-basis{margin:8px 0 0;color:var(--dim);overflow-wrap:anywhere;white-space:pre-line}
+.profile-scoring{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;min-width:0}
+.profile-scoring-label{font-weight:700;color:var(--dim);margin-right:2px}
+.profile-scoring .chip{font-size:13px;padding:3px 10px;line-height:1.35}
+details.profile-exceptions{min-width:0}
+details.profile-exceptions>summary{cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+details.profile-exceptions>summary::-webkit-details-marker{display:none}
+details.profile-exceptions>summary .profile-exc-chev{display:inline-block;transition:transform .2s cubic-bezier(.2,0,0,1)}
+details.profile-exceptions[open]{flex:1 1 100%}
+details.profile-exceptions[open]>summary{width:fit-content}
+details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180deg)}
+.profile-exception-list{margin:8px 0 0;padding:0;list-style:none;color:var(--dim);line-height:1.55;overflow-wrap:anywhere}
+.profile-exception-list strong{color:var(--text)}
+.cardstats.profile-scores{width:100%;max-width:100%;min-width:0;box-sizing:border-box;gap:10px;padding:2px 2px 10px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.cardstats.profile-scores.auto-scrolling{scroll-snap-type:none}
+.cardstats.profile-scores>.score-card{flex:0 0 min(11.75rem,78%);min-width:0;box-sizing:border-box}
+.score-card.rgb-r,.profile-cat.rgb-r,.profile-total.rgb-r{--score-color:var(--rgb-r);--score-ink:#b42318}
+.score-card.rgb-g,.profile-cat.rgb-g,.profile-total.rgb-g{--score-color:var(--rgb-g);--score-ink:#157347}
+.score-card.rgb-b,.profile-cat.rgb-b,.profile-total.rgb-b{--score-color:var(--rgb-b);--score-ink:#0a5cad}
+.score-card.rgb-none,.profile-cat.rgb-none,.profile-total.rgb-none{--score-color:var(--rgb-none);--score-ink:#5f5f66}
+.score-card{--score-color:var(--rgb-b);--score-ink:#0a5cad;position:relative;overflow:hidden;scroll-snap-align:start;border:2px solid color-mix(in srgb,var(--score-color) 55%,transparent);border-radius:14px;padding:12px;background:linear-gradient(150deg,color-mix(in srgb,var(--surface) 84%,var(--score-color)),var(--surface) 62%);box-shadow:0 3px 0 color-mix(in srgb,var(--score-color) 22%,transparent)}
+.score-card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--score-color)}
+.score-card::after{content:"\2605";position:absolute;right:8px;top:8px;font-size:2rem;line-height:1;color:color-mix(in srgb,var(--score-color) 18%,transparent);pointer-events:none}
+.score-card.overall{flex-basis:min(13.5rem,84%);border-color:var(--border);background:linear-gradient(90deg,color-mix(in srgb,var(--surface) 82%,var(--rgb-r)) 0 var(--rgb-r-share),color-mix(in srgb,var(--surface) 82%,var(--rgb-g)) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),color-mix(in srgb,var(--surface) 82%,var(--rgb-b)) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%)}
+.score-card.overall::before{background:linear-gradient(90deg,var(--rgb-r) 0 var(--rgb-r-share),var(--rgb-g) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),var(--rgb-b) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%)}
+.score-pct{font-size:2rem;line-height:1.05;color:var(--score-ink);font-variant-numeric:tabular-nums}
+.score-card.overall .score-pct{color:var(--text)}
+.score-name{font-weight:700;font-size:1.02rem;line-height:1.25;margin-top:3px;overflow-wrap:anywhere}
+.score-meta{color:var(--dim);font-size:13px;line-height:1.45;margin-top:4px;overflow-wrap:anywhere}
+.score-star{display:inline-flex;align-items:center;margin:8px 0 0;padding:3px 10px;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+.score-track{height:9px;margin-top:6px;border-radius:999px;background:rgba(16,50,92,.13);overflow:hidden}
+.score-track>i{display:block;height:100%;width:var(--pct,0%);border-radius:inherit;background:var(--score-color)}
+.score-card.overall .score-track>i{background:linear-gradient(90deg,var(--rgb-r) 0 var(--rgb-r-share),var(--rgb-g) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),var(--rgb-b) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%)}
+.profile-scroll-hint{margin:2px 0 0;font-size:12px}
+.profile-cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.profile-cat{--score-color:var(--rgb-b);--score-ink:#0a5cad;min-width:0;box-sizing:border-box;border:2px solid color-mix(in srgb,var(--score-color) 45%,transparent);border-radius:12px;padding:9px 10px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 86%,var(--score-color)),var(--surface) 72%)}
+.profile-cat-name{font-weight:700;color:var(--score-ink);overflow-wrap:anywhere}
+.profile-cat-meta{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.profile-cat .score-track{margin-top:7px}
+.profile-totals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.profile-total{--score-color:var(--rgb-b);--score-ink:#0a5cad;min-width:0;box-sizing:border-box;border:2px solid color-mix(in srgb,var(--score-color) 40%,transparent);border-radius:12px;padding:9px 10px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 86%,var(--score-color)),var(--surface) 74%)}
+.profile-total .big{font-size:1.45rem;line-height:1.1;color:var(--score-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.profile-total .muted{font-size:13px;overflow-wrap:anywhere}
+.profile-subtile .chips{display:flex;flex-wrap:wrap;gap:5px;line-height:1.6}
+.profile-subtile .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;margin-right:0}
+:root[data-theme='dark'] .profile-subtile{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+:root[data-theme='dark'] .rgb-r{--score-ink:#ff8a80}
+:root[data-theme='dark'] .rgb-g{--score-ink:#7ee2a0}
+:root[data-theme='dark'] .rgb-b{--score-ink:#7cc4ff}
+:root[data-theme='dark'] .rgb-none{--score-ink:#c7c7cc}
+:root[data-theme='dark'] .score-track{background:rgba(255,255,255,.14)}
+@media (max-width:560px){.profile-subtile{padding:10px}.cardstats.profile-scores>.score-card{flex-basis:min(11rem,76%)}.cardstats.profile-scores>.score-card.overall{flex-basis:min(12rem,82%)}.score-pct{font-size:1.85rem}}
+@media (prefers-reduced-motion:reduce){.cardstats.profile-scores{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 <main>
@@ -281,7 +382,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
       <div>
         <h1 aria-label="Progression">Pr<svg class="wordmark-o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff7e8" stroke="#1d2a3a" stroke-width="2.4"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#5aa9e6" stroke-width="6.5" stroke-dasharray="28.3 56.5" transform="rotate(-90 20 20)"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#57a639" stroke-width="6.5" stroke-dasharray="28.3 56.5" stroke-dashoffset="-28.3" transform="rotate(-90 20 20)"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#e23e2e" stroke-width="6.5" stroke-dasharray="28.3 56.5" stroke-dashoffset="-56.5" transform="rotate(-90 20 20)"/><path d="M13.5 20.5l4.5 4.5 8.5-9.5" fill="none" stroke="#57a639" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>gression</h1>
         <p class="sub">Track progress, share with friends.</p>
-      </div><button class="sk-btn idle-float" id="headerMascot" type="button" aria-label="Star Knight Dave" title="Tap Dave"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Dave"></button>
+      </div><button class="sk-btn idle-float" id="headerMascot" type="button" aria-label="Star Knight Davy" title="Tap Davy"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>
     </div>
     <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Account"><span class="ms" aria-hidden="true" style="font-size:28px">account_circle</span></button><button class="btn iconbtn" id="settings-open" type="button" hidden aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu"><span class="ms" aria-hidden="true">settings</span></button>
     </div>
@@ -304,7 +405,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.3 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.4 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -326,7 +427,12 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
       <summary><span class="sum-title"><span class="ms" aria-hidden="true">tune</span> List Controls</span></summary>
       <details class="setsec" id="settings-your-lists">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">checklist</span> Your Lists</span></summary>
-        <p class="muted">The checked lists show by default. Add or remove lists here.</p>
+        <p class="muted">The checked lists show by default. Add or remove lists here. Open <strong>Sublists</strong> under a checked list to turn its sublists (dimensions) on or off, or join them into one timeline, and pick a list version (default: current).</p>
+        <label class="checkline"><input type="checkbox" id="select-all-lists"> <span>Select all lists <span class="muted" id="select-all-lists-count"></span></span></label>
+        <label class="checkline"><input type="checkbox" id="select-all-sublists"> <span>Select all sublists (every list) <span class="muted" id="select-all-sublists-count"></span></span></label>
+        <label class="checkline"><input type="checkbox" id="pref-show-empty-lists"> <span>Show empty lists / sublists (e.g. Marvel Short Stories)</span></label>
+        <label class="checkline"><input type="checkbox" id="pref-albums-by-song"> <span>Albums by song / classical works by movement (MusicBrainz + Open Opus + Apple Music)</span></label>
+        <label class="checkline"><input type="checkbox" id="pref-books-by-chapter"> <span>Books by chapter (chapter sublist under each book)</span></label>
         <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
         <p><input type="search" id="catalog-filter" placeholder="Search lists to add… (e.g. Radiohead, Bach, Saga)" aria-label="Search lists to add" style="width:100%;padding:8px"></p><div id="catalog-enabled"></div>
       </details>
@@ -353,7 +459,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
         <details><summary>Required format</summary><pre style="white-space:pre-wrap">JSON:
 {"name":"My List","category":"Saga","description":"Optional",
  "dimensions":[{"name":"Books","items":[
-   {"title":"First Book","year":2001},
+   {"title":"First Book","year":2001,"chapters":[{"title":"Chapter 1"}]},
    {"title":"Second Book","year":2003}]}]}
 
 CSV (header required):
@@ -383,12 +489,13 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
 <p><label class="chk"><input type="checkbox" id="pref-freeze-header"> Freeze table headers</label><div aria-label="RGB theme"><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff3b30"></span> Red <input id="rgb-r" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#ff3b30"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#34c759"></span> Green <input id="rgb-g" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#34c759"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0a84ff"></span> Blue <input id="rgb-b" type="range" min="0" max="100" value="34" style="flex:1;accent-color:#0a84ff"></label></div></p>
         <div class="mascot-box" id="mascot-controls">
           <div class="mascot-head">
-            <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Star Knight Dave" title="Tap Dave to preview"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Dave"></button>
+            <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Star Knight Davy" title="Tap Davy to preview"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>
             <div>
-              <strong>Star Knight "Dave" Reactions</strong>
+              <strong>Star Knight "Davy" Reactions</strong>
               <div class="muted" style="font-size:12px">Try reactions &amp; set header tap behavior.</div>
               <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-enabled" checked> Enable animations &amp; tap reactions</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-float" checked> Idle float</label>
+              <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-sound" checked> Tap sound</label>
             </div>
           </div>
           <div class="mascot-grid" id="mascot-reactions">
@@ -398,6 +505,41 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
             <button class="btn mascot-opt" type="button" data-mascot-anim="anim-spin" aria-pressed="false"><strong>Happy Spin</strong><small>360° flip with overshoot</small></button>
             <button class="btn mascot-opt" type="button" data-mascot-anim="anim-wiggle" aria-pressed="false"><strong>Wiggle Wave</strong><small>Excited side-to-side wobble</small></button>
             <button class="btn mascot-opt" type="button" data-mascot-anim="anim-boop" aria-pressed="true"><strong>Squishy Boop</strong><small>Cute rubbery tap bounce</small></button>
+          </div>
+          <div class="mascot-sounds" id="mascot-sounds">
+            <h3>Davy sounds</h3>
+            <div class="muted" style="font-size:12px">Pick which sounds each animation can make. Uncheck all of an animation's sounds to silence just that animation. Checking a sound previews it.</div>
+            <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-sound-random" checked> Random rotation <span class="muted">(off = rotate through checked sounds in order)</span></label>
+            <details class="mascot-sound-anim" data-sound-anim="anim-hop">
+              <summary>Joyful Hop sounds</summary>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-hop" value="boing" checked> Boing</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-hop" value="sparkle-hop" checked> Sparkle Hop</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-hop" value="double-bounce" checked> Double Bounce</label>
+            </details>
+            <details class="mascot-sound-anim" data-sound-anim="anim-swing">
+              <summary>Sword Swing sounds</summary>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-swing" value="whoosh" checked> Sword Whoosh</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-swing" value="heroic-slash" checked> Heroic Slash</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-swing" value="shing" checked> Shing!</label>
+            </details>
+            <details class="mascot-sound-anim" data-sound-anim="anim-spin">
+              <summary>Happy Spin sounds</summary>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-spin" value="arpeggio" checked> Star Arpeggio</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-spin" value="twirl" checked> Twirl Whistle</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-spin" value="star-chime" checked> Star Chime</label>
+            </details>
+            <details class="mascot-sound-anim" data-sound-anim="anim-wiggle">
+              <summary>Wiggle Wave sounds</summary>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-wiggle" value="wobble" checked> Wobble</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-wiggle" value="giggle-wobble" checked> Giggle Wobble</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-wiggle" value="bubble-wiggle" checked> Bubble Wiggle</label>
+            </details>
+            <details class="mascot-sound-anim" data-sound-anim="anim-boop" open>
+              <summary>Squishy Boop sounds</summary>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-boop" value="boop" checked> Squishy Boop</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-boop" value="pop" checked> Pop!</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-boop" value="squeak" checked> Soft Squeak</label>
+            </details>
           </div>
         </div>
       </details>
@@ -436,12 +578,17 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </details>
     <details class="setsec" id="settings-groups-community"><summary><span class="sum-title"><span class="ms" aria-hidden="true">groups</span> Groups &amp; Community</span></summary></details>
     <details class="setsec" id="settings-progress-badges-info"><summary><span class="sum-title"><span class="ms" aria-hidden="true">workspace_premium</span> Progress, Badges &amp; Info</span></summary>
+  <details class="dim" id="overall-score-tile" aria-label="Overall progression score">
+    <summary class="sechead"><h2><span class="ms" aria-hidden="true">analytics</span> Overall progression score</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
+    <p class="muted">Choose what counts toward your Overall Progression on Current Profile. Uncheck a category to remove it from the score for all lists, or expand a category to remove (or add back) individual sagas / lists like Marvel or Star Wars for that category only. Your checked items and badges do not change.</p>
+    <div id="overall-score-controls"></div>
+  </details>
   <details class="dim" aria-label="Progress Domains">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">category</span> Progress Domains</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Filter catalogs by domain; progress never double-counts.</p>
     <div class="domains" id="domains"></div>
   </details>
-  <details class="dim"><summary class="sechead"><h2><span class="ms" aria-hidden="true">menu_book</span> Dictionary</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary><p><b>Domain</b>: broad area. <b>Catalog</b>: shared master set for a topic, the denominator. <b>List</b>: your selected catalog / your copy to track. <b>Dimension</b>: slice inside catalog. <b>Item/Entry</b>: one thing to complete. <b>Progression</b>: your % complete.</p></details><details class="dim" id="cookie-info" aria-label="Cookie info">
+  <details class="dim"><summary class="sechead"><h2><span class="ms" aria-hidden="true">menu_book</span> Dictionary</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary><p><b>Domain</b>: broad area. <b>Catalog</b>: shared master set for a topic, the denominator. <b>List</b>: your selected catalog / your copy to track. <b>Dimension / Sublist</b>: slice inside catalog (e.g. Marvel Movies, Books, Short Stories; an album's songs and a book's chapters are entry sublists). Sublists can be turned on/off or joined into a timeline in List Controls. <b>Item/Entry</b>: one thing to complete. <b>List version</b>: a dated revision of a catalog (e.g. Marvel v2 split Movies from TV / Streaming); pick a version in List Controls, default is current, progress carries across versions. <b>Progression</b>: your % complete. <b>Overall Progression</b>: % and score across your lists counting only the categories included in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score (all categories, or e.g. only Movies and TV / Streaming; removable for all lists or for certain lists).</p></details><details class="dim" id="cookie-info" aria-label="Cookie info">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">cookie</span> Cookie Info</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Progression uses cookies only to keep you signed in (if you sign in with Google or Facebook) and browser storage for your checklist. No ad or tracking cookies.</p>
     <p><button class="btn" type="button" id="menu-privacy"><span class="ms" aria-hidden="true">privacy_tip</span> Cookie &amp; privacy info</button></p>
@@ -496,7 +643,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true"><span class="ms" aria-hidden="true">checklist</span> Items</button>
     <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false"><span class="ms" aria-hidden="true">bar_chart</span> Stats</button>
-    <button class="btn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel"><span class="ms" aria-hidden="true">share</span> Share</button>
+    <button class="btn iconbtn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel" aria-label="Share" title="Share"><span class="ms" aria-hidden="true">share</span></button>
     <button class="btn iconbtn" id="more-open" type="button" aria-label="More options" title="More"><span class="ms" aria-hidden="true">more_vert</span></button>
   </div>
   <div id="summary"></div>
@@ -626,7 +773,1072 @@ var currentDomain='all';
 var current=universes.length?universes[0].id:null;
 function domainName(id){var d=domains.filter(function(x){return x.id===id})[0];return d?d.name:id}
 function inDomain(u){return currentDomain==='all'||(u.domains||[]).indexOf(currentDomain)!==-1}
-function visibleUniverses(){return universes.filter(function(u){return inDomain(u)&&(typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1)})}
+function visibleUniverses(){return universes.filter(function(u){return inDomain(u)&&(typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1)&&(showEmptyLists()||catalogEntryCount(u)>0)})}
+/* ---- List Controls: sublists (dimensions), joined lists, empty lists ----
+   prefs.hiddenDimensions: {"catalog/dimension":true} = sublist off (default: all on).
+   prefs.joinedLists: {"catalog":"timeline"|"all"} = join sublists into one list.
+   prefs.showEmptyLists / albumsBySong / booksByChapter: booleans, default off.
+   Progress keys are unchanged by joining: catalog/dimension/entry.
+   List versioning: each catalog has version (current) + versions[] in its
+   manifest; prefs.listVersions {"catalog":n} selects a version (default:
+   current). A version may mergeDimensions (e.g. Marvel v1 recombines
+   Movies + TV / Streaming into the old combined sublist); entries keep
+   their canonical _dimId so progress keys never change across versions.
+   keyAliases migrates legacy keys (marvel/movies-tv/<id>) to the split
+   dimensions (marvel/movies/<id>, marvel/tv-streaming/<id>). */
+function catalogEntryCount(u){return (u.dimensions||[]).reduce(function(a,d){return a+((d.entries||[]).length)},0)}
+function showEmptyLists(){return typeof prefs!=='undefined'&&!!prefs&&prefs.showEmptyLists===true}
+function dimEnabled(uId,dimId){return !(typeof prefs!=='undefined'&&prefs&&prefs.hiddenDimensions&&prefs.hiddenDimensions[uId+'/'+dimId])}
+/* ---- Overall progression score inclusion ----
+   prefs.scoreExcludedCategories: {"movies":true} = category removed from
+   the Overall Progression score for ALL lists (default: all included).
+   prefs.scoreListOverrides: {"marvel":{"comic-books":false}} = per-list
+   override (false removes for that list only, true adds it back for that
+   list even if removed globally). Categories come from the entry type
+   (movie/tv/book/comic/...), falling back to the sublist, so a combined
+   Movies & TV / Streaming sublist still splits Movies from TV / Streaming. */
+var SCORE_CATEGORIES=[
+  {id:'movies',name:'Movies'},
+  {id:'tv-streaming',name:'TV / Streaming'},
+  {id:'books',name:'Books'},
+  {id:'comic-books',name:'Comic Books / Graphic Novels'},
+  {id:'short-stories',name:'Short Stories'},
+  {id:'video-games',name:'Video Games'},
+  {id:'board-games',name:'Board Games'},
+  {id:'albums',name:'Albums / Works'},
+  {id:'scripture',name:'Scripture'},
+  {id:'plays',name:'Plays'},
+  {id:'places',name:'Places'}
+];
+var SCORE_TYPE_CATEGORY={'movie':'movies','tv':'tv-streaming','special':'tv-streaming','short':'tv-streaming',
+  'book':'books','comic':'comic-books','short story':'short-stories','short story anthology':'short-stories',
+  'video game':'video-games','video-game':'video-games','board game':'board-games','album':'albums',
+  'scripture':'scripture','play':'plays','place':'places'};
+var SCORE_DIM_CATEGORY={'movies':'movies','sony-spider-man':'movies','classic-films':'movies','family-films':'movies',
+  'tv':'tv-streaming','tv-streaming':'tv-streaming','seasons':'tv-streaming','animated-specials':'tv-streaming',
+  'christmas-episodes-from-your-lists':'tv-streaming','books':'books','comic-books':'comic-books',
+  'short-stories':'short-stories','video-games':'video-games','games':'board-games','albums':'albums',
+  'christmas-albums':'albums','plays':'plays','parks':'places','countries':'places','states':'places',
+  'old-testament':'scripture','new-testament':'scripture','book-of-mormon':'scripture',
+  'doctrine-and-covenants':'scripture','pearl-of-great-price':'scripture'};
+function scoreCategory(dim,entry){
+  var dimId=(entry&&entry._dimId)||(dim&&dim.id)||'';
+  /* Known sublist wins over entry type: Bible books are type "book" but
+     category Scripture; Christmas albums are type "movie" but Albums.
+     Combined sublists (movies-tv) aren't in the map, so type splits them. */
+  if(SCORE_DIM_CATEGORY[dimId])return SCORE_DIM_CATEGORY[dimId];
+  var byType=entry&&SCORE_TYPE_CATEGORY[String(entry.type||'').toLowerCase()];
+  if(byType)return byType;
+  if(/movie|film/i.test(dimId))return 'movies';
+  if(/tv|streaming|season|episode|special/i.test(dimId))return 'tv-streaming';
+  if(/comic|graphic/i.test(dimId))return 'comic-books';
+  if(/short-stor/i.test(dimId))return 'short-stories';
+  if(/book|novel/i.test(dimId))return 'books';
+  if(/album|work|song/i.test(dimId))return 'albums';
+  if(/game/i.test(dimId))return 'video-games';
+  return 'dim:'+dimId;
+}
+function scoreCategoryName(catId){
+  var c=SCORE_CATEGORIES.filter(function(x){return x.id===catId})[0];
+  if(c)return c.name;
+  if(String(catId).indexOf('dim:')===0){
+    var dimId=String(catId).slice(4),found='';
+    (typeof universes!=='undefined'?universes:[]).forEach(function(u){(u.dimensions||[]).forEach(function(d){if(d.id===dimId)found=d.name})});
+    return found||dimId;
+  }
+  return catId;
+}
+function scoreCategories(){
+  var seen={},out=[];
+  SCORE_CATEGORIES.forEach(function(c){seen[c.id]=1;out.push(c)});
+  (typeof universes!=='undefined'?universes:[]).forEach(function(u){(u.dimensions||[]).forEach(function(d){
+    (d.entries||[]).forEach(function(e){var cat=scoreCategory(d,e);if(!seen[cat]){seen[cat]=1;out.push({id:cat,name:scoreCategoryName(cat)})}});
+  })});
+  return out;
+}
+function scoreCategoryIncluded(catId,catalogId){
+  var p=(typeof prefs!=='undefined'&&prefs)?prefs:{};
+  var over=catalogId&&p.scoreListOverrides?p.scoreListOverrides[catalogId]:null;
+  if(over&&typeof over[catId]==='boolean')return over[catId];
+  return !(p.scoreExcludedCategories&&p.scoreExcludedCategories[catId]);
+}
+function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCategory(dim,entry),u&&u.id)}
+function shortScoreListName(name,catName){
+  /* Drop labels the category already says: "Board Games, Classic" under
+     +Board Games reads "Classic"; "U2, Band" under Albums / Works is "U2". */
+  var n=String(name||'');
+  if(catName&&n.indexOf(catName+', ')===0)n=n.slice(catName.length+2);
+  n=n.replace(/,\s*Band$/,'');
+  return n||String(name||'');
+}
+function scoreBasisData(){
+  /* Structured global scoring basis for the compact profile summary:
+     core categories (chips) plus per-list exceptions grouped by category
+     and direction. Skip overrides that change nothing (same as the
+     all-lists setting), lists that are not enabled, and categories the
+     list does not actually have. */
+  var cats=scoreCategories();
+  var included=cats.filter(function(c){return scoreCategoryIncluded(c.id)});
+  var excluded=cats.filter(function(c){return !scoreCategoryIncluded(c.id)});
+  var overrides=(typeof prefs!=='undefined'&&prefs&&prefs.scoreListOverrides)?prefs.scoreListOverrides:{};
+  var enabled=(typeof prefs!=='undefined'&&prefs&&prefs.enabledCatalogs)?prefs.enabledCatalogs:null;
+  var addGroups={},removeGroups={};
+  (typeof universes!=='undefined'?universes:[]).forEach(function(lu){
+    if(enabled&&enabled.indexOf(lu.id)===-1)return;
+    var over=overrides[lu.id];if(!over)return;
+    var has={};
+    (lu.dimensions||[]).forEach(function(d){
+      if(!dimEnabled(lu.id,d.id))return;
+      (d.entries||[]).forEach(function(e){has[scoreCategory(d,e)]=1});
+    });
+    Object.keys(over).forEach(function(cat){
+      if(typeof over[cat]!=='boolean'||!has[cat])return;
+      if(over[cat]===scoreCategoryIncluded(cat))return;
+      var groups=over[cat]?addGroups:removeGroups;
+      (groups[cat]=groups[cat]||[]).push(shortScoreListName(lu.name,scoreCategoryName(cat)));
+    });
+  });
+  function groupList(groups,sign){
+    return cats.filter(function(c){return groups[c.id]}).map(function(c){
+      return {sign:sign,catId:c.id,catName:c.name,lists:groups[c.id]};
+    });
+  }
+  var groups=groupList(addGroups,'+').concat(groupList(removeGroups,'\u2212'));
+  var exceptionCount=groups.reduce(function(a,g){return a+g.lists.length},0);
+  var addCount=groups.filter(function(g){return g.sign==='+'})
+    .reduce(function(a,g){return a+g.lists.length},0);
+  /* Core chips: name the included categories, unless that is everything
+     (or nearly), where one chip says it shorter. */
+  var coreChips;
+  if(!included.length)coreChips=addCount?[]:['Nothing'];
+  else if(!excluded.length)coreChips=['Everything'];
+  else if(excluded.length<=3&&included.length>6)
+    coreChips=['Everything except '+excluded.map(function(c){return c.name}).join(', ')];
+  else coreChips=included.map(function(c){return c.name});
+  return {cats:cats,included:included,excluded:excluded,groups:groups,
+    exceptionCount:exceptionCount,addCount:addCount,
+    removeCount:exceptionCount-addCount,coreChips:coreChips};
+}
+function scoreExceptionLabel(d){
+  var sign=d.addCount&&d.removeCount?'':(d.removeCount?'\u2212':'+');
+  return sign+d.exceptionCount+' list exception'+(d.exceptionCount===1?'':'s');
+}
+function scoreBasisNote(u){
+  /* "Scoring" wording (not the technical "Score basis"). Per-saga notes
+     list only categories that saga actually has (enabled, non-empty
+     sublists): Marvel with Movies+Scripture selected globally reads
+     "Scoring: Movies only.", never Scripture. The global note is the
+     compact grouped form; the profile card renders chips + a tappable
+     exceptions chip via scoreBasisHtml(). */
+  function joinNames(names){
+    if(names.length<2)return names.join('');
+    if(names.length===2)return names[0]+' and '+names[1];
+    return names.slice(0,-1).join(', ')+', and '+names[names.length-1];
+  }
+  if(u){
+    var present={};
+    (u.dimensions||[]).forEach(function(d){
+      if(!dimEnabled(u.id,d.id))return;
+      (d.entries||[]).forEach(function(e){present[scoreCategory(d,e)]=1});
+    });
+    var cats=scoreCategories().filter(function(c){return present[c.id]});
+    var included=cats.filter(function(c){return scoreCategoryIncluded(c.id,u.id)});
+    if(!included.length)return 'Scoring: nothing here.';
+    if(included.length===1)return 'Scoring: '+included[0].name+' only.';
+    return 'Scoring: '+joinNames(included.map(function(c){return c.name}))+'.';
+  }
+  var d=scoreBasisData();
+  var head;
+  if(!d.included.length)head=d.addCount?'Scoring:':'Scoring: nothing.';
+  else if(!d.excluded.length)head='Scoring: everything.';
+  else if(d.included.length===1&&!d.exceptionCount)head='Scoring: '+d.included[0].name+' only.';
+  else if(d.excluded.length<=3&&d.included.length>6)
+    head='Scoring: everything except '+joinNames(d.excluded.map(function(c){return c.name}))+'.';
+  else head='Scoring: '+d.included.map(function(c){return c.name}).join(', ')+'.';
+  if(!d.exceptionCount)return head;
+  var lines=[head.replace(/\.$/,'')+' \u00b7 '+scoreExceptionLabel(d)];
+  d.groups.forEach(function(g){lines.push(g.sign+g.catName+': '+g.lists.join(', '))});
+  return lines.join('\n');
+}
+function scoreBasisHtml(){
+  /* Profile summary: "Scoring [Movies] [Scripture] [+9 list exceptions v]"
+     with the grouped breakdown behind the exceptions chip. */
+  var d=scoreBasisData();
+  var html='<div class="profile-scoring"><span class="profile-scoring-label">Scoring</span>'
+    +d.coreChips.map(function(name){return '<span class="chip">'+esc(name)+'</span>'}).join('');
+  if(d.exceptionCount){
+    html+='<details class="profile-exceptions"><summary class="chip profile-exception-chip" '
+      +'aria-label="Show '+esc(scoreExceptionLabel(d))+'">'+esc(scoreExceptionLabel(d))
+      +' <span class="profile-exc-chev" aria-hidden="true">\u25be</span></summary>'
+      +'<ul class="profile-exception-list">'
+      +d.groups.map(function(g){
+          return '<li><strong>'+esc(g.sign+g.catName)+':</strong> '+esc(g.lists.join(', '))+'</li>';
+        }).join('')
+      +'</ul></details>';
+  }
+  return html+'</div>';
+}
+function visibleDimensions(u){return (u.dimensions||[]).filter(function(d){return dimEnabled(u.id,d.id)&&((d.entries||[]).length>0||showEmptyLists())})}
+function catalogVersions(u){return (u.versions&&u.versions.length)?u.versions:[{version:u.version||1,label:'Version '+(u.version||1)+' (current)'}]}
+function currentListVersion(u){return u.version||catalogVersions(u)[catalogVersions(u).length-1].version}
+function selectedListVersion(u){var v=(typeof prefs!=='undefined'&&prefs&&prefs.listVersions)?Number(prefs.listVersions[u.id]):NaN;return catalogVersions(u).some(function(x){return x.version===v})?v:currentListVersion(u)}
+function applyListVersion(u){
+  if(!u._baseDimensions)u._baseDimensions=u.dimensions||[];
+  var def=catalogVersions(u).filter(function(x){return x.version===selectedListVersion(u)})[0]||{};
+  var dims=u._baseDimensions.slice();
+  (def.mergeDimensions||[]).forEach(function(m){
+    var from=dims.filter(function(d){return (m.from||[]).indexOf(d.id)!==-1});
+    if(from.length<2)return;
+    var entries=[];
+    from.forEach(function(d){(d.entries||[]).forEach(function(e){var c=Object.assign({},e);c._dimId=e._dimId||d.id;c._dimName=e._dimName||d.name;entries.push(c)})});
+    entries.sort(function(a,b){var ya=(a.year==null?99999:Number(a.year)),yb=(b.year==null?99999:Number(b.year));if(ya!==yb)return ya-yb;return String(a.title).localeCompare(String(b.title))});
+    var merged={id:m.id,name:m.name,description:'Combined sublist from '+u.name+' list version '+def.version+' ('+from.map(function(d){return d.name}).join(' + ')+'). Checking an item here updates its current sublist.',entries:entries};
+    var idx=dims.indexOf(from[0]);
+    dims=dims.filter(function(d){return from.indexOf(d)===-1});
+    dims.splice(idx,0,merged);
+  });
+  u.dimensions=dims;
+  return u;
+}
+function applyListVersions(){if(typeof universes!=='undefined')universes.forEach(applyListVersion)}
+function legacyKeyTarget(k){
+  if(typeof universes==='undefined')return null;
+  var parts=String(k).split('/');if(parts.length<3)return null;
+  var u=universes.filter(function(x){return x.id===parts[0]})[0];if(!u)return null;
+  var alias=(u.keyAliases||[]).filter(function(a){return a.from===parts[1]})[0];if(!alias)return null;
+  var dims=u._baseDimensions||u.dimensions||[];
+  for(var i=0;i<dims.length;i++){
+    if((alias.to||[]).indexOf(dims[i].id)===-1)continue;
+    if((dims[i].entries||[]).some(function(e){return e.id===parts[2]}))return [parts[0],dims[i].id].concat(parts.slice(2)).join('/');
+  }
+  return null;
+}
+function migrateLegacyKeys(map){
+  if(!map||typeof map!=='object')return map;
+  Object.keys(map).forEach(function(k){
+    var nk=legacyKeyTarget(k);
+    if(nk&&nk!==k){if(map[k]&&!map[nk])map[nk]=map[k];delete map[k]}
+  });
+  return map;
+}
+function migrateHiddenDimensions(){
+  if(typeof prefs==='undefined'||!prefs||!prefs.hiddenDimensions||typeof universes==='undefined')return;
+  universes.forEach(function(u){(u.keyAliases||[]).forEach(function(a){
+    if(prefs.hiddenDimensions[u.id+'/'+a.from]){(a.to||[]).forEach(function(d){prefs.hiddenDimensions[u.id+'/'+d]=true});delete prefs.hiddenDimensions[u.id+'/'+a.from]}
+  })});
+}
+(function(){ /* migrate own saved progress/meta once on load */
+  if(typeof progress==='undefined'||typeof meta==='undefined')return;
+  var before=Object.keys(progress).length+Object.keys(meta).length;
+  migrateLegacyKeys(progress);migrateLegacyKeys(meta);
+  try{localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}
+})();
+function joinMode(uId){var m=(typeof prefs!=='undefined'&&prefs&&prefs.joinedLists)?prefs.joinedLists[uId]:'';return (m==='timeline'||m==='all')?m:''}
+/* Default joined template: Movies, TV / Streaming, Books, Comic Books / Graphic Novels, Short Stories. */
+var TIMELINE_DIM_RE=/(movie|film|tv|streaming|book|comic|graphic|short-stor|novel)/i;
+function isTimelineDim(dim){return TIMELINE_DIM_RE.test(dim.id+' '+dim.name)}
+function displayDimensions(u){
+  var dims=visibleDimensions(u),mode=joinMode(u.id);
+  if(!mode||dims.length<2)return dims;
+  var joined=dims.filter(function(d){return mode==='all'||isTimelineDim(d)});
+  if(joined.length<2)return dims;
+  var rest=dims.filter(function(d){return joined.indexOf(d)===-1});
+  var entries=[];
+  joined.forEach(function(d){d.entries.forEach(function(e){var c=Object.assign({},e);c._dimId=d.id;c._dimName=d.name;entries.push(c)})});
+  entries.sort(function(a,b){
+    var ya=(a.year==null?99999:Number(a.year)),yb=(b.year==null?99999:Number(b.year));
+    if(ya!==yb)return ya-yb;
+    if((a.order||0)!==(b.order||0))return (a.order||0)-(b.order||0);
+    return String(a.title).localeCompare(String(b.title));
+  });
+  var counts=joined.filter(function(d){return d.entries.length>0||showEmptyLists()}).map(function(d){return d.name+' ('+d.entries.length+')'}).join(' \u00b7 ');
+  var pseudo={id:'__joined-'+mode,name:(mode==='timeline'?u.name+' Timeline':u.name+' (all sublists joined)'),
+    description:'Joined '+(mode==='timeline'?'timeline template (Movies, TV / Streaming, Books, Comic Books / Graphic Novels, Short Stories)':'list')+': '+counts+'. Checking an item here updates its original sublist.',
+    entries:entries,joined:true};
+  return [pseudo].concat(rest);
+}
+/* Entry sublists: albums by song, books by chapter.
+   Real data: entry.tracks / entry.chapters / entry.subitems = [{id,title}].
+   Albums without contributed tracks fetch their tracklist from
+   MusicBrainz (no API key; core data CC0) when the Songs sublist is
+   first expanded, via /api/musicbrainz (the Pages Function sends the
+   identifying User-Agent browsers cannot set, and spaces upstream
+   calls to ~1/second). Classical catalogs (music-classical domain)
+   instead get a Movements sublist: Open Opus identifies the composer
+   and canonical work, MusicBrainz work "parts" supply movements.
+   Results cache in localStorage, so each album/work is fetched once;
+   checking songs/movements uses the usual progress keys
+   catalog/dimension/entry/track. */
+var MB_CACHE_KEY='progression-musicbrainz-tracks-v5'; /* v5: drop not-found entries cached when the proxy 404d classical works (Apple/iTunes rate-limits Cloudflare's shared egress IPs, so St John Passion showed no movements) before the client learned to retry direct from the browser */
+var MB_USER_AGENT='Progression/0.1.4 ( https://progressionapp.pages.dev/ )';
+var MB_MIN_INTERVAL_MS=1100;
+var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
+var MB_FALLBACK_TTL_MS=24*60*60*1000; /* constituent-only fallback retries next day */
+var mbCache=null,mbQueue=null,mbLastAt=0,openSublists={};
+function mbSlug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'track'}
+function mbArtistAlbum(u,e){
+  var artist=e.artist||'',album=e.title||'';
+  var split=album.split(/\s+[\u2014\u2013]\s+/);
+  if(!artist&&split.length>1){artist=split[0];album=split.slice(1).join(' - ')}
+  if(!artist)artist=String(u.name||'').replace(/,\s*Band$/i,'');
+  return {artist:String(artist).trim(),album:String(album).trim(),year:e.year||null};
+}
+function mbCacheKey(artist,album,kind){return (kind||'songs')+'|'+mbSlug(artist)+'|'+mbSlug(album)}
+function mbCacheLoad(){
+  if(mbCache)return mbCache;
+  mbCache={};
+  try{
+    if(typeof localStorage!=='undefined'&&localStorage.getItem){
+      var raw=JSON.parse(localStorage.getItem(MB_CACHE_KEY)||'{}');
+      if(raw&&typeof raw==='object')mbCache=raw;
+    }
+  }catch(err){}
+  return mbCache;
+}
+function mbCacheStore(cacheKey,value){
+  mbCacheLoad()[cacheKey]=value;
+  try{localStorage.setItem(MB_CACHE_KEY,JSON.stringify(mbCache))}catch(err){}
+}
+function mbCached(u,e,kind){
+  var aa=mbArtistAlbum(u,e),hit=mbCacheLoad()[mbCacheKey(aa.artist,aa.album,kind)];
+  if(!hit)return null;
+  if(hit.notFound&&Date.now()-(hit.fetchedAt||0)>MB_NOT_FOUND_TTL_MS)return null;
+  /* Constituent-list fallback (MusicBrainz was down) expires too, so
+     real movements can replace it on a later visit. */
+  if(hit.source==='Open Opus'&&Date.now()-(hit.fetchedAt||0)>MB_FALLBACK_TTL_MS)return null;
+  return hit;
+}
+function mbNormalizeTracks(release){
+  var tracks=[];
+  ((release&&release.media)||[]).forEach(function(medium,mediumIndex){
+    (medium.tracks||[]).forEach(function(track){
+      var title=track.title||(track.recording&&track.recording.title)||'';
+      if(!title)return;
+      var position=Number(track.position)||tracks.length+1;
+      tracks.push({id:mbSlug(title)+'-'+(mediumIndex+1)+'-'+position,title:title,
+        position:position,disc:mediumIndex+1,lengthMs:Number(track.length)||null});
+    });
+  });
+  return tracks;
+}
+function mbPickRelease(releases,year){
+  var usable=(releases||[]).filter(function(r){return r&&r.id&&r['track-count']>0});
+  if(!usable.length)return null;
+  var wanted=Number(year)||null;
+  return usable.slice().sort(function(a,b){
+    var scoreDiff=(Number(b.score)||0)-(Number(a.score)||0);
+    if(Math.abs(scoreDiff)>5)return scoreDiff;
+    var official=function(r){return r.status==='Official'?0:1};
+    if(official(a)!==official(b))return official(a)-official(b);
+    var yearOf=function(r){return Number(String(r.date||'').slice(0,4))||null};
+    if(wanted){
+      var am=yearOf(a)===wanted?0:1,bm=yearOf(b)===wanted?0:1;
+      if(am!==bm)return am-bm;
+    }
+    var ad=String(a.date||'9999'),bd=String(b.date||'9999');
+    if(ad!==bd)return ad<bd?-1:1;
+    return scoreDiff;
+  })[0];
+}
+function isClassicalCatalog(u,dim,e){
+  if(e&&(e.type==='work'||e.type==='classical'))return true;
+  if(u&&(u.domains||[]).indexOf('music-classical')!==-1)return true;
+  var dimName=String((dim&&dim.name)||'').toLowerCase();
+  return dimName==='works'||dimName==='albums / works';
+}
+function mbNormalizeTitle(t){return String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')}
+function mbStemToken(t){ /* partitas->partita, sonatas->sonata */
+  if(t.length>3&&/ies$/.test(t))return t.slice(0,-3)+'y';
+  if(t.length>3&&/s$/.test(t)&&!/(ss|us|is)$/.test(t))return t.slice(0,-1);
+  return t;
+}
+function mbTitleTokens(t){
+  var stop={'the':1,'a':1,'an':1,'and':1,'of':1,'in':1,'for':1,'to':1},out={};
+  mbNormalizeTitle(t).split(' ').forEach(function(x){x=mbStemToken(x);if(x&&!stop[x])out[x]=1});
+  return out;
+}
+/* Constituent works of a collection: stem prefix (Brandenburg
+   Concerto no. 1.. under Brandenburg Concertos) or plural form +
+   qualifier (Partitas for Keyboard -> Partita no. 1..6, genre
+   Keyboard; Violin Sonatas and Partitas -> solo set BWV 1001-1006).
+   Mirrors openOpusConstituents in functions/api/musicbrainz.js. */
+function mbCollectionConstituents(works,matched,album){
+  var bases=[matched&&matched.title,album].filter(Boolean).map(function(t){
+    return mbNormalizeTitle(String(t).replace(/,?\s*(op\.?|bwv|k\.?|hob\.?|d\.?)\s*[\w.-]+$/i,''));
+  });
+  var stems={};
+  bases.forEach(function(base){
+    stems[base]=1;
+    var words=base.split(' ');
+    if(words.length&&/s$/.test(words[words.length-1])){
+      words[words.length-1]=words[words.length-1].slice(0,-1);
+      stems[words.join(' ')]=1;
+    }
+  });
+  var seen={},out=[];
+  (works||[]).forEach(function(w){
+    if(!w||!w.title||(matched&&String(w.id)===String(matched.id)))return;
+    var nt=mbNormalizeTitle(w.title);
+    Object.keys(stems).forEach(function(stem){
+      if(stem&&nt.indexOf(stem+' ')===0&&
+         /^(no|number|book|part|volume|vol|act|scene|\d|i{1,3}\b|iv\b|v\b)/.test(nt.slice(stem.length+1))&&
+         !seen[w.id||nt]){seen[w.id||nt]=1;out.push(w)}
+    });
+  });
+  var catalog=function(w){var m=String(w.title).match(/\b(?:bwv|op|k|hob|d|rv)\.?\s*(\d+)/i);return m?Number(m[1]):null};
+  var sorted=function(list){
+    var allCat=list.every(function(w){return catalog(w)!=null});
+    return list.slice().sort(function(a,b){
+      if(allCat)return catalog(a)-catalog(b);
+      var no=function(w){var m=String(w.title).match(/\bno\.?\s*(\d+)/i);return m?Number(m[1]):999};
+      return no(a)-no(b)||String(a.title).localeCompare(String(b.title));
+    });
+  };
+  if(out.length>=2)return sorted(out);
+  var formsSet={'partita':1,'sonata':1,'sonatina':1,'concerto':1,'suite':1,
+    'symphony':1,'quartet':1,'trio':1,'quintet':1,'sextet':1,'cantata':1,
+    'prelude':1,'fugue':1,'invention':1,'sinfonia':1,'variation':1,
+    'nocturne':1,'etude':1,'mazurka':1,'polonaise':1,'waltz':1,
+    'rhapsody':1,'overture':1,'oratorio':1,'mass':1,'requiem':1,'aria':1,
+    'chorale':1,'toccata':1,'fantasia':1,'capriccio':1,'divertimento':1,
+    'serenade':1,'ballade':1,'scherzo':1,'rondo':1};
+  var stop={'the':1,'a':1,'an':1,'and':1,'of':1,'in':1,'for':1,'to':1};
+  var forms=[],qualifiers=[],plural=false;
+  mbNormalizeTitle(album).split(' ').forEach(function(t){
+    if(!t||stop[t])return;
+    var stem=mbStemToken(t);
+    if(formsSet[stem]){if(forms.indexOf(stem)===-1)forms.push(stem);if(t!==stem)plural=true}
+    else if(!/^(complete|selected|works|work|collection|cycle|book|volume|vol)$/.test(t)&&!/^\d+$/.test(t))qualifiers.push(stem);
+  });
+  if(!plural||!forms.length||!qualifiers.length)return [];
+  var synonyms={'keyboard':['keyboard','harpsichord','piano','clavier'],
+    'cello':['cello','violoncello'],'violin':['violin']};
+  var found=(works||[]).filter(function(w){
+    if(!w||!w.title||(matched&&String(w.id)===String(matched.id)))return false;
+    if(!/\bno\.?\s*\d+/i.test(w.title))return false;
+    var tokens=mbTitleTokens(w.title),genre=mbTitleTokens(w.genre||'');
+    if(!forms.some(function(f){return tokens[f]}))return false;
+    return qualifiers.every(function(q){
+      return (synonyms[q]||[q]).some(function(syn){return tokens[syn]||genre[syn]});
+    });
+  });
+  var solo=found.filter(function(w){return mbTitleTokens(w.title).solo});
+  var soloForms={};
+  solo.forEach(function(w){var t=mbTitleTokens(w.title);
+    forms.forEach(function(f){if(t[f])soloForms[f]=1})});
+  var chosen=(solo.length>=2&&Object.keys(soloForms).length===forms.length)?solo:found;
+  return chosen.length>=2?sorted(chosen):[];
+}
+function mbTitleSimilarity(a,b){
+  var na=mbNormalizeTitle(a),nb=mbNormalizeTitle(b);
+  if(!na||!nb)return 0;
+  if(na===nb)return 1;
+  if(na.indexOf(nb)!==-1||nb.indexOf(na)!==-1)return 0.92;
+  var stop={'the':1,'a':1,'an':1,'and':1,'of':1,'in':1,'for':1,'to':1};
+  var ta={},tb={},naCount=0,nbCount=0,hit=0;
+  na.split(' ').forEach(function(t){t=mbStemToken(t);if(t&&!stop[t]&&!ta[t]){ta[t]=1;naCount++}});
+  nb.split(' ').forEach(function(t){t=mbStemToken(t);if(t&&!stop[t]&&!tb[t]){tb[t]=1;nbCount++}});
+  if(!naCount||!nbCount)return 0;
+  Object.keys(ta).forEach(function(t){if(tb[t])hit++});
+  return 2*hit/(naCount+nbCount);
+}
+function mbSurname(name){var parts=mbNormalizeTitle(name).split(' ').filter(Boolean);return parts.length?parts[parts.length-1]:''}
+function mbNormalizeMovements(work){
+  var parent=(work&&work.title)||'';
+  var parts=((work&&work.relations)||[]).filter(function(r){
+    return r&&r.type==='parts'&&r.direction!=='backward'&&r.work&&r.work.title;
+  }).sort(function(a,b){return (Number(a['ordering-key'])||0)-(Number(b['ordering-key'])||0)});
+  return parts.map(function(r,i){
+    var title=String(r.work.title),colon=title.indexOf(': ');
+    if(colon>0&&mbTitleSimilarity(title.slice(0,colon),parent)>=0.6)title=title.slice(colon+2);
+    return {id:mbSlug(title)+'-'+(i+1),title:title,position:i+1,disc:1,lengthMs:null,workId:r.work.id||null};
+  });
+}
+/* Complete-set album tracklist from Apple Music/iTunes Search (no
+   key) for a classical collection: one album's tracks are the
+   movements (Bach: Complete Partitas = 40 tracks). Accepted only
+   if tracks cover every constituent, by catalog number when they
+   have them (BWV 825..830), else form + number. Mirrors
+   appleCollectionMovements in functions/api/musicbrainz.js. */
+function mbAppleCollection(constituents,composerName,album,spaced,headers,openOpus){
+  var surname=mbSurname(composerName);
+  if(!surname)return Promise.resolve(null);
+  var formsSet={'partita':1,'sonata':1,'sonatina':1,'concerto':1,'suite':1,
+    'symphony':1,'quartet':1,'trio':1,'quintet':1,'sextet':1,'cantata':1,
+    'prelude':1,'fugue':1,'invention':1,'sinfonia':1,'variation':1,
+    'nocturne':1,'etude':1,'mazurka':1,'polonaise':1,'waltz':1,
+    'rhapsody':1,'overture':1,'oratorio':1,'mass':1,'requiem':1,'aria':1,
+    'chorale':1,'toccata':1,'fantasia':1,'capriccio':1,'divertimento':1,
+    'serenade':1,'ballade':1,'scherzo':1,'rondo':1};
+  function catalogOf(title){
+    var m=String(title||'').match(/\b(?:bwv|op|k|hob|d|rv)\.?\s*(\d+)/i);
+    return m?Number(m[1]):null;
+  }
+  function tracksFor(results){
+    var raw=(results||[]).filter(function(r){return r&&r.wrapperType==='track'&&r.trackName})
+      .sort(function(a,b){return ((Number(a.discNumber)||1)-(Number(b.discNumber)||1))||
+        ((Number(a.trackNumber)||0)-(Number(b.trackNumber)||0))});
+    if(raw.length<=constituents.length)return null;
+    var byCatalog={},catCount=0;
+    constituents.forEach(function(w){var c=catalogOf(w.title);
+      if(c!=null){byCatalog[c]=w;catCount++}});
+    var useCatalog=catCount===constituents.length,covered={},tracks=[];
+    raw.forEach(function(track){
+      var name=String(track.trackName),constituent=null;
+      if(useCatalog){
+        var cat=catalogOf(name);
+        if(cat!=null&&!byCatalog[cat])return;
+        constituent=cat!=null?byCatalog[cat]:null;
+      }else{
+        var tokens=mbTitleTokens(name);
+        constituent=constituents.filter(function(w){
+          var no=String(w.title).match(/\bno\.?\s*(\d+)/i);
+          var wt=mbTitleTokens(w.title);
+          return no&&Object.keys(wt).some(function(f){return formsSet[f]&&tokens[f]})&&
+            new RegExp('\\bno\\.?\\s*'+no[1]+'\\b','i').test(name);
+        })[0]||null;
+      }
+      if(constituent)covered[constituent.id||constituent.title]=1;
+      var title=name,colon=name.indexOf(': ');
+      if(constituent&&colon>0){
+        var m=String(constituent.title).match(/^(.+?\bno\.?\s*\d+)/i);
+        var label=m?m[1]:String(constituent.title).split(/\s+in\s+|,/)[0];
+        title=label+': '+name.slice(colon+2).trim();
+      }
+      tracks.push({id:mbSlug(title)+'-'+(tracks.length+1),title:title,
+        position:tracks.length+1,disc:Number(track.discNumber)||1,
+        lengthMs:Number(track.trackTimeMillis)||null,
+        workId:constituent&&constituent.id?String(constituent.id):null});
+    });
+    return (Object.keys(covered).length>=constituents.length&&
+      tracks.length>constituents.length)?tracks:null;
+  }
+  function score(albumObj){
+    var name=String(albumObj.collectionName||''),tokens=mbTitleTokens(name);
+    if(!tokens[surname]&&!mbTitleTokens(albumObj.artistName||'')[surname])return -1;
+    var forms=Object.keys(mbTitleTokens(album)).filter(function(t){return formsSet[t]});
+    if(forms.length&&!forms.some(function(f){return tokens[f]}))return -1;
+    if(albumObj.trackCount&&albumObj.trackCount<=constituents.length)return -1;
+    var sc=mbTitleSimilarity(name,surname+' '+album)*4;
+    if(tokens.complete)sc+=3;
+    if(tokens[surname])sc+=2;
+    if(/classical/i.test(albumObj.primaryGenreName||''))sc+=1;
+    if(/\b(vol|volume|part|disc|highlights|best|selection)\b/i.test(name)&&!tokens.complete)sc-=4;
+    return sc;
+  }
+  function itunes(path){
+    return spaced('https://itunes.apple.com'+path+'&country=US',headers)
+      .then(function(res){return res.ok?res.json():null}).catch(function(){return null});
+  }
+  var terms=[surname+' '+album,
+    surname+' complete '+album.replace(/\s+for\s+.*$/i,'')];
+  var seen={},candidates=[];
+  function search(i){
+    if(i>=terms.length||candidates.length)return Promise.resolve();
+    return itunes('/search?term='+encodeURIComponent(terms[i])+
+      '&entity=album&media=music&limit=25').then(function(data){
+      ((data&&data.results)||[]).forEach(function(a){
+        if(!a||!a.collectionId||seen[a.collectionId])return;
+        seen[a.collectionId]=1;
+        var sc=score(a);
+        if(sc>=0)candidates.push({album:a,score:sc});
+      });
+      return search(i+1);
+    });
+  }
+  return search(0).then(function(){
+    candidates.sort(function(a,b){return b.score-a.score});
+    var chain=Promise.resolve(null);
+    candidates.slice(0,6).forEach(function(c){
+      chain=chain.then(function(found){
+        if(found)return found;
+        return itunes('/lookup?id='+encodeURIComponent(c.album.collectionId)+
+          '&entity=song&limit=200').then(function(data){
+          var tracks=tracksFor(data&&data.results);
+          return tracks?{ok:true,kind:'movements',source:'Apple Music',
+            sourceUrl:c.album.collectionViewUrl||'https://music.apple.com/',
+            openOpus:openOpus,artist:composerName,
+            album:c.album.collectionName||album,tracks:tracks}:null;
+        });
+      });
+    });
+    return chain;
+  });
+}
+/* Single-work album tracklist from Apple Music/iTunes Search: a
+   dedicated album's tracks are the movements (Bach: St. John Passion
+   = 40 tracks, every one tagged BWV 245; MusicBrainz parts there
+   cover only Part I). Accepted only when tracks verify against the
+   work by catalog number (BWV 244 St Matthew rejected/dropped) or
+   title, at least 3 tracks, else MusicBrainz parts. Mirrors
+   appleSingleWorkMovements in functions/api/musicbrainz.js. */
+function mbCatalogRange(title){ /* BWV 772-801: album verifies by range coverage */
+  var m=String(title||'').match(/\b(bwv|op|k|hob|d|rv|hwv)\.?\s*(\d+)\s*[-\u2013]\s*(\d+)/i);
+  if(!m)return null;
+  var lo=Number(m[2]),hi=Number(m[3]);
+  return hi>lo?{prefix:m[1].toLowerCase(),lo:lo,hi:hi}:null;
+}
+function mbCatalogKey(title){
+  var m=String(title||'').match(/\b(bwv|op|k|hob|d|rv|hwv)\.?\s*(\d+)(?:\s*,?\s*no\.?\s*(\d+))?/i);
+  return m?m[1].toLowerCase()+m[2]+(m[3]?'-'+m[3]:''):null;
+}
+function mbAppleSingle(composerName,album,canonical,spaced,headers,openOpus){
+  var surname=mbSurname(composerName);
+  if(!surname)return Promise.resolve(null);
+  var wantedRange=mbCatalogRange(canonical)||mbCatalogRange(album);
+  var wanted=wantedRange?null:(mbCatalogKey(canonical)||mbCatalogKey(album));
+  function titleMatch(name){
+    var colon=name.indexOf(': ');
+    var prefix=colon>0?name.slice(0,colon):name;
+    return Math.max(mbTitleSimilarity(prefix,album),
+      mbTitleSimilarity(prefix,canonical))>=0.6;
+  }
+  function tracksFor(results,albumName){
+    var raw=(results||[]).filter(function(r){return r&&r.wrapperType==='track'&&r.trackName})
+      .sort(function(a,b){return ((Number(a.discNumber)||1)-(Number(b.discNumber)||1))||
+        ((Number(a.trackNumber)||0)-(Number(b.trackNumber)||0))});
+    if(raw.length<3)return null;
+    var albumKey=mbCatalogKey(albumName),matched=0,other=0;
+    var albumRange=mbCatalogRange(albumName);
+    var range=wantedRange||(albumRange&&Math.max(mbTitleSimilarity(albumName,album),
+      mbTitleSimilarity(albumName,canonical))>=0.5?albumRange:null);
+    var covered={};
+    var verdict=raw.map(function(track){
+      var name=String(track.trackName),key=mbCatalogKey(name);
+      if(range&&key){
+        var m=key.match(/^([a-z]+)(\d+)/),n=m?Number(m[2]):null;
+        if(m&&m[1]===range.prefix&&n>=range.lo&&n<=range.hi){
+          matched++;covered[n]=1;return 'keep';
+        }
+        other++;return 'drop';
+      }
+      if(wanted&&key===wanted){matched++;return 'keep'}
+      if(wanted&&key){other++;return 'drop'}
+      if(!wanted&&titleMatch(name)){matched++;return 'keep'}
+      if(/\b(interview|discusses|commentary|spoken|bonus track|trailer)\b/i.test(name))return 'drop';
+      return 'unknown';
+    });
+    var keepUnknown=false;
+    if(range){
+      var size=range.hi-range.lo+1,coveredCount=Object.keys(covered).length;
+      if(matched<3||coveredCount<Math.ceil(size*0.9))return null;
+      var unknownCount=verdict.filter(function(v){return v==='unknown'}).length;
+      keepUnknown=coveredCount<size&&unknownCount<=(size-coveredCount)+2;
+    }else if(wanted){
+      if(matched>=3&&matched>=raw.length/2)keepUnknown=other===0&&matched<raw.length*0.8;
+      else if(albumKey===wanted&&other===0)keepUnknown=true;
+      else return null;
+    }else if(matched>=3&&matched>=raw.length*0.6){keepUnknown=false}
+    else if(Math.max(mbTitleSimilarity(albumName,album),
+        mbTitleSimilarity(albumName,canonical))>=0.85){keepUnknown=true}
+    else return null;
+    if(!range&&!wanted&&keepUnknown){
+      var numbers=raw.map(function(t){
+        var m=String(mbCatalogKey(t.trackName)||'').match(/^([a-z]+)(\d+)/);
+        return m?{prefix:m[1],n:Number(m[2])}:null;
+      });
+      var tagged=numbers.filter(Boolean),distinctMap={},distinct=[];
+      tagged.forEach(function(x){if(!distinctMap[x.n]){distinctMap[x.n]=1;distinct.push(x.n)}});
+      distinct.sort(function(a,b){return a-b});
+      if(tagged.length>=raw.length*0.8&&distinct.length>=10){
+        var runStart=distinct[0],bestRun=[distinct[0],distinct[0]];
+        for(var ri=1;ri<=distinct.length;ri++){
+          if(ri===distinct.length||distinct[ri]!==distinct[ri-1]+1){
+            if(distinct[ri-1]-runStart>bestRun[1]-bestRun[0])bestRun=[runStart,distinct[ri-1]];
+            runStart=distinct[ri];
+          }
+        }
+        if(bestRun[1]-bestRun[0]+1>=distinct.length*0.8){
+          numbers.forEach(function(x,i){
+            if(x&&(x.n<bestRun[0]||x.n>bestRun[1]))verdict[i]='drop';
+          });
+        }
+      }
+    }
+    var tracks=[],seenVersion={};
+    raw.forEach(function(track,i){
+      if(verdict[i]==='drop'||(verdict[i]==='unknown'&&!keepUnknown))return;
+      var name=String(track.trackName),text=name,colon=name.indexOf(': ');
+      if(colon>0&&((wanted&&mbCatalogKey(name.slice(0,colon))===wanted)||titleMatch(name)))
+        text=name.slice(colon+2).trim()||name;
+      var versionKey=mbSlug(text.replace(/\s*\((?:first|second|alternate|early|late) version\)\s*$/i,''));
+      if(versionKey!==mbSlug(text)){
+        if(seenVersion[versionKey])return;
+        seenVersion[versionKey]=1;
+      }
+      tracks.push({id:mbSlug(text)+'-'+(tracks.length+1),title:text,
+        position:tracks.length+1,disc:Number(track.discNumber)||1,
+        lengthMs:Number(track.trackTimeMillis)||null,workId:null});
+    });
+    return tracks.length>=3?tracks:null;
+  }
+  function score(albumObj,rank){
+    var name=String(albumObj.collectionName||''),tokens=mbTitleTokens(name);
+    if(!tokens[surname]&&!mbTitleTokens(albumObj.artistName||'')[surname])return -1;
+    var albumKey=mbCatalogKey(name);
+    if(wanted&&albumKey&&albumKey!==wanted)return -1;
+    var albumRange=mbCatalogRange(name);
+    if(wantedRange&&albumRange&&(albumRange.prefix!==wantedRange.prefix||
+        albumRange.lo!==wantedRange.lo||albumRange.hi!==wantedRange.hi))return -1;
+    var similarity=Math.max(mbTitleSimilarity(name,surname+' '+album),
+      mbTitleSimilarity(name,surname+' '+canonical),mbTitleSimilarity(name,album));
+    if(similarity<0.5&&!(wanted&&albumKey===wanted))return -1;
+    if(albumObj.trackCount&&(albumObj.trackCount<3||albumObj.trackCount>200))return -1;
+    var sc=similarity*4-rank*0.05;
+    if(wanted&&albumKey===wanted)sc+=3;
+    if(albumRange)sc+=3;
+    if(tokens[surname])sc+=2;
+    if(/classical/i.test(albumObj.primaryGenreName||''))sc+=1;
+    if(/\b(highlights|best|selection|favourites|favorites|vol|volume|part|disc)\b/i.test(name))sc-=4;
+    if(/\b(deluxe|live|remaster)/i.test(name))sc-=1;
+    return sc;
+  }
+  function itunes(path){
+    return spaced('https://itunes.apple.com'+path+'&country=US',headers)
+      .then(function(res){return res.ok?res.json():null}).catch(function(){return null});
+  }
+  var terms=[surname+' '+album];
+  if(wanted){
+    var m=wanted.match(/^([a-z]+)(\d+)(?:-(\d+))?$/);
+    if(m)terms.push(surname+' '+m[1].toUpperCase()+' '+m[2]+(m[3]?' no. '+m[3]:''));
+  }
+  if(wantedRange)terms.push(surname+' '+wantedRange.prefix.toUpperCase()+
+    ' '+wantedRange.lo+'-'+wantedRange.hi);
+  var tried={};
+  function search(i){
+    if(i>=terms.length)return Promise.resolve(null);
+    return itunes('/search?term='+encodeURIComponent(terms[i])+
+      '&entity=album&media=music&limit=25').then(function(data){
+      var candidates=[];
+      ((data&&data.results)||[]).forEach(function(a,rank){
+        if(!a||!a.collectionId||tried[a.collectionId])return;
+        var sc=score(a,rank);
+        if(sc>=0)candidates.push({album:a,score:sc});
+      });
+      candidates.sort(function(a,b){return b.score-a.score});
+      var chain=Promise.resolve(null);
+      candidates.slice(0,6).forEach(function(c){
+        chain=chain.then(function(found){
+          if(found)return found;
+          tried[c.album.collectionId]=1;
+          return itunes('/lookup?id='+encodeURIComponent(c.album.collectionId)+
+            '&entity=song&limit=200').then(function(lookup){
+            var tracks=tracksFor(lookup&&lookup.results,c.album.collectionName||'');
+            return tracks?{ok:true,kind:'movements',source:'Apple Music',
+              sourceUrl:c.album.collectionViewUrl||'https://music.apple.com/',
+              openOpus:openOpus,artist:composerName,
+              album:c.album.collectionName||album,tracks:tracks}:null;
+          });
+        });
+      });
+      return chain.then(function(found){return found||search(i+1)});
+    });
+  }
+  return search(0);
+}
+/* Serial queue spacing every MusicBrainz-bound request ~1.1s apart,
+   per MusicBrainz rate-limit etiquette. opts: {fetchFn,intervalMs,
+   proxyBase} exist for tests. Resolves {tracks,releaseId,sourceUrl}
+   or {notFound:true}; rejects on network/upstream failure. */
+function mbFetchTracks(artist,album,year,opts){
+  opts=opts||{};
+  var kind=opts.kind==='classical'?'classical':'album';
+  var fetchFn=opts.fetchFn||(typeof fetch!=='undefined'?fetch:null);
+  if(!fetchFn)return Promise.reject(new Error('fetch unavailable'));
+  var interval=opts.intervalMs!=null?opts.intervalMs:MB_MIN_INTERVAL_MS;
+  var proxyBase=opts.proxyBase!=null?opts.proxyBase:'/api/musicbrainz';
+  function spaced(url,headers){
+    var run=(mbQueue||Promise.resolve()).then(function(){
+      var wait=mbLastAt+interval-Date.now();
+      return (wait>0?new Promise(function(r){setTimeout(r,wait)}):Promise.resolve())
+        .then(function(){mbLastAt=Date.now();return fetchFn(url,{headers:headers||{}})});
+    });
+    mbQueue=run.then(function(){},function(){});
+    return run;
+  }
+  function directClassical(){
+    var headers={'User-Agent':MB_USER_AGENT,Accept:'application/json'};
+    var composer=null,works=[],matched=null;
+    function oo(path){
+      return spaced('https://api.openopus.org'+path,headers)
+        .then(function(res){return res.ok?res.json():null})
+        .catch(function(){return null});
+    }
+    return oo('/composer/list/search/'+encodeURIComponent(mbSurname(artist)||artist)+'.json')
+      .then(function(data){
+        var list=((data&&data.composers)||[]).filter(function(c){return c&&c.id});
+        list.sort(function(a,b){
+          var score=function(c){
+            if(mbNormalizeTitle(c.complete_name)===mbNormalizeTitle(artist))return 4;
+            if(mbNormalizeTitle(c.name)===mbNormalizeTitle(artist))return 3;
+            if(mbSurname(c.complete_name||c.name)===mbSurname(artist))return 2;
+            return mbTitleSimilarity(c.complete_name||c.name,artist);
+          };
+          return score(b)-score(a);
+        });
+        composer=list[0]||null;
+        if(!composer)return null;
+        return oo('/work/list/composer/'+encodeURIComponent(composer.id)+'/genre/all.json');
+      }).then(function(data){
+        if(data&&Array.isArray(data.works)){
+          works=data.works;
+          var bestScore=0;
+          works.forEach(function(w){
+            var score=Math.max(mbTitleSimilarity(w.title,album),
+              w.subtitle?mbTitleSimilarity(w.title+' '+w.subtitle,album):0);
+            if(score>bestScore){bestScore=score;matched=w}
+          });
+          if(bestScore<0.55)matched=null;
+        }
+        var composerName=(composer&&(composer.complete_name||composer.name))||artist;
+        var canonical=(matched&&matched.title)||album;
+        var openOpus=composer?{composerId:String(composer.id),composer:composerName,
+          workId:matched?String(matched.id):null,work:matched?matched.title:null}:null;
+        /* Collection (Partitas for Keyboard etc.): expand each
+           constituent to its movements, else list constituents. */
+        var constituents=mbCollectionConstituents(works,matched,album);
+        if(constituents.length>=2){
+          /* Complete-set album first (2 calls, every movement);
+             per-constituent MusicBrainz expansion is the fallback. */
+          return mbAppleCollection(constituents,composerName,album,spaced,headers,openOpus)
+          .then(function(apple){
+          if(apple)return apple;
+          var tracks=[],expanded=0,tried=0,chain2=Promise.resolve();
+          constituents.forEach(function(constituent){
+            chain2=chain2.then(function(){
+              if(tried>=2&&expanded===0)return null; /* MusicBrainz down: stop early */
+              tried++;
+              var searchTitle=constituent.title.replace(/\b(BWV|Op|K|Hob|D|RV)\.(\d)/gi,'$1 $2');
+              var q2='work:"'+searchTitle.replace(/"/g,'')+'" AND artist:"'+composerName.replace(/"/g,'')+'"';
+              return spaced('https://musicbrainz.org/ws/2/work/?query='+encodeURIComponent(q2)+'&fmt=json&limit=10',headers)
+                .then(function(res){return res.ok?res.json():null})
+                .then(function(search){
+                  var candidates=((search&&search.works)||[]).filter(function(w){
+                    return w&&w.id&&String(w.title||'').indexOf(':')===-1;
+                  }).sort(function(a,b){
+                    return mbTitleSimilarity(b.title,searchTitle)-mbTitleSimilarity(a.title,searchTitle);
+                  });
+                  var candidate=candidates[0];
+                  if(!candidate||mbTitleSimilarity(candidate.title,searchTitle)<0.7)return null;
+                  return spaced('https://musicbrainz.org/ws/2/work/'+encodeURIComponent(candidate.id)+'?inc=work-rels+artist-rels&fmt=json',headers)
+                    .then(function(res){return res.ok?res.json():null});
+                }).then(function(full){
+                  if(!full)return;
+                  var movements=mbNormalizeMovements(full);
+                  if(!movements.length)return;
+                  expanded++;
+                  var m=String(constituent.title).match(/^(.+?\bno\.?\s*\d+)/i);
+                  var label=m?m[1]:String(constituent.title).split(/\s+in\s+|,/)[0];
+                  movements.forEach(function(mv){
+                    var title=label+': '+mv.title;
+                    tracks.push({id:mbSlug(title)+'-'+(tracks.length+1),title:title,
+                      position:tracks.length+1,disc:1,lengthMs:null,workId:mv.workId});
+                  });
+                }).catch(function(){});
+            });
+          });
+          return chain2.then(function(){
+            if(expanded>=Math.ceil(constituents.length/2)&&tracks.length){
+              return {ok:true,kind:'movements',source:'MusicBrainz',
+                sourceUrl:'https://musicbrainz.org/search?query='+encodeURIComponent(album)+'&type=work',
+                openOpus:openOpus,artist:composerName,album:album,tracks:tracks};
+            }
+            return {ok:true,kind:'movements',source:'Open Opus',
+              sourceUrl:'https://openopus.org/',openOpus:openOpus,
+              artist:composerName,album:canonical,
+              tracks:constituents.map(function(w,i){
+                return {id:mbSlug(w.title)+'-'+(i+1),title:w.title,position:i+1,
+                  disc:1,lengthMs:null,workId:w.id?String(w.id):null};
+              })};
+          });
+          });
+        }
+        /* Single work: dedicated Apple album first (all movements,
+           verified by catalog number/title); MusicBrainz parts can
+           be partial (BWV 245: Part I only) and are the fallback. */
+        return mbAppleSingle(composerName,album,canonical,spaced,headers,openOpus)
+        .then(function(apple){
+        if(apple)return apple;
+        var q='work:"'+canonical.replace(/"/g,'')+'" AND artist:"'+composerName.replace(/"/g,'')+'"';
+        return spaced('https://musicbrainz.org/ws/2/work/?query='+encodeURIComponent(q)+'&fmt=json&limit=10',headers)
+          .then(function(res){if(!res.ok)throw new Error('MusicBrainz work search '+res.status);return res.json()})
+          .then(function(search){
+            var candidates=((search&&search.works)||[]).filter(function(w){return w&&w.id});
+            candidates.sort(function(a,b){
+              return (mbTitleSimilarity(b.title,canonical)-mbTitleSimilarity(a.title,canonical))||
+                ((Number(b.score)||0)-(Number(a.score)||0));
+            });
+            var chain=Promise.resolve(null);
+            candidates.slice(0,5).forEach(function(candidate){
+              chain=chain.then(function(best){
+                if(best&&best.score>=2.9)return best;
+                return spaced('https://musicbrainz.org/ws/2/work/'+encodeURIComponent(candidate.id)+'?inc=work-rels+artist-rels&fmt=json',headers)
+                  .then(function(res){return res.ok?res.json():null})
+                  .then(function(full){
+                    if(!full)return best;
+                    var movements=mbNormalizeMovements(full);
+                    if(!movements.length)return best;
+                    var composerHit=(full.relations||[]).some(function(r){
+                      return r&&r.artist&&mbSurname(r.artist.name)===mbSurname(composerName);
+                    });
+                    var score=mbTitleSimilarity(full.title,canonical)*2+(composerHit?1:0);
+                    return (!best||score>best.score)
+                      ?{score:score,result:{ok:true,kind:'movements',source:'MusicBrainz',
+                        sourceUrl:'https://musicbrainz.org/work/'+full.id,workId:full.id,
+                        openOpus:openOpus,artist:composerName,album:full.title||canonical,
+                        tracks:movements}}
+                      :best;
+                  }).catch(function(){return best});
+              });
+            });
+            return chain.then(function(best){
+              if(best)return best.result;
+              return {notFound:true,tracks:[]};
+            });
+          });
+        });
+      });
+  }
+  function direct(){
+    if(kind==='classical')return directClassical();
+    var q='release:"'+album.replace(/"/g,'')+'" AND artist:"'+artist.replace(/"/g,'')+'"';
+    var headers={'User-Agent':MB_USER_AGENT,Accept:'application/json'};
+    return spaced('https://musicbrainz.org/ws/2/release/?query='+encodeURIComponent(q)+'&fmt=json&limit=10',headers)
+      .then(function(res){if(!res.ok)throw new Error('MusicBrainz search '+res.status);return res.json()})
+      .then(function(search){
+        var release=mbPickRelease(search.releases,year);
+        if(!release)return {notFound:true,tracks:[]};
+        return spaced('https://musicbrainz.org/ws/2/release/'+encodeURIComponent(release.id)+'?inc=recordings&fmt=json',headers)
+          .then(function(res){if(!res.ok)throw new Error('MusicBrainz release '+res.status);return res.json()})
+          .then(function(full){
+            var tracks=mbNormalizeTracks(full);
+            return tracks.length?{tracks:tracks,releaseId:release.id,
+              sourceUrl:'https://musicbrainz.org/release/'+release.id}:{notFound:true,tracks:[]};
+          });
+      });
+  }
+  if(!proxyBase)return direct();
+  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=5';
+  return spaced(url,{Accept:'application/json'}).then(function(res){
+    /* Classical proxy 404 is not proof of absence: Apple/iTunes
+       rate-limits Cloudflare's shared egress IPs, so the dedicated-
+       album lookup fails server-side for big works (St John Passion)
+       while the same lookup from this browser succeeds. Retry the
+       whole classical flow direct before caching a not-found. */
+    if(res.status===404&&kind==='classical')return direct();
+    if(res.status===404)return {notFound:true,tracks:[]};
+    if(!res.ok)throw new Error('proxy '+res.status);
+    return res.json();
+  }).then(function(data){
+    if(data&&data.ok&&Array.isArray(data.tracks))return data;
+    if(data&&data.notFound)return data;
+    throw new Error('proxy bad response');
+  }).catch(function(err){
+    /* Local preview / no Pages Function: go direct to MusicBrainz.
+       (Browsers ignore the User-Agent header; the proxy is the
+       etiquette-correct path in production.) */
+    if(err&&/proxy (404|405|501)/.test(err.message)||err instanceof TypeError||(kind==='classical'&&err&&/proxy 502/.test(err.message)))return direct();
+    throw err;
+  });
+}
+function mbLoadSongs(details){
+  if(!details||details.dataset.mbState==='loading'||details.dataset.mbState==='done')return;
+  var artist=details.dataset.mbArtist,album=details.dataset.mbAlbum;
+  var kind=details.dataset.mbKind==='classical'?'movements':'songs';
+  var noun=kind==='movements'?'movements':'songs';
+  var from=kind==='movements'?'Open Opus / MusicBrainz / Apple Music':'MusicBrainz';
+  var year=details.dataset.mbYear?Number(details.dataset.mbYear):null;
+  var base=details.dataset.sublistKey;
+  var status=details.querySelector('[data-mb-status]');
+  details.dataset.mbState='loading';
+  if(status)status.textContent='Loading '+noun+' from '+from+'\u2026';
+  mbFetchTracks(artist,album,year,{kind:kind==='movements'?'classical':'album'}).then(function(result){
+    var value=result.notFound
+      ?{notFound:true,tracks:[],fetchedAt:Date.now()}
+      :{tracks:result.tracks,releaseId:result.releaseId||null,
+        workId:result.workId||null,source:result.source||null,
+        openOpus:result.openOpus||null,kind:kind,
+        sourceUrl:result.sourceUrl||null,fetchedAt:Date.now()};
+    mbCacheStore(mbCacheKey(artist,album,kind),value);
+    details.dataset.mbState='done';
+    var body=details.querySelector('[data-mb-body]');
+    if(body)body.innerHTML=mbSongsBodyHtml(base,value,kind);
+    var count=details.querySelector('[data-mb-count]');
+    if(count&&value.tracks.length){
+      var done=value.tracks.filter(function(c){return progress[base+'/'+c.id]}).length;
+      count.textContent='\u00b7 '+done+' / '+value.tracks.length;
+    }
+  }).catch(function(){
+    details.dataset.mbState='error';
+    if(status)status.innerHTML='Could not load '+noun+' from '+from+'. '+
+      '<button type="button" class="btn" data-mb-retry>Retry</button>';
+  });
+}
+function mbTrackLength(ms){
+  if(!ms)return '';
+  var s=Math.round(ms/1000);
+  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+function mbSongsBodyHtml(base,cached,kind){
+  if(!cached||!cached.tracks||!cached.tracks.length)
+    return '<p class="empty" data-mb-status>'+(kind==='movements'
+      ?'No movements found for this work yet.'
+      :'No tracklist found on MusicBrainz for this album yet.')+'</p>';
+  var multiDisc=cached.tracks.some(function(c){return c.disc>1});
+  var list='<ul>'+cached.tracks.map(function(c){
+      var k=base+'/'+c.id;
+      var num=(multiDisc?c.disc+'-':'')+(c.position||'')+'. ';
+      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+(c.title||c.id))+'</label></div><span class="year">'+esc(mbTrackLength(c.lengthMs))+'</span></li>';
+    }).join('')+'</ul>';
+  var sourceName=cached.source||'MusicBrainz';
+  var credit='<p class="muted" style="margin:4px 0 0">'+(kind==='movements'?'Movements':'Tracklist')+': '+
+    (cached.sourceUrl?'<a href="'+esc(cached.sourceUrl)+'" target="_blank" rel="noopener">'+esc(sourceName)+'</a>':esc(sourceName))+
+    (cached.openOpus&&cached.openOpus.work&&sourceName!=='Open Opus'?' \u00b7 work identified via Open Opus':'')+'</p>';
+  return list+credit;
+}
+function entrySublist(u,dim,e){
+  var kind=null,label='',items=null;
+  var dimId=e._dimId||dim.id;
+  if(Array.isArray(e.movements)){kind='movements';label='Movements';items=e.movements}
+  else if((Array.isArray(e.tracks)||e.type==='album'||/album/.test(dimId))&&isClassicalCatalog(u,dim,e)){kind='movements';label='Movements';items=e.tracks}
+  else if(Array.isArray(e.tracks)||e.type==='album'||/album/.test(dimId)){kind='songs';label='Songs';items=e.tracks}
+  else if(Array.isArray(e.chapters)||e.type==='book'||dim.id==='books'||e._dimId==='books'){kind='chapters';label='Chapters';items=e.chapters}
+  else if(Array.isArray(e.subitems)){kind='subitems';label='Sublist';items=e.subitems}
+  if(!kind)return null;
+  var on=(typeof prefs!=='undefined'&&prefs)&&(((kind==='songs'||kind==='movements')&&prefs.albumsBySong)||(kind==='chapters'&&prefs.booksByChapter)||kind==='subitems');
+  if(!on)return null;
+  var sub={kind:kind,label:label,items:Array.isArray(items)?items:[],musicbrainz:null};
+  if((kind==='songs'||kind==='movements')&&!sub.items.length){
+    var cached=mbCached(u,e,kind);
+    if(cached&&cached.tracks&&cached.tracks.length){sub.items=cached.tracks;sub.musicbrainz=cached}
+    else if(cached&&cached.notFound){sub.musicbrainz=cached}
+    else sub.musicbrainz='pending';
+  }
+  return sub;
+}
+function entrySublistHtml(u,dim,e){
+  var sub=entrySublist(u,dim,e);if(!sub)return '';
+  var base=key(u.id,e._dimId||dim.id,e.id);
+  var done=sub.items.filter(function(c){return progress[base+'/'+c.id]}).length;
+  var body,attrs=' data-sublist-key="'+esc(base)+'"';
+  if((sub.kind==='songs'||sub.kind==='movements')&&sub.musicbrainz==='pending'){
+    var aa=mbArtistAlbum(u,e);
+    attrs+=' data-mb-artist="'+esc(aa.artist)+'" data-mb-album="'+esc(aa.album)+'"'+(aa.year?' data-mb-year="'+esc(aa.year)+'"':'')+(sub.kind==='movements'?' data-mb-kind="classical"':'');
+    body='<div data-mb-body><p class="empty" data-mb-status>'+(sub.kind==='movements'
+      ?'Expand to load movements\u2026'
+      :'Expand to load songs from MusicBrainz\u2026')+'</p></div>';
+  }else if((sub.kind==='songs'||sub.kind==='movements')&&sub.musicbrainz){
+    body='<div data-mb-body>'+mbSongsBodyHtml(base,sub.musicbrainz,sub.kind)+'</div>';
+  }else{
+    body=sub.items.length?'<ul>'+sub.items.map(function(c){
+        var k=base+'/'+c.id;
+        return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(c.title||c.id)+'</label></div><span class="year">'+(c.year||'')+'</span></li>';
+      }).join('')+'</ul>'
+      :'<p class="empty">No '+sub.label.toLowerCase()+' added yet; this sublist is waiting for its first contribution.</p>';
+  }
+  var count=sub.musicbrainz==='pending'?'':' \u00b7 '+done+' / '+sub.items.length;
+  return '<details class="sublist"'+attrs+(openSublists[base]?' open':'')+'><summary>'+esc(sub.label)+' <span class="muted" data-mb-count>'+count+'</span></summary>'+body+'</details>';
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function stampDone(k){var t=todayStr(),m=Object.assign({},meta[k]);if(!(Number(m.times)>=1))m.times=1;if(!m.firstDate)m.firstDate=t;if(!m.lastDate)m.lastDate=t;meta[k]=m}
@@ -642,6 +1854,7 @@ var ICONS={
  'movies':'movie',
  'movies-tv':'movie',
  'tv':'live_tv',
+ 'tv-streaming':'live_tv',
  'books':'menu_book',
  'comic-books':'auto_stories',
  'video-games':'sports_esports',
@@ -657,16 +1870,25 @@ function dimIcon(id){
 }
 
 /* ---- stats + badges (computed from progress; nothing stored) ---- */
-function computeStats(progressMap,metaMap){
-  var source=progressMap||progress;
-  var mSource=metaMap||meta;
-  var per={}, totalDone=0, totalRuns=0, maxTimes=0, datedCount=0, fullDatedCount=0, score=0, byDimType={}, universesTouched=0, dimTypesTouched={};
+function computeStats(progressMap,metaMap,opts){
+  opts=opts||{};
+  var source=migrateLegacyKeys(Object.assign({},progressMap||progress));
+  var mSource=migrateLegacyKeys(Object.assign({},metaMap||meta));
+  var per={}, totalDone=0, totalRuns=0, maxTimes=0, datedCount=0, fullDatedCount=0, score=0, byDimType={}, byCategory={}, total=0, universesTouched=0, dimTypesTouched={};
   universes.forEach(function(u){
-    var tot=0,done=0,uRuns=0,uScore=0,dims={};
+    var listOn=typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1;
+    var tot=0,done=0,uRuns=0,uScore=0,dims={},uCats={};
     u.dimensions.forEach(function(dim){
-      var d=0,dRuns=0;
+      var d=0,dRuns=0,dTotal=0;
+      if(!dimEnabled(u.id,dim.id)){dims[dim.id]={name:dim.name,done:0,runs:0,total:0};return}
       dim.entries.forEach(function(e){
-        var k=key(u.id,dim.id,e.id);
+        if(opts.scoreOnly&&!scoreEntryIncluded(u,dim,e))return;
+        dTotal++;
+        var cat=scoreCategory(dim,e);
+        var bc=byCategory[cat]||(byCategory[cat]={name:scoreCategoryName(cat),done:0,runs:0,score:0,total:0});
+        var uc=uCats[cat]||(uCats[cat]={name:scoreCategoryName(cat),done:0,runs:0,score:0,total:0});
+        if(!opts.enabledOnly||listOn){bc.total++;uc.total++}
+        var k=key(u.id,e._dimId||dim.id,e.id);
         if(!source[k])return;
         d++;
         var im=mSource[k];
@@ -678,14 +1900,16 @@ function computeStats(progressMap,metaMap){
         if(hasFirst&&hasLast)fullDatedCount++;
         var itemScore=100+(t-1)*50+(hasFirst||hasLast?25:0)+(hasFirst&&hasLast?25:0);
         dRuns+=t;uRuns+=t;uScore+=itemScore;
+        if(!opts.enabledOnly||listOn){bc.done++;bc.runs+=t;bc.score+=itemScore;uc.done++;uc.runs+=t;uc.score+=itemScore}
       });
-      dims[dim.id]={name:dim.name,done:d,runs:dRuns,total:dim.entries.length};
-      tot+=dim.entries.length;done+=d;
+      dims[dim.id]={name:dim.name,done:d,runs:dRuns,total:dTotal};
+      tot+=dTotal;done+=d;
       byDimType[dim.id]=(byDimType[dim.id]||0)+d;
       if(d>0)dimTypesTouched[dim.id]=1;
     });
-    per[u.id]={name:u.name,done:done,runs:uRuns,score:uScore,total:tot,pct:pct(done,tot),dims:dims};
-    totalDone+=done;totalRuns+=uRuns;score+=uScore;
+    Object.keys(uCats).forEach(function(cat){uCats[cat].pct=pct(uCats[cat].done,uCats[cat].total)});
+    per[u.id]={name:u.name,done:done,runs:uRuns,score:uScore,total:tot,pct:pct(done,tot),dims:dims,byCategory:uCats};
+    if(!opts.enabledOnly||listOn){totalDone+=done;totalRuns+=uRuns;score+=uScore;total+=tot}
     if(done>0)universesTouched++;
   });
   var perDomain={};
@@ -695,8 +1919,9 @@ function computeStats(progressMap,metaMap){
     members.forEach(function(u){dd+=per[u.id].done;tt+=per[u.id].total});
     perDomain[d.id]={name:d.name,catalogs:members.length,done:dd,total:tt,pct:pct(dd,tt)};
   });
-  return {per:per,perDomain:perDomain,totalDone:totalDone,totalRuns:totalRuns,maxTimes:maxTimes,
-          datedCount:datedCount,fullDatedCount:fullDatedCount,score:score,byDimType:byDimType,
+  Object.keys(byCategory).forEach(function(cat){byCategory[cat].pct=pct(byCategory[cat].done,byCategory[cat].total)});
+  return {per:per,perDomain:perDomain,totalDone:totalDone,total:total,pct:pct(totalDone,total),totalRuns:totalRuns,maxTimes:maxTimes,
+          datedCount:datedCount,fullDatedCount:fullDatedCount,score:score,byDimType:byDimType,byCategory:byCategory,
           universesTouched:universesTouched,dimTypesTouched:Object.keys(dimTypesTouched).length};
 }
 function computeBadges(st){
@@ -710,7 +1935,7 @@ function computeBadges(st){
     });
     u.dimensions.forEach(function(dim){
       var d=s.dims[dim.id];
-      if(d.total>0)add(dim.name+' Complete: '+u.name,'Finish every '+dim.name.toLowerCase()+' entry in '+u.name+' ('+d.done+'/'+d.total+')',d.done===d.total,dim.id);
+      if(d&&d.total>0)add(dim.name+' Complete: '+u.name,'Finish every '+dim.name.toLowerCase()+' entry in '+u.name+' ('+d.done+'/'+d.total+')',d.done===d.total,dim.id);
     });
   });
   add('First Steps','Check off your very first entry',st.totalDone>=1);
@@ -740,25 +1965,181 @@ function computeBadges(st){
   return badges;
 }
 
+
+/* Current Profile score strip controls: one Left/Right button set.
+   With Auto-scroll on they pick the drift direction; with it off a tap
+   pages the strip that way. */
+function wireProfileScoreScroll(root){
+  if(!root||!root.querySelector||!root.querySelectorAll)return;
+  /* Collapsible subtiles: remember each one's open/closed state. */
+  root.querySelectorAll('details[data-profile-subtile]').forEach(function(d){
+    d.addEventListener('toggle',function(){
+      if(typeof prefs==='undefined'||!prefs)return;
+      prefs.profileSubtiles=prefs.profileSubtiles||{};
+      prefs.profileSubtiles[d.getAttribute('data-profile-subtile')]=!!d.open;
+      if(typeof savePrefs==='function')savePrefs();
+      if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+    });
+  });
+  var strip=root.querySelector('#profile-scores');
+  if(!strip)return;
+  var reduced=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Hands-free auto-scroll, left or right (toggle + direction buttons,
+     persisted in prefs). Wraps around at either end and pauses briefly
+     while the user is touching the strip or the subtile is collapsed.
+     Two mobile traps fixed here: scroll-snap proximity snapped the
+     sub-pixel per-frame increments straight back to the card edge (the
+     strip never moved), so snap is disabled while auto-scrolling; and
+     the position is accumulated in `pos` instead of read back from
+     scrollLeft, which some browsers round to whole pixels. */
+  var autoCb=root.querySelector('#profile-score-auto');
+  var dirBtns=root.querySelectorAll('[data-profile-auto-dir]');
+  var autoDir=(typeof prefs!=='undefined'&&prefs&&Number(prefs.profileScoreAutoDir)<0)?-1:1;
+  var autoOn=!!(typeof prefs!=='undefined'&&prefs&&prefs.profileScoreAutoScroll)&&!reduced;
+  var autoRaf=null,autoLast=0,autoPaused=false,resumeTimer=null,pos=null;
+  function syncAutoUi(){
+    if(autoCb)autoCb.checked=autoOn;
+    dirBtns.forEach(function(b){b.setAttribute('aria-pressed',Number(b.getAttribute('data-profile-auto-dir'))===autoDir?'true':'false')});
+    if(strip.classList)strip.classList.toggle('auto-scrolling',autoOn);
+  }
+  function autoStep(ts){
+    autoRaf=null;
+    if(!autoOn||!strip.isConnected)return;
+    var tile=strip.closest?strip.closest('details[data-profile-subtile]'):null;
+    var hidden=typeof document!=='undefined'&&document.hidden;
+    if(!autoPaused&&!hidden&&(!tile||tile.open)&&autoLast){
+      var max=Math.max(0,strip.scrollWidth-strip.clientWidth);
+      if(max>2){
+        if(pos===null||Math.abs(pos-strip.scrollLeft)>2)pos=strip.scrollLeft;
+        pos+=autoDir*Math.min(48,(ts-autoLast)*0.055);
+        if(autoDir>0&&pos>=max)pos=0;
+        else if(autoDir<0&&pos<=0)pos=max;
+        strip.scrollLeft=pos;
+      }
+    }
+    autoLast=ts;
+    if(typeof requestAnimationFrame==='function')autoRaf=requestAnimationFrame(autoStep);
+  }
+  function startAuto(){
+    autoLast=0;pos=null;
+    if(autoOn&&!autoRaf&&typeof requestAnimationFrame==='function')autoRaf=requestAnimationFrame(autoStep);
+  }
+  function pauseAuto(ms){
+    autoPaused=true;
+    if(resumeTimer)clearTimeout(resumeTimer);
+    resumeTimer=setTimeout(function(){autoPaused=false;pos=null},ms||2500);
+  }
+  ['pointerdown','touchstart','wheel'].forEach(function(type){
+    strip.addEventListener(type,function(){pauseAuto(3000)},{passive:true});
+  });
+  /* Hover pause only where hover is real: on touch screens mouseenter
+     fires on tap and mouseleave may never follow, which left
+     auto-scroll paused forever. */
+  if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(hover: hover)').matches){
+    strip.addEventListener('mouseenter',function(){autoPaused=true});
+    strip.addEventListener('mouseleave',function(){autoPaused=false;pos=null});
+  }
+  if(autoCb)autoCb.addEventListener('change',function(){
+    autoOn=!!autoCb.checked&&!reduced;
+    autoPaused=false;
+    if(typeof prefs!=='undefined'&&prefs){prefs.profileScoreAutoScroll=!!autoCb.checked;if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
+    syncAutoUi();startAuto();
+  });
+  dirBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      autoDir=Number(b.getAttribute('data-profile-auto-dir'))<0?-1:1;
+      autoPaused=false;
+      if(typeof prefs!=='undefined'&&prefs){prefs.profileScoreAutoDir=autoDir;if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
+      syncAutoUi();
+      if(autoOn)startAuto();
+      else strip.scrollBy({left:autoDir*Math.max(180,strip.clientWidth*0.8),behavior:reduced?'auto':'smooth'});
+    });
+  });
+  /* Home/End jump to the first/last score. Pause auto-scroll briefly
+     so the jump is visible before the drift (and wrap) resumes. */
+  root.querySelectorAll('[data-profile-jump]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var max=Math.max(0,strip.scrollWidth-strip.clientWidth);
+      pos=b.getAttribute('data-profile-jump')==='end'?max:0;
+      if(autoOn)pauseAuto(2500);
+      strip.scrollTo({left:pos,behavior:reduced?'auto':'smooth'});
+    });
+  });
+  syncAutoUi();startAuto();
+}
 function renderProfileCard(st,badges){
   var el=document.getElementById('profilecard');
   var wasOpen=!!(el.firstElementChild&&el.firstElementChild.open);
   var earned=badges.filter(function(b){return b.earned});
   var where=[profile.city,profile.region].filter(Boolean).join(', ');
-  var stats=universes.filter(function(u){return typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1}).map(function(u){
-    var s=st.per[u.id];
-    return '<div><div class="big" style="font-size:1.4rem">'+s.pct+'%</div><div class="muted">'+esc(u.name)+'<br>'+s.done+' of '+s.total+' · ★ '+s.score.toLocaleString()+'<br>'+esc((u.domains||[]).map(domainName).join(' · '))+'</div></div>';
+  /* Overall Progression + list subscores count only the categories included
+     in Settings > Progress, Badges & Info > Overall progression score. */
+  var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  var enabledLists=universes.filter(function(u){return typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1});
+  /* Card colors follow the Red/Green/Blue theme sliders, not a random
+     rainbow: each card takes one channel, dealt out in slider
+     proportion (equal sliders cycle R,G,B; 100/0/0 makes every card
+     red; all zero is gray). Overall uses a proportional R/G/B
+     gradient via the --rgb-*-share CSS vars. */
+  var rgbWeights=[['rgb-r','rgbR',33],['rgb-g','rgbG',33],['rgb-b','rgbB',34]].map(function(c){
+    var v=(typeof prefs!=='undefined'&&prefs)?Number(prefs[c[1]]):NaN;
+    return [c[0],isFinite(v)?Math.max(0,Math.min(100,v)):c[2]];
+  });
+  var rgbTotal=rgbWeights.reduce(function(a,c){return a+c[1]},0);
+  var rgbSeq=[],rgbCounts=[0,0,0];
+  function scoreChannel(i){
+    if(!rgbTotal)return 'rgb-none';
+    while(rgbSeq.length<=i){
+      var n=rgbSeq.length+1,best=0,bestDeficit=-Infinity;
+      rgbWeights.forEach(function(c,j){
+        var deficit=n*c[1]/rgbTotal-rgbCounts[j];
+        if(deficit>bestDeficit+0.02){bestDeficit=deficit;best=j}
+      });
+      rgbCounts[best]++;rgbSeq.push(rgbWeights[best][0]);
+    }
+    return rgbSeq[i];
+  }
+  function scoreBar(pctValue){var w=Math.max(0,Math.min(100,Number(pctValue)||0));return '<div class="score-track" aria-hidden="true"><i style="--pct:'+w+'%"></i></div>'}
+  function starChip(score){return '<span class="chip score-star">\u2605 '+score.toLocaleString()+'</span>'}
+  var overallItem='<article class="score-card overall"><div class="big score-pct">'+ost.pct+'%</div><div class="score-name"><strong>Overall Progression</strong></div><div class="score-meta">'+ost.totalDone+' of '+ost.total+' included items<br>'+enabledLists.length+' lists</div>'+starChip(ost.score)+scoreBar(ost.pct)+'</article>';
+  var stats=enabledLists.map(function(u,i){
+    var s=ost.per[u.id];
+    return '<article class="score-card '+scoreChannel(i)+'"><div class="big score-pct">'+s.pct+'%</div><div class="score-name">'+esc(u.name)+'</div><div class="score-meta">'+s.done+' of '+s.total+' included<br>'+esc((u.domains||[]).map(domainName).join(' \u00b7 '))+(s.total?'':'<br>not in score')+'</div>'+starChip(s.score)+scoreBar(s.pct)+'</article>';
   }).join('');
+  var catSubs=scoreCategories().filter(function(c){return ost.byCategory[c.id]&&ost.byCategory[c.id].total>0}).map(function(c,i){
+    var b=ost.byCategory[c.id];
+    return '<article class="profile-cat '+scoreChannel(enabledLists.length+i)+'"><div class="profile-cat-name">'+esc(c.name)+' '+b.pct+'%</div><div class="profile-cat-meta">'+b.done+'/'+b.total+' \u00b7 \u2605 '+b.score.toLocaleString()+'</div>'+scoreBar(b.pct)+'</article>';
+  }).join('');
+  var _oss=document.getElementById('overall-score-summary');if(_oss)_oss.textContent='Overall Progression now: '+ost.pct+'% \u00b7 '+ost.totalDone+' of '+ost.total+' included items \u00b7 \u2605 '+ost.score.toLocaleString()+' \u00b7 '+scoreBasisNote();
   var chips=earned.slice(0,12).map(function(b){return '<span class="chip">'+dimIcon(b.icon)+esc(b.name)+'</span>'}).join('');
   var whoName=profile.name||'Anonymous explorer';
+  var subtileState=(typeof prefs!=='undefined'&&prefs&&prefs.profileSubtiles)||{};
+  function subtileOpen(id){return subtileState[id]===false?'':' open'}
+  var autoScrollOn=!!(typeof prefs!=='undefined'&&prefs&&prefs.profileScoreAutoScroll);
+  var autoScrollDir=(typeof prefs!=='undefined'&&prefs&&Number(prefs.profileScoreAutoDir)<0)?-1:1;
+  function subtileHead(icon,title){return '<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">'+icon+'</span> '+title+'</h3><span class="secchev" aria-hidden="true">chevron_right</span></summary>'}
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
-    +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">badge</span> Current Profile <span class="muted" style="font-weight:400;font-size:14px">· '+esc(whoName)+' · ★ '+st.score.toLocaleString()+'</span></h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">badge</span> Current Profile <span class="muted" style="font-weight:400;font-size:14px">\u00b7 '+esc(whoName)+' \u00b7 Overall Progression '+ost.pct+'% \u00b7 \u2605 '+ost.score.toLocaleString()+'</span></h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +'<div class="profile-subtiles">'
+    +'<details class="profile-subtile profile-identity" data-profile-subtile="summary" aria-label="Profile summary"'+subtileOpen('summary')+'>'+subtileHead('person','Profile summary')
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
-    +'<div class="cardstats">'+stats+'</div>'
-    +'<p class="muted" style="margin:10px 0 0">★ Score '+st.score.toLocaleString()+' · '+st.totalRuns+' completions ('+st.totalDone+' unique) · '+earned.length+'/'+badges.length+' badges</p>'
+    +scoreBasisHtml()+'</details>'
+    +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
+    +'<div class="profile-auto-row"><label class="chk"><input type="checkbox" id="profile-score-auto"'+(autoScrollOn?' checked':'')+'> Auto-scroll</label>'
+    +'<span class="profile-auto-dir" role="group" aria-label="Score scroll controls"><button class="btn iconbtn" type="button" data-profile-jump="home" aria-label="First score" title="Home"><span class="ms" aria-hidden="true">first_page</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right"><span class="ms" aria-hidden="true">chevron_right</span></button><button class="btn iconbtn" type="button" data-profile-jump="end" aria-label="Last score" title="End"><span class="ms" aria-hidden="true">last_page</span></button></span>'
+    +'</div>'
+    +'<div class="cardstats profile-scores" id="profile-scores" tabindex="0" aria-label="Overall and list progression scores">'+overallItem+stats+'</div>'
+    +'<p class="muted profile-scroll-hint">Turn on Auto-scroll to drift through scores; the arrows pick the direction, or tap one to page when Auto-scroll is off.</p></details>'
+    +'<details class="profile-subtile" data-profile-subtile="categories" aria-label="Category subscores"'+subtileOpen('categories')+'>'+subtileHead('category','Category subscores')
+    +(catSubs?'<div class="profile-cat-grid" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
+    +'</details>'
+    +'<details class="profile-subtile" data-profile-subtile="totals" aria-label="Totals and badges"'+subtileOpen('totals')+'>'+subtileHead('emoji_events','Totals &amp; badges')
+    +'<div class="profile-totals-grid"><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length)+'"><div class="big">\u2605 '+ost.score.toLocaleString()+'</div><div class="muted">Overall Progression score</div></div><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length+1)+'"><div class="big">'+ost.totalRuns+'</div><div class="muted">completions ('+ost.totalDone+' unique included)</div></div><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length+2)+'"><div class="big">'+earned.length+'/'+badges.length+'</div><div class="muted">badges earned</div></div></div>'
     +(chips?'<div class="chips">'+chips+'</div>':'')
+    +'</details></div>'
     +'</details>';
+  if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
 }
 function renderBadges(badges){
   function card(b){return '<tr class="'+(b.earned?'earned':'locked')+'"><td class="bstate">'+(b.earned?'earned':'locked')+'</td><td class="bname">'+dimIcon(b.icon)+esc(b.name)+'</td><td class="bdesc">'+esc(b.desc)+'</td></tr>'}
@@ -942,7 +2323,7 @@ function renderManageGroups(){
     return;
   }
   if(createBar)createBar.hidden=false;
-  if(groupState.error){
+  if(groupState.error&&groupState.myGroups.length){
     el.innerHTML='<p class="muted">'+esc(groupState.error)+'</p><p><button type="button" class="btn" data-group-retry><span class="ms" aria-hidden="true">refresh</span> Retry</button></p>';
     return;
   }
@@ -1059,7 +2440,7 @@ function parseUpload(text){
   function addItem(dim,title,year){dim=dim||'Items';title=String(title||'').trim();if(!title)return;(dims[dim]=dims[dim]||[]).push({id:slugify(title)+'-'+(dims[dim].length+1),title:title,year:year?parseInt(year,10)||null:null,type:'item',order:dims[dim].length+1})}
   if(text[0]==='{'){var j=JSON.parse(text);name=j.name;desc=j.description||'';
     cat=CATMAP[String(j.category||'Saga').toLowerCase()]||null;if(!cat)throw new Error('category must be Saga, Scripture, Topic, Place, Music, Board Games, or TV / Streaming.');
-    (j.dimensions||[]).forEach(function(d){(d.items||d.entries||[]).forEach(function(it){addItem(d.name,it.title,it.year)})});
+    (j.dimensions||[]).forEach(function(d){(d.items||d.entries||[]).forEach(function(it){addItem(d.name,it.title,it.year);var arr=dims[d.name||'Items'];var made=arr[arr.length-1];['tracks','chapters','subitems'].forEach(function(k){if(Array.isArray(it[k]))made[k]=it[k].map(function(c,i){return{id:c.id||slugify(c.title||k)+'-'+(i+1),title:c.title||String(c),year:c.year||null}})})})});
     if(!Object.keys(dims).length&&(j.items||j.entries)){(j.items||j.entries).forEach(function(it){addItem('Items',it.title,it.year)})}
   }else if(/^list_name\s*,/i.test(text)){var lines=text.split(/\r?\n/).slice(1);
     lines.forEach(function(ln){if(!ln.trim())return;var p=ln.split(',').map(function(x){return x.trim()});
@@ -1344,9 +2725,9 @@ function renderRecommendations(){
     if(enabled&&enabled.indexOf(u.id)===-1)return;
     u.dimensions.forEach(function(dim){
       var entries=dim.entries.slice().sort(function(a,b){return (a.order||0)-(b.order||0)});
-      var myDone=entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
+      var myDone=entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
       entries.forEach(function(e,idx){
-        var k=key(u.id,dim.id,e.id);
+        var k=key(u.id,e._dimId||dim.id,e.id);
         if(progress[k])return;
         var groupDone=counts[k]||0;
         var score=0,reason='';
@@ -1551,7 +2932,7 @@ function renderTabs(st){
   var vis=sortedVisibleUniverses(st);
   document.getElementById('tabs').innerHTML=vis.length?vis.map(function(u){
     var lbl=(typeof prefs!=='undefined'&&prefs.labelMode==='abbr'&&ABBR[u.id])?ABBR[u.id]:((typeof prefs!=='undefined'&&prefs.labelMode==='both'&&ABBR[u.id]&&ABBR[u.id]!==u.name)?u.name+' ('+ABBR[u.id]+')':u.name);
-    return '<button data-u="'+esc(u.id)+'" aria-selected="'+(u.id===current)+'" title="'+esc(u.name)+'">'+esc(lbl)+'</button>';
+    return '<button data-u="'+esc(u.id)+'" aria-selected="'+(u.id===current)+'" title="'+esc(u.name)+' - Source: '+esc(u.category||u.domain||'Catalog')+'">'+esc(lbl)+' <small class="muted">'+esc(u.category||'')+'</small></button>';
   }).join('')+'<button data-add-more="1" aria-selected="false" title="Add more lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button>':'<span class="muted">None selected, see Settings</span>';
 }
 function entryMatches(e,q){
@@ -1573,7 +2954,7 @@ function dimColKeys(dim){
 }
 var sortState={dim:null,col:null,dir:1};
 function colSortVal(e,uId,dimId,col){
-  var k=key(uId,dimId,e.id), im=meta[k]||{};
+  var k=key(uId,e._dimId||dimId,e.id), im=meta[k]||{};
   if(col==='__done')return progress[k]?1:0;
   if(col==='__title')return e.title||'';
   if(col==='__year')return e.year!=null?Number(e.year):'';
@@ -1617,8 +2998,8 @@ function syncTableScrollbars(){
 window.addEventListener('resize',syncTableScrollbars);
 function markIndeterminate(){document.querySelectorAll('[data-indeterminate]').forEach(function(el){el.indeterminate=true})}
 function selectAllHtml(u,dim){
-  if(dim.entries.length<=5)return '';
-  var done=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
+  if(dim.joined||dim.entries.length<=5)return '';
+  var done=dim.entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
   return '<label class="checkline" style="text-transform:none;letter-spacing:0"><input type="checkbox" data-select-all="'+esc(u.id+'/'+dim.id)+'" '+(done===dim.entries.length?'checked':'')+(done>0&&done<dim.entries.length?' data-indeterminate="1"':'')+' aria-label="Select all in '+esc(dim.name)+'"> <span>'+(done===dim.entries.length?'Deselect all':'Select all')+' ('+dim.entries.length+')</span></label>';
 }
 function renderDimContent(u,dim,filtered){
@@ -1639,10 +3020,10 @@ function renderDimContent(u,dim,filtered){
       if(e.group&&e.group!==lastGroup){
         lastGroup=e.group;
         var ge=dim.entries.filter(function(x){return x.group===e.group});
-        var gd=ge.filter(function(x){return progress[key(u.id,dim.id,x.id)]}).length;
+        var gd=ge.filter(function(x){return progress[key(u.id,x._dimId||dim.id,x.id)]}).length;
         groupHtml='<li class="grouphead">'+esc(e.group)+' <span class="muted">· '+gd+' / '+ge.length+' seasons</span></li>';
       }
-      var k=key(u.id,dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
+      var k=key(u.id,e._dimId||dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
       var times=Number(im.times)||0;
       var metaHtml=detailsMode?('<div class="item-meta">'
         +'<label>First Completion <input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></label>'
@@ -1653,7 +3034,8 @@ function renderDimContent(u,dim,filtered){
         +'<div class="item-main"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)
         +(e.contentRating?' <span class="tag" title="Content rating">'+esc(e.contentRating)+'</span>':'')+(e.format?' <span class="tag">'+esc(e.format)+'</span>':'')
         +(times>1?' <span class="times-pill">×'+times+'</span>':'')
-        +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'+metaHtml+'</div>'
+        +(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')
+        +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'+metaHtml+entrySublistHtml(u,dim,e)+'</div>'
         +'<span class="year">'+(e.year||'')+'</span></li>';
     }).join('');
     return head+'<ul>'+rows+'</ul>';
@@ -1673,13 +3055,13 @@ function renderDimContent(u,dim,filtered){
     if(e.group&&e.group!==lastGroupAdv){
       lastGroupAdv=e.group;
       var ge2=dim.entries.filter(function(x){return x.group===e.group});
-      var gd2=ge2.filter(function(x){return progress[key(u.id,dim.id,x.id)]}).length;
+      var gd2=ge2.filter(function(x){return progress[key(u.id,x._dimId||dim.id,x.id)]}).length;
       groupRow='<tr class="grouprow"><td colspan="99">'+esc(e.group)+' <span class="muted">· '+gd2+' / '+ge2.length+' seasons</span></td></tr>';
     }
-    var k=key(u.id,dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
+    var k=key(u.id,e._dimId||dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
     var times=Number(im.times)||0;
     var cells='<td><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'" aria-label="'+esc(e.title)+'"></td>'
-      +'<td class="titlecell'+(e.group?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)+(e.contentRating?' <span class="tag">'+esc(e.contentRating)+'</span>':'')+'</label>'
+      +'<td class="titlecell'+(e.group?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)+(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')+(e.contentRating?' <span class="tag">'+esc(e.contentRating)+'</span>':'')+'</label>'+entrySublistHtml(u,dim,e)
       +(times>1?' <span class="times-pill">×'+times+'</span>':'')+'</td>'
       +'<td class="numcell">'+(e.year||'')+'</td>'
       +(hasFormat?'<td>'+(e.format?'<span class="tag">'+esc(e.format)+'</span>':'')+'</td>':'');
@@ -1711,12 +3093,12 @@ function renderStatsView(u,st,badges){
   var remaining=Math.max(0,uStat.total-uStat.done);
   var html='<details class="dim" open><summary class="sechead"><h2><span class="ms" aria-hidden="true">bar_chart</span> '+esc(u.name)+' Stats</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +'<div class="stats-cards">'
-    +'<div class="statbox"><div class="big">'+uStat.done+' / '+uStat.total+'</div><div class="muted">'+uStat.pct+'% complete · '+remaining+' remaining</div></div>'
+    +'<div class="statbox"><div class="big">'+uStat.done+' / '+uStat.total+'</div><div class="muted">'+uStat.pct+'% complete (included in score) · '+remaining+' included remaining</div></div>'
     +'<div class="statbox"><div class="big">★ '+uStat.score.toLocaleString()+'</div><div class="muted">'+uStat.runs+' completions (incl. repeats)</div></div>'
-    +'<div class="statbox"><div class="big">'+u.dimensions.length+'</div><div class="muted">dimensions in '+esc(u.name)+'</div></div>'
+    +'<div class="statbox"><div class="big">'+visibleDimensions(u).length+'</div><div class="muted">sublists on in '+esc(u.name)+'</div></div>'
     +'</div></details>';
   html+='<details class="dim" open><summary class="sechead"><h2>By Dimension</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
-    +u.dimensions.map(function(dim){
+    +visibleDimensions(u).map(function(dim){
       var d=uStat.dims[dim.id]||{done:0,total:dim.entries.length};
       return statBarHtml(dim.name,d.done,d.total);
     }).join('')+'</details>';
@@ -1725,12 +3107,13 @@ function renderStatsView(u,st,badges){
     var buckets={}, order=[];
     u.dimensions.forEach(function(dim){
       dim.entries.forEach(function(e){
+        if(!scoreEntryIncluded(u,dim,e))return;
         var raw=(gName==='Format')?(e.format||''):(e.cols&&e.cols[gName]?String(e.cols[gName]):'');
         if(!raw)return;
         raw.split(';').map(function(x){return x.trim()}).filter(Boolean).forEach(function(val){
           if(!buckets[val]){buckets[val]={done:0,total:0};order.push(val)}
           buckets[val].total++;
-          if(progress[key(u.id,dim.id,e.id)])buckets[val].done++;
+          if(progress[key(u.id,e._dimId||dim.id,e.id)])buckets[val].done++;
         });
       });
     });
@@ -1743,8 +3126,9 @@ function renderStatsView(u,st,badges){
   var mapTotal=0, mapDone=0, relBuckets={}, relOrder=[], screenBuckets={}, screenOrder=[];
   u.dimensions.forEach(function(dim){
     dim.entries.forEach(function(e){
+      if(!scoreEntryIncluded(u,dim,e))return;
       if(!Array.isArray(e.mappings)||!e.mappings.length)return;
-      var isDone=!!progress[key(u.id,dim.id,e.id)];
+      var isDone=!!progress[key(u.id,e._dimId||dim.id,e.id)];
       e.mappings.forEach(function(mp){
         mapTotal++;
         if(isDone)mapDone++;
@@ -1784,10 +3168,13 @@ function renderStatsView(u,st,badges){
 }
 function render(){
   var st=computeStats(), badges=computeBadges(st);
-  renderDomains(st);
+  /* Saga page %/counts follow Overall score inclusion (categories and
+     nested saga choices); badges/checked items still use full stats. */
+  var sst=computeStats(null,null,{scoreOnly:true});
+  renderDomains(sst);
   var vis=visibleUniverses();
   if(vis.length&&!vis.some(function(u){return u.id===current}))current=vis[0].id;
-  renderTabs(st);
+  renderTabs(sst);
   renderProfileCard(st,badges);
   if(typeof renderMyGroups==='function')renderMyGroups();
   renderBadges(badges);
@@ -1809,12 +3196,18 @@ function render(){
   var openDims={};
   document.querySelectorAll('#dims details.dim[data-dim-card]').forEach(function(el){openDims[el.dataset.dimCard]=el.open});
   var tot=0,done=0,html='';
-  u.dimensions.forEach(function(dim){
-    var dDone=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]}).length;
-    tot+=dim.entries.length;done+=dDone;
+  visibleDimensions(u).forEach(function(dim){
+    tot+=dim.entries.length;done+=dim.entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
+  });
+  displayDimensions(u).forEach(function(dim){
+    var dDone=dim.entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
+    var dIncl=dim.entries.filter(function(e){return scoreEntryIncluded(u,dim,e)});
+    var dInclDone=dIncl.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
+    var dCountHtml=dIncl.length?dInclDone+' / '+dIncl.length+' included \u00b7 '+pct(dInclDone,dIncl.length)+'%'
+      :(dim.entries.length?'not in score \u00b7 '+dDone+' / '+dim.entries.length+' checked':'0 / 0');
     if(!isStats){
       var filtered=dim.entries.filter(function(e){if(prefs.hideRated&&(e.contentRating==='R'||e.contentRating==='TV-MA'||e.contentRating==='NC-17'))return false;if(prefs.hideMature&&e.contentRating==='M')return false;if(prefs.hideTeen&&(e.contentRating==='T'||e.contentRating==='M'))return false;if(prefs.hideEvil&&e.themes&&(e.themes.indexOf('evil')>=0||e.themes.indexOf('dark')>=0))return false;
-        var isDone=!!progress[key(u.id,dim.id,e.id)];
+        var isDone=!!progress[key(u.id,e._dimId||dim.id,e.id)];
         if(filter==='done'&&!isDone)return false;
         if(filter==='todo'&&isDone)return false;
         return entryMatches(e,q);
@@ -1823,21 +3216,23 @@ function render(){
       var isOpen=(dk in openDims)?openDims[dk]:true;
       html+='<details class="dim" data-dim-card="'+esc(dk)+'"'+(isOpen?' open':'')+'>'
         +'<summary class="sechead"><h2>'+dimIcon(dim.id)+esc(dim.name)+'</h2>'
-        +'<span class="muted" style="margin-left:auto;margin-right:8px;font-size:13px">'+dDone+' / '+dim.entries.length+' · '+pct(dDone,dim.entries.length)+'%</span>'
+        +'<span class="muted" style="margin-left:auto;margin-right:8px;font-size:13px">'+dCountHtml+'</span>'
         +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
-        +'<div class="bar"><i style="width:'+pct(dDone,dim.entries.length)+'%"></i></div>'
+        +'<div class="bar"><i style="width:'+pct(dInclDone,dIncl.length)+'%"></i></div>'
         +(dim.description?'<p class="muted">'+esc(dim.description)+'</p>':'')
         +renderDimContent(u,dim,filtered)
         +'</details>';
     }
   });
-  var uStat=st.per[u.id]||{score:0,runs:done};
+  var uStat=sst.per[u.id]||{done:0,total:0,pct:0,score:0,runs:0};
+  var excludedChecked=Math.max(0,done-uStat.done), excludedTotal=Math.max(0,tot-uStat.total);
   document.getElementById('summary').innerHTML='<p class="muted" style="margin-bottom:2px">'
     +esc((u.domains||[]).map(domainName).join(' · '))+': '+esc(u.description)+'</p>'
-    +'<div><span class="big">'+pct(done,tot)+'%</span> <span class="muted">of '+esc(u.name)+' · '+done+'/'+tot+' · '+uStat.runs+'× · ★ '+uStat.score.toLocaleString()+'</span></div>'
-    +'<div class="bar"><i style="width:'+pct(done,tot)+'%"></i></div>';
-  if(isStats){renderStatsView(u,st,badges)}
-  else{document.getElementById('dims').innerHTML=html;if(columnsMode)syncTableScrollbars();markIndeterminate()}
+    +'<div><span class="big">'+uStat.pct+'%</span> <span class="muted">of '+esc(u.name)+' \u00b7 '+uStat.done+'/'+uStat.total+' included in score \u00b7 '+uStat.runs+'\u00d7 \u00b7 \u2605 '+uStat.score.toLocaleString()
+    +(excludedTotal?' \u00b7 '+excludedChecked+' checked of '+excludedTotal+' not in score':'')+'<br>'+esc(scoreBasisNote(u))+'</span></div>'
+    +'<div class="bar"><i style="width:'+uStat.pct+'%"></i></div>';
+  if(isStats){renderStatsView(u,sst,badges)}
+  else{document.getElementById('dims').innerHTML=html||'<p class="empty">No sublists on. Turn sublists on in Settings &gt; List Controls &gt; Your Lists'+(showEmptyLists()?'':' (empty sublists are hidden; turn on Show empty lists / sublists there to see them)')+'.</p>';if(columnsMode)syncTableScrollbars();markIndeterminate()}
 }
 var colsBtn=document.getElementById('view-advanced'),simpleBtn=document.getElementById('view-simple');
 function syncColsBtn(){
@@ -1876,6 +3271,21 @@ document.getElementById('dims').addEventListener('click',function(ev){
   if(sortState.dim===dk&&sortState.col===col){sortState.dir=sortState.dir===1?-1:1}
   else{sortState={dim:dk,col:col,dir:1}}
   render();
+});
+/* Albums by song / works by movement: expanding a Songs or
+   Movements sublist lazily loads it (cached after first load);
+   open sublists stay open across re-renders, e.g. after checking. */
+document.getElementById('dims').addEventListener('toggle',function(ev){
+  var d=ev.target.closest?ev.target.closest('details.sublist[data-sublist-key]'):null;
+  if(!d)return;
+  if(d.open){openSublists[d.dataset.sublistKey]=1;if(d.dataset.mbArtist)mbLoadSongs(d)}
+  else delete openSublists[d.dataset.sublistKey];
+},true);
+document.getElementById('dims').addEventListener('click',function(ev){
+  var retry=ev.target.closest('[data-mb-retry]');
+  if(!retry)return;
+  var d=retry.closest('details.sublist[data-mb-artist]');
+  if(d){d.dataset.mbState='';mbLoadSongs(d)}
 });
 document.getElementById('dims').addEventListener('change',function(ev){
   var sa=ev.target.closest('input[type=checkbox][data-select-all]');
@@ -2379,7 +3789,7 @@ function makeCsv(){
   rows.push(['profile','profile_id',profileId,'','','','','','','','','','']);
   var lookup={};
   universes.forEach(function(u){u.dimensions.forEach(function(dim){dim.entries.forEach(function(e){
-    lookup[key(u.id,dim.id,e.id)]={catalog:u,dimension:dim,entry:e};
+    lookup[key(u.id,e._dimId||dim.id,e.id)]={catalog:u,dimension:dim,entry:e};
   })})});
   Object.keys(progress).filter(function(k){return progress[k]}).sort().forEach(function(k){
     var hit=lookup[k], im=meta[k]||{};
@@ -2498,7 +3908,7 @@ function shareListText(){
   universes.forEach(function(u){
     var any=false;
     u.dimensions.forEach(function(dim){
-      var done=dim.entries.filter(function(e){return progress[key(u.id,dim.id,e.id)]});
+      var done=dim.entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]});
       if(!done.length)return;
       if(!any){lines.push('',''+u.name);any=true}
       lines.push(dim.name+' ('+done.length+'/'+dim.entries.length+'):');
@@ -2553,7 +3963,7 @@ var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scri
 var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney','pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -2585,15 +3995,66 @@ function initCatalogPrefs(){
   applyCatalogOrder();
   prefs.enabledCatalogs=(prefs.enabledCatalogs||[]).filter(function(id){return universes.some(function(u){return u.id===id})});
   if(prefs.enabledCatalogs.length<5)prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
+  migrateHiddenDimensions();
+  applyListVersions();
   savePrefs();
 }
 initCatalogPrefs();
+function listVersionHtml(u){
+  var sel=selectedListVersion(u),cur=currentListVersion(u);
+  var def=catalogVersions(u).filter(function(x){return x.version===sel})[0]||{};
+  return '<label style="display:block;margin:4px 0 4px 28px">List version <select data-list-version="'+esc(u.id)+'" aria-label="List version for '+esc(u.name)+'">'
+    +catalogVersions(u).map(function(v){return '<option value="'+v.version+'"'+(v.version===sel?' selected':'')+'>'+esc(v.label||('Version '+v.version))+(v.version===cur?'':'')+'</option>'}).join('')
+    +'</select>'+(def.notes?' <span class="muted">'+esc(def.notes)+'</span>':'')+'</label>';
+}
+function sublistControlsHtml(u){
+  var dims=u.dimensions||[];
+  var onDims=dims.filter(function(d){return dimEnabled(u.id,d.id)}).length;
+  var mode=joinMode(u.id);
+  var rows=dims.map(function(d){
+    var n=(d.entries||[]).length;
+    var extra='';
+    if(d.id==='albums')extra=' <span class="muted">(albums by song / works by movement: '+(prefs.albumsBySong?'on':'off, toggle above')+')</span>';
+    if(d.id==='books')extra=' <span class="muted">(books by chapter: '+(prefs.booksByChapter?'on':'off, toggle above')+')</span>';
+    return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-sublist="'+esc(u.id+'/'+d.id)+'" '+(dimEnabled(u.id,d.id)?'checked':'')+'> <span>'+esc(d.name)+' <span class="muted">· '+n+' items'+(n?'':' (empty)')+'</span>'+extra+'</span></label>';
+  }).join('');
+  var join=dims.length>1?'<label style="display:block;margin:4px 0 4px 28px">Join sublists <select data-join-lists="'+esc(u.id)+'" aria-label="Join sublists for '+esc(u.name)+'">'
+    +'<option value=""'+(mode===''?' selected':'')+'>Separate sublists</option>'
+    +'<option value="timeline"'+(mode==='timeline'?' selected':'')+'>Joined: Timeline (Movies, TV / Streaming, Books, Comics / Graphic Novels, Short Stories)</option>'
+    +'<option value="all"'+(mode==='all'?' selected':'')+'>Joined: All sublists</option></select></label>':'';
+  var allRow='<label class="checkline" style="margin-left:28px"><input type="checkbox" data-sublist-all="'+esc(u.id)+'" '+(onDims===dims.length?'checked':'')+(onDims>0&&onDims<dims.length?' data-indeterminate="1"':'')+'> <span><strong>Select all sublists</strong></span></label>';
+  return '<details class="sublists" style="margin:0 0 6px 28px"><summary>Sublists <span class="muted" data-sub-summary="'+esc(u.id)+'">('+onDims+' of '+dims.length+' on'+(mode?', joined: '+mode:'')+', v'+selectedListVersion(u)+')</span></summary>'+listVersionHtml(u)+join+allRow+rows+'</details>';
+}
+function matchingCatalogs(){
+  var q=((document.getElementById('catalog-filter')||{}).value||'').trim().toLowerCase();
+  if(!q)return universes.slice();
+  return universes.filter(function(u){
+    var dn=domainName((u.domains||[])[0]||'');
+    var hay=(u.name+' '+dn+' '+(u.dimensions||[]).map(function(d){return d.name}).join(' ')).toLowerCase();
+    return hay.indexOf(q)!==-1;
+  });
+}
+function syncSelectAll(){
+  var match=matchingCatalogs();
+  var on=match.filter(function(u){return prefs.enabledCatalogs.indexOf(u.id)!==-1}).length;
+  var el=document.getElementById('select-all-lists');
+  if(el){el.checked=match.length>0&&on===match.length;el.indeterminate=on>0&&on<match.length}
+  var c=document.getElementById('select-all-lists-count');
+  if(c)c.textContent='('+on+' of '+match.length+(match.length===universes.length?'':' matching search')+' on)';
+  var totalSub=0,onSub=0;
+  universes.forEach(function(u){(u.dimensions||[]).forEach(function(d){totalSub++;if(dimEnabled(u.id,d.id))onSub++})});
+  var el2=document.getElementById('select-all-sublists');
+  if(el2){el2.checked=totalSub>0&&onSub===totalSub;el2.indeterminate=onSub>0&&onSub<totalSub}
+  var c2=document.getElementById('select-all-sublists-count');
+  if(c2)c2.textContent='('+onSub+' of '+totalSub+' on)';
+}
 function renderCatalogEnabled(){
-  var q=((document.getElementById('catalog-filter')||{}).value||'').toLowerCase();
+  var q=((document.getElementById('catalog-filter')||{}).value||'').trim().toLowerCase();
   var groups={};
   universes.forEach(function(u){
     var dn=domainName((u.domains||[])[0]||'');
-    if(q&&(u.name+' '+dn).toLowerCase().indexOf(q)===-1)return;
+    var hay=(u.name+' '+dn+' '+(u.dimensions||[]).map(function(d){return d.name}).join(' ')).toLowerCase();
+    if(q&&hay.indexOf(q)===-1)return;
     (groups[dn]=groups[dn]||[]).push(u);
   });
   var domainOrder=domains.map(function(d){return d.name});
@@ -2607,21 +4068,163 @@ function renderCatalogEnabled(){
     return '<details open><summary><strong>'+esc(dn)+'</strong> <span class="muted">('+onCount+' of '+items.length+' on)</span></summary>'
       +items.map(function(u){
         var on=prefs.enabledCatalogs.indexOf(u.id)!==-1;
-        var total=(u.dimensions||[]).reduce(function(s,d){return s+((d.entries||[]).length||d.count||0)},0);
-        return '<label class="checkline"><input type="checkbox" data-enable="'+esc(u.id)+'" '+(on?'checked':'')+'> <span>'+esc(u.name)+(ABBR[u.id]&&ABBR[u.id]!==u.name?' <span class="muted">('+esc(ABBR[u.id])+')</span>':'')+' <span class="muted">· '+total+' items</span></span></label>';
+        var total=visibleDimensions(u).reduce(function(s,d){return s+((d.entries||[]).length)},0);
+        return '<label class="checkline"><input type="checkbox" data-enable="'+esc(u.id)+'" '+(on?'checked':'')+'> <span>'+esc(u.name)+(ABBR[u.id]&&ABBR[u.id]!==u.name?' <span class="muted">('+esc(ABBR[u.id])+')</span>':'')+' <span class="muted">· '+total+' items · v'+selectedListVersion(u)+'</span></span></label>'
+          +(on?sublistControlsHtml(u):'');
       }).join('')+'</details>';
   }).join('')||'<p class="muted">No lists match that search.</p>';
+  syncSelectAll();markIndeterminate();
+  if(typeof renderOverallScoreControls==='function')renderOverallScoreControls();
 }
+
+/* ---- Overall progression score tile (Settings > Progress, Badges & Info) ---- */
+var overallScoreOpenSagas={};
+function scoreCountsByList(){
+  var byList={};
+  universes.forEach(function(u){
+    if(prefs.enabledCatalogs&&prefs.enabledCatalogs.indexOf(u.id)===-1)return;
+    var counts={};
+    (u.dimensions||[]).forEach(function(d){
+      if(!dimEnabled(u.id,d.id))return;
+      (d.entries||[]).forEach(function(e){var cat=scoreCategory(d,e);counts[cat]=(counts[cat]||0)+1});
+    });
+    byList[u.id]={u:u,counts:counts};
+  });
+  return byList;
+}
+function renderOverallScoreControls(){
+  var el=document.getElementById('overall-score-controls');if(!el)return;
+  /* Keep expanded saga sublists expanded across re-renders (toggling a
+     nested checkbox re-renders this tile). */
+  el.querySelectorAll('details[data-score-sagas]').forEach(function(d){overallScoreOpenSagas[d.dataset.scoreSagas]=d.open});
+  var cats=scoreCategories();
+  var included=cats.filter(function(c){return scoreCategoryIncluded(c.id)});
+  var byList=scoreCountsByList();
+  var counts={};
+  Object.keys(byList).forEach(function(id){Object.keys(byList[id].counts).forEach(function(cat){counts[cat]=(counts[cat]||0)+byList[id].counts[cat]})});
+  var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  var html='<p class="muted" id="overall-score-summary">Overall Progression now: '+ost.pct+'% \u00b7 '+ost.totalDone+' of '+ost.total+' included items \u00b7 \u2605 '+ost.score.toLocaleString()+' \u00b7 '+esc(scoreBasisNote())+'</p>'
+    +'<label class="checkline"><input type="checkbox" id="overall-score-all" data-score-all="1" '+(included.length===cats.length?'checked':'')+'> <span><strong>Include in score: All</strong> <span class="muted">('+included.length+' of '+cats.length+' categories, for all lists)</span></span></label>'
+    +'<div aria-label="Include in score by category">'
+    +cats.map(function(c){
+      /* Nested sublist: the actual sagas/lists (Marvel, Star Wars, ...)
+         that have this category in your lists. Unchecking a saga here
+         removes only that saga's items in this category (per-list
+         override); checking it when the category is off above adds
+         that saga back for this category only. */
+      var sagas=Object.keys(byList).filter(function(id){return byList[id].counts[c.id]>0})
+        .map(function(id){return byList[id]})
+        .sort(function(a,b){return a.u.name.localeCompare(b.u.name)});
+      var on=sagas.filter(function(x){return scoreCategoryIncluded(c.id,x.u.id)}).length;
+      var sub=sagas.length
+        ?'<details data-score-sagas="'+esc(c.id)+'" style="margin:2px 0 6px 56px"'+(overallScoreOpenSagas[c.id]?' open':'')+'>'
+          +'<summary>Sagas / lists in '+esc(c.name)+' <span class="muted">('+on+' of '+sagas.length+' on)</span></summary>'
+          +sagas.map(function(x){
+            var over=prefs.scoreListOverrides&&prefs.scoreListOverrides[x.u.id];
+            var isOverride=!!(over&&typeof over[c.id]==='boolean');
+            return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-saga="'+esc(x.u.id)+'" data-score-list-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id,x.u.id)?'checked':'')+'> <span>Include in score: '+esc(x.u.name)+' <span class="muted">\u00b7 '+x.counts[c.id]+' '+esc(c.name)+' items'+(isOverride?' \u00b7 this list only':'')+'</span></span></label>';
+          }).join('')
+          +'</details>'
+        :'';
+      return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id)?'checked':'')+'> <span>Include in score: '+esc(c.name)+' <span class="muted">\u00b7 '+(counts[c.id]||0)+' items in your lists</span></span></label>'+sub;
+    }).join('')
+    +'</div>'
+    +'<p class="muted">Expand a category to include or remove individual sagas / lists (e.g. Marvel, Star Wars) for that category only.</p>';
+  el.innerHTML=html;
+  var all=document.getElementById('overall-score-all');
+  if(all)all.indeterminate=included.length>0&&included.length<cats.length;
+}
+(function(){
+  var el=document.getElementById('overall-score-controls');if(!el)return;
+  el.addEventListener('change',function(ev){
+    var t=ev.target;
+    prefs.scoreExcludedCategories=prefs.scoreExcludedCategories||{};
+    prefs.scoreListOverrides=prefs.scoreListOverrides||{};
+    if(t.dataset&&t.dataset.scoreAll){
+      if(t.checked){prefs.scoreExcludedCategories={};prefs.scoreListOverrides={}}
+      else{scoreCategories().forEach(function(c){prefs.scoreExcludedCategories[c.id]=true});prefs.scoreListOverrides={}}
+    }else if(t.dataset&&t.dataset.scoreCategory){
+      if(t.checked)delete prefs.scoreExcludedCategories[t.dataset.scoreCategory];
+      else prefs.scoreExcludedCategories[t.dataset.scoreCategory]=true;
+    }else if(t.dataset&&t.dataset.scoreListCategory&&t.dataset.scoreSaga){
+      var cat=t.dataset.scoreListCategory,listId=t.dataset.scoreSaga;
+      var over=prefs.scoreListOverrides[listId]||(prefs.scoreListOverrides[listId]={});
+      if(t.checked===scoreCategoryIncluded(cat))delete over[cat];else over[cat]=t.checked;
+      if(!Object.keys(over).length)delete prefs.scoreListOverrides[listId];
+    }else return;
+    savePrefs();if(window.pushPrivate)pushPrivate();renderOverallScoreControls();render();
+  });
+})();
+
 document.getElementById('catalog-filter').addEventListener('input',renderCatalogEnabled);
 document.getElementById('catalog-enabled').addEventListener('change',function(ev){
+  var subAll=ev.target.dataset&&ev.target.dataset.sublistAll;
+  if(subAll){
+    var uu=universes.filter(function(x){return x.id===subAll})[0];
+    prefs.hiddenDimensions=prefs.hiddenDimensions||{};
+    (uu?uu.dimensions:[]).forEach(function(d){
+      if(ev.target.checked)delete prefs.hiddenDimensions[subAll+'/'+d.id];
+      else prefs.hiddenDimensions[subAll+'/'+d.id]=true;
+    });
+    savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render();return;
+  }
+  var sub=ev.target.dataset&&ev.target.dataset.sublist;
+  if(sub){
+    prefs.hiddenDimensions=prefs.hiddenDimensions||{};
+    if(ev.target.checked)delete prefs.hiddenDimensions[sub];else prefs.hiddenDimensions[sub]=true;
+    savePrefs();if(window.pushPrivate)pushPrivate();syncSelectAll();render();return;
+  }
+  var verId=ev.target.dataset&&ev.target.dataset.listVersion;
+  if(verId){
+    prefs.listVersions=prefs.listVersions||{};
+    var vu=universes.filter(function(x){return x.id===verId})[0];
+    if(vu&&Number(ev.target.value)===currentListVersion(vu))delete prefs.listVersions[verId];
+    else prefs.listVersions[verId]=Number(ev.target.value);
+    applyListVersions();
+    savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render();return;
+  }
+  var joinId=ev.target.dataset&&ev.target.dataset.joinLists;
+  if(joinId){
+    prefs.joinedLists=prefs.joinedLists||{};
+    if(ev.target.value)prefs.joinedLists[joinId]=ev.target.value;else delete prefs.joinedLists[joinId];
+    savePrefs();if(window.pushPrivate)pushPrivate();render();return;
+  }
   var id=ev.target.dataset.enable;if(!id)return;
   if(ev.target.checked){if(prefs.enabledCatalogs.indexOf(id)===-1)prefs.enabledCatalogs.push(id)}
   else prefs.enabledCatalogs=prefs.enabledCatalogs.filter(function(x){return x!==id});
   if(!prefs.enabledCatalogs.length)prefs.enabledCatalogs=[id];
-  savePrefs();render();
+  savePrefs();renderCatalogEnabled();render();
+});
+(function(){
+  var allLists=document.getElementById('select-all-lists');
+  if(allLists)allLists.addEventListener('change',function(){
+    var match=matchingCatalogs();
+    if(allLists.checked){
+      match.forEach(function(u){if(prefs.enabledCatalogs.indexOf(u.id)===-1)prefs.enabledCatalogs.push(u.id)});
+    }else{
+      var drop={};match.forEach(function(u){drop[u.id]=1});
+      prefs.enabledCatalogs=prefs.enabledCatalogs.filter(function(id){return !drop[id]});
+      if(!prefs.enabledCatalogs.length&&match.length)prefs.enabledCatalogs=[match[0].id];
+    }
+    savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render();
+  });
+  var allSubs=document.getElementById('select-all-sublists');
+  if(allSubs)allSubs.addEventListener('change',function(){
+    if(allSubs.checked){prefs.hiddenDimensions={}}
+    else{
+      prefs.hiddenDimensions=prefs.hiddenDimensions||{};
+      universes.forEach(function(u){(u.dimensions||[]).forEach(function(d){prefs.hiddenDimensions[u.id+'/'+d.id]=true})});
+    }
+    savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render();
+  });
+})();
+[['pref-show-empty-lists','showEmptyLists'],['pref-albums-by-song','albumsBySong'],['pref-books-by-chapter','booksByChapter']].forEach(function(pair){
+  var el=document.getElementById(pair[0]);if(!el)return;
+  el.checked=!!prefs[pair[1]];
+  el.addEventListener('change',function(){prefs[pair[1]]=el.checked;savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render()});
 });
 var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.freezeHeader;document.body.classList&&document.body.classList.toggle('freeze-header',!!prefs.freezeHeader);fh.addEventListener('change',function(){prefs.freezeHeader=fh.checked;savePrefs();document.body.classList&&document.body.classList.toggle('freeze-header',fh.checked);});}
-[['rgb-r','rgbR'],['rgb-g','rgbG'],['rgb-b','rgbB']].forEach(function(q){var el=document.getElementById(q[0]);if(el){el.value=rgbWeight(prefs[q[1]],q[1]==='rgbB'?34:33);el.addEventListener('input',function(){prefs[q[1]]=Number(el.value);savePrefs();refreshAuth();});}});
+[['rgb-r','rgbR'],['rgb-g','rgbG'],['rgb-b','rgbB']].forEach(function(q){var el=document.getElementById(q[0]);if(el){el.value=rgbWeight(prefs[q[1]],q[1]==='rgbB'?34:33);el.addEventListener('input',function(){prefs[q[1]]=Number(el.value);savePrefs();refreshAuth();});el.addEventListener('change',function(){if(typeof render==='function')render();});}});
 (function(){
   var anims=['anim-hop','anim-swing','anim-spin','anim-wiggle','anim-boop'];
   var idx=0;
@@ -2629,6 +4232,10 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
   var previewBtn=document.getElementById('previewMascot');
   var enabledCb=document.getElementById('pref-mascot-enabled');
   var floatCb=document.getElementById('pref-mascot-float');
+  var soundCb=document.getElementById('pref-mascot-sound');
+  var soundRandomCb=document.getElementById('pref-mascot-sound-random');
+  var soundCatalog={'anim-hop':['boing','sparkle-hop','double-bounce'],'anim-swing':['whoosh','heroic-slash','shing'],'anim-spin':['arpeggio','twirl','star-chime'],'anim-wiggle':['wobble','giggle-wobble','bubble-wiggle'],'anim-boop':['boop','pop','squeak']};
+  var soundIdx={},lastSound={};
   var grid=document.getElementById('mascot-reactions');
   function isMascotOn(){return prefs.mascotEnabled!==false}
   function applyMascotState(){
@@ -2641,10 +4248,87 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
         if(!on)anims.forEach(function(a){b.classList.remove(a)});
       }
       if(b.style)b.style.cursor=on?'pointer':'default';
-      b.title=on?'Tap Dave':'Star Knight Dave';
+      b.title=on?'Tap Davy':'Star Knight Davy';
     });
     if(floatCb)floatCb.disabled=!on;
+    if(soundCb)soundCb.disabled=!on;
+    var soundsOn=on&&(prefs.mascotSound!==false);
+    if(soundRandomCb)soundRandomCb.disabled=!soundsOn;
+    document.querySelectorAll('[data-mascot-sound-anim]').forEach(function(c){c.disabled=!soundsOn});
     document.querySelectorAll('[data-mascot-anim]').forEach(function(b){b.disabled=!on});
+  }
+  var audioCtx=null;
+  function isSoundOn(){return isMascotOn()&&prefs.mascotSound!==false}
+  /* Tiny WebAudio synth, no audio files: every animation has three
+     sound variants; the checked ones (Settings) form its rotation.
+     Only ever called from a tap/click handler, so the browser
+     autoplay policy is satisfied. */
+  function enabledSounds(cls){
+    var all=soundCatalog[cls]||soundCatalog['anim-boop'];
+    var saved=prefs.mascotSounds&&prefs.mascotSounds[cls];
+    if(!Array.isArray(saved))return all.slice();
+    return all.filter(function(id){return saved.indexOf(id)!==-1});
+  }
+  function chooseSound(cls){
+    var list=enabledSounds(cls);
+    if(!list.length)return null;
+    if(list.length===1)return list[0];
+    if(prefs.mascotSoundRandom!==false){
+      var pick=list[Math.floor(Math.random()*list.length)];
+      if(pick===lastSound[cls])pick=list[(list.indexOf(pick)+1)%list.length];
+      lastSound[cls]=pick;return pick;
+    }
+    var i=(soundIdx[cls]||0)%list.length;
+    soundIdx[cls]=i+1;lastSound[cls]=list[i];return list[i];
+  }
+  function playDavySound(cls,soundId){
+    if(!isSoundOn())return;
+    var id=soundId||chooseSound(cls);
+    if(!id)return; /* all sounds unchecked for this animation */
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      if(!audioCtx)audioCtx=new AC();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      var t=audioCtx.currentTime;
+      var master=audioCtx.createGain();
+      master.gain.value=0.16;master.connect(audioCtx.destination);
+      function tone(type,f0,f1,at,dur,vol){
+        var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type=type;
+        o.frequency.setValueAtTime(f0,t+at);
+        o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+at+dur);
+        g.gain.setValueAtTime(0,t+at);
+        g.gain.linearRampToValueAtTime(vol,t+at+0.012);
+        g.gain.exponentialRampToValueAtTime(0.001,t+at+dur);
+        o.connect(g);g.connect(master);
+        o.start(t+at);o.stop(t+at+dur+0.05);
+      }
+      function wobble(freq,rate,depth,dur){
+        var o=audioCtx.createOscillator(),g=audioCtx.createGain(),lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
+        o.type='sine';o.frequency.value=freq;lfo.frequency.value=rate;lg.gain.value=depth;
+        lfo.connect(lg);lg.connect(o.frequency);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.7,t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+        o.connect(g);g.connect(master);
+        o.start(t);o.stop(t+dur+0.04);lfo.start(t);lfo.stop(t+dur+0.04);
+      }
+      if(id==='boing'){tone('sine',380,880,0,0.18,0.9);tone('triangle',1320,1760,0.14,0.16,0.5)}
+      else if(id==='sparkle-hop'){tone('sine',660,990,0,0.14,0.7);tone('sine',990,1320,0.1,0.14,0.6);tone('triangle',1760,2349,0.2,0.18,0.45)}
+      else if(id==='double-bounce'){tone('sine',300,700,0,0.13,0.9);tone('sine',700,260,0.13,0.12,0.7);tone('sine',340,820,0.26,0.16,0.85)}
+      else if(id==='whoosh'){tone('sawtooth',1400,300,0,0.16,0.25);tone('triangle',700,180,0.02,0.14,0.4)}
+      else if(id==='heroic-slash'){tone('sawtooth',1800,240,0,0.2,0.3);tone('triangle',523,523,0.12,0.22,0.5);tone('triangle',784,784,0.12,0.22,0.4)}
+      else if(id==='shing'){tone('triangle',2400,3200,0,0.22,0.5);tone('sine',3600,4200,0.03,0.28,0.3)}
+      else if(id==='arpeggio'){[523,659,784,1047].forEach(function(f,i){tone('triangle',f,f,i*0.07,0.16,0.6)})}
+      else if(id==='twirl'){tone('sine',500,1500,0,0.22,0.6);tone('sine',1500,700,0.22,0.2,0.5)}
+      else if(id==='star-chime'){[1568,1319,1760,2093].forEach(function(f,i){tone('sine',f,f,i*0.08,0.24,0.45)})}
+      else if(id==='wobble'){wobble(620,14,140,0.32)}
+      else if(id==='giggle-wobble'){wobble(880,22,220,0.36)}
+      else if(id==='bubble-wiggle'){wobble(420,9,110,0.34);tone('sine',700,1100,0.18,0.1,0.4)}
+      else if(id==='pop'){tone('square',900,280,0,0.09,0.35);tone('sine',1200,500,0.02,0.08,0.5)}
+      else if(id==='squeak'){tone('sine',1200,1900,0,0.14,0.55);tone('sine',1900,1400,0.14,0.12,0.4)}
+      else{tone('sine',520,190,0,0.16,1)} /* squishy boop */
+    }catch(err){}
   }
   function triggerAnim(el,cls){
     if(!isMascotOn()||!el||!el.classList)return;
@@ -2656,14 +4340,27 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
     if(!isMascotOn())return;
     var active=prefs.mascotAnim||'anim-boop';
     var chosen=(active==='cycle')?anims[idx++%anims.length]:(anims.indexOf(active)!==-1?active:'anim-boop');
+    playDavySound(chosen);
     if(target)triggerAnim(target,chosen);
     else{triggerAnim(headerBtn,chosen);triggerAnim(previewBtn,chosen)}
+  }
+  function syncSoundControls(){
+    document.querySelectorAll('[data-mascot-sound-anim]').forEach(function(c){
+      c.checked=enabledSounds(c.dataset.mascotSoundAnim).indexOf(c.value)!==-1;
+    });
+    if(soundRandomCb)soundRandomCb.checked=(prefs.mascotSoundRandom!==false);
+    var active=prefs.mascotAnim||'anim-boop';
+    document.querySelectorAll('[data-sound-anim]').forEach(function(d){
+      var cur=d.dataset.soundAnim===active;
+      if(d.classList)d.classList.toggle('current',cur);
+    });
   }
   function syncButtons(){
     var active=prefs.mascotAnim||'anim-boop';
     document.querySelectorAll('[data-mascot-anim]').forEach(function(b){
       b.setAttribute('aria-pressed',String(b.dataset.mascotAnim===active));
     });
+    syncSoundControls();
   }
   [headerBtn,previewBtn].forEach(function(b){
     if(!b||!b.addEventListener)return;
@@ -2680,6 +4377,34 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       prefs.mascotEnabled=enabledCb.checked;savePrefs();if(window.pushPrivate)pushPrivate();applyMascotState();
     });
   }
+  if(soundCb){
+    soundCb.checked=(prefs.mascotSound!==false);
+    soundCb.addEventListener('change',function(){
+      prefs.mascotSound=soundCb.checked;savePrefs();if(window.pushPrivate)pushPrivate();applyMascotState();
+      if(soundCb.checked)playDavySound(prefs.mascotAnim&&prefs.mascotAnim!=='cycle'?prefs.mascotAnim:'anim-boop'); /* preview */
+    });
+  }
+  if(soundRandomCb){
+    soundRandomCb.checked=(prefs.mascotSoundRandom!==false);
+    soundRandomCb.addEventListener('change',function(){
+      prefs.mascotSoundRandom=soundRandomCb.checked;savePrefs();if(window.pushPrivate)pushPrivate();
+      if(soundRandomCb.checked)playDavySound(prefs.mascotAnim&&prefs.mascotAnim!=='cycle'?prefs.mascotAnim:'anim-boop');
+    });
+  }
+  document.querySelectorAll('[data-mascot-sound-anim]').forEach(function(c){
+    if(!c.addEventListener)return;
+    c.addEventListener('change',function(){
+      var anim=c.dataset.mascotSoundAnim;
+      prefs.mascotSounds=prefs.mascotSounds||{};
+      var list=enabledSounds(anim);
+      if(c.checked&&list.indexOf(c.value)===-1)list.push(c.value);
+      if(!c.checked)list=list.filter(function(id){return id!==c.value});
+      /* keep catalog order so sequential rotation is stable */
+      prefs.mascotSounds[anim]=(soundCatalog[anim]||[]).filter(function(id){return list.indexOf(id)!==-1});
+      savePrefs();if(window.pushPrivate)pushPrivate();
+      if(c.checked)playDavySound(anim,c.value); /* preview the sound just enabled */
+    });
+  });
   if(floatCb){
     floatCb.checked=(prefs.mascotFloat!==false);
     floatCb.addEventListener('change',function(){
@@ -2693,12 +4418,15 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       if(!b)return;
       var val=b.dataset.mascotAnim||'cycle';
       prefs.mascotAnim=val;savePrefs();if(window.pushPrivate)pushPrivate();syncButtons();
+      document.querySelectorAll('[data-sound-anim]').forEach(function(d){d.open=(d.dataset.soundAnim===val)});
       var toPlay=(val==='cycle')?anims[idx++%anims.length]:val;
+      playDavySound(toPlay);
       triggerAnim(headerBtn,toPlay);
       triggerAnim(previewBtn,toPlay);
     });
   }
   syncButtons();
+  document.querySelectorAll('[data-sound-anim]').forEach(function(d){d.open=(d.dataset.soundAnim===(prefs.mascotAnim||'anim-boop'))});
   applyMascotState();
 })();
 var hr=document.getElementById('pref-hide-rated');if(hr){hr.checked=!!prefs.hideRated;hr.addEventListener('change',function(){prefs.hideRated=hr.checked;savePrefs();render()})}
@@ -2764,7 +4492,7 @@ function togglePanel(id,btn){
 }
 document.getElementById('settings-open').addEventListener('click',function(){
   var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
-    renderCatalogOrder();renderCatalogEnabled();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
+    renderCatalogOrder();renderCatalogEnabled();renderOverallScoreControls();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
     
   }
 });
@@ -2805,7 +4533,20 @@ function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(1
 function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
 function rgbSegs(prop){var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);if(!t)return '#8e8e93 0 100%';var st=0;return c.filter(function(x){return x.weight>0;}).map(function(x){var en=st+x.weight/t*100,seg=x[prop]+' '+st+'% '+en+'%';st=en;return seg;}).join(',');}
 function rgbRing(){return 'conic-gradient(from 210deg,'+rgbSegs('color')+')';}
-function refreshAuth(){var _ok=(prefs.shareScope==='groups'||prefs.shareScope==='community');document.querySelectorAll('input[name="share-scope-signin"],input[name="share-scope"]').forEach(function(r){r.checked=(prefs.shareScope||'private')===r.value});
+/* Publish slider proportions as CSS vars so Current Profile subtiles,
+   the Overall card gradient, etc. follow the RGB theme live. */
+function applyRgbTheme(){
+  if(typeof document==='undefined'||!document.documentElement||!document.documentElement.style||typeof document.documentElement.style.setProperty!=='function')return;
+  var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);
+  var names=['--rgb-r-share','--rgb-g-share','--rgb-b-share'];
+  var cols=['--rgb-r','--rgb-g','--rgb-b'];
+  c.forEach(function(x,i){
+    document.documentElement.style.setProperty(names[i],(t?x.weight/t*100:0)+'%');
+    /* All sliders at zero: gray theme instead of a blue gradient. */
+    document.documentElement.style.setProperty(cols[i],t?x.color:'#8e8e93');
+  });
+}
+function refreshAuth(){applyRgbTheme();var _ok=(prefs.shareScope==='groups'||prefs.shareScope==='community');document.querySelectorAll('input[name="share-scope-signin"],input[name="share-scope"]').forEach(function(r){r.checked=(prefs.shareScope||'private')===r.value});
   document.querySelectorAll('[data-auth]').forEach(function(b){b.disabled=!_ok;b.style.opacity=_ok?'':'.45'});
   var _sn=document.getElementById('sync-now');if(_sn){_sn.disabled=!prefs.googleUser;_sn.style.opacity=prefs.googleUser?'':'.45';_sn.title=prefs.googleUser?'Sync private backup':'Sign in to sync private backup'}
   var btn=document.getElementById('auth-open');
@@ -2894,7 +4635,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';savePrefs();refreshAuth();if(window.placeTiles)window.placeTiles()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
         if(d.profile){Object.assign(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}

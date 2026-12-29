@@ -9,6 +9,7 @@ const FORBIDDEN_KEYS = new Set([
 ]);
 const TYPE_BY_DIMENSION = {
   'movies-tv': 'movie',
+  'tv-streaming': 'tv',
   movies: 'movie',
   tv: 'tv',
   books: 'book',

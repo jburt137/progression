@@ -17,6 +17,7 @@ FORBIDDEN = {'status', 'watched', 'read', 'rating', 'date_finished', 'date_start
 problems = []
 catalog_keys = set()
 catalog_ids = set()
+key_aliases = []  # (catalog, from_dim, [to_dims]) legacy progress-key aliases
 
 def load(p):
     try:
@@ -67,6 +68,28 @@ if index:
             for did in man_domains:
                 if did not in domain_ids:
                     problems.append(f"{man['id']}: unknown domain {did!r} (not in data/index.json domains)")
+        version = man.get('version', 1)
+        if not isinstance(version, int) or version < 1:
+            problems.append(f"{man['id']}: version must be a positive int")
+            version = 1
+        versions = man.get('versions')
+        if versions is not None:
+            if not isinstance(versions, list) or not versions:
+                problems.append(f"{man['id']}: versions must be a non-empty list")
+            else:
+                vnums = [v.get('version') for v in versions if isinstance(v, dict)]
+                if len(vnums) != len(set(vnums)) or any(not isinstance(v, int) or v < 1 for v in vnums):
+                    problems.append(f"{man['id']}: version numbers must be unique positive ints")
+                if version not in vnums:
+                    problems.append(f"{man['id']}: current version {version} not in versions list")
+                for v in versions:
+                    if isinstance(v, dict) and not str(v.get('label', '')).strip():
+                        problems.append(f"{man['id']}: version {v.get('version')} missing label")
+        for alias in man.get('keyAliases', []) or []:
+            if isinstance(alias, dict) and alias.get('from') and isinstance(alias.get('to'), list):
+                key_aliases.append((man['id'], alias['from'], alias['to']))
+            else:
+                problems.append(f"{man['id']}: keyAliases entries need from + to list")
         seen_dims = set()
         for dim in man.get('dimensions', []):
             did = dim.get('id', '')
@@ -117,6 +140,15 @@ if index:
                 if bad:
                     problems.append(f'{where}: personal-progress fields not allowed in shared data: {sorted(bad)}')
 
+
+# Legacy progress keys (e.g. marvel/movies-tv/<id> before the Movies /
+# TV-Streaming split) stay valid in stored profiles; the client migrates
+# them to the new dimension on load.
+for cat, from_dim, to_dims in key_aliases:
+    for k in list(catalog_keys):
+        parts = k.split('/')
+        if len(parts) == 3 and parts[0] == cat and parts[1] in to_dims:
+            catalog_keys.add(f'{cat}/{from_dim}/{parts[2]}')
 
 # Consented public profiles (including clearly labeled demos) live as one
 # JSON file per person under data/profiles/. Validate their public schema and

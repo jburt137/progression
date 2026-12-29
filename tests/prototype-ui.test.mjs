@@ -10,6 +10,8 @@ const index = JSON.parse(readFileSync(new URL('../data/index.json', import.meta.
 assert(!html.includes('id="auth-open"'), 'profile icon should stay out of the header');
 assert(html.includes('id="settings-open"'), 'gear/settings button present');
 assert(html.includes('id="share-open"'), 'share arrow present');
+assert(/<button class="btn iconbtn" id="share-open"[^>]*aria-label="Share"[^>]*><span class="ms" aria-hidden="true">share<\/span><\/button>/.test(html),
+  'share button is icon only with aria-label');
 assert(html.includes('id="theme-toggle"'), 'theme toggle exists (in Settings)');
 
 // Sign-in: Google + Facebook only; Apple skipped (no $99/yr fee).
@@ -58,7 +60,7 @@ assert(html.includes('tabs-fade-arrow-left'), 'left tab arrow present');
 assert(html.includes('id="tabs-position"'), 'tab position numbers present');
 
 // Current Profile shows selected lists only.
-assert(html.includes('prefs.enabledCatalogs.indexOf(u.id)!==-1}).map'),
+assert(html.includes('var enabledLists=universes.filter') && html.includes('prefs.enabledCatalogs.indexOf(u.id)!==-1'),
   'profile card filters to selected lists');
 
 // Donate: footer + settings, PayPal link configurable in one place.
@@ -94,7 +96,11 @@ assert(html.includes("gcTargets={'my-groups':1,'Groups':1,'Community':1}"), 'My 
 assert(html.includes('id="settings-progress-badges-info"') && html.includes('Progress, Badges &amp; Info'), 'Progress, Badges & Info consolidated section present');
 assert(html.includes("pbiTargets={'Badges':1}"), 'Badges routes into Progress, Badges & Info when in Settings');
 assert(html.includes('Material+Symbols+Rounded') && html.includes('border-radius:9999px'), 'M3 Material Symbols Rounded icons and pill buttons present');
-assert(html.includes('id="headerMascot"') && html.includes('star_knight_header.png') && html.includes('id="mascot-reactions"') && html.includes('id="pref-mascot-enabled"'), 'Star Knight Dave header mascot, Appearance reaction buttons, and interactivity toggle present');
+assert(html.includes('id="headerMascot"') && html.includes('star_knight_header.png') && html.includes('id="mascot-reactions"') && html.includes('id="pref-mascot-enabled"'), 'Star Knight Davy header mascot, Appearance reaction buttons, and interactivity toggle present');
+assert(html.includes('id="pref-mascot-sound"') && html.includes('Tap sound') && html.includes('mascotSound') && html.includes('playDavySound') && html.includes('AudioContext'), 'Davy tap sound synth with Settings toggle (default on)');
+assert(!html.includes('Dave') && html.includes('Star Knight "Davy" Reactions') && html.includes('Tap Davy'), 'mascot renamed Dave -> Davy everywhere user-facing');
+assert((html.match(/data-mascot-sound-anim=/g)||[]).length===15 && html.includes('id="pref-mascot-sound-random"') && html.includes('Random rotation') && html.includes('mascotSounds') && html.includes('mascotSoundRandom') && html.includes('chooseSound'), 'three checkbox sounds per animation plus random rotation option');
+assert(['boing','sparkle-hop','double-bounce','whoosh','heroic-slash','shing','arpeggio','twirl','star-chime','wobble','giggle-wobble','bubble-wiggle','boop','pop','squeak'].every(id=>html.includes('value="'+id+'"')), 'all 15 Davy sound variants present');
 assert(html.includes('id="tabs-sort"') && html.includes('High to Low') && html.includes('Low to High'), 'List sort selector (Default, A-Z, Z-A, Most/Least Complete) present');
 const orderBlock = html.slice(html.indexOf("document.getElementById('auth-panel'),"));
 const idxAuth = orderBlock.indexOf("document.getElementById('auth-panel')");
@@ -113,3 +119,352 @@ const pbiEnd = html.indexOf('aria-label="Voting"', pbiStart);
 assert(pbiStart > 0 && pbiEnd > pbiStart, 'Progress, Badges & Info section bounds found');
 assert(html.slice(pbiStart, pbiEnd).includes('id="cookie-info"'), 'cookie info is inside Progress, Badges & Info');
 assert(html.includes('--text:#10325c') && html.includes('--dim:#3d628c'), 'light mode text is dark blue');
+
+// List Controls sublists / joined timeline / empty lists / albums-by-song / books-by-chapter (Dec 28, 2026).
+assert(html.includes('id="pref-show-empty-lists"') && html.includes('Show empty lists / sublists (e.g. Marvel Short Stories)'), 'show empty lists toggle present');
+assert(html.includes('id="pref-albums-by-song"') && html.includes('Albums by song'), 'albums by song toggle present');
+assert(html.includes('id="pref-books-by-chapter"') && html.includes('Books by chapter'), 'books by chapter toggle present');
+assert(html.includes('data-sublist=') && html.includes('data-join-lists='), 'per-list sublist checkboxes and join select present');
+assert(html.includes('Joined: Timeline (Movies, TV / Streaming, Books, Comics / Graphic Novels, Short Stories)'), 'timeline template is the default joined option');
+assert(html.includes('hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false'), 'sublist prefs default off/all-on');
+{
+  const start = html.indexOf('function catalogEntryCount');
+  const end = html.indexOf('function save(){', start);
+  assert(start > 0 && end > start, 'sublist helper block found');
+  const marvel = {id:'marvel',name:'Marvel',version:2,
+    versions:[{version:1,label:'Version 1 — Movies & TV combined',mergeDimensions:[{id:'movies-tv',name:'Movies & TV / Streaming',from:['movies','tv-streaming']}]},
+              {version:2,label:'Version 2 — Movies and TV / Streaming separate (current)'}],
+    keyAliases:[{from:'movies-tv',to:['movies','tv-streaming']}],
+    dimensions:[
+    {id:'movies',name:'Movies',entries:[{id:'m1',title:'Film',year:2008,order:1}]},
+    {id:'tv-streaming',name:'TV / Streaming',entries:[{id:'t1',title:'Series',year:2021,order:1}]},
+    {id:'video-games',name:'Video Games',entries:[{id:'g1',title:'Game',year:2000,order:1}]},
+    {id:'comic-books',name:'Comic Books',entries:[{id:'c1',title:'Comic',year:1962,order:1}]},
+    {id:'books',name:'Books',entries:[]},
+    {id:'short-stories',name:'Short Stories',entries:[]},
+  ]};
+  const beatles = {id:'beatles',name:'Beatles',dimensions:[{id:'albums',name:'Albums',entries:[{id:'abbey-road',title:'Abbey Road',type:'album',tracks:[{id:'come-together',title:'Come Together'}]}]}]};
+  const hp = {id:'harry-potter',name:'Harry Potter',dimensions:[{id:'books',name:'Books',entries:[{id:'ps',title:"Philosopher's Stone",type:'book'}]}]};
+  const run = new Function('prefs','progress','key','esc','universes','meta','KEY','MKEY','localStorage', html.slice(start,end) +
+    ';return {visibleDimensions,displayDimensions,entrySublistHtml,dimEnabled,selectedListVersion,currentListVersion,applyListVersion,migrateLegacyKeys};');
+  const ls={setItem(){}};
+  const key=(u,d,id)=>u+'/'+d+'/'+id;
+  const esc=s=>String(s);
+  // Empty sublists hidden by default, shown with toggle.
+  let h=run({hiddenDimensions:{},joinedLists:{}},{},key,esc,[marvel],{},'K','M',ls);
+  assert.deepEqual(h.visibleDimensions(marvel).map(d=>d.id),['movies','tv-streaming','video-games','comic-books'],'empty Marvel Books/Short Stories hidden by default');
+  h=run({hiddenDimensions:{},joinedLists:{},showEmptyLists:true},{},key,esc,[marvel],{},'K','M',ls);
+  assert.deepEqual(h.visibleDimensions(marvel).map(d=>d.id),['movies','tv-streaming','video-games','comic-books','books','short-stories'],'show-empty reveals Marvel Short Stories');
+  // Turning a sublist off removes it.
+  h=run({hiddenDimensions:{'marvel/comic-books':true},joinedLists:{},showEmptyLists:true},{},key,esc,[marvel],{},'K','M',ls);
+  assert(!h.visibleDimensions(marvel).some(d=>d.id==='comic-books'),'disabled sublist hidden');
+  // Timeline join: movies+comics (+empty books/short stories when shown), games stay separate, sorted by year, keys keep source dimension.
+  h=run({hiddenDimensions:{},joinedLists:{marvel:'timeline'},showEmptyLists:true},{},key,esc,[marvel],{},'K','M',ls);
+  const disp=h.displayDimensions(marvel);
+  assert.equal(disp[0].name,'Marvel Timeline','joined timeline card first');
+  assert.deepEqual(disp[0].entries.map(e=>e.id+':'+e._dimId),['c1:comic-books','m1:movies','t1:tv-streaming'],'joined timeline combines Movies + TV/Streaming, year-sorted, canonical source keys');
+  assert(disp[0].description.includes('Short Stories (0)'),'empty short stories named in timeline when show-empty on');
+  assert.deepEqual(disp.slice(1).map(d=>d.id),['video-games'],'video games not in timeline template, stays separate');
+  // Albums by song / books by chapter entry sublists.
+  h=run({albumsBySong:true,booksByChapter:true},{'beatles/albums/abbey-road/come-together':1},key,esc,[beatles,hp],{},'K','M',ls);
+  const songHtml=h.entrySublistHtml(beatles,beatles.dimensions[0],beatles.dimensions[0].entries[0]);
+  assert(songHtml.includes('Songs')&&songHtml.includes('Come Together')&&songHtml.includes('1 / 1'),'album song sublist with progress');
+  const chapHtml=h.entrySublistHtml(hp,hp.dimensions[0],hp.dimensions[0].entries[0]);
+  assert(chapHtml.includes('Chapters')&&chapHtml.includes('0 / 0')&&chapHtml.includes('No chapters added yet'),'book chapter sublist shows empty until data added');
+  h=run({},{},key,esc,[beatles],{},'K','M',ls);
+  assert.equal(h.entrySublistHtml(beatles,beatles.dimensions[0],beatles.dimensions[0].entries[0]),'','song sublist off by default');
+  // List versioning: default current (v2, Movies separate from TV), v1 recombines.
+  h=run({hiddenDimensions:{},joinedLists:{}},{},key,esc,[marvel],{},'K','M',ls);
+  assert.equal(h.currentListVersion(marvel),2,'Marvel current list version is 2');
+  assert.equal(h.selectedListVersion(marvel),2,'default selected version is current');
+  h.applyListVersion(marvel);
+  assert.deepEqual(marvel.dimensions.slice(0,2).map(d=>d.id),['movies','tv-streaming'],'v2 separate: Movies separate from TV / Streaming');
+  h=run({hiddenDimensions:{},joinedLists:{},listVersions:{marvel:1}},{},key,esc,[marvel],{},'K','M',ls);
+  assert.equal(h.selectedListVersion(marvel),1,'user can select version 1');
+  h.applyListVersion(marvel);
+  assert.equal(marvel.dimensions[0].id,'movies-tv','v1 recombines Movies & TV / Streaming');
+  assert.deepEqual(marvel.dimensions[0].entries.map(e=>e.id+':'+e._dimId),['m1:movies','t1:tv-streaming'],'v1 entries keep canonical progress-key dimension');
+  h=run({hiddenDimensions:{},joinedLists:{},listVersions:{marvel:99}},{},key,esc,[marvel],{},'K','M',ls);
+  assert.equal(h.selectedListVersion(marvel),2,'unknown version falls back to current');
+  h.applyListVersion(marvel);
+  // Legacy key migration.
+  const legacy={'marvel/movies-tv/m1':1,'marvel/movies-tv/t1':1,'marvel/movies/m1':1};
+  h.migrateLegacyKeys(legacy);
+  assert.deepEqual(Object.keys(legacy).sort(),['marvel/movies/m1','marvel/tv-streaming/t1'],'legacy movies-tv keys migrate to movies / tv-streaming');
+}
+assert(html.includes('data-list-version=') && html.includes('List version'), 'list version selector in List Controls');
+assert(html.includes('prefs.listVersions'), 'selected list version stored in prefs');
+
+// Select all lists + select all sublists in List Controls (Dec 28, 2026).
+assert(html.includes('id="select-all-lists"') && html.includes('Select all lists'), 'select all lists present');
+assert(html.includes('id="select-all-sublists"') && html.includes('Select all sublists (every list)'), 'global select all sublists present');
+assert(html.includes('data-sublist-all=') && html.includes('<strong>Select all sublists</strong>'), 'per-list select all sublists present');
+assert(html.includes('function matchingCatalogs()') && html.includes('function syncSelectAll()'), 'select-all respects search filter and syncs counts/indeterminate');
+assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears hidden sublists');
+
+// Overall progression score tile + Current Profile Overall Progression (Dec 28, 2026).
+{
+  const pbi = html.slice(pbiStart, pbiEnd);
+  assert(pbi.includes('id="overall-score-tile"') && pbi.includes('Overall progression score'),
+    'Overall progression score tile is inside Progress, Badges & Info');
+  assert(html.includes('Include in score: All') && html.includes('data-score-all'),
+    'Include in score: All checkbox present');
+  assert(html.includes('data-score-category=') && html.includes('Include in score: '),
+    'per-category Include in score checkboxes present');
+  assert(html.includes('data-score-saga=') && html.includes('data-score-sagas=') && html.includes('Sagas / lists in '),
+    'nested saga/list sublist under each score category present');
+  assert(html.includes("data-score-list-category=\"'+esc(c.id)+'\"") && html.includes('overallScoreOpenSagas'),
+    'nested saga checkboxes carry category and stay expanded on re-render');
+  assert(html.includes('scoreExcludedCategories:{},scoreListOverrides:{}'), 'score inclusion prefs default all included');
+  assert(html.includes("var sst=computeStats(null,null,{scoreOnly:true})") && html.includes('included in score') && html.includes('not in score'),
+    'saga page %/counts follow score inclusion');
+  assert(html.includes('renderStatsView(u,sst,badges)') && html.includes('renderTabs(sst)'),
+    'saga stats view and list sort use score-included stats');
+  assert(html.includes('<strong>Overall Progression</strong>') && html.includes('scoreBasisNote()'),
+    'Current Profile has Overall Progression item and score basis note');
+  for (const name of ['Movies','TV / Streaming','Books','Comic Books / Graphic Novels','Short Stories','Video Games','Board Games','Albums / Works','Scripture','Plays','Places'])
+    assert(html.includes("name:'"+name+"'"), 'score category listed: '+name);
+
+  const hStart = html.indexOf('function catalogEntryCount');
+  const hEnd = html.indexOf('function save(){', hStart);
+  const cStart = html.indexOf('function computeStats(');
+  const cEnd = html.indexOf('function computeBadges(', cStart);
+  const rStart = html.indexOf('function renderProfileCard(');
+  const rEnd = html.indexOf('function renderBadges(', rStart);
+  assert(hStart>0 && cStart>hEnd && rStart>cEnd, 'score helper/stats/profile blocks found');
+  const marvel2 = {id:'marvel',name:'Marvel',domains:['saga-progress'],dimensions:[
+    {id:'movies',name:'Movies',entries:[{id:'m1',title:'Film',type:'movie'}]},
+    {id:'tv-streaming',name:'TV / Streaming',entries:[{id:'t1',title:'Series',type:'tv'}]},
+    {id:'video-games',name:'Video Games',entries:[{id:'g1',title:'Game',type:'video game'}]},
+    {id:'comic-books',name:'Comic Books',entries:[{id:'c1',title:'Comic',type:'comic'}]},
+    {id:'books',name:'Books',entries:[]},
+    {id:'short-stories',name:'Short Stories',entries:[]},
+  ]};
+  const beatles2 = {id:'beatles',name:'Beatles',domains:['music-rock'],dimensions:[
+    {id:'albums',name:'Albums',entries:[{id:'a1',title:'Album',type:'album'}]}]};
+  const dune2 = {id:'dune',name:'Dune',domains:['saga-progress'],dimensions:[
+    {id:'movies-tv',name:'Movies & TV / Streaming',entries:[
+      {id:'dm',title:'Film',type:'movie'},{id:'dt',title:'Series',type:'tv'}]}]};
+  const bible2 = {id:'bible',name:'Bible',domains:['scripture-progress'],dimensions:[
+    {id:'old-testament',name:'Old Testament',entries:[{id:'genesis',title:'Genesis',type:'book'}]},
+    {id:'new-testament',name:'New Testament',entries:[{id:'matthew',title:'Matthew',type:'book'}]}]};
+  const progress2 = {'bible/old-testament/genesis':1,'bible/new-testament/matthew':1,'marvel/movies/m1':1,'marvel/tv-streaming/t1':1,'marvel/comic-books/c1':1,'beatles/albums/a1':1,'dune/movies-tv/dm':1,'dune/movies-tv/dt':1};
+  const key2 = (u,d,id)=>u+'/'+d+'/'+id;
+  const esc2 = s=>String(s==null?'':s);
+  const pct2 = (done,total)=>total?Math.round(done/total*1000)/10:0;
+  function runScore(prefs2, universes2){
+    const els = {profilecard:{firstElementChild:null,innerHTML:''},'overall-score-summary':{textContent:''}};
+    const document2 = {getElementById:id=>els[id]||null};
+    const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
+      html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,renderProfileCard,els:document};');
+    const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
+      {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
+    h.els = els;
+    return h;
+  }
+  const basePrefs = ()=>({enabledCatalogs:['marvel'],hiddenDimensions:{},joinedLists:{},scoreExcludedCategories:{},scoreListOverrides:{}});
+  // All categories: only enabled list (Marvel) counts toward Overall, subscores per category.
+  let h = runScore(basePrefs(), [marvel2,beatles2]);
+  let ost = h.computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  assert.equal(ost.total,4,'overall total is enabled-list items only');
+  assert.equal(ost.totalDone,3,'overall done counts included categories');
+  assert.equal(ost.pct,75,'overall pct');
+  assert.equal(ost.score,300,'overall score');
+  assert.equal(ost.byCategory.movies.done,1,'Movies subscore');
+  assert.equal(ost.byCategory['tv-streaming'].done,1,'TV / Streaming subscore');
+  assert.equal(ost.byCategory['comic-books'].done,1,'Comics subscore');
+  assert.equal(h.scoreBasisNote(),'Scoring: everything.','basis note: all');
+  let pAllBut=basePrefs();pAllBut.scoreExcludedCategories={'comic-books':true};
+  assert.equal(runScore(pAllBut,[marvel2]).scoreBasisNote(),'Scoring: everything except Comic Books / Graphic Novels.','basis note: all except');
+  // Movies + TV / Streaming only.
+  let p2 = basePrefs();
+  for (const c of ['books','comic-books','short-stories','video-games','board-games','albums','scripture','plays','places']) p2.scoreExcludedCategories[c]=true;
+  h = runScore(p2,[marvel2,beatles2]);
+  ost = h.computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  assert.deepEqual([ost.total,ost.totalDone,ost.pct,ost.score],[2,2,100,200],'Movies+TV only overall');
+  assert.equal(ost.per.marvel.total,2,'list subscore denominator follows inclusion');
+  assert.equal(h.scoreBasisNote(),'Scoring: Movies, TV / Streaming.','basis note: Movies, TV');
+  // Movies only + Current Profile rendering (overall item first, basis note, category subscore).
+  p2.scoreExcludedCategories['tv-streaming']=true;
+  h = runScore(p2,[marvel2,beatles2]);
+  ost = h.computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  assert.deepEqual([ost.total,ost.totalDone,ost.pct],[1,1,100],'Movies only overall');
+  assert.equal(h.scoreBasisNote(),'Scoring: Movies only.','basis note: Movies only');
+  h.renderProfileCard(h.computeStats(),[]);
+  const card = h.els.profilecard.innerHTML;
+  assert(card.includes('Scoring') && card.includes('>Movies</span>') && !card.includes('profile-basis'),
+    'Current Profile summary shows Scoring chips, not a basis paragraph');
+  assert(card.indexOf('Overall Progression') < card.indexOf('>Marvel<') || card.includes('<strong>Overall Progression</strong>'),
+    'Overall Progression item on Current Profile');
+  assert(card.includes('Movies 100%'),'category subscore chip follows inclusion');
+  assert(card.includes('profile-subtile profile-identity') && card.includes('profile-scores-tile') &&
+    card.includes('Category subscores') && card.includes('Totals &amp; badges'),
+    'Current Profile sections are subtiles');
+  assert(!card.includes('data-profile-scroll') && !html.includes('profile-scroll-btn') &&
+    (card.match(/data-profile-auto-dir=/g)||[]).length===2 &&
+    (card.match(/data-profile-jump=/g)||[]).length===2 &&
+    card.includes('data-profile-jump="home"') && card.includes('data-profile-jump="end"') &&
+    card.includes('>first_page</span>') && card.includes('>last_page</span>') &&
+    !card.includes('chevron_left</span> Left') && !card.includes('Right <span') &&
+    card.includes('Turn on Auto-scroll') &&
+    html.includes('function wireProfileScoreScroll') &&
+    html.includes("querySelectorAll('[data-profile-jump]')") &&
+    html.includes('.cardstats.profile-scores.auto-scrolling{scroll-snap-type:none}') &&
+    html.includes("matchMedia('(hover: hover)')"),
+    'icon-only arrows plus Home/End jumps; auto-scroll disables scroll-snap and gates hover-pause');
+  assert((card.match(/data-profile-subtile=/g)||[]).length===4 &&
+    (card.match(/class="secchev"/g)||[]).length>=5 &&
+    card.includes('data-profile-subtile="summary"') && card.includes('data-profile-subtile="scores"') &&
+    card.includes('data-profile-subtile="categories"') && card.includes('data-profile-subtile="totals"') &&
+    html.includes('prefs.profileSubtiles') && html.includes("addEventListener('toggle'"),
+    'every Current Profile subtile is collapsible with an expansion arrow and remembered state');
+  assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
+    card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
+    card.includes('aria-label="Auto-scroll left"') && card.includes('aria-label="Auto-scroll right"') &&
+    html.includes('profileScoreAutoScroll') && html.includes('profileScoreAutoDir'),
+    'Progression scores have an auto-scroll toggle with left/right direction');
+  // Collapsed subtile + auto-scroll prefs render back faithfully.
+  let pAuto=basePrefs();pAuto.profileSubtiles={scores:false};pAuto.profileScoreAutoScroll=true;pAuto.profileScoreAutoDir=-1;
+  let hAuto=runScore(pAuto,[marvel2]);hAuto.renderProfileCard(hAuto.computeStats(),[]);
+  const cardAuto=hAuto.els.profilecard.innerHTML;
+  assert(cardAuto.includes('data-profile-subtile="scores" aria-label="Progression scores">') &&
+    cardAuto.includes('id="profile-score-auto" checked') &&
+    cardAuto.includes('data-profile-auto-dir="-1" aria-pressed="true"'),
+    'collapsed scores subtile and left auto-scroll restore from prefs');
+  assert(card.includes('score-card overall') && card.includes('score-star') && card.includes('score-track') &&
+    card.includes('score-card rgb-r') && !card.includes('--hue:'),
+    'Current Profile score cards take RGB theme channels, not random hues');
+  assert(html.includes('.score-star{display:inline-flex;align-items:center;margin:8px 0 0;padding:3px 10px;font-size:13px') &&
+    html.includes('.chip{border-color:rgba(59,91,124,.35);color:var(--text);background:linear-gradient(135deg,rgba(255,255,255,.9)') &&
+    html.includes("function starChip(score){return '<span class=\"chip score-star\">") &&
+    card.includes('class="chip score-star">★') &&
+    !html.includes('.score-star .score-track'),
+    'star score is an outlined translucent chip pill like the Movies/Scripture scoring chips, not a thin bar');
+  assert(html.includes('.profile-subtiles{display:grid;grid-template-columns:minmax(0,1fr)') &&
+    html.includes('.profile-subtile{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden') &&
+    html.includes('.cardstats.profile-scores{width:100%;max-width:100%;min-width:0;box-sizing:border-box'),
+    'Current Profile subtiles are width-constrained so cards cannot overflow mobile');
+  // Channel classes must outrank the blue defaults on .score-card /
+  // .profile-cat / .profile-total, or every card renders blue in both
+  // themes (dark ink alone cycled, giving red % on a blue card).
+  assert(html.includes('.score-card.rgb-r,.profile-cat.rgb-r,.profile-total.rgb-r{--score-color:var(--rgb-r)') &&
+    html.includes('.score-card.rgb-g,.profile-cat.rgb-g,.profile-total.rgb-g{--score-color:var(--rgb-g)') &&
+    html.includes('.score-card.rgb-b,.profile-cat.rgb-b,.profile-total.rgb-b{--score-color:var(--rgb-b)'),
+    'RGB channel classes outrank blue card defaults so cards cycle red/green/blue');
+  let pCycle=basePrefs();pCycle.enabledCatalogs=['marvel','beatles','bible'];
+  let hCycle=runScore(pCycle,[marvel2,beatles2,bible2]);
+  hCycle.renderProfileCard(hCycle.computeStats(),[]);
+  const cycleCards=[...hCycle.els.profilecard.innerHTML.matchAll(/score-card (rgb-[rgb])/g)].map(m=>m[1]);
+  assert.deepEqual(cycleCards.slice(0,3),['rgb-r','rgb-g','rgb-b'],
+    'equal RGB sliders deal score cards red, green, blue in order');
+  assert(html.includes('function applyRgbTheme()') && html.includes('--rgb-r-share') &&
+    html.includes("addEventListener('change',function(){if(typeof render==='function')render();})"),
+    'RGB slider proportions publish CSS shares and re-deal card channels on release');
+  // Slider proportion deals channels: all-red sliders make every card red;
+  // all-zero sliders make them gray.
+  let pRed=basePrefs();pRed.rgbR=100;pRed.rgbG=0;pRed.rgbB=0;
+  let hRed=runScore(pRed,[marvel2,beatles2]);
+  hRed.renderProfileCard(hRed.computeStats(),[]);
+  assert(hRed.els.profilecard.innerHTML.includes('score-card rgb-r') &&
+    !hRed.els.profilecard.innerHTML.includes('score-card rgb-g') &&
+    !hRed.els.profilecard.innerHTML.includes('score-card rgb-b'),
+    'all-red RGB sliders make score cards red');
+  let pNone=basePrefs();pNone.rgbR=0;pNone.rgbG=0;pNone.rgbB=0;
+  let hNone=runScore(pNone,[marvel2]);
+  hNone.renderProfileCard(hNone.computeStats(),[]);
+  assert(hNone.els.profilecard.innerHTML.includes('score-card rgb-none'),
+    'all-zero RGB sliders make score cards gray');
+  assert(!card.includes('TV / Streaming 100%'),'excluded category subscore omitted');
+  assert(card.includes('1 of 1 included'),'list subscore follows inclusion');
+  // Remove for a certain list only.
+  let p3 = basePrefs(); p3.scoreListOverrides={marvel:{movies:false}};
+  h = runScore(p3,[marvel2,beatles2]);
+  ost = h.computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  assert.deepEqual([ost.total,ost.totalDone],[3,2],'per-list removal: Marvel Movies removed');
+  assert.equal(h.scoreBasisNote(),'Scoring: everything \u00b7 \u22121 list exception\n\u2212Movies: Marvel','basis note names list exception');
+  // Add back for a certain list when removed for all lists.
+  let p4 = basePrefs(); p4.scoreExcludedCategories={movies:true}; p4.scoreListOverrides={marvel:{movies:true}};
+  h = runScore(p4,[marvel2,beatles2]);
+  ost = h.computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  assert.equal(ost.byCategory.movies.done,1,'per-list add-back counts Marvel Movies');
+  assert(h.scoreBasisNote().includes('+Movies: Marvel'),'basis note names add-back exception');
+  // Exceptions group by category in plain words (Jared's profile summary):
+  // one "Also counting ..." sentence instead of a tag per list.
+  const mkList=(id,name,dimId,type)=>({id,name,domains:[],dimensions:[{id:dimId,name:dimId,entries:[{id:id+'-1',title:name+' item',type}]}]});
+  const groupedLists=[
+    mkList('blizzard','Blizzard Games','video-games','video game'),
+    mkList('nintendo','Nintendo','video-games','video game'),
+    mkList('board-classic','Board Games, Classic','games','board game'),
+    mkList('board-modern','Board Games, Modern','games','board game'),
+    mkList('bach','Bach','albums','album'),
+    mkList('beatles-g','Beatles','albums','album'),
+    mkList('nirvana','Nirvana','albums','album'),
+    mkList('radiohead','Radiohead','albums','album'),
+    mkList('u2','U2, Band','albums','album')];
+  let pGrouped=basePrefs();
+  pGrouped.enabledCatalogs=groupedLists.map(u=>u.id);
+  for (const c of ['tv-streaming','books','comic-books','short-stories','video-games','board-games','albums','plays','places']) pGrouped.scoreExcludedCategories[c]=true;
+  pGrouped.scoreListOverrides={blizzard:{'video-games':true},nintendo:{'video-games':true},
+    'board-classic':{'board-games':true},'board-modern':{'board-games':true},
+    bach:{albums:true},'beatles-g':{albums:true},nirvana:{albums:true},radiohead:{albums:true},u2:{albums:true}};
+  assert.equal(runScore(pGrouped,groupedLists).scoreBasisNote(),
+    'Scoring: Movies, Scripture \u00b7 +9 list exceptions\n+Video Games: Blizzard Games, Nintendo\n+Board Games: Classic, Modern\n+Albums / Works: Bach, Beatles, Nirvana, Radiohead, U2',
+    'basis note groups add-back exceptions by category, redundant labels dropped');
+  const groupedHtml=runScore(pGrouped,groupedLists).scoreBasisHtml();
+  assert(groupedHtml.includes('profile-scoring-label">Scoring</span>') &&
+    groupedHtml.includes('>Movies</span>') && groupedHtml.includes('>Scripture</span>') &&
+    groupedHtml.includes('+9 list exceptions') && groupedHtml.includes('profile-exceptions') &&
+    groupedHtml.includes('<strong>+Video Games:</strong> Blizzard Games, Nintendo') &&
+    groupedHtml.includes('<strong>+Board Games:</strong> Classic, Modern') &&
+    groupedHtml.includes('<strong>+Albums / Works:</strong> Bach, Beatles, Nirvana, Radiohead, U2') &&
+    !groupedHtml.includes('Board Games, Classic') && !groupedHtml.includes('U2, Band'),
+    'profile summary chips expand to grouped exceptions with redundant labels dropped');
+  // Removals group the same way; redundant, disabled-list, and
+  // category-the-list-does-not-have overrides are left out.
+  let pGroupedOff=basePrefs();pGroupedOff.enabledCatalogs=['marvel','dune'];
+  pGroupedOff.scoreListOverrides={marvel:{movies:false},dune:{movies:false}};
+  assert.equal(runScore(pGroupedOff,[marvel2,dune2]).scoreBasisNote(),
+    'Scoring: everything \u00b7 \u22122 list exceptions\n\u2212Movies: Marvel, Dune',
+    'basis note groups removal exceptions by category');
+  let pStale=basePrefs();pStale.enabledCatalogs=['beatles'];
+  pStale.scoreExcludedCategories={scripture:true};
+  pStale.scoreListOverrides={marvel:{movies:false},beatles:{albums:true,scripture:true}};
+  assert.equal(runScore(pStale,[marvel2,beatles2]).scoreBasisNote(),
+    'Scoring: everything except Scripture.',
+    'basis note omits redundant, disabled, and not-applicable overrides');
+  // Combined Movies & TV sublist splits by entry type.
+  let p5 = basePrefs(); p5.enabledCatalogs=['dune']; p5.scoreExcludedCategories={'tv-streaming':true};
+  h = runScore(p5,[dune2]);
+  ost = h.computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  assert.deepEqual([ost.total,ost.totalDone],[1,1],'combined dimension: TV excluded, movie kept');
+  // Hidden sublist still excluded and dims entry present (badges guard).
+  let p6 = basePrefs(); p6.hiddenDimensions={'marvel/comic-books':true};
+  h = runScore(p6,[marvel2]);
+  ost = h.computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  assert.equal(ost.per.marvel.dims['comic-books'].total,0,'hidden sublist has zero score total, dims present');
+  // Bible: entries are type "book" but sublists are Scripture; Scripture selected must include them.
+  assert.equal(runScore(basePrefs(),[bible2]).scoreCategory({id:'old-testament'},{type:'book'}),'scripture','Bible book type maps to Scripture via sublist');
+  let p7 = basePrefs(); p7.enabledCatalogs=['bible'];
+  for (const c of ['movies','tv-streaming','books','comic-books','short-stories','video-games','board-games','albums','plays','places']) p7.scoreExcludedCategories[c]=true;
+  h = runScore(p7,[bible2]);
+  ost = h.computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  assert.deepEqual([ost.per.bible.total,ost.per.bible.done,ost.byCategory.scripture.total],[2,2,2],'Scripture selected includes Bible (not 0 of 0)');
+  assert.equal(h.scoreBasisNote(),'Scoring: Scripture only.','basis note: Scripture only');
+  // Per-saga basis: only categories that saga has. Movies+Scripture selected
+  // globally -> Marvel (no Scripture, empty Books/Short Stories) is Movies only.
+  let p8 = basePrefs();
+  for (const c of ['tv-streaming','books','comic-books','short-stories','video-games','board-games','albums','plays','places']) p8.scoreExcludedCategories[c]=true;
+  h = runScore(p8,[marvel2,bible2]);
+  assert.equal(h.scoreBasisNote(),'Scoring: Movies, Scripture.','global basis keeps both selected categories');
+  assert.equal(h.scoreBasisNote(marvel2),'Scoring: Movies only.','Marvel basis omits Scripture it does not have');
+  assert.equal(h.scoreBasisNote(bible2),'Scoring: Scripture only.','Bible basis omits Movies it does not have');
+  // Per-saga all-included lists its own categories, empty sublists omitted.
+  assert.equal(runScore(basePrefs(),[marvel2]).scoreBasisNote(marvel2),
+    'Scoring: Movies, TV / Streaming, Comic Books / Graphic Novels, and Video Games.','Marvel all-included lists applicable categories only');
+  // Per-list override applies to that saga note; other lists' exceptions do not leak in.
+  let p9 = basePrefs(); p9.scoreListOverrides={marvel:{movies:false},bible:{scripture:false}};
+  assert.equal(runScore(p9,[marvel2,bible2]).scoreBasisNote(marvel2),
+    'Scoring: TV / Streaming, Comic Books / Graphic Novels, and Video Games.','Marvel override removes Movies from its basis');
+  assert(html.includes('scoreBasisNote(u)'),'saga page uses per-saga basis note');
+}
