@@ -77,7 +77,7 @@ function runClient(prefs, progress, store) {
   };
   const fn = new Function('prefs', 'progress', 'key', 'esc', 'universes', 'meta', 'KEY', 'MKEY', 'localStorage',
     html.slice(start, end) +
-    ';return {entrySublistHtml,mbFetchTracks,mbCacheStore,mbCacheKey,mbArtistAlbum,mbCached};');
+    ';return {entrySublistHtml,entryMusicKind,mbFetchTracks,mbCacheStore,mbCacheKey,mbArtistAlbum,mbCached};');
   return fn(prefs, progress, (u, d, id) => u + '/' + d + '/' + id,
     s => String(s == null ? '' : s), [], {}, 'K', 'M', ls);
 }
@@ -91,7 +91,7 @@ const album = beatles.dimensions[0].entries[0];
   const out = h.entrySublistHtml(beatles, beatles.dimensions[0], album);
   assert(out.includes('data-mb-artist="Beatles"') && out.includes('data-mb-album="Abbey Road"')
     && out.includes('data-mb-year="1969"'), 'pending Songs carries MusicBrainz lookup attrs');
-  assert(out.includes('Expand to load songs from MusicBrainz'), 'lazy load, not fetched on render');
+  assert(out.includes('Expand to load songs (tracks of this album recording) from MusicBrainz'), 'lazy load, not fetched on render');
   assert.deepEqual(h.mbArtistAlbum({ name: 'Christmas Classics' },
     { title: 'Bing Crosby \u2014 White Christmas' }),
     { artist: 'Bing Crosby', album: 'White Christmas', year: null },
@@ -752,3 +752,35 @@ console.log('inventions sinfonias ok');
     'constituent fallback expires within the hour');
 }
 console.log('partitas degraded fallback retry ok');
+
+// Movements vs tracks decision: classical work/genre/catalog/Works
+// sublist = movements (parts of the work); other albums (jazz etc.)
+// = songs (tracks of the recording). API classical albums parse the
+// composer out of "Performer - Composer: Work".
+{
+  const h = runClient({ albumsBySong: true }, {}, {});
+  const albums = { id: 'albums', name: 'Albums' };
+  const armstrong = { id: 'custom-louis-armstrong', name: 'Louis Armstrong', domains: ['music-rock'] };
+  assert.equal(h.entryMusicKind(armstrong, albums,
+    { title: 'Louis Armstrong - What a Wonderful World', type: 'album', genre: 'Jazz' }).kind,
+    'songs', 'Armstrong jazz album = songs/tracks');
+  assert.equal(h.entryMusicKind(armstrong, albums,
+    { title: 'Berlin Philharmonic - Ravel: Bolero', type: 'album', genre: 'Classical' }).kind,
+    'movements', 'classical-genre API album = movements');
+  assert.equal(h.entryMusicKind({ domains: ['music-classical'] }, albums,
+    { title: 'St John Passion', type: 'album' }).kind, 'movements', 'classical catalog');
+  assert.equal(h.entryMusicKind({}, { name: 'Works' }, { title: 'X', type: 'album' }).kind,
+    'movements', 'Works sublist');
+  assert.equal(h.entryMusicKind({}, albums, { title: 'X', type: 'work' }).kind,
+    'movements', 'work entry');
+  assert.deepEqual(h.mbArtistAlbum(armstrong,
+    { title: 'Berlin Philharmonic - Ravel: Bolero, M. 81', artist: 'Berlin Philharmonic', type: 'album', genre: 'Classical' },
+    'movements'),
+    { artist: 'Ravel', album: 'Bolero, M. 81', year: null },
+    'composer parsed for movements lookup');
+  const out = h.entrySublistHtml(armstrong, albums,
+    { id: 'waww', title: 'Louis Armstrong - What a Wonderful World', type: 'album', genre: 'Jazz', artist: 'Louis Armstrong' });
+  assert(out.includes('>Songs') && out.includes('tracks of this album recording'),
+    'Armstrong sublist labeled Songs/tracks');
+}
+console.log('movements vs tracks decision ok');

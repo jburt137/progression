@@ -40,6 +40,7 @@ const apple = normalizeAppleAlbums({ results: [
     artistName: 'Berlin Philharmonic Orchestra & Herbert von Karajan' } ] });
 assert.equal(apple.length, 1);
 assert.deepEqual([apple[0].id, apple[0].year, apple[0].type], ['apple-968867217', 1995, 'album']);
+assert.equal(apple[0].genre, 'Classical', 'genre kept: drives movements vs tracks');
 
 const bk = normalizeBooks({ docs: [{ key: '/works/OL1W', title: 'Dune',
   author_name: ['Frank Herbert'], first_publish_year: 1965 }] });
@@ -300,3 +301,32 @@ const placeList = helpers.apiAddBuildList('national parks', 'place',
 assert.equal(placeList.dimensions[0].name, 'Places');
 assert.equal(placeList.dimensions[0].entries[0].type, 'place');
 console.log('api-search title-case/recommend tests passed');
+
+// Added-list visibility: saveCustom syncs, add opens the list, and a
+// private pull merges custom lists instead of replacing them (a
+// just-added Louis Armstrong list must not vanish on reload/pull).
+for (const needle of ['function openAddedList', 'openAddedList(openId)',
+  'function mergeCustomLists', 'mergeCustomLists(_localCustom',
+  'window.pushPrivate)window.pushPrivate();\n  return enableId',
+  "genre:r.primaryGenreName||''", 'e.genre=r.genre',
+  'classical works expand by movement'])
+  assert.ok(html.includes(needle), 'index.html missing ' + needle);
+{
+  const merge = new Function('slugify', extractFn('mergeCustomLists') + ';return mergeCustomLists;')(slugify);
+  const local = [{ id: 'custom-louis-armstrong', name: 'Louis Armstrong', dimensions: [
+    { id: 'albums', name: 'Albums', entries: [{ title: 'Louis Armstrong - Hello, Dolly!', apiId: 'apple-1' }] }] }];
+  const server = [{ id: 'custom-old', name: 'Old', dimensions: [] },
+    { id: 'custom-louis-armstrong', name: 'Louis Armstrong', dimensions: [
+      { id: 'albums', name: 'Albums', entries: [{ title: 'Louis Armstrong - Satchmo', apiId: 'apple-2' }] }] }];
+  const merged = merge(local, server);
+  assert.equal(merged.length, 2, 'pull keeps local-only and server lists');
+  assert.equal(merged.find(u => u.id === 'custom-louis-armstrong')
+    .dimensions[0].entries.length, 2, 'entries unioned, not replaced');
+  const entry = helpers.apiAddBuildList('louis armstrong', 'album', [
+    { id: 'apple-1', title: 'Hello, Dolly!', artist: 'Louis Armstrong', genre: 'Jazz', type: 'album' },
+    { id: 'apple-9', title: 'Ravel: Bolero', artist: 'Berlin Philharmonic', genre: 'Classical', type: 'album' },
+  ]).dimensions[0].entries;
+  assert.equal(entry[0].genre, 'Jazz');
+  assert.equal(entry[1].genre, 'Classical', 'genre stored for movements decision');
+}
+console.log('api-search added-list visibility tests passed');
