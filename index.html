@@ -862,7 +862,7 @@ function displayDimensions(u){
    Results cache in localStorage, so each album/work is fetched once;
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
-var MB_CACHE_KEY='progression-musicbrainz-tracks-v3'; /* v3: drop constituent-only lists cached before complete-set album expansion (Bach Partitas showed 6, not 40 movements) */
+var MB_CACHE_KEY='progression-musicbrainz-tracks-v4'; /* v4: drop partial MusicBrainz-parts lists cached before single-work album expansion (St John Passion showed Part I's 11, not 40 movements) */
 var MB_USER_AGENT='Progression/0.1.3 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=7*24*60*60*1000;
@@ -1158,6 +1158,177 @@ function mbAppleCollection(constituents,composerName,album,spaced,headers,openOp
     return chain;
   });
 }
+/* Single-work album tracklist from Apple Music/iTunes Search: a
+   dedicated album's tracks are the movements (Bach: St. John Passion
+   = 40 tracks, every one tagged BWV 245; MusicBrainz parts there
+   cover only Part I). Accepted only when tracks verify against the
+   work by catalog number (BWV 244 St Matthew rejected/dropped) or
+   title, at least 3 tracks, else MusicBrainz parts. Mirrors
+   appleSingleWorkMovements in functions/api/musicbrainz.js. */
+function mbCatalogRange(title){ /* BWV 772-801: album verifies by range coverage */
+  var m=String(title||'').match(/\b(bwv|op|k|hob|d|rv|hwv)\.?\s*(\d+)\s*[-\u2013]\s*(\d+)/i);
+  if(!m)return null;
+  var lo=Number(m[2]),hi=Number(m[3]);
+  return hi>lo?{prefix:m[1].toLowerCase(),lo:lo,hi:hi}:null;
+}
+function mbCatalogKey(title){
+  var m=String(title||'').match(/\b(bwv|op|k|hob|d|rv|hwv)\.?\s*(\d+)(?:\s*,?\s*no\.?\s*(\d+))?/i);
+  return m?m[1].toLowerCase()+m[2]+(m[3]?'-'+m[3]:''):null;
+}
+function mbAppleSingle(composerName,album,canonical,spaced,headers,openOpus){
+  var surname=mbSurname(composerName);
+  if(!surname)return Promise.resolve(null);
+  var wantedRange=mbCatalogRange(canonical)||mbCatalogRange(album);
+  var wanted=wantedRange?null:(mbCatalogKey(canonical)||mbCatalogKey(album));
+  function titleMatch(name){
+    var colon=name.indexOf(': ');
+    var prefix=colon>0?name.slice(0,colon):name;
+    return Math.max(mbTitleSimilarity(prefix,album),
+      mbTitleSimilarity(prefix,canonical))>=0.6;
+  }
+  function tracksFor(results,albumName){
+    var raw=(results||[]).filter(function(r){return r&&r.wrapperType==='track'&&r.trackName})
+      .sort(function(a,b){return ((Number(a.discNumber)||1)-(Number(b.discNumber)||1))||
+        ((Number(a.trackNumber)||0)-(Number(b.trackNumber)||0))});
+    if(raw.length<3)return null;
+    var albumKey=mbCatalogKey(albumName),matched=0,other=0;
+    var albumRange=mbCatalogRange(albumName);
+    var range=wantedRange||(albumRange&&Math.max(mbTitleSimilarity(albumName,album),
+      mbTitleSimilarity(albumName,canonical))>=0.5?albumRange:null);
+    var covered={};
+    var verdict=raw.map(function(track){
+      var name=String(track.trackName),key=mbCatalogKey(name);
+      if(range&&key){
+        var m=key.match(/^([a-z]+)(\d+)/),n=m?Number(m[2]):null;
+        if(m&&m[1]===range.prefix&&n>=range.lo&&n<=range.hi){
+          matched++;covered[n]=1;return 'keep';
+        }
+        other++;return 'drop';
+      }
+      if(wanted&&key===wanted){matched++;return 'keep'}
+      if(wanted&&key){other++;return 'drop'}
+      if(!wanted&&titleMatch(name)){matched++;return 'keep'}
+      if(/\b(interview|discusses|commentary|spoken|bonus track|trailer)\b/i.test(name))return 'drop';
+      return 'unknown';
+    });
+    var keepUnknown=false;
+    if(range){
+      var size=range.hi-range.lo+1,coveredCount=Object.keys(covered).length;
+      if(matched<3||coveredCount<Math.ceil(size*0.9))return null;
+      var unknownCount=verdict.filter(function(v){return v==='unknown'}).length;
+      keepUnknown=coveredCount<size&&unknownCount<=(size-coveredCount)+2;
+    }else if(wanted){
+      if(matched>=3&&matched>=raw.length/2)keepUnknown=other===0&&matched<raw.length*0.8;
+      else if(albumKey===wanted&&other===0)keepUnknown=true;
+      else return null;
+    }else if(matched>=3&&matched>=raw.length*0.6){keepUnknown=false}
+    else if(Math.max(mbTitleSimilarity(albumName,album),
+        mbTitleSimilarity(albumName,canonical))>=0.85){keepUnknown=true}
+    else return null;
+    if(!range&&!wanted&&keepUnknown){
+      var numbers=raw.map(function(t){
+        var m=String(mbCatalogKey(t.trackName)||'').match(/^([a-z]+)(\d+)/);
+        return m?{prefix:m[1],n:Number(m[2])}:null;
+      });
+      var tagged=numbers.filter(Boolean),distinctMap={},distinct=[];
+      tagged.forEach(function(x){if(!distinctMap[x.n]){distinctMap[x.n]=1;distinct.push(x.n)}});
+      distinct.sort(function(a,b){return a-b});
+      if(tagged.length>=raw.length*0.8&&distinct.length>=10){
+        var runStart=distinct[0],bestRun=[distinct[0],distinct[0]];
+        for(var ri=1;ri<=distinct.length;ri++){
+          if(ri===distinct.length||distinct[ri]!==distinct[ri-1]+1){
+            if(distinct[ri-1]-runStart>bestRun[1]-bestRun[0])bestRun=[runStart,distinct[ri-1]];
+            runStart=distinct[ri];
+          }
+        }
+        if(bestRun[1]-bestRun[0]+1>=distinct.length*0.8){
+          numbers.forEach(function(x,i){
+            if(x&&(x.n<bestRun[0]||x.n>bestRun[1]))verdict[i]='drop';
+          });
+        }
+      }
+    }
+    var tracks=[],seenVersion={};
+    raw.forEach(function(track,i){
+      if(verdict[i]==='drop'||(verdict[i]==='unknown'&&!keepUnknown))return;
+      var name=String(track.trackName),text=name,colon=name.indexOf(': ');
+      if(colon>0&&((wanted&&mbCatalogKey(name.slice(0,colon))===wanted)||titleMatch(name)))
+        text=name.slice(colon+2).trim()||name;
+      var versionKey=mbSlug(text.replace(/\s*\((?:first|second|alternate|early|late) version\)\s*$/i,''));
+      if(versionKey!==mbSlug(text)){
+        if(seenVersion[versionKey])return;
+        seenVersion[versionKey]=1;
+      }
+      tracks.push({id:mbSlug(text)+'-'+(tracks.length+1),title:text,
+        position:tracks.length+1,disc:Number(track.discNumber)||1,
+        lengthMs:Number(track.trackTimeMillis)||null,workId:null});
+    });
+    return tracks.length>=3?tracks:null;
+  }
+  function score(albumObj,rank){
+    var name=String(albumObj.collectionName||''),tokens=mbTitleTokens(name);
+    if(!tokens[surname]&&!mbTitleTokens(albumObj.artistName||'')[surname])return -1;
+    var albumKey=mbCatalogKey(name);
+    if(wanted&&albumKey&&albumKey!==wanted)return -1;
+    var albumRange=mbCatalogRange(name);
+    if(wantedRange&&albumRange&&(albumRange.prefix!==wantedRange.prefix||
+        albumRange.lo!==wantedRange.lo||albumRange.hi!==wantedRange.hi))return -1;
+    var similarity=Math.max(mbTitleSimilarity(name,surname+' '+album),
+      mbTitleSimilarity(name,surname+' '+canonical),mbTitleSimilarity(name,album));
+    if(similarity<0.5&&!(wanted&&albumKey===wanted))return -1;
+    if(albumObj.trackCount&&(albumObj.trackCount<3||albumObj.trackCount>200))return -1;
+    var sc=similarity*4-rank*0.05;
+    if(wanted&&albumKey===wanted)sc+=3;
+    if(albumRange)sc+=3;
+    if(tokens[surname])sc+=2;
+    if(/classical/i.test(albumObj.primaryGenreName||''))sc+=1;
+    if(/\b(highlights|best|selection|favourites|favorites|vol|volume|part|disc)\b/i.test(name))sc-=4;
+    if(/\b(deluxe|live|remaster)/i.test(name))sc-=1;
+    return sc;
+  }
+  function itunes(path){
+    return spaced('https://itunes.apple.com'+path,headers)
+      .then(function(res){return res.ok?res.json():null}).catch(function(){return null});
+  }
+  var terms=[surname+' '+album];
+  if(wanted){
+    var m=wanted.match(/^([a-z]+)(\d+)(?:-(\d+))?$/);
+    if(m)terms.push(surname+' '+m[1].toUpperCase()+' '+m[2]+(m[3]?' no. '+m[3]:''));
+  }
+  if(wantedRange)terms.push(surname+' '+wantedRange.prefix.toUpperCase()+
+    ' '+wantedRange.lo+'-'+wantedRange.hi);
+  var tried={};
+  function search(i){
+    if(i>=terms.length)return Promise.resolve(null);
+    return itunes('/search?term='+encodeURIComponent(terms[i])+
+      '&entity=album&media=music&limit=25').then(function(data){
+      var candidates=[];
+      ((data&&data.results)||[]).forEach(function(a,rank){
+        if(!a||!a.collectionId||tried[a.collectionId])return;
+        var sc=score(a,rank);
+        if(sc>=0)candidates.push({album:a,score:sc});
+      });
+      candidates.sort(function(a,b){return b.score-a.score});
+      var chain=Promise.resolve(null);
+      candidates.slice(0,6).forEach(function(c){
+        chain=chain.then(function(found){
+          if(found)return found;
+          tried[c.album.collectionId]=1;
+          return itunes('/lookup?id='+encodeURIComponent(c.album.collectionId)+
+            '&entity=song&limit=200').then(function(lookup){
+            var tracks=tracksFor(lookup&&lookup.results,c.album.collectionName||'');
+            return tracks?{ok:true,kind:'movements',source:'Apple Music',
+              sourceUrl:c.album.collectionViewUrl||'https://music.apple.com/',
+              openOpus:openOpus,artist:composerName,
+              album:c.album.collectionName||album,tracks:tracks}:null;
+          });
+        });
+      });
+      return chain.then(function(found){return found||search(i+1)});
+    });
+  }
+  return search(0);
+}
 /* Serial queue spacing every MusicBrainz-bound request ~1.1s apart,
    per MusicBrainz rate-limit etiquette. opts: {fetchFn,intervalMs,
    proxyBase} exist for tests. Resolves {tracks,releaseId,sourceUrl}
@@ -1210,7 +1381,7 @@ function mbFetchTracks(artist,album,year,opts){
               w.subtitle?mbTitleSimilarity(w.title+' '+w.subtitle,album):0);
             if(score>bestScore){bestScore=score;matched=w}
           });
-          if(bestScore<0.45)matched=null;
+          if(bestScore<0.55)matched=null;
         }
         var composerName=(composer&&(composer.complete_name||composer.name))||artist;
         var canonical=(matched&&matched.title)||album;
@@ -1275,6 +1446,12 @@ function mbFetchTracks(artist,album,year,opts){
           });
           });
         }
+        /* Single work: dedicated Apple album first (all movements,
+           verified by catalog number/title); MusicBrainz parts can
+           be partial (BWV 245: Part I only) and are the fallback. */
+        return mbAppleSingle(composerName,album,canonical,spaced,headers,openOpus)
+        .then(function(apple){
+        if(apple)return apple;
         var q='work:"'+canonical.replace(/"/g,'')+'" AND artist:"'+composerName.replace(/"/g,'')+'"';
         return spaced('https://musicbrainz.org/ws/2/work/?query='+encodeURIComponent(q)+'&fmt=json&limit=10',headers)
           .then(function(res){if(!res.ok)throw new Error('MusicBrainz work search '+res.status);return res.json()})
@@ -1312,6 +1489,7 @@ function mbFetchTracks(artist,album,year,opts){
               return {notFound:true,tracks:[]};
             });
           });
+        });
       });
   }
   function direct(){
@@ -1333,7 +1511,7 @@ function mbFetchTracks(artist,album,year,opts){
       });
   }
   if(!proxyBase)return direct();
-  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=3';
+  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=4';
   return spaced(url,{Accept:'application/json'}).then(function(res){
     if(res.status===404)return {notFound:true,tracks:[]};
     if(!res.ok)throw new Error('proxy '+res.status);
