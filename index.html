@@ -2503,8 +2503,8 @@ function renderProfileCard(st,badges){
   var davy=davyCompanion(cst.byCategory,cst.score,subitemCount);
   var davyFloat=(typeof prefs==='undefined'||!prefs||(prefs.mascotEnabled!==false&&prefs.mascotFloat!==false))?' idle-float':'';
   var davyStatsHtml=davy.stats.map(function(s){
-    return '<article class="davy-stat '+s.channel+'"><div class="davy-stat-name"><span class="ms" aria-hidden="true">'+s.icon+'</span>'+s.name+' Lv '+s.level+'</div>'
-      +'<div class="davy-stat-meta">'+s.label+'<br>'+s.source+': '+s.done+' done<br>'+s.xp.toLocaleString()+' XP · '+s.toNext+' to Lv '+(s.level+1)+'</div>'
+    return '<article class="davy-stat '+s.channel+'"><div class="davy-stat-name"><span class="ms" aria-hidden="true">'+s.icon+'</span>'+s.name+' Level '+s.level+'</div>'
+      +'<div class="davy-stat-meta">'+s.label+'<br>'+s.source+': '+s.done+' done<br>'+s.xp.toLocaleString()+' XP · '+s.toNext+' to Level '+(s.level+1)+'</div>'
       +scoreBar(s.pct)+'</article>';
   }).join('');
   var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('pets','Davy companion')
