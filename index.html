@@ -969,7 +969,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p><strong>Sync not working?</strong> Sign in (Only Me is fine, it syncs privately), then Sync now.</p>
     <p><strong>Progress missing?</strong> Check you are signed in to the same account. Try Reset &amp; Restore Options, Restore local/cloud backup.</p>
     <p><strong>Groups?</strong> Private groups need sign-in. Owner approves join requests in Manage Groups.</p>
-    <p><strong>Sharing?</strong> Only Me (the default) signs in and syncs privately without sharing. Private Groups shares name and progress with your groups. Community shows name and progress to all users. Switching back to Only Me or Private Groups removes your profile from Community.</p>
+    <p><strong>Sharing?</strong> Only Me (the default) signs in and syncs privately without sharing. Private Groups shares name and progress with your groups. Community shows name and progress to all users. Anonymous explorer is only for Only Me: if you have no display name, choosing Private Groups or Community gives you a random display name (like Superb Salmon) that you can change later. Switching back to Only Me or Private Groups removes your profile from Community.</p>
     <h3>Submit a Help Ticket</h3><style>#help-profile-id,#help-name,#help-email,#help-body{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px}</style>
     <label>Profile ID (required)<input type="text" id="help-profile-id" required></label>
     <label>Display name (required)<input type="text" id="help-name" required></label>
@@ -5810,6 +5810,99 @@ function pullAndReconcileOwnProfile(){
     });
   return syncPullPromise;
 }
+/* random-display-name:start */
+/* Anonymous (no display name) sharing with Groups or Community gets a random display
+   name: a brief adjective plus an oceanic creature first (Superb Salmon).
+   If that name is already taken in Community, fall back to a nature bug
+   or animal instead. */
+var RANDOM_NAME_ADJECTIVES=['Superb','Brave','Bright','Calm','Cheery','Clever','Cozy','Daring','Eager','Gentle','Golden','Happy','Jolly','Kind','Lively','Lucky','Merry','Mighty','Noble','Plucky','Proud','Quick','Quiet','Regal','Rosy','Royal','Shiny','Silly','Sleek','Snappy','Sunny','Swift','Tidy','Vivid','Witty','Zesty'];
+var RANDOM_NAME_OCEAN=['Salmon','Seahorse','Octopus','Dolphin','Narwhal','Jellyfish','Starfish','Penguin','Puffin','Walrus','Otter','Seal','Crab','Lobster','Shrimp','Squid','Cuttlefish','Clownfish','Angelfish','Swordfish','Marlin','Tuna','Herring','Sardine','Anchovy','Mackerel','Halibut','Flounder','Stingray','Manta Ray','Orca','Beluga','Manatee','Sea Turtle','Nautilus','Conch','Scallop','Oyster','Pelican','Albatross'];
+var RANDOM_NAME_NATURE=['Ladybug','Firefly','Butterfly','Dragonfly','Bumblebee','Honeybee','Cricket','Grasshopper','Beetle','Moth','Snail','Frog','Toad','Newt','Salamander','Hedgehog','Fox','Beaver','Raccoon','Squirrel','Rabbit','Badger','Lynx','Owl','Falcon','Robin','Sparrow','Finch','Wren','Heron','Deer','Moose'];
+function isAnonymousDisplayName(name){
+  var n=String(name||'').trim().toLowerCase();
+  return !n||n==='anonymous'||n==='anonymous explorer';
+}
+function randomDisplayName(taken,rng){
+  rng=rng||Math.random;
+  taken=taken||{};
+  function pick(list){return list[Math.floor(rng()*list.length)]}
+  function make(creature){return pick(RANDOM_NAME_ADJECTIVES)+' '+creature}
+  var name=make(pick(RANDOM_NAME_OCEAN));
+  if(!taken[name.toLowerCase()])return name;
+  /* Oceanic name taken: use a nature bug or animal instead. */
+  for(var i=0;i<50;i++){
+    name=make(pick(RANDOM_NAME_NATURE));
+    if(!taken[name.toLowerCase()])return name;
+  }
+  var n=2;
+  while(taken[(name+' '+n).toLowerCase()])n++;
+  return name+' '+n;
+}
+/* random-display-name:end */
+function takenDisplayNames(){
+  var taken={};
+  (peopleProfiles||[]).forEach(function(p){
+    if(p&&p.profile&&p.profile.name&&p.profileId!==profileId){
+      taken[String(p.profile.name).trim().toLowerCase()]=true;
+    }
+  });
+  return taken;
+}
+/* Popup shown before an anonymous profile shares with Private Groups or
+   Community, so nobody is shown under a name they never saw. Cancel leaves
+   sharing as it was; confirming saves the generated name as their display
+   name (changeable later in Profile & Recovery), then onConfirm applies
+   the chosen sharing scope. */
+function promptAnonymousSharingName(scope,onConfirm){
+  var isCommunity=scope==='community';
+  var shown=false;
+  function show(){
+    if(shown)return;shown=true;
+    var name=randomDisplayName(takenDisplayNames());
+    var old=document.getElementById('random-name-modal');if(old)old.remove();
+    var wrap=document.createElement('div');wrap.id='random-name-modal';
+    wrap.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+    wrap.innerHTML='<div role="alertdialog" aria-modal="true" aria-label="Random display name" style="background:var(--surface,#fffdf7);color:var(--text);border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.3)">'
+      +'<h3 style="margin:0 0 8px">'+(isCommunity?'Join Community?':'Share with Private Groups?')+'</h3>'
+      +'<p class="muted" style="margin:0 0 8px">Anonymous explorer is only for Only Me. You do not have a display name yet, so you will be given a random display name:</p>'
+      +'<p id="random-name-value" style="margin:0 0 8px;font-size:22px;font-weight:700"></p>'
+      +'<p class="muted" style="margin:0 0 16px">Your name and progress will show '+(isCommunity?'in Community':'to your private groups')+'. You can change your display name later in Profile &amp; Recovery.</p>'
+      +'<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" type="button" id="random-name-cancel">Cancel</button>'
+      +'<button class="btn" type="button" id="random-name-again">Try another</button>'
+      +'<button class="btn" type="button" id="random-name-yes">'+(isCommunity?'Join Community':'Share with Groups')+'</button></div></div>';
+    wrap.querySelector('#random-name-value').textContent=name;
+    document.body.appendChild(wrap);
+    function close(){wrap.remove();document.removeEventListener('keydown',onKey)}
+    function onKey(ev){if(ev.key==='Escape')close()}
+    document.addEventListener('keydown',onKey);
+    wrap.querySelector('#random-name-cancel').addEventListener('click',close);
+    wrap.addEventListener('click',function(ev){if(ev.target===wrap)close()});
+    wrap.querySelector('#random-name-again').addEventListener('click',function(){
+      name=randomDisplayName(takenDisplayNames());
+      wrap.querySelector('#random-name-value').textContent=name;
+    });
+    wrap.querySelector('#random-name-yes').addEventListener('click',function(){
+      close();
+      profile.name=name;
+      syncProfileInputs();saveProfile();markLocalDirty();render();
+      onConfirm();
+    });
+    wrap.querySelector('#random-name-yes').focus();
+  }
+  /* Refresh the Community list first so the taken check is current, but
+     do not leave the user waiting on a slow network for the popup. */
+  if(/^https?:$/.test(window.location.protocol)&&typeof fetch==='function'){
+    var timer=setTimeout(show,2500);
+    fetchStoredProfiles().then(function(result){
+      if(result.ok&&result.data&&Array.isArray(result.data.profiles)){
+        peopleProfiles=result.data.profiles;
+        renderPeople(peopleProfiles,'Stored people loaded from GitHub profile files.');
+      }
+    }).catch(function(){}).then(function(){clearTimeout(timer);show()});
+  }else{
+    show();
+  }
+}
 /* Leaving Community (Only Me or Private Groups) must also unpublish the
    public profile file: flipping the radio alone left data/profiles/<id>.json
    in place, so the profile kept showing in Community. /api/reset-profile
@@ -5860,6 +5953,13 @@ function healCommunityVisibility(){
   }).catch(function(){});
 }
 function submitProfileToCloud(silent,options){
+  /* Never publish an anonymous profile to Community under no name: offer
+     the random display name popup first (radio change intercepts earlier;
+     this covers manual publish and older anonymous Community profiles). */
+  if(!silent&&!(options&&options.nameAssigned)&&typeof prefs!=='undefined'&&prefs.shareScope==='community'&&isAnonymousDisplayName(profile.name)){
+    promptAnonymousSharingName('community',function(){submitProfileToCloud(false,{confirmed:true,nameAssigned:true})});
+    return;
+  }
   if(!silent&&!(options&&options.confirmed)){
     var n=Object.keys(progress).filter(function(k){return progress[k]}).length;
     confirmDanger('Sync profile?','This will update your profile with '+n+' checked entries as '+(profile.name||'(no name)')+', sharing to '+((typeof prefs!=='undefined'&&prefs.shareScope)||'private')+'.','Update profile',function(){submitProfileToCloud(false,{confirmed:true})});
@@ -7032,17 +7132,28 @@ document.getElementById('settings-open').addEventListener('click',function(){
     
   }
 });
+function applyShareScope(value,_wasCommunity,nameConfirmed){
+  prefs.shareScope=value;
+  profile.storeInfo=(value==='community');
+  prefs.publicSummary=profile.storeInfo;
+  syncProfileInputs();saveProfile();savePrefs();refreshAuth();
+  if(window.pushPrivate)pushPrivate();
+  if(value==='community')submitProfileToCloud(false,nameConfirmed?{confirmed:true,nameAssigned:true}:undefined);
+  else if(_wasCommunity||ownProfileListed())removeFromCommunity();
+}
 document.querySelectorAll('input[name="share-scope"],input[name="share-scope-signin"]').forEach(function(r){
     r.checked=(prefs.shareScope||'private')===r.value;
     r.addEventListener('change',function(){if(r.checked){
       var _wasCommunity=prefs.shareScope==='community'||profile.storeInfo===true;
-      prefs.shareScope=r.value;
-      profile.storeInfo=(r.value==='community');
-      prefs.publicSummary=profile.storeInfo;
-      syncProfileInputs();saveProfile();savePrefs();refreshAuth();
-      if(window.pushPrivate)pushPrivate();
-      if(r.value==='community')submitProfileToCloud(false);
-      else if(_wasCommunity||ownProfileListed())removeFromCommunity();
+      /* Anonymous explorer is only for Only Me (private): sharing with
+         Private Groups or Community first pops up a random display name.
+         Cancel leaves the previous sharing choice in place. */
+      if((r.value==='groups'||r.value==='community')&&isAnonymousDisplayName(profile.name)){
+        refreshAuth();
+        promptAnonymousSharingName(r.value,function(){applyShareScope(r.value,_wasCommunity,true)});
+        return;
+      }
+      applyShareScope(r.value,_wasCommunity,false);
     }})});
   var _ds=document.getElementById('pref-data-sharing');if(_ds)_ds.addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
