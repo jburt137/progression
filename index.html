@@ -284,51 +284,67 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 :root[data-theme='dark'] .mascot-opt[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
 @media (max-width:560px){.brand-logo{width:34px;height:34px}.sk-btn{width:52px;height:52px}}
 .sk-btn{outline:none!important;-webkit-tap-highlight-color:transparent}.sk-btn:focus,.sk-btn:active,.sk-btn:focus-visible{background:transparent!important;outline:none!important;box-shadow:none!important;border:0!important}
-/* Current Profile subtiles + colorful progression scores */
-.profile-subtiles{display:grid;gap:10px;margin-top:2px}
-.profile-subtile{border:2px solid var(--border);border-radius:14px;padding:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 88%,#38bdf8),var(--surface) 55%,color-mix(in srgb,var(--surface) 90%,#f472b6));box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
-.profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.profile-subtile-head h3{margin:0;font-size:1rem;display:inline-flex;align-items:center;gap:7px}
+/* Current Profile subtiles + RGB-theme progression scores.
+   Colors come only from the Red/Green/Blue theme sliders: each card
+   takes one channel, assigned in slider proportion (see
+   renderProfileCard), and Overall uses a proportional R/G/B gradient.
+   --rgb-*-share are set on :root by applyRgbTheme() from the sliders. */
+:root{--rgb-r:#ff3b30;--rgb-g:#34c759;--rgb-b:#0a84ff;--rgb-none:#8e8e93;
+--rgb-r-share:33%;--rgb-g-share:33%;--rgb-b-share:34%}
+details.dim[aria-label='Current Profile']{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+details.dim[aria-label='Current Profile']>summary.sechead{min-width:0}
+details.dim[aria-label='Current Profile']>summary.sechead h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+details.dim[aria-label='Current Profile']>summary.sechead .secchev{flex:none}
+.profile-subtiles{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:2px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.profile-subtile{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;border:2px solid var(--border);border-radius:14px;padding:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--surface) 92%,var(--rgb-r)) 0 var(--rgb-r-share),color-mix(in srgb,var(--surface) 92%,var(--rgb-g)) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),color-mix(in srgb,var(--surface) 92%,var(--rgb-b)) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
+.profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0}
+.profile-subtile-head h3{margin:0;font-size:1rem;display:inline-flex;align-items:center;gap:7px;min-width:0}
 .profile-subtile-head h3 .ms{color:var(--steel)}
-.profile-identity .who{font-size:1.35rem;line-height:1.15}
-.profile-identity .where{color:var(--dim);margin-top:2px}
+.profile-identity .who{font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
+.profile-identity .where{color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
 .profile-basis{margin:8px 0 0;color:var(--dim);overflow-wrap:anywhere}
 .profile-scroll-btns{display:inline-flex;gap:6px;flex:none}
 .profile-scroll-btn{width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:999px}
 .profile-scroll-btn .ms{font-size:24px}
-.cardstats.profile-scores{gap:10px;padding:2px 2px 10px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-.cardstats.profile-scores>.score-card{flex:0 0 min(11.75rem,74vw);min-width:0}
-.score-card{--hue:210;position:relative;overflow:hidden;scroll-snap-align:start;border:2px solid hsl(var(--hue) 72% 48%/.55);border-radius:14px;padding:12px;background:linear-gradient(150deg,hsl(var(--hue) 92% 88%/.92),var(--surface) 58%,hsl(calc(var(--hue) + 55) 92% 90%/.82));box-shadow:0 3px 0 hsl(var(--hue) 72% 42%/.22)}
-.score-card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,hsl(var(--hue) 88% 52%),hsl(calc(var(--hue) + 65) 88% 58%))}
-.score-card::after{content:"★";position:absolute;right:8px;top:8px;font-size:2rem;line-height:1;color:hsl(var(--hue) 88% 52%/.18);pointer-events:none}
-.score-card.overall{flex-basis:min(13.5rem,80vw);border-color:rgba(185,126,4,.65);background:linear-gradient(140deg,#fef3c7,#fffaf0 42%,#dbeafe 72%,#fce7f3)}
-.score-pct{font-size:2rem;line-height:1.05;color:hsl(var(--hue) 78% 32%);font-variant-numeric:tabular-nums}
-.score-card.overall .score-pct{color:#8a5a00}
+.cardstats.profile-scores{width:100%;max-width:100%;min-width:0;box-sizing:border-box;gap:10px;padding:2px 2px 10px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.cardstats.profile-scores>.score-card{flex:0 0 min(11.75rem,78%);min-width:0;box-sizing:border-box}
+.rgb-r{--score-color:var(--rgb-r);--score-ink:#b42318}
+.rgb-g{--score-color:var(--rgb-g);--score-ink:#157347}
+.rgb-b{--score-color:var(--rgb-b);--score-ink:#0a5cad}
+.rgb-none{--score-color:var(--rgb-none);--score-ink:#5f5f66}
+.score-card{--score-color:var(--rgb-b);--score-ink:#0a5cad;position:relative;overflow:hidden;scroll-snap-align:start;border:2px solid color-mix(in srgb,var(--score-color) 55%,transparent);border-radius:14px;padding:12px;background:linear-gradient(150deg,color-mix(in srgb,var(--surface) 84%,var(--score-color)),var(--surface) 62%);box-shadow:0 3px 0 color-mix(in srgb,var(--score-color) 22%,transparent)}
+.score-card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--score-color)}
+.score-card::after{content:"\2605";position:absolute;right:8px;top:8px;font-size:2rem;line-height:1;color:color-mix(in srgb,var(--score-color) 18%,transparent);pointer-events:none}
+.score-card.overall{flex-basis:min(13.5rem,84%);border-color:var(--border);background:linear-gradient(90deg,color-mix(in srgb,var(--surface) 82%,var(--rgb-r)) 0 var(--rgb-r-share),color-mix(in srgb,var(--surface) 82%,var(--rgb-g)) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),color-mix(in srgb,var(--surface) 82%,var(--rgb-b)) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%)}
+.score-card.overall::before{background:linear-gradient(90deg,var(--rgb-r) 0 var(--rgb-r-share),var(--rgb-g) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),var(--rgb-b) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%)}
+.score-pct{font-size:2rem;line-height:1.05;color:var(--score-ink);font-variant-numeric:tabular-nums}
+.score-card.overall .score-pct{color:var(--text)}
 .score-name{font-weight:700;font-size:1.02rem;line-height:1.25;margin-top:3px;overflow-wrap:anywhere}
 .score-meta{color:var(--dim);font-size:13px;line-height:1.45;margin-top:4px;overflow-wrap:anywhere}
-.score-star{display:inline-flex;margin-top:7px;padding:2px 9px;border-radius:999px;background:hsl(var(--hue) 88% 52%);color:#fff;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 2px 5px hsl(var(--hue) 72% 42%/.3)}
-.score-card.overall .score-star{background:linear-gradient(90deg,#b97e04,#db2777,#2563eb)}
+.score-star{display:inline-flex;max-width:100%;margin-top:7px;padding:2px 9px;border-radius:999px;background:var(--score-color);color:#fff;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 2px 5px color-mix(in srgb,var(--score-color) 30%,transparent)}
+.score-card.overall .score-star{background:linear-gradient(90deg,var(--rgb-r) 0 var(--rgb-r-share),var(--rgb-g) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),var(--rgb-b) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%)}
 .score-track{height:9px;margin-top:10px;border-radius:999px;background:rgba(16,50,92,.13);overflow:hidden}
-.score-track>i{display:block;height:100%;width:var(--pct,0%);border-radius:inherit;background:linear-gradient(90deg,hsl(var(--hue) 88% 52%),hsl(calc(var(--hue) + 65) 88% 58%))}
-.score-card.overall .score-track>i{background:linear-gradient(90deg,#f59e0b,#ec4899,#38bdf8,#34d399)}
+.score-track>i{display:block;height:100%;width:var(--pct,0%);border-radius:inherit;background:var(--score-color)}
+.score-card.overall .score-track>i{background:linear-gradient(90deg,var(--rgb-r) 0 var(--rgb-r-share),var(--rgb-g) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),var(--rgb-b) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%)}
 .profile-scroll-hint{margin:2px 0 0;font-size:12px}
-.profile-cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:8px}
-.profile-cat{--hue:210;border:2px solid hsl(var(--hue) 72% 48%/.45);border-radius:12px;padding:9px 10px;background:linear-gradient(145deg,hsl(var(--hue) 92% 90%/.9),var(--surface) 70%)}
-.profile-cat-name{font-weight:700;color:hsl(var(--hue) 78% 30%);overflow-wrap:anywhere}
-.profile-cat-meta{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+.profile-cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.profile-cat{--score-color:var(--rgb-b);--score-ink:#0a5cad;min-width:0;box-sizing:border-box;border:2px solid color-mix(in srgb,var(--score-color) 45%,transparent);border-radius:12px;padding:9px 10px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 86%,var(--score-color)),var(--surface) 72%)}
+.profile-cat-name{font-weight:700;color:var(--score-ink);overflow-wrap:anywhere}
+.profile-cat-meta{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .profile-cat .score-track{margin-top:7px}
-.profile-totals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px}
-.profile-total{--hue:210;border:2px solid hsl(var(--hue) 72% 48%/.4);border-radius:12px;padding:9px 10px;background:linear-gradient(145deg,hsl(var(--hue) 92% 90%/.88),var(--surface) 72%)}
-.profile-total .big{font-size:1.45rem;line-height:1.1;color:hsl(var(--hue) 78% 31%);font-variant-numeric:tabular-nums}
-.profile-total .muted{font-size:13px}
-:root[data-theme='dark'] .profile-subtile{background:linear-gradient(145deg,rgba(56,189,248,.14),var(--surface) 55%,rgba(244,114,182,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-:root[data-theme='dark'] .score-card{background:linear-gradient(150deg,hsl(var(--hue) 72% 24%/.92),var(--surface) 60%,hsl(calc(var(--hue) + 55) 72% 22%/.85))}
-:root[data-theme='dark'] .score-card.overall{background:linear-gradient(140deg,rgba(245,179,1,.28),var(--surface) 45%,rgba(56,189,248,.22) 75%,rgba(244,114,182,.22))}
-:root[data-theme='dark'] .score-pct,:root[data-theme='dark'] .profile-cat-name,:root[data-theme='dark'] .profile-total .big{color:hsl(var(--hue) 92% 76%)}
-:root[data-theme='dark'] .score-card.overall .score-pct{color:#ffd23f}
-:root[data-theme='dark'] .profile-cat,:root[data-theme='dark'] .profile-total{background:linear-gradient(145deg,hsl(var(--hue) 72% 23%/.9),var(--surface) 72%)}
+.profile-totals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.profile-total{--score-color:var(--rgb-b);--score-ink:#0a5cad;min-width:0;box-sizing:border-box;border:2px solid color-mix(in srgb,var(--score-color) 40%,transparent);border-radius:12px;padding:9px 10px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 86%,var(--score-color)),var(--surface) 74%)}
+.profile-total .big{font-size:1.45rem;line-height:1.1;color:var(--score-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.profile-total .muted{font-size:13px;overflow-wrap:anywhere}
+.profile-subtile .chips{display:flex;flex-wrap:wrap;gap:5px;line-height:1.6}
+.profile-subtile .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;margin-right:0}
+:root[data-theme='dark'] .profile-subtile{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+:root[data-theme='dark'] .rgb-r{--score-ink:#ff8a80}
+:root[data-theme='dark'] .rgb-g{--score-ink:#7ee2a0}
+:root[data-theme='dark'] .rgb-b{--score-ink:#7cc4ff}
+:root[data-theme='dark'] .rgb-none{--score-ink:#c7c7cc}
 :root[data-theme='dark'] .score-track{background:rgba(255,255,255,.14)}
-@media (max-width:560px){.profile-subtile{padding:10px}.cardstats.profile-scores>.score-card{flex-basis:min(11rem,76vw)}.score-pct{font-size:1.85rem}}
+@media (max-width:560px){.profile-subtile{padding:10px}.cardstats.profile-scores>.score-card{flex-basis:min(11rem,76%)}.cardstats.profile-scores>.score-card.overall{flex-basis:min(12rem,82%)}.score-pct{font-size:1.85rem}}
 @media (prefers-reduced-motion:reduce){.cardstats.profile-scores{scroll-behavior:auto}}
 </style>
 </head>
@@ -1864,17 +1880,38 @@ function renderProfileCard(st,badges){
      in Settings > Progress, Badges & Info > Overall progression score. */
   var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
   var enabledLists=universes.filter(function(u){return typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1});
-  var scoreHues=[210,160,330,28,265,190,95,350,45,130,290,175];
-  function scoreHue(i){return scoreHues[i%scoreHues.length]}
+  /* Card colors follow the Red/Green/Blue theme sliders, not a random
+     rainbow: each card takes one channel, dealt out in slider
+     proportion (equal sliders cycle R,G,B; 100/0/0 makes every card
+     red; all zero is gray). Overall uses a proportional R/G/B
+     gradient via the --rgb-*-share CSS vars. */
+  var rgbWeights=[['rgb-r','rgbR',33],['rgb-g','rgbG',33],['rgb-b','rgbB',34]].map(function(c){
+    var v=(typeof prefs!=='undefined'&&prefs)?Number(prefs[c[1]]):NaN;
+    return [c[0],isFinite(v)?Math.max(0,Math.min(100,v)):c[2]];
+  });
+  var rgbTotal=rgbWeights.reduce(function(a,c){return a+c[1]},0);
+  var rgbSeq=[],rgbCounts=[0,0,0];
+  function scoreChannel(i){
+    if(!rgbTotal)return 'rgb-none';
+    while(rgbSeq.length<=i){
+      var n=rgbSeq.length+1,best=0,bestDeficit=-Infinity;
+      rgbWeights.forEach(function(c,j){
+        var deficit=n*c[1]/rgbTotal-rgbCounts[j];
+        if(deficit>bestDeficit+0.02){bestDeficit=deficit;best=j}
+      });
+      rgbCounts[best]++;rgbSeq.push(rgbWeights[best][0]);
+    }
+    return rgbSeq[i];
+  }
   function scoreBar(pctValue){var w=Math.max(0,Math.min(100,Number(pctValue)||0));return '<div class="score-track" aria-hidden="true"><i style="--pct:'+w+'%"></i></div>'}
-  var overallItem='<article class="score-card overall" style="--hue:42"><div class="big score-pct">'+ost.pct+'%</div><div class="score-name"><strong>Overall Progression</strong></div><div class="score-meta">'+ost.totalDone+' of '+ost.total+' included items<br>'+enabledLists.length+' lists</div><span class="score-star">\u2605 '+ost.score.toLocaleString()+'</span>'+scoreBar(ost.pct)+'</article>';
+  var overallItem='<article class="score-card overall"><div class="big score-pct">'+ost.pct+'%</div><div class="score-name"><strong>Overall Progression</strong></div><div class="score-meta">'+ost.totalDone+' of '+ost.total+' included items<br>'+enabledLists.length+' lists</div><span class="score-star">\u2605 '+ost.score.toLocaleString()+'</span>'+scoreBar(ost.pct)+'</article>';
   var stats=enabledLists.map(function(u,i){
     var s=ost.per[u.id];
-    return '<article class="score-card" style="--hue:'+scoreHue(i)+'"><div class="big score-pct">'+s.pct+'%</div><div class="score-name">'+esc(u.name)+'</div><div class="score-meta">'+s.done+' of '+s.total+' included<br>'+esc((u.domains||[]).map(domainName).join(' \u00b7 '))+(s.total?'':'<br>not in score')+'</div><span class="score-star">\u2605 '+s.score.toLocaleString()+'</span>'+scoreBar(s.pct)+'</article>';
+    return '<article class="score-card '+scoreChannel(i)+'"><div class="big score-pct">'+s.pct+'%</div><div class="score-name">'+esc(u.name)+'</div><div class="score-meta">'+s.done+' of '+s.total+' included<br>'+esc((u.domains||[]).map(domainName).join(' \u00b7 '))+(s.total?'':'<br>not in score')+'</div><span class="score-star">\u2605 '+s.score.toLocaleString()+'</span>'+scoreBar(s.pct)+'</article>';
   }).join('');
   var catSubs=scoreCategories().filter(function(c){return ost.byCategory[c.id]&&ost.byCategory[c.id].total>0}).map(function(c,i){
     var b=ost.byCategory[c.id];
-    return '<article class="profile-cat" style="--hue:'+scoreHue(i+2)+'"><div class="profile-cat-name">'+esc(c.name)+' '+b.pct+'%</div><div class="profile-cat-meta">'+b.done+'/'+b.total+' \u00b7 \u2605 '+b.score.toLocaleString()+'</div>'+scoreBar(b.pct)+'</article>';
+    return '<article class="profile-cat '+scoreChannel(enabledLists.length+i)+'"><div class="profile-cat-name">'+esc(c.name)+' '+b.pct+'%</div><div class="profile-cat-meta">'+b.done+'/'+b.total+' \u00b7 \u2605 '+b.score.toLocaleString()+'</div>'+scoreBar(b.pct)+'</article>';
   }).join('');
   var _oss=document.getElementById('overall-score-summary');if(_oss)_oss.textContent='Overall Progression now: '+ost.pct+'% \u00b7 '+ost.totalDone+' of '+ost.total+' included items \u00b7 \u2605 '+ost.score.toLocaleString()+' \u00b7 '+scoreBasisNote();
   var chips=earned.slice(0,12).map(function(b){return '<span class="chip">'+dimIcon(b.icon)+esc(b.name)+'</span>'}).join('');
@@ -1892,7 +1929,7 @@ function renderProfileCard(st,badges){
     +(catSubs?'<div class="profile-cat-grid" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
     +'</section>'
     +'<section class="profile-subtile" aria-label="Totals and badges"><div class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">emoji_events</span> Totals &amp; badges</h3></div>'
-    +'<div class="profile-totals-grid"><div class="profile-total" style="--hue:42"><div class="big">\u2605 '+ost.score.toLocaleString()+'</div><div class="muted">Overall Progression score</div></div><div class="profile-total" style="--hue:190"><div class="big">'+ost.totalRuns+'</div><div class="muted">completions ('+ost.totalDone+' unique included)</div></div><div class="profile-total" style="--hue:330"><div class="big">'+earned.length+'/'+badges.length+'</div><div class="muted">badges earned</div></div></div>'
+    +'<div class="profile-totals-grid"><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length)+'"><div class="big">\u2605 '+ost.score.toLocaleString()+'</div><div class="muted">Overall Progression score</div></div><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length+1)+'"><div class="big">'+ost.totalRuns+'</div><div class="muted">completions ('+ost.totalDone+' unique included)</div></div><div class="profile-total '+scoreChannel(enabledLists.length+scoreCategories().length+2)+'"><div class="big">'+earned.length+'/'+badges.length+'</div><div class="muted">badges earned</div></div></div>'
     +(chips?'<div class="chips">'+chips+'</div>':'')
     +'</section></div>'
     +'</details>';
@@ -3981,7 +4018,7 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
   el.addEventListener('change',function(){prefs[pair[1]]=el.checked;savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render()});
 });
 var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.freezeHeader;document.body.classList&&document.body.classList.toggle('freeze-header',!!prefs.freezeHeader);fh.addEventListener('change',function(){prefs.freezeHeader=fh.checked;savePrefs();document.body.classList&&document.body.classList.toggle('freeze-header',fh.checked);});}
-[['rgb-r','rgbR'],['rgb-g','rgbG'],['rgb-b','rgbB']].forEach(function(q){var el=document.getElementById(q[0]);if(el){el.value=rgbWeight(prefs[q[1]],q[1]==='rgbB'?34:33);el.addEventListener('input',function(){prefs[q[1]]=Number(el.value);savePrefs();refreshAuth();});}});
+[['rgb-r','rgbR'],['rgb-g','rgbG'],['rgb-b','rgbB']].forEach(function(q){var el=document.getElementById(q[0]);if(el){el.value=rgbWeight(prefs[q[1]],q[1]==='rgbB'?34:33);el.addEventListener('input',function(){prefs[q[1]]=Number(el.value);savePrefs();refreshAuth();});el.addEventListener('change',function(){if(typeof render==='function')render();});}});
 (function(){
   var anims=['anim-hop','anim-swing','anim-spin','anim-wiggle','anim-boop'];
   var idx=0;
@@ -4215,7 +4252,20 @@ function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(1
 function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
 function rgbSegs(prop){var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);if(!t)return '#8e8e93 0 100%';var st=0;return c.filter(function(x){return x.weight>0;}).map(function(x){var en=st+x.weight/t*100,seg=x[prop]+' '+st+'% '+en+'%';st=en;return seg;}).join(',');}
 function rgbRing(){return 'conic-gradient(from 210deg,'+rgbSegs('color')+')';}
-function refreshAuth(){var _ok=(prefs.shareScope==='groups'||prefs.shareScope==='community');document.querySelectorAll('input[name="share-scope-signin"],input[name="share-scope"]').forEach(function(r){r.checked=(prefs.shareScope||'private')===r.value});
+/* Publish slider proportions as CSS vars so Current Profile subtiles,
+   the Overall card gradient, etc. follow the RGB theme live. */
+function applyRgbTheme(){
+  if(typeof document==='undefined'||!document.documentElement||!document.documentElement.style||typeof document.documentElement.style.setProperty!=='function')return;
+  var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);
+  var names=['--rgb-r-share','--rgb-g-share','--rgb-b-share'];
+  var cols=['--rgb-r','--rgb-g','--rgb-b'];
+  c.forEach(function(x,i){
+    document.documentElement.style.setProperty(names[i],(t?x.weight/t*100:0)+'%');
+    /* All sliders at zero: gray theme instead of a blue gradient. */
+    document.documentElement.style.setProperty(cols[i],t?x.color:'#8e8e93');
+  });
+}
+function refreshAuth(){applyRgbTheme();var _ok=(prefs.shareScope==='groups'||prefs.shareScope==='community');document.querySelectorAll('input[name="share-scope-signin"],input[name="share-scope"]').forEach(function(r){r.checked=(prefs.shareScope||'private')===r.value});
   document.querySelectorAll('[data-auth]').forEach(function(b){b.disabled=!_ok;b.style.opacity=_ok?'':'.45'});
   var _sn=document.getElementById('sync-now');if(_sn){_sn.disabled=!prefs.googleUser;_sn.style.opacity=prefs.googleUser?'':'.45';_sn.title=prefs.googleUser?'Sync private backup':'Sign in to sync private backup'}
   var btn=document.getElementById('auth-open');
