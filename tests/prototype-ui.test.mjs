@@ -900,6 +900,39 @@ for (const label of ['data-score-catalog="\'+esc(u.id)+\'',
   'function openScoreCatalog(id)', "current=id;viewMode='items';render()",
   "closest('[data-score-catalog]')", 'button.score-card{'])
   assert(html.includes(label), `score card click-to-list: ${label}`);
+
+// What is this app? tile: very top for new people (Overall 2% or
+// less), expandable summary description, then it moves to the Info
+// section of Settings (Progress, Badges & Info) past 2%.
+assert(html.includes('<div id="what-is-app-tile" hidden></div>\n  <div id="profilecard"></div>'),
+  'what-is-app tile starts above the profile tile');
+for (const label of ['What is this app?', 'function whatIsAppAtTop(pctValue,viewing)',
+                     'function renderWhatIsApp()', "el.dataset.placement=atTop?'top':'info'",
+                     "document.getElementById('settings-progress-badges-info')",
+                     'topEl.insertBefore(el,topEl.firstChild)',
+                     "if(typeof renderWhatIsApp==='function')renderWhatIsApp();",
+                     'Progression tracks how much of the things you love you have finished',
+                     'moves to Settings &gt; Progress, Badges &amp; Info once your Overall Progression passes 2%'])
+  assert(html.includes(label), `what-is-app tile: ${label}`);
+{
+  const start = html.indexOf('function whatIsAppAtTop');
+  const end = html.indexOf('function renderWhatIsApp', start);
+  assert(start > 0 && end > start, 'what-is-app helper block found');
+  const wia = new Function(html.slice(start, end) + ';return {whatIsAppAtTop,whatIsAppHtml};')();
+  assert.equal(wia.whatIsAppAtTop(0, false), true, 'brand new user sees what-is-app at top');
+  assert.equal(wia.whatIsAppAtTop(2, false), true, 'at 2% what-is-app still at top');
+  assert.equal(wia.whatIsAppAtTop(2.1, false), false, 'past 2% what-is-app leaves the top');
+  assert.equal(wia.whatIsAppAtTop(42, false), false, 'established user: info section only');
+  assert.equal(wia.whatIsAppAtTop(0, true), false, 'viewing another profile: not at top');
+  const body = wia.whatIsAppHtml();
+  assert(body.includes('<details class="dim" aria-label="What is this app?">') &&
+    body.includes('<summary class="sechead">') && body.includes('What is this app?</h2>'),
+    'what-is-app description expands on click (details/summary)');
+  for (const phrase of ['Overall Progression', 'Davy', 'episodes, songs, classical movements',
+                        'Add your own lists by API search or upload', 'No account is needed'])
+    assert(body.includes(phrase), `what-is-app summary covers: ${phrase}`);
+}
+
 assert(html.includes("onboardingOff:false,onboardingDone:false"), 'onboarding on by default for new users');
 for (const label of ['Most popular + Davy\\u2019s favorites', 'Add Davy\\u2019s favorites',
                      'What are your interests?', 'Pick my own lists',
