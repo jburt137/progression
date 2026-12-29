@@ -8,6 +8,10 @@
      to Wikidata (CC0) search restricted to items with a BoardGameGeek
      ID if the primary fails or finds nothing. BoardGameGeek's own API
      needs a registered-app token since 2025, so it is not used.
+   Every score category has a source: movie / comic / shortstory /
+   videogame / scripture / play search Wikidata (CC0) restricted to
+   that class of thing, and place searches OpenStreetMap Nominatim
+   (ODbL, credited in the client).
    Not an open proxy: only source/q accepted, only the fixed
    searches below, results normalized to {id,title,year,subtitle,type}.
    Cached a day. */
@@ -62,7 +66,7 @@ export function normalizeBoardGames(data) {
       type: 'board game' };
   });
 }
-export function normalizeWikidataBoardGames(data, q) {
+export function normalizeWikidata(data, q, type, subtitle) {
   const rows = data && data.results && Array.isArray(data.results.bindings)
     ? data.results.bindings : [];
   const seen = new Set(); const out = [];
@@ -73,12 +77,41 @@ export function normalizeWikidataBoardGames(data, q) {
     if (!qid || !title || seen.has(qid)) continue;
     seen.add(qid);
     out.push({ id: 'wikidata-' + qid, title, year: yearOf(b.year && b.year.value),
-      subtitle: 'Board game', type: 'board game' });
+      subtitle: subtitle || type, type });
   }
   const needle = String(q || '').trim().toLowerCase();
   const rank = t => { const x = t.toLowerCase();
     return x === needle ? 0 : x.startsWith(needle) ? 1 : x.includes(needle) ? 2 : 3; };
   return out.sort((a, b) => rank(a.title) - rank(b.title)).slice(0, 20);
+}
+export function normalizeWikidataBoardGames(data, q) {
+  return normalizeWikidata(data, q, 'board game', 'Board game');
+}
+export function normalizePlaces(data) {
+  return (Array.isArray(data) ? data : []).slice(0, 20)
+    .filter(r => r && r.osm_id && (r.name || r.display_name)).map(r => {
+      const parts = String(r.display_name || r.name).split(',').map(x => x.trim()).filter(Boolean);
+      return { id: 'osm-' + (r.osm_type || 'place') + '-' + r.osm_id,
+        title: r.name || parts[0], year: null,
+        subtitle: parts.slice(1).join(', ') || r.type || 'Place', type: 'place' };
+    });
+}
+function wikidataClassUrl(q, classes) {
+  const safe = q.replace(/["\\]/g, ' ');
+  const values = classes.map(c => 'wd:' + c).join(' ');
+  const sparql = 'SELECT ?item ?itemLabel ?year WHERE { SERVICE wikibase:mwapi { '
+    + 'bd:serviceParam wikibase:endpoint "www.wikidata.org"; wikibase:api "Search"; '
+    + 'mwapi:srsearch "' + safe + '"; mwapi:srlimit "40". '
+    + '?item wikibase:apiOutputItem mwapi:title. } '
+    + 'VALUES ?cls { ' + values + ' } ?item wdt:P31/wdt:P279* ?cls. '
+    + 'OPTIONAL { ?item wdt:P577|wdt:P571 ?date. BIND(YEAR(?date) AS ?year) } '
+    + 'SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } LIMIT 40';
+  return 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(sparql);
+}
+function wikidataSource(classes, type, subtitle) {
+  return q => ({ url: wikidataClassUrl(q, classes),
+    norm: (data, query) => normalizeWikidata(data, query, type, subtitle),
+    credit: 'Wikidata', accept: 'application/sparql-results+json' });
 }
 function wikidataBoardGameUrl(q) {
   const safe = q.replace(/["\\]/g, ' ');
@@ -98,6 +131,15 @@ const SOURCES = {
   book: q => ({ url: 'https://openlibrary.org/search.json?title=' + encodeURIComponent(q) +
       '&limit=20&fields=key,title,author_name,first_publish_year',
     norm: normalizeBooks, credit: 'Open Library' }),
+  movie: wikidataSource(['Q11424'], 'movie', 'Movie'),
+  comic: wikidataSource(['Q1004'], 'comic', 'Comic book / graphic novel'),
+  shortstory: wikidataSource(['Q49084'], 'short story', 'Short story'),
+  videogame: wikidataSource(['Q7889'], 'video game', 'Video game'),
+  scripture: wikidataSource(['Q179461', 'Q29154430'], 'scripture', 'Scripture'),
+  play: wikidataSource(['Q25379'], 'play', 'Play'),
+  place: q => ({ url: 'https://nominatim.openstreetmap.org/search?q=' +
+      encodeURIComponent(q) + '&format=jsonv2&limit=20',
+    norm: normalizePlaces, credit: 'OpenStreetMap' }),
   boardgame: q => ({ attempts: [
     { url: 'https://api.theboardgamedb.com/v1/search?q=' + encodeURIComponent(q) + '&limit=20',
       norm: normalizeBoardGames, credit: 'The Board Game Database' },
@@ -108,7 +150,7 @@ export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const source = clean(url.searchParams.get('source') || '', 20);
   const q = clean(url.searchParams.get('q') || '', 120);
-  if (!SOURCES[source] || q.length < 2) return json(400, { error: 'source (tv|album|book|boardgame) and q (2+ chars) required' });
+  if (!SOURCES[source] || q.length < 2) return json(400, { error: 'source (movie|tv|book|comic|shortstory|videogame|boardgame|album|scripture|play|place) and q (2+ chars) required' });
   const spec = SOURCES[source](q);
   const attempts = spec.attempts || [spec];
   const run = async () => {
@@ -118,7 +160,7 @@ export async function onRequestGet(context) {
         if (spec.slow) { const wait = Math.max(0, lastAt + 1100 - Date.now());
           if (wait) await new Promise(r => setTimeout(r, wait)); }
         lastAt = Date.now();
-        const headers = { 'user-agent': USER_AGENT, accept: attempt.accept || 'application/json' };
+        const headers = { 'user-agent': USER_AGENT, accept: attempt.accept || spec.accept || 'application/json' };
         let res = await fetch(attempt.url, { headers });
         if ((res.status === 503 || res.status === 429) && spec.slow) {
           await new Promise(r => setTimeout(r, 1200)); lastAt = Date.now();
