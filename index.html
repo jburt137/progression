@@ -483,7 +483,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       </details>
       <details class="setsec" id="settings-api-list-add">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
-        <p class="muted">Search public APIs for specific albums, TV series, or books and add them to a list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
+        <p class="muted">Search public APIs for specific albums, TV series, or books and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below &mdash; or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
         <p><select id="api-add-source" aria-label="API source">
           <option value="tv">TV series (TVmaze)</option>
           <option value="album">Albums (MusicBrainz)</option>
@@ -492,6 +492,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
         <input type="search" id="api-add-q" placeholder="Search… (e.g. Star Trek, OK Computer, Dune)" aria-label="API search" style="padding:8px;min-width:min(320px,70%)">
         <button class="btn" type="button" id="api-add-search"><span class="ms" aria-hidden="true">search</span> Search</button></p>
         <div id="api-add-results" aria-live="polite"></div>
+        <div id="api-add-recommend" aria-live="polite"></div>
         <p><label>List name <input type="text" id="api-add-name" placeholder="My API list" maxlength="80" style="padding:8px"></label>
         <label>Add to <select id="api-add-target"><option value="">New list</option></select></label>
         <button class="btn" type="button" id="api-add-add" disabled><span class="ms" aria-hidden="true">add</span> Add selected</button></p>
@@ -783,8 +784,8 @@ try{columnsMode=localStorage.getItem(CKEY)==='1'}catch(e){}
 try{var p=JSON.parse(localStorage.getItem(PKEY)||'{}');if(p&&typeof p==='object')profile={name:p.name||'',city:p.city||'',region:p.region||'',storeInfo:p.storeInfo===true}}catch(e){}
 var DATA=window.UNIVERSE_DATA||{domains:[],universes:[]};
 var domains=DATA.domains||[];
-try{var _cl=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');_cl.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}catch(e){}
-try{if((location.hash||'').indexOf('#add-list=')===0){var _u=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(10)))));var _l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');if(!_l.some(function(x){return x.id===_u.id})){_l.push(_u);localStorage.setItem('progression-custom-lists-v1',JSON.stringify(_l));if(!DATA.universes.some(function(x){return x.id===_u.id}))DATA.universes.push(_u)}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+try{var _cl=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');_cl.forEach(function(u){applyCustomList(u)})}catch(e){}
+try{if((location.hash||'').indexOf('#add-list=')===0){var _u=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(10)))));var _l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');if(!_l.some(function(x){return x.id===_u.id})){_l.push(_u);localStorage.setItem('progression-custom-lists-v1',JSON.stringify(_l));applyCustomList(_u)}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
 var universes=DATA.universes||[];
 var currentDomain='all';
 var current=universes.length?universes[0].id:null;
@@ -2668,15 +2669,16 @@ function parseUpload(text){
 }
 function saveCustom(u){var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
   l=l.filter(function(x){return x.id!==u.id});l.push(u);localStorage.setItem('progression-custom-lists-v1',JSON.stringify(l));
-  if(!universes.some(function(x){return x.id===u.id}))universes.push(u);
-  if(prefs.enabledCatalogs.indexOf(u.id)<0)prefs.enabledCatalogs.push(u.id);
-  if(prefs.catalogOrder.indexOf(u.id)<0)prefs.catalogOrder.push(u.id);savePrefs()}
+  applyCustomList(u);
+  var enableId=(u.extendsCatalog&&universes.some(function(x){return x.id===u.extendsCatalog}))?u.extendsCatalog:u.id;
+  if(prefs.enabledCatalogs.indexOf(enableId)<0)prefs.enabledCatalogs.push(enableId);
+  if(prefs.catalogOrder.indexOf(enableId)<0)prefs.catalogOrder.push(enableId);savePrefs()}
 function renderCustom(){var el=document.getElementById('custom-lists');if(!el)return;var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
   el.innerHTML=l.length?'<p class="muted">Your uploaded lists (local only):</p>'+l.map(function(u){
     return '<p>'+esc(u.name)+' <button class="btn" type="button" data-custom-share="'+esc(u.id)+'"><span class="ms" aria-hidden="true">link</span> Copy group share link</button> <button class="btn" type="button" data-custom-del="'+esc(u.id)+'"><span class="ms" aria-hidden="true">delete</span> Delete</button></p>'}).join(''):'';
   (el.querySelectorAll?el.querySelectorAll('[data-custom-del]'):[]).forEach(function(b){b.addEventListener('click',function(){
     var u=l.filter(function(x){return x.id===b.getAttribute('data-custom-del')})[0];
-    var n=u?u.dimensions.reduce(function(a,d){return a+d.items.length},0):0;
+    var n=u?u.dimensions.reduce(function(a,d){return a+(d.entries||d.items||[]).length},0):0;
     confirmDanger('Delete list?','Delete "'+(u?u.name:'this list')+'" ('+n+' items) from this browser? This cannot be undone.','Delete list',function(){
       var l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]').filter(function(x){return x.id!==b.getAttribute('data-custom-del')});
       localStorage.setItem('progression-custom-lists-v1',JSON.stringify(l2));location.reload()})})});
@@ -2700,47 +2702,165 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
    /api/api-search and add picked results to a custom (local/group)
    list. Entries keep their type (tv/album/book) so the by-episode /
    by-song toggles expand them like catalog entries. Album titles are
-   stored "Artist — Album" so the songs lookup finds the artist. */
+   stored "Artist — Album" so the songs lookup finds the artist.
+   New list names are forced to Title Case. Picks that fit an existing
+   catalog are recommended for it (e.g. Donald Duck -> Disney): choosing
+   the catalog stores a local overlay (extendsCatalog) merged into that
+   catalog on load, so the shared catalog itself is never changed;
+   keeping a new list of its own is always the default. */
 var apiAddResults=[];
+function titleCaseListName(name){
+  var small={a:1,an:1,the:1,and:1,or:1,but:1,of:1,in:1,on:1,at:1,to:1,for:1,with:1,by:1,from:1,as:1,vs:1};
+  var s=String(name||'').trim().replace(/\s+/g,' ');
+  if(!s)return s;
+  var allCaps=s===s.toUpperCase()&&/[A-Z]/.test(s);
+  var words=s.split(' ');
+  return words.map(function(w,i){
+    if(small[w.toLowerCase()]&&i>0&&i<words.length-1&&!/:$/.test(words[i-1]))return w.toLowerCase();
+    return w.replace(/[A-Za-z][A-Za-z']*/g,function(part){
+      if(!allCaps&&/^[A-Z]{2,}$/.test(part))return part; /* keep OK, TV, USA */
+      if(!allCaps&&/[a-z]/.test(part)&&/[A-Z]/.test(part.slice(1)))return part; /* keep McDonald */
+      return part.toLowerCase().split("'").map(function(seg,k){
+        if(!seg||(k>0&&seg.length===1))return seg; /* don't, it's */
+        return seg.charAt(0).toUpperCase()+seg.slice(1)}).join("'")});
+  }).join(' ')}
+function applyCustomList(u){if(!u||!u.id)return null;
+  var list=(typeof DATA!=='undefined'&&DATA.universes)||(typeof universes!=='undefined'?universes:[]);
+  var target=u.extendsCatalog?list.filter(function(x){return x.id===u.extendsCatalog&&x.id!==u.id})[0]:null;
+  if(!target){if(!list.some(function(x){return x.id===u.id}))list.push(u);return u}
+  target.dimensions=target.dimensions||[];
+  (u.dimensions||[]).forEach(function(d){
+    var dim=target.dimensions.filter(function(x){return x.id===d.id||String(x.name).toLowerCase()===String(d.name).toLowerCase()})[0];
+    if(!dim){dim={id:d.id||slugify(d.name),name:d.name,entries:[]};target.dimensions.push(dim)}
+    dim.entries=dim.entries||dim.items||[];
+    (d.entries||d.items||[]).forEach(function(e){
+      var dup=dim.entries.some(function(x){
+        return (e.apiId&&x.apiId&&e.apiId===x.apiId)
+          ||(String(x.title).toLowerCase()===String(e.title).toLowerCase()
+             &&(!e.year||!x.year||String(x.year)===String(e.year)))});
+      if(dup)return;
+      var copy={};Object.keys(e).forEach(function(k){copy[k]=e[k]});
+      copy.order=dim.entries.length+1;copy.localAddition=true;
+      dim.entries.push(copy)})});
+  return target}
+var API_ADD_CATALOG_HINTS={
+  'disney':['donald duck','mickey mouse','minnie mouse','daisy duck','goofy','ducktales','darkwing duck','chip and dale','chip n dale','scrooge mcduck','huey dewey and louie','disney'],
+  'pixar':['pixar','toy story','finding nemo','finding dory','monsters inc','the incredibles','inside out','ratatouille','wall e','coco'],
+  'marvel':['marvel','avengers','spider man','iron man','captain america','captain marvel','black panther','guardians of the galaxy','x men','wolverine','deadpool','thor','hulk'],
+  'dc':['batman','superman','wonder woman','justice league','dc comics','the joker','aquaman','the flash','green lantern'],
+  'star-wars':['star wars','mandalorian','jedi','skywalker','clone wars','ahsoka','andor'],
+  'star-trek':['star trek','deep space nine','starfleet'],
+  'harry-potter':['harry potter','hogwarts','fantastic beasts'],
+  'lord-of-the-rings':['lord of the rings','the hobbit','middle earth','rings of power'],
+  'doctor-who':['doctor who','tardis'],
+  'james-bond':['james bond','007'],
+  'nintendo':['nintendo','mario','zelda','pokemon','kirby','metroid','donkey kong'],
+  'studio-ghibli':['ghibli','totoro','spirited away','ponyo','howls moving castle'],
+  'final-fantasy':['final fantasy'],
+  'kingdom-hearts':['kingdom hearts'],
+  'narnia':['narnia'],
+  'percy-jackson':['percy jackson'],
+  'blizzard':['warcraft','starcraft','diablo','overwatch','hearthstone']};
+function apiAddNorm(s){var t=String(s||'').toLowerCase();
+  if(t.normalize)t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return ' '+t.replace(/[^a-z0-9]+/g,' ').trim()+' '}
+function apiAddRecommendCatalogs(query,picked){
+  var texts=[query];
+  (picked||[]).forEach(function(r){texts.push(r.title,r.artist,r.subtitle)});
+  var hay=apiAddNorm(texts.join(' '));
+  if(hay.trim().length<2)return[];
+  var pickedTitles={};
+  (picked||[]).forEach(function(r){pickedTitles[apiAddNorm(r.title).trim()]=1});
+  var out=[];
+  (typeof universes!=='undefined'?universes:[]).forEach(function(u){
+    if(u.custom)return;
+    var score=0,reason='';
+    (API_ADD_CATALOG_HINTS[u.id]||[]).forEach(function(h){
+      if(score<10&&hay.indexOf(apiAddNorm(h))!==-1){score=10;reason='matches '+titleCaseListName(h)}});
+    [u.name,String(u.name).replace(/\s*\([^)]*\)\s*/g,' ').replace(/,.*$/,'').replace(/^the\s+/i,'')]
+      .forEach(function(n){var nn=apiAddNorm(n);
+        if(score<8&&nn.trim().length>=3&&hay.indexOf(nn)!==-1){score=8;reason='matches '+u.name}});
+    if(score<6&&(picked||[]).length)(u.dimensions||[]).forEach(function(d){
+      (d.entries||[]).forEach(function(e){
+        var t=apiAddNorm(String(e.title).replace(/\s*\([^)]*\)\s*$/,'')).trim();
+        if(t&&pickedTitles[t]){score=6;reason='already lists '+e.title}})});
+    if(score)out.push({id:u.id,name:u.name,score:score,reason:reason})});
+  return out.sort(function(a,b){return b.score-a.score||a.name.localeCompare(b.name)}).slice(0,3)}
 function apiAddDimName(source){return source==='tv'?'TV / Streaming':source==='album'?'Albums':'Books'}
 function apiAddDomain(source){return source==='tv'?'tv-progress':source==='album'?'music-rock':'saga-progress'}
 function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' \u2014 '+r.title:r.title;
   return{id:slugify(title)+'-'+(i+1),title:title,year:r.year||null,type:r.type||'item',order:i+1,apiId:r.id}}
 function apiAddBuildList(name,source,picked){
+  name=titleCaseListName(name)||'My API List';
   return{id:'custom-'+slugify(name),name:name,
     description:'Added with API List Add (local/group only).',
     domains:[apiAddDomain(source)],
     dimensions:[{id:slugify(apiAddDimName(source)),name:apiAddDimName(source),
       entries:picked.map(apiAddEntry)}],custom:true}}
+function apiAddCatalogOverlay(catalog,source){
+  return{id:'custom-'+catalog.id+'-additions',name:catalog.name+' (My Additions)',
+    description:'My local additions to '+catalog.name+' (added with API List Add; shared catalog unchanged).',
+    domains:catalog.domains||[apiAddDomain(source)],dimensions:[],custom:true,
+    extendsCatalog:catalog.id}}
 function apiAddAppend(u,source,picked){
   var dimName=apiAddDimName(source);
-  var dim=(u.dimensions||[]).filter(function(d){return d.name===dimName})[0];
+  u.dimensions=u.dimensions||[];
+  var dim=u.dimensions.filter(function(d){return d.name===dimName})[0];
   if(!dim){dim={id:slugify(dimName),name:dimName,entries:[]};u.dimensions.push(dim)}
   dim.entries=dim.entries||dim.items||[];
-  var have={};dim.entries.forEach(function(e){have[(e.apiId||'')+'|'+String(e.title).toLowerCase()]=1});
   var added=0;
   picked.forEach(function(r){var e=apiAddEntry(r,dim.entries.length);
-    if(have[(e.apiId||'')+'|'+e.title.toLowerCase()])return;
+    var dup=dim.entries.some(function(x){
+      return (e.apiId&&x.apiId&&e.apiId===x.apiId)
+        ||(String(x.title).toLowerCase()===e.title.toLowerCase()
+           &&(!e.year||!x.year||String(x.year)===String(e.year)))});
+    if(dup)return;
     dim.entries.push(e);added++});
   dim.entries.forEach(function(e,i){e.order=i+1});
   return added}
-function renderApiAddTargets(){var sel=document.getElementById('api-add-target');if(!sel)return;
+function renderApiAddTargets(recs){var sel=document.getElementById('api-add-target');if(!sel)return;
+  var prev=sel.value;
   var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
-  sel.innerHTML='<option value="">New list</option>'+l.map(function(u){
-    return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>'}).join('')}
+  sel.innerHTML='<option value="">New list (its own list)</option>'
+    +(recs||[]).map(function(r){
+      return '<option value="catalog:'+esc(r.id)+'">'+esc(r.name)+' (recommended existing catalog)</option>'}).join('')
+    +l.filter(function(u){return !u.extendsCatalog}).map(function(u){
+      return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>'}).join('');
+  var opts=sel.options||[];for(var i=0;i<opts.length;i++)if(opts[i].value===prev){sel.value=prev;break}}
 (function(){var btn=document.getElementById('api-add-search');if(!btn)return;renderApiAddTargets();
   var qEl=document.getElementById('api-add-q'),srcEl=document.getElementById('api-add-source'),
       resEl=document.getElementById('api-add-results'),msg=document.getElementById('api-add-msg'),
+      recEl=document.getElementById('api-add-recommend'),
       addBtn=document.getElementById('api-add-add'),nameEl=document.getElementById('api-add-name');
+  var autoName='';
   function picked(){return apiAddResults.filter(function(r,i){
     var c=resEl.querySelector('[data-api-pick="'+i+'"]');return c&&c.checked})}
-  function syncAdd(){addBtn.disabled=!picked().length}
+  function refreshRecommend(){
+    var recs=apiAddRecommendCatalogs(qEl.value,picked());
+    renderApiAddTargets(recs);
+    if(!recEl)return;
+    recEl.innerHTML=recs.length
+      ?'<p class="muted">Recommended: this could go in '
+        +recs.map(function(r){return '<strong>'+esc(r.name)+'</strong> ('+esc(r.reason)+')'}).join(', ')
+        +'. Add it there, or keep it as its own new list.</p><p>'
+        +recs.map(function(r){return '<button class="btn" type="button" data-api-rec="'+esc(r.id)+'">Add to '+esc(r.name)+'</button>'}).join(' ')
+        +' <button class="btn" type="button" data-api-rec="">Keep as its own list</button></p>'
+      :'';
+    recEl.querySelectorAll('[data-api-rec]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var target=document.getElementById('api-add-target');
+        target.value=b.getAttribute('data-api-rec')?'catalog:'+b.getAttribute('data-api-rec'):'';
+        msg.textContent=b.getAttribute('data-api-rec')
+          ?'Will add to that catalog (your local additions) when you press Add selected.'
+          :'Will create its own new list when you press Add selected.'})})}
+  function syncAdd(){addBtn.disabled=!picked().length;refreshRecommend()}
+  nameEl.addEventListener('blur',function(){nameEl.value=titleCaseListName(nameEl.value)});
   function search(){var q=qEl.value.trim();if(q.length<2){msg.textContent='Type at least 2 characters to search.';return}
     msg.textContent='Searching\u2026';resEl.innerHTML='';apiAddResults=[];syncAdd();
     fetch('/api/api-search?source='+encodeURIComponent(srcEl.value)+'&q='+encodeURIComponent(q))
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
       .then(function(d){apiAddResults=d.results||[];
-        if(!nameEl.value)nameEl.value=q;
+        if(!nameEl.value||nameEl.value===autoName){autoName=titleCaseListName(q);nameEl.value=autoName}
         resEl.innerHTML=apiAddResults.length?apiAddResults.map(function(r,i){
           return '<label class="checkline"><input type="checkbox" data-api-pick="'+i+'"> <span>'
             +esc(r.type==='album'&&r.artist?r.artist+' \u2014 '+r.title:r.title)
@@ -2749,21 +2869,38 @@ function renderApiAddTargets(){var sel=document.getElementById('api-add-target')
           +'<p class="muted">Source: '+esc(d.credit||'')+'</p>'
           :'<p class="muted">No results. Try another search.</p>';
         msg.textContent=apiAddResults.length?apiAddResults.length+' result(s); check the ones to add.':'';
-        resEl.querySelectorAll('[data-api-pick]').forEach(function(c){c.addEventListener('change',syncAdd)})})
+        resEl.querySelectorAll('[data-api-pick]').forEach(function(c){c.addEventListener('change',syncAdd)});
+        refreshRecommend()})
       .catch(function(){msg.textContent='Search failed; try again in a moment.'})}
   btn.addEventListener('click',search);
   qEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();search()}});
   addBtn.addEventListener('click',function(){var sel=picked();if(!sel.length)return;
     var target=document.getElementById('api-add-target').value;
-    if(target){var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
-      var u=l.filter(function(x){return x.id===target})[0];if(!u){msg.textContent='That list is gone; pick New list.';return}
-      var n=apiAddAppend(u,srcEl.value,sel);saveCustom(u);
-      msg.textContent=n?('Added '+n+' item(s) to "'+u.name+'".'):'Already in "'+u.name+'"; nothing added.';
-    }else{var name=nameEl.value.trim()||qEl.value.trim()||'My API list';
+    if(target.indexOf('catalog:')===0){
+      var catalog=universes.filter(function(x){return x.id===target.slice(8)})[0];
+      if(!catalog){msg.textContent='That catalog is gone; pick New list.';return}
+      var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
+      var overlay=l.filter(function(x){return x.extendsCatalog===catalog.id})[0]
+        ||apiAddCatalogOverlay(catalog,srcEl.value);
+      var fresh=sel.filter(function(r){
+        return !(catalog.dimensions||[]).some(function(d){
+          return (d.entries||[]).some(function(e){
+            return (r.id&&e.apiId&&r.id===e.apiId)
+              ||((String(e.title).toLowerCase()===String(r.title).toLowerCase()
+                   ||String(e.title).toLowerCase()===String((r.artist?r.artist+' \u2014 ':'')+r.title).toLowerCase())
+                  &&(!r.year||!e.year||String(e.year)===String(r.year)))})})});
+      var n=apiAddAppend(overlay,srcEl.value,fresh);saveCustom(overlay);
+      msg.textContent=n?('Added '+n+' item(s) to '+catalog.name+' (your local additions; shared catalog unchanged).')
+        :('Already in '+catalog.name+'; nothing added.');
+    }else if(target){var l2=[];try{l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
+      var u=l2.filter(function(x){return x.id===target})[0];if(!u){msg.textContent='That list is gone; pick New list.';return}
+      var n2=apiAddAppend(u,srcEl.value,sel);saveCustom(u);
+      msg.textContent=n2?('Added '+n2+' item(s) to "'+u.name+'".'):'Already in "'+u.name+'"; nothing added.';
+    }else{var name=titleCaseListName(nameEl.value.trim()||qEl.value.trim()||'My API List');
+      nameEl.value=name;
       var nu=apiAddBuildList(name,srcEl.value,sel);saveCustom(nu);
       msg.textContent='Added "'+nu.name+'" ('+sel.length+' item(s)) locally; it is on your main page now.'}
-    renderCustom();renderApiAddTargets();render()})})();
-
+    renderCustom();refreshRecommend();render()})})();
 document.getElementById('group-create').addEventListener('click',function(){
   var input=document.getElementById('group-name'),name=input.value.trim();
   if(!name){input.focus();return}
@@ -4923,7 +5060,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
         if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
-        if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
+        if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){applyCustomList(u)})}
         if(d.profile){Object.assign(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
       pushPrivate();
