@@ -3935,6 +3935,16 @@ function mergeMetaMaps(localMeta,serverMeta,progressList){
   return out;
 }
 function isEmptyOverwrite(localList,serverList){return !(localList||[]).length&&(serverList||[]).length>0}
+/* Display name/city/region: a non-empty server value is the account truth,
+   but a blank server value must never erase a name set locally (e.g. typed
+   before signing in) — the merged result is pushed back, healing the DB. */
+function mergeProfileFields(local,server){
+  local=local||{};server=server||{};
+  function pick(sv,lv){return (typeof sv==='string'&&sv.trim())?sv:(lv||'')}
+  return {name:pick(server.name,local.name),city:pick(server.city,local.city),
+    region:pick(server.region,local.region),
+    storeInfo:typeof server.storeInfo==='boolean'?server.storeInfo:local.storeInfo===true};
+}
 /* sync-merge-helpers:end */
 var syncState={profileId:'',baseUpdatedAt:'',baseProgress:null,dirty:false,knownServerProgress:null};
 try{var ss=JSON.parse(localStorage.getItem(SYNCKEY)||'{}');if(ss&&typeof ss==='object')syncState=Object.assign(syncState,ss)}catch(e){}
@@ -3988,6 +3998,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
 var _pl=document.getElementById('p-privacy-link');if(_pl)_pl.addEventListener('click',function(ev){ev.preventDefault();var sp=document.getElementById('settings-panel');if(sp&&sp.hidden){var so=document.getElementById('settings-open');if(so)so.click()}var t=document.getElementById('auth-panel');if(t){t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.getElementById('p-update-name').addEventListener('click',function(){
   confirmDanger('Save Profile Updates?','Updates your Display Name, City, Region / Country. Progression data is unchanged.','Save',function(){
+  if(typeof _allowBlankProfile!=='undefined')_allowBlankProfile=true;
   saveProfile();
   document.getElementById('p-msg').textContent='Display name updated to '+(profile.name||'(no name)')+'. Entries unchanged ('+Object.keys(progress).filter(function(k){return progress[k]}).length+').';
   if(profile.storeInfo)submitProfileToCloud(false);
@@ -5176,16 +5187,28 @@ document.getElementById('auth-signout').addEventListener('click',function(){
 });
 /* real OAuth session + private sync (SQLite / D1) */
 var privateSyncTimer=null;
+/* Set only by the explicit Save Profile Updates button, so intentionally
+   clearing the display name sticks; accidental blank pushes never erase it. */
+var _allowBlankProfile=false;
 function privatePayload(){var custom=[];try{custom=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
-  return{profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:custom}}
+  var payload={profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:custom};
+  if(_allowBlankProfile){payload.allowBlankProfile=true;_allowBlankProfile=false}
+  return payload}
 function pushPrivate(){if(!prefs.accountId&&!prefs.googleUser)return;clearTimeout(privateSyncTimer);
-  privateSyncTimer=setTimeout(function(){fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())}).catch(function(){})},1500)}
+  privateSyncTimer=setTimeout(function(){privateSyncTimer=null;fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())}).catch(function(){})},1500)}
+/* Flush a pending debounced push if the tab closes first (e.g. name typed,
+   then app closed within the debounce window). */
+if(window.addEventListener)window.addEventListener('pagehide',function(){
+  if(!privateSyncTimer||(!prefs.accountId&&!prefs.googleUser))return;
+  clearTimeout(privateSyncTimer);privateSyncTimer=null;
+  try{fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload()),keepalive:true}).catch(function(){})}catch(e){}
+});
 document.getElementById('sync-now').addEventListener('click',function(){
   var checkedN=Object.keys(progress).filter(function(k){return progress[k]}).length;
   confirmDanger('Sync now?','This will update your private account data with '+checkedN+' checked entries and your current profile ('+(profile.name||'no name')+').','Sync',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
   fetch('/api/private').then(function(r){return r.json()}).then(function(res){
-    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});Object.assign(meta,res.data.meta||{});save();saveMeta();render()}
+    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});Object.assign(meta,res.data.meta||{});if(res.data.profile){profile=mergeProfileFields(profile,res.data.profile);syncProfileInputs()}save();saveMeta();render()}
     return fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
   .then(function(res){
@@ -5226,7 +5249,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
         if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){applyCustomList(u)})}
-        if(d.profile){Object.assign(profile,d.profile);syncProfileInputs();saveProfile()}
+        if(d.profile){profile=mergeProfileFields(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
       pushPrivate();
       return refreshGroups();
