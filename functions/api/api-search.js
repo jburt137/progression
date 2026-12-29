@@ -67,9 +67,10 @@ export function normalizeAlbums(data) {
     const key = albumKey(g.title, artist);
     if (seen.has(key)) continue;
     seen.add(key);
+    const genre = ((g.genres || g.tags || []).map(t => t && t.name).filter(Boolean)[0]) || '';
     out.push({ id: 'mb-' + g.id, title: g.title, year: yearOf(g['first-release-date']),
-      subtitle: [artist, g['primary-type']].filter(Boolean).join(' · '),
-      artist, type: 'album' });
+      subtitle: [artist, genre || g['primary-type']].filter(Boolean).join(' · '),
+      artist, genre, type: 'album' });
     if (out.length >= 20) break;
   }
   return out;
@@ -85,7 +86,7 @@ export function normalizeAppleAlbums(data) {
     out.push({ id: 'apple-' + r.collectionId, title: r.collectionName,
       year: yearOf(r.releaseDate), artist: r.artistName || '',
       subtitle: [r.artistName, r.primaryGenreName].filter(Boolean).join(' · '),
-      type: 'album' });
+      genre: r.primaryGenreName || '', type: 'album' });
     if (out.length >= 20) break;
   }
   return out;
