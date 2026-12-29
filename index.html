@@ -6969,12 +6969,12 @@ document.getElementById('settings-panel').addEventListener('click',function(ev){
   document.getElementById('auth-msg').textContent=b.dataset.auth+' sign-in is not available yet. Google works now.';
 });
 document.getElementById('auth-signout').addEventListener('click',function(){
-  clearTimeout(privateSyncTimer);
+  clearTimeout(privateSyncTimer);_authVerified=false;
   var wasSignedIn=!!(prefs.accountId||prefs.googleUser);
   var snapPayload=(wasSignedIn&&!(typeof viewingProfile!=='undefined'&&viewingProfile))?privatePayload():null;
   try{
     var _a=localStorage.getItem('progression-account')||'';
-    if(_a)localStorage.setItem('progression-acct-data:'+_a,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile}));
+    if(_a)localStorage.setItem('progression-acct-data:'+_a,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]'),resetAt:localStorage.getItem('progression-reset-at')||''}));
     localStorage.setItem(KEY,JSON.stringify(progress));
     localStorage.setItem(MKEY,JSON.stringify(meta));
     localStorage.setItem(PKEY,JSON.stringify(profile));
@@ -6992,6 +6992,27 @@ document.getElementById('auth-signout').addEventListener('click',function(){
 });
 /* real OAuth session + private sync (SQLite / D1) */
 var privateSyncTimer=null;
+/* Private pushes go to whichever account the session cookie belongs to, so
+   they must wait until /api/auth/me confirms that cookie is the same account
+   as the local state. Otherwise a stale local profile (previous account)
+   can be written into a newly signed-in empty account before the account
+   switch check runs. Set only after that check passes on this page load. */
+var _authVerified=false;
+function accountSnapshotForProfile(pid,excludeKeys){
+  if(!pid)return null;
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k||k.indexOf('progression-acct-data:')!==0)continue;
+      var snap=null;try{snap=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
+      if(snap&&snap.profileId===pid){
+        var key=k.slice('progression-acct-data:'.length);
+        return {key:key,snap:snap,excluded:(excludeKeys||[]).indexOf(key)!==-1};
+      }
+    }
+  }catch(e){}
+  return null;
+}
 /* Set only by the explicit Save Profile Updates button, so intentionally
    clearing the display name sticks; accidental blank pushes never erase it. */
 var _allowBlankProfile=false;
@@ -6999,16 +7020,17 @@ function privatePayload(){var custom=[];try{custom=JSON.parse(localStorage.getIt
   var payload={profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:custom};
   if(_allowBlankProfile){payload.allowBlankProfile=true;_allowBlankProfile=false}
   return payload}
-function pushPrivate(){if(!prefs.accountId&&!prefs.googleUser)return;clearTimeout(privateSyncTimer);
+function pushPrivate(){if(!_authVerified||(!prefs.accountId&&!prefs.googleUser))return;clearTimeout(privateSyncTimer);
   privateSyncTimer=setTimeout(function(){privateSyncTimer=null;fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())}).catch(function(){})},1500)}
 /* Flush a pending debounced push if the tab closes first (e.g. name typed,
    then app closed within the debounce window). */
 if(window.addEventListener)window.addEventListener('pagehide',function(){
-  if(!privateSyncTimer||(!prefs.accountId&&!prefs.googleUser))return;
+  if(!privateSyncTimer||!_authVerified||(!prefs.accountId&&!prefs.googleUser))return;
   clearTimeout(privateSyncTimer);privateSyncTimer=null;
   try{fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload()),keepalive:true}).catch(function(){})}catch(e){}
 });
 document.getElementById('sync-now').addEventListener('click',function(){
+  if(!_authVerified){document.getElementById('auth-msg').textContent='Still checking which account is signed in - try Sync again in a moment.';return}
   var checkedN=Object.keys(progress).filter(function(k){return progress[k]}).length;
   confirmDanger('Sync now?','This will update your private account data with '+checkedN+' checked entries and your current profile ('+(profile.name||'no name')+').','Sync',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
@@ -7028,27 +7050,74 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       if(prefs.accountId||prefs.googleUser){prefs.accountId='';prefs.googleUser='';prefs.demoUser='';prefs.picture='';savePrefs();refreshAuth();renderAllGroupViews()}
       return;
     }
-    var _acct=(me.accountId||me.email||me.name||'').toLowerCase(),_prev='';try{_prev=localStorage.getItem('progression-account')||''}catch(e){}
-    window._acctSwitched=!!(_prev&&_prev!==_acct);
-    if(window._acctSwitched){try{localStorage.setItem('progression-acct-data:'+_prev,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}))}catch(e){}
-      var _snap=null;try{_snap=JSON.parse(localStorage.getItem('progression-acct-data:'+_acct)||'null')}catch(e){}
+    var _acct=(me.accountId||me.email||me.name||'').toLowerCase(),_prev='',_prevId=String(prefs.accountId||'').toLowerCase(),_prevEmail=String(prefs.googleUser||'').toLowerCase(),_curEmail=String(me.email||'').toLowerCase();
+    try{_prev=localStorage.getItem('progression-account')||''}catch(e){}
+    /* A different signed-in account than the local state belongs to must
+       never inherit that state. Check every identity marker we keep, not
+       just progression-account: if that one key was lost or overwritten,
+       prefs.accountId / prefs.googleUser still name the previous account.
+       Also, if the local profileId is owned by another account snapshot on
+       this browser, the local state is that account's even if every marker
+       already says the new account (state copied before this fix). */
+    var _localOwner=accountSnapshotForProfile(profileId,[_acct,_curEmail]);
+    var _localBelongsToOther=!!(_localOwner&&!_localOwner.excluded);
+    window._acctSwitched=!!((_prev&&_prev!==_acct)||(_prevId&&me.accountId&&_prevId!==String(me.accountId).toLowerCase())||(_prevEmail.indexOf('@')>0&&_curEmail&&_prevEmail!==_curEmail)||_localBelongsToOther);
+    if(window._acctSwitched){
+      var _prevKey=_localBelongsToOther?_localOwner.key:((_prev&&_prev!==_acct)?_prev:((_prevId&&_prevId!==_acct)?_prevId:((_prevEmail&&_prevEmail!==_curEmail)?_prevEmail:'')));
+      var _prevSnap={profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:[],resetAt:''};
+      try{_prevSnap.customLists=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');_prevSnap.resetAt=localStorage.getItem('progression-reset-at')||''}catch(e){}
+      if(typeof viewingProfile!=='undefined'&&viewingProfile){
+        /* Current progress is the viewed profile's, not the previous
+           account's: snapshot the pre-view backup instead, or nothing. */
+        try{var _bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null');
+          _prevSnap=(_bk&&_bk.progress)?{profileId:_bk.profileId||profileId,progress:_bk.progress,meta:_bk.meta||{},profile:_bk.profile||profile,prefs:prefs,customLists:_prevSnap.customLists,resetAt:_prevSnap.resetAt}:null;
+        }catch(e){_prevSnap=null}
+      }
+      try{
+        if(_prevKey&&_prevSnap)localStorage.setItem('progression-acct-data:'+_prevKey,JSON.stringify(_prevSnap));
+        if(_prevId&&_prevId!==_prevKey&&_prevId!==_acct&&_prevSnap&&!_localBelongsToOther)localStorage.setItem('progression-acct-data:'+_prevId,JSON.stringify(_prevSnap));
+      }catch(e){}
+      var _snap=null;try{_snap=JSON.parse(localStorage.getItem('progression-acct-data:'+_acct)||(_curEmail?localStorage.getItem('progression-acct-data:'+_curEmail):null)||'null')}catch(e){}
       progress=_snap?_snap.progress||{}:{};meta=_snap?_snap.meta||{}:{};profile=_snap?_snap.profile||{name:'',city:'',region:'',storeInfo:false}:{name:'',city:'',region:'',storeInfo:false};
       /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
          unless this account has its own snapshot; server prefs override below */
-      var _keepAuth={accountId:prefs.accountId,googleUser:prefs.googleUser,picture:prefs.picture,demoUser:prefs.demoUser};
+      var _keepShare={shareScope:prefs.shareScope,privateGroupsSharing:prefs.privateGroupsSharing};
       prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
-      Object.assign(prefs,_keepAuth);current='star-wars';applyCatalogOrder();savePrefs();
+      if(!prefs.shareScope&&_keepShare.shareScope)prefs.shareScope=_keepShare.shareScope;
+      if(prefs.privateGroupsSharing===undefined&&_keepShare.privateGroupsSharing!==undefined)prefs.privateGroupsSharing=_keepShare.privateGroupsSharing;
+      /* Identity in prefs is the new account's from here on, including across
+         the reload below: never carry the previous account's name/photo. */
+      prefs.accountId=me.accountId||'';prefs.googleUser=me.email||me.name||'';prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email||'';
+      current='star-wars';applyCatalogOrder();savePrefs();
       try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify((_snap&&_snap.customLists)||[]))}catch(e){}
-      if(_snap&&_snap.profileId){profileId=_snap.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
-      try{localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta));localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
+      /* A new account gets its own Profile ID. Keeping the previous
+         account's ID made the empty account assume that profile's state. */
+      profileId=(_snap&&_snap.profileId)?_snap.profileId:((window.crypto&&crypto.randomUUID)?crypto.randomUUID():('profile-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14)));
+      viewingProfile=null;
+      syncState={profileId:profileId,baseUpdatedAt:'',baseProgress:null,dirty:false,knownServerProgress:null};
+      try{localStorage.setItem(PIDKEY,profileId);localStorage.removeItem('progression-viewing-profile');localStorage.removeItem(SYNCKEY);
+        if(_snap&&_snap.resetAt)localStorage.setItem('progression-reset-at',_snap.resetAt);else localStorage.removeItem('progression-reset-at');
+        localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta));localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
     try{localStorage.setItem('progression-account',_acct)}catch(e){}
     if(window._acctSwitched){location.reload();return} /* clean slate: unapply prior custom lists, then pull this account */
+    _authVerified=true;
     prefs.accountId=me.accountId||'';prefs.googleUser=me.email||me.name;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;
     groupState.me=me.accountId||null;
     savePrefs();refreshAuth();showPendingInviteBanner();render();
     document.getElementById('auth-msg').textContent='Signed in as '+(me.name||me.email)+'. Your checklist and groups sync privately.';
     return fetch('/api/private').then(function(r){return r.json()}).then(function(res){
       if(res&&res.data){var d=res.data;var _resetAt='';try{_resetAt=localStorage.getItem('progression-reset-at')||''}catch(e){}
+        var _serverOwner=accountSnapshotForProfile(d.profileId,[_acct,_curEmail]);
+        if(_serverOwner&&!_serverOwner.excluded){
+          /* This account's stored private data carries another account's
+             Profile ID from this browser: it is copied state, not this
+             account's. Do not adopt it; replace it with this account's own
+             (fresh/snapshot) state so the empty account stays empty. */
+          render();refreshGroups();
+          var _clean=privatePayload();_clean.allowEmpty=true;
+          fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(_clean)}).catch(function(){});
+          return;
+        }
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
