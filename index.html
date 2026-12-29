@@ -282,6 +282,12 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .mascot-opt small{font-size:11px;font-weight:400;line-height:1.25;opacity:.85}
 .mascot-opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme='dark'] .mascot-opt[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+.mascot-sounds{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.mascot-sounds h3{font-size:13px;margin:0 0 2px}
+.mascot-sound-anim{border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px}
+.mascot-sound-anim summary{cursor:pointer;font-size:13px;font-weight:700}
+.mascot-sound-anim.current{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.mascot-sound-anim .chk{display:block;font-size:13px;margin:4px 0 4px 8px}
 @media (max-width:560px){.brand-logo{width:34px;height:34px}.sk-btn{width:52px;height:52px}}
 .sk-btn{outline:none!important;-webkit-tap-highlight-color:transparent}.sk-btn:focus,.sk-btn:active,.sk-btn:focus-visible{background:transparent!important;outline:none!important;box-shadow:none!important;border:0!important}
 /* Current Profile subtiles + RGB-theme progression scores.
@@ -355,7 +361,7 @@ details.dim[aria-label='Current Profile']>summary.sechead .secchev{flex:none}
       <div>
         <h1 aria-label="Progression">Pr<svg class="wordmark-o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff7e8" stroke="#1d2a3a" stroke-width="2.4"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#5aa9e6" stroke-width="6.5" stroke-dasharray="28.3 56.5" transform="rotate(-90 20 20)"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#57a639" stroke-width="6.5" stroke-dasharray="28.3 56.5" stroke-dashoffset="-28.3" transform="rotate(-90 20 20)"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#e23e2e" stroke-width="6.5" stroke-dasharray="28.3 56.5" stroke-dashoffset="-56.5" transform="rotate(-90 20 20)"/><path d="M13.5 20.5l4.5 4.5 8.5-9.5" fill="none" stroke="#57a639" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>gression</h1>
         <p class="sub">Track progress, share with friends.</p>
-      </div><button class="sk-btn idle-float" id="headerMascot" type="button" aria-label="Star Knight Dave" title="Tap Dave"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Dave"></button>
+      </div><button class="sk-btn idle-float" id="headerMascot" type="button" aria-label="Star Knight Davy" title="Tap Davy"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>
     </div>
     <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Account"><span class="ms" aria-hidden="true" style="font-size:28px">account_circle</span></button><button class="btn iconbtn" id="settings-open" type="button" hidden aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu"><span class="ms" aria-hidden="true">settings</span></button>
     </div>
@@ -462,9 +468,9 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
 <p><label class="chk"><input type="checkbox" id="pref-freeze-header"> Freeze table headers</label><div aria-label="RGB theme"><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff3b30"></span> Red <input id="rgb-r" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#ff3b30"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#34c759"></span> Green <input id="rgb-g" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#34c759"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0a84ff"></span> Blue <input id="rgb-b" type="range" min="0" max="100" value="34" style="flex:1;accent-color:#0a84ff"></label></div></p>
         <div class="mascot-box" id="mascot-controls">
           <div class="mascot-head">
-            <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Star Knight Dave" title="Tap Dave to preview"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Dave"></button>
+            <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Star Knight Davy" title="Tap Davy to preview"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>
             <div>
-              <strong>Star Knight "Dave" Reactions</strong>
+              <strong>Star Knight "Davy" Reactions</strong>
               <div class="muted" style="font-size:12px">Try reactions &amp; set header tap behavior.</div>
               <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-enabled" checked> Enable animations &amp; tap reactions</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-float" checked> Idle float</label>
@@ -478,6 +484,41 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
             <button class="btn mascot-opt" type="button" data-mascot-anim="anim-spin" aria-pressed="false"><strong>Happy Spin</strong><small>360° flip with overshoot</small></button>
             <button class="btn mascot-opt" type="button" data-mascot-anim="anim-wiggle" aria-pressed="false"><strong>Wiggle Wave</strong><small>Excited side-to-side wobble</small></button>
             <button class="btn mascot-opt" type="button" data-mascot-anim="anim-boop" aria-pressed="true"><strong>Squishy Boop</strong><small>Cute rubbery tap bounce</small></button>
+          </div>
+          <div class="mascot-sounds" id="mascot-sounds">
+            <h3>Davy sounds</h3>
+            <div class="muted" style="font-size:12px">Pick which sounds each animation can make. Uncheck all of an animation's sounds to silence just that animation. Checking a sound previews it.</div>
+            <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-sound-random" checked> Random rotation <span class="muted">(off = rotate through checked sounds in order)</span></label>
+            <details class="mascot-sound-anim" data-sound-anim="anim-hop">
+              <summary>Joyful Hop sounds</summary>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-hop" value="boing" checked> Boing</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-hop" value="sparkle-hop" checked> Sparkle Hop</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-hop" value="double-bounce" checked> Double Bounce</label>
+            </details>
+            <details class="mascot-sound-anim" data-sound-anim="anim-swing">
+              <summary>Sword Swing sounds</summary>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-swing" value="whoosh" checked> Sword Whoosh</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-swing" value="heroic-slash" checked> Heroic Slash</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-swing" value="shing" checked> Shing!</label>
+            </details>
+            <details class="mascot-sound-anim" data-sound-anim="anim-spin">
+              <summary>Happy Spin sounds</summary>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-spin" value="arpeggio" checked> Star Arpeggio</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-spin" value="twirl" checked> Twirl Whistle</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-spin" value="star-chime" checked> Star Chime</label>
+            </details>
+            <details class="mascot-sound-anim" data-sound-anim="anim-wiggle">
+              <summary>Wiggle Wave sounds</summary>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-wiggle" value="wobble" checked> Wobble</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-wiggle" value="giggle-wobble" checked> Giggle Wobble</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-wiggle" value="bubble-wiggle" checked> Bubble Wiggle</label>
+            </details>
+            <details class="mascot-sound-anim" data-sound-anim="anim-boop" open>
+              <summary>Squishy Boop sounds</summary>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-boop" value="boop" checked> Squishy Boop</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-boop" value="pop" checked> Pop!</label>
+              <label class="chk"><input type="checkbox" data-mascot-sound-anim="anim-boop" value="squeak" checked> Soft Squeak</label>
+            </details>
           </div>
         </div>
       </details>
@@ -4027,6 +4068,9 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
   var enabledCb=document.getElementById('pref-mascot-enabled');
   var floatCb=document.getElementById('pref-mascot-float');
   var soundCb=document.getElementById('pref-mascot-sound');
+  var soundRandomCb=document.getElementById('pref-mascot-sound-random');
+  var soundCatalog={'anim-hop':['boing','sparkle-hop','double-bounce'],'anim-swing':['whoosh','heroic-slash','shing'],'anim-spin':['arpeggio','twirl','star-chime'],'anim-wiggle':['wobble','giggle-wobble','bubble-wiggle'],'anim-boop':['boop','pop','squeak']};
+  var soundIdx={},lastSound={};
   var grid=document.getElementById('mascot-reactions');
   function isMascotOn(){return prefs.mascotEnabled!==false}
   function applyMascotState(){
@@ -4039,19 +4083,43 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
         if(!on)anims.forEach(function(a){b.classList.remove(a)});
       }
       if(b.style)b.style.cursor=on?'pointer':'default';
-      b.title=on?'Tap Dave':'Star Knight Dave';
+      b.title=on?'Tap Davy':'Star Knight Davy';
     });
     if(floatCb)floatCb.disabled=!on;
     if(soundCb)soundCb.disabled=!on;
+    var soundsOn=on&&(prefs.mascotSound!==false);
+    if(soundRandomCb)soundRandomCb.disabled=!soundsOn;
+    document.querySelectorAll('[data-mascot-sound-anim]').forEach(function(c){c.disabled=!soundsOn});
     document.querySelectorAll('[data-mascot-anim]').forEach(function(b){b.disabled=!on});
   }
   var audioCtx=null;
   function isSoundOn(){return isMascotOn()&&prefs.mascotSound!==false}
-  /* Tiny WebAudio synth, no audio file: each reaction gets its own
-     cute blip. Only ever called from a tap/click handler, so the
-     browser autoplay policy is satisfied. */
-  function playDaveSound(cls){
+  /* Tiny WebAudio synth, no audio files: every animation has three
+     sound variants; the checked ones (Settings) form its rotation.
+     Only ever called from a tap/click handler, so the browser
+     autoplay policy is satisfied. */
+  function enabledSounds(cls){
+    var all=soundCatalog[cls]||soundCatalog['anim-boop'];
+    var saved=prefs.mascotSounds&&prefs.mascotSounds[cls];
+    if(!Array.isArray(saved))return all.slice();
+    return all.filter(function(id){return saved.indexOf(id)!==-1});
+  }
+  function chooseSound(cls){
+    var list=enabledSounds(cls);
+    if(!list.length)return null;
+    if(list.length===1)return list[0];
+    if(prefs.mascotSoundRandom!==false){
+      var pick=list[Math.floor(Math.random()*list.length)];
+      if(pick===lastSound[cls])pick=list[(list.indexOf(pick)+1)%list.length];
+      lastSound[cls]=pick;return pick;
+    }
+    var i=(soundIdx[cls]||0)%list.length;
+    soundIdx[cls]=i+1;lastSound[cls]=list[i];return list[i];
+  }
+  function playDavySound(cls,soundId){
     if(!isSoundOn())return;
+    var id=soundId||chooseSound(cls);
+    if(!id)return; /* all sounds unchecked for this animation */
     try{
       var AC=window.AudioContext||window.webkitAudioContext;
       if(!AC)return;
@@ -4071,16 +4139,29 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
         o.connect(g);g.connect(master);
         o.start(t+at);o.stop(t+at+dur+0.05);
       }
-      if(cls==='anim-hop'){tone('sine',380,880,0,0.18,0.9);tone('triangle',1320,1760,0.14,0.16,0.5)}
-      else if(cls==='anim-swing'){tone('sawtooth',1400,300,0,0.16,0.25);tone('triangle',700,180,0.02,0.14,0.4)}
-      else if(cls==='anim-spin'){[523,659,784,1047].forEach(function(f,i){tone('triangle',f,f, i*0.07,0.16,0.6)})}
-      else if(cls==='anim-wiggle'){var o2=audioCtx.createOscillator(),g2=audioCtx.createGain(),lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
-        o2.type='sine';o2.frequency.value=620;lfo.frequency.value=14;lg.gain.value=140;
-        lfo.connect(lg);lg.connect(o2.frequency);
-        g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(0.7,t+0.02);
-        g2.gain.exponentialRampToValueAtTime(0.001,t+0.32);
-        o2.connect(g2);g2.connect(master);
-        o2.start(t);o2.stop(t+0.36);lfo.start(t);lfo.stop(t+0.36)}
+      function wobble(freq,rate,depth,dur){
+        var o=audioCtx.createOscillator(),g=audioCtx.createGain(),lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
+        o.type='sine';o.frequency.value=freq;lfo.frequency.value=rate;lg.gain.value=depth;
+        lfo.connect(lg);lg.connect(o.frequency);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.7,t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+        o.connect(g);g.connect(master);
+        o.start(t);o.stop(t+dur+0.04);lfo.start(t);lfo.stop(t+dur+0.04);
+      }
+      if(id==='boing'){tone('sine',380,880,0,0.18,0.9);tone('triangle',1320,1760,0.14,0.16,0.5)}
+      else if(id==='sparkle-hop'){tone('sine',660,990,0,0.14,0.7);tone('sine',990,1320,0.1,0.14,0.6);tone('triangle',1760,2349,0.2,0.18,0.45)}
+      else if(id==='double-bounce'){tone('sine',300,700,0,0.13,0.9);tone('sine',700,260,0.13,0.12,0.7);tone('sine',340,820,0.26,0.16,0.85)}
+      else if(id==='whoosh'){tone('sawtooth',1400,300,0,0.16,0.25);tone('triangle',700,180,0.02,0.14,0.4)}
+      else if(id==='heroic-slash'){tone('sawtooth',1800,240,0,0.2,0.3);tone('triangle',523,523,0.12,0.22,0.5);tone('triangle',784,784,0.12,0.22,0.4)}
+      else if(id==='shing'){tone('triangle',2400,3200,0,0.22,0.5);tone('sine',3600,4200,0.03,0.28,0.3)}
+      else if(id==='arpeggio'){[523,659,784,1047].forEach(function(f,i){tone('triangle',f,f,i*0.07,0.16,0.6)})}
+      else if(id==='twirl'){tone('sine',500,1500,0,0.22,0.6);tone('sine',1500,700,0.22,0.2,0.5)}
+      else if(id==='star-chime'){[1568,1319,1760,2093].forEach(function(f,i){tone('sine',f,f,i*0.08,0.24,0.45)})}
+      else if(id==='wobble'){wobble(620,14,140,0.32)}
+      else if(id==='giggle-wobble'){wobble(880,22,220,0.36)}
+      else if(id==='bubble-wiggle'){wobble(420,9,110,0.34);tone('sine',700,1100,0.18,0.1,0.4)}
+      else if(id==='pop'){tone('square',900,280,0,0.09,0.35);tone('sine',1200,500,0.02,0.08,0.5)}
+      else if(id==='squeak'){tone('sine',1200,1900,0,0.14,0.55);tone('sine',1900,1400,0.14,0.12,0.4)}
       else{tone('sine',520,190,0,0.16,1)} /* squishy boop */
     }catch(err){}
   }
@@ -4094,15 +4175,27 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
     if(!isMascotOn())return;
     var active=prefs.mascotAnim||'anim-boop';
     var chosen=(active==='cycle')?anims[idx++%anims.length]:(anims.indexOf(active)!==-1?active:'anim-boop');
-    playDaveSound(chosen);
+    playDavySound(chosen);
     if(target)triggerAnim(target,chosen);
     else{triggerAnim(headerBtn,chosen);triggerAnim(previewBtn,chosen)}
+  }
+  function syncSoundControls(){
+    document.querySelectorAll('[data-mascot-sound-anim]').forEach(function(c){
+      c.checked=enabledSounds(c.dataset.mascotSoundAnim).indexOf(c.value)!==-1;
+    });
+    if(soundRandomCb)soundRandomCb.checked=(prefs.mascotSoundRandom!==false);
+    var active=prefs.mascotAnim||'anim-boop';
+    document.querySelectorAll('[data-sound-anim]').forEach(function(d){
+      var cur=d.dataset.soundAnim===active;
+      if(d.classList)d.classList.toggle('current',cur);
+    });
   }
   function syncButtons(){
     var active=prefs.mascotAnim||'anim-boop';
     document.querySelectorAll('[data-mascot-anim]').forEach(function(b){
       b.setAttribute('aria-pressed',String(b.dataset.mascotAnim===active));
     });
+    syncSoundControls();
   }
   [headerBtn,previewBtn].forEach(function(b){
     if(!b||!b.addEventListener)return;
@@ -4122,10 +4215,31 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
   if(soundCb){
     soundCb.checked=(prefs.mascotSound!==false);
     soundCb.addEventListener('change',function(){
-      prefs.mascotSound=soundCb.checked;savePrefs();if(window.pushPrivate)pushPrivate();
-      if(soundCb.checked)playDaveSound('anim-boop'); /* preview */
+      prefs.mascotSound=soundCb.checked;savePrefs();if(window.pushPrivate)pushPrivate();applyMascotState();
+      if(soundCb.checked)playDavySound(prefs.mascotAnim&&prefs.mascotAnim!=='cycle'?prefs.mascotAnim:'anim-boop'); /* preview */
     });
   }
+  if(soundRandomCb){
+    soundRandomCb.checked=(prefs.mascotSoundRandom!==false);
+    soundRandomCb.addEventListener('change',function(){
+      prefs.mascotSoundRandom=soundRandomCb.checked;savePrefs();if(window.pushPrivate)pushPrivate();
+      if(soundRandomCb.checked)playDavySound(prefs.mascotAnim&&prefs.mascotAnim!=='cycle'?prefs.mascotAnim:'anim-boop');
+    });
+  }
+  document.querySelectorAll('[data-mascot-sound-anim]').forEach(function(c){
+    if(!c.addEventListener)return;
+    c.addEventListener('change',function(){
+      var anim=c.dataset.mascotSoundAnim;
+      prefs.mascotSounds=prefs.mascotSounds||{};
+      var list=enabledSounds(anim);
+      if(c.checked&&list.indexOf(c.value)===-1)list.push(c.value);
+      if(!c.checked)list=list.filter(function(id){return id!==c.value});
+      /* keep catalog order so sequential rotation is stable */
+      prefs.mascotSounds[anim]=(soundCatalog[anim]||[]).filter(function(id){return list.indexOf(id)!==-1});
+      savePrefs();if(window.pushPrivate)pushPrivate();
+      if(c.checked)playDavySound(anim,c.value); /* preview the sound just enabled */
+    });
+  });
   if(floatCb){
     floatCb.checked=(prefs.mascotFloat!==false);
     floatCb.addEventListener('change',function(){
@@ -4139,13 +4253,15 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       if(!b)return;
       var val=b.dataset.mascotAnim||'cycle';
       prefs.mascotAnim=val;savePrefs();if(window.pushPrivate)pushPrivate();syncButtons();
+      document.querySelectorAll('[data-sound-anim]').forEach(function(d){d.open=(d.dataset.soundAnim===val)});
       var toPlay=(val==='cycle')?anims[idx++%anims.length]:val;
-      playDaveSound(toPlay);
+      playDavySound(toPlay);
       triggerAnim(headerBtn,toPlay);
       triggerAnim(previewBtn,toPlay);
     });
   }
   syncButtons();
+  document.querySelectorAll('[data-sound-anim]').forEach(function(d){d.open=(d.dataset.soundAnim===(prefs.mascotAnim||'anim-boop'))});
   applyMascotState();
 })();
 var hr=document.getElementById('pref-hide-rated');if(hr){hr.checked=!!prefs.hideRated;hr.addEventListener('change',function(){prefs.hideRated=hr.checked;savePrefs();render()})}
