@@ -283,6 +283,12 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .mascot-opt small{font-size:11px;font-weight:400;line-height:1.25;opacity:.85}
 .mascot-opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme='dark'] .mascot-opt[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+.mascot-versions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.drawer button.mascot-version,.mascot-version{flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:12px;padding:8px;min-height:auto;height:auto;gap:4px}
+.mascot-version img{width:64px;height:64px;object-fit:contain;pointer-events:none}
+.mascot-version strong{font-size:13px;font-weight:700;line-height:1.25}
+.mascot-version[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme='dark'] .mascot-version[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
 .mascot-sounds{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
 .mascot-sounds h3{font-size:13px;margin:0 0 2px}
 .mascot-sound-anim{border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px}
@@ -629,12 +635,16 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
           <div class="mascot-head">
             <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Star Knight Davy" title="Tap Davy to preview"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>
             <div>
-              <strong>Star Knight "Davy" Reactions</strong>
-              <div class="muted" style="font-size:12px">Try reactions &amp; set header tap behavior.</div>
+              <strong>"Davy" Reactions</strong>
+              <div class="muted" style="font-size:12px">Pick a Davy, try reactions &amp; set header tap behavior. Every animation and sound works with both versions.</div>
               <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-enabled" checked> Enable animations &amp; tap reactions</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-float" checked> Idle float</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-sound" checked> Tap sound</label>
             </div>
+          </div>
+          <div class="mascot-versions" id="mascot-versions" role="group" aria-label="Davy version">
+            <button class="btn mascot-version" type="button" data-mascot-version="knight" aria-pressed="true"><img src="star_knight_header.png" alt=""><strong>Star Knight Davy</strong></button>
+            <button class="btn mascot-version" type="button" data-mascot-version="pirate" aria-pressed="false"><img src="pirate_davy.png" alt=""><strong>Pirate Davy</strong></button>
           </div>
           <div class="mascot-grid" id="mascot-reactions">
             <button class="btn mascot-opt" type="button" data-mascot-anim="cycle" aria-pressed="false"><strong>Cycle All</strong><small>Plays each reaction in sequence</small></button>
@@ -1010,6 +1020,16 @@ function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCateg
    thresholds grow quadratically so early levels come fast and later
    ones stay meaningful. Everything recomputes from progress, so
    unchecking, sync, reset, and account switching just work. */
+/* Davy versions: same animations/sounds, different art. The choice
+   lives in prefs.mascotVersion ('knight' default, 'pirate') and
+   private-syncs with the rest of prefs. */
+var DAVY_VERSIONS={
+  knight:{src:'star_knight_header.png',label:'Star Knight Davy'},
+  pirate:{src:'pirate_davy.png',label:'Pirate Davy'}
+};
+function davyVersion(){return (typeof prefs!=='undefined'&&prefs&&prefs.mascotVersion==='pirate')?'pirate':'knight'}
+function davyImgSrc(){return DAVY_VERSIONS[davyVersion()].src}
+function davyImgLabel(){return DAVY_VERSIONS[davyVersion()].label}
 var DAVY_STATS=[
   {id:'mind',name:'Mind',label:'Intelligence / Mana',icon:'auto_stories',channel:'rgb-b',
    cats:['books','comic-books','short-stories','scripture','plays'],
@@ -2843,7 +2863,7 @@ function renderProfileCard(st,badges){
   var nextUp=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.nextUp&&prefs.nextUp.key&&!(typeof progress!=='undefined'&&progress&&progress[prefs.nextUp.key]))?prefs.nextUp:null;
   var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
   var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('pets','Davy companion')
-    +'<div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>'
+    +'<div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="'+davyImgSrc()+'" alt="'+davyImgLabel()+'"></button>'
     +'<div class="davy-companion-main"><div class="davy-level">Level '+davy.level+' · '+esc(davy.title)+'</div>'
     +'<div class="davy-mood">'+esc(davy.mood)+'</div>'
     +scoreBar(davy.pct)
@@ -5528,6 +5548,20 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
   var soundCatalog={'anim-hop':['boing','sparkle-hop','double-bounce'],'anim-swing':['whoosh','heroic-slash','shing'],'anim-spin':['arpeggio','twirl','star-chime'],'anim-wiggle':['wobble','giggle-wobble','bubble-wiggle'],'anim-boop':['boop','pop','squeak']};
   var soundIdx={},lastSound={};
   var grid=document.getElementById('mascot-reactions');
+  var versionGrid=document.getElementById('mascot-versions');
+  function applyMascotVersion(){
+    var src=davyImgSrc(),label=davyImgLabel();
+    [headerBtn,previewBtn].forEach(function(b){
+      if(!b)return;
+      var img=b.querySelector?b.querySelector('img'):null;
+      if(img){img.src=src;img.alt=label}
+      b.setAttribute('aria-label',(b===previewBtn?'Preview ':'')+label);
+    });
+    document.querySelectorAll('[data-davy-companion] img').forEach(function(img){img.src=src;img.alt=label});
+    document.querySelectorAll('[data-mascot-version]').forEach(function(b){
+      b.setAttribute('aria-pressed',String(b.dataset.mascotVersion===davyVersion()));
+    });
+  }
   function isMascotOn(){return prefs.mascotEnabled!==false}
   function applyMascotState(){
     var on=isMascotOn();
@@ -5539,7 +5573,7 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
         if(!on)anims.forEach(function(a){b.classList.remove(a)});
       }
       if(b.style)b.style.cursor=on?'pointer':'default';
-      b.title=on?'Tap Davy':'Star Knight Davy';
+      b.title=on?'Tap Davy':davyImgLabel();
     });
     if(floatCb)floatCb.disabled=!on;
     if(soundCb)soundCb.disabled=!on;
@@ -5729,6 +5763,18 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       triggerAnim(previewBtn,toPlay);
     });
   }
+  if(versionGrid){
+    versionGrid.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest&&ev.target.closest('[data-mascot-version]');
+      if(!b)return;
+      prefs.mascotVersion=(b.dataset.mascotVersion==='pirate')?'pirate':'knight';
+      savePrefs();if(window.pushPrivate)pushPrivate();
+      applyMascotVersion();applyMascotState();
+      playSelected(previewBtn); /* preview current animation on the new Davy */
+    });
+  }
+  window.applyMascotVersion=applyMascotVersion;
+  applyMascotVersion();
   syncButtons();
   document.querySelectorAll('[data-sound-anim]').forEach(function(d){d.open=(d.dataset.soundAnim===(prefs.mascotAnim||'anim-boop'))});
   applyMascotState();
@@ -5981,7 +6027,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){applyCustomList(u)})}
         if(d.profile){profile=mergeProfileFields(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
