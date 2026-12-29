@@ -801,7 +801,7 @@ try{var _cl=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]'
 try{if((location.hash||'').indexOf('#add-list=')===0){var _u=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(10)))));var _l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');if(!_l.some(function(x){return x.id===_u.id})){_l.push(_u);localStorage.setItem('progression-custom-lists-v1',JSON.stringify(_l));applyCustomList(_u)}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
 var universes=DATA.universes||[];
 var currentDomain='all';
-var current=universes.length?universes[0].id:null;
+var current=universes.some(function(u){return u.id==='star-wars'})?'star-wars':(universes.length?universes[0].id:null); /* new users start on Star Wars */
 function domainName(id){var d=domains.filter(function(x){return x.id===id})[0];return d?d.name:id}
 function inDomain(u){return currentDomain==='all'||(u.domains||[]).indexOf(currentDomain)!==-1}
 function visibleUniverses(){return universes.filter(function(u){return inDomain(u)&&(typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1)&&(showEmptyLists()||catalogEntryCount(u)>0)})}
@@ -4481,9 +4481,10 @@ function applyCatalogOrder(){
 }
 function initCatalogPrefs(){
   if(prefs.orderVersion!==ORDER_VERSION){
-    prefs.catalogOrder=DEFAULT_ORDER.slice();
-    prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
-    prefs.labelMode='full';
+    /* defaults only for new users; never clobber a chosen order/list set */
+    if(!Array.isArray(prefs.catalogOrder)||!prefs.catalogOrder.length)prefs.catalogOrder=DEFAULT_ORDER.slice();
+    if(!Array.isArray(prefs.enabledCatalogs))prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
+    if(!prefs.labelMode)prefs.labelMode='full';
     prefs.orderVersion=ORDER_VERSION;
   }
   ['catalogOrder','enabledCatalogs'].forEach(function(k){
@@ -4499,7 +4500,7 @@ function initCatalogPrefs(){
   });
   applyCatalogOrder();
   prefs.enabledCatalogs=(prefs.enabledCatalogs||[]).filter(function(id){return universes.some(function(u){return u.id===id})});
-  if(prefs.enabledCatalogs.length<5)prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
+  if(!Array.isArray(prefs.enabledCatalogs))prefs.enabledCatalogs=DEFAULT_CATALOGS.slice(); /* a chosen set of <5 (even 0) stays chosen */
   migrateHiddenDimensions();
   applyListVersions();
   savePrefs();
@@ -5149,12 +5150,19 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
     }
     var _acct=(me.accountId||me.email||me.name||'').toLowerCase(),_prev='';try{_prev=localStorage.getItem('progression-account')||''}catch(e){}
     window._acctSwitched=!!(_prev&&_prev!==_acct);
-    if(window._acctSwitched){try{localStorage.setItem('progression-acct-data:'+_prev,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile}))}catch(e){}
+    if(window._acctSwitched){try{localStorage.setItem('progression-acct-data:'+_prev,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}))}catch(e){}
       var _snap=null;try{_snap=JSON.parse(localStorage.getItem('progression-acct-data:'+_acct)||'null')}catch(e){}
       progress=_snap?_snap.progress||{}:{};meta=_snap?_snap.meta||{}:{};profile=_snap?_snap.profile||{name:'',city:'',region:'',storeInfo:false}:{name:'',city:'',region:'',storeInfo:false};
+      /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
+         unless this account has its own snapshot; server prefs override below */
+      var _keepAuth={accountId:prefs.accountId,googleUser:prefs.googleUser,picture:prefs.picture,demoUser:prefs.demoUser};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      Object.assign(prefs,_keepAuth);current='star-wars';applyCatalogOrder();savePrefs();
+      try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify((_snap&&_snap.customLists)||[]))}catch(e){}
       if(_snap&&_snap.profileId){profileId=_snap.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
       try{localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta));localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
     try{localStorage.setItem('progression-account',_acct)}catch(e){}
+    if(window._acctSwitched){location.reload();return} /* clean slate: unapply prior custom lists, then pull this account */
     prefs.accountId=me.accountId||'';prefs.googleUser=me.email||me.name;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;
     groupState.me=me.accountId||null;
     savePrefs();refreshAuth();showPendingInviteBanner();render();
