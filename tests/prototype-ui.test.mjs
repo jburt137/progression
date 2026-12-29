@@ -69,7 +69,13 @@ assert(html.includes('DONATE_URL'), 'donate URL is a single configurable constan
 
 // Privacy opt-ins stay separate and off by default.
 assert(html.includes('Public summary'), 'public summary opt-in present');
-assert(html.includes('Private Groups (required to sign in)'), 'sharing radios present');
+assert(html.includes('Private Groups (share with your groups)'), 'sharing radios present');
+assert(html.includes('Only Me (default, private sync only)'), 'Only Me is the default sharing option');
+assert(html.includes('name="share-scope-signin" value="private" checked'), 'Only Me radio checked by default');
+assert((html.match(/shareScope:'private'/g) || []).length >= 2, 'fresh prefs default shareScope private');
+assert(html.includes('To share data in Groups, select the Private Groups or Community option'), 'note explains sharing is separate from sign-in');
+assert(!html.includes('required to sign in') && !html.includes('to sign in, select'), 'sign-in no longer requires sharing');
+assert(html.includes("querySelectorAll('[data-auth]').forEach(function(b){b.disabled=false"), 'sign-in buttons always enabled');
 assert(html.includes('publicSummary:false') && html.includes('dataSharing:false'),
   'opt-ins default off');
 
