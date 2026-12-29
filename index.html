@@ -319,7 +319,7 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 :root[data-theme='dark'] .profile-auto-dir .btn[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
 .profile-identity .who{font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
 .profile-identity .where{color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
-.profile-basis{margin:8px 0 0;color:var(--dim);overflow-wrap:anywhere}
+.profile-basis{margin:8px 0 0;color:var(--dim);overflow-wrap:anywhere;white-space:pre-line}
 .cardstats.profile-scores{width:100%;max-width:100%;min-width:0;box-sizing:border-box;gap:10px;padding:2px 2px 10px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .cardstats.profile-scores.auto-scrolling{scroll-snap-type:none}
 .cardstats.profile-scores>.score-card{flex:0 0 min(11.75rem,78%);min-width:0;box-sizing:border-box}
@@ -852,9 +852,17 @@ function scoreCategoryIncluded(catId,catalogId){
 }
 function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCategory(dim,entry),u&&u.id)}
 function scoreBasisNote(u){
-  /* Per-saga note lists only categories that saga actually has (enabled,
-     non-empty sublists): Marvel with Movies+Scripture selected globally
-     reads "Movies only", never Scripture. No argument = global note. */
+  /* Plain wording, exceptions grouped by category: "Counting Movies and
+     Scripture. Also counting Video Games in Blizzard Games and Nintendo;
+     Albums / Works in Bach, Beatles, and U2, Band." Per-saga notes list
+     only categories that saga actually has (enabled, non-empty sublists):
+     Marvel with Movies+Scripture selected globally reads "Counting Movies
+     only.", never Scripture. No argument = global note. */
+  function joinNames(names){
+    if(names.length<2)return names.join('');
+    if(names.length===2)return names[0]+' and '+names[1];
+    return names.slice(0,-1).join(', ')+', and '+names[names.length-1];
+  }
   var cats;
   if(u){
     var present={};
@@ -865,25 +873,49 @@ function scoreBasisNote(u){
     cats=scoreCategories().filter(function(c){return present[c.id]});
   }else cats=scoreCategories();
   var included=cats.filter(function(c){return scoreCategoryIncluded(c.id,u&&u.id)});
+  if(u){
+    if(!included.length)return 'Counting nothing here.';
+    if(included.length===1)return 'Counting '+included[0].name+' only.';
+    return 'Counting '+joinNames(included.map(function(c){return c.name}))+'.';
+  }
+  /* Group per-list exceptions by category and direction. Skip overrides
+     that change nothing (same as the all-lists setting), lists that are
+     not enabled, and categories the list does not actually have. */
   var overrides=(typeof prefs!=='undefined'&&prefs&&prefs.scoreListOverrides)?prefs.scoreListOverrides:{};
-  var exceptions=[];
-  if(!u)Object.keys(overrides).forEach(function(listId){
-    var lu=(typeof universes!=='undefined'?universes:[]).filter(function(x){return x.id===listId})[0];
-    var parts=Object.keys(overrides[listId]||{}).map(function(cat){
-      return (overrides[listId][cat]?'+':'no ')+scoreCategoryName(cat);
+  var enabled=(typeof prefs!=='undefined'&&prefs&&prefs.enabledCatalogs)?prefs.enabledCatalogs:null;
+  var addGroups={},removeGroups={};
+  (typeof universes!=='undefined'?universes:[]).forEach(function(lu){
+    if(enabled&&enabled.indexOf(lu.id)===-1)return;
+    var over=overrides[lu.id];if(!over)return;
+    var has={};
+    (lu.dimensions||[]).forEach(function(d){
+      if(!dimEnabled(lu.id,d.id))return;
+      (d.entries||[]).forEach(function(e){has[scoreCategory(d,e)]=1});
     });
-    if(parts.length)exceptions.push((lu?lu.name:listId)+': '+parts.join(', '));
+    Object.keys(over).forEach(function(cat){
+      if(typeof over[cat]!=='boolean'||!has[cat])return;
+      if(over[cat]===scoreCategoryIncluded(cat))return;
+      var groups=over[cat]?addGroups:removeGroups;
+      (groups[cat]=groups[cat]||[]).push(lu.name);
+    });
   });
-  var basis;
-  if(!included.length)basis=exceptions.length?'no categories for all lists':'no categories included';
-  else if(u)basis=included.length===1?included[0].name+' only':included.map(function(c){return c.name}).join(', ');
-  else if(included.length===cats.length)basis='All categories';
-  else if(included.length===1)basis=included[0].name+' only';
-  else if(cats.length-included.length<=3)basis='All except '+cats.filter(function(c){return !scoreCategoryIncluded(c.id)}).map(function(c){return c.name}).join(', ');
-  else basis=included.map(function(c){return c.name}).join(', ');
-  var note='Score basis: '+basis;
-  if(exceptions.length)note+=' \u00b7 list exceptions ('+exceptions.join('; ')+')';
-  return note;
+  function groupText(groups){
+    var parts=cats.filter(function(c){return groups[c.id]})
+      .map(function(c){return c.name+' in '+joinNames(groups[c.id])});
+    if(parts.length<3)return parts.join('; ');
+    return parts.slice(0,-1).join('; ')+'; and '+parts[parts.length-1];
+  }
+  var addText=groupText(addGroups),removeText=groupText(removeGroups);
+  var sentences=[];
+  if(!included.length){if(!addText)sentences.push('Counting nothing.')}
+  else if(included.length===cats.length)sentences.push('Counting everything.');
+  else if(included.length===1)sentences.push('Counting '+included[0].name+(addText||removeText?'.':' only.'));
+  else if(cats.length-included.length<=3)sentences.push('Counting everything except '+
+    joinNames(cats.filter(function(c){return !scoreCategoryIncluded(c.id)}).map(function(c){return c.name}))+'.');
+  else sentences.push('Counting '+joinNames(included.map(function(c){return c.name}))+'.');
+  if(addText)sentences.push((included.length?'Also counting ':'Counting ')+addText+'.');
+  if(removeText)sentences.push('Not counting '+removeText+'.');
+  return sentences.join('\n');
 }
 function visibleDimensions(u){return (u.dimensions||[]).filter(function(d){return dimEnabled(u.id,d.id)&&((d.entries||[]).length>0||showEmptyLists())})}
 function catalogVersions(u){return (u.versions&&u.versions.length)?u.versions:[{version:u.version||1,label:'Version '+(u.version||1)+' (current)'}]}
