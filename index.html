@@ -3284,7 +3284,7 @@ function onboardingListsHtml(){
   var html='<div class="onboarding-step">Step 2 of 3 \u00b7 '+esc(head)+'</div>'
     +'<p class="muted">Check the lists you want to track. You can change lists anytime in Settings, and progress you already checked stays saved even if a list is not selected.</p>'
     +(favState?'<label class="onboarding-favorites"><input type="checkbox" data-onboarding-davy-favorites'+(favState.all?' checked':'')+'>'
-      +'<span><strong>Add Davy\u2019s favorites</strong><small>'+favState.total+' more lists: the rest of the default profile, outside Most popular. Most popular starts selected either way.</small></span></label>':'')
+      +'<span><strong>Add Davy\u2019s favorites</strong><small>'+favState.total+' more lists handpicked by Davy</small></span></label>':'')
     +'<input type="search" class="onboarding-search" data-onboarding-search placeholder="Search lists\u2026" aria-label="Search lists" value="'+esc(onboardingState.search)+'">'
     +onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'top')
     +'<div class="onboarding-list">';
