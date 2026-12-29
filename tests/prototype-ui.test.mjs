@@ -84,6 +84,32 @@ assert(html.includes('else if(_wasCommunity||ownProfileListed())removeFromCommun
 assert(html.includes('function healCommunityVisibility()') && html.includes('healCommunityVisibility();'), 'stuck Community profile self-heals once server scope is known');
 assert(html.includes('Removed from Community. Your progress and private sync are unchanged.'), 'removal confirms progress/private sync untouched');
 assert(html.includes('Switching back to Only Me or Private Groups removes your profile from Community.'), 'FAQ says leaving Community removes the profile');
+// Anonymous explorer is only for Only Me (private): choosing Private Groups
+// or Community with no display name pops up a random display name first
+// (adjective + oceanic creature, nature bug/animal if that name is taken).
+assert(html.includes("if((r.value==='groups'||r.value==='community')&&isAnonymousDisplayName(profile.name))"),
+  'anonymous Groups/Community choice intercepts for random name popup');
+assert(html.includes('promptAnonymousSharingName(r.value,function(){applyShareScope(r.value,_wasCommunity,true)})'),
+  'random name popup applies chosen sharing scope on confirm');
+assert(html.includes('you will be given a random display name'), 'popup tells user they will be given a random display name');
+assert(html.includes('Anonymous explorer is only for Only Me.'), 'popup/FAQ say Anonymous explorer is private only');
+assert(html.includes("promptAnonymousSharingName('community'"), 'manual Community publish also prompts anonymous users');
+{
+  const start = html.indexOf('/* random-display-name:start */');
+  const end = html.indexOf('/* random-display-name:end */');
+  assert(start !== -1 && end > start, 'random display name helpers present');
+  const { randomDisplayName, isAnonymousDisplayName, RANDOM_NAME_OCEAN, RANDOM_NAME_NATURE } =
+    new Function(html.slice(start, end) + ';return {randomDisplayName,isAnonymousDisplayName,RANDOM_NAME_OCEAN,RANDOM_NAME_NATURE};')();
+  const seq = values => { let i = 0; return () => values[i++ % values.length]; };
+  // First adjective + first oceanic creature, like Jared's example.
+  assert.equal(randomDisplayName({}, seq([0, 0])), 'Superb Salmon', 'random name is adjective + oceanic creature');
+  // That oceanic name taken: fall back to a nature bug/animal.
+  assert.equal(randomDisplayName({ 'superb salmon': true }, seq([0, 0, 0, 0])), 'Superb Ladybug',
+    'taken oceanic name falls back to nature bug/animal');
+  assert(RANDOM_NAME_OCEAN.includes('Salmon') && RANDOM_NAME_NATURE.includes('Ladybug'), 'ocean and nature name pools present');
+  assert(isAnonymousDisplayName('') && isAnonymousDisplayName('Anonymous explorer') && !isAnonymousDisplayName('Superb Salmon'),
+    'blank/Anonymous explorer counts as anonymous, generated name does not');
+}
 assert(html.includes('publicSummary:false') && html.includes('dataSharing:false'),
   'opt-ins default off');
 
