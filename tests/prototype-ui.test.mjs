@@ -925,3 +925,19 @@ for (const label of ['Most popular', "Davy\\u2019s favorites", 'What are your in
 assert(html.includes('@keyframes onboarding-davy-grow') && html.includes('@keyframes onboarding-davy-label'),
   'onboarding Davy level-change animation CSS present');
 assert(html.includes('onboardingDavyHtml()'), 'onboarding header uses the animated Davy');
+// Back / Next controls sit at both the top and bottom of each long
+// onboarding step, so Jared never has to scroll the list to continue.
+for (const action of ['to-mark', 'finish', 'interests-next']) {
+  assert.equal((html.match(new RegExp(`onboardingActionsHtml\\('${action}'`, 'g')) || []).length, 2,
+    `onboarding ${action} controls appear at top and bottom`);
+}
+assert(html.includes("onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'top')")
+  && html.includes("onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'bottom')"),
+  'lists step has Back / Next above and below the list');
+assert(html.indexOf("data-onboarding-search") < html.indexOf("'top')")
+  && html.indexOf("'top')") < html.indexOf('<div class="onboarding-list">'),
+  'top Back / Next sits directly above the onboarding list');
+assert(html.includes('el.querySelectorAll(\'[data-onboarding-action="to-mark"]\')'),
+  'both Next buttons enable/disable together with list selection');
+assert(html.includes('el.querySelectorAll(\'[data-onboarding-action="interests-next"]\')'),
+  'both interests Next buttons enable/disable together');
