@@ -852,9 +852,19 @@ for (const label of ['Most popular', "Davy\\u2019s favorites", 'What are your in
   const end = html.indexOf('function onboardingApplyLists', start);
   assert(start > 0 && end > start, 'onboarding packs/interests block found');
   const stubUniverses = index.universes.map(u => ({ id: u.id, name: u.id, domains: [], dimensions: [] }));
-  const ob = new Function('universes', html.slice(start, end)
-    + ';return {ONBOARDING_PACKS,ONBOARDING_INTERESTS,onboardingState,onboardingEligible,'
-    + 'onboardingSetSelected,onboardingSelectedIds,onboardingInterestCatalogs,onboardingCandidateIds};')(stubUniverses);
+  const davyVersions = {
+    baby:{src:'baby_davy.png',label:'Baby Davy',short:'Baby',unlockLevel:1,stage:'Levels 1 to 3'},
+    page:{src:'page_davy.png',label:'Page Davy',short:'Page',unlockLevel:4,stage:'Levels 4 to 10'},
+    squire:{src:'squire_davy.png',label:'Squire Davy',short:'Squire',unlockLevel:11,stage:'Levels 11 to 18'},
+    knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',unlockLevel:19,stage:'Level 19'},
+    mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',unlockLevel:20},
+    music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',unlockLevel:21},
+    pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',unlockLevel:22},
+    king:{src:'king_davy.png',label:'King Davy',short:'King',unlockLevel:23}};
+  const escStub = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const ob = new Function('universes','DAVY_VERSIONS','esc', html.slice(start, end)
+    + ';return {ONBOARDING_PACKS,ONBOARDING_INTERESTS,onboardingState,onboardingEligible,onboardingDavyHtml,'
+    + 'onboardingSetSelected,onboardingSelectedIds,onboardingInterestCatalogs,onboardingCandidateIds};')(stubUniverses, davyVersions, escStub);
   // Eligibility: under 5% only, off/done/viewing hide it, active wizard stays.
   assert.equal(ob.onboardingEligible(0, false, false, false, false), true, 'brand new user gets onboarding');
   assert.equal(ob.onboardingEligible(4.9, false, false, false, false), true, 'under 5% gets onboarding');
@@ -888,4 +898,30 @@ for (const label of ['Most popular', "Davy\\u2019s favorites", 'What are your in
   // Selection keeps only real catalogs.
   ob.onboardingSetSelected(['star-wars', 'not-a-catalog', 'disney']);
   assert.deepEqual(ob.onboardingSelectedIds().sort(), ['disney', 'star-wars'], 'selection drops unknown catalogs');
+  // Onboarding Davy starts as a tiny Baby starfish and animates
+  // through his changing levels, growing as he goes.
+  ob.onboardingState.davyAnimStart = 1000;
+  const davyHtml = ob.onboardingDavyHtml(1000, true);
+  for (const src of ['baby_davy.png','page_davy.png','squire_davy.png','star_knight_header.png',
+                     'mega_knight_davy.png','music_davy.png','pirate_davy.png','king_davy.png'])
+    assert(davyHtml.includes(src), `onboarding Davy cycles through ${src}`);
+  assert(davyHtml.indexOf('baby_davy.png') < davyHtml.indexOf('page_davy.png')
+    && davyHtml.indexOf('page_davy.png') < davyHtml.indexOf('king_davy.png'),
+    'onboarding Davy starts as Baby and grows through the levels in order');
+  assert(davyHtml.includes('--davy-scale:0.48') && davyHtml.includes('--davy-scale:1.04'),
+    'onboarding Davy starts small and grows to full size');
+  assert(davyHtml.includes('animation-delay:0.000s') && davyHtml.includes('animation-delay:1.500s')
+    && davyHtml.includes('animation-delay:10.500s'), 'each Davy form gets its own slot in the loop');
+  for (const label of ['Levels 1 to 3', 'Levels 4 to 10', 'Levels 11 to 18', 'Level 19', 'Level 23'])
+    assert(davyHtml.includes(label), `onboarding Davy label shows ${label}`);
+  // Re-renders keep the phase instead of restarting at Baby.
+  assert(ob.onboardingDavyHtml(2500, true).includes('animation-delay:-1.500s'),
+    'onboarding Davy animation phase survives re-renders');
+  // Animations off / reduced motion: one static Davy, no cycle.
+  const staticHtml = ob.onboardingDavyHtml(1000, false);
+  assert(staticHtml.includes('is-static') && !staticHtml.includes('king_davy.png'),
+    'onboarding Davy is static when animations are off');
 }
+assert(html.includes('@keyframes onboarding-davy-grow') && html.includes('@keyframes onboarding-davy-label'),
+  'onboarding Davy level-change animation CSS present');
+assert(html.includes('onboardingDavyHtml()'), 'onboarding header uses the animated Davy');
