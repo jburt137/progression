@@ -672,7 +672,7 @@ body.davy-drop-open{overflow:hidden}
         <label class="checkline"><input type="checkbox" id="select-all-lists"> <span>Select all lists <span class="muted" id="select-all-lists-count"></span></span></label>
         <label class="checkline"><input type="checkbox" id="select-all-sublists"> <span>Select all sublists (every list) <span class="muted" id="select-all-sublists-count"></span></span></label>
         <label class="checkline"><input type="checkbox" id="pref-show-empty-lists"> <span>Show empty lists / sublists (e.g. Marvel Short Stories)</span></label>
-        <label class="checkline"><input type="checkbox" id="pref-albums-by-song"> <span>Albums by song (tracks) / classical works by movement (parts of the work)</span></label>
+        <label class="checkline"><input type="checkbox" id="pref-albums-by-song"> <span>Albums by song</span></label>
         <label class="checkline"><input type="checkbox" id="pref-books-by-chapter"> <span>Books by chapter (chapter sublist under each book)</span></label>
         <label class="checkline"><input type="checkbox" id="pref-tv-by-episode"> <span>TV / Streaming by episode (seasons &amp; episodes from TVmaze)</span></label>
         <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
@@ -724,7 +724,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       </details>
       <details class="setsec" id="settings-api-list-add">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
-        <p class="muted">Search public APIs for every category - movies, TV series, books, comics, short stories, video games, board games, albums, scripture, plays, and places - and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes expand by episode; albums expand by song (their tracks), while classical works expand by movement (parts of the work, e.g. Bolero) - both with the toggle in List Controls.</p>
+        <p class="muted">Search public APIs for every category - movies, TV series, books, comics, short stories, video games, board games, albums, scripture, plays, and places - and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes expand by episode and albums expand by song, both with the toggle in List Controls.</p>
         <p><select id="api-add-source" aria-label="API source">
           <option value="movie">Movies (Wikidata)</option>
           <option value="tv">TV / Streaming (TVmaze)</option>
@@ -1670,7 +1670,7 @@ function displayDimensions(u){
    Results cache in localStorage, so each album/work is fetched once;
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
-var MB_CACHE_KEY='progression-musicbrainz-tracks-v6'; /* v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
+var MB_CACHE_KEY='progression-musicbrainz-tracks-v7'; /* v7: drop not-founds cached before plain albums got an Apple Music fallback (Armstrong Greatest Hits stuck on Could not load); v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
 var MB_USER_AGENT='Progression/0.1.9 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
@@ -1764,15 +1764,15 @@ function mbPickRelease(releases,year){
    itself - most artist catalogs (Armstrong, Adele...) use it for
    plain albums; classical ones are caught by domain/genre above. */
 function entryMusicKind(u,dim,e){
-  if(e&&Array.isArray(e.movements))return{kind:'movements',reason:'contributed movements'};
+  if(e&&Array.isArray(e.movements))return{kind:'movements',reason:'contributed songs'};
   if(e&&(e.type==='work'||e.type==='classical'))return{kind:'movements',reason:'classical work'};
   var genre=String((e&&e.genre)||'').toLowerCase();
-  if(/classical|opera/.test(genre))return{kind:'movements',reason:'classical genre: parts of the work'};
-  if(genre)return{kind:'songs',reason:'non-classical genre: album tracks'};
-  if(u&&(u.domains||[]).indexOf('music-classical')!==-1)return{kind:'movements',reason:'classical catalog: parts of the work'};
+  if(/classical|opera/.test(genre))return{kind:'movements',reason:'classical genre'};
+  if(genre)return{kind:'songs',reason:'non-classical genre'};
+  if(u&&(u.domains||[]).indexOf('music-classical')!==-1)return{kind:'movements',reason:'classical catalog'};
   var dimName=String((dim&&dim.name)||'').toLowerCase();
   if(dimName==='works')return{kind:'movements',reason:'works sublist'};
-  return{kind:'songs',reason:'album recording: its tracks'};
+  return{kind:'songs',reason:'album recording'};
 }
 function isClassicalCatalog(u,dim,e){return entryMusicKind(u,dim,e).kind==='movements'}
 function mbNormalizeTitle(t){return String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')}
@@ -2165,6 +2165,63 @@ function mbAppleSingle(composerName,album,canonical,spaced,headers,openOpus){
   }
   return search(0);
 }
+
+/* Plain-album songs from Apple Music/iTunes Search (no key), the
+   fallback when MusicBrainz is busy (503) or has no match: Armstrong
+   Greatest Hits showed "Could not load songs from MusicBrainz" with
+   no second source, unlike classical. Accepted only when artist and
+   album title both match; ids use the MusicBrainz slug-disc-position
+   shape so check-offs survive switching source. */
+function mbAppleAlbum(artist,album,year,spaced,headers){
+  function itunes(path){
+    return spaced('https://itunes.apple.com'+path+'&country=US',headers)
+      .then(function(res){return res.ok?res.json():null}).catch(function(){return null});
+  }
+  function score(a){
+    if(!a||!a.collectionId)return -1;
+    var artistSim=mbTitleSimilarity(a.artistName||'',artist);
+    var albumSim=mbTitleSimilarity(a.collectionName||'',album);
+    if(artistSim<0.5||albumSim<0.5)return -1;
+    var sc=artistSim*2+albumSim*3;
+    var y=Number(String(a.releaseDate||'').slice(0,4))||null;
+    if(year&&y===Number(year))sc+=1;
+    if(a.trackCount)sc+=Math.min(a.trackCount,30)/100;
+    return sc;
+  }
+  return itunes('/search?term='+encodeURIComponent(artist+' '+album)+
+    '&entity=album&media=music&limit=25').then(function(data){
+    var candidates=[];
+    ((data&&data.results)||[]).forEach(function(a){
+      var sc=score(a); if(sc>=0)candidates.push({album:a,score:sc});
+    });
+    candidates.sort(function(a,b){return b.score-a.score});
+    var chain=Promise.resolve(null);
+    candidates.slice(0,4).forEach(function(c){
+      chain=chain.then(function(found){
+        if(found)return found;
+        return itunes('/lookup?id='+encodeURIComponent(c.album.collectionId)+
+          '&entity=song&limit=200').then(function(lookup){
+          var raw=((lookup&&lookup.results)||[]).filter(function(r){
+            return r&&r.wrapperType==='track'&&r.trackName;
+          }).sort(function(a,b){
+            return ((Number(a.discNumber)||1)-(Number(b.discNumber)||1))||
+              ((Number(a.trackNumber)||0)-(Number(b.trackNumber)||0));
+          });
+          if(!raw.length)return null;
+          var tracks=raw.map(function(r,i){
+            var disc=Number(r.discNumber)||1,pos=Number(r.trackNumber)||i+1;
+            return {id:mbSlug(r.trackName)+'-'+disc+'-'+pos,title:r.trackName,
+              position:pos,disc:disc,lengthMs:Number(r.trackTimeMillis)||null};
+          });
+          return {ok:true,source:'Apple Music',
+            sourceUrl:c.album.collectionViewUrl||'https://music.apple.com/',
+            artist:artist,album:c.album.collectionName||album,tracks:tracks};
+        });
+      });
+    });
+    return chain;
+  });
+}
 /* Serial queue spacing every MusicBrainz-bound request ~1.1s apart,
    per MusicBrainz rate-limit etiquette. opts: {fetchFn,intervalMs,
    proxyBase} exist for tests. Resolves {tracks,releaseId,sourceUrl}
@@ -2332,6 +2389,16 @@ function mbFetchTracks(artist,album,year,opts){
     if(kind==='classical')return directClassical();
     var q='release:"'+album.replace(/"/g,'')+'" AND artist:"'+artist.replace(/"/g,'')+'"';
     var headers={'User-Agent':MB_USER_AGENT,Accept:'application/json'};
+    return directAlbumMb(q,headers).then(function(result){
+      if(result&&!result.notFound)return result;
+      return mbAppleAlbum(artist,album,year,spaced,headers)
+        .then(function(apple){return apple||result});
+    },function(err){
+      return mbAppleAlbum(artist,album,year,spaced,headers)
+        .then(function(apple){if(apple)return apple;throw err});
+    });
+  }
+  function directAlbumMb(q,headers){
     return spaced('https://musicbrainz.org/ws/2/release/?query='+encodeURIComponent(q)+'&fmt=json&limit=10',headers)
       .then(function(res){if(!res.ok)throw new Error('MusicBrainz search '+res.status);return res.json()})
       .then(function(search){
@@ -2347,15 +2414,14 @@ function mbFetchTracks(artist,album,year,opts){
       });
   }
   if(!proxyBase)return direct();
-  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=6'; /* v6 busts CDN-cached constituent-only fallbacks */
+  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=7'; /* v7 busts CDN cache after Apple album fallback */
   return spaced(url,{Accept:'application/json'}).then(function(res){
     /* Classical proxy 404 is not proof of absence: Apple/iTunes
        rate-limits Cloudflare's shared egress IPs, so the dedicated-
        album lookup fails server-side for big works (St John Passion)
        while the same lookup from this browser succeeds. Retry the
        whole classical flow direct before caching a not-found. */
-    if(res.status===404&&kind==='classical')return direct();
-    if(res.status===404)return {notFound:true,tracks:[]};
+    if(res.status===404)return direct();
     if(!res.ok)throw new Error('proxy '+res.status);
     return res.json();
   }).then(function(data){
@@ -2378,7 +2444,7 @@ function mbFetchTracks(artist,album,year,opts){
     /* Local preview / no Pages Function: go direct to MusicBrainz.
        (Browsers ignore the User-Agent header; the proxy is the
        etiquette-correct path in production.) */
-    if(err&&/proxy (404|405|501)/.test(err.message)||err instanceof TypeError||(kind==='classical'&&err&&/proxy 502/.test(err.message)))return direct();
+    if(err&&/proxy (404|405|501|502)/.test(err.message)||err instanceof TypeError)return direct();
     throw err;
   });
 }
@@ -2386,8 +2452,8 @@ function mbLoadSongs(details){
   if(!details||details.dataset.mbState==='loading'||details.dataset.mbState==='done')return;
   var artist=details.dataset.mbArtist,album=details.dataset.mbAlbum;
   var kind=details.dataset.mbKind==='classical'?'movements':'songs';
-  var noun=kind==='movements'?'movements':'songs';
-  var from=kind==='movements'?'Open Opus / MusicBrainz / Apple Music':'MusicBrainz';
+  var noun='songs'; /* UI always says Songs; movements stay under the hood */
+  var from=kind==='movements'?'Open Opus / MusicBrainz / Apple Music':'MusicBrainz / Apple Music';
   var year=details.dataset.mbYear?Number(details.dataset.mbYear):null;
   var base=details.dataset.sublistKey;
   var status=details.querySelector('[data-mb-status]');
@@ -2422,9 +2488,7 @@ function mbTrackLength(ms){
 }
 function mbSongsBodyHtml(base,cached,kind){
   if(!cached||!cached.tracks||!cached.tracks.length)
-    return '<p class="empty" data-mb-status>'+(kind==='movements'
-      ?'No movements found for this work yet.'
-      :'No tracklist found on MusicBrainz for this album yet.')+'</p>';
+    return '<p class="empty" data-mb-status>No songs found for this album yet.</p>';
   var multiDisc=cached.tracks.some(function(c){return c.disc>1});
   var list='<ul>'+cached.tracks.map(function(c){
       var k=base+'/'+c.id;
@@ -2432,7 +2496,7 @@ function mbSongsBodyHtml(base,cached,kind){
       return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+(c.title||c.id))+'</label></div><span class="year">'+esc(mbTrackLength(c.lengthMs))+'</span></li>';
     }).join('')+'</ul>';
   var sourceName=cached.source||'MusicBrainz';
-  var credit='<p class="muted" style="margin:4px 0 0">'+(kind==='movements'?'Movements':'Tracklist')+': '+
+  var credit='<p class="muted" style="margin:4px 0 0">Songs: '+
     (cached.sourceUrl?'<a href="'+esc(cached.sourceUrl)+'" target="_blank" rel="noopener">'+esc(sourceName)+'</a>':esc(sourceName))+
     (cached.openOpus&&cached.openOpus.work&&sourceName!=='Open Opus'?' \u00b7 work identified via Open Opus':'')+'</p>';
   return list+credit;
@@ -2625,7 +2689,7 @@ function entrySublist(u,dim,e){
   var kind=null,label='',items=null;
   var dimId=e._dimId||dim.id;
   var music=(Array.isArray(e.movements)||Array.isArray(e.tracks)||e.type==='album'||e.type==='work'||/album/.test(dimId))?entryMusicKind(u,dim,e):null;
-  if(music){kind=music.kind;label=kind==='movements'?'Movements':'Songs';items=kind==='movements'?(e.movements||e.tracks):e.tracks}
+  if(music){kind=music.kind;label='Songs'; /* all songs on the UI, movements under the hood */items=kind==='movements'?(e.movements||e.tracks):e.tracks}
   else if(Array.isArray(e.episodes)||isTvSeries(dim,e)){kind='episodes';label='Episodes';items=e.episodes}
   else if(Array.isArray(e.chapters)||e.type==='book'||dim.id==='books'||e._dimId==='books'){kind='chapters';label='Chapters';items=e.chapters}
   else if(Array.isArray(e.subitems)){kind='subitems';label='Sublist';items=e.subitems}
@@ -2655,9 +2719,7 @@ function entrySublistHtml(u,dim,e){
   if((sub.kind==='songs'||sub.kind==='movements')&&sub.musicbrainz==='pending'){
     var aa=mbArtistAlbum(u,e,sub.kind);
     attrs+=' data-mb-artist="'+esc(aa.artist)+'" data-mb-album="'+esc(aa.album)+'"'+(aa.year?' data-mb-year="'+esc(aa.year)+'"':'')+(sub.kind==='movements'?' data-mb-kind="classical"':'');
-    body='<div data-mb-body><p class="empty" data-mb-status>'+(sub.kind==='movements'
-      ?'Expand to load movements (parts of the classical work, not album tracks)\u2026'
-      :'Expand to load songs (tracks of this album recording) from MusicBrainz\u2026')+'</p></div>';
+    body='<div data-mb-body><p class="empty" data-mb-status>Expand to load songs\u2026</p></div>';
   }else if((sub.kind==='songs'||sub.kind==='movements')&&sub.musicbrainz){
     body='<div data-mb-body>'+mbSongsBodyHtml(base,sub.musicbrainz,sub.kind)+'</div>';
   }else if(sub.kind==='episodes'&&sub.tvmaze==='pending'){
@@ -3834,7 +3896,7 @@ function renderProfileCard(st,badges){
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
     +nextPinHtml
     +(viewingOther?'':'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div>')
-    +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, movements, and chapters add bonus XP. Tap Davy.</p></details>';
+    +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><span class="profile-head">'+photoHtml
     +'<span class="profile-head-text"><span class="profile-head-name">'+esc(whoName)+'</span>'
@@ -5602,8 +5664,8 @@ document.getElementById('dims').addEventListener('click',function(ev){
   else{sortState={dim:dk,col:col,dir:1}}
   render();
 });
-/* Albums by song / works by movement: expanding a Songs or
-   Movements sublist lazily loads it (cached after first load);
+/* Albums by song: expanding a Songs sublist lazily loads it
+   (cached after first load);
    open sublists stay open across re-renders, e.g. after checking. */
 document.getElementById('dims').addEventListener('toggle',function(ev){
   var d=ev.target.closest?ev.target.closest('details.sublist[data-sublist-key]'):null;
@@ -6567,7 +6629,7 @@ function sublistControlsHtml(u){
   var rows=dims.map(function(d){
     var n=(d.entries||[]).length;
     var extra='';
-    if(d.id==='albums')extra=' <span class="muted">(albums by song / works by movement: '+(prefs.albumsBySong?'on':'off, toggle above')+')</span>';
+    if(d.id==='albums')extra=' <span class="muted">(albums by song: '+(prefs.albumsBySong?'on':'off, toggle above')+')</span>';
     if(d.id==='books')extra=' <span class="muted">(books by chapter: '+(prefs.booksByChapter?'on':'off, toggle above')+')</span>';
     if(d.id==='tv'||d.id==='tv-streaming')extra=' <span class="muted">(by episode: '+(prefs.tvByEpisode?'on':'off, toggle above')+')</span>';
     return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-sublist="'+esc(u.id+'/'+d.id)+'" '+(dimEnabled(u.id,d.id)?'checked':'')+'> <span>'+esc(d.name)+' <span class="muted">· '+n+' items'+(n?'':' (empty)')+'</span>'+extra+'</span></label>';
