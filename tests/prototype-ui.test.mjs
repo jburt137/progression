@@ -357,7 +357,8 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert(davy1.level>1 && davy1.toNext>0 && davy1.quest.includes('grow Rhythm'),
     'level, XP-to-next, and weakest-stat quest');
   assert(card.includes('Davy companion') && card.includes('data-davy-companion') &&
-    card.includes('Mind Lv') && card.includes('Heart Lv') && card.includes('Rhythm Lv') &&
+    card.includes('Mind Level') && card.includes('Heart Level') && card.includes('Rhythm Level') &&
+    !card.includes(' Lv ') &&
     card.includes('Intelligence / Mana') && card.includes('Stamina / Story') &&
     card.includes('Speed / Mood') && card.includes('Next quest:') &&
     html.includes("closest('[data-davy-companion]')") && html.includes('playSelected(b)'),
