@@ -508,3 +508,10 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert.equal(move(list, 1, 'nope'), -1, 'invalid number rejected');
   assert.deepEqual(list, ['LOTR','Bible','Marvel','Star Wars'], 'invalid leaves order unchanged');
 }
+
+// New account defaults: Star Wars start, default lists, anonymous, zero progress.
+assert(html.includes("u.id==='star-wars'})?'star-wars'"), 'new users start on Star Wars');
+assert(html.includes('defaults only for new users; never clobber'), 'chosen lists not clobbered by order version');
+assert(!html.includes('enabledCatalogs.length<5'), 'chosen set of fewer than 5 lists stays chosen');
+assert(html.includes('new account = fresh defaults'), 'account switch resets to fresh defaults');
+assert(html.includes("profile={name:'',city:'',region:'',storeInfo:false}"), 'anonymous profile by default');

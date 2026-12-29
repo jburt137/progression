@@ -44,6 +44,22 @@ assert.equal(pickShow(trekSearch, 'Star Trek: The Original Series', 1987), null,
 assert.equal(pickShow(trekSearch, 'Star Trek: The Next Generation', 1987).id, 633);
 assert.equal(pickShow(trekSearch, 'Daredevil', 2016), null, 'no fuzzy substitution');
 
+// Clone Wars 2003 vs The Clone Wars 2008 are distinct exact matches.
+{
+  const cloneSearch = [
+    { score: 0.9, show: { id: 1259, name: 'Star Wars: Clone Wars', premiered: '2003-11-07' } },
+    { score: 0.95, show: { id: 563, name: 'Star Wars: The Clone Wars', premiered: '2008-10-03' } },
+  ];
+  assert.equal(pickShow(cloneSearch, 'Star Wars: Clone Wars', 2003).id, 1259);
+  assert.equal(pickShow(cloneSearch, 'Star Wars: The Clone Wars', 2008).id, 563);
+  const eps2003 = normalizeEpisodes([
+    { id: 1, name: 'Chapter I', season: 1, number: 1, type: 'regular', airdate: '2003-11-07' },
+    { id: 25, name: 'Chapter XXV', season: 3, number: 5, type: 'regular', airdate: '2005-03-25' },
+  ], null, 2003, '2026-12-28');
+  assert.deepEqual(eps2003.map(e => [e.season, e.number]), [[1, 1], [3, 5]],
+    '2003 micro-series keeps its seasons');
+}
+
 // Normalization: specials, unaired dropped, stable ids, season filter.
 {
   const eps = normalizeEpisodes(trekEpisodes, null, 1966, '2026-12-28');
@@ -164,6 +180,22 @@ const trek = { id: 'star-trek', name: 'Star Trek', dimensions: [
     'episode numbering and specials labeled');
   assert(rendered.includes('1 / 3') && rendered.includes('checked'), 'episode progress counted');
   assert(rendered.includes('>TVmaze</a>'), 'TVmaze credit link shown');
+  // Season select-all: one checkbox per season group; partial season is
+  // indeterminate, untouched season unchecked, full season checked.
+  assert.equal((rendered.match(/data-season-all=/g) || []).length, 2,
+    'one select-all checkbox per season');
+  assert(rendered.includes('data-season="1"  data-indeterminate="1"') &&
+    rendered.includes('aria-label="Select all Season 1 episodes"'),
+    'partial season select-all is indeterminate');
+  assert(rendered.includes('data-season="3"  aria-label="Select all Season 3 episodes"'),
+    'untouched season select-all unchecked');
+  const hFull = runClient({ tvByEpisode: true }, { 'x/tv/y/s1e1-a': 1 }, {});
+  assert(hFull.tvEpisodesBodyHtml('x/tv/y', { episodes: [
+    { id: 's1e1-a', title: 'A', season: 1, number: 1, airdate: '2000-01-01' },
+  ] }).includes('data-season="1" checked'), 'full season select-all checked');
+  assert(html.includes("seasonAll.closest('[data-season-group]')") &&
+    html.includes("group.querySelectorAll('input[type=checkbox][data-k]')"),
+    'season checkbox toggles only its season group episodes');
   assert.deepEqual(h.tvParseShow('Daredevil S1'), { query: 'Daredevil', season: 1 });
 }
 

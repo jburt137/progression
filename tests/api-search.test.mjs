@@ -111,6 +111,10 @@ const slugify = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').r
 const universes = [
   { id: 'disney', name: 'Disney', domains: ['saga-progress'],
     dimensions: [{ id: 'movies', name: 'Movies', entries: [{ title: 'Fantasia', year: 1940 }] }] },
+  { id: 'star-wars', name: 'Star Wars', domains: ['saga-progress'],
+    dimensions: [{ id: 'tv', name: 'TV / Streaming', entries: [
+      { title: 'Star Wars: Clone Wars', year: 2003, type: 'tv' },
+      { title: 'Star Wars: The Clone Wars', year: 2008, type: 'tv' }] }] },
   { id: 'beatles', name: 'Beatles', domains: ['music-rock'],
     dimensions: [{ id: 'albums', name: 'Albums', entries: [{ title: 'Abbey Road', year: 1969 }] }] },
   { id: 'custom-x', name: 'Donald Duck', custom: true, dimensions: [] },
@@ -136,6 +140,23 @@ assert.equal(helpers.apiAddRecommendCatalogs('abbey road',
   [{ title: 'Abbey Road', artist: 'Beatles', type: 'album' }])[0].id, 'beatles');
 assert.deepEqual(helpers.apiAddRecommendCatalogs('zzzz unknown thing', []), []);
 
+// Clone Wars: both series already live in Star Wars, so dedupe blocks
+// re-adding; Star Wars must outrank Disney, whose only signal was the
+// "Disney+" network subtitle (subtitles are not franchise hints).
+{
+  const cloneRecs = helpers.apiAddRecommendCatalogs('clon wars', [
+    { title: 'Star Wars: Clone Wars', year: 2003, type: 'tv', subtitle: 'Cartoon Network · Ended' },
+    { title: 'Star Wars: The Clone Wars', year: 2008, type: 'tv', subtitle: 'Disney+ · Ended' },
+  ]);
+  assert.equal(cloneRecs[0].id, 'star-wars', 'Clone Wars recommends Star Wars first');
+  assert.equal(cloneRecs[0].allAlready, true, 'both Clone Wars series already listed');
+  assert.equal(cloneRecs[0].alreadyListed, 2);
+  assert.ok(!cloneRecs.some(r => r.id === 'disney'), 'Disney+ subtitle does not recommend Disney');
+  for (const needle of ['data-api-enable-episodes', 'Turn on episodes',
+    'will not add duplicates', 'expand <strong>Episodes</strong>'])
+    assert.ok(html.includes(needle), 'index.html missing ' + needle);
+}
+
 // Choosing the catalog stores a local overlay merged into Disney;
 // the shared catalog gains a TV / Streaming sublist locally, deduped.
 const overlay = helpers.apiAddCatalogOverlay(universes[0], 'tv');
@@ -145,7 +166,7 @@ helpers.applyCustomList(overlay);
 helpers.applyCustomList(overlay); // reload / re-apply must not duplicate
 const disneyTv = universes[0].dimensions.find(d => d.name === 'TV / Streaming');
 assert.equal(disneyTv.entries.filter(e => e.title === 'Donald Duck').length, 1);
-assert.equal(universes.length, 3, 'overlay is not its own catalog tile');
+assert.equal(universes.length, 4, 'overlay is not its own catalog tile');
 for (const needle of ['api-add-recommend', 'catalog:', 'extendsCatalog', 'titleCaseListName',
   'Keep as its own list', 'recommended existing catalog'])
   assert.ok(html.includes(needle), 'index.html missing ' + needle);
