@@ -831,3 +831,61 @@ assert(html.includes("r.artist+' - '+r.title"), 'API album titles use plain hyph
   assert.equal(plainDashes(null), '', 'plainDashes handles null');
 }
 assert(html.includes('o.textContent=plainDashes(d.name)'), 'domain names normalized in dropdown');
+
+// Onboarding: tile below Current Profile for users under 5% overall,
+// off switches in Settings and on the tile, popular / Davy's favorites /
+// interests wizard / pick-my-own paths, detailed list + item marking.
+assert(html.includes('<div id="profilecard"></div>\n  <div id="onboarding-tile" hidden></div>'),
+  'onboarding tile sits directly below the profile tile in the page');
+assert(html.includes('prof.parentNode.insertBefore(ob,prof.nextSibling)'),
+  'placeTiles keeps onboarding directly below the profile tile on the main page');
+assert(html.includes('id="settings-onboarding"') && html.includes('id="pref-onboarding"'),
+  'onboarding can be turned off in Settings');
+assert(html.includes('data-onboarding-off') && html.includes('Turn off onboarding'),
+  'onboarding tile has its own turn-off checkbox');
+assert(html.includes("onboardingOff:false,onboardingDone:false"), 'onboarding on by default for new users');
+for (const label of ['Most popular', "Davy\\u2019s favorites", 'What are your interests?', 'Pick my own lists',
+                     'Mark what you have already done', 'Finish onboarding'])
+  assert(html.includes(label), `onboarding wizard shows: ${label}`);
+{
+  const start = html.indexOf('var ONBOARDING_PACKS=');
+  const end = html.indexOf('function onboardingApplyLists', start);
+  assert(start > 0 && end > start, 'onboarding packs/interests block found');
+  const stubUniverses = index.universes.map(u => ({ id: u.id, name: u.id, domains: [], dimensions: [] }));
+  const ob = new Function('universes', html.slice(start, end)
+    + ';return {ONBOARDING_PACKS,ONBOARDING_INTERESTS,onboardingState,onboardingEligible,'
+    + 'onboardingSetSelected,onboardingSelectedIds,onboardingInterestCatalogs,onboardingCandidateIds};')(stubUniverses);
+  // Eligibility: under 5% only, off/done/viewing hide it, active wizard stays.
+  assert.equal(ob.onboardingEligible(0, false, false, false, false), true, 'brand new user gets onboarding');
+  assert.equal(ob.onboardingEligible(4.9, false, false, false, false), true, 'under 5% gets onboarding');
+  assert.equal(ob.onboardingEligible(5, false, false, false, false), false, 'at 5% onboarding hides');
+  assert.equal(ob.onboardingEligible(42, false, false, false, false), false, 'over 5% no onboarding');
+  assert.equal(ob.onboardingEligible(0, true, false, false, false), false, 'turned off hides onboarding');
+  assert.equal(ob.onboardingEligible(0, false, true, false, false), false, 'finished onboarding hides');
+  assert.equal(ob.onboardingEligible(0, false, false, true, false), false, 'viewing another profile hides onboarding');
+  assert.equal(ob.onboardingEligible(9, false, false, false, true), true, 'open wizard does not vanish crossing 5%');
+  // Every pack/interest catalog id is a real catalog.
+  const known = new Set(index.universes.map(u => u.id));
+  for (const pack of Object.values(ob.ONBOARDING_PACKS))
+    for (const id of pack.catalogs) assert(known.has(id), `pack catalog exists: ${id}`);
+  for (const it of ob.ONBOARDING_INTERESTS)
+    for (const id of it.catalogs) assert(known.has(id), `interest catalog exists: ${id}`);
+  assert(ob.ONBOARDING_PACKS.popular.catalogs.includes('star-wars')
+    && ob.ONBOARDING_PACKS.popular.catalogs.includes('marvel'), 'popular pack leads with Star Wars and Marvel');
+  assert(ob.ONBOARDING_PACKS.davy.catalogs.includes('studio-ghibli')
+    && ob.ONBOARDING_PACKS.davy.catalogs.includes('national-parks'), "Davy's favorites are his own picks");
+  // Interests wizard maps interests to deduped lists.
+  const fromInterests = ob.onboardingInterestCatalogs({ tv: true, family: true });
+  assert(fromInterests.includes('friends') && fromInterests.includes('disney') && fromInterests.includes('pixar'),
+    'TV + family interests line up matching lists');
+  assert.equal(fromInterests.length, new Set(fromInterests).size, 'interest lists are deduped');
+  assert.deepEqual(ob.onboardingInterestCatalogs({}), [], 'no interests, no lists yet');
+  // Candidate lists per path; own = every catalog (detailed level).
+  ob.onboardingState.path = 'popular';
+  assert.deepEqual(ob.onboardingCandidateIds(), ob.ONBOARDING_PACKS.popular.catalogs, 'popular path candidates');
+  ob.onboardingState.path = 'own';
+  assert.equal(ob.onboardingCandidateIds().length, index.universes.length, 'pick-my-own shows every list');
+  // Selection keeps only real catalogs.
+  ob.onboardingSetSelected(['star-wars', 'not-a-catalog', 'disney']);
+  assert.deepEqual(ob.onboardingSelectedIds().sort(), ['disney', 'star-wars'], 'selection drops unknown catalogs');
+}
