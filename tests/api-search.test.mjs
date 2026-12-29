@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { normalizeTv, normalizeAlbums, normalizeBooks, onRequestGet }
+import { normalizeTv, normalizeAlbums, normalizeBooks, normalizeBoardGames,
+  normalizeWikidataBoardGames, onRequestGet }
   from '../functions/api/api-search.js';
 
 const tv = normalizeTv([{ show: { id: 490, name: 'Star Trek', premiered: '1966-09-08',
@@ -18,6 +19,66 @@ const bk = normalizeBooks({ docs: [{ key: '/works/OL1W', title: 'Dune',
   author_name: ['Frank Herbert'], first_publish_year: 1965 }] });
 assert.deepEqual([bk[0].title, bk[0].year, bk[0].type], ['Dune', 1965, 'book']);
 
+const bg = normalizeBoardGames({ data: [
+  { id: 'u1', slug: 'catan', name: 'Catan', kind: 'game', yearPublished: 1995,
+    players: { min: 3, max: 4 } },
+  { id: 'u2', slug: 'seafarers', name: 'Seafarers of Catan', kind: 'expansion',
+    yearPublished: 1997, players: { min: 3, max: 4 } },
+  { name: null } ] });
+assert.equal(bg.length, 2);
+assert.deepEqual([bg[0].id, bg[0].title, bg[0].year, bg[0].type],
+  ['bgdb-catan', 'Catan', 1995, 'board game']);
+assert.ok(bg[0].subtitle.includes('3\u20134 players'), bg[0].subtitle);
+assert.ok(bg[1].subtitle.startsWith('Expansion'), bg[1].subtitle);
+
+const wd = normalizeWikidataBoardGames({ results: { bindings: [
+  { item: { value: 'http://www.wikidata.org/entity/Q1' },
+    itemLabel: { value: 'Catan Dice Game' }, year: { value: '2007' } },
+  { item: { value: 'http://www.wikidata.org/entity/Q17271' },
+    itemLabel: { value: 'Catan' }, year: { value: '1995' } },
+  { item: { value: 'http://www.wikidata.org/entity/Q17271' },
+    itemLabel: { value: 'Catan' }, year: { value: '1995' } } ] } }, 'Catan');
+assert.equal(wd.length, 2, 'wikidata deduped by QID');
+assert.deepEqual([wd[0].id, wd[0].title, wd[0].year, wd[0].type],
+  ['wikidata-Q17271', 'Catan', 1995, 'board game'], 'exact title boosted first');
+
+// Board games: primary success credited; primary failure falls back to Wikidata.
+const realFetch = globalThis.fetch;
+try {
+  globalThis.fetch = async url => {
+    assert.ok(String(url).includes('api.theboardgamedb.com'), url);
+    return new Response(JSON.stringify({ data: [{ slug: 'catan', name: 'Catan',
+      kind: 'game', yearPublished: 1995, players: { min: 3, max: 4 } }] }),
+      { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  let r = await onRequestGet({ request: new Request(
+    'https://x/api/api-search?source=boardgame&q=Catan') });
+  assert.equal(r.status, 200);
+  let body = await r.json();
+  assert.equal(body.credit, 'The Board Game Database');
+  assert.equal(body.results[0].title, 'Catan');
+
+  const seen = [];
+  globalThis.fetch = async url => {
+    seen.push(String(url));
+    if (String(url).includes('theboardgamedb'))
+      return new Response('down', { status: 500 });
+    assert.ok(String(url).includes('query.wikidata.org'), url);
+    assert.ok(decodeURIComponent(String(url)).includes('haswbstatement:P2339'));
+    return new Response(JSON.stringify({ results: { bindings: [
+      { item: { value: 'http://www.wikidata.org/entity/Q17271' },
+        itemLabel: { value: 'The Settlers of Catan' }, year: { value: '1995' } } ] } }),
+      { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  r = await onRequestGet({ request: new Request(
+    'https://x/api/api-search?source=boardgame&q=Catan') });
+  assert.equal(r.status, 200);
+  body = await r.json();
+  assert.equal(seen.length, 2, 'primary tried, then fallback');
+  assert.equal(body.credit, 'Wikidata');
+  assert.equal(body.results[0].type, 'board game');
+} finally { globalThis.fetch = realFetch; }
+
 // Bad params rejected without upstream call.
 let res = await onRequestGet({ request: new Request('https://x/api/api-search?source=nope&q=ab') });
 assert.equal(res.status, 400);
@@ -27,7 +88,8 @@ assert.equal(res.status, 400);
 // Client wiring present.
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 for (const needle of ['API List Add', 'api-add-source', 'api-add-search', 'api-add-add',
-  '/api/api-search?source=', 'apiAddBuildList', 'apiAddAppend'])
+  '/api/api-search?source=', 'apiAddBuildList', 'apiAddAppend',
+  'value="boardgame"', 'Board games (The Board Game Database)', 'board-games-progress'])
   assert.ok(html.includes(needle), 'index.html missing ' + needle);
 console.log('api-search tests passed');
 
@@ -58,7 +120,7 @@ const helpers = new Function('slugify', 'universes', 'DATA',
    extractFn('apiAddNorm'), extractFn('apiAddRecommendCatalogs'),
    extractFn('apiAddDimName'), extractFn('apiAddDomain'), extractFn('apiAddEntry'),
    extractFn('apiAddBuildList'), extractFn('apiAddCatalogOverlay'), extractFn('apiAddAppend'),
-  ].join('\n') + ';return {titleCaseListName,applyCustomList,apiAddRecommendCatalogs,apiAddBuildList,apiAddCatalogOverlay,apiAddAppend};'
+  ].join('\n') + ';return {titleCaseListName,applyCustomList,apiAddRecommendCatalogs,apiAddBuildList,apiAddCatalogOverlay,apiAddAppend,apiAddDimName,apiAddDomain};'
 )(slugify, universes, { universes });
 
 assert.equal(helpers.titleCaseListName('donald duck'), 'Donald Duck');
@@ -87,4 +149,13 @@ assert.equal(universes.length, 3, 'overlay is not its own catalog tile');
 for (const needle of ['api-add-recommend', 'catalog:', 'extendsCatalog', 'titleCaseListName',
   'Keep as its own list', 'recommended existing catalog'])
   assert.ok(html.includes(needle), 'index.html missing ' + needle);
+const bgList = helpers.apiAddBuildList('my board games', 'boardgame',
+  [{ id: 'bgdb-catan', title: 'Catan', year: 1995, type: 'board game' }]);
+assert.equal(bgList.name, 'My Board Games');
+assert.deepEqual(bgList.domains, ['board-games-progress']);
+assert.equal(bgList.dimensions[0].name, 'Games');
+assert.equal(bgList.dimensions[0].id, 'games');
+assert.equal(bgList.dimensions[0].entries[0].type, 'board game');
+assert.equal(helpers.apiAddDimName('boardgame'), 'Games');
+assert.equal(helpers.apiAddDomain('boardgame'), 'board-games-progress');
 console.log('api-search title-case/recommend tests passed');
