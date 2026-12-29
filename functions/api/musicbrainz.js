@@ -391,13 +391,24 @@ async function expandConstituents(constituents, composerName, minIntervalMs) {
    tracks than constituents. Tracks belonging to other catalog
    numbers are dropped. Returns {album, tracks} or null. */
 async function itunesFetch(path) {
-  try {
-    const res = await fetch(ITUNES_BASE + path, {
-      headers: { 'user-agent': MB_USER_AGENT, accept: 'application/json' }
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (err) { return null; }
+  /* country=US pins the storefront (Cloudflare egress lands in
+     arbitrary countries, and some storefronts lack these albums).
+     Apple rate-limits shared datacenter IPs (~20 calls/min), which
+     is why big classical works 404d on dev while working locally;
+     one retry with a browser UA, then give up -- the client retries
+     the whole lookup direct from the user's browser on our 404. */
+  const url = ITUNES_BASE + path + (path.includes('?') ? '&' : '?') + 'country=US';
+  for (const ua of [MB_USER_AGENT,
+      'Mozilla/5.0 (compatible; Progression/0.1.3; +https://progressionapp.pages.dev/)']) {
+    try {
+      const res = await fetch(url, {
+        headers: { 'user-agent': ua, accept: 'application/json' }
+      });
+      if (res.ok) return await res.json();
+      if (res.status !== 403 && res.status !== 429) return null;
+    } catch (err) { return null; }
+  }
+  return null;
 }
 function trackCatalogNumber(title) {
   const m = String(title || '').match(/\b(?:bwv|op|k|hob|d|rv|hwv)\.?\s*(\d+)/i);
@@ -813,14 +824,26 @@ async function classicalMovements(artist, title, year, minIntervalMs) {
   if (canonicalTitle !== title || composerName !== artist) {
     queries.push('work:' + luceneQuote(title) + ' AND artist:' + luceneQuote(artist));
   }
+  /* Catalog-number search finds the entity that actually carries
+     parts (Johannes-Passion, BWV 245) when title searches only find
+     a same-named work with no parts attached. */
+  const wantedKey = catalogKey(canonicalTitle) || catalogKey(title);
+  if (wantedKey) queries.push('work:' + luceneQuote(catalogLabel(wantedKey)));
+  /* Accumulate across queries instead of stopping at the first
+     non-empty one: that first hit may have no parts at all. */
+  const seenCandidate = new Set();
   let candidates = [];
   for (const query of queries) {
     const res = await mbFetch(MB_BASE + '/work/?query=' +
       encodeURIComponent(query) + '&fmt=json&limit=10', minIntervalMs);
     if (!res.ok) continue;
     const data = await res.json();
-    candidates = (data.works || []).filter(w => w && w.id);
-    if (candidates.length) break;
+    for (const w of (data.works || [])) {
+      if (w && w.id && !seenCandidate.has(w.id)) {
+        seenCandidate.add(w.id); candidates.push(w);
+      }
+    }
+    if (candidates.length >= 10) break;
   }
   candidates.sort((a, b) =>
     (titleSimilarity(b.title, canonicalTitle) - titleSimilarity(a.title, canonicalTitle)) ||
