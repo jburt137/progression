@@ -396,6 +396,8 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .onboarding-row .onboarding-row-main{flex:1;min-width:0}
 .onboarding-row small{color:var(--dim);display:block;line-height:1.3}
 .onboarding-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+.onboarding-actions-top{margin:8px 0}
+.onboarding-actions-bottom{margin:12px 0 4px}
 .onboarding-actions .spacer{flex:1}
 .onboarding-off{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);cursor:pointer}
 .onboarding-off input{width:1.15rem;height:1.15rem;accent-color:var(--accent)}
@@ -3239,6 +3241,10 @@ function onboardingCatalogRow(u){
     +'<input type="checkbox" data-onboarding-catalog="'+esc(u.id)+'"'+(on?' checked':'')+'>'
     +'<span class="onboarding-row-main"><strong>'+esc(u.name)+'</strong><small>'+esc(meta)+'</small></span></label>';
 }
+function onboardingActionsHtml(nextAction,nextLabel,disabled,position){
+  return '<div class="onboarding-actions onboarding-actions-'+position+'"><button class="btn" type="button" data-onboarding-action="back">Back</button><span class="spacer"></span>'
+    +'<button class="btn" type="button" data-onboarding-action="'+nextAction+'"'+(disabled?' disabled':'')+'>'+nextLabel+'</button></div>';
+}
 function onboardingListsHtml(){
   var ids=onboardingCandidateIds();
   var head=onboardingState.path==='own'?'Pick your own lists'
@@ -3247,6 +3253,7 @@ function onboardingListsHtml(){
   var html='<div class="onboarding-step">Step 2 of 3 \u00b7 '+esc(head)+'</div>'
     +'<p class="muted">Check the lists you want to track. You can change lists anytime in Settings, and progress you already checked stays saved even if a list is not selected.</p>'
     +'<input type="search" class="onboarding-search" data-onboarding-search placeholder="Search lists\u2026" aria-label="Search lists" value="'+esc(onboardingState.search)+'">'
+    +onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'top')
     +'<div class="onboarding-list">';
   if(onboardingState.path==='own'){
     (typeof domains!=='undefined'?domains:[]).forEach(function(d){
@@ -3263,8 +3270,7 @@ function onboardingListsHtml(){
       ||'<p class="muted">No lists match yet. Go back and pick an interest.</p>';
   }
   html+='</div><p class="muted" data-onboarding-count></p>'
-    +'<div class="onboarding-actions"><button class="btn" type="button" data-onboarding-action="back">Back</button><span class="spacer"></span>'
-    +'<button class="btn" type="button" data-onboarding-action="to-mark">Next: mark what I have done</button></div>';
+    +onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'bottom');
   return html;
 }
 function onboardingDimDone(u,dim){
@@ -3276,7 +3282,8 @@ function onboardingMarkHtml(){
   var ids=onboardingSelectedIds();
   var html='<div class="onboarding-step">Step 3 of 3 \u00b7 Mark what you have already done</div>'
     +'<p class="muted">Optional, but it wakes Davy up fast. Check a whole sublist, or open Items to check single movies, books, albums and more.</p>'
-    +'<input type="search" class="onboarding-search" data-onboarding-mark-search placeholder="Search items\u2026" aria-label="Search items" value="'+esc(onboardingState.markSearch)+'">';
+    +'<input type="search" class="onboarding-search" data-onboarding-mark-search placeholder="Search items\u2026" aria-label="Search items" value="'+esc(onboardingState.markSearch)+'">'
+    +onboardingActionsHtml('finish','<span class="ms" aria-hidden="true">check</span> Finish onboarding',false,'top');
   ids.forEach(function(id){
     var u=onboardingCatalog(id);if(!u)return;
     var tot=0,done=0;
@@ -3302,8 +3309,7 @@ function onboardingMarkHtml(){
     });
     html+='</details>';
   });
-  html+='<div class="onboarding-actions"><button class="btn" type="button" data-onboarding-action="back">Back</button><span class="spacer"></span>'
-    +'<button class="btn" type="button" data-onboarding-action="finish"><span class="ms" aria-hidden="true">check</span> Finish onboarding</button></div>';
+  html+=onboardingActionsHtml('finish','<span class="ms" aria-hidden="true">check</span> Finish onboarding',false,'bottom');
   return html;
 }
 function renderOnboarding(){
@@ -3323,12 +3329,12 @@ function renderOnboarding(){
     var anyInterest=ONBOARDING_INTERESTS.some(function(it){return onboardingState.interests[it.id]});
     body='<div class="onboarding-step">Step 1 of 3 \u00b7 What are your interests?</div>'
       +'<p class="muted">Pick a few. Davy will line up lists that match, and you can adjust them next.</p>'
+      +onboardingActionsHtml('interests-next','Next: see my lists',!anyInterest,'top')
       +'<div class="onboarding-interests">'+ONBOARDING_INTERESTS.map(function(it){
         return '<label class="onboarding-interest"><input type="checkbox" data-onboarding-interest="'+esc(it.id)+'"'+(onboardingState.interests[it.id]?' checked':'')+'>'
           +'<span><strong>'+esc(it.label)+'</strong><small>'+esc(it.desc)+'</small></span></label>';
       }).join('')+'</div>'
-      +'<div class="onboarding-actions"><button class="btn" type="button" data-onboarding-action="back">Back</button><span class="spacer"></span>'
-      +'<button class="btn" type="button" data-onboarding-action="interests-next"'+(anyInterest?'':' disabled')+'>Next: see my lists</button></div>';
+      +onboardingActionsHtml('interests-next','Next: see my lists',!anyInterest,'bottom');
   }else if(onboardingState.step==='lists'){
     body=onboardingListsHtml();
   }else if(onboardingState.step==='mark'){
@@ -3358,8 +3364,7 @@ function onboardingSyncCounts(el){
   var n=onboardingSelectedIds().length;
   var c=el.querySelector('[data-onboarding-count]');
   if(c)c.textContent=n+' list'+(n===1?'':'s')+' selected.';
-  var next=el.querySelector('[data-onboarding-action="to-mark"]');
-  if(next)next.disabled=!n;
+  el.querySelectorAll('[data-onboarding-action="to-mark"]').forEach(function(next){next.disabled=!n});
   el.querySelectorAll('[data-onboarding-dim]').forEach(function(cb){
     var parts=cb.getAttribute('data-onboarding-dim').split('/');
     var u=onboardingCatalog(parts[0]);if(!u)return;
@@ -3415,8 +3420,7 @@ function onboardingWire(el){
     if(t.hasAttribute('data-onboarding-interest')){
       onboardingState.interests[t.getAttribute('data-onboarding-interest')]=!!t.checked;
       var any=ONBOARDING_INTERESTS.some(function(it){return onboardingState.interests[it.id]});
-      var next=el.querySelector('[data-onboarding-action="interests-next"]');
-      if(next)next.disabled=!any;
+      el.querySelectorAll('[data-onboarding-action="interests-next"]').forEach(function(next){next.disabled=!any});
       return;
     }
     if(t.hasAttribute('data-onboarding-catalog')){
