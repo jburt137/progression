@@ -95,7 +95,8 @@ details.setsec[open]>summary{margin-bottom:8px}
 .drawer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:8px}
 .drawer a,.drawer button{text-align:left;text-decoration:none}
 .orderrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
-.orderrow span{flex:1}
+.orderrow span{flex:1;min-width:0}
+.orderrow .orderpos{width:4.25rem;flex:none;text-align:center;padding:5px 4px}
 .modalwrap{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 .modalcard{background:var(--surface);color:var(--text);max-width:34rem;max-height:90vh;overflow:auto;border-radius:14px;padding:20px}
 .authgrid{display:grid;gap:6px;margin:8px 0}
@@ -301,6 +302,17 @@ details.dim[aria-label='Current Profile']{width:100%;max-width:100%;min-width:0;
 details.dim[aria-label='Current Profile']>summary.sechead{min-width:0}
 details.dim[aria-label='Current Profile']>summary.sechead h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 details.dim[aria-label='Current Profile']>summary.sechead .secchev{flex:none}
+/* Simplified Current Profile header: photo (tap to upload), display
+   name only, then "Progress: N% ★ score" — no dots, no tile title. */
+.profile-head{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
+.profile-photo{position:relative;flex:none;width:56px;height:56px;padding:0;border-radius:50%;border:2px solid var(--border);background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.profile-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.profile-photo>.ms{font-size:30px;color:var(--dim)}
+.profile-photo-add{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--surface)}
+.profile-photo-add .ms{font-size:13px}
+.profile-head-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.profile-head-name{font-size:1.25rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.profile-head-progress{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .profile-subtiles{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:2px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .profile-subtile{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;border:2px solid var(--border);border-radius:14px;padding:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--surface) 92%,var(--rgb-r)) 0 var(--rgb-r-share),color-mix(in srgb,var(--surface) 92%,var(--rgb-g)) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),color-mix(in srgb,var(--surface) 92%,var(--rgb-b)) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
 .profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0}
@@ -405,7 +417,7 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.4 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.5 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -439,7 +451,7 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
       </details>
       <details class="setsec" id="settings-list-order">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">swap_vert</span> List Order</span></summary>
-        <p class="muted">Reorder your lists.</p>
+        <p class="muted">Reorder your lists. Type a number to move a list to that position; the rest renumber automatically.</p>
         <div id="catalog-order"></div>
       </details>
       <details class="setsec" id="settings-content-filters">
@@ -480,6 +492,24 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
         <p><button class="btn" type="button" id="upload-add"><span class="ms" aria-hidden="true">add</span> Add my list</button></p>
         <p class="muted" id="upload-msg" role="status"></p>
         <div id="custom-lists"></div>
+      </details>
+      <details class="setsec" id="settings-api-list-add">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
+        <p class="muted">Search public APIs for specific albums, TV series, books, or board games and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below &mdash; or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
+        <p><select id="api-add-source" aria-label="API source">
+          <option value="tv">TV series (TVmaze)</option>
+          <option value="album">Albums (MusicBrainz)</option>
+          <option value="book">Books (Open Library)</option>
+          <option value="boardgame">Board games (The Board Game Database)</option>
+        </select>
+        <input type="search" id="api-add-q" placeholder="Search… (e.g. Star Trek, OK Computer, Dune, Catan)" aria-label="API search" style="padding:8px;min-width:min(320px,70%)">
+        <button class="btn" type="button" id="api-add-search"><span class="ms" aria-hidden="true">search</span> Search</button></p>
+        <div id="api-add-results" aria-live="polite"></div>
+        <div id="api-add-recommend" aria-live="polite"></div>
+        <p><label>List name <input type="text" id="api-add-name" placeholder="My API list" maxlength="80" style="padding:8px"></label>
+        <label>Add to <select id="api-add-target"><option value="">New list</option></select></label>
+        <button class="btn" type="button" id="api-add-add" disabled><span class="ms" aria-hidden="true">add</span> Add selected</button></p>
+        <p class="muted" id="api-add-msg" role="status"></p>
       </details>
     </details>
     <details class="setsec" id="settings-appearance-ui">
@@ -581,7 +611,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <details class="setsec" id="settings-progress-badges-info"><summary><span class="sum-title"><span class="ms" aria-hidden="true">workspace_premium</span> Progress, Badges &amp; Info</span></summary>
   <details class="dim" id="overall-score-tile" aria-label="Overall progression score">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">analytics</span> Overall progression score</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
-    <p class="muted">Choose what counts toward your Overall Progression on Current Profile. Uncheck a category to remove it from the score for all lists, or expand a category to remove (or add back) individual sagas / lists like Marvel or Star Wars for that category only. Your checked items and badges do not change.</p>
+    <p class="muted">Choose what counts toward your Overall Progression on Current Profile. Uncheck a category to remove it from the score for all lists, or expand a category to remove (or add back) individual lists like Marvel or Star Wars for that category only. Your checked items and badges do not change.</p>
     <div id="overall-score-controls"></div>
   </details>
   <details class="dim" aria-label="Progress Domains">
@@ -767,8 +797,8 @@ try{columnsMode=localStorage.getItem(CKEY)==='1'}catch(e){}
 try{var p=JSON.parse(localStorage.getItem(PKEY)||'{}');if(p&&typeof p==='object')profile={name:p.name||'',city:p.city||'',region:p.region||'',storeInfo:p.storeInfo===true}}catch(e){}
 var DATA=window.UNIVERSE_DATA||{domains:[],universes:[]};
 var domains=DATA.domains||[];
-try{var _cl=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');_cl.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}catch(e){}
-try{if((location.hash||'').indexOf('#add-list=')===0){var _u=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(10)))));var _l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');if(!_l.some(function(x){return x.id===_u.id})){_l.push(_u);localStorage.setItem('progression-custom-lists-v1',JSON.stringify(_l));if(!DATA.universes.some(function(x){return x.id===_u.id}))DATA.universes.push(_u)}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+try{var _cl=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');_cl.forEach(function(u){applyCustomList(u)})}catch(e){}
+try{if((location.hash||'').indexOf('#add-list=')===0){var _u=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(10)))));var _l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');if(!_l.some(function(x){return x.id===_u.id})){_l.push(_u);localStorage.setItem('progression-custom-lists-v1',JSON.stringify(_l));applyCustomList(_u)}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
 var universes=DATA.universes||[];
 var currentDomain='all';
 var current=universes.length?universes[0].id:null;
@@ -1071,7 +1101,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v5'; /* v5: drop not-found entries cached when the proxy 404d classical works (Apple/iTunes rate-limits Cloudflare's shared egress IPs, so St John Passion showed no movements) before the client learned to retry direct from the browser */
-var MB_USER_AGENT='Progression/0.1.4 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.5 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=24*60*60*1000; /* constituent-only fallback retries next day */
@@ -2261,6 +2291,51 @@ function wireProfileScoreScroll(root){
   });
   syncAutoUi();startAuto();
 }
+/* Profile photo upload: tap the circle in the Current Profile header.
+   The button lives inside <summary>, so its click must not toggle the
+   tile; it opens a hidden file input placed outside the summary.
+   The image is center-cropped square and downscaled to 256px JPEG
+   before storing in prefs.profilePhoto (private-synced with prefs,
+   never part of the public profile). */
+function wireProfilePhoto(root){
+  if(!root||!root.querySelector)return;
+  var btn=root.querySelector('[data-profile-photo]'),input=root.querySelector('#profile-photo-file');
+  if(btn&&input){
+    btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();input.click()});
+    input.addEventListener('click',function(e){e.stopPropagation()});
+    input.addEventListener('change',function(){
+      var f=input.files&&input.files[0];input.value='';
+      if(!f)return;
+      if(!/^image\//.test(f.type||'')){alert('Please choose an image file.');return}
+      var url=URL.createObjectURL(f),img=new Image();
+      img.onload=function(){
+        try{
+          var side=Math.min(img.naturalWidth,img.naturalHeight);
+          var canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+          canvas.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,256,256);
+          if(typeof prefs!=='undefined'&&prefs){
+            prefs.profilePhoto=canvas.toDataURL('image/jpeg',0.85);
+            if(typeof savePrefs==='function')savePrefs();
+            if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+          }
+          URL.revokeObjectURL(url);
+          if(typeof render==='function')render();
+        }catch(err){URL.revokeObjectURL(url);alert('That photo could not be read. Try another image.')}
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);alert('That photo could not be read. Try another image.')};
+      img.src=url;
+    });
+  }
+  var rm=root.querySelector('[data-profile-photo-remove]');
+  if(rm)rm.addEventListener('click',function(){
+    if(typeof prefs!=='undefined'&&prefs){
+      prefs.profilePhoto='';
+      if(typeof savePrefs==='function')savePrefs();
+      if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+    }
+    if(typeof render==='function')render();
+  });
+}
 function renderProfileCard(st,badges){
   var el=document.getElementById('profilecard');
   var wasOpen=!!(el.firstElementChild&&el.firstElementChild.open);
@@ -2312,13 +2387,33 @@ function renderProfileCard(st,badges){
   var autoScrollOn=!!(typeof prefs!=='undefined'&&prefs&&prefs.profileScoreAutoScroll);
   var autoScrollDir=(typeof prefs!=='undefined'&&prefs&&Number(prefs.profileScoreAutoDir)<0)?-1:1;
   function subtileHead(icon,title){return '<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">'+icon+'</span> '+title+'</h3><span class="secchev" aria-hidden="true">chevron_right</span></summary>'}
+  /* Simplified header: photo upload circle, display name only, and
+     "Progress: N% ★ score". Uploaded photo wins; otherwise the
+     signed-in account picture; viewing someone else shows neither. */
+  var viewingOther=typeof viewingProfile!=='undefined'&&!!viewingProfile;
+  var photoSrc='';
+  if(!viewingOther&&typeof prefs!=='undefined'&&prefs){
+    if(/^data:image\/(png|jpeg|webp|gif);base64,/.test(prefs.profilePhoto||''))photoSrc=prefs.profilePhoto;
+    else if(/^https:\/\//.test(prefs.picture||''))photoSrc=prefs.picture;
+  }
+  var photoInner=(photoSrc?'<img src="'+esc(photoSrc)+'" alt="" referrerpolicy="no-referrer">':'<span class="ms" aria-hidden="true">person</span>')
+    +(viewingOther?'':'<span class="profile-photo-add" aria-hidden="true"><span class="ms">add_a_photo</span></span>');
+  var photoHtml=viewingOther
+    ?'<span class="profile-photo" aria-hidden="true">'+photoInner+'</span>'
+    :'<button class="profile-photo" type="button" data-profile-photo aria-label="Upload profile photo" title="Upload profile photo">'+photoInner+'</button>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
-    +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">badge</span> Current Profile <span class="muted" style="font-weight:400;font-size:14px">\u00b7 '+esc(whoName)+' \u00b7 Overall Progression '+ost.pct+'% \u00b7 \u2605 '+ost.score.toLocaleString()+'</span></h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +'<summary class="sechead"><span class="profile-head">'+photoHtml
+    +'<span class="profile-head-text"><span class="profile-head-name">'+esc(whoName)+'</span>'
+    +'<span class="profile-head-progress">Progress: '+ost.pct+'% \u2605 '+ost.score.toLocaleString()+'</span></span></span>'
+    +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +(viewingOther?'':'<input type="file" id="profile-photo-file" accept="image/*" hidden aria-label="Upload profile photo">')
     +'<div class="profile-subtiles">'
     +'<details class="profile-subtile profile-identity" data-profile-subtile="summary" aria-label="Profile summary"'+subtileOpen('summary')+'>'+subtileHead('person','Profile summary')
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
-    +scoreBasisHtml()+'</details>'
+    +scoreBasisHtml()
+    +((!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<p style="margin:10px 0 0"><button class="btn" type="button" data-profile-photo-remove>Remove photo</button></p>':'')
+    +'</details>'
     +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
     +'<div class="profile-auto-row"><label class="chk"><input type="checkbox" id="profile-score-auto"'+(autoScrollOn?' checked':'')+'> Auto-scroll</label>'
     +'<span class="profile-auto-dir" role="group" aria-label="Score scroll controls"><button class="btn iconbtn" type="button" data-profile-jump="home" aria-label="First score" title="Home"><span class="ms" aria-hidden="true">first_page</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right"><span class="ms" aria-hidden="true">chevron_right</span></button><button class="btn iconbtn" type="button" data-profile-jump="end" aria-label="Last score" title="End"><span class="ms" aria-hidden="true">last_page</span></button></span>'
@@ -2334,6 +2429,7 @@ function renderProfileCard(st,badges){
     +'</details></div>'
     +'</details>';
   if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
+  if(typeof wireProfilePhoto==='function')wireProfilePhoto(el);
 }
 function renderBadges(badges){
   function card(b){return '<tr class="'+(b.earned?'earned':'locked')+'"><td class="bstate">'+(b.earned?'earned':'locked')+'</td><td class="bname">'+dimIcon(b.icon)+esc(b.name)+'</td><td class="bdesc">'+esc(b.desc)+'</td></tr>'}
@@ -2652,15 +2748,16 @@ function parseUpload(text){
 }
 function saveCustom(u){var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
   l=l.filter(function(x){return x.id!==u.id});l.push(u);localStorage.setItem('progression-custom-lists-v1',JSON.stringify(l));
-  if(!universes.some(function(x){return x.id===u.id}))universes.push(u);
-  if(prefs.enabledCatalogs.indexOf(u.id)<0)prefs.enabledCatalogs.push(u.id);
-  if(prefs.catalogOrder.indexOf(u.id)<0)prefs.catalogOrder.push(u.id);savePrefs()}
+  applyCustomList(u);
+  var enableId=(u.extendsCatalog&&universes.some(function(x){return x.id===u.extendsCatalog}))?u.extendsCatalog:u.id;
+  if(prefs.enabledCatalogs.indexOf(enableId)<0)prefs.enabledCatalogs.push(enableId);
+  if(prefs.catalogOrder.indexOf(enableId)<0)prefs.catalogOrder.push(enableId);savePrefs()}
 function renderCustom(){var el=document.getElementById('custom-lists');if(!el)return;var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
   el.innerHTML=l.length?'<p class="muted">Your uploaded lists (local only):</p>'+l.map(function(u){
     return '<p>'+esc(u.name)+' <button class="btn" type="button" data-custom-share="'+esc(u.id)+'"><span class="ms" aria-hidden="true">link</span> Copy group share link</button> <button class="btn" type="button" data-custom-del="'+esc(u.id)+'"><span class="ms" aria-hidden="true">delete</span> Delete</button></p>'}).join(''):'';
   (el.querySelectorAll?el.querySelectorAll('[data-custom-del]'):[]).forEach(function(b){b.addEventListener('click',function(){
     var u=l.filter(function(x){return x.id===b.getAttribute('data-custom-del')})[0];
-    var n=u?u.dimensions.reduce(function(a,d){return a+d.items.length},0):0;
+    var n=u?u.dimensions.reduce(function(a,d){return a+(d.entries||d.items||[]).length},0):0;
     confirmDanger('Delete list?','Delete "'+(u?u.name:'this list')+'" ('+n+' items) from this browser? This cannot be undone.','Delete list',function(){
       var l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]').filter(function(x){return x.id!==b.getAttribute('data-custom-del')});
       localStorage.setItem('progression-custom-lists-v1',JSON.stringify(l2));location.reload()})})});
@@ -2679,6 +2776,213 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
     if(f){var r=new FileReader();r.onload=function(){done(r.result)};r.readAsText(f)}
     else done(document.getElementById('upload-paste').value)})})();
 
+
+/* API List Add: search TVmaze / MusicBrainz / Open Library /
+   The Board Game Database (Wikidata fallback) via
+   /api/api-search and add picked results to a custom (local/group)
+   list. Entries keep their type (tv/album/book/board game) so the by-episode /
+   by-song toggles expand them like catalog entries. Album titles are
+   stored "Artist — Album" so the songs lookup finds the artist.
+   New list names are forced to Title Case. Picks that fit an existing
+   catalog are recommended for it (e.g. Donald Duck -> Disney): choosing
+   the catalog stores a local overlay (extendsCatalog) merged into that
+   catalog on load, so the shared catalog itself is never changed;
+   keeping a new list of its own is always the default. */
+var apiAddResults=[];
+function titleCaseListName(name){
+  var small={a:1,an:1,the:1,and:1,or:1,but:1,of:1,in:1,on:1,at:1,to:1,for:1,with:1,by:1,from:1,as:1,vs:1};
+  var s=String(name||'').trim().replace(/\s+/g,' ');
+  if(!s)return s;
+  var allCaps=s===s.toUpperCase()&&/[A-Z]/.test(s);
+  var words=s.split(' ');
+  return words.map(function(w,i){
+    if(small[w.toLowerCase()]&&i>0&&i<words.length-1&&!/:$/.test(words[i-1]))return w.toLowerCase();
+    return w.replace(/[A-Za-z][A-Za-z']*/g,function(part){
+      if(!allCaps&&/^[A-Z]{2,}$/.test(part))return part; /* keep OK, TV, USA */
+      if(!allCaps&&/[a-z]/.test(part)&&/[A-Z]/.test(part.slice(1)))return part; /* keep McDonald */
+      return part.toLowerCase().split("'").map(function(seg,k){
+        if(!seg||(k>0&&seg.length===1))return seg; /* don't, it's */
+        return seg.charAt(0).toUpperCase()+seg.slice(1)}).join("'")});
+  }).join(' ')}
+function applyCustomList(u){if(!u||!u.id)return null;
+  var list=(typeof DATA!=='undefined'&&DATA.universes)||(typeof universes!=='undefined'?universes:[]);
+  var target=u.extendsCatalog?list.filter(function(x){return x.id===u.extendsCatalog&&x.id!==u.id})[0]:null;
+  if(!target){if(!list.some(function(x){return x.id===u.id}))list.push(u);return u}
+  target.dimensions=target.dimensions||[];
+  (u.dimensions||[]).forEach(function(d){
+    var dim=target.dimensions.filter(function(x){return x.id===d.id||String(x.name).toLowerCase()===String(d.name).toLowerCase()})[0];
+    if(!dim){dim={id:d.id||slugify(d.name),name:d.name,entries:[]};target.dimensions.push(dim)}
+    dim.entries=dim.entries||dim.items||[];
+    (d.entries||d.items||[]).forEach(function(e){
+      var dup=dim.entries.some(function(x){
+        return (e.apiId&&x.apiId&&e.apiId===x.apiId)
+          ||(String(x.title).toLowerCase()===String(e.title).toLowerCase()
+             &&(!e.year||!x.year||String(x.year)===String(e.year)))});
+      if(dup)return;
+      var copy={};Object.keys(e).forEach(function(k){copy[k]=e[k]});
+      copy.order=dim.entries.length+1;copy.localAddition=true;
+      dim.entries.push(copy)})});
+  return target}
+var API_ADD_CATALOG_HINTS={
+  'disney':['donald duck','mickey mouse','minnie mouse','daisy duck','goofy','ducktales','darkwing duck','chip and dale','chip n dale','scrooge mcduck','huey dewey and louie','disney'],
+  'pixar':['pixar','toy story','finding nemo','finding dory','monsters inc','the incredibles','inside out','ratatouille','wall e','coco'],
+  'marvel':['marvel','avengers','spider man','iron man','captain america','captain marvel','black panther','guardians of the galaxy','x men','wolverine','deadpool','thor','hulk'],
+  'dc':['batman','superman','wonder woman','justice league','dc comics','the joker','aquaman','the flash','green lantern'],
+  'star-wars':['star wars','mandalorian','jedi','skywalker','clone wars','ahsoka','andor'],
+  'star-trek':['star trek','deep space nine','starfleet'],
+  'harry-potter':['harry potter','hogwarts','fantastic beasts'],
+  'lord-of-the-rings':['lord of the rings','the hobbit','middle earth','rings of power'],
+  'doctor-who':['doctor who','tardis'],
+  'james-bond':['james bond','007'],
+  'nintendo':['nintendo','mario','zelda','pokemon','kirby','metroid','donkey kong'],
+  'studio-ghibli':['ghibli','totoro','spirited away','ponyo','howls moving castle'],
+  'final-fantasy':['final fantasy'],
+  'kingdom-hearts':['kingdom hearts'],
+  'narnia':['narnia'],
+  'percy-jackson':['percy jackson'],
+  'blizzard':['warcraft','starcraft','diablo','overwatch','hearthstone'],
+  'catan':['catan','settlers of catan'],
+  'ticket-to-ride':['ticket to ride']};
+function apiAddNorm(s){var t=String(s||'').toLowerCase();
+  if(t.normalize)t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return ' '+t.replace(/[^a-z0-9]+/g,' ').trim()+' '}
+function apiAddRecommendCatalogs(query,picked){
+  var texts=[query];
+  (picked||[]).forEach(function(r){texts.push(r.title,r.artist,r.subtitle)});
+  var hay=apiAddNorm(texts.join(' '));
+  if(hay.trim().length<2)return[];
+  var pickedTitles={};
+  (picked||[]).forEach(function(r){pickedTitles[apiAddNorm(r.title).trim()]=1});
+  var out=[];
+  (typeof universes!=='undefined'?universes:[]).forEach(function(u){
+    if(u.custom)return;
+    var score=0,reason='';
+    (API_ADD_CATALOG_HINTS[u.id]||[]).forEach(function(h){
+      if(score<10&&hay.indexOf(apiAddNorm(h))!==-1){score=10;reason='matches '+titleCaseListName(h)}});
+    [u.name,String(u.name).replace(/\s*\([^)]*\)\s*/g,' ').replace(/,.*$/,'').replace(/^the\s+/i,'')]
+      .forEach(function(n){var nn=apiAddNorm(n);
+        if(score<8&&nn.trim().length>=3&&hay.indexOf(nn)!==-1){score=8;reason='matches '+u.name}});
+    if(score<6&&(picked||[]).length)(u.dimensions||[]).forEach(function(d){
+      (d.entries||[]).forEach(function(e){
+        var t=apiAddNorm(String(e.title).replace(/\s*\([^)]*\)\s*$/,'')).trim();
+        if(t&&pickedTitles[t]){score=6;reason='already lists '+e.title}})});
+    if(score)out.push({id:u.id,name:u.name,score:score,reason:reason})});
+  return out.sort(function(a,b){return b.score-a.score||a.name.localeCompare(b.name)}).slice(0,3)}
+function apiAddDimName(source){return source==='tv'?'TV / Streaming':source==='album'?'Albums':source==='boardgame'?'Games':'Books'}
+function apiAddDomain(source){return source==='tv'?'tv-progress':source==='album'?'music-rock':source==='boardgame'?'board-games-progress':'saga-progress'}
+function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' \u2014 '+r.title:r.title;
+  return{id:slugify(title)+'-'+(i+1),title:title,year:r.year||null,type:r.type||'item',order:i+1,apiId:r.id}}
+function apiAddBuildList(name,source,picked){
+  name=titleCaseListName(name)||'My API List';
+  return{id:'custom-'+slugify(name),name:name,
+    description:'Added with API List Add (local/group only).',
+    domains:[apiAddDomain(source)],
+    dimensions:[{id:slugify(apiAddDimName(source)),name:apiAddDimName(source),
+      entries:picked.map(apiAddEntry)}],custom:true}}
+function apiAddCatalogOverlay(catalog,source){
+  return{id:'custom-'+catalog.id+'-additions',name:catalog.name+' (My Additions)',
+    description:'My local additions to '+catalog.name+' (added with API List Add; shared catalog unchanged).',
+    domains:catalog.domains||[apiAddDomain(source)],dimensions:[],custom:true,
+    extendsCatalog:catalog.id}}
+function apiAddAppend(u,source,picked){
+  var dimName=apiAddDimName(source);
+  u.dimensions=u.dimensions||[];
+  var dim=u.dimensions.filter(function(d){return d.name===dimName})[0];
+  if(!dim){dim={id:slugify(dimName),name:dimName,entries:[]};u.dimensions.push(dim)}
+  dim.entries=dim.entries||dim.items||[];
+  var added=0;
+  picked.forEach(function(r){var e=apiAddEntry(r,dim.entries.length);
+    var dup=dim.entries.some(function(x){
+      return (e.apiId&&x.apiId&&e.apiId===x.apiId)
+        ||(String(x.title).toLowerCase()===e.title.toLowerCase()
+           &&(!e.year||!x.year||String(x.year)===String(e.year)))});
+    if(dup)return;
+    dim.entries.push(e);added++});
+  dim.entries.forEach(function(e,i){e.order=i+1});
+  return added}
+function renderApiAddTargets(recs){var sel=document.getElementById('api-add-target');if(!sel)return;
+  var prev=sel.value;
+  var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
+  sel.innerHTML='<option value="">New list (its own list)</option>'
+    +(recs||[]).map(function(r){
+      return '<option value="catalog:'+esc(r.id)+'">'+esc(r.name)+' (recommended existing catalog)</option>'}).join('')
+    +l.filter(function(u){return !u.extendsCatalog}).map(function(u){
+      return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>'}).join('');
+  var opts=sel.options||[];for(var i=0;i<opts.length;i++)if(opts[i].value===prev){sel.value=prev;break}}
+(function(){var btn=document.getElementById('api-add-search');if(!btn)return;renderApiAddTargets();
+  var qEl=document.getElementById('api-add-q'),srcEl=document.getElementById('api-add-source'),
+      resEl=document.getElementById('api-add-results'),msg=document.getElementById('api-add-msg'),
+      recEl=document.getElementById('api-add-recommend'),
+      addBtn=document.getElementById('api-add-add'),nameEl=document.getElementById('api-add-name');
+  var autoName='';
+  function picked(){return apiAddResults.filter(function(r,i){
+    var c=resEl.querySelector('[data-api-pick="'+i+'"]');return c&&c.checked})}
+  function refreshRecommend(){
+    var recs=apiAddRecommendCatalogs(qEl.value,picked());
+    renderApiAddTargets(recs);
+    if(!recEl)return;
+    recEl.innerHTML=recs.length
+      ?'<p class="muted">Recommended: this could go in '
+        +recs.map(function(r){return '<strong>'+esc(r.name)+'</strong> ('+esc(r.reason)+')'}).join(', ')
+        +'. Add it there, or keep it as its own new list.</p><p>'
+        +recs.map(function(r){return '<button class="btn" type="button" data-api-rec="'+esc(r.id)+'">Add to '+esc(r.name)+'</button>'}).join(' ')
+        +' <button class="btn" type="button" data-api-rec="">Keep as its own list</button></p>'
+      :'';
+    recEl.querySelectorAll('[data-api-rec]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var target=document.getElementById('api-add-target');
+        target.value=b.getAttribute('data-api-rec')?'catalog:'+b.getAttribute('data-api-rec'):'';
+        msg.textContent=b.getAttribute('data-api-rec')
+          ?'Will add to that catalog (your local additions) when you press Add selected.'
+          :'Will create its own new list when you press Add selected.'})})}
+  function syncAdd(){addBtn.disabled=!picked().length;refreshRecommend()}
+  nameEl.addEventListener('blur',function(){nameEl.value=titleCaseListName(nameEl.value)});
+  function search(){var q=qEl.value.trim();if(q.length<2){msg.textContent='Type at least 2 characters to search.';return}
+    msg.textContent='Searching\u2026';resEl.innerHTML='';apiAddResults=[];syncAdd();
+    fetch('/api/api-search?source='+encodeURIComponent(srcEl.value)+'&q='+encodeURIComponent(q))
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(function(d){apiAddResults=d.results||[];
+        if(!nameEl.value||nameEl.value===autoName){autoName=titleCaseListName(q);nameEl.value=autoName}
+        resEl.innerHTML=apiAddResults.length?apiAddResults.map(function(r,i){
+          return '<label class="checkline"><input type="checkbox" data-api-pick="'+i+'"> <span>'
+            +esc(r.type==='album'&&r.artist?r.artist+' \u2014 '+r.title:r.title)
+            +(r.year?' ('+r.year+')':'')
+            +(r.subtitle?' <span class="muted">'+esc(r.subtitle)+'</span>':'')+'</span></label>'}).join('')
+          +'<p class="muted">Source: '+esc(d.credit||'')+'</p>'
+          :'<p class="muted">No results. Try another search.</p>';
+        msg.textContent=apiAddResults.length?apiAddResults.length+' result(s); check the ones to add.':'';
+        resEl.querySelectorAll('[data-api-pick]').forEach(function(c){c.addEventListener('change',syncAdd)});
+        refreshRecommend()})
+      .catch(function(){msg.textContent='Search failed; try again in a moment.'})}
+  btn.addEventListener('click',search);
+  qEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();search()}});
+  addBtn.addEventListener('click',function(){var sel=picked();if(!sel.length)return;
+    var target=document.getElementById('api-add-target').value;
+    if(target.indexOf('catalog:')===0){
+      var catalog=universes.filter(function(x){return x.id===target.slice(8)})[0];
+      if(!catalog){msg.textContent='That catalog is gone; pick New list.';return}
+      var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
+      var overlay=l.filter(function(x){return x.extendsCatalog===catalog.id})[0]
+        ||apiAddCatalogOverlay(catalog,srcEl.value);
+      var fresh=sel.filter(function(r){
+        return !(catalog.dimensions||[]).some(function(d){
+          return (d.entries||[]).some(function(e){
+            return (r.id&&e.apiId&&r.id===e.apiId)
+              ||((String(e.title).toLowerCase()===String(r.title).toLowerCase()
+                   ||String(e.title).toLowerCase()===String((r.artist?r.artist+' \u2014 ':'')+r.title).toLowerCase())
+                  &&(!r.year||!e.year||String(e.year)===String(r.year)))})})});
+      var n=apiAddAppend(overlay,srcEl.value,fresh);saveCustom(overlay);
+      msg.textContent=n?('Added '+n+' item(s) to '+catalog.name+' (your local additions; shared catalog unchanged).')
+        :('Already in '+catalog.name+'; nothing added.');
+    }else if(target){var l2=[];try{l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
+      var u=l2.filter(function(x){return x.id===target})[0];if(!u){msg.textContent='That list is gone; pick New list.';return}
+      var n2=apiAddAppend(u,srcEl.value,sel);saveCustom(u);
+      msg.textContent=n2?('Added '+n2+' item(s) to "'+u.name+'".'):'Already in "'+u.name+'"; nothing added.';
+    }else{var name=titleCaseListName(nameEl.value.trim()||qEl.value.trim()||'My API List');
+      nameEl.value=name;
+      var nu=apiAddBuildList(name,srcEl.value,sel);saveCustom(nu);
+      msg.textContent='Added "'+nu.name+'" ('+sel.length+' item(s)) locally; it is on your main page now.'}
+    renderCustom();refreshRecommend();render()})})();
 document.getElementById('group-create').addEventListener('click',function(){
   var input=document.getElementById('group-name'),name=input.value.trim();
   if(!name){input.focus();return}
@@ -4164,7 +4468,7 @@ var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scri
 var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney','pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -4280,7 +4584,7 @@ function renderCatalogEnabled(){
 }
 
 /* ---- Overall progression score tile (Settings > Progress, Badges & Info) ---- */
-var overallScoreOpenSagas={};
+var overallScoreOpenLists={};
 function scoreCountsByList(){
   var byList={};
   universes.forEach(function(u){
@@ -4296,9 +4600,9 @@ function scoreCountsByList(){
 }
 function renderOverallScoreControls(){
   var el=document.getElementById('overall-score-controls');if(!el)return;
-  /* Keep expanded saga sublists expanded across re-renders (toggling a
+  /* Keep expanded list sublists expanded across re-renders (toggling a
      nested checkbox re-renders this tile). */
-  el.querySelectorAll('details[data-score-sagas]').forEach(function(d){overallScoreOpenSagas[d.dataset.scoreSagas]=d.open});
+  el.querySelectorAll('details[data-score-lists]').forEach(function(d){overallScoreOpenLists[d.dataset.scoreLists]=d.open});
   var cats=scoreCategories();
   var included=cats.filter(function(c){return scoreCategoryIncluded(c.id)});
   var byList=scoreCountsByList();
@@ -4309,29 +4613,29 @@ function renderOverallScoreControls(){
     +'<label class="checkline"><input type="checkbox" id="overall-score-all" data-score-all="1" '+(included.length===cats.length?'checked':'')+'> <span><strong>Include in score: All</strong> <span class="muted">('+included.length+' of '+cats.length+' categories, for all lists)</span></span></label>'
     +'<div aria-label="Include in score by category">'
     +cats.map(function(c){
-      /* Nested sublist: the actual sagas/lists (Marvel, Star Wars, ...)
-         that have this category in your lists. Unchecking a saga here
-         removes only that saga's items in this category (per-list
+      /* Nested sublist: the actual lists (Marvel, Star Wars, ...)
+         that have this category in your lists. Unchecking a list here
+         removes only that list's items in this category (per-list
          override); checking it when the category is off above adds
-         that saga back for this category only. */
-      var sagas=Object.keys(byList).filter(function(id){return byList[id].counts[c.id]>0})
+         that list back for this category only. */
+      var lists=Object.keys(byList).filter(function(id){return byList[id].counts[c.id]>0})
         .map(function(id){return byList[id]})
         .sort(function(a,b){return a.u.name.localeCompare(b.u.name)});
-      var on=sagas.filter(function(x){return scoreCategoryIncluded(c.id,x.u.id)}).length;
-      var sub=sagas.length
-        ?'<details data-score-sagas="'+esc(c.id)+'" style="margin:2px 0 6px 56px"'+(overallScoreOpenSagas[c.id]?' open':'')+'>'
-          +'<summary>Sagas / lists in '+esc(c.name)+' <span class="muted">('+on+' of '+sagas.length+' on)</span></summary>'
-          +sagas.map(function(x){
+      var on=lists.filter(function(x){return scoreCategoryIncluded(c.id,x.u.id)}).length;
+      var sub=lists.length
+        ?'<details data-score-lists="'+esc(c.id)+'" style="margin:2px 0 6px 56px"'+(overallScoreOpenLists[c.id]?' open':'')+'>'
+          +'<summary>Lists in '+esc(c.name)+' <span class="muted">('+on+' of '+lists.length+' on)</span></summary>'
+          +lists.map(function(x){
             var over=prefs.scoreListOverrides&&prefs.scoreListOverrides[x.u.id];
             var isOverride=!!(over&&typeof over[c.id]==='boolean');
-            return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-saga="'+esc(x.u.id)+'" data-score-list-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id,x.u.id)?'checked':'')+'> <span>Include in score: '+esc(x.u.name)+' <span class="muted">\u00b7 '+x.counts[c.id]+' '+esc(c.name)+' items'+(isOverride?' \u00b7 this list only':'')+'</span></span></label>';
+            return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-list="'+esc(x.u.id)+'" data-score-list-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id,x.u.id)?'checked':'')+'> <span>Include in score: '+esc(x.u.name)+' <span class="muted">\u00b7 '+x.counts[c.id]+' '+esc(c.name)+' items'+(isOverride?' \u00b7 this list only':'')+'</span></span></label>';
           }).join('')
           +'</details>'
         :'';
       return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id)?'checked':'')+'> <span>Include in score: '+esc(c.name)+' <span class="muted">\u00b7 '+(counts[c.id]||0)+' items in your lists</span></span></label>'+sub;
     }).join('')
     +'</div>'
-    +'<p class="muted">Expand a category to include or remove individual sagas / lists (e.g. Marvel, Star Wars) for that category only.</p>';
+    +'<p class="muted">Expand a category to include or remove individual lists (e.g. Marvel, Star Wars) for that category only.</p>';
   el.innerHTML=html;
   var all=document.getElementById('overall-score-all');
   if(all)all.indeterminate=included.length>0&&included.length<cats.length;
@@ -4348,8 +4652,8 @@ function renderOverallScoreControls(){
     }else if(t.dataset&&t.dataset.scoreCategory){
       if(t.checked)delete prefs.scoreExcludedCategories[t.dataset.scoreCategory];
       else prefs.scoreExcludedCategories[t.dataset.scoreCategory]=true;
-    }else if(t.dataset&&t.dataset.scoreListCategory&&t.dataset.scoreSaga){
-      var cat=t.dataset.scoreListCategory,listId=t.dataset.scoreSaga;
+    }else if(t.dataset&&t.dataset.scoreListCategory&&t.dataset.scoreList){
+      var cat=t.dataset.scoreListCategory,listId=t.dataset.scoreList;
       var over=prefs.scoreListOverrides[listId]||(prefs.scoreListOverrides[listId]={});
       if(t.checked===scoreCategoryIncluded(cat))delete over[cat];else over[cat]=t.checked;
       if(!Object.keys(over).length)delete prefs.scoreListOverrides[listId];
@@ -4669,19 +4973,42 @@ if(_ts){
   });
 }
 
+/* Move the item at index `from` to 1-based position `pos` (clamped to
+   the list); everything between shifts and renumbers. Returns the new
+   0-based index, or -1 for invalid input. */
+function moveListToPosition(list,from,pos){
+  pos=Math.round(Number(pos));
+  if(!list.length||!(from>=0&&from<list.length)||!isFinite(pos))return -1;
+  var to=Math.max(0,Math.min(list.length-1,pos-1));
+  if(to!==from){var item=list.splice(from,1)[0];list.splice(to,0,item)}
+  return to;
+}
 function renderCatalogOrder(){
   document.getElementById('catalog-order').innerHTML=universes.map(function(u,i){
-    return '<div class="orderrow"><span>'+esc(u.name)+'</span>'
+    return '<div class="orderrow"><input class="orderpos" type="number" min="1" max="'+universes.length+'" step="1" value="'+(i+1)+'" data-order-pos="1" data-i="'+i+'" aria-label="Position for '+esc(u.name)+'" title="Type a number to move '+esc(u.name)+' there">'
+      +'<span>'+esc(u.name)+'</span>'
       +'<button class="btn iconbtn" type="button" data-move="-1" data-i="'+i+'" '+(i===0?'disabled':'')+' aria-label="Move '+esc(u.name)+' up"><span class="ms" aria-hidden="true">arrow_upward</span></button>'
       +'<button class="btn iconbtn" type="button" data-move="1" data-i="'+i+'" '+(i===universes.length-1?'disabled':'')+' aria-label="Move '+esc(u.name)+' down"><span class="ms" aria-hidden="true">arrow_downward</span></button></div>';
   }).join('');
+}
+function saveCatalogOrder(){
+  prefs.catalogOrder=universes.map(function(u){return u.id});savePrefs();
+  renderCatalogOrder();render();
 }
 document.getElementById('catalog-order').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-move]'); if(!b)return;
   var i=Number(b.dataset.i),j=i+Number(b.dataset.move);
   var tmp=universes[i];universes[i]=universes[j];universes[j]=tmp;
-  prefs.catalogOrder=universes.map(function(u){return u.id});savePrefs();
-  renderCatalogOrder();render();
+  saveCatalogOrder();
+});
+document.getElementById('catalog-order').addEventListener('change',function(ev){
+  var input=ev.target.closest('[data-order-pos]'); if(!input)return;
+  var to=moveListToPosition(universes,Number(input.dataset.i),input.value);
+  if(to===-1){renderCatalogOrder();return}
+  saveCatalogOrder();
+  /* Keep focus on the moved list's number so it can be adjusted again. */
+  var next=document.querySelector('#catalog-order [data-order-pos][data-i="'+to+'"]');
+  if(next){next.focus();next.select()}
 });
 function togglePanel(id,btn){
   ['settings-panel'].forEach(function(x){
@@ -4720,7 +5047,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.1-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.5-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
@@ -4838,7 +5165,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
         if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();render();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
-        if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){if(!DATA.universes.some(function(x){return x.id===u.id}))DATA.universes.push(u)})}
+        if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){applyCustomList(u)})}
         if(d.profile){Object.assign(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
       pushPrivate();

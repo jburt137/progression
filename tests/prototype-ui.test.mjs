@@ -212,10 +212,12 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     'Include in score: All checkbox present');
   assert(html.includes('data-score-category=') && html.includes('Include in score: '),
     'per-category Include in score checkboxes present');
-  assert(html.includes('data-score-saga=') && html.includes('data-score-sagas=') && html.includes('Sagas / lists in '),
-    'nested saga/list sublist under each score category present');
-  assert(html.includes("data-score-list-category=\"'+esc(c.id)+'\"") && html.includes('overallScoreOpenSagas'),
-    'nested saga checkboxes carry category and stay expanded on re-render');
+  assert(html.includes('data-score-list=') && html.includes('data-score-lists=') && html.includes('Lists in '),
+    'nested list sublist under each score category present');
+  assert(!/sagas? \/ lists|individual sagas/i.test(html.slice(html.indexOf('id="overall-score-tile"'), html.indexOf('id="overall-score-controls"') + 20000)),
+    'no saga wording in the score inclusion section');
+  assert(html.includes("data-score-list-category=\"'+esc(c.id)+'\"") && html.includes('overallScoreOpenLists'),
+    'nested list checkboxes carry category and stay expanded on re-render');
   assert(html.includes('scoreExcludedCategories:{},scoreListOverrides:{}'), 'score inclusion prefs default all included');
   assert(html.includes("var sst=computeStats(null,null,{scoreOnly:true})") && html.includes('included in score') && html.includes('not in score'),
     'saga page %/counts follow score inclusion');
@@ -296,6 +298,24 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   const card = h.els.profilecard.innerHTML;
   assert(card.includes('Scoring') && card.includes('>Movies</span>') && !card.includes('profile-basis'),
     'Current Profile summary shows Scoring chips, not a basis paragraph');
+  // Simplified tile header (Dec 28, 2026): photo upload circle, display
+  // name only, "Progress: N% ★ score" — no "Current Profile" title, no dots.
+  const tileHead = card.slice(0, card.indexOf('profile-subtiles'));
+  assert(tileHead.includes('data-profile-photo') && tileHead.includes('aria-label="Upload profile photo"') &&
+    card.includes('id="profile-photo-file"') && card.includes('accept="image/*"') &&
+    tileHead.includes('profile-head-name">Tester<') &&
+    tileHead.includes('Progress: 100% ★ 100') &&
+    !tileHead.includes('badge</span> Current Profile') && !tileHead.includes('·') &&
+    !tileHead.includes('Overall Progression'),
+    'Current Profile header is photo + name + Progress % ★ score, no title or dots');
+  assert(html.includes('function wireProfilePhoto') && html.includes('prefs.profilePhoto') &&
+    html.includes("canvas.toDataURL('image/jpeg',0.85)") && html.includes('data-profile-photo-remove'),
+    'profile photo uploads downscaled into prefs with a remove option');
+  let pPhoto=basePrefs();pPhoto.profilePhoto='data:image/jpeg;base64,AAAA';
+  let hPhoto=runScore(pPhoto,[marvel2]);hPhoto.renderProfileCard(hPhoto.computeStats(),[]);
+  assert(hPhoto.els.profilecard.innerHTML.includes('<img src="data:image/jpeg;base64,AAAA"') &&
+    hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-remove'),
+    'uploaded profile photo renders in the header circle');
   assert(card.indexOf('Overall Progression') < card.indexOf('>Marvel<') || card.includes('<strong>Overall Progression</strong>'),
     'Overall Progression item on Current Profile');
   assert(card.includes('Movies 100%'),'category subscore chip follows inclusion');
@@ -468,4 +488,23 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert.equal(runScore(p9,[marvel2,bible2]).scoreBasisNote(marvel2),
     'Scoring: TV / Streaming, Comic Books / Graphic Novels, and Video Games.','Marvel override removes Movies from its basis');
   assert(html.includes('scoreBasisNote(u)'),'saga page uses per-saga basis note');
+}
+
+// List Order: type a position number, rest renumber automatically.
+{
+  assert(html.includes('data-order-pos=') && html.includes('class="orderpos" type="number"'),
+    'List Order rows have a position number input');
+  assert(html.includes('the rest renumber automatically'), 'List Order explains auto-renumbering');
+  const start = html.indexOf('function moveListToPosition');
+  const end = html.indexOf('function renderCatalogOrder', start);
+  const move = new Function(html.slice(start, end) + '; return moveListToPosition;')();
+  const list = ['Star Wars','Marvel','LOTR','Bible'];
+  assert.equal(move(list, 3, 2), 1, 'move Bible to position 2');
+  assert.deepEqual(list, ['Star Wars','Bible','Marvel','LOTR'], 'others shift/renumber');
+  assert.equal(move(list, 0, 99), 3, 'position clamps to end');
+  assert.deepEqual(list, ['Bible','Marvel','LOTR','Star Wars']);
+  assert.equal(move(list, 2, 0), 0, 'position clamps to start');
+  assert.deepEqual(list, ['LOTR','Bible','Marvel','Star Wars']);
+  assert.equal(move(list, 1, 'nope'), -1, 'invalid number rejected');
+  assert.deepEqual(list, ['LOTR','Bible','Marvel','Star Wars'], 'invalid leaves order unchanged');
 }
