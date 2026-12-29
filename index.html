@@ -288,6 +288,11 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .mascot-version img{width:64px;height:64px;object-fit:contain;pointer-events:none}
 .mascot-version strong{font-size:13px;font-weight:700;line-height:1.25}
 .mascot-version[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.mascot-version small{font-size:11px;font-weight:700;line-height:1.2;opacity:.82}
+.mascot-version.locked img{filter:grayscale(.35);opacity:.72}
+.mascot-version.locked{border-style:dashed}
+.mascot-theme-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.mascot-theme-name{font-size:13px;font-weight:700}
 :root[data-theme='dark'] .mascot-version[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
 .mascot-sounds{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
 .mascot-sounds h3{font-size:13px;margin:0 0 2px}
@@ -427,11 +432,11 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .davy-next-title{font-weight:800;overflow-wrap:anywhere}
 .davy-next-meta{color:var(--dim);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
 .davy-costume-label{font-weight:700;font-size:13px;margin-top:8px}
-.davy-costumes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.davy-costumes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
 .davy-costumes .mascot-version{padding:6px 2px}
 .davy-costumes .mascot-version img{width:44px;height:44px}
 .davy-costumes .mascot-version strong{font-size:11px}
-@media (max-width:420px){.davy-costumes{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:420px){.davy-costumes{grid-template-columns:repeat(3,1fr)}}
 .davy-note{margin:6px 0 0;font-size:12px}
 /* Davy Drop: near-fullscreen block-matching What's Next game. The
    header names the current item; blocks carry only color + shape. */
@@ -648,7 +653,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
             <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Star Knight Davy" title="Tap Davy to preview"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>
             <div>
               <strong>"Davy" Reactions</strong>
-              <div class="muted" style="font-size:12px">Pick a Davy costume, try reactions &amp; set header tap behavior. Every animation and sound works with every costume.</div>
+              <div class="muted" style="font-size:12px">Pick a Davy costume, try reactions &amp; set header tap behavior. Every animation and sound works with every costume, and each costume has its own theme song. Mega Knight unlocks at Level 20.</div>
               <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-enabled" checked> Enable animations &amp; tap reactions</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-float" checked> Idle float</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-sound" checked> Tap sound</label>
@@ -656,11 +661,13 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
           </div>
           <div class="davy-costume-label">Davy costumes</div>
           <div class="mascot-versions" id="mascot-versions" role="group" aria-label="Davy costume">
-            <button class="btn mascot-version" type="button" data-mascot-version="knight" aria-pressed="true"><img src="star_knight_header.png" alt=""><strong>Star Knight Davy</strong></button>
-            <button class="btn mascot-version" type="button" data-mascot-version="pirate" aria-pressed="false"><img src="pirate_davy.png" alt=""><strong>Pirate Davy</strong></button>
-            <button class="btn mascot-version" type="button" data-mascot-version="king" aria-pressed="false"><img src="king_davy.png" alt=""><strong>King Davy</strong></button>
-            <button class="btn mascot-version" type="button" data-mascot-version="music" aria-pressed="false"><img src="music_davy.png" alt=""><strong>Cool Guy Music Davy</strong></button>
+            <button class="btn mascot-version" type="button" data-mascot-version="knight" aria-pressed="true"><img src="star_knight_header.png" alt=""><strong>Star Knight Davy</strong><small>Star Knight Fanfare</small></button>
+            <button class="btn mascot-version" type="button" data-mascot-version="pirate" aria-pressed="false"><img src="pirate_davy.png" alt=""><strong>Pirate Davy</strong><small>Pirate Davy Shanty</small></button>
+            <button class="btn mascot-version" type="button" data-mascot-version="king" aria-pressed="false"><img src="king_davy.png" alt=""><strong>King Davy</strong><small>King Davy Royal March</small></button>
+            <button class="btn mascot-version" type="button" data-mascot-version="music" aria-pressed="false"><img src="music_davy.png" alt=""><strong>Cool Guy Music Davy</strong><small>Cool Guy Music Groove</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="mega" aria-pressed="false" aria-label="Mega Knight Davy unlocks at Level 20. Tap to preview his theme song." title="Unlocks at Level 20"><img src="mega_knight_davy.png" alt=""><strong>Mega Knight Davy</strong><small data-mascot-lock>Unlocks Level 20</small></button>
           </div>
+          <div class="mascot-theme-row"><button class="btn" type="button" id="mascot-theme-play"><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" id="mascot-theme-name">Star Knight Fanfare</span><span class="muted" style="font-size:12px">Picking a costume plays its theme. Tap sound controls themes too.</span></div>
           <div class="mascot-grid" id="mascot-reactions">
             <button class="btn mascot-opt" type="button" data-mascot-anim="cycle" aria-pressed="false"><strong>Cycle All</strong><small>Plays each reaction in sequence</small></button>
             <button class="btn mascot-opt" type="button" data-mascot-anim="anim-hop" aria-pressed="false"><strong>Joyful Hop</strong><small>Squash, jump &amp; sparkle burst</small></button>
@@ -1035,25 +1042,49 @@ function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCateg
    thresholds grow quadratically so early levels come fast and later
    ones stay meaningful. Everything recomputes from progress, so
    unchecking, sync, reset, and account switching just work. */
-/* Davy costumes: same animations/sounds, different art. The choice
-   lives in prefs.mascotVersion ('knight' default, 'pirate', 'king',
-   'music') and private-syncs with the rest of prefs. All costumes
-   share the .sk-img animation classes, so hop/swing/spin/wiggle/boop
-   and idle float work on every one. */
+/* Davy costumes: same animations/sounds, different art and an
+   original synthesized theme song each. The choice lives in
+   prefs.mascotVersion ('knight' default, 'pirate', 'king', 'music',
+   'mega') and private-syncs with the rest of prefs. Mega Knight is
+   the Level 20 unlock: before that he is preview-only (art + theme),
+   so a saved 'mega' choice falls back to Star Knight until Level 20.
+   All costumes share the .sk-img animation classes, so
+   hop/swing/spin/wiggle/boop and idle float work on every one. */
 var DAVY_VERSIONS={
-  knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight'},
-  pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate'},
-  king:{src:'king_davy.png',label:'King Davy',short:'King'},
-  music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music'}
+  knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',theme:'Star Knight Fanfare'},
+  pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',theme:'Pirate Davy Shanty'},
+  king:{src:'king_davy.png',label:'King Davy',short:'King',theme:'King Davy Royal March'},
+  music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',theme:'Cool Guy Music Groove'},
+  mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',theme:'Mega Knight Anthem',unlockLevel:20}
 };
-function davyVersion(){var v=(typeof prefs!=='undefined'&&prefs)?prefs.mascotVersion:null;return DAVY_VERSIONS[v]?v:'knight'}
+/* Theme songs are tiny original WebAudio melodies, no audio files.
+   notes/bass are [frequencyHz, startBeat, lengthBeats]; beat is
+   seconds per beat. Played on costume pick and from Play theme. */
+var DAVY_THEMES={
+  knight:{beat:.19,wave:'triangle',notes:[[523,0,1],[659,1,1],[784,2,1],[1047,3,2],[784,5,1],[1047,6,3]],bass:[[131,0,3],[196,3,3],[262,6,3]]},
+  pirate:{beat:.17,wave:'square',notes:[[587,0,.75],[659,.75,.75],[784,1.5,.75],[659,2.25,.75],[587,3,1],[494,4,1],[587,5,2],[880,7,1],[784,8,2]],bass:[[147,0,2],[147,2,2],[196,4,2],[147,6,4]]},
+  king:{beat:.24,wave:'triangle',notes:[[392,0,1],[523,1,1],[659,2,2],[587,4,1],[659,5,1],[784,6,3],[659,9,1],[784,10,3]],bass:[[98,0,3],[131,3,3],[98,6,3],[131,9,4]]},
+  music:{beat:.16,wave:'sawtooth',notes:[[440,0,.5],[523,.5,.5],[659,1,.5],[523,1.5,.5],[587,2,.5],[659,2.5,.5],[784,3,1],[659,4,.5],[587,4.5,.5],[523,5,1.5]],bass:[[110,0,.5],[110,1,.5],[131,2,.5],[98,3,.5],[110,4,.5],[147,5,1.5]]},
+  mega:{beat:.21,wave:'triangle',notes:[[392,0,1],[523,1,1],[659,2,1],[784,3,2],[659,5,1],[784,6,1],[1047,7,3],[784,10,1],[1047,11,4]],bass:[[98,0,3],[131,3,3],[98,6,4],[131,10,5]]}
+};
+var currentDavyLevel=1;
+function davyCostumeUnlocked(id,level){
+  var v=DAVY_VERSIONS[id];if(!v)return false;
+  var lv=Number(level);if(!isFinite(lv))lv=currentDavyLevel;
+  return !v.unlockLevel||lv>=v.unlockLevel;
+}
+function davyVersion(level){
+  var v=(typeof prefs!=='undefined'&&prefs)?prefs.mascotVersion:null;
+  return (DAVY_VERSIONS[v]&&davyCostumeUnlocked(v,level))?v:'knight';
+}
 function davyImgSrc(){return DAVY_VERSIONS[davyVersion()].src}
 function davyImgLabel(){return DAVY_VERSIONS[davyVersion()].label}
-function davyCostumeButtonsHtml(){
-  var cur=davyVersion();
+function davyThemeName(id){var v=DAVY_VERSIONS[id]||DAVY_VERSIONS[davyVersion()];return v.theme}
+function davyCostumeButtonsHtml(level){
+  var cur=davyVersion(level);
   return Object.keys(DAVY_VERSIONS).map(function(id){
-    var v=DAVY_VERSIONS[id];
-    return '<button class="btn mascot-version" type="button" data-mascot-version="'+id+'" aria-pressed="'+(id===cur)+'" aria-label="Wear '+v.label+' costume" title="'+v.label+'"><img src="'+v.src+'" alt=""><strong>'+v.short+'</strong></button>';
+    var v=DAVY_VERSIONS[id],locked=!davyCostumeUnlocked(id,level);
+    return '<button class="btn mascot-version'+(locked?' locked':'')+'" type="button" data-mascot-version="'+id+'" aria-pressed="'+(id===cur)+'" aria-label="'+(locked?v.label+' unlocks at Level '+v.unlockLevel+'. Tap to preview his theme song.':'Wear '+v.label+' costume and play '+v.theme)+'" title="'+(locked?'Unlocks at Level '+v.unlockLevel:v.label+' - '+v.theme)+'"><img src="'+v.src+'" alt=""><strong>'+v.short+'</strong><small>'+(locked?'Unlocks Level '+v.unlockLevel:v.theme)+'</small></button>';
   }).join('');
 }
 var DAVY_STATS=[
@@ -1075,6 +1106,7 @@ function davyLevelFor(xp,scale){
 }
 function davyTitle(level){
   if(level>=25)return 'Legend of the Lists';
+  if(level>=20)return 'Mega Knight';
   if(level>=18)return 'Grand Star Knight';
   if(level>=12)return 'Star Knight';
   if(level>=8)return 'Lore Knight';
@@ -1107,10 +1139,11 @@ function davyCompanion(byCategory,totalScore,subitemCount){
   else mood=strongest.mood+' - '+strongest.source.toLowerCase()+' is feeding Davy most';
   var itemsToLevel=Math.max(1,Math.ceil(lv.toNext/10));
   var nextTitleLevel=null;
-  [3,5,8,12,18,25].forEach(function(t){if(nextTitleLevel===null&&lv.level<t)nextTitleLevel=t});
+  [3,5,8,12,18,20,25].forEach(function(t){if(nextTitleLevel===null&&lv.level<t)nextTitleLevel=t});
   return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,weakest:weakest.id,
     nextLevel:lv.level+1,nextLevelTitle:davyTitle(lv.level+1),
     nextTitleLevel:nextTitleLevel,nextTitle:nextTitleLevel?davyTitle(nextTitleLevel):null,
+    megaUnlocked:lv.level>=20,megaUnlocksNext:lv.level===19,
     toNext:lv.toNext,itemsToLevel:itemsToLevel,mood:mood,stats:stats,
     quest:'Next quest: '+weakest.quest+' to grow '+weakest.name+
       ' (about '+itemsToLevel+' more completion'+(itemsToLevel===1?'':'s')+
@@ -2884,6 +2917,8 @@ function renderProfileCard(st,badges){
     });
   }
   var davy=davyCompanion(cst.byCategory,cst.score,subitemCount);
+  currentDavyLevel=davy.level;
+  var nextDavyVersion=davy.megaUnlocksNext?DAVY_VERSIONS.mega:DAVY_VERSIONS[davyVersion(davy.level)];
   var davyFloat=(typeof prefs==='undefined'||!prefs||(prefs.mascotEnabled!==false&&prefs.mascotFloat!==false))?' idle-float':'';
   var davyStatsHtml=davy.stats.map(function(s){
     return '<article class="davy-stat '+s.channel+'"><div class="davy-stat-name"><span class="ms" aria-hidden="true">'+s.icon+'</span>'+s.name+' Level '+s.level+'</div>'
@@ -2899,12 +2934,14 @@ function renderProfileCard(st,badges){
     +scoreBar(davy.pct)
     +'<div class="davy-xp-meta">'+davy.xp.toLocaleString()+' XP · '+davy.toNext.toLocaleString()+' XP to Level '+(davy.level+1)+'</div></div></div>'
     +'<div class="davy-next-level" aria-label="Next level preview">'
-    +'<button class="sk-btn davy-next-btn'+davyFloat+'" type="button" data-davy-next-preview aria-label="Preview Level '+(davy.level+1)+' Davy" title="Tap to preview next level Davy"><img class="sk-img" src="'+davyImgSrc()+'" alt="'+davyImgLabel()+'"></button>'
+    +'<button class="sk-btn davy-next-btn'+davyFloat+'" type="button" data-davy-next-preview aria-label="Preview Level '+(davy.level+1)+' '+esc(nextDavyVersion.label)+'" title="Tap to preview next level Davy"><img class="sk-img" src="'+nextDavyVersion.src+'" alt="'+esc(nextDavyVersion.label)+'"></button>'
     +'<div class="davy-next-main"><div class="davy-next-title">Next level preview: Level '+(davy.level+1)+' \u00b7 '+esc(davy.nextLevelTitle||davy.title)+'</div>'
     +'<div class="davy-next-meta">'+davy.toNext.toLocaleString()+' XP to go (about '+davy.itemsToLevel+' more completion'+(davy.itemsToLevel===1?'':'s')+').'
     +(davy.nextTitle&&davy.nextTitle!==davy.title?' New title ahead: '+esc(davy.nextTitle)+' at Level '+davy.nextTitleLevel+'.':'')
+    +(davy.megaUnlocksNext?' Mega Knight Davy costume and Mega Knight Anthem unlock at Level 20.':'')
+    +(davy.megaUnlocked?' Mega Knight Davy is unlocked.':'')
     +' Tap preview Davy to try his animations.</div>'
-    +(viewingOther?'':'<div class="davy-costume-label">Davy costumes</div><div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml()+'</div>')
+    +(viewingOther?'':'<div class="davy-costume-label">Davy costumes</div><div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml(davy.level)+'</div><div class="mascot-theme-row"><button class="btn" type="button" data-davy-theme-play><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" data-davy-theme-name>'+esc(davyThemeName())+'</span></div>')
     +'</div></div>'
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
@@ -2943,6 +2980,7 @@ function renderProfileCard(st,badges){
     +'</details>';
   if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
   if(typeof wireProfilePhoto==='function')wireProfilePhoto(el);
+  if(typeof window!=='undefined'&&window.applyMascotVersion)window.applyMascotVersion();
   if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
   if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
 }
@@ -5595,10 +5633,25 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       if(img){img.src=src;img.alt=label}
       b.setAttribute('aria-label',(b===previewBtn?'Preview ':'')+label);
     });
-    document.querySelectorAll('[data-davy-companion] img,[data-davy-next-preview] img').forEach(function(img){img.src=src;img.alt=label});
+    document.querySelectorAll('[data-davy-companion] img').forEach(function(img){img.src=src;img.alt=label});
+    /* At Level 19 the next-level preview is Mega Knight himself, so
+       do not overwrite it with the currently worn costume. */
+    if(currentDavyLevel!==19)document.querySelectorAll('[data-davy-next-preview] img').forEach(function(img){img.src=src;img.alt=label});
     document.querySelectorAll('[data-mascot-version]').forEach(function(b){
-      b.setAttribute('aria-pressed',String(b.dataset.mascotVersion===davyVersion()));
+      var id=b.dataset.mascotVersion,v=DAVY_VERSIONS[id],locked=v&&!davyCostumeUnlocked(id);
+      b.setAttribute('aria-pressed',String(id===davyVersion()));
+      if(b.classList)b.classList.toggle('locked',!!locked);
+      if(v){
+        b.setAttribute('aria-label',locked?v.label+' unlocks at Level '+v.unlockLevel+'. Tap to preview his theme song.':'Wear '+v.label+' costume and play '+v.theme);
+        b.title=locked?'Unlocks at Level '+v.unlockLevel:v.label+' - '+v.theme;
+        var small=b.querySelector?b.querySelector('small'):null;
+        if(small)small.textContent=locked?'Unlocks Level '+v.unlockLevel:v.theme;
+      }
     });
+    var themeName=davyThemeName();
+    var settingsTheme=document.getElementById('mascot-theme-name');
+    if(settingsTheme)settingsTheme.textContent=themeName;
+    document.querySelectorAll('[data-davy-theme-name]').forEach(function(el){el.textContent=themeName});
   }
   function isMascotOn(){return prefs.mascotEnabled!==false}
   function applyMascotState(){
@@ -5693,6 +5746,40 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       else{tone('sine',520,190,0,0.16,1)} /* squishy boop */
     }catch(err){}
   }
+  var themeNodes=[];
+  function stopDavyTheme(){
+    themeNodes.forEach(function(n){try{n.stop()}catch(err){}});
+    themeNodes=[];
+  }
+  function playDavyTheme(id){
+    if(!isSoundOn())return false;
+    var theme=DAVY_THEMES[id]||DAVY_THEMES[davyVersion()];
+    if(!theme)return false;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return false;
+      if(!audioCtx)audioCtx=new AC();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      stopDavyTheme();
+      var t=audioCtx.currentTime+0.03;
+      var master=audioCtx.createGain();
+      master.gain.value=0.14;master.connect(audioCtx.destination);
+      function note(freq,startBeats,lenBeats,wave,vol){
+        var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        var at=t+startBeats*theme.beat,dur=Math.max(.08,lenBeats*theme.beat*.92);
+        o.type=wave;o.frequency.value=freq;
+        g.gain.setValueAtTime(0,at);
+        g.gain.linearRampToValueAtTime(vol,at+0.015);
+        g.gain.exponentialRampToValueAtTime(0.001,at+dur);
+        o.connect(g);g.connect(master);
+        o.start(at);o.stop(at+dur+0.05);themeNodes.push(o);
+      }
+      theme.notes.forEach(function(n){note(n[0],n[1],n[2],theme.wave,.72)});
+      (theme.bass||[]).forEach(function(n){note(n[0],n[1],n[2],'sine',.55)});
+      return true;
+    }catch(err){return false}
+  }
+  window.playDavyTheme=playDavyTheme;
   function triggerAnim(el,cls){
     if(!isMascotOn()||!el||!el.classList)return;
     anims.forEach(function(a){el.classList.remove(a)});
@@ -5700,11 +5787,11 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
     el.classList.add(cls);
   }
   window.davyReact=function(){playSelected(document.querySelector('[data-davy-companion]'))};
-  function playSelected(target){
+  function playSelected(target,silent){
     if(!isMascotOn())return;
     var active=prefs.mascotAnim||'anim-boop';
     var chosen=(active==='cycle')?anims[idx++%anims.length]:(anims.indexOf(active)!==-1?active:'anim-boop');
-    playDavySound(chosen);
+    if(!silent)playDavySound(chosen);
     if(target)triggerAnim(target,chosen);
     else{triggerAnim(headerBtn,chosen);triggerAnim(previewBtn,chosen)}
   }
@@ -5804,16 +5891,27 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
   /* Costume buttons live in Settings and in the Davy companion
      next-level preview, so selection is delegated document-wide. */
   if(document.addEventListener)document.addEventListener('click',function(ev){
+    var themeBtn=ev.target&&ev.target.closest&&ev.target.closest('#mascot-theme-play,[data-davy-theme-play]');
+    if(themeBtn){playDavyTheme(davyVersion());return}
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-mascot-version]');
     if(!b||!DAVY_VERSIONS[b.dataset.mascotVersion])return;
-    prefs.mascotVersion=b.dataset.mascotVersion;
-    savePrefs();if(window.pushPrivate)pushPrivate();
-    applyMascotVersion();applyMascotState();
-    /* preview the current animation on the new costume everywhere */
+    var id=b.dataset.mascotVersion;
     var companion=document.querySelector('[data-davy-companion]');
     var nextPreview=document.querySelector('[data-davy-next-preview]');
-    playSelected(companion||previewBtn);
+    if(!davyCostumeUnlocked(id)){
+      /* Locked Mega Knight: preview art animation + theme, wear later. */
+      playSelected(nextPreview||previewBtn,true);
+      playDavyTheme(id);
+      return;
+    }
+    prefs.mascotVersion=id;
+    savePrefs();if(window.pushPrivate)pushPrivate();
+    applyMascotVersion();applyMascotState();
+    /* preview the current animation on the new costume everywhere,
+       with that costume's theme song instead of a tap sound */
+    playSelected(companion||previewBtn,true);
     if(companion&&previewBtn){var active=prefs.mascotAnim||'anim-boop';var cls=(active!=='cycle'&&anims.indexOf(active)!==-1)?active:'anim-boop';triggerAnim(previewBtn,cls);if(nextPreview)triggerAnim(nextPreview,cls)}
+    playDavyTheme(id);
   });
   window.applyMascotVersion=applyMascotVersion;
   applyMascotVersion();
