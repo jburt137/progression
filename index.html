@@ -969,7 +969,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p><strong>Sync not working?</strong> Sign in (Only Me is fine, it syncs privately), then Sync now.</p>
     <p><strong>Progress missing?</strong> Check you are signed in to the same account. Try Reset &amp; Restore Options, Restore local/cloud backup.</p>
     <p><strong>Groups?</strong> Private groups need sign-in. Owner approves join requests in Manage Groups.</p>
-    <p><strong>Sharing?</strong> Only Me (the default) signs in and syncs privately without sharing. Private Groups shares name and progress with your groups. Community shows name and progress to all users.</p>
+    <p><strong>Sharing?</strong> Only Me (the default) signs in and syncs privately without sharing. Private Groups shares name and progress with your groups. Community shows name and progress to all users. Switching back to Only Me or Private Groups removes your profile from Community.</p>
     <h3>Submit a Help Ticket</h3><style>#help-profile-id,#help-name,#help-email,#help-body{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px}</style>
     <label>Profile ID (required)<input type="text" id="help-profile-id" required></label>
     <label>Display name (required)<input type="text" id="help-name" required></label>
@@ -5810,6 +5810,55 @@ function pullAndReconcileOwnProfile(){
     });
   return syncPullPromise;
 }
+/* Leaving Community (Only Me or Private Groups) must also unpublish the
+   public profile file: flipping the radio alone left data/profiles/<id>.json
+   in place, so the profile kept showing in Community. /api/reset-profile
+   backs the file up to data/profile-backups/ then deletes it; private
+   account sync (D1) and local progress are untouched, and choosing
+   Community again republishes from current progress. */
+var _unpublishInFlight=false;
+function ownProfileListed(){return (peopleProfiles||[]).some(function(p){return p&&p.profileId===profileId&&p.demo!==true})}
+function removeFromCommunity(){
+  if(_unpublishInFlight)return;
+  if(typeof viewingProfile!=='undefined'&&viewingProfile)return;
+  if(!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function')return;
+  _unpublishInFlight=true;
+  var msg=document.getElementById('p-submit-msg');
+  if(msg)msg.textContent='Removing your profile from Community…';
+  fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:profileId})})
+    .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}}).catch(function(){return{ok:r.ok,d:null}})})
+    .then(function(res){
+      _unpublishInFlight=false;
+      if(res.ok&&res.d&&res.d.ok){
+        peopleProfiles=(peopleProfiles||[]).filter(function(p){return !(p&&p.profileId===profileId)});
+        renderPeople(peopleProfiles,'Stored people loaded from GitHub profile files.');
+        if(msg)msg.textContent='Removed from Community. Your progress and private sync are unchanged.';
+        var am=document.getElementById('auth-msg');
+        if(am)am.textContent='Removed from Community. Only '+(prefs.shareScope==='groups'?'your groups':'you')+' can see your progress now.';
+        loadPeople();
+      }else if(msg){
+        msg.textContent='Could not remove your Community profile yet'+(res.d&&res.d.error?(': '+res.d.error):'')+'. It may still be listed; try selecting Only Me again.';
+      }
+    })
+    .catch(function(){_unpublishInFlight=false;if(msg)msg.textContent='Could not reach the server to remove your Community profile. It may still be listed; try selecting Only Me again.'});
+}
+/* Self-heal for profiles published before unpublishing existed (or left
+   behind by an older build): once the signed-in account's stored sharing
+   scope is known and is not Community, a still-listed own profile is
+   removed. Runs only after the private pull, so the server scope, not a
+   stale local radio, decides. */
+function healCommunityVisibility(){
+  if(typeof prefs==='undefined'||prefs.shareScope==='community')return;
+  if(typeof viewingProfile!=='undefined'&&viewingProfile)return;
+  if(!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function')return;
+  fetchStoredProfiles().then(function(result){
+    if(result.ok&&result.data&&Array.isArray(result.data.profiles)){
+      peopleProfiles=result.data.profiles;
+      renderPeople(peopleProfiles,'Stored people loaded from GitHub profile files.');
+      if(prefs.shareScope!=='community'&&ownProfileListed())removeFromCommunity();
+    }
+  }).catch(function(){});
+}
 function submitProfileToCloud(silent,options){
   if(!silent&&!(options&&options.confirmed)){
     var n=Object.keys(progress).filter(function(k){return progress[k]}).length;
@@ -6986,12 +7035,14 @@ document.getElementById('settings-open').addEventListener('click',function(){
 document.querySelectorAll('input[name="share-scope"],input[name="share-scope-signin"]').forEach(function(r){
     r.checked=(prefs.shareScope||'private')===r.value;
     r.addEventListener('change',function(){if(r.checked){
+      var _wasCommunity=prefs.shareScope==='community'||profile.storeInfo===true;
       prefs.shareScope=r.value;
       profile.storeInfo=(r.value==='community');
       prefs.publicSummary=profile.storeInfo;
       syncProfileInputs();saveProfile();savePrefs();refreshAuth();
       if(window.pushPrivate)pushPrivate();
       if(r.value==='community')submitProfileToCloud(false);
+      else if(_wasCommunity||ownProfileListed())removeFromCommunity();
     }})});
   var _ds=document.getElementById('pref-data-sharing');if(_ds)_ds.addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
@@ -7267,6 +7318,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(d.profile){profile=mergeProfileFields(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
       pushPrivate();
+      healCommunityVisibility();
       return refreshGroups();
     });
   }).catch(function(){});
