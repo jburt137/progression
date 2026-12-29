@@ -433,6 +433,17 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert.equal(h.davyCostumeUnlocked('squire',11),true,'Squire unlocked at Level 11');
   assert.equal(h.davyCostumeUnlocked('knight',18),false,'Star Knight locked at Level 18');
   assert.equal(h.davyCostumeUnlocked('knight',19),true,'Star Knight unlocked at Level 19');
+  const davy5=h.davyCompanion({},4050,0);
+  assert.deepEqual([davy5.level,davy5.xp,davy5.levelStartXp,davy5.levelXp,davy5.levelSpan,davy5.pct,davy5.toNext],
+    [5,405,400,5,225,2.2,220],'Level 5 XP bar data: 5 of 225 XP in level, 405 total');
+  assert(html.includes('.davy-xp-fill{') && html.includes('linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))') &&
+    html.includes('class="davy-xp-track" role="progressbar"') && html.includes('XP total'),
+    'Davy XP bar has its own visible RGB fill (not undefined --score-color)');
+  assert(card.includes('aria-label="Current Davy"') && card.includes('Current Davy') &&
+    card.indexOf('aria-label="Current Davy"') < card.indexOf('aria-label="Next level preview"') &&
+    card.indexOf('aria-label="Next level preview"') < card.indexOf('aria-label="Davy costumes"') &&
+    card.includes('</section>') ,
+    'Current Davy, next-level preview, and costumes are separate sections');
   const davy19=h.davyCompanion({},81610,0);
   assert.deepEqual([davy19.level,davy19.title,davy19.nextLevelTitle,davy19.megaUnlocksNext,davy19.megaUnlocked],
     [19,'Grand Star Knight','Mega Knight',true,false],
