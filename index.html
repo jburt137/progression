@@ -6974,7 +6974,15 @@ document.getElementById('auth-signout').addEventListener('click',function(){
   var snapPayload=(wasSignedIn&&!(typeof viewingProfile!=='undefined'&&viewingProfile))?privatePayload():null;
   try{
     var _a=localStorage.getItem('progression-account')||'';
-    if(_a)localStorage.setItem('progression-acct-data:'+_a,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]'),resetAt:localStorage.getItem('progression-reset-at')||''}));
+    if(_a){
+      /* If this local state is owned by another account snapshot, file it
+         under that account, not the signed-out one: writing it under both
+         creates duplicate profile ownership that re-triggers the account
+         switch (and its reload) on every load. */
+      var _owner=accountSnapshotForProfile(profileId,[_a,String(prefs.googleUser||'').toLowerCase()]);
+      var _snapKey=(_owner&&!_owner.excluded)?_owner.key:_a;
+      writeAccountSnapshot(_snapKey,{profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]'),resetAt:localStorage.getItem('progression-reset-at')||''});
+    }
     localStorage.setItem(KEY,JSON.stringify(progress));
     localStorage.setItem(MKEY,JSON.stringify(meta));
     localStorage.setItem(PKEY,JSON.stringify(profile));
@@ -7000,6 +7008,7 @@ var privateSyncTimer=null;
 var _authVerified=false;
 function accountSnapshotForProfile(pid,excludeKeys){
   if(!pid)return null;
+  var own=null,other=null;
   try{
     for(var i=0;i<localStorage.length;i++){
       var k=localStorage.key(i);
@@ -7007,11 +7016,37 @@ function accountSnapshotForProfile(pid,excludeKeys){
       var snap=null;try{snap=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
       if(snap&&snap.profileId===pid){
         var key=k.slice('progression-acct-data:'.length);
-        return {key:key,snap:snap,excluded:(excludeKeys||[]).indexOf(key)!==-1};
+        var hit={key:key,snap:snap,excluded:(excludeKeys||[]).indexOf(key)!==-1};
+        if(hit.excluded){if(!own)own=hit}else if(!other)other=hit;
       }
     }
   }catch(e){}
-  return null;
+  /* Scan every snapshot, not just the first match: the same profileId can
+     sit in two accounts' snapshots (state copied before isolation). If this
+     account's own snapshot also owns it, that wins. Returning whichever
+     snapshot happened to iterate first made the switch check fire again
+     after its own reload, flipping the page in a reload loop, and could
+     refuse/clean this account's legit server data as "copied". Only a
+     profile owned solely by another account counts as foreign. */
+  if(own){own.alsoOther=!!other;return own}
+  if(other)other.alsoOther=false;
+  return other;
+}
+function writeAccountSnapshot(key,snap){
+  if(!key||!snap)return;
+  try{
+    var existing=null;try{existing=JSON.parse(localStorage.getItem('progression-acct-data:'+key)||'null')}catch(e){}
+    if(existing&&existing.profileId===snap.profileId){
+      var existingN=Object.keys(existing.progress||{}).filter(function(k){return existing.progress[k]}).length;
+      var nextN=Object.keys(snap.progress||{}).filter(function(k){return snap.progress[k]}).length;
+      /* Never replace a saved snapshot with an empty/blank copy of the same
+         profile (a reset fresh state carrying a copied profileId would
+         erase the real account's switch-back state). An intentional reset
+         carries a newer resetAt and still wins. */
+      if(existingN>0&&nextN===0&&!(snap.resetAt&&snap.resetAt>(existing.resetAt||'')))return;
+    }
+    localStorage.setItem('progression-acct-data:'+key,JSON.stringify(snap));
+  }catch(e){}
 }
 /* Set only by the explicit Save Profile Updates button, so intentionally
    clearing the display name sticks; accidental blank pushes never erase it. */
@@ -7064,6 +7099,9 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
     window._acctSwitched=!!((_prev&&_prev!==_acct)||(_prevId&&me.accountId&&_prevId!==String(me.accountId).toLowerCase())||(_prevEmail.indexOf('@')>0&&_curEmail&&_prevEmail!==_curEmail)||_localBelongsToOther);
     if(window._acctSwitched){
       var _prevKey=_localBelongsToOther?_localOwner.key:((_prev&&_prev!==_acct)?_prev:((_prevId&&_prevId!==_acct)?_prevId:((_prevEmail&&_prevEmail!==_curEmail)?_prevEmail:'')));
+      /* Identifies this exact switch for the one-shot reload guard below,
+         captured before the reset changes profileId. */
+      window._switchGuardKey=_acct+'|'+_prevKey+'|'+profileId;
       var _prevSnap={profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:[],resetAt:''};
       try{_prevSnap.customLists=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');_prevSnap.resetAt=localStorage.getItem('progression-reset-at')||''}catch(e){}
       if(typeof viewingProfile!=='undefined'&&viewingProfile){
@@ -7073,10 +7111,8 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
           _prevSnap=(_bk&&_bk.progress)?{profileId:_bk.profileId||profileId,progress:_bk.progress,meta:_bk.meta||{},profile:_bk.profile||profile,prefs:prefs,customLists:_prevSnap.customLists,resetAt:_prevSnap.resetAt}:null;
         }catch(e){_prevSnap=null}
       }
-      try{
-        if(_prevKey&&_prevSnap)localStorage.setItem('progression-acct-data:'+_prevKey,JSON.stringify(_prevSnap));
-        if(_prevId&&_prevId!==_prevKey&&_prevId!==_acct&&_prevSnap&&!_localBelongsToOther)localStorage.setItem('progression-acct-data:'+_prevId,JSON.stringify(_prevSnap));
-      }catch(e){}
+      if(_prevKey&&_prevSnap)writeAccountSnapshot(_prevKey,_prevSnap);
+      if(_prevId&&_prevId!==_prevKey&&_prevId!==_acct&&_prevSnap&&!_localBelongsToOther)writeAccountSnapshot(_prevId,_prevSnap);
       var _snap=null;try{_snap=JSON.parse(localStorage.getItem('progression-acct-data:'+_acct)||(_curEmail?localStorage.getItem('progression-acct-data:'+_curEmail):null)||'null')}catch(e){}
       progress=_snap?_snap.progress||{}:{};meta=_snap?_snap.meta||{}:{};profile=_snap?_snap.profile||{name:'',city:'',region:'',storeInfo:false}:{name:'',city:'',region:'',storeInfo:false};
       /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
@@ -7099,7 +7135,23 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_snap&&_snap.resetAt)localStorage.setItem('progression-reset-at',_snap.resetAt);else localStorage.removeItem('progression-reset-at');
         localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta));localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
     try{localStorage.setItem('progression-account',_acct)}catch(e){}
-    if(window._acctSwitched){location.reload();return} /* clean slate: unapply prior custom lists, then pull this account */
+    if(window._acctSwitched){
+      /* One-shot reload guard: the reset above already applied in memory, so
+         if this exact switch fires again after the reload (duplicate
+         snapshot ownership, a marker that failed to persist, ...), fall
+         through and pull this account instead of flipping the page in a
+         reload loop. A stable load clears the guard. */
+      var _guardSeen='';
+      try{if(typeof sessionStorage!=='undefined')_guardSeen=sessionStorage.getItem('progression-acct-switch-reload')||''}catch(e){}
+      if(_guardSeen&&_guardSeen===window._switchGuardKey){
+        window._acctSwitched=false;
+      }else{
+        try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem('progression-acct-switch-reload',window._switchGuardKey||_acct)}catch(e){}
+        location.reload();return; /* clean slate: unapply prior custom lists, then pull this account */
+      }
+    }else{
+      try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem('progression-acct-switch-reload')}catch(e){}
+    }
     _authVerified=true;
     prefs.accountId=me.accountId||'';prefs.googleUser=me.email||me.name;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;
     groupState.me=me.accountId||null;
