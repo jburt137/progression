@@ -541,6 +541,9 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     'reaching Level 20 congratulates and unlocks the Mega Knight costume');
   assert.equal(h.davyLevelUpInfo(5,{level:6,title:'Page'}).unlockText,null,
     'plain level-up has no unlock line');
+  assert(card.includes('<span class="ms" aria-hidden="true">star</span> Davy companion') &&
+    !card.includes('>pets</span> Davy companion') && !html.includes('davy-star-icon'),
+    'Davy companion icon is the standard Material Design 3 star, matching the other subtile icons');
   assert(card.includes('Davy companion') && card.includes('data-davy-companion') &&
     card.includes('Mind Level') && card.includes('Heart Level') && card.includes('Rhythm Level') &&
     !card.includes(' Lv ') &&
@@ -780,6 +783,28 @@ assert(html.includes('defaults only for new users; never clobber'), 'chosen list
 assert(!html.includes('enabledCatalogs.length<5'), 'chosen set of fewer than 5 lists stays chosen');
 assert(html.includes('new account = fresh defaults'), 'account switch resets to fresh defaults');
 assert(html.includes("profile={name:'',city:'',region:'',storeInfo:false}"), 'anonymous profile by default');
+// Account switch isolation: a different signed-in account (e.g. an empty
+// second Google account) must not assume the previous account's state.
+assert(html.includes('accountSnapshotForProfile(profileId,[_acct,_curEmail])'),
+  'local state owned by another account snapshot triggers a switch');
+assert(html.includes("_prevEmail.indexOf('@')>0&&_curEmail&&_prevEmail!==_curEmail"),
+  'previous account email in prefs triggers a switch even if progression-account was lost');
+assert(html.includes("profileId=(_snap&&_snap.profileId)?_snap.profileId:((window.crypto&&crypto.randomUUID)?crypto.randomUUID()"),
+  'new account gets its own Profile ID, not the previous account one');
+assert(html.includes('prefs.accountId=me.accountId||\'\';prefs.googleUser=me.email||me.name||\'\';prefs.picture=me.picture||\'\''),
+  'switch writes the new account identity into prefs before reload');
+assert(html.includes('function pushPrivate(){if(!_authVerified||'),
+  'private pushes wait until the session account is verified against local state');
+assert(html.includes('accountSnapshotForProfile(d.profileId,[_acct,_curEmail])') && html.includes('_clean.allowEmpty=true'),
+  'server private data copied from another account is refused and cleaned');
+// Flipping fix: duplicate profile ownership across snapshots must not
+// re-trigger the switch reload, and the reload itself is one-shot.
+assert(html.includes('Scan every snapshot, not just the first match') && html.includes('if(own){own.alsoOther=!!other;return own}'),
+  'own snapshot wins duplicate profile ownership, no reload loop');
+assert(html.includes("sessionStorage.getItem('progression-acct-switch-reload')") && html.includes('_guardSeen===window._switchGuardKey'),
+  'account switch reload is one-shot per tab session');
+assert(html.includes('function writeAccountSnapshot(key,snap)') && html.includes('Never replace a saved snapshot with an empty/blank copy'),
+  'empty copy never overwrites a saved account snapshot');
 
 // Profile tile starts on the main page by default (top), for new users,
 // new accounts, and existing users via a one-time migration; removing
@@ -831,3 +856,263 @@ assert(html.includes("r.artist+' - '+r.title"), 'API album titles use plain hyph
   assert.equal(plainDashes(null), '', 'plainDashes handles null');
 }
 assert(html.includes('o.textContent=plainDashes(d.name)'), 'domain names normalized in dropdown');
+
+// Onboarding: tile below Current Profile for users under 5% overall,
+// off switches in Settings and on the tile, combined Most popular +
+// Davy's favorites / interests wizard / pick-my-own paths, detailed
+// list + item marking.
+assert(html.includes('<div id="profilecard"></div>\n  <div id="onboarding-tile" hidden></div>'),
+  'onboarding tile sits directly below the profile tile in the page');
+assert(html.includes('prof.parentNode.insertBefore(ob,prof.nextSibling)'),
+  'placeTiles keeps onboarding directly below the profile tile on the main page');
+assert(html.includes('id="settings-onboarding"') && html.includes('id="pref-onboarding"'),
+  'onboarding can be turned off in Settings');
+assert(html.includes('data-onboarding-off') && html.includes('Turn off onboarding'),
+  'onboarding tile has its own turn-off checkbox');
+for (const label of ['Don\\u2019t see what you like? Add your own list:',
+  'data-onboarding-custom="api"', 'data-onboarding-custom="upload"',
+  'onboardingCustomHtml()', "openSettingsSection(customBtn.getAttribute('data-onboarding-custom')==='api'",
+  "'settings-api-list-add':'settings-upload-list'", 'No template needed:',
+  "name='My Custom List'"])
+  assert(html.includes(label), `onboarding custom-list prompt: ${label}`);
+assert(!html.includes('Add a custom list via API (movies') &&
+  !html.includes('no template needed: one item per line works'),
+  'custom-list prompt text is reduced, no category list');
+assert(!html.includes('+body+onboardingCustomHtml()'),
+  'custom-list prompt is not tacked onto the end of every onboarding step');
+assert(!html.includes('onboarding-path-own') && !html.includes('onboarding-path-main'),
+  'custom-list prompt removed from the top-level Pick my own lists tile');
+{
+  const listsStart=html.indexOf('function onboardingListsHtml()');
+  const listsEnd=html.indexOf('function onboardingDimDone',listsStart);
+  const listsBody=html.slice(listsStart,listsEnd);
+  assert(listsStart>0 && listsBody.includes("+onboardingCustomHtml();") &&
+    listsBody.indexOf("onboardingActionsHtml('to-mark'") < listsBody.indexOf('+onboardingCustomHtml();') &&
+    listsBody.lastIndexOf("onboardingActionsHtml('to-mark'") < listsBody.indexOf('+onboardingCustomHtml();'),
+    'custom-list API/upload links sit at the bottom of Step 2, below the bottom Back/Next');
+}
+assert((html.match(/onboardingCustomHtml\(\)/g)||[]).length===2,
+  'custom-list prompt renders in one place only (bottom of Step 2)');
+// Progression score cards jump to that list's check-off area.
+for (const label of ['data-score-catalog="\'+esc(u.id)+\'',
+  'aria-label="Open \'+esc(u.name)+\' to check things off"',
+  'function openScoreCatalog(id)', "current=id;viewMode='items';render()",
+  "closest('[data-score-catalog]')", 'button.score-card{'])
+  assert(html.includes(label), `score card click-to-list: ${label}`);
+
+// What is this app? tile: very top for new people (Overall 2% or
+// less), expandable summary description, then it moves to the Info
+// section of Settings (Progress, Badges & Info) past 2%.
+assert(html.includes('<div id="what-is-app-tile" hidden></div>\n  <div id="profilecard"></div>'),
+  'what-is-app tile starts above the profile tile');
+for (const label of ['What is this app?', 'function whatIsAppAtTop(pctValue,viewing)',
+                     'function renderWhatIsApp()', "el.dataset.placement=atTop?'top':'info'",
+                     "document.getElementById('settings-progress-badges-info')",
+                     'topEl.insertBefore(el,topEl.firstChild)',
+                     "try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}",
+                     'Progression tracks how much of the things you love you have finished',
+                     'This tile moves to Settings &gt; Progress, Badges &amp; Info once your Overall Progression passes 2%'])
+  assert(html.includes(label), `what-is-app tile: ${label}`);
+{
+  const start = html.indexOf('function whatIsAppAtTop');
+  const end = html.indexOf('function renderWhatIsApp', start);
+  assert(start > 0 && end > start, 'what-is-app helper block found');
+  const wia = new Function(html.slice(start, end) + ';return {whatIsAppAtTop,whatIsAppHtml};')();
+  assert.equal(wia.whatIsAppAtTop(0, false), true, 'brand new user sees what-is-app at top');
+  assert.equal(wia.whatIsAppAtTop(2, false), true, 'at 2% what-is-app still at top');
+  assert.equal(wia.whatIsAppAtTop(2.1, false), false, 'past 2% what-is-app leaves the top');
+  assert.equal(wia.whatIsAppAtTop(42, false), false, 'established user: info section only');
+  assert.equal(wia.whatIsAppAtTop(0, true), false, 'viewing another profile: not at top');
+  const body = wia.whatIsAppHtml();
+  assert(body.includes('<details class="dim" aria-label="What is this app?">') &&
+    body.includes('<summary class="sechead">') && body.includes('What is this app?</h2>'),
+    'what-is-app description expands on click (details/summary)');
+  for (const phrase of ['What counts as a completion?', 'Watched it, read it, listened to it, played it, visited it, finished it',
+                        'Future ideas:', 'memorized it, learned to play it (and on which instrument)',
+                        'other completion types proposed by the user community', 'No account needed'])
+    assert(body.includes(phrase), `what-is-app summary covers: ${phrase}`);
+  assert(!body.includes('<ul>') && body.length < 1200,
+    'what-is-app summary stays short (no verbose bullet list)');
+}
+
+assert(html.includes("onboardingOff:false,onboardingDone:false"), 'onboarding on by default for new users');
+// Not-showing hardening: onboarding places itself on every render and
+// placeTiles re-places both new-user tiles after shuffling, so async
+// pulls / tile moves cannot strand them in a hidden container. The
+// Settings status line says why the tile is hidden when it is.
+for (const label of ['id="onboarding-status"',
+                     'profEl.parentNode.insertBefore(el,profEl.nextSibling)',
+                     'topEl2.insertBefore(el,anchorEl)',
+                     'Not showing: ', 'onboarding was finished on this account',
+                     'the tile only shows under 5%'])
+  assert(html.includes(label), `onboarding not-showing hardening: ${label}`);
+{
+  const ptStart=html.indexOf('function placeTiles()');
+  const ptEnd=html.indexOf('window.placeTiles=placeTiles',ptStart);
+  const ptBody=html.slice(ptStart,ptEnd);
+  assert(ptStart>0 && ptBody.includes("try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}") &&
+    ptBody.includes("try{if(typeof renderOnboarding==='function')renderOnboarding()}catch(e){}"),
+    'placeTiles re-places what-is-app and onboarding after every shuffle');
+}
+// Regression (Dec 29, 2026): el.dataset=el.dataset||{} throws in real
+// browsers (dataset is a read-only getter), which killed render() and
+// hid BOTH new-user tiles. Stub-DOM tests missed it; a real-DOM
+// (jsdom) load caught it. Never assign to .dataset itself.
+assert(!/\.dataset\s*=[^=]/.test(html),
+  'never assign to el.dataset itself (read-only in real browsers)');
+assert(html.includes("try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}"),
+  'a what-is-app error must not kill the rest of render');
+for (const label of ['Most popular + Davy\\u2019s favorites', 'Add Davy\\u2019s favorites',
+                     'What are your interests?', 'Pick my own lists',
+                     'Mark what you have already done', 'Finish onboarding'])
+  assert(html.includes(label), `onboarding wizard shows: ${label}`);
+assert(!html.includes('data-onboarding-path="davy"'),
+  'Most popular and Davy favorites are one combined path, not two cards');
+assert(html.includes('data-onboarding-davy-favorites'),
+  'combined path has a checkbox to toggle Davy favorites');
+assert(html.includes("+' more lists handpicked by Davy</small>"),
+  'Davy favorites card says N more lists handpicked by Davy');
+assert(!html.includes('the rest of the default profile, outside Most popular'),
+  'Davy favorites card drops the default-profile explanation');
+{
+  const start = html.indexOf('var ONBOARDING_PACKS=');
+  const end = html.indexOf('function onboardingApplyLists', start);
+  assert(start > 0 && end > start, 'onboarding packs/interests block found');
+  const stubUniverses = index.universes.map(u => ({ id: u.id, name: u.id, domains: [], dimensions: [] }));
+  const davyVersions = {
+    baby:{src:'baby_davy.png',label:'Baby Davy',short:'Baby',unlockLevel:1,stage:'Levels 1 to 3'},
+    page:{src:'page_davy.png',label:'Page Davy',short:'Page',unlockLevel:4,stage:'Levels 4 to 10'},
+    squire:{src:'squire_davy.png',label:'Squire Davy',short:'Squire',unlockLevel:11,stage:'Levels 11 to 18'},
+    knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',unlockLevel:19,stage:'Level 19'},
+    mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',unlockLevel:20},
+    music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',unlockLevel:21},
+    pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',unlockLevel:22},
+    king:{src:'king_davy.png',label:'King Davy',short:'King',unlockLevel:23}};
+  const escStub = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const defaultsMatch = html.match(/var DEFAULT_CATALOGS=(\[[^\]]*\]);/);
+  assert(defaultsMatch, 'default profile catalogs found');
+  const defaultCatalogs = JSON.parse(defaultsMatch[1].replace(/'/g, '"'));
+  const ob = new Function('universes','DAVY_VERSIONS','esc','DEFAULT_CATALOGS', html.slice(start, end)
+    + ';return {ONBOARDING_PACKS,ONBOARDING_INTERESTS,onboardingState,onboardingEligible,onboardingDavyHtml,'
+    + 'onboardingSetSelected,onboardingSelectedIds,onboardingInterestCatalogs,onboardingCandidateIds,'
+    + 'onboardingDavyFavorites,onboardingDavyFavoritesState,onboardingSetDavyFavorites};')(
+    stubUniverses, davyVersions, escStub, defaultCatalogs);
+  // Eligibility: under 5% only, off/done/viewing hide it, active wizard stays.
+  assert.equal(ob.onboardingEligible(0, false, false, false, false), true, 'brand new user gets onboarding');
+  assert.equal(ob.onboardingEligible(4.9, false, false, false, false), true, 'under 5% gets onboarding');
+  assert.equal(ob.onboardingEligible(5, false, false, false, false), false, 'at 5% onboarding hides');
+  assert.equal(ob.onboardingEligible(42, false, false, false, false), false, 'over 5% no onboarding');
+  assert.equal(ob.onboardingEligible(0, true, false, false, false), false, 'turned off hides onboarding');
+  assert.equal(ob.onboardingEligible(0, false, true, false, false), false, 'finished onboarding hides');
+  assert.equal(ob.onboardingEligible(0, false, false, true, false), false, 'viewing another profile hides onboarding');
+  assert.equal(ob.onboardingEligible(9, false, false, false, true), true, 'open wizard does not vanish crossing 5%');
+  // Every pack/interest catalog id is a real catalog.
+  const known = new Set(index.universes.map(u => u.id));
+  for (const pack of Object.values(ob.ONBOARDING_PACKS))
+    for (const id of pack.catalogs) assert(known.has(id), `pack catalog exists: ${id}`);
+  for (const it of ob.ONBOARDING_INTERESTS)
+    for (const id of it.catalogs) assert(known.has(id), `interest catalog exists: ${id}`);
+  assert(ob.ONBOARDING_PACKS.popular.catalogs.includes('star-wars')
+    && ob.ONBOARDING_PACKS.popular.catalogs.includes('marvel'), 'popular pack leads with Star Wars and Marvel');
+  assert.equal(ob.ONBOARDING_PACKS.davy, undefined, 'no separate Davy favorites pack');
+  // Davy's favorites = the default profile outside Most popular.
+  const favorites = ob.onboardingDavyFavorites();
+  assert.deepEqual(favorites,
+    defaultCatalogs.filter(id => !ob.ONBOARDING_PACKS.popular.catalogs.includes(id)),
+    "Davy's favorites are the default profile lists outside Most popular");
+  for (const id of ['bible', 'lds-scripture', 'blizzard', 'dc', 'star-trek', 'studio-ghibli',
+                    'dune', 'narnia', 'psych', 'seinfeld', 'x-files', 'countries', 'us-states',
+                    'classic-board-games', 'radiohead', 'u2', 'nirvana', 'foo-fighters', 'bach'])
+    assert(favorites.includes(id), `Davy favorite from the default profile: ${id}`);
+  assert(!favorites.includes('star-wars') && !favorites.includes('the-office')
+    && !favorites.includes('national-parks'),
+    'favorites exclude Most popular and non-default lists');
+  // Interests wizard maps interests to deduped lists.
+  const fromInterests = ob.onboardingInterestCatalogs({ tv: true, family: true });
+  assert(fromInterests.includes('friends') && fromInterests.includes('disney') && fromInterests.includes('pixar'),
+    'TV + family interests line up matching lists');
+  assert.equal(fromInterests.length, new Set(fromInterests).size, 'interest lists are deduped');
+  assert.deepEqual(ob.onboardingInterestCatalogs({}), [], 'no interests, no lists yet');
+  // Candidate lists per path; own = every catalog (detailed level).
+  ob.onboardingState.path = 'popular';
+  assert.deepEqual(ob.onboardingCandidateIds(),
+    ob.ONBOARDING_PACKS.popular.catalogs.concat(favorites),
+    'combined path candidates are Most popular plus Davy favorites');
+  // Opening the combined path: Most popular selected, favorites off;
+  // the checkbox adds/removes exactly the favorites.
+  ob.onboardingSetSelected(ob.ONBOARDING_PACKS.popular.catalogs);
+  assert.deepEqual(ob.onboardingDavyFavoritesState(),
+    { selected: 0, total: favorites.length, all: false, some: false },
+    'combined path opens with Davy favorites unselected');
+  assert.equal(ob.onboardingSelectedIds().length, ob.ONBOARDING_PACKS.popular.catalogs.length,
+    'combined path opens with only Most popular selected');
+  ob.onboardingSetDavyFavorites(true);
+  assert.equal(ob.onboardingDavyFavoritesState().all, true, 'checkbox on selects all Davy favorites');
+  assert.equal(ob.onboardingSelectedIds().length,
+    ob.ONBOARDING_PACKS.popular.catalogs.length + favorites.length,
+    'checkbox on adds favorites on top of Most popular');
+  ob.onboardingState.selected[favorites[0]] = false;
+  assert.equal(ob.onboardingDavyFavoritesState().some, true,
+    'unchecking one favorite makes the toggle partial');
+  ob.onboardingSetDavyFavorites(false);
+  assert.deepEqual(ob.onboardingSelectedIds().sort(),
+    ob.ONBOARDING_PACKS.popular.catalogs.slice().sort(),
+    'checkbox off removes favorites and keeps Most popular');
+  ob.onboardingState.path = 'own';
+  assert.equal(ob.onboardingCandidateIds().length, index.universes.length, 'pick-my-own shows every list');
+  // Selection keeps only real catalogs.
+  ob.onboardingSetSelected(['star-wars', 'not-a-catalog', 'disney']);
+  assert.deepEqual(ob.onboardingSelectedIds().sort(), ['disney', 'star-wars'], 'selection drops unknown catalogs');
+  // Onboarding Davy starts as a tiny Baby starfish and animates
+  // through his changing levels, growing as he goes.
+  ob.onboardingState.davyAnimStart = 1000;
+  const davyHtml = ob.onboardingDavyHtml(1000, true);
+  for (const src of ['baby_davy.png','page_davy.png','squire_davy.png','star_knight_header.png',
+                     'mega_knight_davy.png','music_davy.png','pirate_davy.png','king_davy.png'])
+    assert(davyHtml.includes(src), `onboarding Davy cycles through ${src}`);
+  assert(davyHtml.indexOf('baby_davy.png') < davyHtml.indexOf('page_davy.png')
+    && davyHtml.indexOf('page_davy.png') < davyHtml.indexOf('king_davy.png'),
+    'onboarding Davy starts as Baby and grows through the levels in order');
+  assert(davyHtml.includes('--davy-scale:0.48') && davyHtml.includes('--davy-scale:1.04'),
+    'onboarding Davy starts small and grows to full size');
+  assert(davyHtml.includes('animation-delay:0.000s') && davyHtml.includes('animation-delay:1.500s')
+    && davyHtml.includes('animation-delay:10.500s'), 'each Davy form gets its own slot in the loop');
+  for (const label of ['Levels 1 to 3', 'Levels 4 to 10', 'Levels 11 to 18', 'Level 19', 'Level 23'])
+    assert(davyHtml.includes(label), `onboarding Davy label shows ${label}`);
+  // Stage text wraps under Davy on two lines instead of spilling
+  // sideways into the onboarding text beside him.
+  assert(davyHtml.includes('Levels 11 to 18<br>Squire'),
+    'onboarding Davy stage label breaks between stage and name');
+  assert(!davyHtml.includes('Levels 11 to 18 \u00b7 Squire'),
+    'onboarding Davy stage label is not one long line');
+  // Re-renders keep the phase instead of restarting at Baby.
+  assert(ob.onboardingDavyHtml(2500, true).includes('animation-delay:-1.500s'),
+    'onboarding Davy animation phase survives re-renders');
+  // Animations off / reduced motion: one static Davy, no cycle.
+  const staticHtml = ob.onboardingDavyHtml(1000, false);
+  assert(staticHtml.includes('is-static') && !staticHtml.includes('king_davy.png'),
+    'onboarding Davy is static when animations are off');
+}
+assert(html.includes('@keyframes onboarding-davy-grow') && html.includes('@keyframes onboarding-davy-label'),
+  'onboarding Davy level-change animation CSS present');
+assert(html.includes('.onboarding-davy{margin:0;width:108px')
+  && html.includes('.onboarding-davy figcaption{position:relative;height:32px')
+  && html.includes('white-space:normal;overflow-wrap:break-word'),
+  'onboarding Davy stage label wraps inside his column');
+assert(html.includes('onboardingDavyHtml()'), 'onboarding header uses the animated Davy');
+// Back / Next controls sit at both the top and bottom of each long
+// onboarding step, so Jared never has to scroll the list to continue.
+for (const action of ['to-mark', 'finish', 'interests-next']) {
+  assert.equal((html.match(new RegExp(`onboardingActionsHtml\\('${action}'`, 'g')) || []).length, 2,
+    `onboarding ${action} controls appear at top and bottom`);
+}
+assert(html.includes("onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'top')")
+  && html.includes("onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'bottom')"),
+  'lists step has Back / Next above and below the list');
+assert(html.indexOf("data-onboarding-search") < html.indexOf("'top')")
+  && html.indexOf("'top')") < html.indexOf('<div class="onboarding-list">'),
+  'top Back / Next sits directly above the onboarding list');
+assert(html.includes('el.querySelectorAll(\'[data-onboarding-action="to-mark"]\')'),
+  'both Next buttons enable/disable together with list selection');
+assert(html.includes('el.querySelectorAll(\'[data-onboarding-action="interests-next"]\')'),
+  'both interests Next buttons enable/disable together');

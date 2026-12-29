@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { normalizeTv, normalizeAlbums, normalizeBooks, normalizeBoardGames,
-  normalizeWikidataBoardGames, onRequestGet }
+  normalizeWikidataBoardGames, normalizeWikidata, normalizePlaces, onRequestGet }
   from '../functions/api/api-search.js';
 
 const tv = normalizeTv([{ show: { id: 490, name: 'Star Trek', premiered: '1966-09-08',
@@ -42,8 +42,56 @@ assert.equal(wd.length, 2, 'wikidata deduped by QID');
 assert.deepEqual([wd[0].id, wd[0].title, wd[0].year, wd[0].type],
   ['wikidata-Q17271', 'Catan', 1995, 'board game'], 'exact title boosted first');
 
-// Board games: primary success credited; primary failure falls back to Wikidata.
+const wdMovie = normalizeWikidata({ results: { bindings: [
+  { item: { value: 'http://www.wikidata.org/entity/Q462' },
+    itemLabel: { value: 'Star Wars' }, year: { value: '1977' } } ] } },
+  'Star Wars', 'movie', 'Movie');
+assert.deepEqual([wdMovie[0].title, wdMovie[0].year, wdMovie[0].type, wdMovie[0].subtitle],
+  ['Star Wars', 1977, 'movie', 'Movie']);
+const places = normalizePlaces([{ osm_type: 'relation', osm_id: 1453306,
+  name: 'Yellowstone National Park',
+  display_name: 'Yellowstone National Park, Wyoming, United States', type: 'nature_reserve' }]);
+assert.deepEqual([places[0].id, places[0].title, places[0].type],
+  ['osm-relation-1453306', 'Yellowstone National Park', 'place']);
+assert.ok(places[0].subtitle.includes('Wyoming'), places[0].subtitle);
+
+// Every score category has an API source, routed to its upstream.
 const realFetch = globalThis.fetch;
+try {
+  const routes = {
+    movie: 'Q11424', comic: 'Q1004', shortstory: 'Q49084', videogame: 'Q7889',
+    scripture: 'Q179461', play: 'Q25379' };
+  for (const [source, qid] of Object.entries(routes)) {
+    globalThis.fetch = async url => {
+      assert.ok(decodeURIComponent(String(url)).includes('wd:' + qid), source + ' class ' + qid);
+      return new Response(JSON.stringify({ results: { bindings: [
+        { item: { value: 'http://www.wikidata.org/entity/Q1' },
+          itemLabel: { value: 'Hit' }, year: { value: '2000' } } ] } }),
+        { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+    const r = await onRequestGet({ request: new Request(
+      'https://x/api/api-search?source=' + source + '&q=Hit') });
+    assert.equal(r.status, 200, source);
+    const body = await r.json();
+    assert.equal(body.credit, 'Wikidata', source);
+    assert.equal(body.results[0].title, 'Hit', source);
+  }
+  globalThis.fetch = async url => {
+    assert.ok(String(url).includes('nominatim.openstreetmap.org'), url);
+    return new Response(JSON.stringify([{ osm_type: 'relation', osm_id: 1,
+      name: 'Yellowstone National Park',
+      display_name: 'Yellowstone National Park, Wyoming, United States' }]),
+      { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const rp = await onRequestGet({ request: new Request(
+    'https://x/api/api-search?source=place&q=Yellowstone') });
+  assert.equal(rp.status, 200);
+  const placeBody = await rp.json();
+  assert.equal(placeBody.credit, 'OpenStreetMap');
+  assert.equal(placeBody.results[0].type, 'place');
+} finally { globalThis.fetch = realFetch; }
+
+// Board games: primary success credited; primary failure falls back to Wikidata.
 try {
   globalThis.fetch = async url => {
     assert.ok(String(url).includes('api.theboardgamedb.com'), url);
@@ -89,7 +137,11 @@ assert.equal(res.status, 400);
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 for (const needle of ['API List Add', 'api-add-source', 'api-add-search', 'api-add-add',
   '/api/api-search?source=', 'apiAddBuildList', 'apiAddAppend',
-  'value="boardgame"', 'Board games (The Board Game Database)', 'board-games-progress'])
+  'value="boardgame"', 'Board games (The Board Game Database)', 'board-games-progress',
+  'value="movie"', 'Movies (Wikidata)', 'value="comic"', 'Comic Books / Graphic Novels (Wikidata)',
+  'value="shortstory"', 'Short Stories (Wikidata)', 'value="videogame"', 'Video Games (Wikidata)',
+  'value="scripture"', 'Scripture (Wikidata)', 'value="play"', 'Plays (Wikidata)',
+  'value="place"', 'Places (OpenStreetMap)', 'API_ADD_DIM_NAMES', 'API_ADD_DOMAINS'])
   assert.ok(html.includes(needle), 'index.html missing ' + needle);
 console.log('api-search tests passed');
 
@@ -122,7 +174,9 @@ const universes = [
 const helpers = new Function('slugify', 'universes', 'DATA',
   [extractFn('titleCaseListName'), extractFn('applyCustomList'), hints,
    extractFn('apiAddNorm'), extractFn('apiAddRecommendCatalogs'),
-   extractFn('apiAddDimName'), extractFn('apiAddDomain'), extractFn('apiAddEntry'),
+   html.slice(html.indexOf('var API_ADD_DIM_NAMES='),
+     html.indexOf('function apiAddEntry')),
+   extractFn('apiAddEntry'), extractFn('apiAddEntry'),
    extractFn('apiAddBuildList'), extractFn('apiAddCatalogOverlay'), extractFn('apiAddAppend'),
   ].join('\n') + ';return {titleCaseListName,applyCustomList,apiAddRecommendCatalogs,apiAddBuildList,apiAddCatalogOverlay,apiAddAppend,apiAddDimName,apiAddDomain};'
 )(slugify, universes, { universes });
@@ -179,4 +233,16 @@ assert.equal(bgList.dimensions[0].id, 'games');
 assert.equal(bgList.dimensions[0].entries[0].type, 'board game');
 assert.equal(helpers.apiAddDimName('boardgame'), 'Games');
 assert.equal(helpers.apiAddDomain('boardgame'), 'board-games-progress');
+for (const [source, dim, domain] of [
+  ['movie', 'Movies', 'saga-progress'], ['comic', 'Comic Books / Graphic Novels', 'saga-progress'],
+  ['shortstory', 'Short Stories', 'saga-progress'], ['videogame', 'Video Games', 'saga-progress'],
+  ['scripture', 'Scripture', 'scripture-progress'], ['play', 'Plays', 'saga-progress'],
+  ['place', 'Places', 'place-progress']]) {
+  assert.equal(helpers.apiAddDimName(source), dim, source + ' dim');
+  assert.equal(helpers.apiAddDomain(source), domain, source + ' domain');
+}
+const placeList = helpers.apiAddBuildList('national parks', 'place',
+  [{ id: 'osm-relation-1', title: 'Yellowstone National Park', type: 'place' }]);
+assert.equal(placeList.dimensions[0].name, 'Places');
+assert.equal(placeList.dimensions[0].entries[0].type, 'place');
 console.log('api-search title-case/recommend tests passed');

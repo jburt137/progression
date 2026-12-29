@@ -358,6 +358,72 @@ details.profile-subtile>summary.profile-subtile-head::-webkit-details-marker{dis
 details.profile-subtile[open]>summary.profile-subtile-head{margin-bottom:8px}
 details.profile-subtile>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
 details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
+/* Onboarding tile: below Current Profile for users under 5% overall. */
+#onboarding-tile,#what-is-app-tile{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#onboarding-tile[hidden],#what-is-app-tile[hidden]{display:none}
+.what-is-app-body p{margin:6px 0}
+.what-is-app-body ul{margin:6px 0;padding-left:20px}
+.onboarding-head{display:flex;gap:12px;align-items:center;min-width:0}
+.onboarding-head>div{min-width:0}
+.onboarding-head p{margin:4px 0 0}
+/* Onboarding Davy starts as a tiny Baby starfish, then pops through
+   his level forms (Page, Squire, Star Knight, then the costumes),
+   growing as he goes, with the level label changing in sync. */
+.onboarding-davy{margin:0;width:108px;flex:none;text-align:center}
+.onboarding-davy-stage{position:relative;display:block;width:108px;height:84px}
+.onboarding-davy-stage::after{content:'';position:absolute;left:50%;bottom:4px;width:64px;height:64px;margin-left:-32px;border:2px solid var(--accent);border-radius:50%;opacity:0;pointer-events:none;animation:onboarding-davy-ring 1.5s ease-out infinite;animation-delay:calc(var(--davy-phase,0s))}
+.onboarding-davy img{position:absolute;inset:0;margin:auto;width:84px;height:84px;object-fit:contain;opacity:0;transform-origin:center bottom;pointer-events:none;animation:onboarding-davy-grow 12s ease-in-out infinite}
+/* Stage label wraps onto two centered lines under Davy (stage, then
+   name) inside his column, never spilling into the text beside him. */
+.onboarding-davy figcaption{position:relative;height:32px;margin-top:2px}
+.onboarding-davy figcaption span{position:absolute;inset:0;box-sizing:border-box;padding:0 2px;font-size:11px;font-weight:700;line-height:15px;color:var(--dim);white-space:normal;overflow-wrap:break-word;opacity:0;animation:onboarding-davy-label 12s ease-in-out infinite}
+.onboarding-davy.is-static img{position:static;width:72px;height:72px;opacity:1;animation:none}
+.onboarding-davy.is-static figcaption span{position:static;display:block;opacity:1;animation:none}
+.onboarding-davy.is-static .onboarding-davy-stage::after{display:none}
+@keyframes onboarding-davy-grow{0%{opacity:0;transform:scale(calc(var(--davy-scale,1)*.7)) translateY(8px) rotate(-7deg)}2.5%{opacity:1;transform:scale(calc(var(--davy-scale,1)*1.14)) translateY(-4px) rotate(3deg)}5%,10.5%{opacity:1;transform:scale(var(--davy-scale,1)) translateY(0) rotate(0)}12.5%,100%{opacity:0;transform:scale(calc(var(--davy-scale,1)*1.2)) translateY(-6px) rotate(6deg)}}
+@keyframes onboarding-davy-label{0%{opacity:0;transform:translateY(4px)}2.5%,10.5%{opacity:1;transform:none}12.5%,100%{opacity:0;transform:translateY(-4px)}}
+@keyframes onboarding-davy-ring{0%{opacity:.55;transform:scale(.45)}55%,100%{opacity:0;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.onboarding-davy img,.onboarding-davy figcaption span{animation:none}.onboarding-davy img:first-child,.onboarding-davy figcaption span:first-child{opacity:1}.onboarding-davy-stage::after{display:none}}
+.onboarding-step{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin:10px 0 6px}
+.onboarding-paths,.onboarding-interests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:8px;margin:8px 0}
+.onboarding-path{flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;border-radius:12px;padding:12px;min-height:88px;height:auto;gap:4px;white-space:normal}
+.onboarding-path strong{font-size:15px}
+.onboarding-path small{font-size:12px;font-weight:400;line-height:1.35;opacity:.85}
+.onboarding-interest{display:flex;gap:8px;align-items:flex-start;border:2px solid var(--border);border-radius:12px;padding:10px;background:var(--surface-2);cursor:pointer;min-width:0}
+.onboarding-interest input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--accent)}
+.onboarding-interest strong{display:block}
+.onboarding-interest small{color:var(--dim);line-height:1.3}
+.onboarding-list{max-height:24rem;overflow:auto;border:2px solid var(--border);border-radius:12px;padding:6px 10px;margin:8px 0;background:var(--surface)}
+.onboarding-list h3{margin:10px 0 4px;font-size:.95rem}
+.onboarding-row{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;min-width:0}
+.onboarding-row:last-child{border-bottom:0}
+.onboarding-row input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--accent)}
+.onboarding-row .onboarding-row-main{flex:1;min-width:0}
+.onboarding-row small{color:var(--dim);display:block;line-height:1.3}
+.onboarding-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+.onboarding-actions-top{margin:8px 0}
+.onboarding-actions-bottom{margin:12px 0 4px}
+.onboarding-actions .spacer{flex:1}
+.onboarding-off{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);cursor:pointer}
+.onboarding-off input{width:1.15rem;height:1.15rem;accent-color:var(--accent)}
+.onboarding-favorites{display:flex;gap:8px;align-items:flex-start;border:2px solid var(--border);border-radius:12px;padding:10px;margin:8px 0;background:var(--surface-2);cursor:pointer;min-width:0}
+.onboarding-favorites input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--accent)}
+.onboarding-favorites strong{display:block}
+.onboarding-favorites small{color:var(--dim);line-height:1.3}
+.onboarding-catalog{border:2px solid var(--border);border-radius:12px;padding:8px 10px;margin:8px 0;background:var(--surface)}
+.onboarding-catalog>summary{cursor:pointer;font-weight:700;min-height:2rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.onboarding-catalog>summary .muted{font-weight:400;font-size:13px}
+.onboarding-dim{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--border);min-width:0}
+.onboarding-dim label{flex:1;min-width:0;display:flex;gap:8px;align-items:center;cursor:pointer}
+.onboarding-dim input,.onboarding-entry input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--accent)}
+.onboarding-entries{margin:2px 0 8px 1.6rem}
+.onboarding-entry{display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer;min-width:0}
+.onboarding-entry span{flex:1;min-width:0}
+.onboarding-entry small{color:var(--dim);flex:none}
+.onboarding-search{width:100%;box-sizing:border-box;margin:8px 0}
+.onboarding-custom{border-top:1px dashed var(--border);padding-top:10px;margin-top:14px;width:100%;box-sizing:border-box}
+.onboarding-custom p{margin:0 0 8px;font-size:13px}
+.onboarding-custom .onboarding-actions{margin:0}
 .profile-auto-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;min-width:0}
 .profile-auto-row .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}
 .profile-auto-dir{display:inline-flex;gap:6px;flex:none}
@@ -389,6 +455,9 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .score-card.rgb-g,.profile-cat.rgb-g,.profile-total.rgb-g{--score-color:var(--rgb-g);--score-ink:#157347}
 .score-card.rgb-b,.profile-cat.rgb-b,.profile-total.rgb-b{--score-color:var(--rgb-b);--score-ink:#0a5cad}
 .score-card.rgb-none,.profile-cat.rgb-none,.profile-total.rgb-none{--score-color:var(--rgb-none);--score-ink:#5f5f66}
+button.score-card{font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.score-card:focus-visible{outline:3px solid var(--score-color);outline-offset:2px}
+.score-card .score-pct,.score-card .score-name,.score-card .score-meta{display:block}
 .score-card{--score-color:var(--rgb-b);--score-ink:#0a5cad;position:relative;overflow:hidden;scroll-snap-align:start;border:2px solid color-mix(in srgb,var(--score-color) 55%,transparent);border-radius:14px;padding:12px;background:linear-gradient(150deg,color-mix(in srgb,var(--surface) 84%,var(--score-color)),var(--surface) 62%);box-shadow:0 3px 0 color-mix(in srgb,var(--score-color) 22%,transparent)}
 .score-card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--score-color)}
 .score-card::after{content:"\2605";position:absolute;right:8px;top:8px;font-size:2rem;line-height:1;color:color-mix(in srgb,var(--score-color) 18%,transparent);pointer-events:none}
@@ -399,7 +468,7 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .score-name{font-weight:700;font-size:1.02rem;line-height:1.25;margin-top:3px;overflow-wrap:anywhere}
 .score-meta{color:var(--dim);font-size:13px;line-height:1.45;margin-top:4px;overflow-wrap:anywhere}
 .score-star{display:inline-flex;align-items:center;margin:8px 0 0;padding:3px 10px;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
-.score-track{height:9px;margin-top:6px;border-radius:999px;background:rgba(16,50,92,.13);overflow:hidden}
+.score-track{display:block;height:9px;margin-top:6px;border-radius:999px;background:rgba(16,50,92,.13);overflow:hidden}
 .score-track>i{display:block;height:100%;width:var(--pct,0%);border-radius:inherit;background:var(--score-color)}
 .score-card.overall .score-track>i{background:linear-gradient(90deg,var(--rgb-r) 0 var(--rgb-r-share),var(--rgb-g) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),var(--rgb-b) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%)}
 .profile-scroll-hint{margin:2px 0 0;font-size:12px}
@@ -577,7 +646,7 @@ body.davy-drop-open{overflow:hidden}
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.8 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.9 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -628,7 +697,7 @@ body.davy-drop-open{overflow:hidden}
       </details>
       <details class="setsec" id="settings-upload-list">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">upload_file</span> Upload a List</span></summary>
-        <p class="muted">Upload your own list; it stays <strong>local to this browser</strong> (or share it with a group by link). Format: JSON, CSV, or plain text, as below. <button class="btn" type="button" id="upload-template"><span class="ms" aria-hidden="true">download</span> Download template</button></p>
+        <p class="muted">Upload your own list; it stays <strong>local to this browser</strong> (or share it with a group by link). <strong>No template needed:</strong> paste one item per line below and press Add my list, or use JSON, CSV, or plain text as below. <button class="btn" type="button" id="upload-template"><span class="ms" aria-hidden="true">download</span> Download template</button></p>
         <details><summary>Required format</summary><pre style="white-space:pre-wrap">JSON:
 {"name":"My List","category":"Saga","description":"Optional",
  "dimensions":[{"name":"Books","items":[
@@ -648,21 +717,28 @@ Category: Saga
 
 category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV / Streaming. year is optional.</pre></details>
         <p><input type="file" id="upload-file" accept=".json,.csv,.txt" aria-label="Upload list file"></p>
-        <p><textarea id="upload-paste" rows="4" placeholder="…or paste a list here in the format above" style="width:100%"></textarea></p>
+        <p><textarea id="upload-paste" rows="4" placeholder="…or paste one item per line, no template needed (e.g.&#10;First item&#10;Second item)" style="width:100%"></textarea></p>
         <p><button class="btn" type="button" id="upload-add"><span class="ms" aria-hidden="true">add</span> Add my list</button></p>
         <p class="muted" id="upload-msg" role="status"></p>
         <div id="custom-lists"></div>
       </details>
       <details class="setsec" id="settings-api-list-add">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
-        <p class="muted">Search public APIs for specific albums, TV series, books, or board games and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
+        <p class="muted">Search public APIs for every category - movies, TV series, books, comics, short stories, video games, board games, albums, scripture, plays, and places - and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
         <p><select id="api-add-source" aria-label="API source">
-          <option value="tv">TV series (TVmaze)</option>
-          <option value="album">Albums (MusicBrainz)</option>
+          <option value="movie">Movies (Wikidata)</option>
+          <option value="tv">TV / Streaming (TVmaze)</option>
           <option value="book">Books (Open Library)</option>
+          <option value="comic">Comic Books / Graphic Novels (Wikidata)</option>
+          <option value="shortstory">Short Stories (Wikidata)</option>
+          <option value="videogame">Video Games (Wikidata)</option>
           <option value="boardgame">Board games (The Board Game Database)</option>
+          <option value="album">Albums / Works (MusicBrainz)</option>
+          <option value="scripture">Scripture (Wikidata)</option>
+          <option value="play">Plays (Wikidata)</option>
+          <option value="place">Places (OpenStreetMap)</option>
         </select>
-        <input type="search" id="api-add-q" placeholder="Search… (e.g. Star Trek, OK Computer, Dune, Catan)" aria-label="API search" style="padding:8px;min-width:min(320px,70%)">
+        <input type="search" id="api-add-q" placeholder="Search… (e.g. Star Wars, Dune, Zelda, Genesis, Yellowstone)" aria-label="API search" style="padding:8px;min-width:min(320px,70%)">
         <button class="btn" type="button" id="api-add-search"><span class="ms" aria-hidden="true">search</span> Search</button></p>
         <div id="api-add-results" aria-live="polite"></div>
         <div id="api-add-recommend" aria-live="polite"></div>
@@ -760,6 +836,12 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
         <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="categories"> Category subscores</label>
         <label class="chk" style="display:block"><input type="checkbox" data-profile-subtile-visible="totals"> Totals &amp; badges</label>
       </details>
+      <details class="setsec" id="settings-onboarding">
+        <summary><span class="sum-title"><span class="ms" aria-hidden="true">explore</span> Onboarding</span></summary>
+        <p class="muted">The Get started tile shows below Current Profile while your Overall Progression is under 5%. Turn it off here, or with the checkbox on the tile itself. Turning it back on brings it back if you are still under 5%.</p>
+        <label class="chk" style="display:block"><input type="checkbox" id="pref-onboarding" checked> Show onboarding</label>
+        <p class="muted" id="onboarding-status" role="status"></p>
+      </details>
     </details>
     <details class="dim" aria-label="Groups"><summary class="sechead"><h2><span class="ms" aria-hidden="true">group</span> Manage Groups</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p><button type="button" class="btn" id="groups-info-btn" aria-label="About groups"><span class="ms" aria-hidden="true">info</span> About groups</button></p>
@@ -832,7 +914,9 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </details>
   </details>
 
+  <div id="what-is-app-tile" hidden></div>
   <div id="profilecard"></div>
+  <div id="onboarding-tile" hidden></div>
 
   <details class="dim" aria-label="Community">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">public</span> Community</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
@@ -1030,7 +1114,7 @@ var SCORE_DIM_CATEGORY={'movies':'movies','sony-spider-man':'movies','classic-fi
   'tv':'tv-streaming','tv-streaming':'tv-streaming','seasons':'tv-streaming','animated-specials':'tv-streaming',
   'christmas-episodes-from-your-lists':'tv-streaming','books':'books','comic-books':'comic-books',
   'short-stories':'short-stories','video-games':'video-games','games':'board-games','albums':'albums',
-  'christmas-albums':'albums','plays':'plays','parks':'places','countries':'places','states':'places',
+  'christmas-albums':'albums','plays':'plays','scripture':'scripture','places':'places','parks':'places','countries':'places','states':'places',
   'old-testament':'scripture','new-testament':'scripture','book-of-mormon':'scripture',
   'doctrine-and-covenants':'scripture','pearl-of-great-price':'scripture'};
 function scoreCategory(dim,entry){
@@ -1585,11 +1669,11 @@ function displayDimensions(u){
    Results cache in localStorage, so each album/work is fetched once;
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
-var MB_CACHE_KEY='progression-musicbrainz-tracks-v5'; /* v5: drop not-found entries cached when the proxy 404d classical works (Apple/iTunes rate-limits Cloudflare's shared egress IPs, so St John Passion showed no movements) before the client learned to retry direct from the browser */
-var MB_USER_AGENT='Progression/0.1.8 ( https://progressionapp.pages.dev/ )';
+var MB_CACHE_KEY='progression-musicbrainz-tracks-v6'; /* v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
+var MB_USER_AGENT='Progression/0.1.9 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
-var MB_FALLBACK_TTL_MS=24*60*60*1000; /* constituent-only fallback retries next day */
+var MB_FALLBACK_TTL_MS=60*60*1000; /* constituent-only fallback retries within the hour, not next day */
 var mbCache=null,mbQueue=null,mbLastAt=0,openSublists={};
 function mbSlug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'track'}
 function mbArtistAlbum(u,e){
@@ -2234,7 +2318,7 @@ function mbFetchTracks(artist,album,year,opts){
       });
   }
   if(!proxyBase)return direct();
-  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=5';
+  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=6'; /* v6 busts CDN-cached constituent-only fallbacks */
   return spaced(url,{Accept:'application/json'}).then(function(res){
     /* Classical proxy 404 is not proof of absence: Apple/iTunes
        rate-limits Cloudflare's shared egress IPs, so the dedicated-
@@ -2246,6 +2330,18 @@ function mbFetchTracks(artist,album,year,opts){
     if(!res.ok)throw new Error('proxy '+res.status);
     return res.json();
   }).then(function(data){
+    /* Degraded success is still degraded: when Apple/MusicBrainz fail
+       server-side (Cloudflare egress rate limits), the proxy returns
+       only the Open Opus constituents (Partitas: 6 works, not their
+       40 movements). Retry direct from this browser, where the same
+       Apple lookup succeeds, and keep whichever list is longer. */
+    if(kind==='classical'&&data&&data.ok&&data.source==='Open Opus'&&
+       Array.isArray(data.tracks)&&data.tracks.length){
+      return direct().then(function(directData){
+        return (directData&&Array.isArray(directData.tracks)&&
+          directData.tracks.length>data.tracks.length)?directData:data;
+      }).catch(function(){return data});
+    }
     if(data&&data.ok&&Array.isArray(data.tracks))return data;
     if(data&&data.notFound)return data;
     throw new Error('proxy bad response');
@@ -3061,6 +3157,524 @@ function openProfileRecovery(){
   var head=det.querySelector?det.querySelector('summary'):null;
   if(head&&head.focus)head.focus({preventScroll:true});
 }
+/* ---- What is this app? ----
+   For new people (Overall Progression 2% or less, own profile) this
+   tile sits at the very top of the main page, above Current Profile
+   and onboarding. Past 2% it leaves the main page and lives in
+   Settings > Progress, Badges & Info, so it stays findable. The
+   summary description expands when the tile is clicked. */
+function whatIsAppAtTop(pctValue,viewing){
+  return !viewing&&Number(pctValue)<=2;
+}
+function whatIsAppHtml(){
+  return '<details class="dim" aria-label="What is this app?">'
+    +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">info</span> What is this app?</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +'<div class="what-is-app-body">'
+    +'<p><strong>Progression tracks how much of the things you love you have finished.</strong> Pick lists (Star Wars, Marvel, Disney, the Beatles, board games, national parks, scripture...) and check off what you have done. Add your own lists by API or upload.</p>'
+    +'<p><strong>What counts as a completion?</strong> Watched it, read it, listened to it, played it, visited it, finished it. Honestly, your call.</p>'
+    +'<p>Your <strong>Overall Progression</strong> % and star score grow as you check things off, and <strong>Davy</strong> your starfish companion earns XP, levels, and costumes. No account needed to start.</p>'
+    +'<p><strong>Future ideas:</strong> memorized it, learned to play it (and on which instrument), and other completion types proposed by the user community.</p>'
+    +'<p class="muted">New here? Use Get started with Davy below. This tile moves to Settings &gt; Progress, Badges &amp; Info once your Overall Progression passes 2%.</p>'
+    +'</div></details>';
+}
+function renderWhatIsApp(){
+  var el=document.getElementById('what-is-app-tile');
+  if(!el)return;
+  var viewing=typeof viewingProfile!=='undefined'&&!!viewingProfile;
+  var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  var atTop=whatIsAppAtTop(ost.pct,viewing);
+  /* dataset is a read-only getter in real browsers: assigning to it
+     throws and kills the whole render (onboarding included). */
+  if(!el.dataset.rendered){el.innerHTML=whatIsAppHtml();el.dataset.rendered='1'}
+  el.hidden=false;
+  var topEl=document.getElementById('main-tiles-top');
+  var infoEl=document.getElementById('settings-progress-badges-info');
+  if(atTop&&topEl&&topEl.insertBefore){
+    if(el.parentNode!==topEl||topEl.firstChild!==el)topEl.insertBefore(el,topEl.firstChild);
+  }else if(!atTop&&infoEl&&infoEl.appendChild&&el.parentNode!==infoEl){
+    infoEl.appendChild(el);
+  }
+  el.dataset.placement=atTop?'top':'info';
+}
+/* ---- Onboarding (Get started) ----
+   A tile below Current Profile for brand new users and anyone whose
+   Overall Progression is under 5%. It can be turned off in Settings
+   (Appearance & UI > Onboarding) or with the checkbox on the tile.
+   Wizard: pick a path (Most popular combined with Davy's favorites /
+   interests / pick my own lists), adjust the lists at a detailed level, then
+   quick-mark what is already done (whole sublists or single items).
+   Finishing makes the chosen lists the user's lists; checked
+   progress is never deleted, even for lists left unselected. While
+   the wizard is open this session it stays visible even if marking
+   things done crosses 5%, so it never vanishes mid-flow. */
+var ONBOARDING_PACKS={
+  popular:{label:'Most popular',desc:'The lists most people start with: Star Wars, Marvel, Harry Potter, Disney, Friends, Beatles and more. Opens with these selected; add Davy\u2019s favorites with one checkbox.',
+    catalogs:['star-wars','marvel','harry-potter','lord-of-the-rings','disney','pixar','friends','the-office','beatles','nintendo','james-bond','modern-board-games']}
+};
+/* Davy's favorites are the rest of the default profile: every list in
+   DEFAULT_CATALOGS outside Most popular. Derived, not a second list to
+   keep in sync, so changing the defaults changes his favorites too.
+   DEFAULT_CATALOGS is assigned later in this file; read it at call
+   time, never while this block first runs. */
+function onboardingDavyFavorites(){
+  var popular=ONBOARDING_PACKS.popular.catalogs;
+  var defaults=(typeof DEFAULT_CATALOGS!=='undefined'&&DEFAULT_CATALOGS)||[];
+  return defaults.filter(function(id){
+    return popular.indexOf(id)===-1&&!!onboardingCatalog(id);
+  });
+}
+function onboardingDavyFavoritesState(){
+  var favs=onboardingDavyFavorites();
+  var sel=onboardingState.selected||{};
+  var n=favs.filter(function(id){return !!sel[id]}).length;
+  return {selected:n,total:favs.length,all:favs.length>0&&n===favs.length,some:n>0&&n<favs.length};
+}
+function onboardingSetDavyFavorites(on){
+  onboardingState.davyFavorites=!!on;
+  onboardingState.selected=onboardingState.selected||{};
+  onboardingDavyFavorites().forEach(function(id){onboardingState.selected[id]=!!on});
+  return onboardingDavyFavoritesState();
+}
+var ONBOARDING_INTERESTS=[
+  {id:'sagas',label:'Movies & story sagas',desc:'Star Wars, Marvel, Lord of the Rings, Harry Potter, DC',catalogs:['star-wars','marvel','lord-of-the-rings','harry-potter','dc','dune','narnia','james-bond']},
+  {id:'family',label:'Family & animation',desc:'Disney, Pixar, Studio Ghibli, Christmas classics',catalogs:['disney','pixar','studio-ghibli','harry-potter','narnia','christmas-classics']},
+  {id:'tv',label:'TV & streaming',desc:'Friends, Seinfeld, The Office, Psych, X-Files, Doctor Who',catalogs:['friends','seinfeld','the-office','psych','x-files','the-simpsons','doctor-who','star-trek','stranger-things']},
+  {id:'books',label:'Books & classics',desc:'Harry Potter, Dune, Stephen King, Shakespeare, Sherlock Holmes',catalogs:['harry-potter','lord-of-the-rings','dune','narnia','stephen-king','shakespeare','sherlock-holmes','classic-authors','percy-jackson']},
+  {id:'music',label:'Music',desc:'Beatles, Queen, Michael Jackson, Madonna, Johnny Cash',catalogs:['beatles','queen','michael-jackson','madonna','elton-john','abba','johnny-cash','radiohead']},
+  {id:'classical',label:'Classical & jazz',desc:'Bach, Mozart, Beethoven, Miles Davis, Ella Fitzgerald',catalogs:['bach','mozart','beethoven','miles-davis','louis-armstrong','duke-ellington','ella-fitzgerald']},
+  {id:'games',label:'Video games',desc:'Nintendo, Blizzard, Final Fantasy, Kingdom Hearts',catalogs:['nintendo','blizzard','final-fantasy','kingdom-hearts']},
+  {id:'board',label:'Board games',desc:'Classic and modern board games, Catan, Ticket to Ride',catalogs:['classic-board-games','modern-board-games','catan','ticket-to-ride']},
+  {id:'places',label:'Places to visit',desc:'US National Parks, States of USA, Countries',catalogs:['national-parks','us-states','countries']},
+  {id:'scripture',label:'Scripture',desc:'Bible and Latter-Day Saints scripture',catalogs:['bible','lds-scripture']}
+];
+var onboardingState={step:'path',path:'',interests:{},selected:null,search:'',markSearch:'',expanded:{},expandedDims:{},active:false,open:true,davyAnimStart:0,davyFavorites:false};
+function onboardingEligible(pct,off,done,viewing,active){
+  if(off||done||viewing)return false;
+  return Number(pct)<5||!!active;
+}
+function onboardingCatalog(id){
+  return (typeof universes!=='undefined'?universes:[]).filter(function(u){return u.id===id})[0]||null;
+}
+function onboardingSelectedIds(){
+  var sel=onboardingState.selected||{};
+  return Object.keys(sel).filter(function(id){return sel[id]&&onboardingCatalog(id)});
+}
+function onboardingSetSelected(ids){
+  onboardingState.selected={};
+  (ids||[]).forEach(function(id){if(onboardingCatalog(id))onboardingState.selected[id]=true});
+}
+function onboardingInterestCatalogs(interests){
+  var seen={},out=[];
+  ONBOARDING_INTERESTS.forEach(function(it){
+    if(!interests||!interests[it.id])return;
+    it.catalogs.forEach(function(id){if(!seen[id]&&onboardingCatalog(id)){seen[id]=1;out.push(id)}});
+  });
+  return out;
+}
+function onboardingCandidateIds(){
+  if(onboardingState.path==='popular')
+    return ONBOARDING_PACKS.popular.catalogs.filter(function(id){return !!onboardingCatalog(id)})
+      .concat(onboardingDavyFavorites());
+  if(onboardingState.path==='interests')return onboardingInterestCatalogs(onboardingState.interests);
+  return (typeof universes!=='undefined'?universes:[]).map(function(u){return u.id});
+}
+/* The Davy in the onboarding header: starts as a little Baby
+   starfish and animates through his changing levels, growing from
+   tiny to full size, then loops. The phase is anchored to the first
+   render this session so wizard re-renders do not restart him, and
+   the animation is skipped when animations are off or the user
+   prefers reduced motion (static current Davy instead). */
+var ONBOARDING_DAVY_ORDER=['baby','page','squire','knight','mega','music','pirate','king'];
+var ONBOARDING_DAVY_SCALES={baby:.48,page:.62,squire:.76,knight:.9,mega:.96,music:1,pirate:1,king:1.04};
+function onboardingDavyHtml(now,animate){
+  if(animate===undefined){
+    animate=!(typeof prefs!=='undefined'&&prefs&&prefs.mascotEnabled===false);
+    try{if(animate&&typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)animate=false}catch(e){}
+  }
+  if(!animate){
+    var src=typeof davyImgSrc==='function'?davyImgSrc():'baby_davy.png';
+    var label=typeof davyImgLabel==='function'?davyImgLabel():'Baby Davy';
+    return '<figure class="onboarding-davy is-static"><span class="onboarding-davy-stage"><img src="'+esc(src)+'" alt="'+esc(label)+'"></span>'
+      +'<figcaption><span>'+esc(label)+'</span></figcaption></figure>';
+  }
+  var t=Number(now)||Date.now();
+  if(!onboardingState.davyAnimStart)onboardingState.davyAnimStart=t;
+  var phase=((t-onboardingState.davyAnimStart)/1000)%12;
+  if(phase<0)phase+=12;
+  var imgs='',labels='';
+  ONBOARDING_DAVY_ORDER.forEach(function(id,i){
+    var v=DAVY_VERSIONS[id];if(!v)return;
+    var delay=(i*1.5-phase).toFixed(3);
+    var stage=v.stage||('Level '+v.unlockLevel);
+    imgs+='<img src="'+esc(v.src)+'" alt="" aria-hidden="true" style="--davy-scale:'+(ONBOARDING_DAVY_SCALES[id]||1)+';animation-delay:'+delay+'s">';
+    labels+='<span aria-hidden="true" style="animation-delay:'+delay+'s">'+esc(stage)+'<br>'+esc(v.short)+'</span>';
+  });
+  return '<figure class="onboarding-davy" role="img" style="--davy-phase:'+(-phase).toFixed(3)+'s" '
+    +'aria-label="Davy growing from a tiny Baby starfish through Page, Squire, Star Knight, Mega Knight, Music, Pirate and King as he levels up">'
+    +'<span class="onboarding-davy-stage">'+imgs+'</span><figcaption>'+labels+'</figcaption></figure>';
+}
+function onboardingApplyLists(){
+  var ids=onboardingSelectedIds();
+  if(!ids.length||typeof prefs==='undefined'||!prefs)return false;
+  prefs.enabledCatalogs=ids.slice();
+  var rest=(prefs.catalogOrder||[]).filter(function(id){return ids.indexOf(id)===-1});
+  prefs.catalogOrder=ids.concat(rest);
+  if(typeof applyCatalogOrder==='function')applyCatalogOrder();
+  current=ids[0];
+  savePrefs();if(window.pushPrivate)pushPrivate();
+  if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();
+  if(typeof renderCatalogOrder==='function')renderCatalogOrder();
+  return true;
+}
+function onboardingDavyLevel(){
+  var cst=computeStats(null,null,{enabledOnly:true});
+  var sub=0;
+  Object.keys(progress||{}).forEach(function(k){if(progress[k]&&String(k).split('/').length>3)sub++});
+  return davyCompanion(cst.byCategory,cst.score,sub).level;
+}
+function onboardingCatalogRow(u){
+  var on=!!(onboardingState.selected&&onboardingState.selected[u.id]);
+  var meta=(u.domains||[]).map(domainName).join(' \u00b7 ')+' \u00b7 '+catalogEntryCount(u)+' items';
+  return '<label class="onboarding-row" data-onboarding-row="'+esc((u.name+' '+meta).toLowerCase())+'">'
+    +'<input type="checkbox" data-onboarding-catalog="'+esc(u.id)+'"'+(on?' checked':'')+'>'
+    +'<span class="onboarding-row-main"><strong>'+esc(u.name)+'</strong><small>'+esc(meta)+'</small></span></label>';
+}
+function onboardingActionsHtml(nextAction,nextLabel,disabled,position){
+  return '<div class="onboarding-actions onboarding-actions-'+position+'"><button class="btn" type="button" data-onboarding-action="back">Back</button><span class="spacer"></span>'
+    +'<button class="btn" type="button" data-onboarding-action="'+nextAction+'"'+(disabled?' disabled':'')+'>'+nextLabel+'</button></div>';
+}
+function onboardingListsHtml(){
+  var ids=onboardingCandidateIds();
+  var head=onboardingState.path==='own'?'Pick your own lists'
+    :onboardingState.path==='interests'?'Lists for your interests'
+    :'Most popular + Davy\u2019s favorites';
+  var favState=onboardingState.path==='popular'?onboardingDavyFavoritesState():null;
+  var html='<div class="onboarding-step">Step 2 of 3 \u00b7 '+esc(head)+'</div>'
+    +'<p class="muted">Check the lists you want to track. You can change lists anytime in Settings, and progress you already checked stays saved even if a list is not selected.</p>'
+    +(favState?'<label class="onboarding-favorites"><input type="checkbox" data-onboarding-davy-favorites'+(favState.all?' checked':'')+'>'
+      +'<span><strong>Add Davy\u2019s favorites</strong><small>'+favState.total+' more lists handpicked by Davy</small></span></label>':'')
+    +'<input type="search" class="onboarding-search" data-onboarding-search placeholder="Search lists\u2026" aria-label="Search lists" value="'+esc(onboardingState.search)+'">'
+    +onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'top')
+    +'<div class="onboarding-list">';
+  if(onboardingState.path==='own'){
+    (typeof domains!=='undefined'?domains:[]).forEach(function(d){
+      var members=ids.map(onboardingCatalog).filter(function(u){return u&&(u.domains||[]).indexOf(d.id)!==-1});
+      if(!members.length)return;
+      html+='<h3>'+esc(plainDashes(d.name))+'</h3>'+members.map(onboardingCatalogRow).join('');
+    });
+    var grouped={};
+    ids.forEach(function(id){var u=onboardingCatalog(id);if(u&&(u.domains||[]).length)grouped[id]=1});
+    var rest=ids.filter(function(id){return !grouped[id]}).map(onboardingCatalog).filter(Boolean);
+    if(rest.length)html+='<h3>More lists</h3>'+rest.map(onboardingCatalogRow).join('');
+  }else if(onboardingState.path==='popular'){
+    var favIds=onboardingDavyFavorites();
+    html+='<h3>Most popular</h3>'
+      +ONBOARDING_PACKS.popular.catalogs.map(onboardingCatalog).filter(Boolean).map(onboardingCatalogRow).join('')
+      +'<h3>Davy\u2019s favorites</h3>'
+      +favIds.map(onboardingCatalog).filter(Boolean).map(onboardingCatalogRow).join('');
+  }else{
+    html+=ids.map(onboardingCatalog).filter(Boolean).map(onboardingCatalogRow).join('')
+      ||'<p class="muted">No lists match yet. Go back and pick an interest.</p>';
+  }
+  html+='</div><p class="muted" data-onboarding-count></p>'
+    +onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'bottom')
+    +onboardingCustomHtml();
+  return html;
+}
+function onboardingDimDone(u,dim){
+  var entries=dim.entries||[],done=0;
+  entries.forEach(function(e){if(progress[key(u.id,e._dimId||dim.id,e.id)])done++});
+  return {done:done,total:entries.length};
+}
+function onboardingMarkHtml(){
+  var ids=onboardingSelectedIds();
+  var html='<div class="onboarding-step">Step 3 of 3 \u00b7 Mark what you have already done</div>'
+    +'<p class="muted">Optional, but it wakes Davy up fast. Check a whole sublist, or open Items to check single movies, books, albums and more.</p>'
+    +'<input type="search" class="onboarding-search" data-onboarding-mark-search placeholder="Search items\u2026" aria-label="Search items" value="'+esc(onboardingState.markSearch)+'">'
+    +onboardingActionsHtml('finish','<span class="ms" aria-hidden="true">check</span> Finish onboarding',false,'top');
+  ids.forEach(function(id){
+    var u=onboardingCatalog(id);if(!u)return;
+    var tot=0,done=0;
+    (u.dimensions||[]).forEach(function(dim){var c=onboardingDimDone(u,dim);done+=c.done;tot+=c.total});
+    html+='<details class="onboarding-catalog" data-onboarding-catalog-details="'+esc(u.id)+'"'+(onboardingState.expanded[u.id]?' open':'')+'>'
+      +'<summary>'+esc(u.name)+' <span class="muted" data-onboarding-catalog-count="'+esc(u.id)+'">'+done+' of '+tot+' done</span></summary>';
+    (u.dimensions||[]).forEach(function(dim){
+      if(!(dim.entries||[]).length)return;
+      var c=onboardingDimDone(u,dim);
+      var dimKey=u.id+'/'+dim.id;
+      var showItems=!!onboardingState.expandedDims[dimKey];
+      html+='<div class="onboarding-dim"><label><input type="checkbox" data-onboarding-dim="'+esc(dimKey)+'"'+(c.total&&c.done===c.total?' checked':'')+'>'
+        +'<span><strong>'+esc(dim.name)+'</strong> <span class="muted" data-onboarding-dim-count="'+esc(dimKey)+'">'+c.done+' of '+c.total+'</span></span></label>'
+        +'<button class="btn" type="button" data-onboarding-items="'+esc(dimKey)+'" aria-expanded="'+showItems+'">'+(showItems?'Hide items':'Items')+'</button></div>';
+      if(showItems){
+        html+='<div class="onboarding-entries">'+dim.entries.map(function(e){
+          var k=key(u.id,e._dimId||dim.id,e.id);
+          return '<label class="onboarding-entry" data-onboarding-row="'+esc((e.title+' '+u.name+' '+dim.name).toLowerCase())+'">'
+            +'<input type="checkbox" data-onboarding-entry="'+esc(k)+'"'+(progress[k]?' checked':'')+'>'
+            +'<span>'+esc(e.title)+'</span>'+(e.year?'<small>'+esc(String(e.year))+'</small>':'')+'</label>';
+        }).join('')+'</div>';
+      }
+    });
+    html+='</details>';
+  });
+  html+=onboardingActionsHtml('finish','<span class="ms" aria-hidden="true">check</span> Finish onboarding',false,'bottom');
+  return html;
+}
+function onboardingCustomHtml(){
+  return '<div class="onboarding-custom">'
+    +'<p class="muted">Don\u2019t see what you like? Add your own list:</p>'
+    +'<div class="onboarding-actions"><button class="btn" type="button" data-onboarding-custom="api"><span class="ms" aria-hidden="true">travel_explore</span> Add via API</button>'
+    +'<button class="btn" type="button" data-onboarding-custom="upload"><span class="ms" aria-hidden="true">upload_file</span> Upload a list</button></div></div>';
+}
+function openSettingsSection(id){
+  var panel=document.getElementById('settings-panel');
+  if(panel&&panel.hidden){var openBtn=document.getElementById('settings-open');
+    if(openBtn&&openBtn.click)openBtn.click();else panel.hidden=false}
+  var det=document.getElementById(id);if(!det)return;
+  var node=det;
+  while(node){if(node.tagName==='DETAILS')node.open=true;node=node.parentElement}
+  if(det.scrollIntoView)det.scrollIntoView({behavior:'smooth',block:'start'});
+  var focusEl=det.querySelector?det.querySelector('select,input,textarea,summary'):null;
+  if(focusEl&&focusEl.focus)focusEl.focus({preventScroll:true});
+}
+function renderOnboarding(){
+  var el=document.getElementById('onboarding-tile');
+  if(!el)return;
+  var viewing=typeof viewingProfile!=='undefined'&&!!viewingProfile;
+  var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
+  var show=onboardingEligible(ost.pct,
+    typeof prefs!=='undefined'&&prefs&&prefs.onboardingOff,
+    typeof prefs!=='undefined'&&prefs&&prefs.onboardingDone,
+    viewing,onboardingState.active);
+  el.hidden=!show;
+  var statusEl=document.getElementById('onboarding-status');
+  if(statusEl)statusEl.textContent=show
+    ?'Showing now: Get started with Davy is below Current Profile (Overall Progression '+ost.pct+'%). What is this app? sits at the very top while Overall Progression is 2% or less, then moves to Settings > Progress, Badges & Info.'
+    :('Not showing: '+(viewing?'you are viewing another profile (return to your profile to see it).'
+      :(typeof prefs!=='undefined'&&prefs&&prefs.onboardingDone?'onboarding was finished on this account. Check Show onboarding above to bring it back while under 5%.'
+      :(typeof prefs!=='undefined'&&prefs&&prefs.onboardingOff?'onboarding is turned off. Check Show onboarding above to bring it back while under 5%.'
+      :'Overall Progression is '+ost.pct+'%, and the tile only shows under 5%.'))));
+  if(!show){el.innerHTML='';return}
+  /* Place ourselves on every render, not only when placeTiles runs:
+     async sign-in/private pulls and tile shuffles move Current Profile
+     around, and a tile left behind in a hidden container (Settings
+     drawer / Info section) looks exactly like "not showing". Below
+     Current Profile when it is on the main page, otherwise at the top
+     of the main page, under What is this app? when that is up there. */
+  var profEl=document.getElementById('profilecard');
+  var topEl2=document.getElementById('main-tiles-top');
+  var botEl2=document.getElementById('main-tiles');
+  if(profEl&&profEl.parentNode&&profEl.parentNode.insertBefore&&(profEl.parentNode===topEl2||profEl.parentNode===botEl2)){
+    if(el.parentNode!==profEl.parentNode||profEl.nextSibling!==el)
+      profEl.parentNode.insertBefore(el,profEl.nextSibling);
+  }else if(topEl2&&topEl2.insertBefore){
+    var wiaEl=document.getElementById('what-is-app-tile');
+    var anchorEl=(wiaEl&&wiaEl.parentNode===topEl2)?wiaEl.nextSibling:topEl2.firstChild;
+    if(el.parentNode!==topEl2||anchorEl!==el)topEl2.insertBefore(el,anchorEl);
+  }
+  onboardingWire(el);
+  var body='';
+  if(onboardingState.step==='interests'){
+    var anyInterest=ONBOARDING_INTERESTS.some(function(it){return onboardingState.interests[it.id]});
+    body='<div class="onboarding-step">Step 1 of 3 \u00b7 What are your interests?</div>'
+      +'<p class="muted">Pick a few. Davy will line up lists that match, and you can adjust them next.</p>'
+      +onboardingActionsHtml('interests-next','Next: see my lists',!anyInterest,'top')
+      +'<div class="onboarding-interests">'+ONBOARDING_INTERESTS.map(function(it){
+        return '<label class="onboarding-interest"><input type="checkbox" data-onboarding-interest="'+esc(it.id)+'"'+(onboardingState.interests[it.id]?' checked':'')+'>'
+          +'<span><strong>'+esc(it.label)+'</strong><small>'+esc(it.desc)+'</small></span></label>';
+      }).join('')+'</div>'
+      +onboardingActionsHtml('interests-next','Next: see my lists',!anyInterest,'bottom');
+  }else if(onboardingState.step==='lists'){
+    body=onboardingListsHtml();
+  }else if(onboardingState.step==='mark'){
+    body=onboardingMarkHtml();
+  }else{
+    body='<div class="onboarding-step">Step 1 of 3 \u00b7 How do you want to start?</div>'
+      +'<div class="onboarding-paths">'
+      +'<button class="btn onboarding-path" type="button" data-onboarding-path="popular"><strong>Most popular + Davy\u2019s favorites</strong><small>'+esc(ONBOARDING_PACKS.popular.desc)+'</small></button>'
+      +'<button class="btn onboarding-path" type="button" data-onboarding-path="interests"><strong>What are your interests?</strong><small>Answer with a few taps and Davy lines up lists that match you.</small></button>'
+      +'<button class="btn onboarding-path" type="button" data-onboarding-path="own"><strong>Pick my own lists</strong><small>Every list, grouped and searchable.</small></button>'
+      +'</div>';
+  }
+  el.innerHTML='<details class="dim" aria-label="Onboarding"'+(onboardingState.open?' open':'')+'>'
+    +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">explore</span> Get started with Davy</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +'<div class="onboarding-head">'+onboardingDavyHtml()
+    +'<div><strong>New here? Set up your lists in a minute.</strong>'
+    +'<p class="muted">Your Overall Progression is '+ost.pct+'%. Pick lists you love, mark what you have already finished, and Davy starts growing.</p></div></div>'
+    +body
+    +'<label class="onboarding-off"><input type="checkbox" data-onboarding-off> Turn off onboarding</label>'
+    +'</details>';
+  onboardingSyncCounts(el);
+  onboardingFilterRows(el,onboardingState.step==='mark'?onboardingState.markSearch:onboardingState.search);
+}
+function onboardingSyncCounts(el){
+  el=el||document.getElementById('onboarding-tile');if(!el||!el.querySelector)return;
+  var n=onboardingSelectedIds().length;
+  var c=el.querySelector('[data-onboarding-count]');
+  if(c)c.textContent=n+' list'+(n===1?'':'s')+' selected.';
+  el.querySelectorAll('[data-onboarding-action="to-mark"]').forEach(function(next){next.disabled=!n});
+  var favToggle=el.querySelector('[data-onboarding-davy-favorites]');
+  if(favToggle){
+    var favState=onboardingDavyFavoritesState();
+    favToggle.checked=favState.all;
+    favToggle.indeterminate=favState.some;
+    onboardingState.davyFavorites=favState.all;
+  }
+  el.querySelectorAll('[data-onboarding-dim]').forEach(function(cb){
+    var parts=cb.getAttribute('data-onboarding-dim').split('/');
+    var u=onboardingCatalog(parts[0]);if(!u)return;
+    var dim=(u.dimensions||[]).filter(function(d){return d.id===parts.slice(1).join('/')})[0];if(!dim)return;
+    var counts=onboardingDimDone(u,dim);
+    cb.checked=counts.total>0&&counts.done===counts.total;
+    cb.indeterminate=counts.done>0&&counts.done<counts.total;
+    var label=el.querySelector('[data-onboarding-dim-count="'+cb.getAttribute('data-onboarding-dim')+'"]');
+    if(label)label.textContent=counts.done+' of '+counts.total;
+  });
+  el.querySelectorAll('[data-onboarding-catalog-count]').forEach(function(span){
+    var u=onboardingCatalog(span.getAttribute('data-onboarding-catalog-count'));if(!u)return;
+    var tot=0,done=0;
+    (u.dimensions||[]).forEach(function(dim){var cc=onboardingDimDone(u,dim);done+=cc.done;tot+=cc.total});
+    span.textContent=done+' of '+tot+' done';
+  });
+}
+function onboardingFilterRows(el,q){
+  if(!el||!el.querySelectorAll)return;
+  q=String(q||'').trim().toLowerCase();
+  el.querySelectorAll('[data-onboarding-row]').forEach(function(row){
+    row.style.display=(!q||row.getAttribute('data-onboarding-row').indexOf(q)!==-1)?'':'none';
+  });
+}
+function onboardingWire(el){
+  if(!el||!el.addEventListener||el._onboardingWired)return;
+  el._onboardingWired=true;
+  el.addEventListener('toggle',function(ev){
+    var d=ev.target;
+    if(d&&d.getAttribute&&d.getAttribute('aria-label')==='Onboarding')onboardingState.open=!!d.open;
+    if(d&&d.getAttribute&&d.getAttribute('data-onboarding-catalog-details'))
+      onboardingState.expanded[d.getAttribute('data-onboarding-catalog-details')]=!!d.open;
+  },true);
+  el.addEventListener('input',function(ev){
+    if(ev.target.hasAttribute&&ev.target.hasAttribute('data-onboarding-search')){
+      onboardingState.search=ev.target.value;onboardingFilterRows(el,ev.target.value);
+    }
+    if(ev.target.hasAttribute&&ev.target.hasAttribute('data-onboarding-mark-search')){
+      onboardingState.markSearch=ev.target.value;onboardingFilterRows(el,ev.target.value);
+    }
+  });
+  el.addEventListener('change',function(ev){
+    var t=ev.target;
+    if(t.hasAttribute('data-onboarding-off')){
+      if(t.checked&&typeof prefs!=='undefined'&&prefs){
+        prefs.onboardingOff=true;onboardingState.active=false;
+        savePrefs();if(window.pushPrivate)pushPrivate();
+        if(typeof syncOnboardingOption==='function')syncOnboardingOption();
+        renderOnboarding();
+      }
+      return;
+    }
+    if(t.hasAttribute('data-onboarding-interest')){
+      onboardingState.interests[t.getAttribute('data-onboarding-interest')]=!!t.checked;
+      var any=ONBOARDING_INTERESTS.some(function(it){return onboardingState.interests[it.id]});
+      el.querySelectorAll('[data-onboarding-action="interests-next"]').forEach(function(next){next.disabled=!any});
+      return;
+    }
+    if(t.hasAttribute('data-onboarding-davy-favorites')){
+      onboardingSetDavyFavorites(!!t.checked);
+      onboardingDavyFavorites().forEach(function(id){
+        var box=el.querySelector('[data-onboarding-catalog="'+id+'"]');
+        if(box)box.checked=!!t.checked;
+      });
+      onboardingSyncCounts(el);
+      return;
+    }
+    if(t.hasAttribute('data-onboarding-catalog')){
+      onboardingState.selected=onboardingState.selected||{};
+      onboardingState.selected[t.getAttribute('data-onboarding-catalog')]=!!t.checked;
+      onboardingSyncCounts(el);
+      return;
+    }
+    if(t.hasAttribute('data-onboarding-entry')||t.hasAttribute('data-onboarding-dim')){
+      var levelBefore=onboardingDavyLevel();
+      if(t.hasAttribute('data-onboarding-entry')){
+        var k=t.getAttribute('data-onboarding-entry');
+        if(t.checked)progress[k]=true;else delete progress[k];
+      }else{
+        var parts=t.getAttribute('data-onboarding-dim').split('/');
+        var u=onboardingCatalog(parts[0]);
+        var dim=u&&(u.dimensions||[]).filter(function(d){return d.id===parts.slice(1).join('/')})[0];
+        if(dim)dim.entries.forEach(function(e){
+          var kk=key(u.id,e._dimId||dim.id,e.id);
+          if(t.checked)progress[kk]=true;else delete progress[kk];
+          var box=el.querySelector('[data-onboarding-entry="'+kk+'"]');
+          if(box)box.checked=!!t.checked;
+        });
+      }
+      save();if(typeof scheduleAutoSync==='function')scheduleAutoSync();
+      onboardingSyncCounts(el);
+      currentDavyLevel=onboardingDavyLevel();
+      if(typeof maybeCelebrateDavyLevelUp==='function')maybeCelebrateDavyLevelUp(levelBefore);
+    }
+  });
+  el.addEventListener('click',function(ev){
+    var customBtn=ev.target.closest('[data-onboarding-custom]');
+    if(customBtn){
+      openSettingsSection(customBtn.getAttribute('data-onboarding-custom')==='api'
+        ?'settings-api-list-add':'settings-upload-list');
+      return;
+    }
+    var pathBtn=ev.target.closest('[data-onboarding-path]');
+    if(pathBtn){
+      onboardingState.active=true;onboardingState.open=true;
+      onboardingState.path=pathBtn.getAttribute('data-onboarding-path');
+      if(onboardingState.path==='interests'){onboardingState.step='interests'}
+      else if(onboardingState.path==='own'){
+        onboardingSetSelected((typeof prefs!=='undefined'&&prefs&&prefs.enabledCatalogs)||[]);
+        onboardingState.step='lists';
+      }else{
+        /* Combined Most popular + Davy's favorites opens with Most
+           popular selected and the favorites checkbox off. */
+        onboardingState.davyFavorites=false;
+        onboardingSetSelected(ONBOARDING_PACKS.popular.catalogs);
+        onboardingState.step='lists';
+      }
+      renderOnboarding();
+      return;
+    }
+    var itemsBtn=ev.target.closest('[data-onboarding-items]');
+    if(itemsBtn){
+      var dk=itemsBtn.getAttribute('data-onboarding-items');
+      onboardingState.expandedDims[dk]=!onboardingState.expandedDims[dk];
+      renderOnboarding();
+      return;
+    }
+    var btn=ev.target.closest('[data-onboarding-action]');
+    if(!btn)return;
+    var action=btn.getAttribute('data-onboarding-action');
+    if(action==='back'){
+      onboardingState.step=onboardingState.step==='mark'?'lists':'path';
+      renderOnboarding();
+    }else if(action==='interests-next'){
+      onboardingSetSelected(onboardingInterestCatalogs(onboardingState.interests));
+      onboardingState.step='lists';renderOnboarding();
+    }else if(action==='to-mark'){
+      if(!onboardingSelectedIds().length)return;
+      onboardingApplyLists();
+      onboardingState.step='mark';
+      render();
+      if(window.placeTiles)placeTiles();
+    }else if(action==='finish'){
+      onboardingApplyLists();
+      if(typeof prefs!=='undefined'&&prefs){prefs.onboardingDone=true;savePrefs();if(window.pushPrivate)pushPrivate()}
+      onboardingState.active=false;onboardingState.step='path';
+      if(typeof syncOnboardingOption==='function')syncOnboardingOption();
+      render();
+      if(window.placeTiles)placeTiles();
+      var head=document.getElementById('lists-header');
+      if(head&&head.scrollIntoView)head.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  });
+}
+
 function renderProfileCard(st,badges){
   var el=document.getElementById('profilecard');
   /* Startup: Current Profile starts expanded, with its subtiles
@@ -3107,12 +3721,12 @@ function renderProfileCard(st,badges){
     }
     return rgbSeq[i];
   }
-  function scoreBar(pctValue){var w=Math.max(0,Math.min(100,Number(pctValue)||0));return '<div class="score-track" aria-hidden="true"><i style="--pct:'+w+'%"></i></div>'}
+  function scoreBar(pctValue){var w=Math.max(0,Math.min(100,Number(pctValue)||0));return '<span class="score-track" aria-hidden="true"><i style="--pct:'+w+'%"></i></span>'}
   function starChip(score){return '<span class="chip score-star">\u2605 '+score.toLocaleString()+'</span>'}
-  var overallItem='<article class="score-card overall"><div class="big score-pct">'+ost.pct+'%</div><div class="score-name"><strong>Overall Progression</strong></div><div class="score-meta">'+ost.totalDone+' of '+ost.total+' included items<br>'+enabledLists.length+' lists</div>'+starChip(ost.score)+scoreBar(ost.pct)+'</article>';
+  var overallItem='<button type="button" class="score-card overall" data-score-catalog="" aria-label="Overall Progression. Go to My Catalogs to check things off" title="Go to My Catalogs"><span class="big score-pct">'+ost.pct+'%</span><span class="score-name"><strong>Overall Progression</strong></span><span class="score-meta">'+ost.totalDone+' of '+ost.total+' included items<br>'+enabledLists.length+' lists</span>'+starChip(ost.score)+scoreBar(ost.pct)+'</button>';
   var stats=enabledLists.map(function(u,i){
     var s=ost.per[u.id];
-    return '<article class="score-card '+scoreChannel(i)+'"><div class="big score-pct">'+s.pct+'%</div><div class="score-name">'+esc(u.name)+'</div><div class="score-meta">'+s.done+' of '+s.total+' included<br>'+esc((u.domains||[]).map(domainName).join(' \u00b7 '))+(s.total?'':'<br>not in score')+'</div>'+starChip(s.score)+scoreBar(s.pct)+'</article>';
+    return '<button type="button" class="score-card '+scoreChannel(i)+'" data-score-catalog="'+esc(u.id)+'" aria-label="Open '+esc(u.name)+' to check things off" title="Open '+esc(u.name)+'"><span class="big score-pct">'+s.pct+'%</span><span class="score-name">'+esc(u.name)+'</span><span class="score-meta">'+s.done+' of '+s.total+' included<br>'+esc((u.domains||[]).map(domainName).join(' \u00b7 '))+(s.total?'':'<br>not in score')+'</span>'+starChip(s.score)+scoreBar(s.pct)+'</button>';
   }).join('');
   var catSubs=scoreCategories().filter(function(c){return ost.byCategory[c.id]&&ost.byCategory[c.id].total>0}).map(function(c,i){
     var b=ost.byCategory[c.id];
@@ -3137,7 +3751,7 @@ function renderProfileCard(st,badges){
   }
   var autoScrollOn=!!(typeof prefs!=='undefined'&&prefs&&prefs.profileScoreAutoScroll);
   var autoScrollDir=(typeof prefs!=='undefined'&&prefs&&Number(prefs.profileScoreAutoDir)<0)?-1:1;
-  function subtileHead(icon,title){return '<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">'+icon+'</span> '+title+'</h3><span class="secchev" aria-hidden="true">chevron_right</span></summary>'}
+  function subtileHead(icon,title,iconClass){return '<summary class="profile-subtile-head"><h3><span class="ms'+(iconClass?' '+iconClass:'')+'" aria-hidden="true">'+icon+'</span> '+title+'</h3><span class="secchev" aria-hidden="true">chevron_right</span></summary>'}
   /* Simplified header: photo upload circle, display name only, and
      "Progress: N% ★ score". Uploaded photo wins; otherwise the
      signed-in account picture; viewing someone else shows neither. */
@@ -3172,7 +3786,7 @@ function renderProfileCard(st,badges){
   }).join('');
   var nextUp=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.nextUp&&prefs.nextUp.key&&!(typeof progress!=='undefined'&&progress&&progress[prefs.nextUp.key]))?prefs.nextUp:null;
   var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
-  var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('pets','Davy companion')
+  var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('star','Davy companion')
     +'<section class="davy-current" aria-label="Current Davy"><div class="davy-section-label">Current Davy</div><div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="'+davyImgSrc()+'" alt="'+davyImgLabel()+'"></button>'
     +'<div class="davy-companion-main"><div class="davy-level">Level '+davy.level+' · '+esc(davy.title)+'</div>'
     +'<div class="davy-mood">'+esc(davy.mood)+'</div>'
@@ -3815,6 +4429,7 @@ function parseUpload(text){
     else if(ln[0]==='#'){name=name||ln.slice(1).trim()}
     else if(/^category:/i.test(ln)){var c=CATMAP[ln.slice(9).trim().toLowerCase()];if(!c)throw new Error('Unknown category: '+ln.slice(9).trim());cat=c}
     else{var m=ln.replace(/^[-*]\s*/,'').match(/^(.*?)(?:\s*\((\d{3,4})\))?$/);addItem(dim,m[1],m[2])}})}
+  if(!name&&Object.keys(dims).length)name='My Custom List'; /* no template: one item per line */
   if(!name)throw new Error('List needs a name (JSON "name", CSV list_name, or "# Name" first line).');
   var dimArr=Object.keys(dims).map(function(k){return{id:slugify(k),name:k,entries:dims[k]}});
   if(!dimArr.length||!dimArr[0].entries.length)throw new Error('No items found. Check the format.');
@@ -3952,8 +4567,10 @@ function apiAddRecommendCatalogs(query,picked){
     if(score)out.push({id:u.id,name:u.name,score:score,reason:reason,
       alreadyListed:already,allAlready:!!(picked||[]).length&&already>=(picked||[]).length})});
   return out.sort(function(a,b){return b.score-a.score||a.name.localeCompare(b.name)}).slice(0,3)}
-function apiAddDimName(source){return source==='tv'?'TV / Streaming':source==='album'?'Albums':source==='boardgame'?'Games':'Books'}
-function apiAddDomain(source){return source==='tv'?'tv-progress':source==='album'?'music-rock':source==='boardgame'?'board-games-progress':'saga-progress'}
+var API_ADD_DIM_NAMES={movie:'Movies',tv:'TV / Streaming',book:'Books',comic:'Comic Books / Graphic Novels',shortstory:'Short Stories',videogame:'Video Games',boardgame:'Games',album:'Albums',scripture:'Scripture',play:'Plays',place:'Places'};
+var API_ADD_DOMAINS={movie:'saga-progress',tv:'tv-progress',book:'saga-progress',comic:'saga-progress',shortstory:'saga-progress',videogame:'saga-progress',boardgame:'board-games-progress',album:'music-rock',scripture:'scripture-progress',play:'saga-progress',place:'place-progress'};
+function apiAddDimName(source){return API_ADD_DIM_NAMES[source]||'Books'}
+function apiAddDomain(source){return API_ADD_DOMAINS[source]||'saga-progress'}
 function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' - '+r.title:r.title;
   return{id:slugify(title)+'-'+(i+1),title:title,year:r.year||null,type:r.type||'item',order:i+1,apiId:r.id}}
 function apiAddBuildList(name,source,picked){
@@ -4782,6 +5399,9 @@ function render(){
   if(vis.length&&!vis.some(function(u){return u.id===current}))current=vis[0].id;
   renderTabs(sst);
   renderProfileCard(st,badges);
+  /* A new-user tile must never kill the rest of render. */
+  try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}
+  try{if(typeof renderOnboarding==='function')renderOnboarding()}catch(e){}
   if(typeof renderMyGroups==='function')renderMyGroups();
   renderBadges(badges);
   var u=universes.filter(function(x){return x.id===current})[0];
@@ -5086,7 +5706,24 @@ document.getElementById('p-remove-progress').addEventListener('click',function()
     document.getElementById('p-msg').textContent='Progress removed ('+n+' entries). Restore local backup can undo.';
   });
 });
+function openScoreCatalog(id){
+  if(id){
+    var u=universes.filter(function(x){return x.id===id})[0];
+    if(!u)return;
+    if(!inDomain(u)){currentDomain='all';var db=document.getElementById('domains-btn');if(db)db.value='all'}
+    current=id;viewMode='items';render();
+  }
+  var target=document.getElementById(id?'summary':'lists-header');
+  if(target&&target.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'start'});
+  if(id)setTimeout(function(){
+    var boxes=document.querySelectorAll('#dims input[data-k]:not(:checked)');
+    var cb=boxes.length?boxes[0]:document.querySelector('#dims input[data-k]');
+    if(cb&&cb.focus)cb.focus({preventScroll:true});
+  },350);
+}
 document.getElementById('profilecard').addEventListener('click',function(ev){
+  var scoreCard=ev.target.closest?ev.target.closest('[data-score-catalog]'):null;
+  if(scoreCard){openScoreCatalog(scoreCard.getAttribute('data-score-catalog'));return}
   if(!ev.target.closest('#pc-remove'))return;
   prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='current-profile'});
   savePrefs();location.reload();
@@ -5608,7 +6245,7 @@ var ORDER_VERSION=4;
    Anonymous explorer header; users can remove it in Settings. */
 var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -5885,6 +6522,22 @@ document.querySelectorAll('[data-profile-subtile-visible]').forEach(function(cb)
   });
 });
 syncProfileTileOptions();
+/* Onboarding on/off in Settings: unchecked turns the tile off;
+   checking it again clears off/done so it returns while under 5%. */
+function syncOnboardingOption(){
+  var cb=document.getElementById('pref-onboarding');if(!cb)return;
+  cb.checked=!(prefs.onboardingOff||prefs.onboardingDone);
+}
+(function(){
+  var cb=document.getElementById('pref-onboarding');if(!cb)return;
+  cb.addEventListener('change',function(){
+    if(cb.checked){prefs.onboardingOff=false;prefs.onboardingDone=false}
+    else prefs.onboardingOff=true;
+    savePrefs();if(window.pushPrivate)pushPrivate();render();
+    if(window.placeTiles)placeTiles();
+  });
+  syncOnboardingOption();
+})();
 var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.freezeHeader;document.body.classList&&document.body.classList.toggle('freeze-header',!!prefs.freezeHeader);fh.addEventListener('change',function(){prefs.freezeHeader=fh.checked;savePrefs();document.body.classList&&document.body.classList.toggle('freeze-header',fh.checked);});}
 [['rgb-r','rgbR'],['rgb-g','rgbG'],['rgb-b','rgbB']].forEach(function(q){var el=document.getElementById(q[0]);if(el){el.value=rgbWeight(prefs[q[1]],q[1]==='rgbB'?34:33);el.addEventListener('input',function(){prefs[q[1]]=Number(el.value);savePrefs();refreshAuth();});el.addEventListener('change',function(){if(typeof render==='function')render();});}});
 (function(){
@@ -6326,7 +6979,7 @@ function togglePanel(id,btn){
 }
 document.getElementById('settings-open').addEventListener('click',function(){
   var _open=togglePanel('settings-panel',this);var _ap=document.getElementById('auth-panel');if(_ap)_ap.open=false;document.getElementById('settings-backdrop').hidden=!_open;if(_open){
-    renderCatalogOrder();renderCatalogEnabled();renderOverallScoreControls();syncProfileTileOptions();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
+    renderCatalogOrder();renderCatalogEnabled();renderOverallScoreControls();syncProfileTileOptions();if(typeof syncOnboardingOption==='function')syncOnboardingOption();document.getElementById('pref-label-mode').value=prefs.labelMode||'full';
     
   }
 });
@@ -6352,7 +7005,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.8-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.9-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
@@ -6405,12 +7058,20 @@ document.getElementById('settings-panel').addEventListener('click',function(ev){
   document.getElementById('auth-msg').textContent=b.dataset.auth+' sign-in is not available yet. Google works now.';
 });
 document.getElementById('auth-signout').addEventListener('click',function(){
-  clearTimeout(privateSyncTimer);
+  clearTimeout(privateSyncTimer);_authVerified=false;
   var wasSignedIn=!!(prefs.accountId||prefs.googleUser);
   var snapPayload=(wasSignedIn&&!(typeof viewingProfile!=='undefined'&&viewingProfile))?privatePayload():null;
   try{
     var _a=localStorage.getItem('progression-account')||'';
-    if(_a)localStorage.setItem('progression-acct-data:'+_a,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile}));
+    if(_a){
+      /* If this local state is owned by another account snapshot, file it
+         under that account, not the signed-out one: writing it under both
+         creates duplicate profile ownership that re-triggers the account
+         switch (and its reload) on every load. */
+      var _owner=accountSnapshotForProfile(profileId,[_a,String(prefs.googleUser||'').toLowerCase()]);
+      var _snapKey=(_owner&&!_owner.excluded)?_owner.key:_a;
+      writeAccountSnapshot(_snapKey,{profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]'),resetAt:localStorage.getItem('progression-reset-at')||''});
+    }
     localStorage.setItem(KEY,JSON.stringify(progress));
     localStorage.setItem(MKEY,JSON.stringify(meta));
     localStorage.setItem(PKEY,JSON.stringify(profile));
@@ -6428,6 +7089,54 @@ document.getElementById('auth-signout').addEventListener('click',function(){
 });
 /* real OAuth session + private sync (SQLite / D1) */
 var privateSyncTimer=null;
+/* Private pushes go to whichever account the session cookie belongs to, so
+   they must wait until /api/auth/me confirms that cookie is the same account
+   as the local state. Otherwise a stale local profile (previous account)
+   can be written into a newly signed-in empty account before the account
+   switch check runs. Set only after that check passes on this page load. */
+var _authVerified=false;
+function accountSnapshotForProfile(pid,excludeKeys){
+  if(!pid)return null;
+  var own=null,other=null;
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k||k.indexOf('progression-acct-data:')!==0)continue;
+      var snap=null;try{snap=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
+      if(snap&&snap.profileId===pid){
+        var key=k.slice('progression-acct-data:'.length);
+        var hit={key:key,snap:snap,excluded:(excludeKeys||[]).indexOf(key)!==-1};
+        if(hit.excluded){if(!own)own=hit}else if(!other)other=hit;
+      }
+    }
+  }catch(e){}
+  /* Scan every snapshot, not just the first match: the same profileId can
+     sit in two accounts' snapshots (state copied before isolation). If this
+     account's own snapshot also owns it, that wins. Returning whichever
+     snapshot happened to iterate first made the switch check fire again
+     after its own reload, flipping the page in a reload loop, and could
+     refuse/clean this account's legit server data as "copied". Only a
+     profile owned solely by another account counts as foreign. */
+  if(own){own.alsoOther=!!other;return own}
+  if(other)other.alsoOther=false;
+  return other;
+}
+function writeAccountSnapshot(key,snap){
+  if(!key||!snap)return;
+  try{
+    var existing=null;try{existing=JSON.parse(localStorage.getItem('progression-acct-data:'+key)||'null')}catch(e){}
+    if(existing&&existing.profileId===snap.profileId){
+      var existingN=Object.keys(existing.progress||{}).filter(function(k){return existing.progress[k]}).length;
+      var nextN=Object.keys(snap.progress||{}).filter(function(k){return snap.progress[k]}).length;
+      /* Never replace a saved snapshot with an empty/blank copy of the same
+         profile (a reset fresh state carrying a copied profileId would
+         erase the real account's switch-back state). An intentional reset
+         carries a newer resetAt and still wins. */
+      if(existingN>0&&nextN===0&&!(snap.resetAt&&snap.resetAt>(existing.resetAt||'')))return;
+    }
+    localStorage.setItem('progression-acct-data:'+key,JSON.stringify(snap));
+  }catch(e){}
+}
 /* Set only by the explicit Save Profile Updates button, so intentionally
    clearing the display name sticks; accidental blank pushes never erase it. */
 var _allowBlankProfile=false;
@@ -6435,16 +7144,17 @@ function privatePayload(){var custom=[];try{custom=JSON.parse(localStorage.getIt
   var payload={profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:custom};
   if(_allowBlankProfile){payload.allowBlankProfile=true;_allowBlankProfile=false}
   return payload}
-function pushPrivate(){if(!prefs.accountId&&!prefs.googleUser)return;clearTimeout(privateSyncTimer);
+function pushPrivate(){if(!_authVerified||(!prefs.accountId&&!prefs.googleUser))return;clearTimeout(privateSyncTimer);
   privateSyncTimer=setTimeout(function(){privateSyncTimer=null;fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())}).catch(function(){})},1500)}
 /* Flush a pending debounced push if the tab closes first (e.g. name typed,
    then app closed within the debounce window). */
 if(window.addEventListener)window.addEventListener('pagehide',function(){
-  if(!privateSyncTimer||(!prefs.accountId&&!prefs.googleUser))return;
+  if(!privateSyncTimer||!_authVerified||(!prefs.accountId&&!prefs.googleUser))return;
   clearTimeout(privateSyncTimer);privateSyncTimer=null;
   try{fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload()),keepalive:true}).catch(function(){})}catch(e){}
 });
 document.getElementById('sync-now').addEventListener('click',function(){
+  if(!_authVerified){document.getElementById('auth-msg').textContent='Still checking which account is signed in - try Sync again in a moment.';return}
   var checkedN=Object.keys(progress).filter(function(k){return progress[k]}).length;
   confirmDanger('Sync now?','This will update your private account data with '+checkedN+' checked entries and your current profile ('+(profile.name||'no name')+').','Sync',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
@@ -6464,31 +7174,95 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       if(prefs.accountId||prefs.googleUser){prefs.accountId='';prefs.googleUser='';prefs.demoUser='';prefs.picture='';savePrefs();refreshAuth();renderAllGroupViews()}
       return;
     }
-    var _acct=(me.accountId||me.email||me.name||'').toLowerCase(),_prev='';try{_prev=localStorage.getItem('progression-account')||''}catch(e){}
-    window._acctSwitched=!!(_prev&&_prev!==_acct);
-    if(window._acctSwitched){try{localStorage.setItem('progression-acct-data:'+_prev,JSON.stringify({profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}))}catch(e){}
-      var _snap=null;try{_snap=JSON.parse(localStorage.getItem('progression-acct-data:'+_acct)||'null')}catch(e){}
+    var _acct=(me.accountId||me.email||me.name||'').toLowerCase(),_prev='',_prevId=String(prefs.accountId||'').toLowerCase(),_prevEmail=String(prefs.googleUser||'').toLowerCase(),_curEmail=String(me.email||'').toLowerCase();
+    try{_prev=localStorage.getItem('progression-account')||''}catch(e){}
+    /* A different signed-in account than the local state belongs to must
+       never inherit that state. Check every identity marker we keep, not
+       just progression-account: if that one key was lost or overwritten,
+       prefs.accountId / prefs.googleUser still name the previous account.
+       Also, if the local profileId is owned by another account snapshot on
+       this browser, the local state is that account's even if every marker
+       already says the new account (state copied before this fix). */
+    var _localOwner=accountSnapshotForProfile(profileId,[_acct,_curEmail]);
+    var _localBelongsToOther=!!(_localOwner&&!_localOwner.excluded);
+    window._acctSwitched=!!((_prev&&_prev!==_acct)||(_prevId&&me.accountId&&_prevId!==String(me.accountId).toLowerCase())||(_prevEmail.indexOf('@')>0&&_curEmail&&_prevEmail!==_curEmail)||_localBelongsToOther);
+    if(window._acctSwitched){
+      var _prevKey=_localBelongsToOther?_localOwner.key:((_prev&&_prev!==_acct)?_prev:((_prevId&&_prevId!==_acct)?_prevId:((_prevEmail&&_prevEmail!==_curEmail)?_prevEmail:'')));
+      /* Identifies this exact switch for the one-shot reload guard below,
+         captured before the reset changes profileId. */
+      window._switchGuardKey=_acct+'|'+_prevKey+'|'+profileId;
+      var _prevSnap={profileId:profileId,progress:progress,meta:meta,profile:profile,prefs:prefs,customLists:[],resetAt:''};
+      try{_prevSnap.customLists=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');_prevSnap.resetAt=localStorage.getItem('progression-reset-at')||''}catch(e){}
+      if(typeof viewingProfile!=='undefined'&&viewingProfile){
+        /* Current progress is the viewed profile's, not the previous
+           account's: snapshot the pre-view backup instead, or nothing. */
+        try{var _bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null');
+          _prevSnap=(_bk&&_bk.progress)?{profileId:_bk.profileId||profileId,progress:_bk.progress,meta:_bk.meta||{},profile:_bk.profile||profile,prefs:prefs,customLists:_prevSnap.customLists,resetAt:_prevSnap.resetAt}:null;
+        }catch(e){_prevSnap=null}
+      }
+      if(_prevKey&&_prevSnap)writeAccountSnapshot(_prevKey,_prevSnap);
+      if(_prevId&&_prevId!==_prevKey&&_prevId!==_acct&&_prevSnap&&!_localBelongsToOther)writeAccountSnapshot(_prevId,_prevSnap);
+      var _snap=null;try{_snap=JSON.parse(localStorage.getItem('progression-acct-data:'+_acct)||(_curEmail?localStorage.getItem('progression-acct-data:'+_curEmail):null)||'null')}catch(e){}
       progress=_snap?_snap.progress||{}:{};meta=_snap?_snap.meta||{}:{};profile=_snap?_snap.profile||{name:'',city:'',region:'',storeInfo:false}:{name:'',city:'',region:'',storeInfo:false};
       /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
          unless this account has its own snapshot; server prefs override below */
-      var _keepAuth={accountId:prefs.accountId,googleUser:prefs.googleUser,picture:prefs.picture,demoUser:prefs.demoUser};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
-      Object.assign(prefs,_keepAuth);current='star-wars';applyCatalogOrder();savePrefs();
+      var _keepShare={shareScope:prefs.shareScope,privateGroupsSharing:prefs.privateGroupsSharing};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      if(!prefs.shareScope&&_keepShare.shareScope)prefs.shareScope=_keepShare.shareScope;
+      if(prefs.privateGroupsSharing===undefined&&_keepShare.privateGroupsSharing!==undefined)prefs.privateGroupsSharing=_keepShare.privateGroupsSharing;
+      /* Identity in prefs is the new account's from here on, including across
+         the reload below: never carry the previous account's name/photo. */
+      prefs.accountId=me.accountId||'';prefs.googleUser=me.email||me.name||'';prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email||'';
+      current='star-wars';applyCatalogOrder();savePrefs();
       try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify((_snap&&_snap.customLists)||[]))}catch(e){}
-      if(_snap&&_snap.profileId){profileId=_snap.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
-      try{localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta));localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
+      /* A new account gets its own Profile ID. Keeping the previous
+         account's ID made the empty account assume that profile's state. */
+      profileId=(_snap&&_snap.profileId)?_snap.profileId:((window.crypto&&crypto.randomUUID)?crypto.randomUUID():('profile-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14)));
+      viewingProfile=null;
+      syncState={profileId:profileId,baseUpdatedAt:'',baseProgress:null,dirty:false,knownServerProgress:null};
+      try{localStorage.setItem(PIDKEY,profileId);localStorage.removeItem('progression-viewing-profile');localStorage.removeItem(SYNCKEY);
+        if(_snap&&_snap.resetAt)localStorage.setItem('progression-reset-at',_snap.resetAt);else localStorage.removeItem('progression-reset-at');
+        localStorage.setItem(KEY,JSON.stringify(progress));localStorage.setItem(MKEY,JSON.stringify(meta));localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}}
     try{localStorage.setItem('progression-account',_acct)}catch(e){}
-    if(window._acctSwitched){location.reload();return} /* clean slate: unapply prior custom lists, then pull this account */
+    if(window._acctSwitched){
+      /* One-shot reload guard: the reset above already applied in memory, so
+         if this exact switch fires again after the reload (duplicate
+         snapshot ownership, a marker that failed to persist, ...), fall
+         through and pull this account instead of flipping the page in a
+         reload loop. A stable load clears the guard. */
+      var _guardSeen='';
+      try{if(typeof sessionStorage!=='undefined')_guardSeen=sessionStorage.getItem('progression-acct-switch-reload')||''}catch(e){}
+      if(_guardSeen&&_guardSeen===window._switchGuardKey){
+        window._acctSwitched=false;
+      }else{
+        try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem('progression-acct-switch-reload',window._switchGuardKey||_acct)}catch(e){}
+        location.reload();return; /* clean slate: unapply prior custom lists, then pull this account */
+      }
+    }else{
+      try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem('progression-acct-switch-reload')}catch(e){}
+    }
+    _authVerified=true;
     prefs.accountId=me.accountId||'';prefs.googleUser=me.email||me.name;prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email;
     groupState.me=me.accountId||null;
     savePrefs();refreshAuth();showPendingInviteBanner();render();
     document.getElementById('auth-msg').textContent='Signed in as '+(me.name||me.email)+'. Your checklist and groups sync privately.';
     return fetch('/api/private').then(function(r){return r.json()}).then(function(res){
       if(res&&res.data){var d=res.data;var _resetAt='';try{_resetAt=localStorage.getItem('progression-reset-at')||''}catch(e){}
+        var _serverOwner=accountSnapshotForProfile(d.profileId,[_acct,_curEmail]);
+        if(_serverOwner&&!_serverOwner.excluded){
+          /* This account's stored private data carries another account's
+             Profile ID from this browser: it is copied state, not this
+             account's. Do not adopt it; replace it with this account's own
+             (fresh/snapshot) state so the empty account stays empty. */
+          render();refreshGroups();
+          var _clean=privatePayload();_clean.allowEmpty=true;
+          fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(_clean)}).catch(function(){});
+          return;
+        }
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();if(typeof syncOnboardingOption==='function')syncOnboardingOption();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){applyCustomList(u)})}
         if(d.profile){profile=mergeProfileFields(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
@@ -6683,7 +7457,28 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
       ].forEach(function(node){
         if(node&&node.parentNode===panel)panel.appendChild(node);
       });
+      /* Onboarding sits directly below the Current Profile tile on
+         the main page; if the profile tile is not on the main page,
+         it goes at the top of the main page instead. */
+      var ob=document.getElementById('onboarding-tile');
+      if(ob&&topEl){
+        var prof=tileEl('current-profile');
+        if(prof&&(prof.parentNode===topEl||prof.parentNode===botEl))prof.parentNode.insertBefore(ob,prof.nextSibling);
+        else topEl.insertBefore(ob,topEl.firstChild);
+      }
+      /* What is this app? stays at the very top while it is placed
+         there; past 2% renderWhatIsApp parks it in the Info section. */
+      var wia=document.getElementById('what-is-app-tile');
+      if(wia&&topEl&&wia.dataset&&wia.dataset.placement==='top'&&topEl.firstChild!==wia)
+        topEl.insertBefore(wia,topEl.firstChild);
+      else if(wia&&pbi&&wia.dataset&&wia.dataset.placement==='info'&&wia.parentNode!==pbi)
+        pbi.appendChild(wia);
       syncPickerInputs();
+      /* Tile shuffles move Current Profile (and can strand the new-user
+         tiles in a hidden container), so re-place both after every
+         shuffle. Neither render calls placeTiles, so no loop. */
+      try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}
+      try{if(typeof renderOnboarding==='function')renderOnboarding()}catch(e){}
       if(typeof renderMyGroups==='function')renderMyGroups();
     }
     window.placeTiles=placeTiles;
