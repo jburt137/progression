@@ -851,7 +851,7 @@ function displayDimensions(u){
    Results cache in localStorage, so each album/work is fetched once;
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
-var MB_CACHE_KEY='progression-musicbrainz-tracks-v1';
+var MB_CACHE_KEY='progression-musicbrainz-tracks-v2'; /* v2: drop not-found entries cached before collection matching (Bach Partitas) */
 var MB_USER_AGENT='Progression/0.1.3 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=7*24*60*60*1000;
@@ -884,6 +884,9 @@ function mbCached(u,e,kind){
   var aa=mbArtistAlbum(u,e),hit=mbCacheLoad()[mbCacheKey(aa.artist,aa.album,kind)];
   if(!hit)return null;
   if(hit.notFound&&Date.now()-(hit.fetchedAt||0)>MB_NOT_FOUND_TTL_MS)return null;
+  /* Constituent-list fallback (MusicBrainz was down) expires too, so
+     real movements can replace it on a later visit. */
+  if(hit.source==='Open Opus'&&Date.now()-(hit.fetchedAt||0)>MB_NOT_FOUND_TTL_MS)return null;
   return hit;
 }
 function mbNormalizeTracks(release){
@@ -925,6 +928,88 @@ function isClassicalCatalog(u,dim,e){
   return dimName==='works'||dimName==='albums / works';
 }
 function mbNormalizeTitle(t){return String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')}
+function mbStemToken(t){ /* partitas->partita, sonatas->sonata */
+  if(t.length>3&&/ies$/.test(t))return t.slice(0,-3)+'y';
+  if(t.length>3&&/s$/.test(t)&&!/(ss|us|is)$/.test(t))return t.slice(0,-1);
+  return t;
+}
+function mbTitleTokens(t){
+  var stop={'the':1,'a':1,'an':1,'and':1,'of':1,'in':1,'for':1,'to':1},out={};
+  mbNormalizeTitle(t).split(' ').forEach(function(x){x=mbStemToken(x);if(x&&!stop[x])out[x]=1});
+  return out;
+}
+/* Constituent works of a collection: stem prefix (Brandenburg
+   Concerto no. 1.. under Brandenburg Concertos) or plural form +
+   qualifier (Partitas for Keyboard -> Partita no. 1..6, genre
+   Keyboard; Violin Sonatas and Partitas -> solo set BWV 1001-1006).
+   Mirrors openOpusConstituents in functions/api/musicbrainz.js. */
+function mbCollectionConstituents(works,matched,album){
+  var bases=[matched&&matched.title,album].filter(Boolean).map(function(t){
+    return mbNormalizeTitle(String(t).replace(/,?\s*(op\.?|bwv|k\.?|hob\.?|d\.?)\s*[\w.-]+$/i,''));
+  });
+  var stems={};
+  bases.forEach(function(base){
+    stems[base]=1;
+    var words=base.split(' ');
+    if(words.length&&/s$/.test(words[words.length-1])){
+      words[words.length-1]=words[words.length-1].slice(0,-1);
+      stems[words.join(' ')]=1;
+    }
+  });
+  var seen={},out=[];
+  (works||[]).forEach(function(w){
+    if(!w||!w.title||(matched&&String(w.id)===String(matched.id)))return;
+    var nt=mbNormalizeTitle(w.title);
+    Object.keys(stems).forEach(function(stem){
+      if(stem&&nt.indexOf(stem+' ')===0&&
+         /^(no|number|book|part|volume|vol|act|scene|\d|i{1,3}\b|iv\b|v\b)/.test(nt.slice(stem.length+1))&&
+         !seen[w.id||nt]){seen[w.id||nt]=1;out.push(w)}
+    });
+  });
+  var catalog=function(w){var m=String(w.title).match(/\b(?:bwv|op|k|hob|d|rv)\.?\s*(\d+)/i);return m?Number(m[1]):null};
+  var sorted=function(list){
+    var allCat=list.every(function(w){return catalog(w)!=null});
+    return list.slice().sort(function(a,b){
+      if(allCat)return catalog(a)-catalog(b);
+      var no=function(w){var m=String(w.title).match(/\bno\.?\s*(\d+)/i);return m?Number(m[1]):999};
+      return no(a)-no(b)||String(a.title).localeCompare(String(b.title));
+    });
+  };
+  if(out.length>=2)return sorted(out);
+  var formsSet={'partita':1,'sonata':1,'sonatina':1,'concerto':1,'suite':1,
+    'symphony':1,'quartet':1,'trio':1,'quintet':1,'sextet':1,'cantata':1,
+    'prelude':1,'fugue':1,'invention':1,'sinfonia':1,'variation':1,
+    'nocturne':1,'etude':1,'mazurka':1,'polonaise':1,'waltz':1,
+    'rhapsody':1,'overture':1,'oratorio':1,'mass':1,'requiem':1,'aria':1,
+    'chorale':1,'toccata':1,'fantasia':1,'capriccio':1,'divertimento':1,
+    'serenade':1,'ballade':1,'scherzo':1,'rondo':1};
+  var stop={'the':1,'a':1,'an':1,'and':1,'of':1,'in':1,'for':1,'to':1};
+  var forms=[],qualifiers=[],plural=false;
+  mbNormalizeTitle(album).split(' ').forEach(function(t){
+    if(!t||stop[t])return;
+    var stem=mbStemToken(t);
+    if(formsSet[stem]){if(forms.indexOf(stem)===-1)forms.push(stem);if(t!==stem)plural=true}
+    else if(!/^(complete|selected|works|work|collection|cycle|book|volume|vol)$/.test(t)&&!/^\d+$/.test(t))qualifiers.push(stem);
+  });
+  if(!plural||!forms.length||!qualifiers.length)return [];
+  var synonyms={'keyboard':['keyboard','harpsichord','piano','clavier'],
+    'cello':['cello','violoncello'],'violin':['violin']};
+  var found=(works||[]).filter(function(w){
+    if(!w||!w.title||(matched&&String(w.id)===String(matched.id)))return false;
+    if(!/\bno\.?\s*\d+/i.test(w.title))return false;
+    var tokens=mbTitleTokens(w.title),genre=mbTitleTokens(w.genre||'');
+    if(!forms.some(function(f){return tokens[f]}))return false;
+    return qualifiers.every(function(q){
+      return (synonyms[q]||[q]).some(function(syn){return tokens[syn]||genre[syn]});
+    });
+  });
+  var solo=found.filter(function(w){return mbTitleTokens(w.title).solo});
+  var soloForms={};
+  solo.forEach(function(w){var t=mbTitleTokens(w.title);
+    forms.forEach(function(f){if(t[f])soloForms[f]=1})});
+  var chosen=(solo.length>=2&&Object.keys(soloForms).length===forms.length)?solo:found;
+  return chosen.length>=2?sorted(chosen):[];
+}
 function mbTitleSimilarity(a,b){
   var na=mbNormalizeTitle(a),nb=mbNormalizeTitle(b);
   if(!na||!nb)return 0;
@@ -932,8 +1017,8 @@ function mbTitleSimilarity(a,b){
   if(na.indexOf(nb)!==-1||nb.indexOf(na)!==-1)return 0.92;
   var stop={'the':1,'a':1,'an':1,'and':1,'of':1,'in':1,'for':1,'to':1};
   var ta={},tb={},naCount=0,nbCount=0,hit=0;
-  na.split(' ').forEach(function(t){if(t&&!stop[t]&&!ta[t]){ta[t]=1;naCount++}});
-  nb.split(' ').forEach(function(t){if(t&&!stop[t]&&!tb[t]){tb[t]=1;nbCount++}});
+  na.split(' ').forEach(function(t){t=mbStemToken(t);if(t&&!stop[t]&&!ta[t]){ta[t]=1;naCount++}});
+  nb.split(' ').forEach(function(t){t=mbStemToken(t);if(t&&!stop[t]&&!tb[t]){tb[t]=1;nbCount++}});
   if(!naCount||!nbCount)return 0;
   Object.keys(ta).forEach(function(t){if(tb[t])hit++});
   return 2*hit/(naCount+nbCount);
@@ -1008,6 +1093,57 @@ function mbFetchTracks(artist,album,year,opts){
         var canonical=(matched&&matched.title)||album;
         var openOpus=composer?{composerId:String(composer.id),composer:composerName,
           workId:matched?String(matched.id):null,work:matched?matched.title:null}:null;
+        /* Collection (Partitas for Keyboard etc.): expand each
+           constituent to its movements, else list constituents. */
+        var constituents=mbCollectionConstituents(works,matched,album);
+        if(constituents.length>=2){
+          var tracks=[],expanded=0,chain2=Promise.resolve();
+          constituents.forEach(function(constituent){
+            chain2=chain2.then(function(){
+              var searchTitle=constituent.title.replace(/\b(BWV|Op|K|Hob|D|RV)\.(\d)/gi,'$1 $2');
+              var q2='work:"'+searchTitle.replace(/"/g,'')+'" AND artist:"'+composerName.replace(/"/g,'')+'"';
+              return spaced('https://musicbrainz.org/ws/2/work/?query='+encodeURIComponent(q2)+'&fmt=json&limit=10',headers)
+                .then(function(res){return res.ok?res.json():null})
+                .then(function(search){
+                  var candidates=((search&&search.works)||[]).filter(function(w){
+                    return w&&w.id&&String(w.title||'').indexOf(':')===-1;
+                  }).sort(function(a,b){
+                    return mbTitleSimilarity(b.title,searchTitle)-mbTitleSimilarity(a.title,searchTitle);
+                  });
+                  var candidate=candidates[0];
+                  if(!candidate||mbTitleSimilarity(candidate.title,searchTitle)<0.7)return null;
+                  return spaced('https://musicbrainz.org/ws/2/work/'+encodeURIComponent(candidate.id)+'?inc=work-rels+artist-rels&fmt=json',headers)
+                    .then(function(res){return res.ok?res.json():null});
+                }).then(function(full){
+                  if(!full)return;
+                  var movements=mbNormalizeMovements(full);
+                  if(!movements.length)return;
+                  expanded++;
+                  var m=String(constituent.title).match(/^(.+?\bno\.?\s*\d+)/i);
+                  var label=m?m[1]:String(constituent.title).split(/\s+in\s+|,/)[0];
+                  movements.forEach(function(mv){
+                    var title=label+': '+mv.title;
+                    tracks.push({id:mbSlug(title)+'-'+(tracks.length+1),title:title,
+                      position:tracks.length+1,disc:1,lengthMs:null,workId:mv.workId});
+                  });
+                }).catch(function(){});
+            });
+          });
+          return chain2.then(function(){
+            if(expanded>=Math.ceil(constituents.length/2)&&tracks.length){
+              return {ok:true,kind:'movements',source:'MusicBrainz',
+                sourceUrl:'https://musicbrainz.org/search?query='+encodeURIComponent(album)+'&type=work',
+                openOpus:openOpus,artist:composerName,album:album,tracks:tracks};
+            }
+            return {ok:true,kind:'movements',source:'Open Opus',
+              sourceUrl:'https://openopus.org/',openOpus:openOpus,
+              artist:composerName,album:canonical,
+              tracks:constituents.map(function(w,i){
+                return {id:mbSlug(w.title)+'-'+(i+1),title:w.title,position:i+1,
+                  disc:1,lengthMs:null,workId:w.id?String(w.id):null};
+              })};
+          });
+        }
         var q='work:"'+canonical.replace(/"/g,'')+'" AND artist:"'+composerName.replace(/"/g,'')+'"';
         return spaced('https://musicbrainz.org/ws/2/work/?query='+encodeURIComponent(q)+'&fmt=json&limit=10',headers)
           .then(function(res){if(!res.ok)throw new Error('MusicBrainz work search '+res.status);return res.json()})
@@ -1042,37 +1178,6 @@ function mbFetchTracks(artist,album,year,opts){
             });
             return chain.then(function(best){
               if(best)return best.result;
-              /* Open Opus constituent works, e.g. Brandenburg Concerto
-                 no. 1..6 under Brandenburg Concertos. */
-              var bases=[matched&&matched.title,album].filter(Boolean).map(function(t){
-                return mbNormalizeTitle(String(t).replace(/,?\s*(op\.?|bwv|k\.?|hob\.?|d\.?)\s*[\w.-]+$/i,''));
-              });
-              var stems={};
-              bases.forEach(function(base){
-                stems[base]=1;
-                var words=base.split(' ');
-                if(words.length&&/s$/.test(words[words.length-1])){
-                  words[words.length-1]=words[words.length-1].slice(0,-1);
-                  stems[words.join(' ')]=1;
-                }
-              });
-              var constituents=works.filter(function(w){
-                if(!w||!w.title||(matched&&String(w.id)===String(matched.id)))return false;
-                var nt=mbNormalizeTitle(w.title);
-                return Object.keys(stems).some(function(stem){
-                  if(!stem||nt.indexOf(stem+' ')!==0)return false;
-                  return /^(no|number|book|part|volume|vol|act|scene|\d|i{1,3}\b|iv\b|v\b)/.test(nt.slice(stem.length+1));
-                });
-              });
-              if(constituents.length>=2){
-                return {ok:true,kind:'movements',source:'Open Opus',
-                  sourceUrl:'https://openopus.org/',openOpus:openOpus,
-                  artist:composerName,album:canonical,
-                  tracks:constituents.map(function(w,i){
-                    return {id:mbSlug(w.title)+'-'+(i+1),title:w.title,position:i+1,
-                      disc:1,lengthMs:null,workId:w.id?String(w.id):null};
-                  })};
-              }
               return {notFound:true,tracks:[]};
             });
           });
@@ -1097,7 +1202,7 @@ function mbFetchTracks(artist,album,year,opts){
       });
   }
   if(!proxyBase)return direct();
-  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'');
+  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=2';
   return spaced(url,{Accept:'application/json'}).then(function(res){
     if(res.status===404)return {notFound:true,tracks:[]};
     if(!res.ok)throw new Error('proxy '+res.status);
