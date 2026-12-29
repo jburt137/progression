@@ -397,6 +397,40 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .davy-stat .score-track>i{background:var(--score-color)}
 .davy-quest{margin:10px 0 0;overflow-wrap:anywhere}
 .davy-note{margin:6px 0 0;font-size:12px}
+/* Davy Drop: falling-block What's Next sorter. Blocks are DOM so titles
+   stay readable and buttons/keys work without canvas. */
+.davy-next-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:9px 10px;border:2px solid color-mix(in srgb,var(--rgb-g) 55%,transparent);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 84%,var(--rgb-g)),var(--surface) 74%)}
+.davy-next-pin strong{overflow-wrap:anywhere}
+.davy-drop-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.davy-drop{margin-top:10px;border:2px solid var(--border);border-radius:14px;padding:12px;background:var(--surface);min-width:0;overflow:hidden}
+.davy-drop h4{margin:0 0 6px;font-size:1.05rem}
+.davy-drop .muted{overflow-wrap:anywhere}
+.davy-drop-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.davy-drop-chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.davy-drop-board{position:relative;height:190px;border:2px dashed var(--border);border-radius:12px;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 88%,var(--rgb-b)),var(--surface));touch-action:pan-y}
+.davy-drop-lanes{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr 1fr}
+.davy-drop-lanes span{border-right:1px dashed color-mix(in srgb,var(--border) 70%,transparent)}
+.davy-drop-lanes span:last-child{border-right:0}
+.davy-drop-lanes span.on{background:color-mix(in srgb,var(--rgb-y,#f5b301) 14%,transparent)}
+.davy-drop-block{position:absolute;top:8px;width:31%;min-height:64px;padding:8px;border:2px solid var(--text);border-radius:12px;background:var(--surface);box-shadow:var(--shadow);font-weight:700;line-height:1.25;overflow-wrap:anywhere;transition:left .18s ease,transform linear;will-change:transform}
+.davy-drop-block small{display:block;font-weight:400;color:var(--dim);margin-top:3px}
+.davy-drop-block.lane-0{left:1%}.davy-drop-block.lane-1{left:34.5%}.davy-drop-block.lane-2{left:68%}
+.davy-drop-block.rgb-r{border-color:var(--rgb-r)}.davy-drop-block.rgb-g{border-color:var(--rgb-g)}.davy-drop-block.rgb-b{border-color:var(--rgb-b)}
+.davy-drop-stacks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.davy-drop-stack{min-width:0;border:2px solid var(--border);border-radius:12px;padding:8px;min-height:92px;display:flex;flex-direction:column}
+.davy-drop-stack.yes{border-color:color-mix(in srgb,var(--rgb-g) 65%,transparent)}
+.davy-drop-stack.maybe{border-color:color-mix(in srgb,#f5b301 70%,transparent)}
+.davy-drop-stack.notnow{border-color:color-mix(in srgb,var(--rgb-r) 55%,transparent)}
+.davy-drop-stack h5{margin:0 0 6px;font-size:.92rem}
+.davy-drop-pile{display:flex;flex-direction:column-reverse;gap:4px;margin-top:auto}
+.davy-drop-mini{border:1.5px solid var(--border);border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.25;overflow-wrap:anywhere;background:var(--surface);animation:davy-thud .22s ease}
+@keyframes davy-thud{0%{transform:translateY(-8px) scale(1.04)}60%{transform:translateY(1px) scale(.98)}100%{transform:none}}
+.davy-drop-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.davy-drop-controls .btn{min-height:48px}
+.davy-drop-final{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px;margin:10px 0}
+.davy-drop-final .btn{height:auto;min-height:76px;white-space:normal;text-align:left;justify-content:flex-start}
+.davy-drop-winner{font-size:1.25rem;font-weight:800;overflow-wrap:anywhere;margin:6px 0}
+@media (prefers-reduced-motion:reduce){.davy-drop-block{transition:none}.davy-drop-mini{animation:none}}
 .profile-subtile .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;margin-right:0}
 :root[data-theme='dark'] .profile-subtile{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 :root[data-theme='dark'] .rgb-r{--score-ink:#ff8a80}
@@ -974,11 +1008,89 @@ function davyCompanion(byCategory,totalScore,subitemCount){
   else if(weakest.xp>0&&strongest.xp<=weakest.xp*1.25)mood='In harmony - books, screen, and music in balance';
   else mood=strongest.mood+' - '+strongest.source.toLowerCase()+' is feeding Davy most';
   var itemsToLevel=Math.max(1,Math.ceil(lv.toNext/10));
-  return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,
+  return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,weakest:weakest.id,
     toNext:lv.toNext,itemsToLevel:itemsToLevel,mood:mood,stats:stats,
     quest:'Next quest: '+weakest.quest+' to grow '+weakest.name+
       ' (about '+itemsToLevel+' more completion'+(itemsToLevel===1?'':'s')+
       ' to Level '+(lv.level+1)+').'};
+}
+
+/* ---- Davy Drop: block sorter that picks What's Next ----
+   Pool = next unchecked entry in each started sublist (in order, so
+   no spoilers) plus a few wildcards from unstarted enabled lists.
+   Weighted toward Davy's weakest stat; snoozed items are excluded
+   and Not-now items are down-weighted. Pure given opts, for tests. */
+var DAVY_DROP_TIME={
+  short:{label:'15 min',cats:['tv-streaming','albums','short-stories','comic-books']},
+  tonight:{label:'Tonight',cats:['movies','albums','books','plays']},
+  any:{label:'Any',cats:null}
+};
+function davyStatForCategory(cat){
+  for(var i=0;i<DAVY_STATS.length;i++)if(DAVY_STATS[i].cats.indexOf(cat)!==-1)return DAVY_STATS[i].id;
+  return '';
+}
+function davyDropPool(opts){
+  opts=opts||{};
+  var lists=opts.universes||[],prog=opts.progress||{},enabled=opts.enabled||null;
+  var hidden=opts.hiddenDimensions||{},snoozed=opts.snoozed||{},down=opts.downweighted||{};
+  var now=Number(opts.now)||Date.now(),limit=Math.max(1,Number(opts.limit)||12);
+  var rand=typeof opts.random==='function'?opts.random:Math.random;
+  var time=DAVY_DROP_TIME[opts.timeFilter]||DAVY_DROP_TIME.any;
+  var started=[],wild=[];
+  lists.forEach(function(u){
+    if(enabled&&enabled.indexOf(u.id)===-1)return;
+    (u.dimensions||[]).forEach(function(dim){
+      if(hidden[u.id+'/'+dim.id])return;
+      var entries=(dim.entries||[]).slice().sort(function(a,b){return (a.order||0)-(b.order||0)});
+      if(!entries.length)return;
+      var done=0,next=null;
+      entries.forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k])done++;else if(!next)next={e:e,k:k};
+      });
+      if(!next)return;
+      var cat=scoreCategory(dim,next.e);
+      if(time.cats&&time.cats.indexOf(cat)===-1)return;
+      if(Number(snoozed[next.k])>now)return;
+      var stat=davyStatForCategory(cat);
+      var weight=10+(done>0?6:0)+(opts.weakestStat&&stat===opts.weakestStat?7:0)
+        +Math.round(done/entries.length*4)-Math.min(8,(Number(down[next.k])||0)*3);
+      var cand={key:next.k,catalogId:u.id,catalog:u.name,dimId:next.e._dimId||dim.id,dim:dim.name,
+        title:next.e.title,year:next.e.year||'',category:cat,stat:stat,weight:Math.max(1,weight),
+        wildcard:done===0,reason:done>0?('Next in '+u.name+' - '+dim.name+' ('+done+' of '+entries.length+' done)')
+          :('Wildcard from '+u.name+' - '+dim.name)};
+      (done>0?started:wild).push(cand);
+    });
+  });
+  /* A few wildcards keep it surprising; started lists do the deciding. */
+  var pool=started.slice();
+  var wildTake=Math.min(wild.length,Math.max(1,Math.ceil(limit/4)));
+  var wildCopy=wild.slice();
+  for(var w=0;w<wildTake&&wildCopy.length;w++){
+    pool.push(wildCopy.splice(Math.floor(rand()*wildCopy.length),1)[0]);
+  }
+  if(pool.length<limit){ /* small libraries: fill from remaining wildcards */
+    while(pool.length<limit&&wildCopy.length)pool.push(wildCopy.splice(Math.floor(rand()*wildCopy.length),1)[0]);
+  }
+  /* Weighted draw without replacement, at most 2 blocks per catalog. */
+  var out=[],perCatalog={};
+  while(out.length<limit&&pool.length){
+    var total=pool.reduce(function(a,c){return a+c.weight},0),roll=rand()*total,pick=0;
+    for(var i=0;i<pool.length;i++){roll-=pool[i].weight;if(roll<=0){pick=i;break}}
+    var cand2=pool.splice(pick,1)[0];
+    if((perCatalog[cand2.catalogId]||0)>=2&&pool.length)continue;
+    perCatalog[cand2.catalogId]=(perCatalog[cand2.catalogId]||0)+1;
+    out.push(cand2);
+  }
+  return out;
+}
+function davyDropFinalists(stacks){
+  stacks=stacks||{};
+  var yes=stacks.yes||[],maybe=stacks.maybe||[];
+  if(yes.length>=2)return yes.slice(-2); /* top two Yes blocks */
+  if(yes.length===1)return yes.slice();
+  if(maybe.length)return maybe.slice(-1);
+  return [];
 }
 function shortScoreListName(name,catName){
   /* Drop labels the category already says: "Board Games, Classic" under
@@ -2507,6 +2619,8 @@ function renderProfileCard(st,badges){
       +'<div class="davy-stat-meta">'+s.label+'<br>'+s.source+': '+s.done+' done<br>'+s.xp.toLocaleString()+' XP · '+s.toNext+' to Level '+(s.level+1)+'</div>'
       +scoreBar(s.pct)+'</article>';
   }).join('');
+  var nextUp=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.nextUp&&prefs.nextUp.key&&!(typeof progress!=='undefined'&&progress&&progress[prefs.nextUp.key]))?prefs.nextUp:null;
+  var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
   var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('pets','Davy companion')
     +'<div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>'
     +'<div class="davy-companion-main"><div class="davy-level">Level '+davy.level+' · '+esc(davy.title)+'</div>'
@@ -2515,6 +2629,8 @@ function renderProfileCard(st,badges){
     +'<div class="davy-xp-meta">'+davy.xp.toLocaleString()+' XP · '+davy.toNext.toLocaleString()+' XP to Level '+(davy.level+1)+'</div></div></div>'
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
+    +nextPinHtml
+    +(viewingOther?'':'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button></div><div id="davy-drop" hidden></div>')
     +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, movements, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><span class="profile-head">'+photoHtml
@@ -2546,6 +2662,214 @@ function renderProfileCard(st,badges){
     +'</details>';
   if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
   if(typeof wireProfilePhoto==='function')wireProfilePhoto(el);
+}
+/* ---- Davy Drop game UI (inline in the Davy companion subtile) ---- */
+var davyDropState=null;
+function davyDropSavePrefs(){if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
+function davyDropReact(){if(typeof window!=='undefined'&&window.davyReact)window.davyReact()}
+function davyDropEl(){return typeof document!=='undefined'&&document.getElementById?document.getElementById('davy-drop'):null}
+function davyDropOpen(weakest){
+  var el=davyDropEl();if(!el)return;
+  el.hidden=false;
+  davyDropState={phase:'setup',timeFilter:'any',weakest:weakest||'',pool:[],idx:0,lane:1,
+    stacks:{yes:[],maybe:[],notnow:[]},combo:0,bestCombo:0,spawnedAt:0,timer:null,winner:null};
+  renderDavyDrop();
+  if(el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function davyDropStart(){
+  var st=davyDropState;if(!st)return;
+  st.pool=davyDropPool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
+    hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,downweighted:prefs.nextDownweighted,
+    weakestStat:st.weakest,timeFilter:st.timeFilter,limit:12});
+  st.idx=0;st.lane=1;st.combo=0;st.bestCombo=0;st.winner=null;
+  st.stacks={yes:[],maybe:[],notnow:[]};
+  st.phase=st.pool.length?'playing':'empty';
+  renderDavyDrop();
+}
+function davyDropStackHtml(id,label){
+  var st=davyDropState,items=st.stacks[id];
+  return '<div class="davy-drop-stack '+id+'"><h5>'+label+' · '+items.length+'</h5><div class="davy-drop-pile">'
+    +items.map(function(c){return '<div class="davy-drop-mini">'+esc(c.title)+'</div>'}).join('')+'</div></div>';
+}
+function renderDavyDrop(){
+  var el=davyDropEl(),st=davyDropState;if(!el||!st)return;
+  if(st.timer){clearTimeout(st.timer);st.timer=null}
+  if(st.phase==='setup'){
+    el.innerHTML='<div class="davy-drop"><h4>Davy Drop - What\'s next?</h4>'
+      +'<p class="muted">Blocks fall with real next items from your lists. Sort each into Yes, Maybe, or Not now. The top Yes blocks face off and one gets crowned your next thing. About a minute, no spoilers.</p>'
+      +'<div class="davy-drop-chips" role="group" aria-label="How much time do you have">'
+      +['short','tonight','any'].map(function(t){return '<button class="btn davy-drop-chip" type="button" data-drop-time="'+t+'" aria-pressed="'+(st.timeFilter===t)+'">'+DAVY_DROP_TIME[t].label+'</button>'}).join('')
+      +'</div><div class="davy-drop-actions"><button class="btn" type="button" data-drop-start>Start drop</button>'
+      +'<button class="btn" type="button" data-drop-close>Close</button></div></div>';
+    return;
+  }
+  if(st.phase==='empty'){
+    el.innerHTML='<div class="davy-drop"><h4>Davy Drop</h4><p class="muted">No blocks to drop for that time filter - everything matching is done, snoozed, or in lists that are turned off. Try Any, or enable more lists in List Controls.</p>'
+      +'<div class="davy-drop-actions"><button class="btn" type="button" data-drop-again>Back</button><button class="btn" type="button" data-drop-close>Close</button></div></div>';
+    return;
+  }
+  if(st.phase==='playing'){
+    var c=st.pool[st.idx];
+    var channel=c.stat==='heart'?'rgb-r':(c.stat==='rhythm'?'rgb-g':'rgb-b');
+    var reduced=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fallMs=Math.max(2600,4400-st.idx*160);
+    el.innerHTML='<div class="davy-drop"><h4>Davy Drop</h4>'
+      +'<p class="muted">Block '+(st.idx+1)+' of '+st.pool.length+(st.combo>1?' · Combo x'+st.combo:'')+'. Swipe or use arrow keys to pick a stack, then drop. Left/right moves, down drops.</p>'
+      +'<div class="davy-drop-board" data-drop-board tabindex="0" aria-label="Falling block: '+esc(c.title)+'. Choose Yes, Maybe, or Not now.">'
+      +'<div class="davy-drop-lanes">'+[0,1,2].map(function(i){return '<span class="'+(st.lane===i?'on':'')+'"></span>'}).join('')+'</div>'
+      +'<div class="davy-drop-block lane-'+st.lane+' '+channel+'" data-drop-block>'+esc(c.title)
+      +'<small>'+esc(c.catalog)+' · '+esc(c.dim)+(c.year?' · '+esc(c.year):'')+(c.wildcard?' · wildcard':'')+'</small></div></div>'
+      +'<div class="davy-drop-controls"><button class="btn" type="button" data-drop-choice="yes">Yes</button>'
+      +'<button class="btn" type="button" data-drop-choice="maybe">Maybe</button>'
+      +'<button class="btn" type="button" data-drop-choice="notnow">Not now</button></div>'
+      +'<div class="davy-drop-stacks">'+davyDropStackHtml('yes','Yes')+davyDropStackHtml('maybe','Maybe')+davyDropStackHtml('notnow','Not now')+'</div>'
+      +'<div class="davy-drop-actions"><button class="btn" type="button" data-drop-close>Quit</button></div></div>';
+    st.spawnedAt=Date.now();
+    var board=el.querySelector('[data-drop-board]'),block=el.querySelector('[data-drop-block]');
+    if(board&&board.focus)board.focus({preventScroll:true});
+    if(block&&!reduced){
+      block.style.transform='translateY(0)';
+      requestAnimationFrame(function(){requestAnimationFrame(function(){
+        block.style.transitionDuration=fallMs+'ms';
+        block.style.transform='translateY(104px)';
+      })});
+      /* No choice before it lands: it settles in Maybe, no lose state. */
+      st.timer=setTimeout(function(){davyDropChoose('maybe',true)},fallMs+60);
+    }
+    return;
+  }
+  if(st.phase==='final'){
+    var fins=davyDropFinalists(st.stacks);
+    el.innerHTML='<div class="davy-drop"><h4>Final drop</h4><p class="muted">Your top Yes blocks face off. Tap the one you actually want next.</p>'
+      +'<div class="davy-drop-final">'+fins.map(function(c,i){
+        return '<button class="btn" type="button" data-drop-final="'+i+'"><span><strong>'+esc(c.title)+'</strong><br><span class="muted">'+esc(c.catalog)+' · '+esc(c.dim)+'</span></span></button>'}).join('')
+      +'</div><div class="davy-drop-stacks">'+davyDropStackHtml('yes','Yes')+davyDropStackHtml('maybe','Maybe')+davyDropStackHtml('notnow','Not now')+'</div></div>';
+    st.finalists=fins;
+    return;
+  }
+  if(st.phase==='done'){
+    var w=st.winner;
+    if(!w){
+      el.innerHTML='<div class="davy-drop"><h4>Davy Drop</h4><p class="muted">Everything landed in Not now. Fair enough - Davy will offer different blocks next time.</p>'
+        +'<div class="davy-drop-actions"><button class="btn" type="button" data-drop-again>Drop again</button><button class="btn" type="button" data-drop-close>Close</button></div></div>';
+      return;
+    }
+    var perfect=!st.stacks.maybe.length;
+    el.innerHTML='<div class="davy-drop"><h4>Your next thing</h4>'
+      +'<div class="davy-drop-winner">'+esc(w.title)+'</div>'
+      +'<p class="muted">'+esc(w.catalog)+' · '+esc(w.dim)+(w.year?' · '+esc(w.year):'')+'<br>'+esc(w.reason)
+      +(perfect?'<br>Perfect stack - no Maybes.':'')+(st.bestCombo>2?'<br>Best combo x'+st.bestCombo+'.':'')
+      +'<br>Finish it to feed Davy'+(w.stat?' ('+esc(w.stat)+')':'')+'.</p>'
+      +'<div class="davy-drop-actions"><button class="btn" type="button" data-drop-start-this>Start this</button>'
+      +'<button class="btn" type="button" data-drop-again>Drop again</button>'
+      +'<button class="btn" type="button" data-drop-snooze>Snooze 7 days</button>'
+      +'<button class="btn" type="button" data-drop-close>Close</button></div></div>';
+  }
+}
+function davyDropMoveLane(delta){
+  var st=davyDropState;if(!st||st.phase!=='playing')return;
+  st.lane=Math.max(0,Math.min(2,st.lane+delta));
+  var el=davyDropEl();if(!el||!el.querySelector)return;
+  var block=el.querySelector('[data-drop-block]');
+  if(block)block.className=block.className.replace(/lane-\d/,'lane-'+st.lane);
+  var lanes=el.querySelectorAll('.davy-drop-lanes span');
+  lanes.forEach(function(span,i){span.classList.toggle('on',i===st.lane)});
+}
+function davyDropChoose(choice,auto){
+  var st=davyDropState;if(!st||st.phase!=='playing')return;
+  if(st.timer){clearTimeout(st.timer);st.timer=null}
+  var c=st.pool[st.idx];if(!c)return;
+  var fast=Date.now()-st.spawnedAt<1800;
+  if(!auto&&choice!=='maybe'&&fast){st.combo++;st.bestCombo=Math.max(st.bestCombo,st.combo)}
+  else if(choice==='maybe'||auto)st.combo=0;
+  st.stacks[choice].push(c);
+  if(choice==='notnow'){
+    prefs.nextDownweighted=prefs.nextDownweighted||{};
+    prefs.nextDownweighted[c.key]=(Number(prefs.nextDownweighted[c.key])||0)+1;
+    davyDropSavePrefs();
+  }
+  if(choice==='yes')davyDropReact();
+  st.idx++;st.lane=1;
+  if(st.idx>=st.pool.length){
+    var fins=davyDropFinalists(st.stacks);
+    if(fins.length>=2)st.phase='final';
+    else{st.phase='done';st.winner=fins[0]||null;if(st.winner)davyDropReact()}
+  }
+  renderDavyDrop();
+}
+function davyDropPin(c){
+  prefs.nextUp={key:c.key,title:c.title,catalogId:c.catalogId,catalog:c.catalog,dim:c.dim};
+  davyDropSavePrefs();
+}
+function davyDropJump(c){
+  if(!c)return;
+  davyDropPin(c);
+  current=c.catalogId;
+  if(typeof render==='function')render();
+  setTimeout(function(){
+    var cb=document.getElementById('cb-'+c.key);
+    if(cb&&cb.scrollIntoView){cb.scrollIntoView({behavior:'smooth',block:'center'});if(cb.focus)cb.focus({preventScroll:true})}
+  },80);
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(ev){
+    var t=ev.target;if(!t||!t.closest)return;
+    var open=t.closest('[data-davy-drop-open]');
+    if(open){davyDropOpen(open.dataset.weakest);return}
+    if(t.closest('[data-next-clear]')){
+      delete prefs.nextUp;davyDropSavePrefs();
+      var pin=t.closest('[data-next-pin]');if(pin)pin.remove();
+      return;
+    }
+    if(t.closest('[data-next-start]')&&prefs.nextUp){davyDropJump(prefs.nextUp);return}
+    var st=davyDropState;if(!st)return;
+    var timeBtn=t.closest('[data-drop-time]');
+    if(timeBtn){st.timeFilter=timeBtn.dataset.dropTime;renderDavyDrop();return}
+    if(t.closest('[data-drop-start]')){davyDropStart();return}
+    if(t.closest('[data-drop-close]')){
+      if(st.timer)clearTimeout(st.timer);
+      davyDropState=null;var el=davyDropEl();if(el){el.hidden=true;el.innerHTML=''}
+      return;
+    }
+    if(t.closest('[data-drop-again]')){st.phase='setup';renderDavyDrop();return}
+    var choice=t.closest('[data-drop-choice]');
+    if(choice){davyDropChoose(choice.dataset.dropChoice);return}
+    var fin=t.closest('[data-drop-final]');
+    if(fin&&st.finalists){st.winner=st.finalists[Number(fin.dataset.dropFinal)];st.phase='done';davyDropReact();renderDavyDrop();return}
+    if(t.closest('[data-drop-start-this]')&&st.winner){davyDropJump(st.winner);return}
+    if(t.closest('[data-drop-snooze]')&&st.winner){
+      prefs.nextSnoozed=prefs.nextSnoozed||{};
+      prefs.nextSnoozed[st.winner.key]=Date.now()+7*24*60*60*1000;
+      if(prefs.nextUp&&prefs.nextUp.key===st.winner.key)delete prefs.nextUp;
+      davyDropSavePrefs();st.phase='setup';renderDavyDrop();return;
+    }
+  });
+  document.addEventListener('keydown',function(ev){
+    var st=davyDropState;if(!st||st.phase!=='playing')return;
+    if(!ev.target||!ev.target.closest||!ev.target.closest('[data-drop-board]'))return;
+    var lanes=['yes','maybe','notnow'];
+    if(ev.key==='ArrowLeft'){davyDropMoveLane(-1);ev.preventDefault()}
+    else if(ev.key==='ArrowRight'){davyDropMoveLane(1);ev.preventDefault()}
+    else if(ev.key==='ArrowDown'||ev.key==='Enter'){davyDropChoose(lanes[st.lane]);ev.preventDefault()}
+    else if(ev.key==='y'||ev.key==='Y')davyDropChoose('yes');
+    else if(ev.key==='m'||ev.key==='M')davyDropChoose('maybe');
+    else if(ev.key==='n'||ev.key==='N')davyDropChoose('notnow');
+  });
+  var dropTouch=null;
+  document.addEventListener('pointerdown',function(ev){
+    if(ev.target&&ev.target.closest&&ev.target.closest('[data-drop-board]'))
+      dropTouch={x:ev.clientX,y:ev.clientY};
+  });
+  document.addEventListener('pointerup',function(ev){
+    var st=davyDropState;
+    if(!dropTouch||!st||st.phase!=='playing'){dropTouch=null;return}
+    var dx=ev.clientX-dropTouch.x,dy=ev.clientY-dropTouch.y;dropTouch=null;
+    if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){
+      davyDropMoveLane(dx>0?1:-1);
+    }else if(dy>36){
+      davyDropChoose(['yes','maybe','notnow'][st.lane]);
+    }
+  });
 }
 function renderBadges(badges){
   function card(b){return '<tr class="'+(b.earned?'earned':'locked')+'"><td class="bstate">'+(b.earned?'earned':'locked')+'</td><td class="bname">'+dimIcon(b.icon)+esc(b.name)+'</td><td class="bdesc">'+esc(b.desc)+'</td></tr>'}
@@ -5019,6 +5343,7 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
     void el.offsetWidth;
     el.classList.add(cls);
   }
+  window.davyReact=function(){playSelected(document.querySelector('[data-davy-companion]'))};
   function playSelected(target){
     if(!isMascotOn())return;
     var active=prefs.mascotAnim||'anim-boop';
