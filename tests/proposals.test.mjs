@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { onRequestPost as proposeItem } from '../functions/api/propose-item.js';
 import { onRequestPost as proposeProgression } from '../functions/api/propose-progression.js';
+import { onRequestPost as apiAddIssue } from '../functions/api/api-add-issue.js';
 
 const env = { GITHUB_TOKEN: 'test-token-not-real' };
 function req(path, body) {
@@ -128,3 +129,64 @@ assert.match(issue.body, /Hamlet/);
 assert.match(issue.body, /Moderator checklist/);
 
 console.log('proposal PR/issue endpoint tests OK');
+
+// API List Add approval issue: one assigned, labeled issue per batch,
+// deduped by a hidden fingerprint marker in the body.
+const apiAdd = {
+  source: 'album', targetKind: 'new-list', targetName: 'Louis Armstrong',
+  query: 'louis armstrong',
+  items: [
+    { title: 'Hello, Dolly!', year: 1964, type: 'album', artist: 'Louis Armstrong', genre: 'Jazz', apiId: 'apple-1' },
+    { title: 'What a Wonderful World', year: 1968, type: 'album', artist: 'Louis Armstrong', genre: 'Jazz', apiId: 'apple-2' }
+  ]
+};
+res = await apiAddIssue({ request: req('/api/api-add-issue', apiAdd), env: {} });
+assert.equal(res.status, 503, 'no token, no issue');
+res = await apiAddIssue({ request: req('/api/api-add-issue', { ...apiAdd, items: [] }), env });
+assert.equal(res.status, 400, 'empty batch rejected');
+res = await apiAddIssue({ request: req('/api/api-add-issue', { ...apiAdd, source: 'nope' }), env });
+assert.equal(res.status, 400, 'bad source rejected');
+res = await apiAddIssue({ request: req('/api/api-add-issue', { ...apiAdd, email: 'a@example.com' }), env });
+assert.equal(res.status, 400, 'personal fields rejected');
+
+calls = [];
+globalThis.fetch = async (url, options = {}) => {
+  calls.push({ url: String(url), options });
+  if (String(url).includes('/search/issues')) return Response.json({ items: [] });
+  if (String(url).endsWith('/issues')) {
+    return Response.json({ number: 99, html_url: 'https://github.com/jburt137/progression/issues/99' }, { status: 201 });
+  }
+  return new Response('not found', { status: 404 });
+};
+res = await apiAddIssue({ request: req('/api/api-add-issue', apiAdd), env });
+assert.equal(res.status, 201);
+out = await body(res);
+assert.equal(out.kind, 'issue');
+assert.equal(out.number, 99);
+const apiIssue = JSON.parse(calls.find(c => c.url.endsWith('/issues')).options.body);
+assert.match(apiIssue.title, /API add approval: Louis Armstrong \(2 items\)/);
+assert.deepEqual(apiIssue.labels, ['api-add', 'needs-review']);
+assert.deepEqual(apiIssue.assignees, ['jburt137'], 'assigned to maintainer');
+assert.match(apiIssue.body, /Hello, Dolly/);
+assert.match(apiIssue.body, /What a Wonderful World/);
+assert.match(apiIssue.body, /Moderator checklist/);
+assert.match(apiIssue.body, /<!-- progression-api-add:[0-9a-f]{32} -->/);
+assert.ok(calls[0].url.includes('/search/issues'), 'dedupe search runs first');
+
+// Same batch again: existing issue returned, no second issue created.
+calls = [];
+globalThis.fetch = async (url, options = {}) => {
+  calls.push({ url: String(url), options });
+  if (String(url).includes('/search/issues')) {
+    return Response.json({ items: [{ number: 99, state: 'open', html_url: 'https://github.com/jburt137/progression/issues/99' }] });
+  }
+  throw new Error('must not create a duplicate issue');
+};
+res = await apiAddIssue({ request: req('/api/api-add-issue', apiAdd), env });
+assert.equal(res.status, 200);
+out = await body(res);
+assert.equal(out.duplicate, true);
+assert.equal(out.number, 99);
+assert.equal(calls.length, 1, 'only the dedupe search ran');
+
+console.log('api-add approval issue tests OK');

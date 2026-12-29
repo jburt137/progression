@@ -330,3 +330,23 @@ for (const needle of ['function openAddedList', 'openAddedList(openId)',
   assert.equal(entry[1].genre, 'Classical', 'genre stored for movements decision');
 }
 console.log('api-search added-list visibility tests passed');
+
+// API adds automatically file a maintainer approval issue (newly added
+// items only), disclosed in the UI copy.
+for (const needle of ['automatically sent to the maintainer as a GitHub issue for approval',
+  'function sendApiAddIssue', "'/api/api-add-issue'", 'sendApiAddIssue(issuePayload,msg)',
+  'apiAddFreshItems', 'apiAddIssuePayload', "'catalog'", "'existing-list'", "'new-list'",
+  'Sent for maintainer approval'])
+  assert.ok(html.includes(needle), 'index.html missing ' + needle);
+{
+  const fresh = new Function(extractFn('apiAddFreshItems') + ';return apiAddFreshItems;')();
+  const existing = [{ title: 'Louis Armstrong - Hello, Dolly!', year: 1964, apiId: 'apple-1' }];
+  const pickedItems = [
+    { id: 'apple-1', title: 'Hello, Dolly!', artist: 'Louis Armstrong', year: 1964, type: 'album' },
+    { id: 'apple-2', title: 'Satchmo', artist: 'Louis Armstrong', year: 1960, type: 'album' },
+    { id: 'apple-2', title: 'Satchmo', artist: 'Louis Armstrong', year: 1960, type: 'album' }
+  ];
+  assert.deepEqual(fresh(existing, pickedItems).map(r => r.id), ['apple-2'],
+    'only newly added, deduped items are sent for approval');
+}
+console.log('api-add approval wiring tests passed');
