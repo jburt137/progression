@@ -881,13 +881,19 @@ assert(!html.includes('Add a custom list via API (movies') &&
   'custom-list prompt text is reduced, no category list');
 assert(!html.includes('+body+onboardingCustomHtml()'),
   'custom-list prompt is not tacked onto the end of every onboarding step');
-assert(html.includes("'<div class=\"onboarding-path onboarding-path-own\">'") &&
-  html.indexOf('data-onboarding-path="own"') < html.indexOf("+onboardingCustomHtml()+'</div>'") &&
-  html.indexOf("+onboardingCustomHtml()+'</div>'") > 0 &&
-  !html.includes("+'</div>'+onboardingCustomHtml()"),
-  'custom-list prompt sits inside the Pick my own lists tile');
+assert(!html.includes('onboarding-path-own') && !html.includes('onboarding-path-main'),
+  'custom-list prompt removed from the top-level Pick my own lists tile');
+{
+  const listsStart=html.indexOf('function onboardingListsHtml()');
+  const listsEnd=html.indexOf('function onboardingDimDone',listsStart);
+  const listsBody=html.slice(listsStart,listsEnd);
+  assert(listsStart>0 && listsBody.includes("+onboardingCustomHtml();") &&
+    listsBody.indexOf("onboardingActionsHtml('to-mark'") < listsBody.indexOf('+onboardingCustomHtml();') &&
+    listsBody.lastIndexOf("onboardingActionsHtml('to-mark'") < listsBody.indexOf('+onboardingCustomHtml();'),
+    'custom-list API/upload links sit at the bottom of Step 2, below the bottom Back/Next');
+}
 assert((html.match(/onboardingCustomHtml\(\)/g)||[]).length===2,
-  'custom-list prompt renders in one place only (inside Pick my own lists)');
+  'custom-list prompt renders in one place only (bottom of Step 2)');
 // Progression score cards jump to that list's check-off area.
 for (const label of ['data-score-catalog="\'+esc(u.id)+\'',
   'aria-label="Open \'+esc(u.name)+\' to check things off"',
