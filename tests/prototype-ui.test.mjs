@@ -260,7 +260,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyDropPool,davyDropFinalists,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -363,6 +363,42 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     card.includes('Speed / Mood') && card.includes('Next quest:') &&
     html.includes("closest('[data-davy-companion]')") && html.includes('playSelected(b)'),
     'Davy companion subtile renders stats/quest and tap plays Davy reaction');
+  // Davy Drop: pool is next-in-order from started lists plus wildcards,
+  // snoozed excluded, time filter and weakest-stat weighting apply.
+  const dropLists=[
+    {id:'sw',name:'Star Wars',dimensions:[{id:'tv',name:'TV',entries:[
+      {id:'e1',title:'Ep 1',type:'tv',order:1},{id:'e2',title:'Ep 2',type:'tv',order:2},{id:'e3',title:'Ep 3',type:'tv',order:3}]}]},
+    {id:'beatles',name:'Beatles',dimensions:[{id:'albums',name:'Albums',entries:[
+      {id:'a1',title:'Album 1',type:'album',order:1},{id:'a2',title:'Album 2',type:'album',order:2}]}]},
+    {id:'dune',name:'Dune',dimensions:[{id:'books',name:'Books',entries:[
+      {id:'b1',title:'Dune',type:'book',order:1}]}]},
+    {id:'off',name:'Off List',dimensions:[{id:'movies',name:'Movies',entries:[
+      {id:'m1',title:'Film',type:'movie',order:1}]}]},
+  ];
+  const dropProg={'sw/tv/e1':1,'beatles/albums/a1':1};
+  const pool=h.davyDropPool({universes:dropLists,progress:dropProg,enabled:['sw','beatles','dune'],
+    weakestStat:'rhythm',timeFilter:'any',limit:12,random:()=>0});
+  assert.deepEqual(pool.map(c=>c.title).sort(),['Album 2','Dune','Ep 2'],
+    'pool is next unchecked per started list plus wildcard, disabled list excluded');
+  assert(pool.find(c=>c.title==='Dune').wildcard && !pool.find(c=>c.title==='Ep 2').wildcard,
+    'unstarted list is the wildcard');
+  assert(pool.find(c=>c.title==='Album 2').weight>pool.find(c=>c.title==='Ep 2').weight,
+    'weakest stat (Rhythm) weights albums higher');
+  const poolShort=h.davyDropPool({universes:dropLists,progress:dropProg,enabled:['sw','beatles','dune'],
+    timeFilter:'short',limit:12,random:()=>0});
+  assert(!poolShort.some(c=>c.title==='Dune') && poolShort.length===2,'15 min filter drops books');
+  const poolSnooze=h.davyDropPool({universes:dropLists,progress:dropProg,enabled:['sw','beatles','dune'],
+    snoozed:{'sw/tv/e2':Date.now()+86400000},timeFilter:'any',limit:12,random:()=>0});
+  assert(!poolSnooze.some(c=>c.title==='Ep 2'),'snoozed item excluded from pool');
+  assert.deepEqual(h.davyDropFinalists({yes:[{title:'A'},{title:'B'},{title:'C'}],maybe:[]}).map(c=>c.title),
+    ['B','C'],'finalists are top two Yes blocks');
+  assert.deepEqual(h.davyDropFinalists({yes:[],maybe:[{title:'M'}]}).map(c=>c.title),['M'],
+    'no Yes falls back to top Maybe');
+  assert(card.includes('data-davy-drop-open') && card.includes("What's next? Play Davy Drop") &&
+    card.includes('id="davy-drop"') && html.includes('function davyDropChoose') &&
+    html.includes('prefs.nextUp') && html.includes('prefs.nextSnoozed') &&
+    html.includes('prefs.nextDownweighted') && html.includes('data-drop-choice="yes"'),
+    'Davy Drop button, stacks, Next pin, snooze and downweight wiring');
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
     card.includes('aria-label="Auto-scroll left"') && card.includes('aria-label="Auto-scroll right"') &&
