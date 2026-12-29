@@ -870,19 +870,24 @@ assert(html.includes('id="settings-onboarding"') && html.includes('id="pref-onbo
   'onboarding can be turned off in Settings');
 assert(html.includes('data-onboarding-off') && html.includes('Turn off onboarding'),
   'onboarding tile has its own turn-off checkbox');
-for (const label of ['Don\\u2019t see what you like?', 'Add a custom list via API',
-  'no template needed', 'data-onboarding-custom="api"', 'data-onboarding-custom="upload"',
+for (const label of ['Don\\u2019t see what you like? Add your own list:',
+  'data-onboarding-custom="api"', 'data-onboarding-custom="upload"',
   'onboardingCustomHtml()', "openSettingsSection(customBtn.getAttribute('data-onboarding-custom')==='api'",
   "'settings-api-list-add':'settings-upload-list'", 'No template needed:',
   "name='My Custom List'"])
   assert(html.includes(label), `onboarding custom-list prompt: ${label}`);
+assert(!html.includes('Add a custom list via API (movies') &&
+  !html.includes('no template needed: one item per line works'),
+  'custom-list prompt text is reduced, no category list');
 assert(!html.includes('+body+onboardingCustomHtml()'),
   'custom-list prompt is not tacked onto the end of every onboarding step');
-assert(html.indexOf('data-onboarding-path="own"') < html.indexOf("+'</div>'+onboardingCustomHtml()") &&
-  html.indexOf("+'</div>'+onboardingCustomHtml()") > 0,
-  'custom-list prompt is an option below Pick my own lists');
+assert(html.includes("'<div class=\"onboarding-path onboarding-path-own\">'") &&
+  html.indexOf('data-onboarding-path="own"') < html.indexOf("+onboardingCustomHtml()+'</div>'") &&
+  html.indexOf("+onboardingCustomHtml()+'</div>'") > 0 &&
+  !html.includes("+'</div>'+onboardingCustomHtml()"),
+  'custom-list prompt sits inside the Pick my own lists tile');
 assert((html.match(/onboardingCustomHtml\(\)/g)||[]).length===2,
-  'custom-list prompt renders in one place only (below Pick my own lists)');
+  'custom-list prompt renders in one place only (inside Pick my own lists)');
 // Progression score cards jump to that list's check-off area.
 for (const label of ['data-score-catalog="\'+esc(u.id)+\'',
   'aria-label="Open \'+esc(u.name)+\' to check things off"',
