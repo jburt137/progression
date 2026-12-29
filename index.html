@@ -362,18 +362,21 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 #onboarding-tile{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #onboarding-tile[hidden]{display:none}
 .onboarding-head{display:flex;gap:12px;align-items:center;min-width:0}
+.onboarding-head>div{min-width:0}
 .onboarding-head p{margin:4px 0 0}
 /* Onboarding Davy starts as a tiny Baby starfish, then pops through
    his level forms (Page, Squire, Star Knight, then the costumes),
    growing as he goes, with the level label changing in sync. */
-.onboarding-davy{margin:0;width:92px;flex:none;text-align:center}
-.onboarding-davy-stage{position:relative;display:block;width:92px;height:84px}
+.onboarding-davy{margin:0;width:108px;flex:none;text-align:center}
+.onboarding-davy-stage{position:relative;display:block;width:108px;height:84px}
 .onboarding-davy-stage::after{content:'';position:absolute;left:50%;bottom:4px;width:64px;height:64px;margin-left:-32px;border:2px solid var(--accent);border-radius:50%;opacity:0;pointer-events:none;animation:onboarding-davy-ring 1.5s ease-out infinite;animation-delay:calc(var(--davy-phase,0s))}
 .onboarding-davy img{position:absolute;inset:0;margin:auto;width:84px;height:84px;object-fit:contain;opacity:0;transform-origin:center bottom;pointer-events:none;animation:onboarding-davy-grow 12s ease-in-out infinite}
-.onboarding-davy figcaption{position:relative;height:18px;margin-top:2px}
-.onboarding-davy figcaption span{position:absolute;inset:0;font-size:11px;font-weight:700;line-height:18px;color:var(--dim);white-space:nowrap;opacity:0;animation:onboarding-davy-label 12s ease-in-out infinite}
+/* Stage label wraps onto two centered lines under Davy (stage, then
+   name) inside his column, never spilling into the text beside him. */
+.onboarding-davy figcaption{position:relative;height:32px;margin-top:2px}
+.onboarding-davy figcaption span{position:absolute;inset:0;box-sizing:border-box;padding:0 2px;font-size:11px;font-weight:700;line-height:15px;color:var(--dim);white-space:normal;overflow-wrap:break-word;opacity:0;animation:onboarding-davy-label 12s ease-in-out infinite}
 .onboarding-davy.is-static img{position:static;width:72px;height:72px;opacity:1;animation:none}
-.onboarding-davy.is-static figcaption span{position:static;opacity:1;animation:none}
+.onboarding-davy.is-static figcaption span{position:static;display:block;opacity:1;animation:none}
 .onboarding-davy.is-static .onboarding-davy-stage::after{display:none}
 @keyframes onboarding-davy-grow{0%{opacity:0;transform:scale(calc(var(--davy-scale,1)*.7)) translateY(8px) rotate(-7deg)}2.5%{opacity:1;transform:scale(calc(var(--davy-scale,1)*1.14)) translateY(-4px) rotate(3deg)}5%,10.5%{opacity:1;transform:scale(var(--davy-scale,1)) translateY(0) rotate(0)}12.5%,100%{opacity:0;transform:scale(calc(var(--davy-scale,1)*1.2)) translateY(-6px) rotate(6deg)}}
 @keyframes onboarding-davy-label{0%{opacity:0;transform:translateY(4px)}2.5%,10.5%{opacity:1;transform:none}12.5%,100%{opacity:0;transform:translateY(-4px)}}
@@ -3209,7 +3212,7 @@ function onboardingDavyHtml(now,animate){
     var delay=(i*1.5-phase).toFixed(3);
     var stage=v.stage||('Level '+v.unlockLevel);
     imgs+='<img src="'+esc(v.src)+'" alt="" aria-hidden="true" style="--davy-scale:'+(ONBOARDING_DAVY_SCALES[id]||1)+';animation-delay:'+delay+'s">';
-    labels+='<span aria-hidden="true" style="animation-delay:'+delay+'s">'+esc(stage)+' \u00b7 '+esc(v.short)+'</span>';
+    labels+='<span aria-hidden="true" style="animation-delay:'+delay+'s">'+esc(stage)+'<br>'+esc(v.short)+'</span>';
   });
   return '<figure class="onboarding-davy" role="img" style="--davy-phase:'+(-phase).toFixed(3)+'s" '
     +'aria-label="Davy growing from a tiny Baby starfish through Page, Squire, Star Knight, Mega Knight, Music, Pirate and King as he levels up">'
