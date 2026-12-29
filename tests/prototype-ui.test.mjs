@@ -110,6 +110,21 @@ assert(html.includes("promptAnonymousSharingName('community'"), 'manual Communit
   assert(isAnonymousDisplayName('') && isAnonymousDisplayName('Anonymous explorer') && !isAnonymousDisplayName('Superb Salmon'),
     'blank/Anonymous explorer counts as anonymous, generated name does not');
 }
+// Edit profile menu (Profile & Recovery) has a display name random
+// generator for anyone who does not like the name they were given, and
+// the popup/FAQ tell them to hit it there.
+assert(html.includes('id="p-random-name"') && html.includes('Generate new random name</button>'),
+  'Edit profile menu has Generate new random name button');
+assert(html.includes("document.getElementById('p-random-name').addEventListener('click'") &&
+  html.includes('var name=randomDisplayName(taken);') &&
+  html.includes('pName.value=name;'),
+  'generator button generates a name into the display name field');
+assert(html.includes("taken[String(profile.name).trim().toLowerCase()]=true"),
+  'generator never hands back the current display name');
+assert(html.includes('hit Generate new random name in the Edit profile menu'),
+  'random name popup tells users they can regenerate in the Edit profile menu');
+assert(html.includes('Hit Generate new random name in the Edit profile menu'),
+  'FAQ tells users they can regenerate in the Edit profile menu');
 assert(html.includes('publicSummary:false') && html.includes('dataSharing:false'),
   'opt-ins default off');
 
