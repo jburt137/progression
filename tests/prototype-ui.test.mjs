@@ -260,7 +260,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyDropPool,davyDropFinalists,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyDropPool,davyDropFinalists,davyDropBlockStyle,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -399,6 +399,21 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('prefs.nextUp') && html.includes('prefs.nextSnoozed') &&
     html.includes('prefs.nextDownweighted') && html.includes('data-drop-choice="yes"'),
     'Davy Drop button, stacks, Next pin, snooze and downweight wiring');
+  // Davy Drop is block matching, not falling: near-fullscreen overlay,
+  // header names the current item, blocks carry only color + shape.
+  const ddStyles=Array.from({length:12},(_,i)=>h.davyDropBlockStyle(i));
+  assert.equal(new Set(ddStyles.map(s=>s.color+'/'+s.shape)).size,12,
+    'every block color+shape pair is unique in a 12-block round');
+  assert(new Set(ddStyles.map(s=>s.color)).size>=6 && new Set(ddStyles.map(s=>s.shape)).size>=4,
+    'matching uses more than RGB: 6 colors and 4 shapes, each repeating');
+  assert(html.includes('#davy-drop{position:fixed;inset:8px;z-index:80') &&
+    html.includes('body.davy-drop-open{overflow:hidden}') &&
+    html.includes('davy-drop-head-title') && html.includes('Match this block') &&
+    html.includes('data-drop-block') && html.includes('function davyDropMatch') &&
+    html.includes("st.matched?'':' disabled'") &&
+    !html.includes('Falling block') && !html.includes('davy-drop-lanes') &&
+    !html.includes('translateY(104px)'),
+    'Davy Drop opens near-fullscreen with a current-item header and matching board, no falling block');
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
     card.includes('aria-label="Auto-scroll left"') && card.includes('aria-label="Auto-scroll right"') &&
