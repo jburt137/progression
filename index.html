@@ -2595,7 +2595,7 @@ function wireProfileScoreScroll(root){
       if(typeof prefs==='undefined'||!prefs)return;
       prefs.profileSubtiles=prefs.profileSubtiles||{};
       prefs.profileSubtiles[d.getAttribute('data-profile-subtile')]=!!d.open;
-      if(d.getAttribute('data-profile-subtile')==='davy'&&typeof renderProfileCard==='function')renderProfileCard._davyStartupClosed=false;
+      if(typeof renderProfileCard==='function'){var _sid=d.getAttribute('data-profile-subtile');if(renderProfileCard._subtileStartupClosed)renderProfileCard._subtileStartupClosed[_sid]=false;if(_sid==='davy')renderProfileCard._davyStartupClosed=false}
       if(typeof savePrefs==='function')savePrefs();
       if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
     });
@@ -2902,12 +2902,21 @@ function wireProfilePhoto(root){
 }
 function renderProfileCard(st,badges){
   var el=document.getElementById('profilecard');
-  /* Startup: Current Profile starts expanded, with the Davy companion
-     tile visible but collapsed. The guard keeps Davy collapsed through
-     the sign-in prefs pull/render; toggling Davy clears it, and later
-     renders preserve whatever the user chose this session. */
+  /* Startup: Current Profile starts expanded, with its subtiles
+     (Profile summary, Davy companion, Progression scores) visible but
+     collapsed. Explicit startup guards, not the existing DOM state,
+     decide this: placeTiles runs before the first render, async
+     sign-in/private pulls re-render and re-place tiles afterwards,
+     and a bfcache restore can resurrect a collapsed tile, so reading
+     wasOpen off the DOM alone let it start collapsed. The guards hold
+     through those async renders; the user toggling the profile or a
+     subtile clears that guard, and later renders then preserve
+     whatever the user chose this session. */
+  if(renderProfileCard._profileStartupOpen===undefined)renderProfileCard._profileStartupOpen=true;
   if(renderProfileCard._davyStartupClosed===undefined)renderProfileCard._davyStartupClosed=true;
-  var wasOpen=el.firstElementChild?!!el.firstElementChild.open:true;
+  if(renderProfileCard._subtileStartupClosed===undefined)
+    renderProfileCard._subtileStartupClosed={summary:true,davy:true,scores:true,categories:true,totals:true};
+  var wasOpen=renderProfileCard._profileStartupOpen?true:(el.firstElementChild?!!el.firstElementChild.open:true);
   var earned=badges.filter(function(b){return b.earned});
   var where=[profile.city,profile.region].filter(Boolean).join(', ');
   /* Overall Progression + list subscores count only the categories included
@@ -2953,6 +2962,7 @@ function renderProfileCard(st,badges){
   var whoName=profile.name||'Anonymous explorer';
   var subtileState=(typeof prefs!=='undefined'&&prefs&&prefs.profileSubtiles)||{};
   function subtileOpen(id){
+    if(renderProfileCard._subtileStartupClosed&&renderProfileCard._subtileStartupClosed[id])return '';
     if(id==='davy'&&renderProfileCard._davyStartupClosed)return '';
     return subtileState[id]===false?'':' open';
   }
@@ -3052,6 +3062,13 @@ function renderProfileCard(st,badges){
     +(chips?'<div class="chips">'+chips+'</div>':'')
     +'</details>':'')+'</div>'
     +'</details>';
+  if(el.querySelector){
+    var _profSummary=el.querySelector('details[aria-label="Current Profile"] > summary');
+    if(_profSummary)_profSummary.addEventListener('click',function(ev){
+      if(ev.target&&ev.target.closest&&ev.target.closest('[data-profile-photo]'))return;
+      renderProfileCard._profileStartupOpen=false;
+    });
+  }
   if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
   if(typeof wireProfilePhoto==='function')wireProfilePhoto(el);
   if(typeof window!=='undefined'&&window.applyMascotVersion)window.applyMascotVersion();
@@ -6428,7 +6445,10 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
           el.hidden=false;
           if(el.tagName==='DETAILS')el.open=false;
           var inner=el.querySelector&&el.querySelector(':scope > details');
-          if(inner&&t[0]!=='current-profile')inner.open=false;
+          if(inner&&t[0]==='current-profile'){
+            if(typeof renderProfileCard==='function'&&renderProfileCard._profileStartupOpen)inner.open=true;
+          }
+          else if(inner)inner.open=false;
           var row=document.createElement('p');row.className='tile-remove-row';row.style.margin='12px 0 0';
           row.innerHTML='<button class="btn" type="button" title="Remove this tile from the main page"><span class="ms" aria-hidden="true">close</span> Remove tile</button> <span class="muted" style="font-size:12px">Tile can be re-added in Settings</span>';
           row.querySelector('button').addEventListener('click',function(){
@@ -6573,6 +6593,15 @@ document.getElementById('tabs').addEventListener('click',function(ev){
 });
 initProposals();
 render();
+if(window.placeTiles)placeTiles();
+if(window.addEventListener)window.addEventListener('pageshow',function(ev){
+  if(!ev.persisted)return;
+  renderProfileCard._profileStartupOpen=true;
+  renderProfileCard._davyStartupClosed=true;
+  renderProfileCard._subtileStartupClosed={summary:true,davy:true,scores:true,categories:true,totals:true};
+  render();
+  if(window.placeTiles)placeTiles();
+});
 loadPeople();
 pullAndReconcileOwnProfile();
 </script>
