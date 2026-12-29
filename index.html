@@ -283,7 +283,54 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .mascot-opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme='dark'] .mascot-opt[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
 @media (max-width:560px){.brand-logo{width:34px;height:34px}.sk-btn{width:52px;height:52px}}
-.sk-btn{outline:none!important;-webkit-tap-highlight-color:transparent}.sk-btn:focus,.sk-btn:active,.sk-btn:focus-visible{background:transparent!important;outline:none!important;box-shadow:none!important;border:0!important}</style>
+.sk-btn{outline:none!important;-webkit-tap-highlight-color:transparent}.sk-btn:focus,.sk-btn:active,.sk-btn:focus-visible{background:transparent!important;outline:none!important;box-shadow:none!important;border:0!important}
+/* Current Profile subtiles + colorful progression scores */
+.profile-subtiles{display:grid;gap:10px;margin-top:2px}
+.profile-subtile{border:2px solid var(--border);border-radius:14px;padding:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 88%,#38bdf8),var(--surface) 55%,color-mix(in srgb,var(--surface) 90%,#f472b6));box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
+.profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.profile-subtile-head h3{margin:0;font-size:1rem;display:inline-flex;align-items:center;gap:7px}
+.profile-subtile-head h3 .ms{color:var(--steel)}
+.profile-identity .who{font-size:1.35rem;line-height:1.15}
+.profile-identity .where{color:var(--dim);margin-top:2px}
+.profile-basis{margin:8px 0 0;color:var(--dim);overflow-wrap:anywhere}
+.profile-scroll-btns{display:inline-flex;gap:6px;flex:none}
+.profile-scroll-btn{width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:999px}
+.profile-scroll-btn .ms{font-size:24px}
+.cardstats.profile-scores{gap:10px;padding:2px 2px 10px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.cardstats.profile-scores>.score-card{flex:0 0 min(11.75rem,74vw);min-width:0}
+.score-card{--hue:210;position:relative;overflow:hidden;scroll-snap-align:start;border:2px solid hsl(var(--hue) 72% 48%/.55);border-radius:14px;padding:12px;background:linear-gradient(150deg,hsl(var(--hue) 92% 88%/.92),var(--surface) 58%,hsl(calc(var(--hue) + 55) 92% 90%/.82));box-shadow:0 3px 0 hsl(var(--hue) 72% 42%/.22)}
+.score-card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,hsl(var(--hue) 88% 52%),hsl(calc(var(--hue) + 65) 88% 58%))}
+.score-card::after{content:"★";position:absolute;right:8px;top:8px;font-size:2rem;line-height:1;color:hsl(var(--hue) 88% 52%/.18);pointer-events:none}
+.score-card.overall{flex-basis:min(13.5rem,80vw);border-color:rgba(185,126,4,.65);background:linear-gradient(140deg,#fef3c7,#fffaf0 42%,#dbeafe 72%,#fce7f3)}
+.score-pct{font-size:2rem;line-height:1.05;color:hsl(var(--hue) 78% 32%);font-variant-numeric:tabular-nums}
+.score-card.overall .score-pct{color:#8a5a00}
+.score-name{font-weight:700;font-size:1.02rem;line-height:1.25;margin-top:3px;overflow-wrap:anywhere}
+.score-meta{color:var(--dim);font-size:13px;line-height:1.45;margin-top:4px;overflow-wrap:anywhere}
+.score-star{display:inline-flex;margin-top:7px;padding:2px 9px;border-radius:999px;background:hsl(var(--hue) 88% 52%);color:#fff;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 2px 5px hsl(var(--hue) 72% 42%/.3)}
+.score-card.overall .score-star{background:linear-gradient(90deg,#b97e04,#db2777,#2563eb)}
+.score-track{height:9px;margin-top:10px;border-radius:999px;background:rgba(16,50,92,.13);overflow:hidden}
+.score-track>i{display:block;height:100%;width:var(--pct,0%);border-radius:inherit;background:linear-gradient(90deg,hsl(var(--hue) 88% 52%),hsl(calc(var(--hue) + 65) 88% 58%))}
+.score-card.overall .score-track>i{background:linear-gradient(90deg,#f59e0b,#ec4899,#38bdf8,#34d399)}
+.profile-scroll-hint{margin:2px 0 0;font-size:12px}
+.profile-cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:8px}
+.profile-cat{--hue:210;border:2px solid hsl(var(--hue) 72% 48%/.45);border-radius:12px;padding:9px 10px;background:linear-gradient(145deg,hsl(var(--hue) 92% 90%/.9),var(--surface) 70%)}
+.profile-cat-name{font-weight:700;color:hsl(var(--hue) 78% 30%);overflow-wrap:anywhere}
+.profile-cat-meta{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+.profile-cat .score-track{margin-top:7px}
+.profile-totals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px}
+.profile-total{--hue:210;border:2px solid hsl(var(--hue) 72% 48%/.4);border-radius:12px;padding:9px 10px;background:linear-gradient(145deg,hsl(var(--hue) 92% 90%/.88),var(--surface) 72%)}
+.profile-total .big{font-size:1.45rem;line-height:1.1;color:hsl(var(--hue) 78% 31%);font-variant-numeric:tabular-nums}
+.profile-total .muted{font-size:13px}
+:root[data-theme='dark'] .profile-subtile{background:linear-gradient(145deg,rgba(56,189,248,.14),var(--surface) 55%,rgba(244,114,182,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+:root[data-theme='dark'] .score-card{background:linear-gradient(150deg,hsl(var(--hue) 72% 24%/.92),var(--surface) 60%,hsl(calc(var(--hue) + 55) 72% 22%/.85))}
+:root[data-theme='dark'] .score-card.overall{background:linear-gradient(140deg,rgba(245,179,1,.28),var(--surface) 45%,rgba(56,189,248,.22) 75%,rgba(244,114,182,.22))}
+:root[data-theme='dark'] .score-pct,:root[data-theme='dark'] .profile-cat-name,:root[data-theme='dark'] .profile-total .big{color:hsl(var(--hue) 92% 76%)}
+:root[data-theme='dark'] .score-card.overall .score-pct{color:#ffd23f}
+:root[data-theme='dark'] .profile-cat,:root[data-theme='dark'] .profile-total{background:linear-gradient(145deg,hsl(var(--hue) 72% 23%/.9),var(--surface) 72%)}
+:root[data-theme='dark'] .score-track{background:rgba(255,255,255,.14)}
+@media (max-width:560px){.profile-subtile{padding:10px}.cardstats.profile-scores>.score-card{flex-basis:min(11rem,76vw)}.score-pct{font-size:1.85rem}}
+@media (prefers-reduced-motion:reduce){.cardstats.profile-scores{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 <main>
@@ -1752,6 +1799,55 @@ function computeBadges(st){
   return badges;
 }
 
+
+/* Left/right buttons for the Current Profile score strip: tap pages,
+   holding auto-scrolls until release. Buttons disable at either end. */
+function wireProfileScoreScroll(root){
+  if(!root||!root.querySelector||!root.querySelectorAll)return;
+  var strip=root.querySelector('#profile-scores');
+  var btns=root.querySelectorAll('[data-profile-scroll]');
+  if(!strip||!btns.length)return;
+  var reduced=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function update(){
+    var max=Math.max(0,strip.scrollWidth-strip.clientWidth);
+    btns.forEach(function(b){
+      var dir=Number(b.getAttribute('data-profile-scroll'))||1;
+      b.disabled=max<=2||(dir<0?strip.scrollLeft<=2:strip.scrollLeft>=max-2);
+    });
+  }
+  btns.forEach(function(btn){
+    var dir=Number(btn.getAttribute('data-profile-scroll'))||1;
+    var holdTimer=null,raf=null,held=false,suppressClick=false,last=0;
+    function stop(){
+      if(holdTimer){clearTimeout(holdTimer);holdTimer=null}
+      if(raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(raf);
+      raf=null;
+      if(held)suppressClick=true;
+      held=false;
+    }
+    function step(ts){
+      if(!held)return;
+      if(last)strip.scrollLeft+=dir*Math.min(48,(ts-last)*0.55);
+      last=ts;update();
+      if(!btn.disabled&&typeof requestAnimationFrame==='function')raf=requestAnimationFrame(step);
+      else stop();
+    }
+    btn.addEventListener('pointerdown',function(){
+      suppressClick=false;held=false;last=0;
+      holdTimer=setTimeout(function(){
+        held=true;
+        if(typeof requestAnimationFrame==='function')raf=requestAnimationFrame(step);
+      },320);
+    });
+    ['pointerup','pointerleave','pointercancel','blur'].forEach(function(type){btn.addEventListener(type,stop)});
+    btn.addEventListener('click',function(){
+      if(suppressClick){suppressClick=false;return}
+      strip.scrollBy({left:dir*Math.max(180,strip.clientWidth*0.8),behavior:reduced?'auto':'smooth'});
+    });
+  });
+  strip.addEventListener('scroll',update,{passive:true});
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(update);else update();
+}
 function renderProfileCard(st,badges){
   var el=document.getElementById('profilecard');
   var wasOpen=!!(el.firstElementChild&&el.firstElementChild.open);
@@ -1761,28 +1857,39 @@ function renderProfileCard(st,badges){
      in Settings > Progress, Badges & Info > Overall progression score. */
   var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
   var enabledLists=universes.filter(function(u){return typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1});
-  var overallItem='<div><div class="big" style="font-size:1.4rem">'+ost.pct+'%</div><div class="muted"><strong>Overall Progression</strong><br>'+ost.totalDone+' of '+ost.total+' included items \u00b7 \u2605 '+ost.score.toLocaleString()+'<br>'+enabledLists.length+' lists</div></div>';
-  var stats=enabledLists.map(function(u){
+  var scoreHues=[210,160,330,28,265,190,95,350,45,130,290,175];
+  function scoreHue(i){return scoreHues[i%scoreHues.length]}
+  function scoreBar(pctValue){var w=Math.max(0,Math.min(100,Number(pctValue)||0));return '<div class="score-track" aria-hidden="true"><i style="--pct:'+w+'%"></i></div>'}
+  var overallItem='<article class="score-card overall" style="--hue:42"><div class="big score-pct">'+ost.pct+'%</div><div class="score-name"><strong>Overall Progression</strong></div><div class="score-meta">'+ost.totalDone+' of '+ost.total+' included items<br>'+enabledLists.length+' lists</div><span class="score-star">\u2605 '+ost.score.toLocaleString()+'</span>'+scoreBar(ost.pct)+'</article>';
+  var stats=enabledLists.map(function(u,i){
     var s=ost.per[u.id];
-    return '<div><div class="big" style="font-size:1.4rem">'+s.pct+'%</div><div class="muted">'+esc(u.name)+'<br>'+s.done+' of '+s.total+' included \u00b7 \u2605 '+s.score.toLocaleString()+'<br>'+esc((u.domains||[]).map(domainName).join(' \u00b7 '))+(s.total?'':'<br>not in score')+'</div></div>';
+    return '<article class="score-card" style="--hue:'+scoreHue(i)+'"><div class="big score-pct">'+s.pct+'%</div><div class="score-name">'+esc(u.name)+'</div><div class="score-meta">'+s.done+' of '+s.total+' included<br>'+esc((u.domains||[]).map(domainName).join(' \u00b7 '))+(s.total?'':'<br>not in score')+'</div><span class="score-star">\u2605 '+s.score.toLocaleString()+'</span>'+scoreBar(s.pct)+'</article>';
   }).join('');
-  var catSubs=scoreCategories().filter(function(c){return ost.byCategory[c.id]&&ost.byCategory[c.id].total>0}).map(function(c){
+  var catSubs=scoreCategories().filter(function(c){return ost.byCategory[c.id]&&ost.byCategory[c.id].total>0}).map(function(c,i){
     var b=ost.byCategory[c.id];
-    return '<span class="chip">'+esc(c.name)+' '+b.pct+'% \u00b7 '+b.done+'/'+b.total+' \u00b7 \u2605 '+b.score.toLocaleString()+'</span>';
-  }).join(' ');
+    return '<article class="profile-cat" style="--hue:'+scoreHue(i+2)+'"><div class="profile-cat-name">'+esc(c.name)+' '+b.pct+'%</div><div class="profile-cat-meta">'+b.done+'/'+b.total+' \u00b7 \u2605 '+b.score.toLocaleString()+'</div>'+scoreBar(b.pct)+'</article>';
+  }).join('');
   var _oss=document.getElementById('overall-score-summary');if(_oss)_oss.textContent='Overall Progression now: '+ost.pct+'% \u00b7 '+ost.totalDone+' of '+ost.total+' included items \u00b7 \u2605 '+ost.score.toLocaleString()+' \u00b7 '+scoreBasisNote();
   var chips=earned.slice(0,12).map(function(b){return '<span class="chip">'+dimIcon(b.icon)+esc(b.name)+'</span>'}).join('');
   var whoName=profile.name||'Anonymous explorer';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">badge</span> Current Profile <span class="muted" style="font-weight:400;font-size:14px">\u00b7 '+esc(whoName)+' \u00b7 Overall Progression '+ost.pct+'% \u00b7 \u2605 '+ost.score.toLocaleString()+'</span></h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
-    +'<div class="who">'+esc(whoName)+'</div>'
+    +'<div class="profile-subtiles">'
+    +'<section class="profile-subtile profile-identity" aria-label="Profile summary"><div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
-    +'<p class="muted" style="margin:6px 0">'+esc(scoreBasisNote())+'</p>'
-    +'<div class="cardstats">'+overallItem+stats+'</div>'
-    +(catSubs?'<div class="chips" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
-    +'<p class="muted" style="margin:10px 0 0">Overall Progression \u2605 Score '+ost.score.toLocaleString()+' \u00b7 '+ost.totalRuns+' completions ('+ost.totalDone+' unique included) \u00b7 '+earned.length+'/'+badges.length+' badges</p>'
+    +'<p class="profile-basis">'+esc(scoreBasisNote())+'</p></section>'
+    +'<section class="profile-subtile profile-scores-tile" aria-label="Progression scores"><div class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">trending_up</span> Progression scores</h3><span class="profile-scroll-btns"><button class="btn profile-scroll-btn" type="button" data-profile-scroll="-1" aria-label="Scroll progression scores left" title="Scroll left (hold to keep scrolling)"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn profile-scroll-btn" type="button" data-profile-scroll="1" aria-label="Scroll progression scores right" title="Scroll right (hold to keep scrolling)"><span class="ms" aria-hidden="true">chevron_right</span></button></span></div>'
+    +'<div class="cardstats profile-scores" id="profile-scores" tabindex="0" aria-label="Overall and list progression scores">'+overallItem+stats+'</div>'
+    +'<p class="muted profile-scroll-hint">Tap an arrow to page through scores, or hold it to auto-scroll.</p></section>'
+    +'<section class="profile-subtile" aria-label="Category subscores"><div class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">category</span> Category subscores</h3></div>'
+    +(catSubs?'<div class="profile-cat-grid" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
+    +'</section>'
+    +'<section class="profile-subtile" aria-label="Totals and badges"><div class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">emoji_events</span> Totals &amp; badges</h3></div>'
+    +'<div class="profile-totals-grid"><div class="profile-total" style="--hue:42"><div class="big">\u2605 '+ost.score.toLocaleString()+'</div><div class="muted">Overall Progression score</div></div><div class="profile-total" style="--hue:190"><div class="big">'+ost.totalRuns+'</div><div class="muted">completions ('+ost.totalDone+' unique included)</div></div><div class="profile-total" style="--hue:330"><div class="big">'+earned.length+'/'+badges.length+'</div><div class="muted">badges earned</div></div></div>'
     +(chips?'<div class="chips">'+chips+'</div>':'')
+    +'</section></div>'
     +'</details>';
+  if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
 }
 function renderBadges(badges){
   function card(b){return '<tr class="'+(b.earned?'earned':'locked')+'"><td class="bstate">'+(b.earned?'earned':'locked')+'</td><td class="bname">'+dimIcon(b.icon)+esc(b.name)+'</td><td class="bdesc">'+esc(b.desc)+'</td></tr>'}
