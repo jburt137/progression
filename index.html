@@ -376,6 +376,27 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .profile-total .big{font-size:1.45rem;line-height:1.1;color:var(--score-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .profile-total .muted{font-size:13px;overflow-wrap:anywhere}
 .profile-subtile .chips{display:flex;flex-wrap:wrap;gap:5px;line-height:1.6}
+/* Davy companion: XP/stats derived from checked entries (nothing new
+   stored). Mind=blue (books), Heart=red (movies/TV), Rhythm=green
+   (music) — the RGB channel colors, fixed by meaning. */
+.davy-companion{display:flex;align-items:center;gap:12px;min-width:0}
+.davy-companion-btn{width:84px;height:84px}
+.davy-companion-main{flex:1 1 auto;min-width:0}
+.davy-level{font-size:1.2rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.davy-mood{color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.davy-xp-meta{color:var(--dim);font-size:13px;margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.davy-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:8px;margin-top:10px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.davy-stat{--score-color:var(--rgb-b);--score-ink:#0a5cad;min-width:0;box-sizing:border-box;border:2px solid color-mix(in srgb,var(--score-color) 45%,transparent);border-radius:12px;padding:9px 10px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 86%,var(--score-color)),var(--surface) 72%)}
+.davy-stat.rgb-r{--score-color:var(--rgb-r);--score-ink:#b42318}
+.davy-stat.rgb-g{--score-color:var(--rgb-g);--score-ink:#157347}
+.davy-stat.rgb-b{--score-color:var(--rgb-b);--score-ink:#0a5cad}
+.davy-stat-name{font-weight:800;color:var(--score-ink);display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.davy-stat-name .ms{font-size:20px}
+.davy-stat-meta{color:var(--dim);font-size:13px;line-height:1.45;margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.davy-stat .score-track{margin-top:7px}
+.davy-stat .score-track>i{background:var(--score-color)}
+.davy-quest{margin:10px 0 0;overflow-wrap:anywhere}
+.davy-note{margin:6px 0 0;font-size:12px}
 .profile-subtile .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;margin-right:0}
 :root[data-theme='dark'] .profile-subtile{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 :root[data-theme='dark'] .rgb-r{--score-ink:#ff8a80}
@@ -894,6 +915,71 @@ function scoreCategoryIncluded(catId,catalogId){
   return !(p.scoreExcludedCategories&&p.scoreExcludedCategories[catId]);
 }
 function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCategory(dim,entry),u&&u.id)}
+/* ---- Davy companion (mini-game layer, derived — nothing stored) ----
+   Checked entries feed Davy: books/reading = Mind (Intelligence /
+   Mana), movies + TV / Streaming = Heart (Stamina / Story), albums /
+   works = Rhythm (Speed / Mood). XP is the existing entry score / 10
+   (10 XP per completion, more for repeats/dates), plus 1 XP per
+   checked sub-item (episode / song / movement / chapter). Level
+   thresholds grow quadratically so early levels come fast and later
+   ones stay meaningful. Everything recomputes from progress, so
+   unchecking, sync, reset, and account switching just work. */
+var DAVY_STATS=[
+  {id:'mind',name:'Mind',label:'Intelligence / Mana',icon:'auto_stories',channel:'rgb-b',
+   cats:['books','comic-books','short-stories','scripture','plays'],
+   source:'Books & reading',quest:'finish a book, comic, or story',mood:'Bookish & bright'},
+  {id:'heart',name:'Heart',label:'Stamina / Story',icon:'movie',channel:'rgb-r',
+   cats:['movies','tv-streaming'],
+   source:'Movies & TV / Streaming',quest:'watch a movie or series entry',mood:'Story-charged'},
+  {id:'rhythm',name:'Rhythm',label:'Speed / Mood',icon:'library_music',channel:'rgb-g',
+   cats:['albums'],
+   source:'Albums / Works',quest:'listen to an album or work',mood:'Grooving'}
+];
+function davyLevelFor(xp,scale){
+  var level=Math.floor(Math.sqrt(Math.max(0,xp)/scale))+1;
+  var cur=scale*(level-1)*(level-1),next=scale*level*level;
+  return {level:level,cur:cur,next:next,toNext:Math.max(0,next-xp),
+    pct:next>cur?Math.round((xp-cur)/(next-cur)*1000)/10:0};
+}
+function davyTitle(level){
+  if(level>=25)return 'Legend of the Lists';
+  if(level>=18)return 'Grand Star Knight';
+  if(level>=12)return 'Star Knight';
+  if(level>=8)return 'Lore Knight';
+  if(level>=5)return 'Story Knight';
+  if(level>=3)return 'Page Squire';
+  return 'Star Pup';
+}
+function davyCompanion(byCategory,totalScore,subitemCount){
+  var cats=byCategory||{};
+  var stats=DAVY_STATS.map(function(def){
+    var done=0,runs=0,score=0;
+    def.cats.forEach(function(c){
+      var b=cats[c];if(!b)return;
+      done+=Number(b.done)||0;runs+=Number(b.runs)||0;score+=Number(b.score)||0;
+    });
+    var xp=Math.round(score/10);
+    var lv=davyLevelFor(xp,10);
+    return {id:def.id,name:def.name,label:def.label,icon:def.icon,channel:def.channel,
+      source:def.source,quest:def.quest,mood:def.mood,done:done,runs:runs,xp:xp,
+      level:lv.level,pct:lv.pct,toNext:lv.toNext};
+  });
+  var bonus=Math.max(0,Math.floor(Number(subitemCount)||0));
+  var xp=Math.round((Number(totalScore)||0)/10)+bonus;
+  var lv=davyLevelFor(xp,25);
+  var strongest=stats.slice().sort(function(a,b){return b.xp-a.xp})[0];
+  var weakest=stats.slice().sort(function(a,b){return a.xp-b.xp})[0];
+  var mood;
+  if(!xp)mood='Sleepy — check something off to wake Davy';
+  else if(weakest.xp>0&&strongest.xp<=weakest.xp*1.25)mood='In harmony — books, screen, and music in balance';
+  else mood=strongest.mood+' — '+strongest.source.toLowerCase()+' is feeding Davy most';
+  var itemsToLevel=Math.max(1,Math.ceil(lv.toNext/10));
+  return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,
+    toNext:lv.toNext,itemsToLevel:itemsToLevel,mood:mood,stats:stats,
+    quest:'Next quest: '+weakest.quest+' to grow '+weakest.name+
+      ' (about '+itemsToLevel+' more completion'+(itemsToLevel===1?'':'s')+
+      ' to Level '+(lv.level+1)+').'};
+}
 function shortScoreListName(name,catName){
   /* Drop labels the category already says: "Board Games, Classic" under
      +Board Games reads "Classic"; "U2, Band" under Albums / Works is "U2". */
@@ -2404,6 +2490,31 @@ function renderProfileCard(st,badges){
   var photoHtml=viewingOther
     ?'<span class="profile-photo" aria-hidden="true">'+photoInner+'</span>'
     :'<button class="profile-photo" type="button" data-profile-photo aria-label="Upload profile photo" title="Upload profile photo">'+photoInner+'</button>';
+  /* Davy companion counts every enabled list, not just score-included
+     categories: excluding Movies from the score shouldn't starve him. */
+  var cst=computeStats(null,null,{enabledOnly:true});
+  var subitemCount=0;
+  if(typeof progress!=='undefined'&&progress){
+    Object.keys(progress).forEach(function(k){
+      if(progress[k]&&String(k).split('/').length>3)subitemCount++;
+    });
+  }
+  var davy=davyCompanion(cst.byCategory,cst.score,subitemCount);
+  var davyFloat=(typeof prefs==='undefined'||!prefs||(prefs.mascotEnabled!==false&&prefs.mascotFloat!==false))?' idle-float':'';
+  var davyStatsHtml=davy.stats.map(function(s){
+    return '<article class="davy-stat '+s.channel+'"><div class="davy-stat-name"><span class="ms" aria-hidden="true">'+s.icon+'</span>'+s.name+' Lv '+s.level+'</div>'
+      +'<div class="davy-stat-meta">'+s.label+'<br>'+s.source+': '+s.done+' done<br>'+s.xp.toLocaleString()+' XP · '+s.toNext+' to Lv '+(s.level+1)+'</div>'
+      +scoreBar(s.pct)+'</article>';
+  }).join('');
+  var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('pets','Davy companion')
+    +'<div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>'
+    +'<div class="davy-companion-main"><div class="davy-level">Level '+davy.level+' · '+esc(davy.title)+'</div>'
+    +'<div class="davy-mood">'+esc(davy.mood)+'</div>'
+    +scoreBar(davy.pct)
+    +'<div class="davy-xp-meta">'+davy.xp.toLocaleString()+' XP · '+davy.toNext.toLocaleString()+' XP to Level '+(davy.level+1)+'</div></div></div>'
+    +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
+    +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
+    +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, movements, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><span class="profile-head">'+photoHtml
     +'<span class="profile-head-text"><span class="profile-head-name">'+esc(whoName)+'</span>'
@@ -2417,6 +2528,7 @@ function renderProfileCard(st,badges){
     +scoreBasisHtml()
     +((!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<p style="margin:10px 0 0"><button class="btn" type="button" data-profile-photo-remove>Remove photo</button></p>':'')
     +'</details>'
+    +davyHtml
     +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
     +'<div class="profile-auto-row"><label class="chk"><input type="checkbox" id="profile-score-auto"'+(autoScrollOn?' checked':'')+'> Auto-scroll</label>'
     +'<span class="profile-auto-dir" role="group" aria-label="Score scroll controls"><button class="btn iconbtn" type="button" data-profile-jump="home" aria-label="First score" title="Home"><span class="ms" aria-hidden="true">first_page</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right"><span class="ms" aria-hidden="true">chevron_right</span></button><button class="btn iconbtn" type="button" data-profile-jump="end" aria-label="Last score" title="End"><span class="ms" aria-hidden="true">last_page</span></button></span>'
@@ -4940,6 +5052,18 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
         anims.forEach(function(a){b.classList.remove(a)});
       }
     });
+  });
+  /* Davy companion button is re-rendered with the profile card, so its
+     tap is delegated; it plays the same selected reaction + sound. */
+  if(document.addEventListener)document.addEventListener('pointerdown',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion]');
+    if(b)playSelected(b);
+  });
+  if(document.addEventListener)document.addEventListener('animationend',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion]');
+    if(b&&ev.animationName&&ev.animationName!=='sk-float'&&b.classList){
+      anims.forEach(function(a){b.classList.remove(a)});
+    }
   });
   if(enabledCb){
     enabledCb.checked=isMascotOn();
