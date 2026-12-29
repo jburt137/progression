@@ -91,7 +91,7 @@ const album = beatles.dimensions[0].entries[0];
   const out = h.entrySublistHtml(beatles, beatles.dimensions[0], album);
   assert(out.includes('data-mb-artist="Beatles"') && out.includes('data-mb-album="Abbey Road"')
     && out.includes('data-mb-year="1969"'), 'pending Songs carries MusicBrainz lookup attrs');
-  assert(out.includes('Expand to load songs (tracks of this album recording) from MusicBrainz'), 'lazy load, not fetched on render');
+  assert(out.includes('Expand to load songs'), 'lazy load, not fetched on render');
   assert.deepEqual(h.mbArtistAlbum({ name: 'Christmas Classics' },
     { title: 'Bing Crosby \u2014 White Christmas' }),
     { artist: 'Bing Crosby', album: 'White Christmas', year: null },
@@ -109,7 +109,7 @@ const album = beatles.dimensions[0].entries[0];
     releaseId: 'official-1', sourceUrl: 'https://musicbrainz.org/release/official-1',
     fetchedAt: Date.now(),
   });
-  assert(store['progression-musicbrainz-tracks-v6'], 'tracklist cached in localStorage');
+  assert(store['progression-musicbrainz-tracks-v7'], 'tracklist cached in localStorage');
   const out = h.entrySublistHtml(beatles, beatles.dimensions[0], album);
   assert(out.includes('Come Together') && out.includes('1 / 1') && out.includes('4:19'),
     'cached songs render with count and length');
@@ -133,9 +133,11 @@ const album = beatles.dimensions[0].entries[0];
   assert(urls[0].startsWith('/api/musicbrainz?artist=Beatles&album=Abbey%20Road&year=1969'));
 
   const nf = await h.mbFetchTracks('Nobody', 'Nothing', null, {
-    intervalMs: 0, fetchFn: async () => ({ ok: false, status: 404, json: async () => ({}) }),
+    intervalMs: 0, fetchFn: async url => String(url).startsWith('/api/')
+      ? { ok: false, status: 404, json: async () => ({}) }
+      : { ok: true, status: 200, json: async () => ({ releases: [], results: [] }) },
   });
-  assert.equal(nf.notFound, true, 'proxy 404 is a cached not-found, not an error');
+  assert.equal(nf.notFound, true, 'proxy 404 retries direct, then cached not-found');
 
   const h2 = runClient({ albumsBySong: true }, {}, {});
   const directCalls = [];
@@ -256,10 +258,10 @@ const mbWorkFull = {
   const work = bach.dimensions[0].entries[0];
   const h = runClient({ albumsBySong: true }, {}, {});
   const pending = h.entrySublistHtml(bach, bach.dimensions[0], work);
-  assert(pending.includes('Movements') && !pending.includes('>Songs'),
-    'classical sublist labeled Movements');
+  assert(pending.includes('>Songs') && !pending.includes('Movements'),
+    'classical sublist labeled Songs on the UI (movements under the hood)');
   assert(pending.includes('data-mb-kind="classical"'), 'pending movements carry classical kind');
-  assert(pending.includes('Expand to load movements'));
+  assert(pending.includes('Expand to load songs'));
 
   const store = {};
   const h2 = runClient({ albumsBySong: true },
@@ -278,12 +280,12 @@ const mbWorkFull = {
     kind: 'movements', fetchedAt: Date.now(),
   });
   const out = h2.entrySublistHtml(bach, bach.dimensions[0], work);
-  assert(out.includes('Movements') && out.includes('Toccata') && out.includes('Fugue')
-    && out.includes('1 / 2'), 'cached movements render with count');
+  assert(out.includes('>Songs') && out.includes('Toccata') && out.includes('Fugue')
+    && out.includes('1 / 2'), 'cached classical songs render with count');
   assert(out.includes('data-k="bach/albums/toccata-and-fugue-in-d-minor/toccata-1"'),
     'movement progress key');
-  assert(out.includes('Movements:') && out.includes('Open Opus'),
-    'movement source credited');
+  assert(out.includes('Songs:') && out.includes('Open Opus'),
+    'source credited as Songs');
 
   // Client classical fetch hits proxy with kind=classical.
   const urls = [];
@@ -742,12 +744,12 @@ console.log('inventions sinfonias ok');
       return { ok: false, status: 503, json: async () => ({}) };
     },
   });
-  assert(urls[0].includes('&v=6'), 'proxy URL busts CDN-cached fallback');
+  assert(urls[0].includes('&v=7'), 'proxy URL busts CDN-cached fallback');
   assert.equal(data.source, 'Apple Music',
     'constituent-only proxy success retries direct for real movements');
   assert.equal(data.tracks.length, 12, 'expanded movements beat 6 constituents');
-  assert.match(html, /MB_CACHE_KEY='progression-musicbrainz-tracks-v6'/,
-    'cache v6 drops stuck constituent fallback');
+  assert.match(html, /MB_CACHE_KEY='progression-musicbrainz-tracks-v7'/,
+    'cache v7 drops stuck not-founds');
   assert.match(html, /MB_FALLBACK_TTL_MS=60\*60\*1000/,
     'constituent fallback expires within the hour');
 }
@@ -798,7 +800,68 @@ console.log('partitas degraded fallback retry ok');
     'composer parsed for movements lookup');
   const out = h.entrySublistHtml(armstrong, albums,
     { id: 'waww', title: 'Louis Armstrong - What a Wonderful World', type: 'album', genre: 'Jazz', artist: 'Louis Armstrong' });
-  assert(out.includes('>Songs') && out.includes('tracks of this album recording'),
-    'Armstrong sublist labeled Songs/tracks');
+  assert(out.includes('>Songs') && !out.includes('Movements') && !out.includes('tracks'),
+    'Armstrong sublist labeled Songs only');
 }
 console.log('movements vs tracks decision ok');
+
+
+// Regression (Dec 29 2026, Jared screenshot): Armstrong Greatest Hits
+// "Could not load songs from MusicBrainz" - plain albums had no
+// second source when MusicBrainz was busy. Server falls back to
+// Apple Music; client retries direct (MusicBrainz, then Apple) on
+// proxy 502. UI says Songs for everything.
+{
+  const appleSearch = { results: [
+    { collectionId: 42, collectionName: 'All Time Greatest Hits',
+      artistName: 'Louis Armstrong', releaseDate: '1994-01-01T08:00:00Z',
+      trackCount: 2, collectionViewUrl: 'https://music.apple.com/us/album/42' },
+    { collectionId: 43, collectionName: 'Greatest Hits',
+      artistName: 'Someone Else', trackCount: 9 },
+  ]};
+  const appleLookup = { results: [
+    { wrapperType: 'collection', collectionId: 42 },
+    { wrapperType: 'track', trackName: 'What a Wonderful World',
+      discNumber: 1, trackNumber: 1, trackTimeMillis: 140000 },
+    { wrapperType: 'track', trackName: 'Hello, Dolly!',
+      discNumber: 1, trackNumber: 2, trackTimeMillis: 148000 },
+  ]};
+  globalThis.fetch = async url => {
+    const u = String(url);
+    if (u.includes('musicbrainz.org'))
+      return { ok: false, status: 503, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () =>
+      (u.includes('/lookup') ? appleLookup : appleSearch) };
+  };
+  const res = await onRequestGet(req(
+    'artist=Louis%20Armstrong&album=All%20Time%20Greatest%20Hits&year=1994'));
+  assert.equal(res.status, 200, 'MusicBrainz 503 falls back to Apple, not 502');
+  const data = await body(res);
+  assert.equal(data.source, 'Apple Music');
+  assert.deepEqual(data.tracks.map(t => t.title),
+    ['What a Wonderful World', 'Hello, Dolly!']);
+  assert.equal(data.tracks[0].id, 'what-a-wonderful-world-1-1',
+    'Apple ids match MusicBrainz slug-disc-position shape');
+
+  // Client: proxy 502 retries direct; MusicBrainz busy there too,
+  // Apple direct from the browser supplies the songs.
+  const h = runClient({ albumsBySong: true }, {}, {});
+  const clientData = await h.mbFetchTracks(
+    'Louis Armstrong', 'All Time Greatest Hits', 1994, {
+      intervalMs: 0,
+      fetchFn: async url => {
+        const u = String(url);
+        if (u.startsWith('/api/') || u.includes('musicbrainz.org'))
+          return { ok: false, status: 502, json: async () => ({}) };
+        return { ok: true, status: 200, json: async () =>
+          (u.includes('/lookup') ? appleLookup : appleSearch) };
+      },
+    });
+  assert.equal(clientData.source, 'Apple Music',
+    'proxy 502 + MusicBrainz busy falls back to Apple direct');
+  assert.equal(clientData.tracks.length, 2);
+  assert(!html.includes('>Movements') && !html.includes('Movements:')
+    && !html.includes('by movement') && !html.includes('No movements found'),
+    'UI never says Movements; songs everywhere');
+}
+console.log('apple album fallback ok');

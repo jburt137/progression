@@ -309,7 +309,7 @@ for (const needle of ['function openAddedList', 'openAddedList(openId)',
   'function mergeCustomLists', 'mergeCustomLists(_localCustom',
   'window.pushPrivate)window.pushPrivate();\n  return enableId',
   "genre:r.primaryGenreName||''", 'e.genre=r.genre',
-  'classical works expand by movement'])
+  'albums expand by song'])
   assert.ok(html.includes(needle), 'index.html missing ' + needle);
 {
   const merge = new Function('slugify', extractFn('mergeCustomLists') + ';return mergeCustomLists;')(slugify);
