@@ -454,6 +454,9 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .score-card.rgb-g,.profile-cat.rgb-g,.profile-total.rgb-g{--score-color:var(--rgb-g);--score-ink:#157347}
 .score-card.rgb-b,.profile-cat.rgb-b,.profile-total.rgb-b{--score-color:var(--rgb-b);--score-ink:#0a5cad}
 .score-card.rgb-none,.profile-cat.rgb-none,.profile-total.rgb-none{--score-color:var(--rgb-none);--score-ink:#5f5f66}
+button.score-card{font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.score-card:focus-visible{outline:3px solid var(--score-color);outline-offset:2px}
+.score-card .score-pct,.score-card .score-name,.score-card .score-meta{display:block}
 .score-card{--score-color:var(--rgb-b);--score-ink:#0a5cad;position:relative;overflow:hidden;scroll-snap-align:start;border:2px solid color-mix(in srgb,var(--score-color) 55%,transparent);border-radius:14px;padding:12px;background:linear-gradient(150deg,color-mix(in srgb,var(--surface) 84%,var(--score-color)),var(--surface) 62%);box-shadow:0 3px 0 color-mix(in srgb,var(--score-color) 22%,transparent)}
 .score-card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--score-color)}
 .score-card::after{content:"\2605";position:absolute;right:8px;top:8px;font-size:2rem;line-height:1;color:color-mix(in srgb,var(--score-color) 18%,transparent);pointer-events:none}
@@ -464,7 +467,7 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .score-name{font-weight:700;font-size:1.02rem;line-height:1.25;margin-top:3px;overflow-wrap:anywhere}
 .score-meta{color:var(--dim);font-size:13px;line-height:1.45;margin-top:4px;overflow-wrap:anywhere}
 .score-star{display:inline-flex;align-items:center;margin:8px 0 0;padding:3px 10px;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
-.score-track{height:9px;margin-top:6px;border-radius:999px;background:rgba(16,50,92,.13);overflow:hidden}
+.score-track{display:block;height:9px;margin-top:6px;border-radius:999px;background:rgba(16,50,92,.13);overflow:hidden}
 .score-track>i{display:block;height:100%;width:var(--pct,0%);border-radius:inherit;background:var(--score-color)}
 .score-card.overall .score-track>i{background:linear-gradient(90deg,var(--rgb-r) 0 var(--rgb-r-share),var(--rgb-g) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),var(--rgb-b) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%)}
 .profile-scroll-hint{margin:2px 0 0;font-size:12px}
@@ -3424,14 +3427,14 @@ function renderOnboarding(){
       +'<button class="btn onboarding-path" type="button" data-onboarding-path="popular"><strong>Most popular + Davy\u2019s favorites</strong><small>'+esc(ONBOARDING_PACKS.popular.desc)+'</small></button>'
       +'<button class="btn onboarding-path" type="button" data-onboarding-path="interests"><strong>What are your interests?</strong><small>Answer with a few taps and Davy lines up lists that match you.</small></button>'
       +'<button class="btn onboarding-path" type="button" data-onboarding-path="own"><strong>Pick my own lists</strong><small>Every list, grouped and searchable, at a detailed level.</small></button>'
-      +'</div>';
+      +'</div>'+onboardingCustomHtml();
   }
   el.innerHTML='<details class="dim" aria-label="Onboarding"'+(onboardingState.open?' open':'')+'>'
     +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">explore</span> Get started with Davy</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +'<div class="onboarding-head">'+onboardingDavyHtml()
     +'<div><strong>New here? Set up your lists in a minute.</strong>'
     +'<p class="muted">Your Overall Progression is '+ost.pct+'%. Pick lists you love, mark what you have already finished, and Davy starts growing.</p></div></div>'
-    +body+onboardingCustomHtml()
+    +body
     +'<label class="onboarding-off"><input type="checkbox" data-onboarding-off> Turn off onboarding</label>'
     +'</details>';
   onboardingSyncCounts(el);
@@ -3651,12 +3654,12 @@ function renderProfileCard(st,badges){
     }
     return rgbSeq[i];
   }
-  function scoreBar(pctValue){var w=Math.max(0,Math.min(100,Number(pctValue)||0));return '<div class="score-track" aria-hidden="true"><i style="--pct:'+w+'%"></i></div>'}
+  function scoreBar(pctValue){var w=Math.max(0,Math.min(100,Number(pctValue)||0));return '<span class="score-track" aria-hidden="true"><i style="--pct:'+w+'%"></i></span>'}
   function starChip(score){return '<span class="chip score-star">\u2605 '+score.toLocaleString()+'</span>'}
-  var overallItem='<article class="score-card overall"><div class="big score-pct">'+ost.pct+'%</div><div class="score-name"><strong>Overall Progression</strong></div><div class="score-meta">'+ost.totalDone+' of '+ost.total+' included items<br>'+enabledLists.length+' lists</div>'+starChip(ost.score)+scoreBar(ost.pct)+'</article>';
+  var overallItem='<button type="button" class="score-card overall" data-score-catalog="" aria-label="Overall Progression. Go to My Catalogs to check things off" title="Go to My Catalogs"><span class="big score-pct">'+ost.pct+'%</span><span class="score-name"><strong>Overall Progression</strong></span><span class="score-meta">'+ost.totalDone+' of '+ost.total+' included items<br>'+enabledLists.length+' lists</span>'+starChip(ost.score)+scoreBar(ost.pct)+'</button>';
   var stats=enabledLists.map(function(u,i){
     var s=ost.per[u.id];
-    return '<article class="score-card '+scoreChannel(i)+'"><div class="big score-pct">'+s.pct+'%</div><div class="score-name">'+esc(u.name)+'</div><div class="score-meta">'+s.done+' of '+s.total+' included<br>'+esc((u.domains||[]).map(domainName).join(' \u00b7 '))+(s.total?'':'<br>not in score')+'</div>'+starChip(s.score)+scoreBar(s.pct)+'</article>';
+    return '<button type="button" class="score-card '+scoreChannel(i)+'" data-score-catalog="'+esc(u.id)+'" aria-label="Open '+esc(u.name)+' to check things off" title="Open '+esc(u.name)+'"><span class="big score-pct">'+s.pct+'%</span><span class="score-name">'+esc(u.name)+'</span><span class="score-meta">'+s.done+' of '+s.total+' included<br>'+esc((u.domains||[]).map(domainName).join(' \u00b7 '))+(s.total?'':'<br>not in score')+'</span>'+starChip(s.score)+scoreBar(s.pct)+'</button>';
   }).join('');
   var catSubs=scoreCategories().filter(function(c){return ost.byCategory[c.id]&&ost.byCategory[c.id].total>0}).map(function(c,i){
     var b=ost.byCategory[c.id];
@@ -5634,7 +5637,24 @@ document.getElementById('p-remove-progress').addEventListener('click',function()
     document.getElementById('p-msg').textContent='Progress removed ('+n+' entries). Restore local backup can undo.';
   });
 });
+function openScoreCatalog(id){
+  if(id){
+    var u=universes.filter(function(x){return x.id===id})[0];
+    if(!u)return;
+    if(!inDomain(u)){currentDomain='all';var db=document.getElementById('domains-btn');if(db)db.value='all'}
+    current=id;viewMode='items';render();
+  }
+  var target=document.getElementById(id?'summary':'lists-header');
+  if(target&&target.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'start'});
+  if(id)setTimeout(function(){
+    var boxes=document.querySelectorAll('#dims input[data-k]:not(:checked)');
+    var cb=boxes.length?boxes[0]:document.querySelector('#dims input[data-k]');
+    if(cb&&cb.focus)cb.focus({preventScroll:true});
+  },350);
+}
 document.getElementById('profilecard').addEventListener('click',function(ev){
+  var scoreCard=ev.target.closest?ev.target.closest('[data-score-catalog]'):null;
+  if(scoreCard){openScoreCatalog(scoreCard.getAttribute('data-score-catalog'));return}
   if(!ev.target.closest('#pc-remove'))return;
   prefs.mainTiles=(prefs.mainTiles||[]).filter(function(x){return x!=='current-profile'});
   savePrefs();location.reload();
