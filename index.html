@@ -484,13 +484,14 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       </details>
       <details class="setsec" id="settings-api-list-add">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
-        <p class="muted">Search public APIs for specific albums, TV series, or books and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below &mdash; or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
+        <p class="muted">Search public APIs for specific albums, TV series, books, or board games and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below &mdash; or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
         <p><select id="api-add-source" aria-label="API source">
           <option value="tv">TV series (TVmaze)</option>
           <option value="album">Albums (MusicBrainz)</option>
           <option value="book">Books (Open Library)</option>
+          <option value="boardgame">Board games (The Board Game Database)</option>
         </select>
-        <input type="search" id="api-add-q" placeholder="Search… (e.g. Star Trek, OK Computer, Dune)" aria-label="API search" style="padding:8px;min-width:min(320px,70%)">
+        <input type="search" id="api-add-q" placeholder="Search… (e.g. Star Trek, OK Computer, Dune, Catan)" aria-label="API search" style="padding:8px;min-width:min(320px,70%)">
         <button class="btn" type="button" id="api-add-search"><span class="ms" aria-hidden="true">search</span> Search</button></p>
         <div id="api-add-results" aria-live="polite"></div>
         <div id="api-add-recommend" aria-live="polite"></div>
@@ -2699,9 +2700,10 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
     else done(document.getElementById('upload-paste').value)})})();
 
 
-/* API List Add: search TVmaze / MusicBrainz / Open Library via
+/* API List Add: search TVmaze / MusicBrainz / Open Library /
+   The Board Game Database (Wikidata fallback) via
    /api/api-search and add picked results to a custom (local/group)
-   list. Entries keep their type (tv/album/book) so the by-episode /
+   list. Entries keep their type (tv/album/book/board game) so the by-episode /
    by-song toggles expand them like catalog entries. Album titles are
    stored "Artist — Album" so the songs lookup finds the artist.
    New list names are forced to Title Case. Picks that fit an existing
@@ -2761,7 +2763,9 @@ var API_ADD_CATALOG_HINTS={
   'kingdom-hearts':['kingdom hearts'],
   'narnia':['narnia'],
   'percy-jackson':['percy jackson'],
-  'blizzard':['warcraft','starcraft','diablo','overwatch','hearthstone']};
+  'blizzard':['warcraft','starcraft','diablo','overwatch','hearthstone'],
+  'catan':['catan','settlers of catan'],
+  'ticket-to-ride':['ticket to ride']};
 function apiAddNorm(s){var t=String(s||'').toLowerCase();
   if(t.normalize)t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   return ' '+t.replace(/[^a-z0-9]+/g,' ').trim()+' '}
@@ -2787,8 +2791,8 @@ function apiAddRecommendCatalogs(query,picked){
         if(t&&pickedTitles[t]){score=6;reason='already lists '+e.title}})});
     if(score)out.push({id:u.id,name:u.name,score:score,reason:reason})});
   return out.sort(function(a,b){return b.score-a.score||a.name.localeCompare(b.name)}).slice(0,3)}
-function apiAddDimName(source){return source==='tv'?'TV / Streaming':source==='album'?'Albums':'Books'}
-function apiAddDomain(source){return source==='tv'?'tv-progress':source==='album'?'music-rock':'saga-progress'}
+function apiAddDimName(source){return source==='tv'?'TV / Streaming':source==='album'?'Albums':source==='boardgame'?'Games':'Books'}
+function apiAddDomain(source){return source==='tv'?'tv-progress':source==='album'?'music-rock':source==='boardgame'?'board-games-progress':'saga-progress'}
 function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' \u2014 '+r.title:r.title;
   return{id:slugify(title)+'-'+(i+1),title:title,year:r.year||null,type:r.type||'item',order:i+1,apiId:r.id}}
 function apiAddBuildList(name,source,picked){
