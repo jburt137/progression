@@ -151,8 +151,15 @@ for cat, from_dim, to_dims in key_aliases:
             catalog_keys.add(f'{cat}/{from_dim}/{parts[2]}')
 
 # Consented public profiles (including clearly labeled demos) live as one
-# JSON file per person under data/profiles/. Validate their public schema and
-# that every progress key still points at a real catalog entry.
+# JSON file per person under data/profiles/. Validate their public schema.
+# Stored (non-demo) profiles are runtime user data committed by the backend:
+# catalogs get renamed, split, or removed after a profile syncs (e.g. a
+# summary still naming the pre-split combined catalog), so legacy/unknown
+# catalog references in a stored profile must not fail validation for the
+# whole repo or force deleting that person's profile. The client ignores or
+# migrates references it no longer knows. Demo profiles are curated repo
+# content, so they stay strict: every reference must be a known catalog.
+# Schema, privacy, and summary-number checks apply to every profile.
 profiles_dir = ROOT / 'data' / 'profiles'
 if profiles_dir.exists():
     seen_profile_ids = set()
@@ -189,23 +196,36 @@ if profiles_dir.exists():
                 str(k).lower().replace(' ', '') for k in profile}
             if forbidden_profile:
                 problems.append(f'{where}: forbidden profile fields {sorted(forbidden_profile)}')
+        is_demo = rec.get('demo') is True
         progress = rec.get('progress')
         if not isinstance(progress, list):
             problems.append(f'{where}: progress must be a list of catalog keys')
         else:
-            if len(progress) != len(set(progress)):
+            text_keys = [k for k in progress if isinstance(k, str)]
+            if len(text_keys) != len(set(text_keys)):
                 problems.append(f'{where}: progress contains duplicate keys')
             for progress_key in progress:
-                if progress_key not in catalog_keys:
+                if not isinstance(progress_key, str) or not progress_key:
+                    problems.append(f'{where}: progress keys must be non-empty text')
+                elif is_demo and progress_key not in catalog_keys:
                     problems.append(f'{where}: unknown progress key {progress_key!r}')
+                # Stored profiles may keep keys for renamed/removed
+                # catalogs; tolerated above, migrated/ignored by client.
         summary = rec.get('summary')
         if not isinstance(summary, list):
             problems.append(f'{where}: summary must be a list')
         else:
             for item in summary:
-                if not isinstance(item, dict) or item.get('universe') not in catalog_ids:
+                universe = item.get('universe') if isinstance(item, dict) else None
+                if not isinstance(universe, str) or not universe.strip() or len(universe) > 100:
+                    problems.append(f'{where}: summary universe must be a catalog id')
+                    continue
+                if is_demo and universe not in catalog_ids:
                     problems.append(f'{where}: summary universe must be a known catalog')
                     continue
+                # Stored profiles may summarize a legacy/unknown catalog
+                # (renamed, split, or removed since sync); allow it and
+                # still validate the numbers below.
                 done, total, pct = item.get('done'), item.get('total'), item.get('pct')
                 if (not isinstance(done, int) or not isinstance(total, int) or
                         done < 0 or total < 0 or done > total or
