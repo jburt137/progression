@@ -2847,26 +2847,36 @@ function apiAddNorm(s){var t=String(s||'').toLowerCase();
   if(t.normalize)t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   return ' '+t.replace(/[^a-z0-9]+/g,' ').trim()+' '}
 function apiAddRecommendCatalogs(query,picked){
+  /* Subtitles are deliberately excluded: a TV network/streamer in the
+     subtitle ("Disney+ · Ended") is not the franchise, and must not
+     recommend Disney for Star Wars: The Clone Wars. */
   var texts=[query];
-  (picked||[]).forEach(function(r){texts.push(r.title,r.artist,r.subtitle)});
+  (picked||[]).forEach(function(r){texts.push(r.title,r.artist)});
   var hay=apiAddNorm(texts.join(' '));
   if(hay.trim().length<2)return[];
   var pickedTitles={};
-  (picked||[]).forEach(function(r){pickedTitles[apiAddNorm(r.title).trim()]=1});
+  (picked||[]).forEach(function(r){pickedTitles[apiAddNorm(r.title).trim()]=r});
   var out=[];
   (typeof universes!=='undefined'?universes:[]).forEach(function(u){
     if(u.custom)return;
-    var score=0,reason='';
+    var score=0,reason='',already=0,alreadyTitles=[];
     (API_ADD_CATALOG_HINTS[u.id]||[]).forEach(function(h){
       if(score<10&&hay.indexOf(apiAddNorm(h))!==-1){score=10;reason='matches '+titleCaseListName(h)}});
     [u.name,String(u.name).replace(/\s*\([^)]*\)\s*/g,' ').replace(/,.*$/,'').replace(/^the\s+/i,'')]
       .forEach(function(n){var nn=apiAddNorm(n);
         if(score<8&&nn.trim().length>=3&&hay.indexOf(nn)!==-1){score=8;reason='matches '+u.name}});
-    if(score<6&&(picked||[]).length)(u.dimensions||[]).forEach(function(d){
+    /* Exact title+year already in the catalog outranks franchise hints:
+       both Clone Wars series already live in Star Wars, so API List Add
+       dedupes them there instead of adding duplicates. */
+    if((picked||[]).length)(u.dimensions||[]).forEach(function(d){
       (d.entries||[]).forEach(function(e){
         var t=apiAddNorm(String(e.title).replace(/\s*\([^)]*\)\s*$/,'')).trim();
-        if(t&&pickedTitles[t]){score=6;reason='already lists '+e.title}})});
-    if(score)out.push({id:u.id,name:u.name,score:score,reason:reason})});
+        var r=t&&pickedTitles[t];
+        if(r&&(!r.year||!e.year||String(e.year)===String(r.year))){
+          already++;alreadyTitles.push(e.title)}})});
+    if(already){score=20+already;reason='already lists '+alreadyTitles.join(', ')}
+    if(score)out.push({id:u.id,name:u.name,score:score,reason:reason,
+      alreadyListed:already,allAlready:!!(picked||[]).length&&already>=(picked||[]).length})});
   return out.sort(function(a,b){return b.score-a.score||a.name.localeCompare(b.name)}).slice(0,3)}
 function apiAddDimName(source){return source==='tv'?'TV / Streaming':source==='album'?'Albums':source==='boardgame'?'Games':'Books'}
 function apiAddDomain(source){return source==='tv'?'tv-progress':source==='album'?'music-rock':source==='boardgame'?'board-games-progress':'saga-progress'}
@@ -2921,13 +2931,36 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
     var recs=apiAddRecommendCatalogs(qEl.value,picked());
     renderApiAddTargets(recs);
     if(!recEl)return;
-    recEl.innerHTML=recs.length
-      ?'<p class="muted">Recommended: this could go in '
-        +recs.map(function(r){return '<strong>'+esc(r.name)+'</strong> ('+esc(r.reason)+')'}).join(', ')
-        +'. Add it there, or keep it as its own new list.</p><p>'
-        +recs.map(function(r){return '<button class="btn" type="button" data-api-rec="'+esc(r.id)+'">Add to '+esc(r.name)+'</button>'}).join(' ')
-        +' <button class="btn" type="button" data-api-rec="">Keep as its own list</button></p>'
-      :'';
+    var top=recs[0];
+    if(top&&top.allAlready){
+      /* e.g. both Clone Wars series are already Star Wars catalog
+         entries: adding via API would only duplicate them, so dedupe
+         skips it. Seasons/episodes come from the by-episode toggle on
+         the existing entries, not from re-adding the series. */
+      recEl.innerHTML='<p class="muted">Already in <strong>'+esc(top.name)+'</strong> ('
+        +esc(top.reason)+'), so API List Add will not add duplicates there. '
+        +(srcEl.value==='tv'
+          ?'For seasons &amp; episodes, turn on <strong>TV / Streaming by episode</strong> in List Controls, open '+esc(top.name)+' &rarr; TV / Streaming, and expand <strong>Episodes</strong> under the series.</p><p>'
+            +'<button class="btn" type="button" data-api-enable-episodes>Turn on episodes</button> '
+          :'</p><p>')
+        +'<button class="btn" type="button" data-api-rec="">Keep as its own list</button></p>';
+    }else{
+      recEl.innerHTML=recs.length
+        ?'<p class="muted">Recommended: this could go in '
+          +recs.map(function(r){return '<strong>'+esc(r.name)+'</strong> ('+esc(r.reason)+')'}).join(', ')
+          +'. Add it there, or keep it as its own new list.</p><p>'
+          +recs.map(function(r){return '<button class="btn" type="button" data-api-rec="'+esc(r.id)+'">Add to '+esc(r.name)+'</button>'}).join(' ')
+          +' <button class="btn" type="button" data-api-rec="">Keep as its own list</button></p>'
+        :'';
+    }
+    recEl.querySelectorAll('[data-api-enable-episodes]').forEach(function(b){
+      b.addEventListener('click',function(){
+        if(typeof prefs!=='undefined'&&prefs){prefs.tvByEpisode=true;
+          var cb=document.getElementById('pref-tv-by-episode');if(cb)cb.checked=true;
+          if(typeof savePrefs==='function')savePrefs();
+          if(window.pushPrivate)window.pushPrivate()}
+        msg.textContent='Episodes on: open the catalog TV / Streaming list and expand Episodes under the series.';
+        render()})});
     recEl.querySelectorAll('[data-api-rec]').forEach(function(b){
       b.addEventListener('click',function(){
         var target=document.getElementById('api-add-target');
@@ -2973,7 +3006,8 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
                   &&(!r.year||!e.year||String(e.year)===String(r.year)))})})});
       var n=apiAddAppend(overlay,srcEl.value,fresh);saveCustom(overlay);
       msg.textContent=n?('Added '+n+' item(s) to '+catalog.name+' (your local additions; shared catalog unchanged).')
-        :('Already in '+catalog.name+'; nothing added.');
+        :('Already in '+catalog.name+'; nothing added (duplicates are skipped).'
+          +(srcEl.value==='tv'?' For seasons & episodes, turn on TV / Streaming by episode in List Controls and expand Episodes under the series in '+catalog.name+'.':''));
     }else if(target){var l2=[];try{l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
       var u=l2.filter(function(x){return x.id===target})[0];if(!u){msg.textContent='That list is gone; pick New list.';return}
       var n2=apiAddAppend(u,srcEl.value,sel);saveCustom(u);
