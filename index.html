@@ -320,6 +320,18 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .profile-identity .who{font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
 .profile-identity .where{color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
 .profile-basis{margin:8px 0 0;color:var(--dim);overflow-wrap:anywhere;white-space:pre-line}
+.profile-scoring{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;min-width:0}
+.profile-scoring-label{font-weight:700;color:var(--dim);margin-right:2px}
+.profile-scoring .chip{font-size:13px;padding:3px 10px;line-height:1.35}
+details.profile-exceptions{min-width:0}
+details.profile-exceptions>summary{cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+details.profile-exceptions>summary::-webkit-details-marker{display:none}
+details.profile-exceptions>summary .profile-exc-chev{display:inline-block;transition:transform .2s cubic-bezier(.2,0,0,1)}
+details.profile-exceptions[open]{flex:1 1 100%}
+details.profile-exceptions[open]>summary{width:fit-content}
+details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180deg)}
+.profile-exception-list{margin:8px 0 0;padding:0;list-style:none;color:var(--dim);line-height:1.55;overflow-wrap:anywhere}
+.profile-exception-list strong{color:var(--text)}
 .cardstats.profile-scores{width:100%;max-width:100%;min-width:0;box-sizing:border-box;gap:10px;padding:2px 2px 10px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .cardstats.profile-scores.auto-scrolling{scroll-snap-type:none}
 .cardstats.profile-scores>.score-card{flex:0 0 min(11.75rem,78%);min-width:0;box-sizing:border-box}
@@ -851,36 +863,23 @@ function scoreCategoryIncluded(catId,catalogId){
   return !(p.scoreExcludedCategories&&p.scoreExcludedCategories[catId]);
 }
 function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCategory(dim,entry),u&&u.id)}
-function scoreBasisNote(u){
-  /* Plain wording, exceptions grouped by category: "Counting Movies and
-     Scripture. Also counting Video Games in Blizzard Games and Nintendo;
-     Albums / Works in Bach, Beatles, and U2, Band." Per-saga notes list
-     only categories that saga actually has (enabled, non-empty sublists):
-     Marvel with Movies+Scripture selected globally reads "Counting Movies
-     only.", never Scripture. No argument = global note. */
-  function joinNames(names){
-    if(names.length<2)return names.join('');
-    if(names.length===2)return names[0]+' and '+names[1];
-    return names.slice(0,-1).join(', ')+', and '+names[names.length-1];
-  }
-  var cats;
-  if(u){
-    var present={};
-    (u.dimensions||[]).forEach(function(d){
-      if(!dimEnabled(u.id,d.id))return;
-      (d.entries||[]).forEach(function(e){present[scoreCategory(d,e)]=1});
-    });
-    cats=scoreCategories().filter(function(c){return present[c.id]});
-  }else cats=scoreCategories();
-  var included=cats.filter(function(c){return scoreCategoryIncluded(c.id,u&&u.id)});
-  if(u){
-    if(!included.length)return 'Counting nothing here.';
-    if(included.length===1)return 'Counting '+included[0].name+' only.';
-    return 'Counting '+joinNames(included.map(function(c){return c.name}))+'.';
-  }
-  /* Group per-list exceptions by category and direction. Skip overrides
-     that change nothing (same as the all-lists setting), lists that are
-     not enabled, and categories the list does not actually have. */
+function shortScoreListName(name,catName){
+  /* Drop labels the category already says: "Board Games, Classic" under
+     +Board Games reads "Classic"; "U2, Band" under Albums / Works is "U2". */
+  var n=String(name||'');
+  if(catName&&n.indexOf(catName+', ')===0)n=n.slice(catName.length+2);
+  n=n.replace(/,\s*Band$/,'');
+  return n||String(name||'');
+}
+function scoreBasisData(){
+  /* Structured global scoring basis for the compact profile summary:
+     core categories (chips) plus per-list exceptions grouped by category
+     and direction. Skip overrides that change nothing (same as the
+     all-lists setting), lists that are not enabled, and categories the
+     list does not actually have. */
+  var cats=scoreCategories();
+  var included=cats.filter(function(c){return scoreCategoryIncluded(c.id)});
+  var excluded=cats.filter(function(c){return !scoreCategoryIncluded(c.id)});
   var overrides=(typeof prefs!=='undefined'&&prefs&&prefs.scoreListOverrides)?prefs.scoreListOverrides:{};
   var enabled=(typeof prefs!=='undefined'&&prefs&&prefs.enabledCatalogs)?prefs.enabledCatalogs:null;
   var addGroups={},removeGroups={};
@@ -896,26 +895,88 @@ function scoreBasisNote(u){
       if(typeof over[cat]!=='boolean'||!has[cat])return;
       if(over[cat]===scoreCategoryIncluded(cat))return;
       var groups=over[cat]?addGroups:removeGroups;
-      (groups[cat]=groups[cat]||[]).push(lu.name);
+      (groups[cat]=groups[cat]||[]).push(shortScoreListName(lu.name,scoreCategoryName(cat)));
     });
   });
-  function groupText(groups){
-    var parts=cats.filter(function(c){return groups[c.id]})
-      .map(function(c){return c.name+' in '+joinNames(groups[c.id])});
-    if(parts.length<3)return parts.join('; ');
-    return parts.slice(0,-1).join('; ')+'; and '+parts[parts.length-1];
+  function groupList(groups,sign){
+    return cats.filter(function(c){return groups[c.id]}).map(function(c){
+      return {sign:sign,catId:c.id,catName:c.name,lists:groups[c.id]};
+    });
   }
-  var addText=groupText(addGroups),removeText=groupText(removeGroups);
-  var sentences=[];
-  if(!included.length){if(!addText)sentences.push('Counting nothing.')}
-  else if(included.length===cats.length)sentences.push('Counting everything.');
-  else if(included.length===1)sentences.push('Counting '+included[0].name+(addText||removeText?'.':' only.'));
-  else if(cats.length-included.length<=3)sentences.push('Counting everything except '+
-    joinNames(cats.filter(function(c){return !scoreCategoryIncluded(c.id)}).map(function(c){return c.name}))+'.');
-  else sentences.push('Counting '+joinNames(included.map(function(c){return c.name}))+'.');
-  if(addText)sentences.push((included.length?'Also counting ':'Counting ')+addText+'.');
-  if(removeText)sentences.push('Not counting '+removeText+'.');
-  return sentences.join('\n');
+  var groups=groupList(addGroups,'+').concat(groupList(removeGroups,'\u2212'));
+  var exceptionCount=groups.reduce(function(a,g){return a+g.lists.length},0);
+  var addCount=groups.filter(function(g){return g.sign==='+'})
+    .reduce(function(a,g){return a+g.lists.length},0);
+  /* Core chips: name the included categories, unless that is everything
+     (or nearly), where one chip says it shorter. */
+  var coreChips;
+  if(!included.length)coreChips=addCount?[]:['Nothing'];
+  else if(!excluded.length)coreChips=['Everything'];
+  else if(excluded.length<=3&&included.length>6)
+    coreChips=['Everything except '+excluded.map(function(c){return c.name}).join(', ')];
+  else coreChips=included.map(function(c){return c.name});
+  return {cats:cats,included:included,excluded:excluded,groups:groups,
+    exceptionCount:exceptionCount,addCount:addCount,
+    removeCount:exceptionCount-addCount,coreChips:coreChips};
+}
+function scoreExceptionLabel(d){
+  var sign=d.addCount&&d.removeCount?'':(d.removeCount?'\u2212':'+');
+  return sign+d.exceptionCount+' list exception'+(d.exceptionCount===1?'':'s');
+}
+function scoreBasisNote(u){
+  /* "Scoring" wording (not the technical "Score basis"). Per-saga notes
+     list only categories that saga actually has (enabled, non-empty
+     sublists): Marvel with Movies+Scripture selected globally reads
+     "Scoring: Movies only.", never Scripture. The global note is the
+     compact grouped form; the profile card renders chips + a tappable
+     exceptions chip via scoreBasisHtml(). */
+  function joinNames(names){
+    if(names.length<2)return names.join('');
+    if(names.length===2)return names[0]+' and '+names[1];
+    return names.slice(0,-1).join(', ')+', and '+names[names.length-1];
+  }
+  if(u){
+    var present={};
+    (u.dimensions||[]).forEach(function(d){
+      if(!dimEnabled(u.id,d.id))return;
+      (d.entries||[]).forEach(function(e){present[scoreCategory(d,e)]=1});
+    });
+    var cats=scoreCategories().filter(function(c){return present[c.id]});
+    var included=cats.filter(function(c){return scoreCategoryIncluded(c.id,u.id)});
+    if(!included.length)return 'Scoring: nothing here.';
+    if(included.length===1)return 'Scoring: '+included[0].name+' only.';
+    return 'Scoring: '+joinNames(included.map(function(c){return c.name}))+'.';
+  }
+  var d=scoreBasisData();
+  var head;
+  if(!d.included.length)head=d.addCount?'Scoring:':'Scoring: nothing.';
+  else if(!d.excluded.length)head='Scoring: everything.';
+  else if(d.included.length===1&&!d.exceptionCount)head='Scoring: '+d.included[0].name+' only.';
+  else if(d.excluded.length<=3&&d.included.length>6)
+    head='Scoring: everything except '+joinNames(d.excluded.map(function(c){return c.name}))+'.';
+  else head='Scoring: '+d.included.map(function(c){return c.name}).join(', ')+'.';
+  if(!d.exceptionCount)return head;
+  var lines=[head.replace(/\.$/,'')+' \u00b7 '+scoreExceptionLabel(d)];
+  d.groups.forEach(function(g){lines.push(g.sign+g.catName+': '+g.lists.join(', '))});
+  return lines.join('\n');
+}
+function scoreBasisHtml(){
+  /* Profile summary: "Scoring [Movies] [Scripture] [+9 list exceptions v]"
+     with the grouped breakdown behind the exceptions chip. */
+  var d=scoreBasisData();
+  var html='<div class="profile-scoring"><span class="profile-scoring-label">Scoring</span>'
+    +d.coreChips.map(function(name){return '<span class="chip">'+esc(name)+'</span>'}).join('');
+  if(d.exceptionCount){
+    html+='<details class="profile-exceptions"><summary class="chip profile-exception-chip" '
+      +'aria-label="Show '+esc(scoreExceptionLabel(d))+'">'+esc(scoreExceptionLabel(d))
+      +' <span class="profile-exc-chev" aria-hidden="true">\u25be</span></summary>'
+      +'<ul class="profile-exception-list">'
+      +d.groups.map(function(g){
+          return '<li><strong>'+esc(g.sign+g.catName)+':</strong> '+esc(g.lists.join(', '))+'</li>';
+        }).join('')
+      +'</ul></details>';
+  }
+  return html+'</div>';
 }
 function visibleDimensions(u){return (u.dimensions||[]).filter(function(d){return dimEnabled(u.id,d.id)&&((d.entries||[]).length>0||showEmptyLists())})}
 function catalogVersions(u){return (u.versions&&u.versions.length)?u.versions:[{version:u.version||1,label:'Version '+(u.version||1)+' (current)'}]}
@@ -2052,7 +2113,7 @@ function renderProfileCard(st,badges){
     +'<details class="profile-subtile profile-identity" data-profile-subtile="summary" aria-label="Profile summary"'+subtileOpen('summary')+'>'+subtileHead('person','Profile summary')
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
-    +'<p class="profile-basis">'+esc(scoreBasisNote())+'</p></details>'
+    +scoreBasisHtml()+'</details>'
     +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
     +'<div class="profile-auto-row"><label class="chk"><input type="checkbox" id="profile-score-auto"'+(autoScrollOn?' checked':'')+'> Auto-scroll</label>'
     +'<span class="profile-auto-dir" role="group" aria-label="Auto-scroll direction"><button class="btn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span> Left</button><button class="btn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right">Right <span class="ms" aria-hidden="true">chevron_right</span></button></span>'
