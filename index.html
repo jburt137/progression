@@ -315,6 +315,7 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .profile-auto-row .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}
 .profile-auto-dir{display:inline-flex;gap:6px;flex:none}
 .profile-auto-dir .btn{min-height:38px;padding:4px 12px;border-radius:999px}
+.profile-auto-dir .btn.iconbtn{width:42px;height:42px;min-width:42px;min-height:42px;padding:0}
 .profile-auto-dir .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme='dark'] .profile-auto-dir .btn[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
 .profile-identity .who{font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
@@ -2055,6 +2056,16 @@ function wireProfileScoreScroll(root){
       else strip.scrollBy({left:autoDir*Math.max(180,strip.clientWidth*0.8),behavior:reduced?'auto':'smooth'});
     });
   });
+  /* Home/End jump to the first/last score. Pause auto-scroll briefly
+     so the jump is visible before the drift (and wrap) resumes. */
+  root.querySelectorAll('[data-profile-jump]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var max=Math.max(0,strip.scrollWidth-strip.clientWidth);
+      pos=b.getAttribute('data-profile-jump')==='end'?max:0;
+      if(autoOn)pauseAuto(2500);
+      strip.scrollTo({left:pos,behavior:reduced?'auto':'smooth'});
+    });
+  });
   syncAutoUi();startAuto();
 }
 function renderProfileCard(st,badges){
@@ -2116,10 +2127,10 @@ function renderProfileCard(st,badges){
     +scoreBasisHtml()+'</details>'
     +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
     +'<div class="profile-auto-row"><label class="chk"><input type="checkbox" id="profile-score-auto"'+(autoScrollOn?' checked':'')+'> Auto-scroll</label>'
-    +'<span class="profile-auto-dir" role="group" aria-label="Auto-scroll direction"><button class="btn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span> Left</button><button class="btn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right">Right <span class="ms" aria-hidden="true">chevron_right</span></button></span>'
+    +'<span class="profile-auto-dir" role="group" aria-label="Score scroll controls"><button class="btn iconbtn" type="button" data-profile-jump="home" aria-label="First score" title="Home"><span class="ms" aria-hidden="true">first_page</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right"><span class="ms" aria-hidden="true">chevron_right</span></button><button class="btn iconbtn" type="button" data-profile-jump="end" aria-label="Last score" title="End"><span class="ms" aria-hidden="true">last_page</span></button></span>'
     +'</div>'
     +'<div class="cardstats profile-scores" id="profile-scores" tabindex="0" aria-label="Overall and list progression scores">'+overallItem+stats+'</div>'
-    +'<p class="muted profile-scroll-hint">Turn on Auto-scroll to drift through scores; Left/Right picks the direction, or tap one to page when Auto-scroll is off.</p></details>'
+    +'<p class="muted profile-scroll-hint">Turn on Auto-scroll to drift through scores; the arrows pick the direction, or tap one to page when Auto-scroll is off.</p></details>'
     +'<details class="profile-subtile" data-profile-subtile="categories" aria-label="Category subscores"'+subtileOpen('categories')+'>'+subtileHead('category','Category subscores')
     +(catSubs?'<div class="profile-cat-grid" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
     +'</details>'
