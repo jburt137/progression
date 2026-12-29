@@ -798,6 +798,14 @@ assert(html.includes('function pushPrivate(){if(!_authVerified||'),
   'private pushes wait until the session account is verified against local state');
 assert(html.includes('accountSnapshotForProfile(d.profileId,[_acct,_curEmail])') && html.includes('_clean.allowEmpty=true'),
   'server private data copied from another account is refused and cleaned');
+// Flipping fix: duplicate profile ownership across snapshots must not
+// re-trigger the switch reload, and the reload itself is one-shot.
+assert(html.includes('Scan every snapshot, not just the first match') && html.includes('if(own){own.alsoOther=!!other;return own}'),
+  'own snapshot wins duplicate profile ownership, no reload loop');
+assert(html.includes("sessionStorage.getItem('progression-acct-switch-reload')") && html.includes('_guardSeen===window._switchGuardKey'),
+  'account switch reload is one-shot per tab session');
+assert(html.includes('function writeAccountSnapshot(key,snap)') && html.includes('Never replace a saved snapshot with an empty/blank copy'),
+  'empty copy never overwrites a saved account snapshot');
 
 // Profile tile starts on the main page by default (top), for new users,
 // new accounts, and existing users via a one-time migration; removing

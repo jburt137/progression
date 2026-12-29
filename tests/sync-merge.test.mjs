@@ -161,7 +161,7 @@ console.log('sync startup pull/no-empty-post test OK');
 // Headless account-switch isolation: signing into a different (empty) account
 // must not assume the previous account's local or copied server state.
 {
-  async function runAccountScenario(store, me, privateData) {
+  async function runAccountScenario(store, me, privateData, sessionStore = new Map()) {
     const elMap = new Map();
     function mkEl(id) {
       if (!elMap.has(id)) elMap.set(id, {
@@ -189,6 +189,11 @@ console.log('sync startup pull/no-empty-post test OK');
         createElement: () => mkEl('created-' + Math.random()), querySelectorAll: () => []
       },
       location: { protocol: 'https:', origin: 'https://example.test', pathname: '/', hash: '', reload() { reloads++; } },
+      sessionStorage: {
+        getItem: k => sessionStore.has(k) ? sessionStore.get(k) : null,
+        setItem: (k, v) => sessionStore.set(k, String(v)),
+        removeItem: k => sessionStore.delete(k)
+      },
       crypto: globalThis.crypto, Blob: globalThis.Blob,
       URL: { createObjectURL: () => 'blob:test', revokeObjectURL() {} },
       fetch: async (url, options = {}) => {
@@ -278,6 +283,37 @@ console.log('sync startup pull/no-empty-post test OK');
     assert.equal(body.allowEmpty, true, 'cleanup may overwrite the copied nonempty state');
     assert.deepEqual(body.progress, {}, 'cleanup writes this account empty progress');
     assert.equal(body.profileId, 'viz-profile-1234567890', 'cleanup writes this account Profile ID');
+  }
+  // 4) Duplicate ownership: the same profileId sits in BOTH accounts'
+  // snapshots (copied before isolation). Own snapshot wins, so the switch
+  // check does not fire again after its reload and flip the page forever.
+  {
+    const store = jbState();
+    store.set('progression-account', 'acct-viz');
+    store.set('progression-prefs-v1', JSON.stringify({ accountId: 'acct-viz', googleUser: 'viz@example.com', demoUser: 'Viz', shareScope: 'groups' }));
+    // Other account's snapshot inserted first: first-match iteration used
+    // to return it and re-trigger the switch on every load.
+    store.set('progression-acct-data:acct-jb', JSON.stringify({ profileId: jbId, progress: { [a]: 1, [b]: 1 }, meta: {}, profile: { name: 'JB' } }));
+    store.set('progression-acct-data:acct-viz', JSON.stringify({ profileId: jbId, progress: { [a]: 1, [b]: 1 }, meta: {}, profile: { name: 'JB' } }));
+    const first = await runAccountScenario(store, vizMe, null);
+    assert.equal(first.reloads, 0, 'duplicate profile ownership does not reload');
+    const second = await runAccountScenario(store, vizMe, null);
+    assert.equal(second.reloads, 0, 'duplicate profile ownership stays stable on the next load');
+  }
+
+  // 5) Reload guard: the exact same switch firing again in this tab session
+  // falls through to the private pull instead of reloading again.
+  {
+    const store = jbState();
+    store.set('progression-account', 'acct-jb');
+    store.set('progression-prefs-v1', JSON.stringify({ accountId: 'acct-jb', googleUser: 'jb@example.com', demoUser: 'JB', shareScope: 'groups', enabledCatalogs: ['marvel'] }));
+    const session = new Map([['progression-acct-switch-reload', 'acct-viz|acct-jb|' + jbId]]);
+    const { calls, reloads } = await runAccountScenario(store, vizMe, null, session);
+    assert.equal(reloads, 0, 'repeated switch does not reload again');
+    assert.deepEqual(JSON.parse(store.get('universe100-progress-v1')), {}, 'repeated switch still resets to the empty account');
+    assert.ok(calls.some(c => c.url === '/api/private' && (!c.method || c.method === 'GET')), 'repeated switch falls through to the private pull');
+    const jbSnap = JSON.parse(store.get('progression-acct-data:acct-jb'));
+    assert.equal(Object.keys(jbSnap.progress).length, 2, 'previous account snapshot is preserved, not emptied');
   }
   console.log('account switch isolation tests OK');
 }
