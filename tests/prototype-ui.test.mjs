@@ -537,3 +537,22 @@ assert(html.includes('defaults only for new users; never clobber'), 'chosen list
 assert(!html.includes('enabledCatalogs.length<5'), 'chosen set of fewer than 5 lists stays chosen');
 assert(html.includes('new account = fresh defaults'), 'account switch resets to fresh defaults');
 assert(html.includes("profile={name:'',city:'',region:'',storeInfo:false}"), 'anonymous profile by default');
+
+// No long dashes in UI text: static copy uses plain hyphens, and catalog/API/
+// user text is normalized at render (stored data and progress keys unchanged).
+assert(!html.includes('\u2014') && !html.includes('\u2013') && !html.includes('&mdash;') && !html.includes('&ndash;'),
+  'no literal em/en dashes in index.html');
+assert(html.includes('>A-Z</option>') && html.includes('>Z-A</option>'), 'sort labels use plain hyphens');
+assert(html.includes("mood='Sleepy - check something off"), 'Davy mood uses plain hyphen');
+assert(html.includes("r.artist+' - '+r.title"), 'API album titles use plain hyphen');
+{
+  const start = html.indexOf('function plainDashes');
+  const end = html.indexOf('function pct(', start);
+  assert(start > 0 && end > start, 'plainDashes/esc block found');
+  const { plainDashes, esc } = new Function(html.slice(start, end) + ';return {plainDashes,esc};')();
+  assert.equal(plainDashes('Music \u2014 Rock'), 'Music - Rock', 'em dash renders as hyphen');
+  assert.equal(plainDashes('3\u20134 players'), '3-4 players', 'en dash renders as hyphen');
+  assert.equal(esc('A \u2014 <B>'), 'A - &lt;B&gt;', 'esc normalizes dashes and still escapes HTML');
+  assert.equal(plainDashes(null), '', 'plainDashes handles null');
+}
+assert(html.includes('o.textContent=plainDashes(d.name)'), 'domain names normalized in dropdown');
