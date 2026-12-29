@@ -541,6 +541,10 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     'reaching Level 20 congratulates and unlocks the Mega Knight costume');
   assert.equal(h.davyLevelUpInfo(5,{level:6,title:'Page'}).unlockText,null,
     'plain level-up has no unlock line');
+  assert(card.includes('<span class="ms davy-star-icon" aria-hidden="true">star</span> Davy companion') &&
+    !card.includes('>pets</span> Davy companion') &&
+    html.includes(".davy-star-icon{color:#e8930c") && html.includes("'FILL' 1,'wght' 600"),
+    'Davy companion icon is a filled gold star, not the pets paw');
   assert(card.includes('Davy companion') && card.includes('data-davy-companion') &&
     card.includes('Mind Level') && card.includes('Heart Level') && card.includes('Rhythm Level') &&
     !card.includes(' Lv ') &&
