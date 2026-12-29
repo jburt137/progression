@@ -298,6 +298,24 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   const card = h.els.profilecard.innerHTML;
   assert(card.includes('Scoring') && card.includes('>Movies</span>') && !card.includes('profile-basis'),
     'Current Profile summary shows Scoring chips, not a basis paragraph');
+  // Simplified tile header (Dec 28, 2026): photo upload circle, display
+  // name only, "Progress: N% ★ score" — no "Current Profile" title, no dots.
+  const tileHead = card.slice(0, card.indexOf('profile-subtiles'));
+  assert(tileHead.includes('data-profile-photo') && tileHead.includes('aria-label="Upload profile photo"') &&
+    card.includes('id="profile-photo-file"') && card.includes('accept="image/*"') &&
+    tileHead.includes('profile-head-name">Tester<') &&
+    tileHead.includes('Progress: 100% ★ 100') &&
+    !tileHead.includes('badge</span> Current Profile') && !tileHead.includes('·') &&
+    !tileHead.includes('Overall Progression'),
+    'Current Profile header is photo + name + Progress % ★ score, no title or dots');
+  assert(html.includes('function wireProfilePhoto') && html.includes('prefs.profilePhoto') &&
+    html.includes("canvas.toDataURL('image/jpeg',0.85)") && html.includes('data-profile-photo-remove'),
+    'profile photo uploads downscaled into prefs with a remove option');
+  let pPhoto=basePrefs();pPhoto.profilePhoto='data:image/jpeg;base64,AAAA';
+  let hPhoto=runScore(pPhoto,[marvel2]);hPhoto.renderProfileCard(hPhoto.computeStats(),[]);
+  assert(hPhoto.els.profilecard.innerHTML.includes('<img src="data:image/jpeg;base64,AAAA"') &&
+    hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-remove'),
+    'uploaded profile photo renders in the header circle');
   assert(card.indexOf('Overall Progression') < card.indexOf('>Marvel<') || card.includes('<strong>Overall Progression</strong>'),
     'Overall Progression item on Current Profile');
   assert(card.includes('Movies 100%'),'category subscore chip follows inclusion');
