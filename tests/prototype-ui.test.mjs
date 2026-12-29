@@ -876,8 +876,19 @@ for (const label of ['Don\\u2019t see what you like?', 'Add a custom list via AP
   "'settings-api-list-add':'settings-upload-list'", 'No template needed:',
   "name='My Custom List'"])
   assert(html.includes(label), `onboarding custom-list prompt: ${label}`);
-assert(html.includes('+body+onboardingCustomHtml()'),
-  'custom-list prompt sits at the end of every onboarding step');
+assert(!html.includes('+body+onboardingCustomHtml()'),
+  'custom-list prompt is not tacked onto the end of every onboarding step');
+assert(html.indexOf('data-onboarding-path="own"') < html.indexOf("+'</div>'+onboardingCustomHtml()") &&
+  html.indexOf("+'</div>'+onboardingCustomHtml()") > 0,
+  'custom-list prompt is an option below Pick my own lists');
+assert((html.match(/onboardingCustomHtml\(\)/g)||[]).length===2,
+  'custom-list prompt renders in one place only (below Pick my own lists)');
+// Progression score cards jump to that list's check-off area.
+for (const label of ['data-score-catalog="\'+esc(u.id)+\'',
+  'aria-label="Open \'+esc(u.name)+\' to check things off"',
+  'function openScoreCatalog(id)', "current=id;viewMode='items';render()",
+  "closest('[data-score-catalog]')", 'button.score-card{'])
+  assert(html.includes(label), `score card click-to-list: ${label}`);
 assert(html.includes("onboardingOff:false,onboardingDone:false"), 'onboarding on by default for new users');
 for (const label of ['Most popular + Davy\\u2019s favorites', 'Add Davy\\u2019s favorites',
                      'What are your interests?', 'Pick my own lists',
