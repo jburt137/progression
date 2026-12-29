@@ -3188,7 +3188,8 @@ function renderWhatIsApp(){
   var viewing=typeof viewingProfile!=='undefined'&&!!viewingProfile;
   var ost=computeStats(null,null,{scoreOnly:true,enabledOnly:true});
   var atTop=whatIsAppAtTop(ost.pct,viewing);
-  el.dataset=el.dataset||{};
+  /* dataset is a read-only getter in real browsers: assigning to it
+     throws and kills the whole render (onboarding included). */
   if(!el.dataset.rendered){el.innerHTML=whatIsAppHtml();el.dataset.rendered='1'}
   el.hidden=false;
   var topEl=document.getElementById('main-tiles-top');
@@ -5403,8 +5404,9 @@ function render(){
   if(vis.length&&!vis.some(function(u){return u.id===current}))current=vis[0].id;
   renderTabs(sst);
   renderProfileCard(st,badges);
-  if(typeof renderWhatIsApp==='function')renderWhatIsApp();
-  if(typeof renderOnboarding==='function')renderOnboarding();
+  /* A new-user tile must never kill the rest of render. */
+  try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}
+  try{if(typeof renderOnboarding==='function')renderOnboarding()}catch(e){}
   if(typeof renderMyGroups==='function')renderMyGroups();
   renderBadges(badges);
   var u=universes.filter(function(x){return x.id===current})[0];
@@ -7480,8 +7482,8 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
       /* Tile shuffles move Current Profile (and can strand the new-user
          tiles in a hidden container), so re-place both after every
          shuffle. Neither render calls placeTiles, so no loop. */
-      if(typeof renderWhatIsApp==='function')renderWhatIsApp();
-      if(typeof renderOnboarding==='function')renderOnboarding();
+      try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}
+      try{if(typeof renderOnboarding==='function')renderOnboarding()}catch(e){}
       if(typeof renderMyGroups==='function')renderMyGroups();
     }
     window.placeTiles=placeTiles;
