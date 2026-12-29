@@ -362,8 +362,23 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 #onboarding-tile{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #onboarding-tile[hidden]{display:none}
 .onboarding-head{display:flex;gap:12px;align-items:center;min-width:0}
-.onboarding-head img{width:64px;height:64px;object-fit:contain;flex:none}
 .onboarding-head p{margin:4px 0 0}
+/* Onboarding Davy starts as a tiny Baby starfish, then pops through
+   his level forms (Page, Squire, Star Knight, then the costumes),
+   growing as he goes, with the level label changing in sync. */
+.onboarding-davy{margin:0;width:92px;flex:none;text-align:center}
+.onboarding-davy-stage{position:relative;display:block;width:92px;height:84px}
+.onboarding-davy-stage::after{content:'';position:absolute;left:50%;bottom:4px;width:64px;height:64px;margin-left:-32px;border:2px solid var(--accent);border-radius:50%;opacity:0;pointer-events:none;animation:onboarding-davy-ring 1.5s ease-out infinite;animation-delay:calc(var(--davy-phase,0s))}
+.onboarding-davy img{position:absolute;inset:0;margin:auto;width:84px;height:84px;object-fit:contain;opacity:0;transform-origin:center bottom;pointer-events:none;animation:onboarding-davy-grow 12s ease-in-out infinite}
+.onboarding-davy figcaption{position:relative;height:18px;margin-top:2px}
+.onboarding-davy figcaption span{position:absolute;inset:0;font-size:11px;font-weight:700;line-height:18px;color:var(--dim);white-space:nowrap;opacity:0;animation:onboarding-davy-label 12s ease-in-out infinite}
+.onboarding-davy.is-static img{position:static;width:72px;height:72px;opacity:1;animation:none}
+.onboarding-davy.is-static figcaption span{position:static;opacity:1;animation:none}
+.onboarding-davy.is-static .onboarding-davy-stage::after{display:none}
+@keyframes onboarding-davy-grow{0%{opacity:0;transform:scale(calc(var(--davy-scale,1)*.7)) translateY(8px) rotate(-7deg)}2.5%{opacity:1;transform:scale(calc(var(--davy-scale,1)*1.14)) translateY(-4px) rotate(3deg)}5%,10.5%{opacity:1;transform:scale(var(--davy-scale,1)) translateY(0) rotate(0)}12.5%,100%{opacity:0;transform:scale(calc(var(--davy-scale,1)*1.2)) translateY(-6px) rotate(6deg)}}
+@keyframes onboarding-davy-label{0%{opacity:0;transform:translateY(4px)}2.5%,10.5%{opacity:1;transform:none}12.5%,100%{opacity:0;transform:translateY(-4px)}}
+@keyframes onboarding-davy-ring{0%{opacity:.55;transform:scale(.45)}55%,100%{opacity:0;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.onboarding-davy img,.onboarding-davy figcaption span{animation:none}.onboarding-davy img:first-child,.onboarding-davy figcaption span:first-child{opacity:1}.onboarding-davy-stage::after{display:none}}
 .onboarding-step{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin:10px 0 6px}
 .onboarding-paths,.onboarding-interests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:8px;margin:8px 0}
 .onboarding-path{flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;border-radius:12px;padding:12px;min-height:88px;height:auto;gap:4px;white-space:normal}
@@ -3133,7 +3148,7 @@ var ONBOARDING_INTERESTS=[
   {id:'places',label:'Places to visit',desc:'US National Parks, States of USA, Countries',catalogs:['national-parks','us-states','countries']},
   {id:'scripture',label:'Scripture',desc:'Bible and Latter-Day Saints scripture',catalogs:['bible','lds-scripture']}
 ];
-var onboardingState={step:'path',path:'',interests:{},selected:null,search:'',markSearch:'',expanded:{},expandedDims:{},active:false,open:true};
+var onboardingState={step:'path',path:'',interests:{},selected:null,search:'',markSearch:'',expanded:{},expandedDims:{},active:false,open:true,davyAnimStart:0};
 function onboardingEligible(pct,off,done,viewing,active){
   if(off||done||viewing)return false;
   return Number(pct)<5||!!active;
@@ -3162,6 +3177,41 @@ function onboardingCandidateIds(){
     return ONBOARDING_PACKS[onboardingState.path].catalogs.filter(function(id){return !!onboardingCatalog(id)});
   if(onboardingState.path==='interests')return onboardingInterestCatalogs(onboardingState.interests);
   return (typeof universes!=='undefined'?universes:[]).map(function(u){return u.id});
+}
+/* The Davy in the onboarding header: starts as a little Baby
+   starfish and animates through his changing levels, growing from
+   tiny to full size, then loops. The phase is anchored to the first
+   render this session so wizard re-renders do not restart him, and
+   the animation is skipped when animations are off or the user
+   prefers reduced motion (static current Davy instead). */
+var ONBOARDING_DAVY_ORDER=['baby','page','squire','knight','mega','music','pirate','king'];
+var ONBOARDING_DAVY_SCALES={baby:.48,page:.62,squire:.76,knight:.9,mega:.96,music:1,pirate:1,king:1.04};
+function onboardingDavyHtml(now,animate){
+  if(animate===undefined){
+    animate=!(typeof prefs!=='undefined'&&prefs&&prefs.mascotEnabled===false);
+    try{if(animate&&typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)animate=false}catch(e){}
+  }
+  if(!animate){
+    var src=typeof davyImgSrc==='function'?davyImgSrc():'baby_davy.png';
+    var label=typeof davyImgLabel==='function'?davyImgLabel():'Baby Davy';
+    return '<figure class="onboarding-davy is-static"><span class="onboarding-davy-stage"><img src="'+esc(src)+'" alt="'+esc(label)+'"></span>'
+      +'<figcaption><span>'+esc(label)+'</span></figcaption></figure>';
+  }
+  var t=Number(now)||Date.now();
+  if(!onboardingState.davyAnimStart)onboardingState.davyAnimStart=t;
+  var phase=((t-onboardingState.davyAnimStart)/1000)%12;
+  if(phase<0)phase+=12;
+  var imgs='',labels='';
+  ONBOARDING_DAVY_ORDER.forEach(function(id,i){
+    var v=DAVY_VERSIONS[id];if(!v)return;
+    var delay=(i*1.5-phase).toFixed(3);
+    var stage=v.stage||('Level '+v.unlockLevel);
+    imgs+='<img src="'+esc(v.src)+'" alt="" aria-hidden="true" style="--davy-scale:'+(ONBOARDING_DAVY_SCALES[id]||1)+';animation-delay:'+delay+'s">';
+    labels+='<span aria-hidden="true" style="animation-delay:'+delay+'s">'+esc(stage)+' \u00b7 '+esc(v.short)+'</span>';
+  });
+  return '<figure class="onboarding-davy" role="img" style="--davy-phase:'+(-phase).toFixed(3)+'s" '
+    +'aria-label="Davy growing from a tiny Baby starfish through Page, Squire, Star Knight, Mega Knight, Music, Pirate and King as he levels up">'
+    +'<span class="onboarding-davy-stage">'+imgs+'</span><figcaption>'+labels+'</figcaption></figure>';
 }
 function onboardingApplyLists(){
   var ids=onboardingSelectedIds();
@@ -3294,7 +3344,7 @@ function renderOnboarding(){
   }
   el.innerHTML='<details class="dim" aria-label="Onboarding"'+(onboardingState.open?' open':'')+'>'
     +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">explore</span> Get started with Davy</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
-    +'<div class="onboarding-head"><img src="'+esc(davyImgSrc())+'" alt="'+esc(davyImgLabel())+'">'
+    +'<div class="onboarding-head">'+onboardingDavyHtml()
     +'<div><strong>New here? Set up your lists in a minute.</strong>'
     +'<p class="muted">Your Overall Progression is '+ost.pct+'%. Pick lists you love, mark what you have already finished, and Davy starts growing.</p></div></div>'
     +body
