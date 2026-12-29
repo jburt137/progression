@@ -6,9 +6,22 @@ const start = html.indexOf('/* sync-merge-helpers:start */');
 const end = html.indexOf('/* sync-merge-helpers:end */');
 assert.ok(start >= 0 && end > start, 'sync merge helpers present');
 const helpers = html.slice(start, end);
-const { threeWayMergeProgress, mergeMetaMaps, isEmptyOverwrite } = new Function(
-  helpers + '; return {threeWayMergeProgress, mergeMetaMaps, isEmptyOverwrite};'
+const { threeWayMergeProgress, mergeMetaMaps, isEmptyOverwrite, mergeProfileFields } = new Function(
+  helpers + '; return {threeWayMergeProgress, mergeMetaMaps, isEmptyOverwrite, mergeProfileFields};'
 )();
+// Display name: blank server value must not erase a locally set name on login;
+// non-empty server value is the account truth and wins.
+assert.equal(mergeProfileFields({name:'Fiznurbs42',city:'Kent',region:'WA'}, {name:'',city:'',region:''}).name, 'Fiznurbs42');
+assert.equal(mergeProfileFields({name:'Fiznurbs42'}, {name:'Fiznurbs42'}).name, 'Fiznurbs42');
+assert.equal(mergeProfileFields({name:''}, {name:'Fiznurbs42',city:'Kent',region:'WA, USA'}).name, 'Fiznurbs42');
+assert.deepEqual(
+  mergeProfileFields({name:'Local',city:'',region:'WA',storeInfo:false}, {name:'Server',city:'Kent',region:'',storeInfo:true}),
+  {name:'Server',city:'Kent',region:'WA',storeInfo:true}
+);
+// Login/Sync-now pulls merge profile fields instead of overwriting with blanks.
+assert.doesNotMatch(html, /Object\.assign\(profile,d\.profile\)/);
+assert.match(html, /profile=mergeProfileFields\(profile,d\.profile\)/);
+assert.match(html, /profile=mergeProfileFields\(profile,res\.data\.profile\)/);
 
 const a='marvel/movies-tv/iron-man', b='marvel/movies-tv/iron-man-2', c='marvel/movies-tv/the-incredible-hulk';
 // Empty/stale local must adopt server, never erase it.

@@ -260,7 +260,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyDropPool,davyDropFinalists,davyDropBlockStyle,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -309,13 +309,31 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     !tileHead.includes('Overall Progression'),
     'Current Profile header is photo + name + Progress % ★ score, no title or dots');
   assert(html.includes('function wireProfilePhoto') && html.includes('prefs.profilePhoto') &&
-    html.includes("canvas.toDataURL('image/jpeg',0.85)") && html.includes('data-profile-photo-remove'),
-    'profile photo uploads downscaled into prefs with a remove option');
+    html.includes("canvas.toDataURL('image/jpeg',0.87)") && html.includes('data-profile-photo-remove') &&
+    html.includes('function openProfilePhotoCropper') && html.includes('profile-crop-stage') &&
+    html.includes('data-crop-use') && html.includes('Choose another') &&
+    html.includes("addEventListener('pointermove'") && html.includes('lastPinch') &&
+    html.includes('id="profile-crop-zoom-range"'),
+    'profile photo cropper has drag pan, pinch/slider zoom, and saves downscaled into prefs');
+  {
+    const start=html.indexOf('function profileCropState');
+    const end=html.indexOf('function openProfilePhotoCropper',start);
+    const cropState=new Function(html.slice(start,end)+';return profileCropState;')();
+    assert.deepEqual(cropState(1200,800,1),{zoom:1,side:800,centerX:600,centerY:400,x:200,y:0},
+      'cropper starts centered on the largest square');
+    assert.deepEqual(cropState(1200,800,2,0,9999),{zoom:2,side:400,centerX:200,centerY:600,x:0,y:400},
+      'cropper zoom halves the crop and pan clamps inside the photo');
+    assert.equal(cropState(800,1200,99).zoom,4,'cropper zoom caps at 400%');
+    assert.equal(cropState(800,1200,0).side,800,'cropper zoom floors at 100%');
+  }
   let pPhoto=basePrefs();pPhoto.profilePhoto='data:image/jpeg;base64,AAAA';
   let hPhoto=runScore(pPhoto,[marvel2]);hPhoto.renderProfileCard(hPhoto.computeStats(),[]);
   assert(hPhoto.els.profilecard.innerHTML.includes('<img src="data:image/jpeg;base64,AAAA"') &&
-    hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-remove'),
-    'uploaded profile photo renders in the header circle');
+    hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-remove') &&
+    hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-crop') &&
+    hPhoto.els.profilecard.innerHTML.includes('Crop / zoom photo') &&
+    hPhoto.els.profilecard.innerHTML.includes('aria-label="Crop or change profile photo"'),
+    'uploaded profile photo renders with crop/change/remove options');
   assert(card.indexOf('Overall Progression') < card.indexOf('>Marvel<') || card.includes('<strong>Overall Progression</strong>'),
     'Overall Progression item on Current Profile');
   assert(card.includes('Movies 100%'),'category subscore chip follows inclusion');
@@ -334,12 +352,86 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('.cardstats.profile-scores.auto-scrolling{scroll-snap-type:none}') &&
     html.includes("matchMedia('(hover: hover)')"),
     'icon-only arrows plus Home/End jumps; auto-scroll disables scroll-snap and gates hover-pause');
-  assert((card.match(/data-profile-subtile=/g)||[]).length===4 &&
-    (card.match(/class="secchev"/g)||[]).length>=5 &&
-    card.includes('data-profile-subtile="summary"') && card.includes('data-profile-subtile="scores"') &&
+  assert((card.match(/data-profile-subtile=/g)||[]).length===5 &&
+    (card.match(/class="secchev"/g)||[]).length>=6 &&
+    card.includes('data-profile-subtile="summary"') && card.includes('data-profile-subtile="davy"') &&
+    card.includes('data-profile-subtile="scores"') &&
     card.includes('data-profile-subtile="categories"') && card.includes('data-profile-subtile="totals"') &&
     html.includes('prefs.profileSubtiles') && html.includes("addEventListener('toggle'"),
     'every Current Profile subtile is collapsible with an expansion arrow and remembered state');
+  // Davy companion: derived XP/stats — Mind books, Heart movies/TV,
+  // Rhythm albums; nothing stored, tap reuses Davy reactions/sounds.
+  const davy0=h.davyCompanion({},0,0);
+  assert.deepEqual([davy0.level,davy0.title,davy0.xp],[1,'Star Pup',0],'new Davy starts Level 1 Star Pup at 0 XP');
+  assert(davy0.mood.includes('Sleepy') && davy0.quest.includes('Next quest:'),'sleepy Davy still offers a next quest');
+  const davy1=h.davyCompanion({
+    books:{done:10,runs:10,score:1000},'comic-books':{done:10,runs:10,score:1000},
+    movies:{done:20,runs:20,score:2000},'tv-streaming':{done:10,runs:10,score:1000},
+    albums:{done:5,runs:5,score:500}},5500,7);
+  assert.deepEqual(davy1.stats.map(s=>[s.id,s.done,s.xp]),
+    [['mind',20,200],['heart',30,300],['rhythm',5,50]],
+    'Mind/Heart/Rhythm XP from books, movies+TV, albums');
+  assert.equal(davy1.xp,557,'total XP is score/10 plus sub-item bonus');
+  assert(davy1.level>1 && davy1.toNext>0 && davy1.quest.includes('grow Rhythm'),
+    'level, XP-to-next, and weakest-stat quest');
+  assert(card.includes('Davy companion') && card.includes('data-davy-companion') &&
+    card.includes('Mind Level') && card.includes('Heart Level') && card.includes('Rhythm Level') &&
+    !card.includes(' Lv ') &&
+    card.includes('Intelligence / Mana') && card.includes('Stamina / Story') &&
+    card.includes('Speed / Mood') && card.includes('Next quest:') &&
+    html.includes("closest('[data-davy-companion]')") && html.includes('playSelected(b)'),
+    'Davy companion subtile renders stats/quest and tap plays Davy reaction');
+  // Davy Drop: pool is next-in-order from started lists plus wildcards,
+  // snoozed excluded, time filter and weakest-stat weighting apply.
+  const dropLists=[
+    {id:'sw',name:'Star Wars',dimensions:[{id:'tv',name:'TV',entries:[
+      {id:'e1',title:'Ep 1',type:'tv',order:1},{id:'e2',title:'Ep 2',type:'tv',order:2},{id:'e3',title:'Ep 3',type:'tv',order:3}]}]},
+    {id:'beatles',name:'Beatles',dimensions:[{id:'albums',name:'Albums',entries:[
+      {id:'a1',title:'Album 1',type:'album',order:1},{id:'a2',title:'Album 2',type:'album',order:2}]}]},
+    {id:'dune',name:'Dune',dimensions:[{id:'books',name:'Books',entries:[
+      {id:'b1',title:'Dune',type:'book',order:1}]}]},
+    {id:'off',name:'Off List',dimensions:[{id:'movies',name:'Movies',entries:[
+      {id:'m1',title:'Film',type:'movie',order:1}]}]},
+  ];
+  const dropProg={'sw/tv/e1':1,'beatles/albums/a1':1};
+  const pool=h.davyDropPool({universes:dropLists,progress:dropProg,enabled:['sw','beatles','dune'],
+    weakestStat:'rhythm',timeFilter:'any',limit:12,random:()=>0});
+  assert.deepEqual(pool.map(c=>c.title).sort(),['Album 2','Dune','Ep 2'],
+    'pool is next unchecked per started list plus wildcard, disabled list excluded');
+  assert(pool.find(c=>c.title==='Dune').wildcard && !pool.find(c=>c.title==='Ep 2').wildcard,
+    'unstarted list is the wildcard');
+  assert(pool.find(c=>c.title==='Album 2').weight>pool.find(c=>c.title==='Ep 2').weight,
+    'weakest stat (Rhythm) weights albums higher');
+  const poolShort=h.davyDropPool({universes:dropLists,progress:dropProg,enabled:['sw','beatles','dune'],
+    timeFilter:'short',limit:12,random:()=>0});
+  assert(!poolShort.some(c=>c.title==='Dune') && poolShort.length===2,'15 min filter drops books');
+  const poolSnooze=h.davyDropPool({universes:dropLists,progress:dropProg,enabled:['sw','beatles','dune'],
+    snoozed:{'sw/tv/e2':Date.now()+86400000},timeFilter:'any',limit:12,random:()=>0});
+  assert(!poolSnooze.some(c=>c.title==='Ep 2'),'snoozed item excluded from pool');
+  assert.deepEqual(h.davyDropFinalists({yes:[{title:'A'},{title:'B'},{title:'C'}],maybe:[]}).map(c=>c.title),
+    ['B','C'],'finalists are top two Yes blocks');
+  assert.deepEqual(h.davyDropFinalists({yes:[],maybe:[{title:'M'}]}).map(c=>c.title),['M'],
+    'no Yes falls back to top Maybe');
+  assert(card.includes('data-davy-drop-open') && card.includes("What's next? Play Davy Drop") &&
+    card.includes('id="davy-drop"') && html.includes('function davyDropChoose') &&
+    html.includes('prefs.nextUp') && html.includes('prefs.nextSnoozed') &&
+    html.includes('prefs.nextDownweighted') && html.includes('data-drop-choice="yes"'),
+    'Davy Drop button, stacks, Next pin, snooze and downweight wiring');
+  // Davy Drop is block matching, not falling: near-fullscreen overlay,
+  // header names the current item, blocks carry only color + shape.
+  const ddStyles=Array.from({length:12},(_,i)=>h.davyDropBlockStyle(i));
+  assert.equal(new Set(ddStyles.map(s=>s.color+'/'+s.shape)).size,12,
+    'every block color+shape pair is unique in a 12-block round');
+  assert(new Set(ddStyles.map(s=>s.color)).size>=6 && new Set(ddStyles.map(s=>s.shape)).size>=4,
+    'matching uses more than RGB: 6 colors and 4 shapes, each repeating');
+  assert(html.includes('#davy-drop{position:fixed;inset:8px;z-index:80') &&
+    html.includes('body.davy-drop-open{overflow:hidden}') &&
+    html.includes('davy-drop-head-title') && html.includes('Match this block') &&
+    html.includes('data-drop-block') && html.includes('function davyDropMatch') &&
+    html.includes("st.matched?'':' disabled'") &&
+    !html.includes('Falling block') && !html.includes('davy-drop-lanes') &&
+    !html.includes('translateY(104px)'),
+    'Davy Drop opens near-fullscreen with a current-item header and matching board, no falling block');
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
     card.includes('aria-label="Auto-scroll left"') && card.includes('aria-label="Auto-scroll right"') &&
@@ -515,3 +607,22 @@ assert(html.includes('defaults only for new users; never clobber'), 'chosen list
 assert(!html.includes('enabledCatalogs.length<5'), 'chosen set of fewer than 5 lists stays chosen');
 assert(html.includes('new account = fresh defaults'), 'account switch resets to fresh defaults');
 assert(html.includes("profile={name:'',city:'',region:'',storeInfo:false}"), 'anonymous profile by default');
+
+// No long dashes in UI text: static copy uses plain hyphens, and catalog/API/
+// user text is normalized at render (stored data and progress keys unchanged).
+assert(!html.includes('\u2014') && !html.includes('\u2013') && !html.includes('&mdash;') && !html.includes('&ndash;'),
+  'no literal em/en dashes in index.html');
+assert(html.includes('>A-Z</option>') && html.includes('>Z-A</option>'), 'sort labels use plain hyphens');
+assert(html.includes("mood='Sleepy - check something off"), 'Davy mood uses plain hyphen');
+assert(html.includes("r.artist+' - '+r.title"), 'API album titles use plain hyphen');
+{
+  const start = html.indexOf('function plainDashes');
+  const end = html.indexOf('function pct(', start);
+  assert(start > 0 && end > start, 'plainDashes/esc block found');
+  const { plainDashes, esc } = new Function(html.slice(start, end) + ';return {plainDashes,esc};')();
+  assert.equal(plainDashes('Music \u2014 Rock'), 'Music - Rock', 'em dash renders as hyphen');
+  assert.equal(plainDashes('3\u20134 players'), '3-4 players', 'en dash renders as hyphen');
+  assert.equal(esc('A \u2014 <B>'), 'A - &lt;B&gt;', 'esc normalizes dashes and still escapes HTML');
+  assert.equal(plainDashes(null), '', 'plainDashes handles null');
+}
+assert(html.includes('o.textContent=plainDashes(d.name)'), 'domain names normalized in dropdown');

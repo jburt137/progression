@@ -303,13 +303,31 @@ details.dim[aria-label='Current Profile']>summary.sechead{min-width:0}
 details.dim[aria-label='Current Profile']>summary.sechead h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 details.dim[aria-label='Current Profile']>summary.sechead .secchev{flex:none}
 /* Simplified Current Profile header: photo (tap to upload), display
-   name only, then "Progress: N% ★ score" — no dots, no tile title. */
+   name only, then "Progress: N% ★ score" - no dots, no tile title. */
 .profile-head{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
 .profile-photo{position:relative;flex:none;width:56px;height:56px;padding:0;border-radius:50%;border:2px solid var(--border);background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .profile-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .profile-photo>.ms{font-size:30px;color:var(--dim)}
 .profile-photo-add{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--surface)}
 .profile-photo-add .ms{font-size:13px}
+body.profile-crop-open{overflow:hidden}
+.profile-crop-wrap{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.profile-crop-card{background:var(--surface);color:var(--text);width:min(30rem,100%);max-height:calc(100dvh - 24px);overflow-y:auto;border:2px solid var(--border);border-radius:18px;padding:16px;box-sizing:border-box;box-shadow:var(--shadow)}
+.profile-crop-card h3{margin:0 0 4px;font-size:1.2rem}
+.profile-crop-help{margin:0 0 12px;color:var(--dim)}
+.profile-crop-stage{position:relative;width:min(78vw,380px);aspect-ratio:1;margin:0 auto;overflow:hidden;border-radius:14px;background:#111;touch-action:none;cursor:grab;outline:none}
+.profile-crop-stage:active{cursor:grabbing}
+.profile-crop-stage:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+.profile-crop-stage img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.profile-crop-guide{position:absolute;inset:0;border:3px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.48);pointer-events:none;box-sizing:border-box}
+.profile-crop-zoom{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.profile-crop-zoom label{font-weight:700;flex:none}
+.profile-crop-zoom input{flex:1;min-width:0;accent-color:var(--accent)}
+.profile-crop-zoom output{flex:none;min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+.profile-crop-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.profile-crop-actions .btn{min-height:44px}
+.profile-crop-actions .primary{margin-left:auto;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
+.profile-photo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .profile-head-text{display:flex;flex-direction:column;gap:1px;min-width:0}
 .profile-head-name{font-size:1.25rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .profile-head-progress{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -376,6 +394,92 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .profile-total .big{font-size:1.45rem;line-height:1.1;color:var(--score-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .profile-total .muted{font-size:13px;overflow-wrap:anywhere}
 .profile-subtile .chips{display:flex;flex-wrap:wrap;gap:5px;line-height:1.6}
+/* Davy companion: XP/stats derived from checked entries (nothing new
+   stored). Mind=blue (books), Heart=red (movies/TV), Rhythm=green
+   (music) - the RGB channel colors, fixed by meaning. */
+.davy-companion{display:flex;align-items:center;gap:12px;min-width:0}
+.davy-companion-btn{width:84px;height:84px}
+.davy-companion-main{flex:1 1 auto;min-width:0}
+.davy-level{font-size:1.2rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.davy-mood{color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.davy-xp-meta{color:var(--dim);font-size:13px;margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.davy-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:8px;margin-top:10px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.davy-stat{--score-color:var(--rgb-b);--score-ink:#0a5cad;min-width:0;box-sizing:border-box;border:2px solid color-mix(in srgb,var(--score-color) 45%,transparent);border-radius:12px;padding:9px 10px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 86%,var(--score-color)),var(--surface) 72%)}
+.davy-stat.rgb-r{--score-color:var(--rgb-r);--score-ink:#b42318}
+.davy-stat.rgb-g{--score-color:var(--rgb-g);--score-ink:#157347}
+.davy-stat.rgb-b{--score-color:var(--rgb-b);--score-ink:#0a5cad}
+.davy-stat-name{font-weight:800;color:var(--score-ink);display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.davy-stat-name .ms{font-size:20px}
+.davy-stat-meta{color:var(--dim);font-size:13px;line-height:1.45;margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.davy-stat .score-track{margin-top:7px}
+.davy-stat .score-track>i{background:var(--score-color)}
+.davy-quest{margin:10px 0 0;overflow-wrap:anywhere}
+.davy-note{margin:6px 0 0;font-size:12px}
+/* Davy Drop: near-fullscreen block-matching What's Next game. The
+   header names the current item; blocks carry only color + shape. */
+.davy-next-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:9px 10px;border:2px solid color-mix(in srgb,var(--rgb-g) 55%,transparent);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 84%,var(--rgb-g)),var(--surface) 74%)}
+.davy-next-pin strong{overflow-wrap:anywhere}
+.davy-drop-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+body.davy-drop-open{overflow:hidden}
+#davy-drop{position:fixed;inset:8px;z-index:80;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--border);border-radius:20px;padding:14px;background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 90%,#8b5cf6),var(--surface) 42%,color-mix(in srgb,var(--surface) 90%,#1c8fd6));box-shadow:0 0 0 100vmax rgba(0,0,0,.55),var(--shadow)}
+.davy-drop{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px}
+.davy-drop-top{display:flex;align-items:center;gap:10px}
+.davy-drop-top h4{margin:0;font-size:1.15rem;flex:1;min-width:0}
+.davy-drop-progress{font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.davy-drop-quit{flex:none}
+.davy-drop .muted{overflow-wrap:anywhere}
+.davy-drop-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.davy-drop-chip{min-height:48px;padding:0 22px;font-size:1rem}
+.davy-drop-chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.davy-drop-bigbtn{min-height:56px;padding:0 28px;font-size:1.05rem;font-weight:700;border-radius:9999px}
+.davy-drop-head{display:flex;gap:12px;align-items:center;border:2px solid var(--border);border-radius:16px;padding:12px;background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.davy-drop-head-text{flex:1;min-width:0}
+.davy-drop-head-kicker{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.davy-drop-head-title{font-size:1.45rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.davy-drop-head-meta{color:var(--dim);overflow-wrap:anywhere}
+.davy-drop-board{flex:1;min-height:240px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px}
+.davy-block{border:0;border-radius:18px;cursor:pointer;color:#fff;font-size:clamp(2rem,9vw,3.2rem);line-height:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:transform .15s ease,opacity .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}
+.davy-block:active{transform:scale(.96)}
+.davy-block:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.dd-c0{background:linear-gradient(150deg,#ff7a5c,#e23e2e)}
+.dd-c1{background:linear-gradient(150deg,#ffb03a,#f07d18)}
+.dd-c2{background:linear-gradient(150deg,#ffd23f,#e8a400)}
+.dd-c3{background:linear-gradient(150deg,#5fd97a,#1f9d4d)}
+.dd-c4{background:linear-gradient(150deg,#4fc3f7,#1479c9)}
+.dd-c5{background:linear-gradient(150deg,#c39bff,#7c3aed)}
+.dd-c6{background:linear-gradient(150deg,#ff9ecb,#e5488c)}
+.davy-block.matched{outline:4px solid var(--text);outline-offset:2px;animation:davy-pop .3s ease;z-index:1}
+.davy-block.sorted{opacity:.38;filter:saturate(.55);cursor:default;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.davy-block.wrong{animation:davy-wiggle .32s ease}
+.davy-block:disabled{cursor:default}
+@keyframes davy-pop{0%{transform:scale(1)}45%{transform:scale(1.14) rotate(-2deg)}100%{transform:scale(1.05)}}
+@keyframes davy-wiggle{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}
+.davy-drop-chipblock{flex:none;width:74px;height:74px;border-radius:16px;color:#fff;font-size:2.4rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.davy-drop-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.davy-drop-controls .btn{min-height:58px;font-size:1.05rem;font-weight:800;border-radius:16px;border:2px solid transparent;color:#fff}
+.davy-drop-controls .btn:disabled{opacity:.35;cursor:default}
+.davy-drop-controls [data-drop-choice=yes]{background:linear-gradient(150deg,#5fd97a,#1f9d4d)}
+.davy-drop-controls [data-drop-choice=maybe]{background:linear-gradient(150deg,#ffd23f,#e8a400);color:#4a3200}
+.davy-drop-controls [data-drop-choice=notnow]{background:linear-gradient(150deg,#ff7a5c,#d63a2a)}
+.davy-drop-stacks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.davy-drop-stack{min-width:0;border:2px solid var(--border);border-radius:14px;padding:7px 9px;background:color-mix(in srgb,var(--surface) 85%,transparent)}
+.davy-drop-stack.yes{border-color:color-mix(in srgb,#1f9d4d 65%,transparent)}
+.davy-drop-stack.maybe{border-color:color-mix(in srgb,#e8a400 70%,transparent)}
+.davy-drop-stack.notnow{border-color:color-mix(in srgb,#e23e2e 55%,transparent)}
+.davy-drop-stack h5{margin:0 0 5px;font-size:.92rem}
+.davy-drop-pile{display:flex;flex-wrap:wrap;gap:4px;min-height:26px;align-content:flex-start}
+.davy-drop-mini{width:26px;height:26px;border-radius:7px;color:#fff;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.2);animation:davy-pop .25s ease}
+.davy-drop-deco{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.davy-drop-deco .davy-drop-chipblock{width:58px;height:58px;font-size:1.9rem}
+.davy-drop-final{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+.davy-drop-finalist{display:flex;flex-direction:column;gap:10px;align-items:stretch;background:none;border:0;padding:0;cursor:pointer;color:var(--text);font:inherit;text-align:left}
+.davy-drop-finalist .davy-block{min-height:150px;font-size:4rem}
+.davy-drop-finalist strong{font-size:1.15rem;overflow-wrap:anywhere}
+.davy-drop-winner{font-size:1.6rem;font-weight:800;overflow-wrap:anywhere;margin:6px 0}
+.davy-drop-hero{display:flex;justify-content:center;margin:16px 0 6px}
+.davy-drop-hero .davy-drop-chipblock{width:120px;height:120px;border-radius:24px;font-size:4rem}
+@media (min-width:700px){#davy-drop{inset:16px;padding:22px}.davy-drop-board{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){.davy-block,.davy-drop-mini{transition:none;animation:none}}
 .profile-subtile .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;margin-right:0}
 :root[data-theme='dark'] .profile-subtile{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 :root[data-theme='dark'] .rgb-r{--score-ink:#ff8a80}
@@ -417,7 +521,7 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.6 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.7 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -495,7 +599,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       </details>
       <details class="setsec" id="settings-api-list-add">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
-        <p class="muted">Search public APIs for specific albums, TV series, books, or board games and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below &mdash; or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
+        <p class="muted">Search public APIs for specific albums, TV series, books, or board games and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
         <p><select id="api-add-source" aria-label="API source">
           <option value="tv">TV series (TVmaze)</option>
           <option value="album">Albums (MusicBrainz)</option>
@@ -670,7 +774,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="main-groups" hidden><details class="dim" open><summary class="sechead"><h2><span class="ms" aria-hidden="true">groups</span> My Groups</h2><span class="muted" id="main-groups-count"></span><span class="secchev" aria-hidden="true">chevron_right</span></summary><div id="main-groups-body"></div></details></div>
   <div id="group-invite"></div>
   <h2 id="lists-header" style="margin:16px 0 8px">My Catalogs</h2><nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
-  <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" style="font-size:12px;padding:0 12px;min-height:40px;border-radius:9999px;white-space:nowrap" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show All</button><select id="tabs-sort" aria-label="Sort lists" style="border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="default">Sort</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="most">High to Low</option><option value="least">Low to High</option></select><select id="domains-btn" aria-label="Domains" style="max-width:110px;border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="all">Catalogs</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
+  <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" style="font-size:12px;padding:0 12px;min-height:40px;border-radius:9999px;white-space:nowrap" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show All</button><select id="tabs-sort" aria-label="Sort lists" style="border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="default">Sort</option><option value="az">A-Z</option><option value="za">Z-A</option><option value="most">High to Low</option><option value="least">Low to High</option></select><select id="domains-btn" aria-label="Domains" style="max-width:110px;border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="all">Catalogs</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true"><span class="ms" aria-hidden="true">checklist</span> Items</button>
     <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false"><span class="ms" aria-hidden="true">bar_chart</span> Stats</button>
@@ -894,6 +998,149 @@ function scoreCategoryIncluded(catId,catalogId){
   return !(p.scoreExcludedCategories&&p.scoreExcludedCategories[catId]);
 }
 function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCategory(dim,entry),u&&u.id)}
+/* ---- Davy companion (mini-game layer, derived - nothing stored) ----
+   Checked entries feed Davy: books/reading = Mind (Intelligence /
+   Mana), movies + TV / Streaming = Heart (Stamina / Story), albums /
+   works = Rhythm (Speed / Mood). XP is the existing entry score / 10
+   (10 XP per completion, more for repeats/dates), plus 1 XP per
+   checked sub-item (episode / song / movement / chapter). Level
+   thresholds grow quadratically so early levels come fast and later
+   ones stay meaningful. Everything recomputes from progress, so
+   unchecking, sync, reset, and account switching just work. */
+var DAVY_STATS=[
+  {id:'mind',name:'Mind',label:'Intelligence / Mana',icon:'auto_stories',channel:'rgb-b',
+   cats:['books','comic-books','short-stories','scripture','plays'],
+   source:'Books & reading',quest:'finish a book, comic, or story',mood:'Bookish & bright'},
+  {id:'heart',name:'Heart',label:'Stamina / Story',icon:'movie',channel:'rgb-r',
+   cats:['movies','tv-streaming'],
+   source:'Movies & TV / Streaming',quest:'watch a movie or series entry',mood:'Story-charged'},
+  {id:'rhythm',name:'Rhythm',label:'Speed / Mood',icon:'library_music',channel:'rgb-g',
+   cats:['albums'],
+   source:'Albums / Works',quest:'listen to an album or work',mood:'Grooving'}
+];
+function davyLevelFor(xp,scale){
+  var level=Math.floor(Math.sqrt(Math.max(0,xp)/scale))+1;
+  var cur=scale*(level-1)*(level-1),next=scale*level*level;
+  return {level:level,cur:cur,next:next,toNext:Math.max(0,next-xp),
+    pct:next>cur?Math.round((xp-cur)/(next-cur)*1000)/10:0};
+}
+function davyTitle(level){
+  if(level>=25)return 'Legend of the Lists';
+  if(level>=18)return 'Grand Star Knight';
+  if(level>=12)return 'Star Knight';
+  if(level>=8)return 'Lore Knight';
+  if(level>=5)return 'Story Knight';
+  if(level>=3)return 'Page Squire';
+  return 'Star Pup';
+}
+function davyCompanion(byCategory,totalScore,subitemCount){
+  var cats=byCategory||{};
+  var stats=DAVY_STATS.map(function(def){
+    var done=0,runs=0,score=0;
+    def.cats.forEach(function(c){
+      var b=cats[c];if(!b)return;
+      done+=Number(b.done)||0;runs+=Number(b.runs)||0;score+=Number(b.score)||0;
+    });
+    var xp=Math.round(score/10);
+    var lv=davyLevelFor(xp,10);
+    return {id:def.id,name:def.name,label:def.label,icon:def.icon,channel:def.channel,
+      source:def.source,quest:def.quest,mood:def.mood,done:done,runs:runs,xp:xp,
+      level:lv.level,pct:lv.pct,toNext:lv.toNext};
+  });
+  var bonus=Math.max(0,Math.floor(Number(subitemCount)||0));
+  var xp=Math.round((Number(totalScore)||0)/10)+bonus;
+  var lv=davyLevelFor(xp,25);
+  var strongest=stats.slice().sort(function(a,b){return b.xp-a.xp})[0];
+  var weakest=stats.slice().sort(function(a,b){return a.xp-b.xp})[0];
+  var mood;
+  if(!xp)mood='Sleepy - check something off to wake Davy';
+  else if(weakest.xp>0&&strongest.xp<=weakest.xp*1.25)mood='In harmony - books, screen, and music in balance';
+  else mood=strongest.mood+' - '+strongest.source.toLowerCase()+' is feeding Davy most';
+  var itemsToLevel=Math.max(1,Math.ceil(lv.toNext/10));
+  return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,weakest:weakest.id,
+    toNext:lv.toNext,itemsToLevel:itemsToLevel,mood:mood,stats:stats,
+    quest:'Next quest: '+weakest.quest+' to grow '+weakest.name+
+      ' (about '+itemsToLevel+' more completion'+(itemsToLevel===1?'':'s')+
+      ' to Level '+(lv.level+1)+').'};
+}
+
+/* ---- Davy Drop: block matching that picks What's Next ----
+   Pool = next unchecked entry in each started sublist (in order, so
+   no spoilers) plus a few wildcards from unstarted enabled lists.
+   Weighted toward Davy's weakest stat; snoozed items are excluded
+   and Not-now items are down-weighted. Pure given opts, for tests. */
+var DAVY_DROP_TIME={
+  short:{label:'15 min',cats:['tv-streaming','albums','short-stories','comic-books']},
+  tonight:{label:'Tonight',cats:['movies','albums','books','plays']},
+  any:{label:'Any',cats:null}
+};
+function davyStatForCategory(cat){
+  for(var i=0;i<DAVY_STATS.length;i++)if(DAVY_STATS[i].cats.indexOf(cat)!==-1)return DAVY_STATS[i].id;
+  return '';
+}
+function davyDropPool(opts){
+  opts=opts||{};
+  var lists=opts.universes||[],prog=opts.progress||{},enabled=opts.enabled||null;
+  var hidden=opts.hiddenDimensions||{},snoozed=opts.snoozed||{},down=opts.downweighted||{};
+  var now=Number(opts.now)||Date.now(),limit=Math.max(1,Number(opts.limit)||12);
+  var rand=typeof opts.random==='function'?opts.random:Math.random;
+  var time=DAVY_DROP_TIME[opts.timeFilter]||DAVY_DROP_TIME.any;
+  var started=[],wild=[];
+  lists.forEach(function(u){
+    if(enabled&&enabled.indexOf(u.id)===-1)return;
+    (u.dimensions||[]).forEach(function(dim){
+      if(hidden[u.id+'/'+dim.id])return;
+      var entries=(dim.entries||[]).slice().sort(function(a,b){return (a.order||0)-(b.order||0)});
+      if(!entries.length)return;
+      var done=0,next=null;
+      entries.forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k])done++;else if(!next)next={e:e,k:k};
+      });
+      if(!next)return;
+      var cat=scoreCategory(dim,next.e);
+      if(time.cats&&time.cats.indexOf(cat)===-1)return;
+      if(Number(snoozed[next.k])>now)return;
+      var stat=davyStatForCategory(cat);
+      var weight=10+(done>0?6:0)+(opts.weakestStat&&stat===opts.weakestStat?7:0)
+        +Math.round(done/entries.length*4)-Math.min(8,(Number(down[next.k])||0)*3);
+      var cand={key:next.k,catalogId:u.id,catalog:u.name,dimId:next.e._dimId||dim.id,dim:dim.name,
+        title:next.e.title,year:next.e.year||'',category:cat,stat:stat,weight:Math.max(1,weight),
+        wildcard:done===0,reason:done>0?('Next in '+u.name+' - '+dim.name+' ('+done+' of '+entries.length+' done)')
+          :('Wildcard from '+u.name+' - '+dim.name)};
+      (done>0?started:wild).push(cand);
+    });
+  });
+  /* A few wildcards keep it surprising; started lists do the deciding. */
+  var pool=started.slice();
+  var wildTake=Math.min(wild.length,Math.max(1,Math.ceil(limit/4)));
+  var wildCopy=wild.slice();
+  for(var w=0;w<wildTake&&wildCopy.length;w++){
+    pool.push(wildCopy.splice(Math.floor(rand()*wildCopy.length),1)[0]);
+  }
+  if(pool.length<limit){ /* small libraries: fill from remaining wildcards */
+    while(pool.length<limit&&wildCopy.length)pool.push(wildCopy.splice(Math.floor(rand()*wildCopy.length),1)[0]);
+  }
+  /* Weighted draw without replacement, at most 2 blocks per catalog. */
+  var out=[],perCatalog={};
+  while(out.length<limit&&pool.length){
+    var total=pool.reduce(function(a,c){return a+c.weight},0),roll=rand()*total,pick=0;
+    for(var i=0;i<pool.length;i++){roll-=pool[i].weight;if(roll<=0){pick=i;break}}
+    var cand2=pool.splice(pick,1)[0];
+    if((perCatalog[cand2.catalogId]||0)>=2&&pool.length)continue;
+    perCatalog[cand2.catalogId]=(perCatalog[cand2.catalogId]||0)+1;
+    out.push(cand2);
+  }
+  return out;
+}
+function davyDropFinalists(stacks){
+  stacks=stacks||{};
+  var yes=stacks.yes||[],maybe=stacks.maybe||[];
+  if(yes.length>=2)return yes.slice(-2); /* top two Yes blocks */
+  if(yes.length===1)return yes.slice();
+  if(maybe.length)return maybe.slice(-1);
+  return [];
+}
 function shortScoreListName(name,catName){
   /* Drop labels the category already says: "Board Games, Classic" under
      +Board Games reads "Classic"; "U2, Band" under Albums / Works is "U2". */
@@ -1101,7 +1348,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v5'; /* v5: drop not-found entries cached when the proxy 404d classical works (Apple/iTunes rate-limits Cloudflare's shared egress IPs, so St John Passion showed no movements) before the client learned to retry direct from the browser */
-var MB_USER_AGENT='Progression/0.1.6 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.7 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=24*60*60*1000; /* constituent-only fallback retries next day */
@@ -1109,7 +1356,7 @@ var mbCache=null,mbQueue=null,mbLastAt=0,openSublists={};
 function mbSlug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'track'}
 function mbArtistAlbum(u,e){
   var artist=e.artist||'',album=e.title||'';
-  var split=album.split(/\s+[\u2014\u2013]\s+/);
+  var split=album.split(/\s+[-\u2014\u2013]\s+/);
   if(!artist&&split.length>1){artist=split[0];album=split.slice(1).join(' - ')}
   if(!artist)artist=String(u.name||'').replace(/,\s*Band$/i,'');
   return {artist:String(artist).trim(),album:String(album).trim(),year:e.year||null};
@@ -2071,7 +2318,8 @@ function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMont
 function stampDone(k){var t=todayStr(),m=Object.assign({},meta[k]);if(!(Number(m.times)>=1))m.times=1;if(!m.firstDate)m.firstDate=t;if(!m.lastDate)m.lastDate=t;meta[k]=m}
 function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function saveProfile(){try{localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}if(window.pushPrivate)pushPrivate()}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function plainDashes(s){return String(s==null?'':s).replace(/[\u2014\u2013]/g,'-')}
+function esc(s){return plainDashes(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pct(done,total){return total?Math.round(done/total*1000)/10:0}
 function key(u,d,id){return u+'/'+d+'/'+id}
 
@@ -2294,41 +2542,210 @@ function wireProfileScoreScroll(root){
   });
   syncAutoUi();startAuto();
 }
-/* Profile photo upload: tap the circle in the Current Profile header.
-   The button lives inside <summary>, so its click must not toggle the
-   tile; it opens a hidden file input placed outside the summary.
-   The image is center-cropped square and downscaled to 256px JPEG
-   before storing in prefs.profilePhoto (private-synced with prefs,
-   never part of the public profile). */
+/* Profile photo upload + cropper: tap the circle in the Current
+   Profile header. The button lives inside <summary>, so its click
+   must not toggle the tile. A new photo opens the cropper first:
+   drag to pan, pinch / slider / buttons / wheel to zoom, then the
+   circular crop is downscaled to a 384px JPEG in prefs.profilePhoto
+   (private-synced with prefs, never part of the public profile).
+   Tapping an existing photo reopens the cropper on it, with a
+   "Choose another" escape hatch back to the file picker. */
+function profileCropState(imgW,imgH,zoom,centerX,centerY){
+  imgW=Math.max(1,Number(imgW)||1);imgH=Math.max(1,Number(imgH)||1);
+  zoom=Math.max(1,Math.min(4,Number(zoom)||1));
+  var side=Math.min(imgW,imgH)/zoom;
+  var cx=isFinite(Number(centerX))?Number(centerX):imgW/2;
+  var cy=isFinite(Number(centerY))?Number(centerY):imgH/2;
+  cx=Math.max(side/2,Math.min(imgW-side/2,cx));
+  cy=Math.max(side/2,Math.min(imgH-side/2,cy));
+  return {zoom:zoom,side:side,centerX:cx,centerY:cy,x:cx-side/2,y:cy-side/2};
+}
+function openProfilePhotoCropper(img,srcUrl,revokeUrl,onChooseAnother,returnFocus){
+  var old=document.getElementById('profile-photo-cropper');
+  if(old)old.remove();
+  var state=profileCropState(img.naturalWidth,img.naturalHeight,1);
+  var wrap=document.createElement('div');
+  wrap.className='profile-crop-wrap';wrap.id='profile-photo-cropper';
+  wrap.innerHTML='<div class="profile-crop-card" role="dialog" aria-modal="true" aria-label="Crop profile photo">'
+    +'<h3>Crop profile photo</h3>'
+    +'<p class="profile-crop-help">Drag the photo to position it. Pinch, use the slider, or tap + and - to zoom.</p>'
+    +'<div class="profile-crop-stage" tabindex="0" role="application" aria-label="Photo crop area. Drag to pan. Arrow keys pan, plus and minus zoom.">'
+    +'<img alt="" draggable="false"><div class="profile-crop-guide" aria-hidden="true"></div></div>'
+    +'<div class="profile-crop-zoom"><label for="profile-crop-zoom-range">Zoom</label>'
+    +'<button class="btn iconbtn" type="button" data-crop-zoom-out aria-label="Zoom out"><span class="ms" aria-hidden="true">remove</span></button>'
+    +'<input id="profile-crop-zoom-range" type="range" min="100" max="400" step="1" value="100" aria-label="Zoom">'
+    +'<button class="btn iconbtn" type="button" data-crop-zoom-in aria-label="Zoom in"><span class="ms" aria-hidden="true">add</span></button>'
+    +'<output aria-live="polite">100%</output></div>'
+    +'<div class="profile-crop-actions">'
+    +'<button class="btn" type="button" data-crop-cancel>Cancel</button>'
+    +(onChooseAnother?'<button class="btn" type="button" data-crop-choose>Choose another</button>':'')
+    +'<button class="btn" type="button" data-crop-reset>Reset</button>'
+    +'<button class="btn primary" type="button" data-crop-use>Use photo</button>'
+    +'</div></div>';
+  document.body.appendChild(wrap);
+  document.body.classList.add('profile-crop-open');
+  var stage=wrap.querySelector('.profile-crop-stage');
+  var preview=stage.querySelector('img');
+  var range=wrap.querySelector('#profile-crop-zoom-range');
+  var output=wrap.querySelector('output');
+  preview.src=srcUrl;
+  var closed=false;
+  function cleanup(){
+    if(closed)return;closed=true;
+    document.removeEventListener('keydown',onKey,true);
+    window.removeEventListener('resize',draw);
+    wrap.remove();
+    document.body.classList.remove('profile-crop-open');
+    if(revokeUrl)URL.revokeObjectURL(srcUrl);
+    if(returnFocus&&returnFocus.focus)returnFocus.focus();
+  }
+  function draw(){
+    state=profileCropState(img.naturalWidth,img.naturalHeight,state.zoom,state.centerX,state.centerY);
+    var size=stage.clientWidth||300;
+    var scale=size/state.side;
+    preview.style.width=(img.naturalWidth*scale)+'px';
+    preview.style.height=(img.naturalHeight*scale)+'px';
+    preview.style.left=(-state.x*scale)+'px';
+    preview.style.top=(-state.y*scale)+'px';
+    range.value=String(Math.round(state.zoom*100));
+    output.textContent=Math.round(state.zoom*100)+'%';
+  }
+  function setZoom(zoom){state.zoom=zoom;draw()}
+  range.addEventListener('input',function(){setZoom(Number(range.value)/100)});
+  wrap.querySelector('[data-crop-zoom-in]').addEventListener('click',function(){setZoom(state.zoom*1.2)});
+  wrap.querySelector('[data-crop-zoom-out]').addEventListener('click',function(){setZoom(state.zoom/1.2)});
+  wrap.querySelector('[data-crop-reset]').addEventListener('click',function(){
+    state=profileCropState(img.naturalWidth,img.naturalHeight,1);draw();
+  });
+  wrap.querySelector('[data-crop-cancel]').addEventListener('click',cleanup);
+  var choose=wrap.querySelector('[data-crop-choose]');
+  if(choose)choose.addEventListener('click',function(){cleanup();onChooseAnother()});
+  wrap.addEventListener('click',function(e){if(e.target===wrap)cleanup()});
+  function onKey(e){
+    if(e.key==='Escape'){e.preventDefault();cleanup()}
+  }
+  document.addEventListener('keydown',onKey,true);
+  window.addEventListener('resize',draw);
+  stage.addEventListener('keydown',function(e){
+    var step=state.side*0.04,used=true;
+    if(e.key==='ArrowLeft')state.centerX-=step;
+    else if(e.key==='ArrowRight')state.centerX+=step;
+    else if(e.key==='ArrowUp')state.centerY-=step;
+    else if(e.key==='ArrowDown')state.centerY+=step;
+    else if(e.key==='+'||e.key==='=')state.zoom*=1.15;
+    else if(e.key==='-'||e.key==='_')state.zoom/=1.15;
+    else used=false;
+    if(used){e.preventDefault();draw()}
+  });
+  stage.addEventListener('wheel',function(e){
+    e.preventDefault();setZoom(state.zoom*Math.exp(-e.deltaY*0.0015));
+  },{passive:false});
+  /* Pointer pan + two-finger pinch zoom. */
+  var pointers=new Map(),lastPinch=0,lastMid=null;
+  stage.addEventListener('pointerdown',function(e){
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    lastPinch=0;lastMid=null;
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!pointers.has(e.pointerId))return;
+    var prev=pointers.get(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    var pts=Array.from(pointers.values());
+    var scale=(stage.clientWidth||300)/state.side;
+    if(pts.length===1){
+      state.centerX-=(e.clientX-prev.x)/scale;
+      state.centerY-=(e.clientY-prev.y)/scale;
+      draw();
+    }else if(pts.length>=2){
+      var dx=pts[0].x-pts[1].x,dy=pts[0].y-pts[1].y;
+      var dist=Math.hypot(dx,dy);
+      var mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
+      if(lastPinch&&dist)state.zoom*=dist/lastPinch;
+      if(lastMid){
+        var s2=(stage.clientWidth||300)/profileCropState(img.naturalWidth,img.naturalHeight,state.zoom).side;
+        state.centerX-=(mid.x-lastMid.x)/s2;
+        state.centerY-=(mid.y-lastMid.y)/s2;
+      }
+      lastPinch=dist;lastMid=mid;draw();
+    }
+  });
+  function endPointer(e){
+    pointers.delete(e.pointerId);lastPinch=0;lastMid=null;
+  }
+  stage.addEventListener('pointerup',endPointer);
+  stage.addEventListener('pointercancel',endPointer);
+  wrap.querySelector('[data-crop-use]').addEventListener('click',function(){
+    try{
+      var rect=profileCropState(img.naturalWidth,img.naturalHeight,state.zoom,state.centerX,state.centerY);
+      var canvas=document.createElement('canvas');canvas.width=384;canvas.height=384;
+      canvas.getContext('2d').drawImage(img,rect.x,rect.y,rect.side,rect.side,0,0,384,384);
+      if(typeof prefs!=='undefined'&&prefs){
+        prefs.profilePhoto=canvas.toDataURL('image/jpeg',0.87);
+        if(typeof savePrefs==='function')savePrefs();
+        if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+      }
+      cleanup();
+      if(typeof render==='function')render();
+    }catch(err){
+      alert('That photo could not be saved. Try choosing the photo file instead.');
+    }
+  });
+  draw();
+  stage.focus();
+}
+function loadProfilePhotoForCrop(src,revokeUrl,onChooseAnother,returnFocus){
+  var img=new Image();
+  if(/^https:\/\//.test(src))img.crossOrigin='anonymous';
+  img.onload=function(){
+    try{
+      var test=document.createElement('canvas');test.width=1;test.height=1;
+      test.getContext('2d').drawImage(img,0,0,1,1);test.toDataURL();
+    }catch(err){
+      if(revokeUrl)URL.revokeObjectURL(src);
+      alert('That account photo cannot be cropped here. Use Change photo to choose the photo file instead.');
+      return;
+    }
+    openProfilePhotoCropper(img,src,revokeUrl,onChooseAnother,returnFocus);
+  };
+  img.onerror=function(){
+    if(revokeUrl)URL.revokeObjectURL(src);
+    alert('That photo could not be read. Try another image.');
+  };
+  img.src=src;
+}
 function wireProfilePhoto(root){
   if(!root||!root.querySelector)return;
   var btn=root.querySelector('[data-profile-photo]'),input=root.querySelector('#profile-photo-file');
+  function chooseFile(){if(input)input.click()}
+  function currentPhotoSrc(){
+    if(typeof prefs==='undefined'||!prefs)return '';
+    if(/^data:image\/(png|jpeg|webp|gif);base64,/.test(prefs.profilePhoto||''))return prefs.profilePhoto;
+    if(/^https:\/\//.test(prefs.picture||''))return prefs.picture;
+    return '';
+  }
+  function cropCurrent(returnFocus){
+    var src=currentPhotoSrc();
+    if(src)loadProfilePhotoForCrop(src,false,chooseFile,returnFocus||btn);
+    else chooseFile();
+  }
   if(btn&&input){
-    btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();input.click()});
+    btn.addEventListener('click',function(e){
+      e.preventDefault();e.stopPropagation();
+      if(currentPhotoSrc())cropCurrent(btn);else chooseFile();
+    });
     input.addEventListener('click',function(e){e.stopPropagation()});
     input.addEventListener('change',function(){
       var f=input.files&&input.files[0];input.value='';
       if(!f)return;
       if(!/^image\//.test(f.type||'')){alert('Please choose an image file.');return}
-      var url=URL.createObjectURL(f),img=new Image();
-      img.onload=function(){
-        try{
-          var side=Math.min(img.naturalWidth,img.naturalHeight);
-          var canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
-          canvas.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,256,256);
-          if(typeof prefs!=='undefined'&&prefs){
-            prefs.profilePhoto=canvas.toDataURL('image/jpeg',0.85);
-            if(typeof savePrefs==='function')savePrefs();
-            if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
-          }
-          URL.revokeObjectURL(url);
-          if(typeof render==='function')render();
-        }catch(err){URL.revokeObjectURL(url);alert('That photo could not be read. Try another image.')}
-      };
-      img.onerror=function(){URL.revokeObjectURL(url);alert('That photo could not be read. Try another image.')};
-      img.src=url;
+      loadProfilePhotoForCrop(URL.createObjectURL(f),true,chooseFile,btn);
     });
   }
+  var cropBtn=root.querySelector('[data-profile-photo-crop]');
+  if(cropBtn)cropBtn.addEventListener('click',function(){cropCurrent(cropBtn)});
+  var changeBtn=root.querySelector('[data-profile-photo-change]');
+  if(changeBtn)changeBtn.addEventListener('click',chooseFile);
   var rm=root.querySelector('[data-profile-photo-remove]');
   if(rm)rm.addEventListener('click',function(){
     if(typeof prefs!=='undefined'&&prefs){
@@ -2403,7 +2820,36 @@ function renderProfileCard(st,badges){
     +(viewingOther?'':'<span class="profile-photo-add" aria-hidden="true"><span class="ms">add_a_photo</span></span>');
   var photoHtml=viewingOther
     ?'<span class="profile-photo" aria-hidden="true">'+photoInner+'</span>'
-    :'<button class="profile-photo" type="button" data-profile-photo aria-label="Upload profile photo" title="Upload profile photo">'+photoInner+'</button>';
+    :'<button class="profile-photo" type="button" data-profile-photo aria-label="'+(photoSrc?'Crop or change profile photo':'Upload profile photo')+'" title="'+(photoSrc?'Crop or change profile photo':'Upload profile photo')+'">'+photoInner+'</button>';
+  /* Davy companion counts every enabled list, not just score-included
+     categories: excluding Movies from the score shouldn't starve him. */
+  var cst=computeStats(null,null,{enabledOnly:true});
+  var subitemCount=0;
+  if(typeof progress!=='undefined'&&progress){
+    Object.keys(progress).forEach(function(k){
+      if(progress[k]&&String(k).split('/').length>3)subitemCount++;
+    });
+  }
+  var davy=davyCompanion(cst.byCategory,cst.score,subitemCount);
+  var davyFloat=(typeof prefs==='undefined'||!prefs||(prefs.mascotEnabled!==false&&prefs.mascotFloat!==false))?' idle-float':'';
+  var davyStatsHtml=davy.stats.map(function(s){
+    return '<article class="davy-stat '+s.channel+'"><div class="davy-stat-name"><span class="ms" aria-hidden="true">'+s.icon+'</span>'+s.name+' Level '+s.level+'</div>'
+      +'<div class="davy-stat-meta">'+s.label+'<br>'+s.source+': '+s.done+' done<br>'+s.xp.toLocaleString()+' XP · '+s.toNext+' to Level '+(s.level+1)+'</div>'
+      +scoreBar(s.pct)+'</article>';
+  }).join('');
+  var nextUp=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.nextUp&&prefs.nextUp.key&&!(typeof progress!=='undefined'&&progress&&progress[prefs.nextUp.key]))?prefs.nextUp:null;
+  var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
+  var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('pets','Davy companion')
+    +'<div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>'
+    +'<div class="davy-companion-main"><div class="davy-level">Level '+davy.level+' · '+esc(davy.title)+'</div>'
+    +'<div class="davy-mood">'+esc(davy.mood)+'</div>'
+    +scoreBar(davy.pct)
+    +'<div class="davy-xp-meta">'+davy.xp.toLocaleString()+' XP · '+davy.toNext.toLocaleString()+' XP to Level '+(davy.level+1)+'</div></div></div>'
+    +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
+    +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
+    +nextPinHtml
+    +(viewingOther?'':'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div>')
+    +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, movements, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><span class="profile-head">'+photoHtml
     +'<span class="profile-head-text"><span class="profile-head-name">'+esc(whoName)+'</span>'
@@ -2415,8 +2861,11 @@ function renderProfileCard(st,badges){
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
     +scoreBasisHtml()
-    +((!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<p style="margin:10px 0 0"><button class="btn" type="button" data-profile-photo-remove>Remove photo</button></p>':'')
+    +((!viewingOther&&photoSrc)?'<div class="profile-photo-actions"><button class="btn" type="button" data-profile-photo-crop><span class="ms" aria-hidden="true">crop</span> Crop / zoom photo</button><button class="btn" type="button" data-profile-photo-change>Change photo</button>'
+      +((typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<button class="btn" type="button" data-profile-photo-remove>Remove photo</button>':'')
+      +'</div>':'')
     +'</details>'
+    +davyHtml
     +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
     +'<div class="profile-auto-row"><label class="chk"><input type="checkbox" id="profile-score-auto"'+(autoScrollOn?' checked':'')+'> Auto-scroll</label>'
     +'<span class="profile-auto-dir" role="group" aria-label="Score scroll controls"><button class="btn iconbtn" type="button" data-profile-jump="home" aria-label="First score" title="Home"><span class="ms" aria-hidden="true">first_page</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right"><span class="ms" aria-hidden="true">chevron_right</span></button><button class="btn iconbtn" type="button" data-profile-jump="end" aria-label="Last score" title="End"><span class="ms" aria-hidden="true">last_page</span></button></span>'
@@ -2433,6 +2882,275 @@ function renderProfileCard(st,badges){
     +'</details>';
   if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
   if(typeof wireProfilePhoto==='function')wireProfilePhoto(el);
+  if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
+  if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
+}
+/* ---- Davy Drop game UI: near-fullscreen block matching ----
+   The header names the current item and shows its color + shape chip;
+   the board is text-free colored blocks. Tap the matching block, then
+   sort it Yes / Maybe / Not now. No falling, no timer. */
+var davyDropState=null;
+var DAVY_BLOCK_COLORS=['red','orange','amber','green','blue','purple','pink'];
+var DAVY_BLOCK_SHAPES=[{glyph:'\u2605',name:'star'},{glyph:'\u2665',name:'heart'},
+  {glyph:'\u25CF',name:'circle'},{glyph:'\u25B2',name:'triangle'}];
+function davyDropBlockStyle(i){
+  /* 6 colors x 4 shapes dealt so every color+shape pair is unique for
+     a 12-block round, while each color and each shape repeat: matching
+     takes both, not just color. */
+  i=Math.max(0,Math.floor(Number(i)||0));
+  return {color:i%6,shape:(i%4+Math.floor(i/6))%4};
+}
+function davyDropSavePrefs(){if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
+function davyDropReact(){if(typeof window!=='undefined'&&window.davyReact)window.davyReact()}
+function davyDropEl(){return typeof document!=='undefined'&&document.getElementById?document.getElementById('davy-drop'):null}
+function davyDropClose(){
+  var st=davyDropState;
+  if(st&&st.timer)clearTimeout(st.timer);
+  davyDropState=null;
+  var el=davyDropEl();if(el){el.hidden=true;el.innerHTML=''}
+  if(typeof document!=='undefined'&&document.body&&document.body.classList)
+    document.body.classList.remove('davy-drop-open');
+}
+function davyDropOpen(weakest){
+  var el=davyDropEl();if(!el)return;
+  el.hidden=false;
+  if(typeof document!=='undefined'&&document.body&&document.body.classList)
+    document.body.classList.add('davy-drop-open');
+  davyDropState={phase:'setup',timeFilter:'any',weakest:weakest||'',pool:[],board:[],idx:0,
+    matched:false,wrong:-1,sorted:{},stacks:{yes:[],maybe:[],notnow:[]},
+    combo:0,bestCombo:0,spawnedAt:0,timer:null,winner:null,finalists:null};
+  renderDavyDrop();
+}
+function davyDropStart(){
+  var st=davyDropState;if(!st)return;
+  st.pool=davyDropPool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
+    hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,downweighted:prefs.nextDownweighted,
+    weakestStat:st.weakest,timeFilter:st.timeFilter,limit:12});
+  st.pool.forEach(function(c,i){var s=davyDropBlockStyle(i);c._ddColor=s.color;c._ddShape=s.shape});
+  /* Shuffle where blocks sit so the match is a visual search. */
+  st.board=st.pool.map(function(c,i){return i});
+  for(var i=st.board.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1)),tmp=st.board[i];st.board[i]=st.board[j];st.board[j]=tmp;
+  }
+  st.idx=0;st.matched=false;st.wrong=-1;st.sorted={};
+  st.combo=0;st.bestCombo=0;st.winner=null;st.finalists=null;
+  st.stacks={yes:[],maybe:[],notnow:[]};
+  st.phase=st.pool.length?'playing':'empty';
+  st.spawnedAt=Date.now();
+  renderDavyDrop();
+}
+function davyBlockHtml(c,cls){
+  return '<span class="davy-drop-chipblock dd-c'+c._ddColor+(cls?' '+cls:'')+'" aria-hidden="true">'
+    +DAVY_BLOCK_SHAPES[c._ddShape].glyph+'</span>';
+}
+function davyDropStackHtml(id,label){
+  var st=davyDropState,items=st.stacks[id];
+  return '<div class="davy-drop-stack '+id+'"><h5>'+label+' · '+items.length+'</h5><div class="davy-drop-pile">'
+    +items.map(function(c){
+      return '<span class="davy-drop-mini dd-c'+c._ddColor+'" title="'+esc(c.title)+'" aria-hidden="true">'
+        +DAVY_BLOCK_SHAPES[c._ddShape].glyph+'</span>'}).join('')+'</div></div>';
+}
+function davyDropStacksHtml(){
+  return '<div class="davy-drop-stacks">'+davyDropStackHtml('yes','Yes')
+    +davyDropStackHtml('maybe','Maybe')+davyDropStackHtml('notnow','Not now')+'</div>';
+}
+function davyDropTopHtml(title,progress){
+  return '<div class="davy-drop-top"><h4>'+esc(title)+'</h4>'
+    +(progress?'<span class="davy-drop-progress">'+esc(progress)+'</span>':'')
+    +'<button class="btn davy-drop-quit" type="button" data-drop-close aria-label="Close Davy Drop">'
+    +'<span class="ms" aria-hidden="true">close</span></button></div>';
+}
+function renderDavyDrop(){
+  var el=davyDropEl(),st=davyDropState;if(!el||!st)return;
+  if(st.phase==='setup'){
+    var deco=[0,1,2,3,4,5,6].map(function(i){
+      return '<span class="davy-drop-chipblock dd-c'+i+'" aria-hidden="true">'
+        +DAVY_BLOCK_SHAPES[i%4].glyph+'</span>'}).join('');
+    el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop">'
+      +davyDropTopHtml('Davy Drop - What\'s next?','')
+      +'<p class="muted">The header names a real next item from your lists and shows its block. '
+      +'Tap the matching color and shape on the board, then sort it Yes, Maybe, or Not now. '
+      +'The top Yes blocks face off and one gets crowned your next thing. About a minute, no spoilers.</p>'
+      +'<div class="davy-drop-deco" aria-hidden="true">'+deco+'</div>'
+      +'<p><strong>How much time do you have?</strong></p>'
+      +'<div class="davy-drop-chips" role="group" aria-label="How much time do you have">'
+      +['short','tonight','any'].map(function(t){return '<button class="btn davy-drop-chip" type="button" data-drop-time="'+t+'" aria-pressed="'+(st.timeFilter===t)+'">'+DAVY_DROP_TIME[t].label+'</button>'}).join('')
+      +'</div><div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-drop-start>Start matching</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-drop-close>Close</button></div></div>';
+    return;
+  }
+  if(st.phase==='empty'){
+    el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop">'
+      +davyDropTopHtml('Davy Drop','')
+      +'<p class="muted">No blocks to match for that time filter - everything matching is done, snoozed, or in lists that are turned off. Try Any, or enable more lists in List Controls.</p>'
+      +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-drop-again>Back</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-drop-close>Close</button></div></div>';
+    return;
+  }
+  if(st.phase==='playing'){
+    var c=st.pool[st.idx];
+    var styleName=DAVY_BLOCK_COLORS[c._ddColor]+' '+DAVY_BLOCK_SHAPES[c._ddShape].name;
+    var board=st.board.map(function(poolIdx,pos){
+      var b=st.pool[poolIdx],choice=st.sorted[poolIdx];
+      var cls='davy-block dd-c'+b._ddColor
+        +(choice?' sorted':'')
+        +(st.matched&&poolIdx===st.idx?' matched':'')
+        +(st.wrong===poolIdx?' wrong':'');
+      var label=choice?(b.title+' - sorted '+choice)
+        :(DAVY_BLOCK_COLORS[b._ddColor]+' '+DAVY_BLOCK_SHAPES[b._ddShape].name+' block');
+      return '<button class="'+cls+'" type="button" data-drop-block="'+poolIdx+'"'
+        +((choice||st.matched)?' disabled':'')
+        +' aria-label="'+esc(label)+'">'+DAVY_BLOCK_SHAPES[b._ddShape].glyph+'</button>';
+    }).join('');
+    el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop matching board">'
+      +davyDropTopHtml('Davy Drop','Block '+(st.idx+1)+' of '+st.pool.length+(st.combo>1?' · Combo x'+st.combo:''))
+      +'<div class="davy-drop-head">'+davyBlockHtml(c)
+      +'<div class="davy-drop-head-text"><div class="davy-drop-head-kicker">'
+      +(st.matched?'Matched - sort it':'Match this block')+'</div>'
+      +'<div class="davy-drop-head-title">'+esc(c.title)+'</div>'
+      +'<div class="davy-drop-head-meta">'+esc(c.catalog)+' · '+esc(c.dim)
+      +(c.year?' · '+esc(c.year):'')+(c.wildcard?' · wildcard':'')
+      +' · '+esc(styleName)+'</div></div></div>'
+      +'<div class="davy-drop-board" data-drop-board aria-label="Matching blocks. Find the '+esc(styleName)+' block for '+esc(c.title)+'.">'
+      +board+'</div>'
+      +'<div class="davy-drop-controls">'
+      +'<button class="btn" type="button" data-drop-choice="yes"'+(st.matched?'':' disabled')+'>Yes</button>'
+      +'<button class="btn" type="button" data-drop-choice="maybe"'+(st.matched?'':' disabled')+'>Maybe</button>'
+      +'<button class="btn" type="button" data-drop-choice="notnow"'+(st.matched?'':' disabled')+'>Not now</button></div>'
+      +davyDropStacksHtml()+'</div>';
+    if(st.matched){
+      var yes=el.querySelector('[data-drop-choice="yes"]');
+      if(yes&&yes.focus)yes.focus({preventScroll:true});
+    }
+    return;
+  }
+  if(st.phase==='final'){
+    var fins=davyDropFinalists(st.stacks);
+    st.finalists=fins;
+    el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop final match">'
+      +davyDropTopHtml('Final match','')
+      +'<p class="muted">Your top Yes blocks face off. Tap the one you actually want next.</p>'
+      +'<div class="davy-drop-final">'+fins.map(function(c,i){
+        return '<button class="davy-drop-finalist" type="button" data-drop-final="'+i+'">'
+          +'<span class="davy-block dd-c'+c._ddColor+'" aria-hidden="true">'+DAVY_BLOCK_SHAPES[c._ddShape].glyph+'</span>'
+          +'<strong>'+esc(c.title)+'</strong>'
+          +'<span class="muted">'+esc(c.catalog)+' · '+esc(c.dim)+(c.year?' · '+esc(c.year):'')+'</span></button>'}).join('')
+      +'</div>'+davyDropStacksHtml()+'</div>';
+    return;
+  }
+  if(st.phase==='done'){
+    var w=st.winner;
+    if(!w){
+      el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop">'
+        +davyDropTopHtml('Davy Drop','')
+        +'<p class="muted">Everything landed in Not now. Fair enough - Davy will offer different blocks next time.</p>'
+        +davyDropStacksHtml()
+        +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-drop-again>Match again</button>'
+        +'<button class="btn davy-drop-bigbtn" type="button" data-drop-close>Close</button></div></div>';
+      return;
+    }
+    var perfect=!st.stacks.maybe.length;
+    el.innerHTML='<div class="davy-drop" role="dialog" aria-modal="true" aria-label="Davy Drop winner">'
+      +davyDropTopHtml('Your next thing','')
+      +'<div class="davy-drop-hero">'+davyBlockHtml(w)+'</div>'
+      +'<div class="davy-drop-winner">'+esc(w.title)+'</div>'
+      +'<p class="muted">'+esc(w.catalog)+' · '+esc(w.dim)+(w.year?' · '+esc(w.year):'')+'<br>'+esc(w.reason)
+      +(perfect?'<br>Perfect stack - no Maybes.':'')+(st.bestCombo>2?'<br>Best combo x'+st.bestCombo+'.':'')
+      +'<br>Finish it to feed Davy'+(w.stat?' ('+esc(w.stat)+')':'')+'.</p>'
+      +davyDropStacksHtml()
+      +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-drop-start-this>Start this</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-drop-again>Match again</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-drop-snooze>Snooze 7 days</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-drop-close>Close</button></div></div>';
+  }
+}
+function davyDropMatch(poolIdx){
+  var st=davyDropState;if(!st||st.phase!=='playing'||st.matched)return;
+  if(poolIdx!==st.idx){
+    st.wrong=poolIdx;st.combo=0;
+    renderDavyDrop();
+    return;
+  }
+  st.wrong=-1;st.matched=true;
+  davyDropReact();
+  renderDavyDrop();
+}
+function davyDropChoose(choice){
+  var st=davyDropState;if(!st||st.phase!=='playing'||!st.matched)return;
+  var c=st.pool[st.idx];if(!c)return;
+  var fast=Date.now()-st.spawnedAt<6000;
+  if(choice!=='maybe'&&fast){st.combo++;st.bestCombo=Math.max(st.bestCombo,st.combo)}
+  else if(choice==='maybe')st.combo=0;
+  st.stacks[choice].push(c);
+  st.sorted[st.idx]=choice;
+  if(choice==='notnow'){
+    prefs.nextDownweighted=prefs.nextDownweighted||{};
+    prefs.nextDownweighted[c.key]=(Number(prefs.nextDownweighted[c.key])||0)+1;
+    davyDropSavePrefs();
+  }
+  if(choice==='yes')davyDropReact();
+  st.idx++;st.matched=false;st.wrong=-1;st.spawnedAt=Date.now();
+  if(st.idx>=st.pool.length){
+    var fins=davyDropFinalists(st.stacks);
+    if(fins.length>=2)st.phase='final';
+    else{st.phase='done';st.winner=fins[0]||null;if(st.winner)davyDropReact()}
+  }
+  renderDavyDrop();
+}
+function davyDropPin(c){
+  prefs.nextUp={key:c.key,title:c.title,catalogId:c.catalogId,catalog:c.catalog,dim:c.dim};
+  davyDropSavePrefs();
+}
+function davyDropJump(c){
+  if(!c)return;
+  davyDropPin(c);
+  davyDropClose();
+  current=c.catalogId;
+  if(typeof render==='function')render();
+  setTimeout(function(){
+    var cb=document.getElementById('cb-'+c.key);
+    if(cb&&cb.scrollIntoView){cb.scrollIntoView({behavior:'smooth',block:'center'});if(cb.focus)cb.focus({preventScroll:true})}
+  },80);
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(ev){
+    var t=ev.target;if(!t||!t.closest)return;
+    var open=t.closest('[data-davy-drop-open]');
+    if(open){davyDropOpen(open.dataset.weakest);return}
+    if(t.closest('[data-next-clear]')){
+      delete prefs.nextUp;davyDropSavePrefs();
+      var pin=t.closest('[data-next-pin]');if(pin)pin.remove();
+      return;
+    }
+    if(t.closest('[data-next-start]')&&prefs.nextUp){davyDropJump(prefs.nextUp);return}
+    var st=davyDropState;if(!st)return;
+    var timeBtn=t.closest('[data-drop-time]');
+    if(timeBtn){st.timeFilter=timeBtn.dataset.dropTime;renderDavyDrop();return}
+    if(t.closest('[data-drop-start]')){davyDropStart();return}
+    if(t.closest('[data-drop-close]')){davyDropClose();return}
+    if(t.closest('[data-drop-again]')){st.phase='setup';renderDavyDrop();return}
+    var block=t.closest('[data-drop-block]');
+    if(block){davyDropMatch(Number(block.dataset.dropBlock));return}
+    var choice=t.closest('[data-drop-choice]');
+    if(choice){davyDropChoose(choice.dataset.dropChoice);return}
+    var fin=t.closest('[data-drop-final]');
+    if(fin&&st.finalists){st.winner=st.finalists[Number(fin.dataset.dropFinal)];st.phase='done';davyDropReact();renderDavyDrop();return}
+    if(t.closest('[data-drop-start-this]')&&st.winner){davyDropJump(st.winner);return}
+    if(t.closest('[data-drop-snooze]')&&st.winner){
+      prefs.nextSnoozed=prefs.nextSnoozed||{};
+      prefs.nextSnoozed[st.winner.key]=Date.now()+7*24*60*60*1000;
+      if(prefs.nextUp&&prefs.nextUp.key===st.winner.key)delete prefs.nextUp;
+      davyDropSavePrefs();st.phase='setup';renderDavyDrop();return;
+    }
+  });
+  document.addEventListener('keydown',function(ev){
+    var st=davyDropState;if(!st)return;
+    if(ev.key==='Escape'){davyDropClose();return}
+    if(st.phase!=='playing'||!st.matched)return;
+    if(ev.key==='y'||ev.key==='Y')davyDropChoose('yes');
+    else if(ev.key==='m'||ev.key==='M')davyDropChoose('maybe');
+    else if(ev.key==='n'||ev.key==='N')davyDropChoose('notnow');
+  });
 }
 function renderBadges(badges){
   function card(b){return '<tr class="'+(b.earned?'earned':'locked')+'"><td class="bstate">'+(b.earned?'earned':'locked')+'</td><td class="bname">'+dimIcon(b.icon)+esc(b.name)+'</td><td class="bdesc">'+esc(b.desc)+'</td></tr>'}
@@ -2515,8 +3233,8 @@ function confirmDanger(title,body,confirmLabel,onConfirm){
     +'<h3 style="margin:0 0 8px"></h3><p class="muted" style="margin:0 0 16px"></p>'
     +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" type="button" id="confirm-cancel">Cancel</button>'
     +'<button class="btn" type="button" id="confirm-yes" style="background:#b3261e;color:#fff;border-color:#b3261e"></button></div></div>';
-  wrap.querySelector('h3').textContent=title;
-  wrap.querySelector('p').textContent=body;
+  wrap.querySelector('h3').textContent=plainDashes(title);
+  wrap.querySelector('p').textContent=plainDashes(body);
   wrap.querySelector('#confirm-yes').textContent=confirmLabel||'Delete';
   document.body.appendChild(wrap);
   function close(){wrap.remove()}
@@ -2785,7 +3503,7 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
    /api/api-search and add picked results to a custom (local/group)
    list. Entries keep their type (tv/album/book/board game) so the by-episode /
    by-song toggles expand them like catalog entries. Album titles are
-   stored "Artist — Album" so the songs lookup finds the artist.
+   stored "Artist - Album" so the songs lookup finds the artist.
    New list names are forced to Title Case. Picks that fit an existing
    catalog are recommended for it (e.g. Donald Duck -> Disney): choosing
    the catalog stores a local overlay (extendsCatalog) merged into that
@@ -2883,7 +3601,7 @@ function apiAddRecommendCatalogs(query,picked){
   return out.sort(function(a,b){return b.score-a.score||a.name.localeCompare(b.name)}).slice(0,3)}
 function apiAddDimName(source){return source==='tv'?'TV / Streaming':source==='album'?'Albums':source==='boardgame'?'Games':'Books'}
 function apiAddDomain(source){return source==='tv'?'tv-progress':source==='album'?'music-rock':source==='boardgame'?'board-games-progress':'saga-progress'}
-function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' \u2014 '+r.title:r.title;
+function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' - '+r.title:r.title;
   return{id:slugify(title)+'-'+(i+1),title:title,year:r.year||null,type:r.type||'item',order:i+1,apiId:r.id}}
 function apiAddBuildList(name,source,picked){
   name=titleCaseListName(name)||'My API List';
@@ -2981,7 +3699,7 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
         if(!nameEl.value||nameEl.value===autoName){autoName=titleCaseListName(q);nameEl.value=autoName}
         resEl.innerHTML=apiAddResults.length?apiAddResults.map(function(r,i){
           return '<label class="checkline"><input type="checkbox" data-api-pick="'+i+'"> <span>'
-            +esc(r.type==='album'&&r.artist?r.artist+' \u2014 '+r.title:r.title)
+            +esc(r.type==='album'&&r.artist?r.artist+' - '+r.title:r.title)
             +(r.year?' ('+r.year+')':'')
             +(r.subtitle?' <span class="muted">'+esc(r.subtitle)+'</span>':'')+'</span></label>'}).join('')
           +'<p class="muted">Source: '+esc(d.credit||'')+'</p>'
@@ -3004,8 +3722,8 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
         return !(catalog.dimensions||[]).some(function(d){
           return (d.entries||[]).some(function(e){
             return (r.id&&e.apiId&&r.id===e.apiId)
-              ||((String(e.title).toLowerCase()===String(r.title).toLowerCase()
-                   ||String(e.title).toLowerCase()===String((r.artist?r.artist+' \u2014 ':'')+r.title).toLowerCase())
+              ||((plainDashes(e.title).toLowerCase()===plainDashes(r.title).toLowerCase()
+                   ||plainDashes(e.title).toLowerCase()===plainDashes((r.artist?r.artist+' - ':'')+r.title).toLowerCase())
                   &&(!r.year||!e.year||String(e.year)===String(r.year)))})})});
       var n=apiAddAppend(overlay,srcEl.value,fresh);saveCustom(overlay);
       msg.textContent=n?('Added '+n+' item(s) to '+catalog.name+' (your local additions; shared catalog unchanged).')
@@ -3937,7 +4655,7 @@ function mergeMetaMaps(localMeta,serverMeta,progressList){
 function isEmptyOverwrite(localList,serverList){return !(localList||[]).length&&(serverList||[]).length>0}
 /* Display name/city/region: a non-empty server value is the account truth,
    but a blank server value must never erase a name set locally (e.g. typed
-   before signing in) — the merged result is pushed back, healing the DB. */
+   before signing in) - the merged result is pushed back, healing the DB. */
 function mergeProfileFields(local,server){
   local=local||{};server=server||{};
   function pick(sv,lv){return (typeof sv==='string'&&sv.trim())?sv:(lv||'')}
@@ -4906,6 +5624,7 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
     void el.offsetWidth;
     el.classList.add(cls);
   }
+  window.davyReact=function(){playSelected(document.querySelector('[data-davy-companion]'))};
   function playSelected(target){
     if(!isMascotOn())return;
     var active=prefs.mascotAnim||'anim-boop';
@@ -4940,6 +5659,18 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
         anims.forEach(function(a){b.classList.remove(a)});
       }
     });
+  });
+  /* Davy companion button is re-rendered with the profile card, so its
+     tap is delegated; it plays the same selected reaction + sound. */
+  if(document.addEventListener)document.addEventListener('pointerdown',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion]');
+    if(b)playSelected(b);
+  });
+  if(document.addEventListener)document.addEventListener('animationend',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion]');
+    if(b&&ev.animationName&&ev.animationName!=='sk-float'&&b.classList){
+      anims.forEach(function(a){b.classList.remove(a)});
+    }
   });
   if(enabledCb){
     enabledCb.checked=isMascotOn();
@@ -5020,7 +5751,7 @@ renderFilterLists();
 document.getElementById('pref-label-mode').addEventListener('change',function(){
   prefs.labelMode=this.value;savePrefs();render();
 });
-var _db=document.getElementById('domains-btn');domains.forEach(function(d){var o=document.createElement('option');o.value=d.id;o.textContent=d.name;_db.appendChild(o)});_db.addEventListener('change',function(){currentDomain=_db.value;render()});document.getElementById('tabs-expand').addEventListener('click',function(){
+var _db=document.getElementById('domains-btn');domains.forEach(function(d){var o=document.createElement('option');o.value=d.id;o.textContent=plainDashes(d.name);_db.appendChild(o)});_db.addEventListener('change',function(){currentDomain=_db.value;render()});document.getElementById('tabs-expand').addEventListener('click',function(){
   var tabs=document.getElementById('tabs'),open=tabs.classList.toggle('expanded');
   this.setAttribute('aria-expanded',String(open));
   this.innerHTML=open?'<span class="ms" aria-hidden="true">expand_less</span> Show fewer lists':'<span class="ms" aria-hidden="true">expand_more</span> Show All';
@@ -5111,7 +5842,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.6-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.7-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
@@ -5495,7 +6226,7 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
             if(b.offsetLeft<tabs.scrollLeft+tabs.clientWidth-4)last=i+1;
           });
           if(first>total)first=total; if(last<first)last=first;
-          pos.textContent=first+'–'+last+' of '+total+(atLeft?' · start':'')+(atRight?' · end':'')+' · ';
+          pos.textContent=first+'-'+last+' of '+total+(atLeft?' · start':'')+(atRight?' · end':'')+' · ';
         }
       }
     }

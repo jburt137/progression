@@ -11,7 +11,7 @@
    Not an open proxy: only source/q accepted, only the fixed
    searches below, results normalized to {id,title,year,subtitle,type}.
    Cached a day. */
-const USER_AGENT = 'Progression/0.1.6 ( https://progressionapp.pages.dev/ )';
+const USER_AGENT = 'Progression/0.1.7 ( https://progressionapp.pages.dev/ )';
 let chain = Promise.resolve(); let lastAt = 0;
 function json(status, body, cache) {
   return new Response(JSON.stringify(body), { status, headers: {
