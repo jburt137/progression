@@ -724,7 +724,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       </details>
       <details class="setsec" id="settings-api-list-add">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
-        <p class="muted">Search public APIs for every category - movies, TV series, books, comics, short stories, video games, board games, albums, scripture, plays, and places - and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists), and the items you add are <strong>automatically sent to the maintainer as a GitHub issue for approval</strong> to join the shared catalog (item titles and list name only - no profile or account info). TV episodes expand by episode and albums expand by song, both with the toggle in List Controls.</p>
+        <p class="muted">Search public APIs for every category - movies, TV series, books, comics, short stories, video games, board games, albums, scripture, plays, and places - and add them to a list. New list names are Title Cased. Add to can be a new list, one of your lists, or any existing catalog (e.g. a board game into Board Games, Modern; Donald Duck into Disney). Catalogs for the category you searched are listed first in Add to, and we recommend a catalog below when a pick clearly fits one. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists), and the items you add are <strong>automatically sent to the maintainer as a GitHub issue for approval</strong> to join the shared catalog (item titles and list name only - no profile or account info). TV episodes expand by episode and albums expand by song, both with the toggle in List Controls.</p>
         <p><select id="api-add-source" aria-label="API source">
           <option value="movie">Movies (Wikidata)</option>
           <option value="tv">TV / Streaming (TVmaze)</option>
@@ -4704,6 +4704,30 @@ var API_ADD_DIM_NAMES={movie:'Movies',tv:'TV / Streaming',book:'Books',comic:'Co
 var API_ADD_DOMAINS={movie:'saga-progress',tv:'tv-progress',book:'saga-progress',comic:'saga-progress',shortstory:'saga-progress',videogame:'saga-progress',boardgame:'board-games-progress',album:'music-rock',scripture:'scripture-progress',play:'saga-progress',place:'place-progress'};
 function apiAddDimName(source){return API_ADD_DIM_NAMES[source]||'Books'}
 function apiAddDomain(source){return API_ADD_DOMAINS[source]||'saga-progress'}
+/* Existing catalogs that fit the searched category, so Add to can
+   offer e.g. Board Games, Modern/Classic for a board game even when
+   no franchise hint fires. Matched by the catalog's sublist names,
+   plus its domain for the single-category domains. */
+var API_ADD_DIM_MATCH={movie:['Movies','Movies & TV / Streaming','Classic Films','Sony Spider-Man Movies'],
+  tv:['TV / Streaming','Movies & TV / Streaming'],book:['Books'],
+  comic:['Comic Books','Comic Books / Graphic Novels'],shortstory:['Short Stories'],
+  videogame:['Video Games'],boardgame:['Games'],
+  album:['Albums','Albums / Works','Works'],
+  scripture:['Old Testament','New Testament','Book of Mormon','Doctrine and Covenants','Pearl of Great Price','Scripture'],
+  play:['Plays'],place:['Parks','Countries','States','Places']};
+var API_ADD_DOMAIN_MATCH={boardgame:'board-games-progress',scripture:'scripture-progress',place:'place-progress'};
+function apiAddCatalogMatchesSource(u,source){if(!u||u.custom)return false;
+  var dom=API_ADD_DOMAIN_MATCH[source];
+  if(dom&&(u.domains||[]).indexOf(dom)!==-1)return true;
+  var names=API_ADD_DIM_MATCH[source]||[];
+  return (u.dimensions||[]).some(function(d){return names.indexOf(d.name)!==-1})}
+/* Sublist inside the target catalog the item belongs in, using the
+   catalog's own sublist name (Games, Albums / Works, ...) so the
+   local overlay merges into that sublist instead of adding a new one. */
+function apiAddTargetDimName(catalog,source){
+  var names=API_ADD_DIM_MATCH[source]||[];
+  var dim=((catalog&&catalog.dimensions)||[]).filter(function(d){return names.indexOf(d.name)!==-1})[0];
+  return dim?dim.name:apiAddDimName(source)}
 function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' - '+r.title:r.title;
   var e={id:slugify(title)+'-'+(i+1),title:title,year:r.year||null,type:r.type||'item',order:i+1,apiId:r.id};
   if(r.artist)e.artist=r.artist;
@@ -4721,8 +4745,8 @@ function apiAddCatalogOverlay(catalog,source){
     description:'My local additions to '+catalog.name+' (added with API List Add; shared catalog unchanged).',
     domains:catalog.domains||[apiAddDomain(source)],dimensions:[],custom:true,
     extendsCatalog:catalog.id}}
-function apiAddAppend(u,source,picked){
-  var dimName=apiAddDimName(source);
+function apiAddAppend(u,source,picked,dimNameOverride){
+  var dimName=dimNameOverride||apiAddDimName(source);
   u.dimensions=u.dimensions||[];
   var dim=u.dimensions.filter(function(d){return d.name===dimName})[0];
   if(!dim){dim={id:slugify(dimName),name:dimName,entries:[]};u.dimensions.push(dim)}
@@ -4797,26 +4821,45 @@ function apiAddIssuePayload(source,targetKind,targetName,catalogId,query,items){
     items:(items||[]).map(function(r){return{title:r.title,year:r.year||null,
       type:r.type||'',artist:r.artist||'',genre:r.genre||'',
       subtitle:r.subtitle||'',apiId:r.id||''}})}}
-function renderApiAddTargets(recs){var sel=document.getElementById('api-add-target');if(!sel)return;
+function renderApiAddTargets(recs,source){var sel=document.getElementById('api-add-target');if(!sel)return;
   var prev=sel.value;
   var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
+  /* Every existing catalog is a valid Add to target, not just the
+     recommended ones: a board game with no franchise hint must still
+     be addable to Board Games, Modern. Category matches first
+     (enabled catalogs ahead of the rest), then my lists, then all
+     other catalogs. Choosing a catalog stores a local overlay. */
+  var seen={};(recs||[]).forEach(function(r){seen[r.id]=1});
+  var enabled=(typeof prefs!=='undefined'&&prefs&&Array.isArray(prefs.enabledCatalogs))?prefs.enabledCatalogs:null;
+  function byEnabledThenName(a,b){
+    var ea=enabled&&enabled.indexOf(a.id)!==-1?0:1,eb=enabled&&enabled.indexOf(b.id)!==-1?0:1;
+    return ea-eb||String(a.name).localeCompare(String(b.name))}
+  var catalogs=(typeof universes!=='undefined'?universes:[])
+    .filter(function(u){return u&&!u.custom&&!seen[u.id]});
+  var matching=catalogs.filter(function(u){return apiAddCatalogMatchesSource(u,source)}).sort(byEnabledThenName);
+  var matchingIds={};matching.forEach(function(u){matchingIds[u.id]=1});
+  var other=catalogs.filter(function(u){return !matchingIds[u.id]}).sort(byEnabledThenName);
+  function catalogOpt(u){return '<option value="catalog:'+esc(u.id)+'">'+esc(u.name)+'</option>'}
+  function group(label,opts){return opts?'<optgroup label="'+esc(label)+'">'+opts+'</optgroup>':''}
   sel.innerHTML='<option value="">New list (its own list)</option>'
-    +(recs||[]).map(function(r){
-      return '<option value="catalog:'+esc(r.id)+'">'+esc(r.name)+' (recommended existing catalog)</option>'}).join('')
-    +l.filter(function(u){return !u.extendsCatalog}).map(function(u){
-      return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>'}).join('');
+    +group('Recommended existing catalog',(recs||[]).map(function(r){
+      return '<option value="catalog:'+esc(r.id)+'">'+esc(r.name)+' (recommended existing catalog)</option>'}).join(''))
+    +group('Existing catalogs for this category',matching.map(catalogOpt).join(''))
+    +group('My lists',l.filter(function(u){return !u.extendsCatalog}).map(function(u){
+      return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>'}).join(''))
+    +group('All other existing catalogs',other.map(catalogOpt).join(''));
   var opts=sel.options||[];for(var i=0;i<opts.length;i++)if(opts[i].value===prev){sel.value=prev;break}}
-(function(){var btn=document.getElementById('api-add-search');if(!btn)return;renderApiAddTargets();
+(function(){var btn=document.getElementById('api-add-search');if(!btn)return;
   var qEl=document.getElementById('api-add-q'),srcEl=document.getElementById('api-add-source'),
       resEl=document.getElementById('api-add-results'),msg=document.getElementById('api-add-msg'),
       recEl=document.getElementById('api-add-recommend'),
       addBtn=document.getElementById('api-add-add'),nameEl=document.getElementById('api-add-name');
-  var autoName='';
+  var autoName='';renderApiAddTargets([],srcEl.value);
   function picked(){return apiAddResults.filter(function(r,i){
     var c=resEl.querySelector('[data-api-pick="'+i+'"]');return c&&c.checked})}
   function refreshRecommend(){
     var recs=apiAddRecommendCatalogs(qEl.value,picked());
-    renderApiAddTargets(recs);
+    renderApiAddTargets(recs,srcEl.value);
     if(!recEl)return;
     var top=recs[0];
     if(top&&top.allAlready){
@@ -4856,6 +4899,7 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
           ?'Will add to that catalog (your local additions) when you press Add selected.'
           :'Will create its own new list when you press Add selected.'})})}
   function syncAdd(){addBtn.disabled=!picked().length;refreshRecommend()}
+  srcEl.addEventListener('change',refreshRecommend);
   nameEl.addEventListener('blur',function(){nameEl.value=titleCaseListName(nameEl.value)});
   function search(){var q=qEl.value.trim();if(q.length<2){msg.textContent='Type at least 2 characters to search.';return}
     msg.textContent='Searching\u2026';resEl.innerHTML='';apiAddResults=[];syncAdd();
@@ -4909,7 +4953,7 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
                    ||plainDashes(e.title).toLowerCase()===plainDashes((r.artist?r.artist+' - ':'')+r.title).toLowerCase())
                   &&(!r.year||!e.year||String(e.year)===String(r.year)))})})});
       var freshNew=apiAddFreshItems(apiAddExistingEntries(overlay),fresh);
-      var n=apiAddAppend(overlay,srcEl.value,fresh);openId=saveCustom(overlay);
+      var n=apiAddAppend(overlay,srcEl.value,fresh,apiAddTargetDimName(catalog,srcEl.value));openId=saveCustom(overlay);
       if(n)issuePayload=apiAddIssuePayload(srcEl.value,'catalog',catalog.name,catalog.id,qEl.value.trim(),freshNew);
       msg.textContent=n?('Added '+n+' item(s) to '+catalog.name+' (your local additions; shared catalog unchanged).')
         :('Already in '+catalog.name+'; nothing added (duplicates are skipped).'
