@@ -432,6 +432,10 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     !html.includes('Falling block') && !html.includes('davy-drop-lanes') &&
     !html.includes('translateY(104px)'),
     'Davy Drop opens near-fullscreen with a current-item header and matching board, no falling block');
+  assert(html.includes('.davy-drop{display:flex;flex-direction:column;flex:1 0 auto;gap:10px}') &&
+    html.includes('.davy-drop-board{flex:1 0 auto;') &&
+    html.includes('grid-auto-rows:minmax(72px,1fr)'),
+    'Davy Drop board never shrinks below its rows, so blocks cannot overlap the sort buttons');
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
     card.includes('aria-label="Auto-scroll left"') && card.includes('aria-label="Auto-scroll right"') &&
