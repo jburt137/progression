@@ -302,6 +302,17 @@ details.dim[aria-label='Current Profile']{width:100%;max-width:100%;min-width:0;
 details.dim[aria-label='Current Profile']>summary.sechead{min-width:0}
 details.dim[aria-label='Current Profile']>summary.sechead h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 details.dim[aria-label='Current Profile']>summary.sechead .secchev{flex:none}
+/* Simplified Current Profile header: photo (tap to upload), display
+   name only, then "Progress: N% ★ score" — no dots, no tile title. */
+.profile-head{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
+.profile-photo{position:relative;flex:none;width:56px;height:56px;padding:0;border-radius:50%;border:2px solid var(--border);background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.profile-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.profile-photo>.ms{font-size:30px;color:var(--dim)}
+.profile-photo-add{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--surface)}
+.profile-photo-add .ms{font-size:13px}
+.profile-head-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.profile-head-name{font-size:1.25rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.profile-head-progress{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .profile-subtiles{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:2px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .profile-subtile{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;border:2px solid var(--border);border-radius:14px;padding:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--surface) 92%,var(--rgb-r)) 0 var(--rgb-r-share),color-mix(in srgb,var(--surface) 92%,var(--rgb-g)) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),color-mix(in srgb,var(--surface) 92%,var(--rgb-b)) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
 .profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0}
@@ -2280,6 +2291,51 @@ function wireProfileScoreScroll(root){
   });
   syncAutoUi();startAuto();
 }
+/* Profile photo upload: tap the circle in the Current Profile header.
+   The button lives inside <summary>, so its click must not toggle the
+   tile; it opens a hidden file input placed outside the summary.
+   The image is center-cropped square and downscaled to 256px JPEG
+   before storing in prefs.profilePhoto (private-synced with prefs,
+   never part of the public profile). */
+function wireProfilePhoto(root){
+  if(!root||!root.querySelector)return;
+  var btn=root.querySelector('[data-profile-photo]'),input=root.querySelector('#profile-photo-file');
+  if(btn&&input){
+    btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();input.click()});
+    input.addEventListener('click',function(e){e.stopPropagation()});
+    input.addEventListener('change',function(){
+      var f=input.files&&input.files[0];input.value='';
+      if(!f)return;
+      if(!/^image\//.test(f.type||'')){alert('Please choose an image file.');return}
+      var url=URL.createObjectURL(f),img=new Image();
+      img.onload=function(){
+        try{
+          var side=Math.min(img.naturalWidth,img.naturalHeight);
+          var canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+          canvas.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,256,256);
+          if(typeof prefs!=='undefined'&&prefs){
+            prefs.profilePhoto=canvas.toDataURL('image/jpeg',0.85);
+            if(typeof savePrefs==='function')savePrefs();
+            if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+          }
+          URL.revokeObjectURL(url);
+          if(typeof render==='function')render();
+        }catch(err){URL.revokeObjectURL(url);alert('That photo could not be read. Try another image.')}
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);alert('That photo could not be read. Try another image.')};
+      img.src=url;
+    });
+  }
+  var rm=root.querySelector('[data-profile-photo-remove]');
+  if(rm)rm.addEventListener('click',function(){
+    if(typeof prefs!=='undefined'&&prefs){
+      prefs.profilePhoto='';
+      if(typeof savePrefs==='function')savePrefs();
+      if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+    }
+    if(typeof render==='function')render();
+  });
+}
 function renderProfileCard(st,badges){
   var el=document.getElementById('profilecard');
   var wasOpen=!!(el.firstElementChild&&el.firstElementChild.open);
@@ -2331,13 +2387,33 @@ function renderProfileCard(st,badges){
   var autoScrollOn=!!(typeof prefs!=='undefined'&&prefs&&prefs.profileScoreAutoScroll);
   var autoScrollDir=(typeof prefs!=='undefined'&&prefs&&Number(prefs.profileScoreAutoDir)<0)?-1:1;
   function subtileHead(icon,title){return '<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">'+icon+'</span> '+title+'</h3><span class="secchev" aria-hidden="true">chevron_right</span></summary>'}
+  /* Simplified header: photo upload circle, display name only, and
+     "Progress: N% ★ score". Uploaded photo wins; otherwise the
+     signed-in account picture; viewing someone else shows neither. */
+  var viewingOther=typeof viewingProfile!=='undefined'&&!!viewingProfile;
+  var photoSrc='';
+  if(!viewingOther&&typeof prefs!=='undefined'&&prefs){
+    if(/^data:image\/(png|jpeg|webp|gif);base64,/.test(prefs.profilePhoto||''))photoSrc=prefs.profilePhoto;
+    else if(/^https:\/\//.test(prefs.picture||''))photoSrc=prefs.picture;
+  }
+  var photoInner=(photoSrc?'<img src="'+esc(photoSrc)+'" alt="" referrerpolicy="no-referrer">':'<span class="ms" aria-hidden="true">person</span>')
+    +(viewingOther?'':'<span class="profile-photo-add" aria-hidden="true"><span class="ms">add_a_photo</span></span>');
+  var photoHtml=viewingOther
+    ?'<span class="profile-photo" aria-hidden="true">'+photoInner+'</span>'
+    :'<button class="profile-photo" type="button" data-profile-photo aria-label="Upload profile photo" title="Upload profile photo">'+photoInner+'</button>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
-    +'<summary class="sechead"><h2><span class="ms" aria-hidden="true">badge</span> Current Profile <span class="muted" style="font-weight:400;font-size:14px">\u00b7 '+esc(whoName)+' \u00b7 Overall Progression '+ost.pct+'% \u00b7 \u2605 '+ost.score.toLocaleString()+'</span></h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +'<summary class="sechead"><span class="profile-head">'+photoHtml
+    +'<span class="profile-head-text"><span class="profile-head-name">'+esc(whoName)+'</span>'
+    +'<span class="profile-head-progress">Progress: '+ost.pct+'% \u2605 '+ost.score.toLocaleString()+'</span></span></span>'
+    +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +(viewingOther?'':'<input type="file" id="profile-photo-file" accept="image/*" hidden aria-label="Upload profile photo">')
     +'<div class="profile-subtiles">'
     +'<details class="profile-subtile profile-identity" data-profile-subtile="summary" aria-label="Profile summary"'+subtileOpen('summary')+'>'+subtileHead('person','Profile summary')
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
-    +scoreBasisHtml()+'</details>'
+    +scoreBasisHtml()
+    +((!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.profilePhoto)?'<p style="margin:10px 0 0"><button class="btn" type="button" data-profile-photo-remove>Remove photo</button></p>':'')
+    +'</details>'
     +'<details class="profile-subtile profile-scores-tile" data-profile-subtile="scores" aria-label="Progression scores"'+subtileOpen('scores')+'>'+subtileHead('trending_up','Progression scores')
     +'<div class="profile-auto-row"><label class="chk"><input type="checkbox" id="profile-score-auto"'+(autoScrollOn?' checked':'')+'> Auto-scroll</label>'
     +'<span class="profile-auto-dir" role="group" aria-label="Score scroll controls"><button class="btn iconbtn" type="button" data-profile-jump="home" aria-label="First score" title="Home"><span class="ms" aria-hidden="true">first_page</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="-1" aria-pressed="'+(autoScrollDir<0)+'" aria-label="Auto-scroll left" title="Auto-scroll left"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="btn iconbtn" type="button" data-profile-auto-dir="1" aria-pressed="'+(autoScrollDir>0)+'" aria-label="Auto-scroll right" title="Auto-scroll right"><span class="ms" aria-hidden="true">chevron_right</span></button><button class="btn iconbtn" type="button" data-profile-jump="end" aria-label="Last score" title="End"><span class="ms" aria-hidden="true">last_page</span></button></span>'
@@ -2353,6 +2429,7 @@ function renderProfileCard(st,badges){
     +'</details></div>'
     +'</details>';
   if(typeof wireProfileScoreScroll==='function')wireProfileScoreScroll(el);
+  if(typeof wireProfilePhoto==='function')wireProfilePhoto(el);
 }
 function renderBadges(badges){
   function card(b){return '<tr class="'+(b.earned?'earned':'locked')+'"><td class="bstate">'+(b.earned?'earned':'locked')+'</td><td class="bname">'+dimIcon(b.icon)+esc(b.name)+'</td><td class="bdesc">'+esc(b.desc)+'</td></tr>'}
@@ -4391,7 +4468,7 @@ var DEFAULT_CATALOGS=['star-wars','marvel','lord-of-the-rings','bible','lds-scri
 var DEFAULT_ORDER=['star-wars','marvel','lord-of-the-rings','bible','lds-scripture','harry-potter','blizzard','dc','star-trek','doctor-who','james-bond','disney','pixar','studio-ghibli','nintendo','final-fantasy','kingdom-hearts','anime-sagas','dune','narnia','percy-jackson','stephen-king','shakespeare','sherlock-holmes','classic-authors','psych','seinfeld','friends','x-files','national-parks','countries','us-states','classic-board-games','modern-board-games','catan','ticket-to-ride','radiohead','u2','beatles','led-zeppelin','pink-floyd','queen','david-bowie','bob-dylan','rolling-stones','michael-jackson','madonna','prince','metallica','nirvana','pearl-jam','coldplay','elton-john','abba','fleetwood-mac','ac-dc','foo-fighters','bach','handel','vivaldi','pachelbel','telemann','purcell','monteverdi','mozart','beethoven'];
 var ORDER_VERSION=4;
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:[],tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
