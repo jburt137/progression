@@ -309,13 +309,31 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     !tileHead.includes('Overall Progression'),
     'Current Profile header is photo + name + Progress % ★ score, no title or dots');
   assert(html.includes('function wireProfilePhoto') && html.includes('prefs.profilePhoto') &&
-    html.includes("canvas.toDataURL('image/jpeg',0.85)") && html.includes('data-profile-photo-remove'),
-    'profile photo uploads downscaled into prefs with a remove option');
+    html.includes("canvas.toDataURL('image/jpeg',0.87)") && html.includes('data-profile-photo-remove') &&
+    html.includes('function openProfilePhotoCropper') && html.includes('profile-crop-stage') &&
+    html.includes('data-crop-use') && html.includes('Choose another') &&
+    html.includes("addEventListener('pointermove'") && html.includes('lastPinch') &&
+    html.includes('id="profile-crop-zoom-range"'),
+    'profile photo cropper has drag pan, pinch/slider zoom, and saves downscaled into prefs');
+  {
+    const start=html.indexOf('function profileCropState');
+    const end=html.indexOf('function openProfilePhotoCropper',start);
+    const cropState=new Function(html.slice(start,end)+';return profileCropState;')();
+    assert.deepEqual(cropState(1200,800,1),{zoom:1,side:800,centerX:600,centerY:400,x:200,y:0},
+      'cropper starts centered on the largest square');
+    assert.deepEqual(cropState(1200,800,2,0,9999),{zoom:2,side:400,centerX:200,centerY:600,x:0,y:400},
+      'cropper zoom halves the crop and pan clamps inside the photo');
+    assert.equal(cropState(800,1200,99).zoom,4,'cropper zoom caps at 400%');
+    assert.equal(cropState(800,1200,0).side,800,'cropper zoom floors at 100%');
+  }
   let pPhoto=basePrefs();pPhoto.profilePhoto='data:image/jpeg;base64,AAAA';
   let hPhoto=runScore(pPhoto,[marvel2]);hPhoto.renderProfileCard(hPhoto.computeStats(),[]);
   assert(hPhoto.els.profilecard.innerHTML.includes('<img src="data:image/jpeg;base64,AAAA"') &&
-    hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-remove'),
-    'uploaded profile photo renders in the header circle');
+    hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-remove') &&
+    hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-crop') &&
+    hPhoto.els.profilecard.innerHTML.includes('Crop / zoom photo') &&
+    hPhoto.els.profilecard.innerHTML.includes('aria-label="Crop or change profile photo"'),
+    'uploaded profile photo renders with crop/change/remove options');
   assert(card.indexOf('Overall Progression') < card.indexOf('>Marvel<') || card.includes('<strong>Overall Progression</strong>'),
     'Overall Progression item on Current Profile');
   assert(card.includes('Movies 100%'),'category subscore chip follows inclusion');
