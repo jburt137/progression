@@ -283,7 +283,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .mascot-opt small{font-size:11px;font-weight:400;line-height:1.25;opacity:.85}
 .mascot-opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme='dark'] .mascot-opt[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
-.mascot-versions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mascot-versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:8px;margin-top:8px}
 .drawer button.mascot-version,.mascot-version{flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:12px;padding:8px;min-height:auto;height:auto;gap:4px}
 .mascot-version img{width:64px;height:64px;object-fit:contain;pointer-events:none}
 .mascot-version strong{font-size:13px;font-weight:700;line-height:1.25}
@@ -420,6 +420,18 @@ details.profile-exceptions[open]>summary .profile-exc-chev{transform:rotate(180d
 .davy-stat .score-track{margin-top:7px}
 .davy-stat .score-track>i{background:var(--score-color)}
 .davy-quest{margin:10px 0 0;overflow-wrap:anywhere}
+.davy-next-level{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:10px;border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:14px;background:color-mix(in srgb,var(--surface) 88%,var(--accent))}
+.davy-next-btn{width:72px;height:72px}
+.davy-next-btn .sk-img{opacity:.62;filter:saturate(.75)}
+.davy-next-main{flex:1 1 auto;min-width:0}
+.davy-next-title{font-weight:800;overflow-wrap:anywhere}
+.davy-next-meta{color:var(--dim);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.davy-costume-label{font-weight:700;font-size:13px;margin-top:8px}
+.davy-costumes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.davy-costumes .mascot-version{padding:6px 2px}
+.davy-costumes .mascot-version img{width:44px;height:44px}
+.davy-costumes .mascot-version strong{font-size:11px}
+@media (max-width:420px){.davy-costumes{grid-template-columns:repeat(2,1fr)}}
 .davy-note{margin:6px 0 0;font-size:12px}
 /* Davy Drop: near-fullscreen block-matching What's Next game. The
    header names the current item; blocks carry only color + shape. */
@@ -636,15 +648,18 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
             <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Star Knight Davy" title="Tap Davy to preview"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>
             <div>
               <strong>"Davy" Reactions</strong>
-              <div class="muted" style="font-size:12px">Pick a Davy, try reactions &amp; set header tap behavior. Every animation and sound works with both versions.</div>
+              <div class="muted" style="font-size:12px">Pick a Davy costume, try reactions &amp; set header tap behavior. Every animation and sound works with every costume.</div>
               <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-enabled" checked> Enable animations &amp; tap reactions</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-float" checked> Idle float</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-sound" checked> Tap sound</label>
             </div>
           </div>
-          <div class="mascot-versions" id="mascot-versions" role="group" aria-label="Davy version">
+          <div class="davy-costume-label">Davy costumes</div>
+          <div class="mascot-versions" id="mascot-versions" role="group" aria-label="Davy costume">
             <button class="btn mascot-version" type="button" data-mascot-version="knight" aria-pressed="true"><img src="star_knight_header.png" alt=""><strong>Star Knight Davy</strong></button>
             <button class="btn mascot-version" type="button" data-mascot-version="pirate" aria-pressed="false"><img src="pirate_davy.png" alt=""><strong>Pirate Davy</strong></button>
+            <button class="btn mascot-version" type="button" data-mascot-version="king" aria-pressed="false"><img src="king_davy.png" alt=""><strong>King Davy</strong></button>
+            <button class="btn mascot-version" type="button" data-mascot-version="music" aria-pressed="false"><img src="music_davy.png" alt=""><strong>Cool Guy Music Davy</strong></button>
           </div>
           <div class="mascot-grid" id="mascot-reactions">
             <button class="btn mascot-opt" type="button" data-mascot-anim="cycle" aria-pressed="false"><strong>Cycle All</strong><small>Plays each reaction in sequence</small></button>
@@ -1020,16 +1035,27 @@ function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCateg
    thresholds grow quadratically so early levels come fast and later
    ones stay meaningful. Everything recomputes from progress, so
    unchecking, sync, reset, and account switching just work. */
-/* Davy versions: same animations/sounds, different art. The choice
-   lives in prefs.mascotVersion ('knight' default, 'pirate') and
-   private-syncs with the rest of prefs. */
+/* Davy costumes: same animations/sounds, different art. The choice
+   lives in prefs.mascotVersion ('knight' default, 'pirate', 'king',
+   'music') and private-syncs with the rest of prefs. All costumes
+   share the .sk-img animation classes, so hop/swing/spin/wiggle/boop
+   and idle float work on every one. */
 var DAVY_VERSIONS={
-  knight:{src:'star_knight_header.png',label:'Star Knight Davy'},
-  pirate:{src:'pirate_davy.png',label:'Pirate Davy'}
+  knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight'},
+  pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate'},
+  king:{src:'king_davy.png',label:'King Davy',short:'King'},
+  music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music'}
 };
-function davyVersion(){return (typeof prefs!=='undefined'&&prefs&&prefs.mascotVersion==='pirate')?'pirate':'knight'}
+function davyVersion(){var v=(typeof prefs!=='undefined'&&prefs)?prefs.mascotVersion:null;return DAVY_VERSIONS[v]?v:'knight'}
 function davyImgSrc(){return DAVY_VERSIONS[davyVersion()].src}
 function davyImgLabel(){return DAVY_VERSIONS[davyVersion()].label}
+function davyCostumeButtonsHtml(){
+  var cur=davyVersion();
+  return Object.keys(DAVY_VERSIONS).map(function(id){
+    var v=DAVY_VERSIONS[id];
+    return '<button class="btn mascot-version" type="button" data-mascot-version="'+id+'" aria-pressed="'+(id===cur)+'" aria-label="Wear '+v.label+' costume" title="'+v.label+'"><img src="'+v.src+'" alt=""><strong>'+v.short+'</strong></button>';
+  }).join('');
+}
 var DAVY_STATS=[
   {id:'mind',name:'Mind',label:'Intelligence / Mana',icon:'auto_stories',channel:'rgb-b',
    cats:['books','comic-books','short-stories','scripture','plays'],
@@ -1080,7 +1106,11 @@ function davyCompanion(byCategory,totalScore,subitemCount){
   else if(weakest.xp>0&&strongest.xp<=weakest.xp*1.25)mood='In harmony - books, screen, and music in balance';
   else mood=strongest.mood+' - '+strongest.source.toLowerCase()+' is feeding Davy most';
   var itemsToLevel=Math.max(1,Math.ceil(lv.toNext/10));
+  var nextTitleLevel=null;
+  [3,5,8,12,18,25].forEach(function(t){if(nextTitleLevel===null&&lv.level<t)nextTitleLevel=t});
   return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,weakest:weakest.id,
+    nextLevel:lv.level+1,nextLevelTitle:davyTitle(lv.level+1),
+    nextTitleLevel:nextTitleLevel,nextTitle:nextTitleLevel?davyTitle(nextTitleLevel):null,
     toNext:lv.toNext,itemsToLevel:itemsToLevel,mood:mood,stats:stats,
     quest:'Next quest: '+weakest.quest+' to grow '+weakest.name+
       ' (about '+itemsToLevel+' more completion'+(itemsToLevel===1?'':'s')+
@@ -2868,6 +2898,14 @@ function renderProfileCard(st,badges){
     +'<div class="davy-mood">'+esc(davy.mood)+'</div>'
     +scoreBar(davy.pct)
     +'<div class="davy-xp-meta">'+davy.xp.toLocaleString()+' XP · '+davy.toNext.toLocaleString()+' XP to Level '+(davy.level+1)+'</div></div></div>'
+    +'<div class="davy-next-level" aria-label="Next level preview">'
+    +'<button class="sk-btn davy-next-btn'+davyFloat+'" type="button" data-davy-next-preview aria-label="Preview Level '+(davy.level+1)+' Davy" title="Tap to preview next level Davy"><img class="sk-img" src="'+davyImgSrc()+'" alt="'+davyImgLabel()+'"></button>'
+    +'<div class="davy-next-main"><div class="davy-next-title">Next level preview: Level '+(davy.level+1)+' \u00b7 '+esc(davy.nextLevelTitle||davy.title)+'</div>'
+    +'<div class="davy-next-meta">'+davy.toNext.toLocaleString()+' XP to go (about '+davy.itemsToLevel+' more completion'+(davy.itemsToLevel===1?'':'s')+').'
+    +(davy.nextTitle&&davy.nextTitle!==davy.title?' New title ahead: '+esc(davy.nextTitle)+' at Level '+davy.nextTitleLevel+'.':'')
+    +' Tap preview Davy to try his animations.</div>'
+    +(viewingOther?'':'<div class="davy-costume-label">Davy costumes</div><div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml()+'</div>')
+    +'</div></div>'
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
     +nextPinHtml
@@ -5557,7 +5595,7 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       if(img){img.src=src;img.alt=label}
       b.setAttribute('aria-label',(b===previewBtn?'Preview ':'')+label);
     });
-    document.querySelectorAll('[data-davy-companion] img').forEach(function(img){img.src=src;img.alt=label});
+    document.querySelectorAll('[data-davy-companion] img,[data-davy-next-preview] img').forEach(function(img){img.src=src;img.alt=label});
     document.querySelectorAll('[data-mascot-version]').forEach(function(b){
       b.setAttribute('aria-pressed',String(b.dataset.mascotVersion===davyVersion()));
     });
@@ -5700,11 +5738,11 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
   /* Davy companion button is re-rendered with the profile card, so its
      tap is delegated; it plays the same selected reaction + sound. */
   if(document.addEventListener)document.addEventListener('pointerdown',function(ev){
-    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion]');
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion],[data-davy-next-preview]');
     if(b)playSelected(b);
   });
   if(document.addEventListener)document.addEventListener('animationend',function(ev){
-    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion]');
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion],[data-davy-next-preview]');
     if(b&&ev.animationName&&ev.animationName!=='sk-float'&&b.classList){
       anims.forEach(function(a){b.classList.remove(a)});
     }
@@ -5763,16 +5801,20 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       triggerAnim(previewBtn,toPlay);
     });
   }
-  if(versionGrid){
-    versionGrid.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest&&ev.target.closest('[data-mascot-version]');
-      if(!b)return;
-      prefs.mascotVersion=(b.dataset.mascotVersion==='pirate')?'pirate':'knight';
-      savePrefs();if(window.pushPrivate)pushPrivate();
-      applyMascotVersion();applyMascotState();
-      playSelected(previewBtn); /* preview current animation on the new Davy */
-    });
-  }
+  /* Costume buttons live in Settings and in the Davy companion
+     next-level preview, so selection is delegated document-wide. */
+  if(document.addEventListener)document.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-mascot-version]');
+    if(!b||!DAVY_VERSIONS[b.dataset.mascotVersion])return;
+    prefs.mascotVersion=b.dataset.mascotVersion;
+    savePrefs();if(window.pushPrivate)pushPrivate();
+    applyMascotVersion();applyMascotState();
+    /* preview the current animation on the new costume everywhere */
+    var companion=document.querySelector('[data-davy-companion]');
+    var nextPreview=document.querySelector('[data-davy-next-preview]');
+    playSelected(companion||previewBtn);
+    if(companion&&previewBtn){var active=prefs.mascotAnim||'anim-boop';var cls=(active!=='cycle'&&anims.indexOf(active)!==-1)?active:'anim-boop';triggerAnim(previewBtn,cls);if(nextPreview)triggerAnim(nextPreview,cls)}
+  });
   window.applyMascotVersion=applyMascotVersion;
   applyMascotVersion();
   syncButtons();
