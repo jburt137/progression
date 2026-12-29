@@ -99,7 +99,8 @@ assert(html.includes('Material+Symbols+Rounded') && html.includes('border-radius
 assert(html.includes('id="headerMascot"') && html.includes('star_knight_header.png') && html.includes('id="mascot-reactions"') && html.includes('id="pref-mascot-enabled"'), 'Star Knight Davy header mascot, Appearance reaction buttons, and interactivity toggle present');
 assert(html.includes('id="pref-mascot-sound"') && html.includes('Tap sound') && html.includes('mascotSound') && html.includes('playDavySound') && html.includes('AudioContext'), 'Davy tap sound synth with Settings toggle (default on)');
 assert(!html.includes('Dave') && html.includes('"Davy" Reactions') && html.includes('Tap Davy'), 'mascot renamed Dave -> Davy everywhere user-facing');
-assert(html.includes('id="mascot-versions"') && html.includes('data-mascot-version="knight"') && html.includes('data-mascot-version="pirate"') && html.includes('pirate_davy.png') && html.includes('Pirate Davy') && html.includes('mascotVersion') && html.includes('davyImgSrc()') && html.includes('applyMascotVersion'), 'Pirate Davy version picker alongside Star Knight, choice in prefs');
+assert(html.includes('id="mascot-versions"') && ['knight','pirate','king','music'].every(v=>html.includes('data-mascot-version="'+v+'"')) && html.includes('pirate_davy.png') && html.includes('king_davy.png') && html.includes('music_davy.png') && html.includes('Pirate Davy') && html.includes('King Davy') && html.includes('Cool Guy Music Davy') && html.includes('Davy costumes') && html.includes('mascotVersion') && html.includes('davyImgSrc()') && html.includes('applyMascotVersion') && html.includes('davyCostumeButtonsHtml'), 'Davy costume picker: Star Knight, Pirate, King, Cool Guy Music, choice in prefs');
+assert(html.includes('Next level preview') && html.includes('data-davy-next-preview') && html.includes('nextLevelTitle') && html.includes('davy-costumes'), 'Davy companion shows next-level preview with costume options');
 assert(['anim-hop','anim-swing','anim-spin','anim-wiggle','anim-boop'].every(a=>html.includes('data-mascot-anim="'+a+'"')&&html.includes('.'+a+' .sk-img')), 'all five Davy animations apply to whichever version is picked (shared sk-img classes)');
 assert((html.match(/data-mascot-sound-anim=/g)||[]).length===15 && html.includes('id="pref-mascot-sound-random"') && html.includes('Random rotation') && html.includes('mascotSounds') && html.includes('mascotSoundRandom') && html.includes('chooseSound'), 'three checkbox sounds per animation plus random rotation option');
 assert(['boing','sparkle-hop','double-bounce','whoosh','heroic-slash','shing','arpeggio','twirl','star-chime','wobble','giggle-wobble','bubble-wiggle','boop','pop','squeak'].every(id=>html.includes('value="'+id+'"')), 'all 15 Davy sound variants present');
@@ -376,12 +377,17 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert.equal(davy1.xp,557,'total XP is score/10 plus sub-item bonus');
   assert(davy1.level>1 && davy1.toNext>0 && davy1.quest.includes('grow Rhythm'),
     'level, XP-to-next, and weakest-stat quest');
+  assert.equal(davy0.nextLevel,2,'next level preview is level+1');
+  assert(davy0.nextLevelTitle && davy0.nextTitleLevel===3 && davy0.nextTitle==='Page Squire',
+    'next title milestone previewed (Page Squire at Level 3)');
   assert(card.includes('Davy companion') && card.includes('data-davy-companion') &&
     card.includes('Mind Level') && card.includes('Heart Level') && card.includes('Rhythm Level') &&
     !card.includes(' Lv ') &&
     card.includes('Intelligence / Mana') && card.includes('Stamina / Story') &&
     card.includes('Speed / Mood') && card.includes('Next quest:') &&
-    html.includes("closest('[data-davy-companion]')") && html.includes('playSelected(b)'),
+    card.includes('Next level preview: Level') && card.includes('data-davy-next-preview') &&
+    ['knight','pirate','king','music'].every(v=>card.includes('data-mascot-version="'+v+'"')) &&
+    html.includes("closest('[data-davy-companion],[data-davy-next-preview]')") && html.includes('playSelected(b)'),
     'Davy companion subtile renders stats/quest and tap plays Davy reaction');
   // Davy Drop: pool is next-in-order from started lists plus wildcards,
   // snoozed excluded, time filter and weakest-stat weighting apply.
