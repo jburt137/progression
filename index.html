@@ -901,9 +901,10 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">person</span> Profile &amp; Recovery</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Name &amp; location for your summary card.</p>
     <div class="profilegrid">
-      <label>Name<input type="text" id="p-name" maxlength="40" placeholder="e.g. Bookwyrm" autocomplete="off"></label>
+      <label>Display name<input type="text" id="p-name" maxlength="40" placeholder="e.g. Bookwyrm" autocomplete="off"></label>
       <label>City<input type="text" id="p-city" maxlength="60" placeholder="e.g. Kent" autocomplete="off"></label>
       <label>Region / Country<input type="text" id="p-region" maxlength="60" placeholder="e.g. WA, USA" autocomplete="off"></label>
+      <div class="profileclear"><button class="btn" id="p-random-name" type="button"><span class="ms" aria-hidden="true">casino</span> Generate new random name</button> <span class="muted">Don’t like your display name? Generate a new random one.</span></div>
       <div class="profileclear"><button class="btn" id="p-update-name" type="button"><span class="ms" aria-hidden="true">save</span> Save profile updates</button> <span class="muted" id="p-msg" role="status"></span></div>
     </div>
     <div class="consent">
@@ -969,7 +970,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <p><strong>Sync not working?</strong> Sign in (Only Me is fine, it syncs privately), then Sync now.</p>
     <p><strong>Progress missing?</strong> Check you are signed in to the same account. Try Reset &amp; Restore Options, Restore local/cloud backup.</p>
     <p><strong>Groups?</strong> Private groups need sign-in. Owner approves join requests in Manage Groups.</p>
-    <p><strong>Sharing?</strong> Only Me (the default) signs in and syncs privately without sharing. Private Groups shares name and progress with your groups. Community shows name and progress to all users. Anonymous explorer is only for Only Me: if you have no display name, choosing Private Groups or Community gives you a random display name (like Superb Salmon) that you can change later. Switching back to Only Me or Private Groups removes your profile from Community.</p>
+    <p><strong>Sharing?</strong> Only Me (the default) signs in and syncs privately without sharing. Private Groups shares name and progress with your groups. Community shows name and progress to all users. Anonymous explorer is only for Only Me: if you have no display name, choosing Private Groups or Community gives you a random display name (like Superb Salmon). Don’t like it? Hit Generate new random name in the Edit profile menu (Profile &amp; Recovery). Switching back to Only Me or Private Groups removes your profile from Community.</p>
     <h3>Submit a Help Ticket</h3><style>#help-profile-id,#help-name,#help-email,#help-body{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px}</style>
     <label>Profile ID (required)<input type="text" id="help-profile-id" required></label>
     <label>Display name (required)<input type="text" id="help-name" required></label>
@@ -5698,6 +5699,23 @@ document.getElementById('p-update-name').addEventListener('click',function(){
   if(profile.storeInfo)submitProfileToCloud(false);
   });
 });
+/* Display name random generator in the Edit profile menu
+   (Profile & Recovery), for anyone who does not like the random name
+   they were given when joining Groups/Community. Applies right away
+   through profileChanged, so private sync / Community auto-sync and
+   the header/groups update like typing a new name would. */
+document.getElementById('p-random-name').addEventListener('click',function(){
+  if(typeof viewingProfile!=='undefined'&&viewingProfile){
+    document.getElementById('p-msg').textContent='Viewing another profile (read-only) - return to your profile to change your display name.';
+    return;
+  }
+  var taken=takenDisplayNames();
+  if(profile.name)taken[String(profile.name).trim().toLowerCase()]=true;
+  var name=randomDisplayName(taken);
+  pName.value=name;
+  profileChanged();
+  document.getElementById('p-msg').textContent='Display name changed to '+name+'. Don’t like it? Hit Generate new random name again.';
+});
 document.getElementById('p-remove-progress').addEventListener('click',function(){
   var n=Object.keys(progress).filter(function(k){return progress[k]}).length;
   confirmDanger('Remove progress?','This will remove all '+n+' checked entries and their dates from this browser. Current state is saved as local backup first.','Remove progress',function(){
@@ -5866,7 +5884,7 @@ function promptAnonymousSharingName(scope,onConfirm){
       +'<h3 style="margin:0 0 8px">'+(isCommunity?'Join Community?':'Share with Private Groups?')+'</h3>'
       +'<p class="muted" style="margin:0 0 8px">Anonymous explorer is only for Only Me. You do not have a display name yet, so you will be given a random display name:</p>'
       +'<p id="random-name-value" style="margin:0 0 8px;font-size:22px;font-weight:700"></p>'
-      +'<p class="muted" style="margin:0 0 16px">Your name and progress will show '+(isCommunity?'in Community':'to your private groups')+'. You can change your display name later in Profile &amp; Recovery.</p>'
+      +'<p class="muted" style="margin:0 0 16px">Your name and progress will show '+(isCommunity?'in Community':'to your private groups')+'. Don’t like it? Try another now, or hit Generate new random name in the Edit profile menu (Profile &amp; Recovery) later.</p>'
       +'<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" type="button" id="random-name-cancel">Cancel</button>'
       +'<button class="btn" type="button" id="random-name-again">Try another</button>'
       +'<button class="btn" type="button" id="random-name-yes">'+(isCommunity?'Join Community':'Share with Groups')+'</button></div></div>';
