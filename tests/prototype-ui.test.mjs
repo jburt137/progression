@@ -124,9 +124,10 @@ assert(html.includes('--text:#10325c') && html.includes('--dim:#3d628c'), 'light
 assert(html.includes('id="pref-show-empty-lists"') && html.includes('Show empty lists / sublists (e.g. Marvel Short Stories)'), 'show empty lists toggle present');
 assert(html.includes('id="pref-albums-by-song"') && html.includes('Albums by song'), 'albums by song toggle present');
 assert(html.includes('id="pref-books-by-chapter"') && html.includes('Books by chapter'), 'books by chapter toggle present');
+assert(html.includes('id="pref-tv-by-episode"') && html.includes('TV / Streaming by episode'), 'tv by episode toggle present');
 assert(html.includes('data-sublist=') && html.includes('data-join-lists='), 'per-list sublist checkboxes and join select present');
 assert(html.includes('Joined: Timeline (Movies, TV / Streaming, Books, Comics / Graphic Novels, Short Stories)'), 'timeline template is the default joined option');
-assert(html.includes('hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false'), 'sublist prefs default off/all-on');
+assert(html.includes('hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false'), 'sublist prefs default off/all-on');
 {
   const start = html.indexOf('function catalogEntryCount');
   const end = html.indexOf('function save(){', start);
