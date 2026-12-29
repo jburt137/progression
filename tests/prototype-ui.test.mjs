@@ -345,6 +345,14 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     'Current Profile starts expanded on startup');
   assert(card.includes('data-profile-subtile="davy" aria-label="Davy companion">'),
     'Davy companion tile is visible but collapsed on startup');
+  assert(card.includes('data-profile-subtile="summary" aria-label="Profile summary">') &&
+    card.includes('data-profile-subtile="scores" aria-label="Progression scores">'),
+    'Profile summary and Progression scores also start collapsed inside the expanded profile');
+  assert(html.includes('renderProfileCard._profileStartupOpen') &&
+    html.includes('renderProfileCard._subtileStartupClosed') &&
+    html.includes("addEventListener('pageshow'") &&
+    html.includes('render();\nif(window.placeTiles)placeTiles();'),
+    'startup-expanded profile is an explicit guard held through async renders and bfcache restore, not DOM wasOpen alone');
   assert(card.includes('profile-subtile profile-identity') && card.includes('profile-scores-tile') &&
     !card.includes('Category subscores') && !card.includes('Totals &amp; badges'),
     'Category subscores and Totals & badges are opt-in, absent by default');
@@ -355,7 +363,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('Category subscores and Totals &amp; badges are off by default; check them here to add them') &&
     html.includes('prefs.profileSubtileVisible') && html.includes('function syncProfileTileOptions') &&
     html.split('profileSubtileVisible:{categories:false,totals:false}').length-1===2 &&
-    html.includes("if(inner&&t[0]!=='current-profile')inner.open=false"),
+    html.includes("if(typeof renderProfileCard==='function'&&renderProfileCard._profileStartupOpen)inner.open=true"),
     'Settings Profile Tiles options add Category/Totals (off by default); placeTiles keeps profile expanded');
   {
     let pTiles=basePrefs();pTiles.profileSubtileVisible={categories:true,totals:true};
