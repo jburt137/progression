@@ -180,6 +180,22 @@ const trek = { id: 'star-trek', name: 'Star Trek', dimensions: [
     'episode numbering and specials labeled');
   assert(rendered.includes('1 / 3') && rendered.includes('checked'), 'episode progress counted');
   assert(rendered.includes('>TVmaze</a>'), 'TVmaze credit link shown');
+  // Season select-all: one checkbox per season group; partial season is
+  // indeterminate, untouched season unchecked, full season checked.
+  assert.equal((rendered.match(/data-season-all=/g) || []).length, 2,
+    'one select-all checkbox per season');
+  assert(rendered.includes('data-season="1"  data-indeterminate="1"') &&
+    rendered.includes('aria-label="Select all Season 1 episodes"'),
+    'partial season select-all is indeterminate');
+  assert(rendered.includes('data-season="3"  aria-label="Select all Season 3 episodes"'),
+    'untouched season select-all unchecked');
+  const hFull = runClient({ tvByEpisode: true }, { 'x/tv/y/s1e1-a': 1 }, {});
+  assert(hFull.tvEpisodesBodyHtml('x/tv/y', { episodes: [
+    { id: 's1e1-a', title: 'A', season: 1, number: 1, airdate: '2000-01-01' },
+  ] }).includes('data-season="1" checked'), 'full season select-all checked');
+  assert(html.includes("seasonAll.closest('[data-season-group]')") &&
+    html.includes("group.querySelectorAll('input[type=checkbox][data-k]')"),
+    'season checkbox toggles only its season group episodes');
   assert.deepEqual(h.tvParseShow('Daredevil S1'), { query: 'Daredevil', season: 1 });
 }
 
