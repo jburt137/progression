@@ -658,7 +658,7 @@ body.davy-drop-open{overflow:hidden}
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.11 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.12 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -1696,7 +1696,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v7'; /* v7: drop not-founds cached before plain albums got an Apple Music fallback (Armstrong Greatest Hits stuck on Could not load); v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
-var MB_USER_AGENT='Progression/0.1.11 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.12 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=60*60*1000; /* constituent-only fallback retries within the hour, not next day */
@@ -2531,11 +2531,13 @@ function mbSongsBodyHtml(base,cached,kind){
    API key, data CC BY-SA 4.0 -- credited with a link below), via
    /api/tvmaze, direct from the browser as fallback (TVmaze is
    CORS-enabled). Mirrors functions/api/tvmaze.js matching: exact
-   title, or pre-colon title + exact premiere year ("Star Trek: The
-   Original Series" -> TVmaze "Star Trek", 1966); season entries get
+   title, or colon-part / title-prefix variant + exact premiere
+   year ("Star Trek: The Original Series" -> TVmaze "Star Trek",
+   1966; "Star Wars: Droids" -> its longer TVmaze title, 1985),
+   with variant searches on a miss; season entries get
    only that season. Cached locally a week (ongoing shows gain
    episodes); checking episodes uses catalog/dimension/entry/episode. */
-var TV_CACHE_KEY='progression-tvmaze-episodes-v1';
+var TV_CACHE_KEY='progression-tvmaze-episodes-v2';
 var TV_CACHE_TTL_MS=7*24*60*60*1000;
 var TV_NOT_FOUND_TTL_MS=24*60*60*1000;
 var tvCache=null;
@@ -2547,15 +2549,27 @@ function tvParseShow(title){
   text=text.replace(/\s*\((?:tv|\d{4}(?:\s*[\u2013\u2014-]\s*\d{4})?)\)\s*$/i,'').trim();
   return {query:text,season:season};
 }
+function tvSearchVariants(query){
+  var text=String(query||'').trim(),parts=text.split(':');
+  var variants=[text,text.replace(/:/g,' ').replace(/\s+/g,' ').trim()];
+  if(parts.length>1){variants.push(parts.slice(1).join(':').trim());variants.push(parts[0].trim())}
+  return variants.filter(function(v,i){return v&&variants.indexOf(v)===i});
+}
 function tvPickShow(results,query,year){
   var wanted=mbNormalizeTitle(query),preColon=mbNormalizeTitle(String(query).split(':')[0]);
+  var postColon=String(query).indexOf(':')>=0?mbNormalizeTitle(String(query).split(':').slice(1).join(':')):'';
   var wantedYear=Number(year)||null,best=null;
   (results||[]).forEach(function(r){
     var show=r&&r.show;if(!show||!show.id||!show.name)return;
     var name=mbNormalizeTitle(show.name);
     var premiereYear=Number(String(show.premiered||'').slice(0,4))||null,score=-1;
-    if(name===wanted)score=100+(premiereYear===wantedYear?10:0);
-    else if(preColon&&name===preColon&&wantedYear&&premiereYear===wantedYear)score=90;
+    var yearOk=wantedYear&&premiereYear===wantedYear;
+    if(name===wanted)score=100+(premiereYear===wantedYear?10:
+      wantedYear&&premiereYear?(premiereYear<wantedYear?-Math.min(wantedYear-premiereYear,50)/100:-1):0);
+    else if(preColon&&name===preColon&&yearOk)score=90;
+    else if(postColon&&name===postColon&&yearOk)score=88;
+    else if(yearOk&&name.indexOf(wanted+' ')===0)score=86;
+    else if(yearOk&&wanted.indexOf(name+' ')===0)score=84;
     else if(name===wanted.replace(/^the /,'')||'the '+name===wanted)score=80+(premiereYear===wantedYear?10:0);
     if(score<0)return;
     score+=Math.min(Number(r.score)||0,1);
@@ -2621,10 +2635,15 @@ function tvFetchEpisodes(title,year,opts){
   var proxyBase=opts.proxyBase!=null?opts.proxyBase:'/api/tvmaze';
   var parsed=tvParseShow(title);
   function direct(){
-    return fetchFn('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(parsed.query),{headers:{Accept:'application/json'}})
-      .then(function(res){if(!res.ok)throw new Error('TVmaze search '+res.status);return res.json()})
-      .then(function(results){
-        var show=tvPickShow(results,parsed.query,year);
+    var variants=tvSearchVariants(parsed.query);
+    function searchFrom(i){
+      if(i>=variants.length)return Promise.resolve(null);
+      return fetchFn('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(variants[i]),{headers:{Accept:'application/json'}})
+        .then(function(res){if(!res.ok)throw new Error('TVmaze search '+res.status);return res.json()})
+        .then(function(results){return tvPickShow(results,parsed.query,year)||searchFrom(i+1)});
+    }
+    return searchFrom(0)
+      .then(function(show){
         if(!show)return {notFound:true,episodes:[]};
         return fetchFn('https://api.tvmaze.com/shows/'+encodeURIComponent(show.id)+'/episodes?specials=1',{headers:{Accept:'application/json'}})
           .then(function(res){if(!res.ok)throw new Error('TVmaze episodes '+res.status);return res.json()})
@@ -2636,7 +2655,7 @@ function tvFetchEpisodes(title,year,opts){
       });
   }
   if(!proxyBase)return direct();
-  var url=proxyBase+'?show='+encodeURIComponent(title)+(year?'&year='+encodeURIComponent(year):'');
+  var url=proxyBase+'?show='+encodeURIComponent(title)+(year?'&year='+encodeURIComponent(year):'')+'&v=2';
   return fetchFn(url,{headers:{Accept:'application/json'}}).then(function(res){
     if(res.status===404)return {notFound:true,episodes:[]};
     if(!res.ok)throw new Error('proxy '+res.status);
@@ -7517,7 +7536,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.11-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.12-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;

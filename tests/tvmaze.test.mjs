@@ -4,7 +4,7 @@
 // Man Trap", plus "The Cage" as a season-1 special).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { onRequestGet, parseShowQuery, pickShow, normalizeEpisodes } from '../functions/api/tvmaze.js';
+import { onRequestGet, parseShowQuery, pickShow, searchVariants, normalizeEpisodes } from '../functions/api/tvmaze.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const env = { TVMAZE_MIN_INTERVAL_MS: 0 };
@@ -43,6 +43,38 @@ assert.equal(pickShow(trekSearch, 'Star Trek: The Original Series', 1987), null,
   'pre-colon match rejected when premiere year differs');
 assert.equal(pickShow(trekSearch, 'Star Trek: The Next Generation', 1987).id, 633);
 assert.equal(pickShow(trekSearch, 'Daredevil', 2016), null, 'no fuzzy substitution');
+
+// Droids/Ewoks: TVmaze titles differ from catalog titles (real listings).
+{
+  const droidsSearch = [
+    { score: 0.638, show: { id: 2269, name: 'LEGO Star Wars: Droid Tales', premiered: '2015-07-06' } },
+    { score: 0.53, show: { id: 5061,
+      name: 'Star Wars Droids The Adventures of R2-D2 and C-3P0', premiered: '1985-09-07' } },
+  ];
+  assert.equal(pickShow(droidsSearch, 'Star Wars: Droids', 1985).id, 5061,
+    'catalog title is a prefix of the longer TVmaze title, year exact');
+  assert.equal(pickShow(droidsSearch, 'Star Wars: Droids', 2015), null,
+    'prefix match rejected when premiere year differs');
+  const ewoksSearch = [
+    { score: 0.893, show: { id: 5062, name: 'Ewoks', premiered: '1985-09-07' } },
+  ];
+  assert.equal(pickShow(ewoksSearch, 'Star Wars: Ewoks', 1985).id, 5062,
+    'post-colon title + exact year');
+  assert.equal(pickShow(ewoksSearch, 'Star Wars: Ewoks', 1986), null,
+    'post-colon match rejected when premiere year differs');
+  assert.deepEqual(searchVariants('Star Wars: Ewoks'),
+    ['Star Wars: Ewoks', 'Star Wars Ewoks', 'Ewoks', 'Star Wars']);
+  assert.deepEqual(searchVariants('Daredevil'), ['Daredevil']);
+  // Exact title shared by two shows: closest premiere not after entry year.
+  const whoSearch = [
+    { score: 0.99, show: { id: 210, name: 'Doctor Who', premiered: '2005-03-26' } },
+    { score: 0.9, show: { id: 72724, name: 'Doctor Who', premiered: '2023-11-25' } },
+  ];
+  assert.equal(pickShow(whoSearch, 'Doctor Who', 2024).id, 72724,
+    '2024 season entry picks the 2023 Doctor Who');
+  assert.equal(pickShow(whoSearch, 'Doctor Who', 2021).id, 210,
+    '2021 series entry picks the 2005 Doctor Who');
+}
 
 // Clone Wars 2003 vs The Clone Wars 2008 are distinct exact matches.
 {
@@ -101,6 +133,29 @@ assert.equal(pickShow(trekSearch, 'Daredevil', 2016), null, 'no fuzzy substituti
   for (const c of calls)
     assert.match(c.headers['user-agent'], /^Progression\//, 'meaningful User-Agent sent');
   assert.ok(!('authorization' in calls[0].headers), 'no API key needed or sent');
+}
+
+// Proxy variant search: full-title search empty, post-colon search hits.
+{
+  const calls = [];
+  const ewoksEpisodes = [
+    { id: 1, name: 'The Cries of the Trees', season: 1, number: 1, type: 'regular', airdate: '1985-09-07' },
+  ];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    if (String(url).includes('/episodes'))
+      return { ok: true, status: 200, json: async () => ewoksEpisodes };
+    const q = decodeURIComponent(String(url).split('q=')[1]);
+    return { ok: true, status: 200, json: async () => (q === 'Ewoks'
+      ? [{ score: 0.893, show: { id: 5062, name: 'Ewoks', premiered: '1985-09-07',
+          url: 'https://www.tvmaze.com/shows/5062/ewoks' } }]
+      : []) };
+  };
+  const res = await onRequestGet(req('show=' + encodeURIComponent('Star Wars: Ewoks') + '&year=1985'));
+  assert.equal(res.status, 200, 'Ewoks found via variant search');
+  assert.equal((await body(res)).show, 'Ewoks');
+  assert.equal(calls.filter(u => u.includes('/search/shows')).length, 3,
+    'full, no-colon, then post-colon variant searched');
 }
 
 // Proxy validation / not-found / upstream failure.
@@ -215,6 +270,30 @@ const trek = { id: 'star-trek', name: 'Star Trek', dimensions: [
   assert.equal(calls.length, 2);
   const missing = await h.tvFetchEpisodes('Star Trek: Section 31', 2025, { fetchFn, proxyBase: '' });
   assert.equal(missing.notFound, true, 'film with no TVmaze series is not-found, not a wrong show');
+
+  // Client mirror: Droids longer TVmaze title, Ewoks variant search.
+  const swFetch = async url => {
+    const u = String(url);
+    if (u.includes('/episodes'))
+      return { ok: true, status: 200, json: async () => [
+        { id: 1, name: 'The White Witch', season: 1, number: 1, type: 'regular', airdate: '1985-09-07' },
+      ] };
+    const q = decodeURIComponent(u.split('q=')[1]);
+    const results = q === 'Ewoks'
+      ? [{ score: 0.893, show: { id: 5062, name: 'Ewoks', premiered: '1985-09-07' } }]
+      : q.includes('Droids')
+        ? [{ score: 0.53, show: { id: 5061,
+            name: 'Star Wars Droids The Adventures of R2-D2 and C-3P0', premiered: '1985-09-07' } }]
+        : [];
+    return { ok: true, status: 200, json: async () => results };
+  };
+  const droids = await h.tvFetchEpisodes('Star Wars: Droids', 1985, { fetchFn: swFetch, proxyBase: '' });
+  assert.equal(droids.showId, 5061, 'client picks Droids longer title');
+  assert.equal(droids.episodes[0].title, 'The White Witch');
+  const ewoks = await h.tvFetchEpisodes('Star Wars: Ewoks', 1985, { fetchFn: swFetch, proxyBase: '' });
+  assert.equal(ewoks.showId, 5062, 'client variant search finds Ewoks');
+  assert(html.includes("TV_CACHE_KEY='progression-tvmaze-episodes-v2'"),
+    'cache bumped so stuck not-found clears');
 }
 
 console.log('tvmaze.test.mjs ok');
