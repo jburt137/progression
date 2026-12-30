@@ -24,30 +24,30 @@ document.documentElement.setAttribute('data-theme',t)})();
 --xyellow:#c99300;--green:#1d7a3a;--radius:10px;--dot:rgba(16,50,92,.06);
 --shadow:4px 4px 0 rgba(16,50,92,.12);color-scheme:light}
 /* Dark trial (dev): Material Design 3 tokens, black shifted slightly
-   toward dark blue, with teal primary (TVmaze-like, per Jared).
+   toward darker blue, with deeper teal primary (TVmaze-like, per Jared).
    Surfaces lift only slightly from the background; borders carry the
    card separation. The red/green/blue RGB scheme is kept in dark mode
    too, in dark-readable shades. Non-RGB state colors stay
    colorblind-friendly, with labels, icons, shapes, and percentages. */
 :root[data-theme='dark']{
---md-background:#040a18;--md-surface:#071120;--md-surface-container-low:#09162a;
---md-surface-container:#0c1c34;--md-surface-container-high:#11263f;
---md-surface-container-highest:#18314f;--md-on-surface:#f8fafc;
---md-on-surface-variant:#b6c6d9;--md-primary:#2dd4bf;--md-on-primary:#04211d;
---md-primary-container:#0b3238;--md-on-primary-container:#99f6e4;
---md-secondary:#7dd3fc;--md-on-secondary:#082f49;--md-secondary-container:#0b2c42;
---md-on-secondary-container:#bae6fd;--md-tertiary:#fbbf24;--md-on-tertiary:#451a03;
+--md-background:#020712;--md-surface:#040d1a;--md-surface-container-low:#061222;
+--md-surface-container:#08182c;--md-surface-container-high:#0c213a;
+--md-surface-container-highest:#122c4a;--md-on-surface:#f8fafc;
+--md-on-surface-variant:#a9bccd;--md-primary:#14b8a6;--md-on-primary:#04211d;
+--md-primary-container:#082a30;--md-on-primary-container:#7dd3c8;
+--md-secondary:#2ea8e0;--md-on-secondary:#082f49;--md-secondary-container:#082238;
+--md-on-secondary-container:#a5d8f5;--md-tertiary:#fbbf24;--md-on-tertiary:#451a03;
 --md-tertiary-container:#2a1f05;--md-on-tertiary-container:#fde68a;
 --md-error:#ffb4ab;--md-on-error:#690005;--md-error-container:#471816;
---md-on-error-container:#ffdad6;--md-outline:#7d95ad;--md-outline-variant:#304866;
---md-success:#2dd4bf;--md-warning:#fbbf24;--md-info:#7dd3fc;
+--md-on-error-container:#ffdad6;--md-outline:#637d95;--md-outline-variant:#243d59;
+--md-success:#14b8a6;--md-warning:#fbbf24;--md-info:#2ea8e0;
 --bg:var(--md-background);--surface:var(--md-surface);
 --surface-2:var(--md-surface-container);--text:var(--md-on-surface);
 --dim:var(--md-on-surface-variant);--border:var(--md-outline-variant);
 --accent:var(--md-primary);--gold:var(--md-tertiary);--violet:#c4b5fd;
 --steel:var(--md-secondary);--xyellow:var(--md-warning);--green:var(--md-success);
---rgb-r:#ff453a;--rgb-g:#30d158;--rgb-b:#409cff;
---radius:16px;--dot:rgba(125,211,252,.035);
+--rgb-r:#ff453a;--rgb-g:#30d158;--rgb-b:#2f8cff;
+--radius:16px;--dot:rgba(46,168,224,.03);
 --shadow:0 2px 12px rgba(0,0,0,.65);color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background-color:var(--bg);color:var(--text);
@@ -642,7 +642,7 @@ body.davy-drop-open{overflow:hidden}
 :root[data-theme='dark'] .profile-subtile{border:1px solid var(--md-outline-variant);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 :root[data-theme='dark'] .rgb-r{--score-ink:#ff6961}
 :root[data-theme='dark'] .rgb-g{--score-ink:#4ade80}
-:root[data-theme='dark'] .rgb-b{--score-ink:#64a8ff}
+:root[data-theme='dark'] .rgb-b{--score-ink:#4d9fff}
 :root[data-theme='dark'] .rgb-none{--score-ink:#cbd5e1}
 :root[data-theme='dark'] .score-track{background:rgba(255,255,255,.14)}
 @media (max-width:560px){.profile-subtile{padding:10px}.cardstats.profile-scores>.score-card{flex-basis:min(11rem,76%)}.cardstats.profile-scores>.score-card.overall{flex-basis:min(12rem,82%)}.score-pct{font-size:1.85rem}}
@@ -688,7 +688,7 @@ body.davy-drop-open{overflow:hidden}
 :root[data-theme='dark'] .dd-c1{background:linear-gradient(150deg,#fcd34d,#d97706);color:#451a03}
 :root[data-theme='dark'] .dd-c2{background:linear-gradient(150deg,#fde68a,#f59e0b);color:#451a03}
 :root[data-theme='dark'] .dd-c3{background:linear-gradient(150deg,#5eead4,#0f766e);color:#04211d}
-:root[data-theme='dark'] .dd-c4{background:linear-gradient(150deg,#7dd3fc,#0284c7);color:#082f49}
+:root[data-theme='dark'] .dd-c4{background:linear-gradient(150deg,#2ea8e0,#0369a1);color:#082f49}
 :root[data-theme='dark'] .dd-c5{background:linear-gradient(150deg,#c4b5fd,#7c3aed);color:#2e1065}
 :root[data-theme='dark'] .dd-c6{background:linear-gradient(150deg,#f9a8d4,#db2777);color:#500724}
 :root[data-theme='dark'] .davy-drop-controls [data-drop-choice=yes]{background:var(--md-primary);color:var(--md-on-primary)}
@@ -701,12 +701,12 @@ body.davy-drop-open{overflow:hidden}
 :root[data-theme='dark'] #confirm-yes{background:var(--md-error-container)!important;border-color:var(--md-error)!important;color:var(--md-on-error-container)!important}
 :root[data-theme='dark'] label:has(#rgb-r)>span{background:#ff453a!important}
 :root[data-theme='dark'] label:has(#rgb-g)>span{background:#30d158!important}
-:root[data-theme='dark'] label:has(#rgb-b)>span{background:#409cff!important}
+:root[data-theme='dark'] label:has(#rgb-b)>span{background:#2f8cff!important}
 :root[data-theme='dark'] #rgb-r{accent-color:#ff453a!important}
 :root[data-theme='dark'] #rgb-g{accent-color:#30d158!important}
-:root[data-theme='dark'] #rgb-b{accent-color:#409cff!important}
+:root[data-theme='dark'] #rgb-b{accent-color:#2f8cff!important}
 :root[data-theme='dark'] .wordmark-o circle:first-of-type{fill:var(--md-surface-container);stroke:var(--md-outline)}
-:root[data-theme='dark'] .wordmark-o circle:nth-of-type(2){stroke:#409cff}
+:root[data-theme='dark'] .wordmark-o circle:nth-of-type(2){stroke:#2f8cff}
 :root[data-theme='dark'] .wordmark-o circle:nth-of-type(3){stroke:#30d158}
 :root[data-theme='dark'] .wordmark-o circle:nth-of-type(4){stroke:#ff453a}
 :root[data-theme='dark'] .wordmark-o path{stroke:#30d158}
@@ -1465,7 +1465,7 @@ function celebrateDavyLevelUp(info){
   wrap.id='davy-level-up';
   var confetti='';
   if(animationsOn&&!reducedMotion){
-    var colors=(typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark')?['#ff453a','#30d158','#409cff','#f07d18','#e8a400','#c4b5fd','#f9a8d4']:['#e23e2e','#f07d18','#e8a400','#1f9d4d','#1479c9','#7c3aed','#e5488c'];
+    var colors=(typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark')?['#ff453a','#30d158','#2f8cff','#f07d18','#e8a400','#c4b5fd','#f9a8d4']:['#e23e2e','#f07d18','#e8a400','#1f9d4d','#1479c9','#7c3aed','#e5488c'];
     for(var i=0;i<90;i++){
       confetti+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--c:'+colors[i%colors.length]
         +';--delay:'+(Math.random()*0.7).toFixed(2)+'s;--dur:'+(2.4+Math.random()*1.6).toFixed(2)
@@ -7636,7 +7636,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
 }
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
 function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
-function rgbColors(){var dark=typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark';return [{key:'rgbR',id:'rgb-r',color:dark?'#ff453a':'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:dark?'#30d158':'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:dark?'#409cff':'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
+function rgbColors(){var dark=typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark';return [{key:'rgbR',id:'rgb-r',color:dark?'#ff453a':'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:dark?'#30d158':'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:dark?'#2f8cff':'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
 function rgbSegs(prop){var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);if(!t)return '#94a3b8 0 100%';var st=0;return c.filter(function(x){return x.weight>0;}).map(function(x){var en=st+x.weight/t*100,seg=x[prop]+' '+st+'% '+en+'%';st=en;return seg;}).join(',');}
 function rgbRing(){return 'conic-gradient(from 210deg,'+rgbSegs('color')+')';}
 /* Publish slider proportions as CSS vars so Current Profile subtiles,
