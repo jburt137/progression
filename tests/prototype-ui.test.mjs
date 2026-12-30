@@ -57,6 +57,9 @@ assert(html.includes('id="pref-label-mode"'), 'label abbreviation toggle present
 
 // Tab bar: both arrows + position numbers.
 assert(html.includes('tabs-fade-arrow-left'), 'left tab arrow present');
+assert(html.includes('--scroller-fade:color-mix(in srgb,var(--surface) 72%,var(--surface-2))'), 'catalog scroller fade matches subtile surface');
+assert(html.includes('linear-gradient(270deg,transparent,var(--scroller-fade) 65%)') && html.includes('linear-gradient(90deg,transparent,var(--scroller-fade) 65%)'), 'scroller arrows fade to card surface, not page background');
+assert(!html.includes('transparent,var(--bg) 55%'), 'no black page-background scroller fade');
 assert(html.includes('id="tabs-position"'), 'tab position numbers present');
 
 // Current Profile shows selected lists only.
@@ -327,7 +330,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -644,6 +647,46 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('prefs.nextUp') && html.includes('prefs.nextSnoozed') &&
     html.includes('prefs.nextDownweighted') && html.includes('data-drop-choice="yes"'),
     'Davy Drop button, stacks, Next pin, snooze and downweight wiring');
+  // Davy Battle: underwater sea-creature duels — Yes wins & builds Next
+  // Choices, Maybe only = Tie, all No = Defeat; creatures also spectate.
+  // Battle randomness: shuffled draw varies and avoids last battle's set.
+  const battleCands=Array.from({length:16},(_,i)=>({key:'k'+i,title:'Item '+i}));
+  let seed=1;const stubRand=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  const draw1=h.davyBattleDraw(battleCands,8,[],stubRand).map(c=>c.key);
+  const draw2=h.davyBattleDraw(battleCands,8,draw1,stubRand).map(c=>c.key);
+  assert.equal(draw1.length,8,'battle draw fills roster');
+  assert(!draw2.some(k=>draw1.includes(k)),'consecutive battle draws avoid repeating the same choices');
+  const draw3=h.davyBattleDraw(battleCands,8,draw2,stubRand).map(c=>c.key);
+  assert(draw3.join()!==draw2.join(),'rematch draw differs from previous battle');
+  assert(html.includes('limit:24,depth:3') && html.includes('lastDavyBattleKeys'),
+    'battle draws from wider deeper pool and remembers last set');
+  const bChar0=h.davyBattleCharacter({weight:16},0);
+  const bChar20=h.davyBattleCharacter({weight:22},20);
+  assert.equal(bChar0.name,'Coral Fish','cell 0 maps to Coral Fish');
+  assert.equal(bChar0.stars,2,'star rank reflects candidate weight');
+  assert.deepEqual([bChar20.name,bChar20.stars,bChar20.row,bChar20.col],['Drift Jelly',3,2,0],
+    'cell 20 wraps species offset to Drift Jelly at row 2 col 0');
+  assert(h.davyBattleSpriteHtml(bChar0).includes('davy-battle-sprite') &&
+    h.davyBattleSpectatorsHtml([bChar0,bChar20]).includes('davy-battle-spectators') &&
+    h.davyBattleSeaSvg(true).includes('<svg'),
+    'Davy Battle renders sea-creature sprites, spectators, and underwater sea background');
+  assert.equal(h.davyBattleOutcome({yes:[{title:'A'}],maybe:[{title:'B'}],no:[{title:'C'}]}).result,'win',
+    'selecting at least one Yes means Davy wins');
+  assert.deepEqual(h.davyBattleOutcome({yes:[{title:'A'},{title:'D'}],maybe:[],no:[]}).choices.map(c=>c.title),
+    ['A','D'],'Yes characters represent next choices');
+  assert.equal(h.davyBattleOutcome({yes:[],maybe:[{title:'B'}],no:[{title:'C'}]}).result,'tie',
+    'selecting Maybes with no Yeses results in a tie');
+  assert.equal(h.davyBattleOutcome({yes:[],maybe:[],no:[{title:'C'},{title:'E'}]}).result,'defeat',
+    'selecting all Nos defeats Davy');
+  assert(card.includes('data-davy-battle-open') && card.includes('Play Davy Battle') &&
+    card.includes('id="davy-battle"') && html.includes('battle-creatures-sprites.png') &&
+    html.includes('function davyBattleChoose') &&
+    html.includes('function startDavyBattleMusic') && html.includes('function stopDavyBattleMusic') &&
+    html.includes('function playDavyBattleEndJingle') && html.includes('function playDavyBattleSfx') &&
+    html.includes('data-battle-music-toggle') &&
+    html.includes('data-battle-choice="yes"') && html.includes('data-battle-choice="maybe"') &&
+    html.includes('data-battle-choice="no"') && html.includes('#davy-battle{position:fixed;inset:8px;z-index:81'),
+    'Davy Battle button, sea-creature sprite sheet, battle music/SFX, overlay, and controls wired');
   // Davy Drop is block matching, not falling: near-fullscreen overlay,
   // header names the current item, blocks carry only color + shape.
   const ddStyles=Array.from({length:12},(_,i)=>h.davyDropBlockStyle(i));
@@ -1309,7 +1352,13 @@ assert(!html.includes('#14b8a6') && !html.includes('#2dd4bf') && !html.includes(
        html.includes('border-image:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%) 1'),
   'dark highlights are red/green/blue with no turquoise or yellow theme additions');
 assert(!html.includes('linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))') &&
-       (html.split('linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)').length-1)===3,
+       (html.split('linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)').length-1)===5,
   'RGB gradients stretch pure red/green/blue bands with narrow blends, not a rainbow');
+assert(html.includes("header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%) 1}") &&
+       html.includes('.bar>i{background:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)}') &&
+       !html.includes('#334f6d 0%,#38bdf8 45%,#34d399 75%,#f472b6 100%') &&
+       !html.includes('rgba(56,189,248,.55) 28%,rgba(52,211,153,.48) 50%,rgba(244,114,182,.5) 72%') &&
+       !html.includes('rgba(56,189,248,.1) 50%,rgba(244,114,182,.1)'),
+  'light mode header line, progress bar, and chip use red/green/blue, no cyan/pink bar gradient');
 assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}catch(e){}}"),
   'theme toggle repaints RGB-derived colors immediately');
