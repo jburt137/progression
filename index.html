@@ -268,14 +268,14 @@ table.badges tr.locked{color:var(--dim)}
 tr.earned .bstate{color:var(--green);font-weight:700}
 details{margin-top:6px}summary{cursor:pointer;color:var(--steel);min-height:1.5rem}
 .dicon{font-size:18px;vertical-align:middle;margin-right:6px;color:var(--steel)}
-header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,rgba(18,21,28,.12) 0%,rgba(56,189,248,.55) 28%,rgba(52,211,153,.48) 50%,rgba(244,114,182,.5) 72%,rgba(18,21,28,.12) 100%) 1}
+header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%) 1}
 .domain,section.dim,details.dim,.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),var(--shadow)}
 #theme-toggle,.domain button,.tabs button,.btn{box-shadow:none}
 #theme-toggle[aria-pressed=true],#details-toggle[aria-pressed=true],#columns-toggle[aria-pressed=true],.domain button[aria-selected=true],.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 #theme-toggle:hover,#details-toggle:hover,#columns-toggle:hover,.domain button:hover,.tabs button:hover{background:color-mix(in srgb,var(--text) 8%,var(--surface));border-color:var(--steel);box-shadow:0 1px 2px rgba(16,50,92,.12)}
 #theme-toggle[aria-pressed=true]:hover,#details-toggle[aria-pressed=true]:hover,#columns-toggle[aria-pressed=true]:hover,.domain button[aria-selected=true]:hover,.tabs button[aria-selected=true]:hover,.viewswitch button[aria-selected=true]:hover,.seg .btn[aria-pressed=true]:hover{background:color-mix(in srgb,#fff 10%,var(--accent));border-color:var(--accent);box-shadow:0 1px 3px rgba(16,50,92,.22)}
-.bar>i{background:linear-gradient(90deg,#334f6d 0%,#38bdf8 45%,#34d399 75%,#f472b6 100%)}
-.chip{border-color:rgba(59,91,124,.35);color:var(--text);background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(56,189,248,.1) 50%,rgba(244,114,182,.1))}
+.bar>i{background:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)}
+.chip{border-color:rgba(59,91,124,.35);color:var(--text);background:linear-gradient(135deg,rgba(255,255,255,.9),color-mix(in srgb,var(--surface) 90%,var(--rgb-b)) 50%,color-mix(in srgb,var(--surface) 90%,var(--rgb-r)))}
 :root[data-theme='dark'] header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%) 1;box-shadow:none}
 :root[data-theme='dark'] .domain,:root[data-theme='dark'] section.dim,:root[data-theme='dark'] details.dim,:root[data-theme='dark'] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),var(--shadow)}
 :root[data-theme='dark'] #theme-toggle,:root[data-theme='dark'] #details-toggle,:root[data-theme='dark'] #columns-toggle,:root[data-theme='dark'] .domain button,:root[data-theme='dark'] .tabs button,:root[data-theme='dark'] .btn{box-shadow:none}
