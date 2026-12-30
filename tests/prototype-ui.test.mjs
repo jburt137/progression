@@ -1171,3 +1171,42 @@ assert(html.includes('el.querySelectorAll(\'[data-onboarding-action="to-mark"]\'
   'both Next buttons enable/disable together with list selection');
 assert(html.includes('el.querySelectorAll(\'[data-onboarding-action="interests-next"]\')'),
   'both interests Next buttons enable/disable together');
+
+// My Catalogs is one large collapsible card (like List Controls /
+// My Groups) with the picker, selected catalog summary, find
+// controls, and item area as sub-tiles inside it.
+assert(html.includes('<details class="dim my-catalogs-card" id="my-catalogs-card" aria-label="My Catalogs" open>'),
+  'My Catalogs is a collapsible card, expanded by default');
+assert(html.includes('<summary class="sechead" id="lists-header" aria-expanded="true" aria-controls="my-catalogs-body">'),
+  'My Catalogs header keeps the lists-header id and aria-expanded');
+assert(!html.includes('<h2 id="lists-header"'), 'old loose My Catalogs heading is gone');
+{
+  const cardStart = html.indexOf('id="my-catalogs-card"');
+  const cardEnd = html.indexOf('<div id="main-tiles"></div>', cardStart);
+  const card = html.slice(cardStart, cardEnd);
+  for (const label of ['aria-label="Choose a catalog"', 'id="tabs"', 'id="tabs-expand"',
+                       'id="tabs-sort"', 'id="domains-btn"', 'id="tabs-position"',
+                       'Add more lists in Settings',
+                       'aria-label="Selected catalog"', 'id="mode-items"', 'id="mode-stats"',
+                       'id="share-open"', 'id="more-open"', 'id="summary"',
+                       'aria-label="Find items"', 'id="controls"', 'id="filter"', 'id="search"',
+                       'id="view-simple"', 'id="view-advanced"', 'id="details-toggle"',
+                       'aria-label="Catalog items"', 'id="dims"', 'id="stats-view"'])
+    assert(card.includes(label), `My Catalogs card contains ${label}`);
+  assert.equal((card.match(/class="catalog-subtile/g) || []).length, 4,
+    'My Catalogs card has four sub-tiles');
+  assert(card.indexOf('id="tabs"') < card.indexOf('id="mode-items"') &&
+         card.indexOf('id="summary"') < card.indexOf('id="controls"') &&
+         card.indexOf('id="controls"') < card.indexOf('id="dims"'),
+    'My Catalogs sub-tiles keep the existing order');
+}
+for (const label of ['function expandMyCatalogs()', 'function applyMyCatalogsPref()',
+                     'function syncMyCatalogsToggle()',
+                     "head.setAttribute('aria-expanded',String(!!card.open))",
+                     'myCatalogsOpen:true', 'prefs.myCatalogsOpen=!!card.open',
+                     'applyMyCatalogsPref();\n'])
+  assert(html.includes(label), `My Catalogs collapse wiring: ${label}`);
+assert((html.match(/expandMyCatalogs\(\);/g) || []).length >= 4,
+  'score card, onboarding finish, API add, and Davy Drop expand My Catalogs first');
+assert(html.includes('.catalog-subtile:has(>#controls[hidden]){display:none}'),
+  'find-items sub-tile hides itself in Stats view');
