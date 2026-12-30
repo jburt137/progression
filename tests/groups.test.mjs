@@ -20,6 +20,8 @@ import { onRequestGet as profilesGet } from '../functions/api/profiles.js';
 import { onRequestPost as helpTicketPost } from '../functions/api/help-ticket.js';
 import { onRequestPost as resetProfilePost } from '../functions/api/reset-profile.js';
 import { onRequestPost as restoreBackupPost } from '../functions/api/restore-backup.js';
+import { onRequestPost as backupProfilePost } from '../functions/api/backup-profile.js';
+import { onRequestPost as submitProfilePost } from '../functions/api/submit-profile.js';
 
 function makeD1(sqlite) {
   function wrapStmt(sql, params = []) {
@@ -609,5 +611,67 @@ for (const [fn, path] of [
   });
   assert.equal(res.status, 403, `wrong-user ${path} on D1-owned profile must be 403`);
 }
+
+// 14. backup-profile & submit-profile: CSRF 403, community-only scope, and D1 ownership.
+res = await backupProfilePost({
+  env: envWithGh,
+  request: req('https://example.test/api/backup-profile', {
+    method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'application/json' },
+    body: JSON.stringify({ profileId: 'alice-profile-uuid-0001' })
+  })
+});
+assert.equal(res.status, 403, 'cross-origin /api/backup-profile must be 403');
+
+res = await backupProfilePost({
+  env: envWithGh,
+  request: req('https://example.test/api/backup-profile', {
+    method: 'POST', headers: { origin: 'https://example.test', 'content-type': 'application/json' },
+    body: JSON.stringify({ profileId: 'alice-profile-uuid-0001' })
+  }, bobCookie)
+});
+assert.equal(res.status, 403, 'wrong-user /api/backup-profile on D1-owned profile must be 403');
+
+res = await submitProfilePost({
+  env: envWithGh,
+  request: req('https://example.test/api/submit-profile', {
+    method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'application/json' },
+    body: JSON.stringify({ consent: true, shareScope: 'community', profileId: 'alice-profile-uuid-0001', profile: { name: 'Alice' }, progress: [] })
+  })
+});
+assert.equal(res.status, 403, 'cross-origin /api/submit-profile must be 403');
+
+res = await submitProfilePost({
+  env: envWithGh,
+  request: req('https://example.test/api/submit-profile', {
+    method: 'POST', headers: { origin: 'https://example.test', 'content-type': 'application/json' },
+    body: JSON.stringify({ consent: true, shareScope: 'groups', profileId: 'alice-profile-uuid-0001', profile: { name: 'Alice' }, progress: [] })
+  }, aliceCookie)
+});
+assert.equal(res.status, 403, 'groups-only shareScope must not be submitted to public GitHub');
+
+res = await submitProfilePost({
+  env: envWithGh,
+  request: req('https://example.test/api/submit-profile', {
+    method: 'POST', headers: { origin: 'https://example.test', 'content-type': 'application/json' },
+    body: JSON.stringify({ consent: true, shareScope: 'community', profileId: 'alice-profile-uuid-0001', profile: { name: 'Alice' }, progress: [] })
+  }, bobCookie)
+});
+assert.equal(res.status, 403, 'wrong-user /api/submit-profile on D1-owned profile must be 403');
+
+// 15. /api/groups returns structured JSON 500 (not unhandled throw) when D1 schema is outdated.
+const staleDb = new DatabaseSync(':memory:');
+staleDb.exec('CREATE TABLE groups (group_id TEXT PRIMARY KEY, name TEXT NOT NULL)');
+const staleEnv = { DB: makeD1(staleDb), GOOGLE_CLIENT_SECRET: 'test-hmac-secret' };
+res = await groupsPost({
+  env: staleEnv,
+  request: req('https://example.test/api/groups', {
+    method: 'POST', headers: { origin: 'https://example.test', 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'create', name: 'Livi & Dad test grp', visibility: 'private', joinMode: 'approval' })
+  }, aliceCookie)
+});
+assert.equal(res.status, 500);
+out = await jsonBody(res);
+assert.equal(out.ok, false);
+assert.equal(out.code, 'db_schema_mismatch');
 
 console.log('SQLite additive migrations (0001->0005), auth metadata, help tickets, and security tests OK');
