@@ -1253,3 +1253,33 @@ assert(html.includes('function leaveAllGroups(btn){') &&
        html.includes("groupAction({action:'leave-all'},btn,'Left all groups.');") &&
        html.includes("'Leave all '+groupState.myGroups.length+' group(s)? You can Request to Join again later.'"),
   'leave-all confirmation and server action are shared by both buttons');
+
+// Dark mode trial: MD3 navy/teal tokens, colorblind-friendly mapping,
+// light mode untouched.
+assert(html.includes('--md-background:#07111f') && html.includes('--md-surface:#0d1b2e') &&
+       html.includes('--md-surface-container:#13263d') && html.includes('--md-primary:#2dd4bf') &&
+       html.includes('--md-on-primary:#04211d') && html.includes('--md-outline-variant:#35506e') &&
+       html.includes('--md-error:#ffb4ab'),
+  'dark mode uses MD3 navy surface and teal primary tokens');
+assert(html.includes('--bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:#10325c;--dim:#3d628c') &&
+       html.includes('--accent:#3b5b7c'),
+  'light mode palette is unchanged');
+assert(!html.includes('--bg:#070709') && !html.includes('#4b739c'),
+  'old near-black dark palette and scattered selected-state hex are gone');
+assert(html.includes("color:dark?'#fbbf24':'#ff3b30'") &&
+       html.includes("color:dark?'#2dd4bf':'#34c759'") &&
+       html.includes("color:dark?'#38bdf8':'#0a84ff'"),
+  'RGB sliders map to amber/teal/sky in dark mode, red/green/blue in light');
+assert(html.includes(":root[data-theme='dark'] .rgb-r{--score-ink:#fcd34d}") &&
+       html.includes(":root[data-theme='dark'] .rgb-g{--score-ink:#5eead4}") &&
+       html.includes(":root[data-theme='dark'] .rgb-b{--score-ink:#7dd3fc}"),
+  'dark score ink is amber/teal/sky, not red/green/blue');
+assert(html.includes('background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)') &&
+       html.includes("outline:3px solid var(--md-primary)"),
+  'dark selected states and focus rings use primary tokens');
+assert(html.includes("[data-drop-choice=yes]{background:var(--md-primary)") &&
+       html.includes("[data-drop-choice=maybe]{background:var(--md-tertiary)") &&
+       html.includes("[data-drop-choice=notnow]{background:var(--violet)"),
+  'Davy Drop choices avoid a red-vs-green distinction in dark mode');
+assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}catch(e){}}"),
+  'theme toggle repaints RGB-derived colors immediately');
