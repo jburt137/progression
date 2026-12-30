@@ -1210,3 +1210,29 @@ assert((html.match(/expandMyCatalogs\(\);/g) || []).length >= 4,
   'score card, onboarding finish, API add, and Davy Drop expand My Catalogs first');
 assert(html.includes('.catalog-subtile:has(>#controls[hidden]){display:none}'),
   'find-items sub-tile hides itself in Stats view');
+// Current Profile (and the other main-page tiles) stay OUTSIDE the
+// My Catalogs card: placeTiles anchors the top-tile container on the
+// card itself. Anchoring on #lists-header (now the card summary)
+// inserted the container inside the card, profile included.
+assert(html.includes("var catalogsCard=document.getElementById('my-catalogs-card');"),
+  'placeTiles anchors top tiles on the My Catalogs card');
+assert(html.includes('catalogsCard.parentNode.insertBefore(topEl,catalogsCard)'),
+  'top tiles are inserted before the My Catalogs card, not inside it');
+assert(!html.includes("var anchor=document.getElementById('lists-header')"),
+  'placeTiles no longer anchors on the lists-header summary');
+{
+  const cardStart = html.indexOf('id="my-catalogs-card"');
+  const cardEnd = html.indexOf('<div id="main-tiles"></div>', cardStart);
+  const card = html.slice(cardStart, cardEnd);
+  for (const outside of ['id="profilecard"', 'id="what-is-app-tile"',
+                         'id="onboarding-tile"', 'id="main-tiles-top"',
+                         'id="main-groups"', 'aria-label="Community"',
+                         'id="settings-list-controls"'])
+    assert(!card.includes(outside), `${outside} is not inside the My Catalogs card`);
+  assert(html.indexOf('id="what-is-app-tile"') < html.indexOf('id="profilecard"') &&
+         html.indexOf('id="profilecard"') < html.indexOf('id="onboarding-tile"') &&
+         html.indexOf('id="onboarding-tile"') < cardStart &&
+         html.indexOf('id="main-tiles-top"') < cardStart &&
+         cardEnd > cardStart,
+    'static order: What is this app?, profile, onboarding, top tiles, then My Catalogs, then bottom tiles');
+}
