@@ -61,6 +61,10 @@ assert(html.includes('--scroller-fade:color-mix(in srgb,var(--surface) 72%,var(-
 assert(html.includes('linear-gradient(270deg,transparent,var(--scroller-fade) 65%)') && html.includes('linear-gradient(90deg,transparent,var(--scroller-fade) 65%)'), 'scroller arrows fade to card surface, not page background');
 assert(!html.includes('transparent,var(--bg) 55%'), 'no black page-background scroller fade');
 assert(html.includes('id="tabs-position"'), 'tab position numbers present');
+assert(html.includes("tabs.querySelectorAll('button[data-u]')") && !html.includes('var btns=Array.prototype.slice.call(tabs.children)'),
+  'tab list count excludes Add more button and empty-state span');
+assert(html.includes("total+(total===1?' list · ':' lists · ')"),
+  'tab list count singular/plural (1 list, 0/2+ lists)');
 
 // Current Profile shows selected lists only.
 assert(html.includes('var enabledLists=universes.filter') && html.includes('prefs.enabledCatalogs.indexOf(u.id)!==-1'),
