@@ -1254,13 +1254,19 @@ assert(html.includes('function leaveAllGroups(btn){') &&
        html.includes("'Leave all '+groupState.myGroups.length+' group(s)? You can Request to Join again later.'"),
   'leave-all confirmation and server action are shared by both buttons');
 
-// Dark mode trial: MD3 navy/teal tokens, colorblind-friendly mapping,
-// light mode untouched.
-assert(html.includes('--md-background:#07111f') && html.includes('--md-surface:#0d1b2e') &&
-       html.includes('--md-surface-container:#13263d') && html.includes('--md-primary:#2dd4bf') &&
-       html.includes('--md-on-primary:#04211d') && html.includes('--md-outline-variant:#35506e') &&
+// Dark mode trial: MD3 almost-black/teal tokens, colorblind-friendly
+// mapping, light mode untouched.
+assert(html.includes('--md-background:#02050a') && html.includes('--md-surface:#050b14') &&
+       html.includes('--md-surface-container-low:#070f1a') &&
+       html.includes('--md-surface-container:#0a1422') &&
+       html.includes('--md-surface-container-high:#0e1b2c') &&
+       html.includes('--md-surface-container-highest:#14263c') &&
+       html.includes('--md-primary:#2dd4bf') &&
+       html.includes('--md-on-primary:#04211d') && html.includes('--md-outline-variant:#2a405a') &&
        html.includes('--md-error:#ffb4ab'),
-  'dark mode uses MD3 navy surface and teal primary tokens');
+  'dark mode uses MD3 almost-black surfaces and teal primary tokens');
+assert(!html.includes('--md-background:#07111f') && !html.includes('--md-surface:#0d1b2e'),
+  'previous lighter navy dark palette is gone');
 assert(html.includes('--bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:#10325c;--dim:#3d628c') &&
        html.includes('--accent:#3b5b7c'),
   'light mode palette is unchanged');
