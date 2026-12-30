@@ -24,7 +24,7 @@
    (ongoing shows gain episodes); the client also caches locally. */
 
 const TVMAZE_BASE = 'https://api.tvmaze.com';
-const USER_AGENT = 'Progression/0.1.11 ( https://progressionapp.pages.dev/ )';
+const USER_AGENT = 'Progression/0.1.12 ( https://progressionapp.pages.dev/ )';
 const DEFAULT_MIN_INTERVAL_MS = 550; // TVmaze: >=20 calls / 10s per IP
 const CACHE_SECONDS = 24 * 60 * 60;
 
