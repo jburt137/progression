@@ -9,17 +9,22 @@
    Catalog entries are series ("Star Trek: The Next Generation") or
    single seasons ("Daredevil S1", "The Mandalorian Season 2",
    "Doctor Who Series 13: Flux"); season entries get only that
-   season's episodes. Matching is strict -- exact title, or the
-   catalog title's pre-colon part plus an exact premiere year
-   ("Star Trek: The Original Series" -> TVmaze "Star Trek", 1966) --
+   season's episodes. Matching is strict -- exact title, or a
+   colon-part / title-prefix variant plus an exact premiere year
+   ("Star Trek: The Original Series" -> TVmaze "Star Trek", 1966;
+   "Star Wars: Droids" -> "Star Wars Droids The Adventures of
+   R2-D2 and C-3P0", 1985; "Star Wars: Ewoks" -> "Ewoks", 1985) --
    so a wrong show is never silently substituted; no match is 404.
+   If the full title search picks nothing, variant searches (no
+   colon, post-colon, pre-colon) are tried, still matched strictly
+   against the original catalog title.
 
    Not an open proxy: only show/year are accepted, and only the two
    fixed TVmaze lookups below are made. Responses cache a day
    (ongoing shows gain episodes); the client also caches locally. */
 
 const TVMAZE_BASE = 'https://api.tvmaze.com';
-const USER_AGENT = 'Progression/0.1.8 ( https://progressionapp.pages.dev/ )';
+const USER_AGENT = 'Progression/0.1.11 ( https://progressionapp.pages.dev/ )';
 const DEFAULT_MIN_INTERVAL_MS = 550; // TVmaze: >=20 calls / 10s per IP
 const CACHE_SECONDS = 24 * 60 * 60;
 
@@ -74,9 +79,22 @@ export function parseShowQuery(title) {
    with an exact premiere-year match. Season entries pass the season
    year, which can differ from the premiere year, so exact-title
    matches are accepted regardless of year. */
+export function searchVariants(query) {
+  const text = String(query || '').trim();
+  const parts = text.split(':');
+  const variants = [text, text.replace(/:/g, ' ').replace(/\s+/g, ' ').trim()];
+  if (parts.length > 1) {
+    variants.push(parts.slice(1).join(':').trim());
+    variants.push(parts[0].trim());
+  }
+  return [...new Set(variants.filter(Boolean))];
+}
+
 export function pickShow(results, query, year) {
   const wanted = normalizeTitle(query);
   const preColon = normalizeTitle(String(query).split(':')[0]);
+  const postColon = String(query).includes(':')
+    ? normalizeTitle(String(query).split(':').slice(1).join(':')) : '';
   const wantedYear = Number(year) || null;
   let best = null;
   for (const r of results || []) {
@@ -85,8 +103,17 @@ export function pickShow(results, query, year) {
     const name = normalizeTitle(show.name);
     const premiereYear = Number(String(show.premiered || '').slice(0, 4)) || null;
     let score = -1;
-    if (name === wanted) score = 100 + (premiereYear === wantedYear ? 10 : 0);
-    else if (preColon && name === preColon && wantedYear && premiereYear === wantedYear) score = 90;
+    const yearOk = wantedYear && premiereYear === wantedYear;
+    // Exact title, several shows share it (Doctor Who 2005 vs 2023):
+    // premiere closest to (not after) the entry year wins.
+    if (name === wanted) score = 100 + (premiereYear === wantedYear ? 10
+      : wantedYear && premiereYear
+        ? (premiereYear < wantedYear ? -Math.min(wantedYear - premiereYear, 50) / 100 : -1)
+        : 0);
+    else if (preColon && name === preColon && yearOk) score = 90;
+    else if (postColon && name === postColon && yearOk) score = 88;
+    else if (yearOk && name.startsWith(wanted + ' ')) score = 86;
+    else if (yearOk && wanted.startsWith(name + ' ')) score = 84;
     else if (name === wanted.replace(/^the /, '') || 'the ' + name === wanted)
       score = 80 + (premiereYear === wantedYear ? 10 : 0);
     if (score < 0) continue;
@@ -160,10 +187,14 @@ export async function onRequestGet(context) {
     ? Number(context.env.TVMAZE_MIN_INTERVAL_MS) : DEFAULT_MIN_INTERVAL_MS;
   const parsed = parseShowQuery(show);
   try {
-    const searchRes = await tvmazeFetch(
-      TVMAZE_BASE + '/search/shows?q=' + encodeURIComponent(parsed.query), minIntervalMs);
-    if (!searchRes.ok) return json(502, { ok: false, error: 'upstream_' + searchRes.status });
-    const picked = pickShow(await searchRes.json(), parsed.query, year);
+    let picked = null;
+    for (const variant of searchVariants(parsed.query)) {
+      const searchRes = await tvmazeFetch(
+        TVMAZE_BASE + '/search/shows?q=' + encodeURIComponent(variant), minIntervalMs);
+      if (!searchRes.ok) return json(502, { ok: false, error: 'upstream_' + searchRes.status });
+      picked = pickShow(await searchRes.json(), parsed.query, year);
+      if (picked) break;
+    }
     if (!picked) return json(404, { ok: false, error: 'not_found' });
     const epRes = await tvmazeFetch(
       TVMAZE_BASE + '/shows/' + encodeURIComponent(picked.id) + '/episodes?specials=1',
