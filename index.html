@@ -5017,6 +5017,18 @@ document.getElementById('groups').addEventListener('change',function(ev){
   setGroupHidden(cb.dataset.groupShow,!cb.checked);
   renderMyGroups();
 });
+/* Shared by Manage Groups (data-group-leave-all) and Profile &
+   Recovery (data-leave-all-groups) so both buttons stay wired to the
+   same confirmation and server action. */
+function leaveAllGroups(btn){
+  confirmDanger('Leave all groups?','Leave all '+groupState.myGroups.length+' group(s)? You can Request to Join again later.','Leave all',function(){
+    groupAction({action:'leave-all'},btn,'Left all groups.');
+  });
+}
+if(document.addEventListener)document.addEventListener('click',function(ev){
+  var btn=ev.target&&ev.target.closest&&ev.target.closest('[data-leave-all-groups]');
+  if(btn)leaveAllGroups(btn);
+});
 document.getElementById('groups').addEventListener('click',function(ev){
   if(!ev.target||!ev.target.closest)return;
   var retry=ev.target.closest('[data-group-retry]');if(retry){refreshGroups();return}
@@ -5038,12 +5050,7 @@ document.getElementById('groups').addEventListener('click',function(ev){
     return;
   }
   var leaveAll=ev.target.closest('[data-group-leave-all]');
-  if(leaveAll){
-    confirmDanger('Leave all groups?','Leave all '+groupState.myGroups.length+' group(s)?','Leave all',function(){
-      groupAction({action:'leave-all'},leaveAll,'Left all groups.');
-    });
-    return;
-  }
+  if(leaveAll){leaveAllGroups(leaveAll);return}
   var kick=ev.target.closest('[data-group-kick]');
   if(kick){
     confirmDanger('Remove member?','Remove this member from the group?','Remove',function(){
