@@ -97,9 +97,12 @@ border-radius:9999px;font:inherit;font-size:14px;font-weight:500;letter-spacing:
 .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
 #signin-chip{border:0;color:var(--dim);display:inline-flex;align-items:center;justify-content:center}.topactions .btn{background:transparent;border-color:transparent;box-shadow:none;padding:0;min-width:48px;min-height:48px;width:48px;height:48px;border-radius:9999px}.topactions .btn:hover{background:color-mix(in srgb,var(--text) 8%,transparent);border-color:transparent;box-shadow:none}.topactions{display:flex;gap:4px;align-items:center;justify-content:center;flex:none}
 header.topbar{align-items:center}
-.tabs{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:thin}
+.tabs{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;align-items:center;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:thin}
 .tabs.expanded{flex-wrap:wrap;overflow-x:visible;-webkit-mask-image:none;mask-image:none}
 .tabs button{flex:none}
+.tabs-empty{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1 1 auto;min-width:0;max-width:100%}
+.tabs-empty .muted{text-align:left}
+.tabs-empty button{align-self:flex-start;flex:none;width:auto;height:auto;min-height:44px}
 .iconbtn{width:40px;height:40px;min-width:40px;min-height:40px;border-radius:9999px;padding:0;font-size:1.1rem;line-height:1}
 .avatarbtn{width:40px;height:40px;border-radius:9999px;padding:0;font-size:1.15rem;background:var(--surface-2)}
 .drawer{margin:14px 0}
@@ -6067,7 +6070,7 @@ function renderTabs(st){
   document.getElementById('tabs').innerHTML=vis.length?vis.map(function(u){
     var lbl=(typeof prefs!=='undefined'&&prefs.labelMode==='abbr'&&ABBR[u.id])?ABBR[u.id]:((typeof prefs!=='undefined'&&prefs.labelMode==='both'&&ABBR[u.id]&&ABBR[u.id]!==u.name)?u.name+' ('+ABBR[u.id]+')':u.name);
     return '<button data-u="'+esc(u.id)+'" aria-selected="'+(u.id===current)+'" title="'+esc(u.name)+' - Source: '+esc(u.category||u.domain||'Catalog')+'">'+esc(lbl)+' <small class="muted">'+esc(u.category||'')+'</small></button>';
-  }).join('')+'<button data-add-more="1" aria-selected="false" title="Add more lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button>':'<span class="muted">None selected yet. Pick your first lists in onboarding above, or add lists in Settings.</span><button data-add-more="1" aria-selected="false" title="Add lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button>';
+  }).join('')+'<button data-add-more="1" aria-selected="false" title="Add more lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button>':'<div class="tabs-empty"><span class="muted">Your catalog has no lists yet. Tap Add more to add some lists.</span><button data-add-more="1" aria-selected="false" title="Add lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button></div>';
 }
 function entryMatches(e,q){
   if(!q)return true;
@@ -6330,8 +6333,8 @@ function render(){
   document.getElementById('mode-items').setAttribute('aria-selected',String(!isStats));
   document.getElementById('mode-stats').setAttribute('aria-selected',String(isStats));
   if(!u||!inDomain(u)||!vis.length){
-    document.getElementById('summary').innerHTML='<p class="muted">No lists selected yet.</p>';
-    document.getElementById('dims').innerHTML='<p class="empty">None selected yet. Pick your first lists in onboarding above, or add lists in Settings (Your Lists, Add via API, or Upload a list).</p>';
+    document.getElementById('summary').innerHTML='<p class="muted">Your catalog has no lists yet.</p>';
+    document.getElementById('dims').innerHTML='<p class="empty">Tap Add more above to add some lists, or add lists in Settings (Your Lists, Add via API, or Upload a list).</p>';
     document.getElementById('stats-view').innerHTML='';
     return;
   }
