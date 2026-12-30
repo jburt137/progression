@@ -23,11 +23,31 @@ document.documentElement.setAttribute('data-theme',t)})();
 --border:#d8c8a8;--accent:#3b5b7c;--gold:#b97e04;--violet:#6b7280;--steel:#1c4e8a;
 --xyellow:#c99300;--green:#1d7a3a;--radius:10px;--dot:rgba(16,50,92,.06);
 --shadow:4px 4px 0 rgba(16,50,92,.12);color-scheme:light}
+/* Dark trial (dev): Material Design 3 tokens, neutral dark gray like
+   muse.ai. Highlights stay in the red/green/blue family: blue
+   primary, green success, red warning/error, sitting on charcoal
+   surfaces with no blue cast. Borders carry card separation.
+   State colors pair with labels, icons, shapes, and percentages. */
 :root[data-theme='dark']{
---bg:#070709;--surface:#111114;--surface-2:#19191e;--text:#f5f5f7;--dim:#8f8f99;
---border:#2c2c33;--accent:#3a5a7c;--gold:#f5b301;--violet:#b5b5c0;--steel:#b8c7d9;
---xyellow:#ffd23f;--green:#4cc36e;--dot:rgba(255,255,255,.06);
---shadow:4px 4px 0 rgba(0,0,0,.85);color-scheme:dark}
+--md-background:#0f0f0f;--md-surface:#171717;--md-surface-container-low:#1c1c1c;
+--md-surface-container:#232323;--md-surface-container-high:#2c2c2c;
+--md-surface-container-highest:#383838;--md-on-surface:#f5f5f5;
+--md-on-surface-variant:#bdbdbd;--md-primary:#1e6fd9;--md-on-primary:#ffffff;
+--md-primary-container:#0a2a4d;--md-on-primary-container:#a9d3ff;
+--md-secondary:#4d9fff;--md-on-secondary:#04182e;--md-secondary-container:#2c2c2c;
+--md-on-secondary-container:#d6e9ff;--md-tertiary:#ff6961;--md-on-tertiary:#2b0605;
+--md-tertiary-container:#471816;--md-on-tertiary-container:#ffdad6;
+--md-error:#ffb4ab;--md-on-error:#690005;--md-error-container:#471816;
+--md-on-error-container:#ffdad6;--md-outline:#737373;--md-outline-variant:#3d3d3d;
+--md-success:#30d158;--md-warning:#ff6961;--md-info:#4d9fff;
+--bg:var(--md-background);--surface:var(--md-surface);
+--surface-2:var(--md-surface-container);--text:var(--md-on-surface);
+--dim:var(--md-on-surface-variant);--border:var(--md-outline-variant);
+--accent:var(--md-primary);--gold:var(--md-tertiary);--violet:#7db4ff;
+--steel:var(--md-secondary);--xyellow:var(--md-warning);--green:var(--md-success);
+--rgb-r:#ff453a;--rgb-g:#30d158;--rgb-b:#2f8cff;
+--radius:16px;--dot:rgba(255,255,255,.035);
+--shadow:0 2px 12px rgba(0,0,0,.65);color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background-color:var(--bg);color:var(--text);
 background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:14px 14px;
@@ -156,7 +176,7 @@ table.advtable td.subcell{padding-left:2rem}
 .times-pill{font-size:11px;font-weight:700;color:var(--steel);border:1px solid var(--steel);border-radius:999px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .viewswitch{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
 .viewswitch button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-:root[data-theme='dark'] .viewswitch button[aria-selected=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+:root[data-theme='dark'] .viewswitch button[aria-selected=true]{background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
 .table-scroll-top{overflow-x:auto;overflow-y:hidden;height:30px;margin-top:8px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .table-scroll-top::-webkit-scrollbar,.table-wrap::-webkit-scrollbar{height:18px}
 .table-scroll-top::-webkit-scrollbar-track,.table-wrap::-webkit-scrollbar-track{background:var(--surface-2);border-radius:999px}
@@ -256,13 +276,13 @@ header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(9
 #theme-toggle[aria-pressed=true]:hover,#details-toggle[aria-pressed=true]:hover,#columns-toggle[aria-pressed=true]:hover,.domain button[aria-selected=true]:hover,.tabs button[aria-selected=true]:hover,.viewswitch button[aria-selected=true]:hover,.seg .btn[aria-pressed=true]:hover{background:color-mix(in srgb,#fff 10%,var(--accent));border-color:var(--accent);box-shadow:0 1px 3px rgba(16,50,92,.22)}
 .bar>i{background:linear-gradient(90deg,#334f6d 0%,#38bdf8 45%,#34d399 75%,#f472b6 100%)}
 .chip{border-color:rgba(59,91,124,.35);color:var(--text);background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(56,189,248,.1) 50%,rgba(244,114,182,.1))}
-:root[data-theme='dark'] header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,rgba(255,255,255,.16) 0%,rgba(90,210,255,.45) 28%,rgba(120,255,175,.4) 50%,rgba(255,115,175,.42) 72%,rgba(255,255,255,.18) 100%) 1}
+:root[data-theme='dark'] header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%) 1;box-shadow:none}
 :root[data-theme='dark'] .domain,:root[data-theme='dark'] section.dim,:root[data-theme='dark'] details.dim,:root[data-theme='dark'] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),var(--shadow)}
 :root[data-theme='dark'] #theme-toggle,:root[data-theme='dark'] #details-toggle,:root[data-theme='dark'] #columns-toggle,:root[data-theme='dark'] .domain button,:root[data-theme='dark'] .tabs button,:root[data-theme='dark'] .btn{box-shadow:none}
-:root[data-theme='dark'] #theme-toggle[aria-pressed=true],:root[data-theme='dark'] #details-toggle[aria-pressed=true],:root[data-theme='dark'] #columns-toggle[aria-pressed=true],:root[data-theme='dark'] .domain button[aria-selected=true],:root[data-theme='dark'] .tabs button[aria-selected=true],:root[data-theme='dark'] .seg .btn[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+:root[data-theme='dark'] #theme-toggle[aria-pressed=true],:root[data-theme='dark'] #details-toggle[aria-pressed=true],:root[data-theme='dark'] #columns-toggle[aria-pressed=true],:root[data-theme='dark'] .domain button[aria-selected=true],:root[data-theme='dark'] .tabs button[aria-selected=true],:root[data-theme='dark'] .seg .btn[aria-pressed=true]{background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
 :root[data-theme='dark'] #theme-toggle:hover,:root[data-theme='dark'] #details-toggle:hover,:root[data-theme='dark'] #columns-toggle:hover,:root[data-theme='dark'] .domain button:hover,:root[data-theme='dark'] .tabs button:hover,:root[data-theme='dark'] .btn:hover{background:color-mix(in srgb,#fff 8%,var(--surface-2));border-color:rgba(255,255,255,.32);box-shadow:0 1px 2px rgba(0,0,0,.4)}
-:root[data-theme='dark'] .bar>i{background:linear-gradient(90deg,#f5f5f7 0%,#7ce0ff 42%,#8effbe 72%,#ff8ab8 100%)}
-:root[data-theme='dark'] .chip{border-color:rgba(255,255,255,.35);color:#f5f5f7;background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(110,215,255,.08) 50%,rgba(255,130,190,.08))}
+:root[data-theme='dark'] .bar>i{background:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)}
+:root[data-theme='dark'] .chip{border-color:var(--md-outline);color:var(--md-on-surface);background:var(--md-surface-container)}
 .chip .dicon{font-size:15px;margin-right:4px;color:var(--green)}
 .bname .dicon{font-size:16px;margin-right:5px}
 .ic-accent{fill:var(--green)}.ic-paper{fill:var(--surface)}
@@ -294,7 +314,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .mascot-opt strong{font-size:13px;font-weight:700;line-height:1.25}
 .mascot-opt small{font-size:11px;font-weight:400;line-height:1.25;opacity:.85}
 .mascot-opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-:root[data-theme='dark'] .mascot-opt[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+:root[data-theme='dark'] .mascot-opt[aria-pressed=true]{background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
 .mascot-versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:8px;margin-top:8px}
 .drawer button.mascot-version,.mascot-version{flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:12px;padding:8px;min-height:auto;height:auto;gap:4px}
 .mascot-version img{width:64px;height:64px;object-fit:contain;pointer-events:none}
@@ -305,7 +325,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .mascot-version.locked{border-style:dashed}
 .mascot-theme-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .mascot-theme-name{font-size:13px;font-weight:700}
-:root[data-theme='dark'] .mascot-version[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+:root[data-theme='dark'] .mascot-version[aria-pressed=true]{background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
 .mascot-sounds{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
 .mascot-sounds h3{font-size:13px;margin:0 0 2px}
 .mascot-sound-anim{border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px}
@@ -442,7 +462,7 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .profile-auto-dir .btn{min-height:38px;padding:4px 12px;border-radius:999px}
 .profile-auto-dir .btn.iconbtn{width:42px;height:42px;min-width:42px;min-height:42px;padding:0}
 .profile-auto-dir .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-:root[data-theme='dark'] .profile-auto-dir .btn[aria-pressed=true]{background:#4b739c;border-color:#4b739c;color:#f5f5f7}
+:root[data-theme='dark'] .profile-auto-dir .btn[aria-pressed=true]{background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
 .profile-identity .who{font-size:1.35rem;line-height:1.15;overflow-wrap:anywhere}
 .profile-identity .where{color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
 .profile-edit-row{margin:12px 0 0}
@@ -501,7 +521,7 @@ button.score-card:focus-visible{outline:3px solid var(--score-color);outline-off
 .davy-section-label{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
 .davy-companion{display:flex;align-items:center;gap:12px;min-width:0}
 .davy-xp-track{height:14px;margin-top:8px;border:1px solid var(--border);border-radius:999px;background:rgba(127,127,127,.28);overflow:hidden}
-.davy-xp-fill{display:block;height:100%;min-width:8px;border-radius:inherit;background:linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))}
+.davy-xp-fill{display:block;height:100%;min-width:8px;border-radius:inherit;background:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)}
 .davy-costume-box{margin-top:12px;padding:10px;border:2px solid var(--border);border-radius:14px}
 .davy-companion-btn{width:84px;height:84px}
 .davy-companion-main{flex:1 1 auto;min-width:0}
@@ -639,8 +659,8 @@ body.davy-battle-open{overflow:hidden}
 .davy-battle-podium{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px;padding:24px 12px 10px;min-height:148px}
 .davy-battle-fighter{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative}
 .davy-battle-pad{width:98px;height:22px;border-radius:50%;background:linear-gradient(180deg,#f5d08a,#c99546);border:3px solid #38bdf8;box-shadow:0 4px 0 #7c5620,0 0 12px rgba(56,189,248,.35);margin-top:-10px;position:relative;z-index:0}
-.davy-battle-pad.foe{border-color:#2dd4bf}
-.davy-battle-pad.foe::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:10px;border-radius:999px;background:radial-gradient(circle,#5eead4,#0d9488 70%,transparent);opacity:.9}
+.davy-battle-pad.foe{border-color:#2f8cff}
+.davy-battle-pad.foe::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:10px;border-radius:999px;background:radial-gradient(circle,#7db8ff,#1e6fd9 70%,transparent);opacity:.9}
 .davy-battle-davy-img{width:88px;height:88px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 4px 5px rgba(0,30,60,.4));transition:transform .2s ease}
 .davy-battle-foe-sprite{width:96px;height:96px;position:relative;z-index:1;filter:drop-shadow(0 4px 5px rgba(0,30,60,.4));transition:transform .2s ease}
 .davy-battle-stage.clash-yes .davy-battle-davy-img{animation:db-lunge-right .45s ease}
@@ -687,14 +707,80 @@ body.davy-battle-open{overflow:hidden}
 @media (min-width:700px){#davy-battle{inset:16px;padding:22px}.davy-battle-stage{min-height:280px}.davy-battle-davy-img{width:104px;height:104px}.davy-battle-foe-sprite{width:112px;height:112px}.davy-battle-spec{width:46px;height:46px}.davy-battle-spec:nth-child(2){width:40px;height:40px}}
 @media (prefers-reduced-motion:reduce){.davy-battle-davy-img,.davy-battle-foe-sprite,.davy-battle-spec{transition:none;animation:none !important}}
 .profile-subtile .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;margin-right:0}
-:root[data-theme='dark'] .profile-subtile{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-:root[data-theme='dark'] .rgb-r{--score-ink:#ff8a80}
-:root[data-theme='dark'] .rgb-g{--score-ink:#7ee2a0}
-:root[data-theme='dark'] .rgb-b{--score-ink:#7cc4ff}
-:root[data-theme='dark'] .rgb-none{--score-ink:#c7c7cc}
+:root[data-theme='dark'] .profile-subtile{border:1px solid var(--md-outline-variant);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+:root[data-theme='dark'] .rgb-r{--score-ink:#ff6961}
+:root[data-theme='dark'] .rgb-g{--score-ink:#4ade80}
+:root[data-theme='dark'] .rgb-b{--score-ink:#4d9fff}
+:root[data-theme='dark'] .rgb-none{--score-ink:#d4d4d4}
 :root[data-theme='dark'] .score-track{background:rgba(255,255,255,.14)}
 @media (max-width:560px){.profile-subtile{padding:10px}.cardstats.profile-scores>.score-card{flex-basis:min(11rem,76%)}.cardstats.profile-scores>.score-card.overall{flex-basis:min(12rem,82%)}.score-pct{font-size:1.85rem}}
 @media (prefers-reduced-motion:reduce){.cardstats.profile-scores{scroll-behavior:auto}}
+/* Dark MD3 trial: consolidated dark-only component mapping. Light
+   mode rules above are untouched. Elevation is surface tone plus a
+   subtle outline/shadow; selected and checked states pair color with
+   borders, checkmarks, labels, and percentages. */
+:root[data-theme='dark'] body{background-image:none}
+:root[data-theme='dark'] header.topbar{background-color:var(--md-background);background-image:none}
+:root[data-theme='dark'] a{color:var(--md-secondary);text-underline-offset:2px}
+:root[data-theme='dark'] a:visited{color:var(--violet)}
+:root[data-theme='dark'] ::selection{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+:root[data-theme='dark'] .domain,:root[data-theme='dark'] section.dim,:root[data-theme='dark'] details.dim,:root[data-theme='dark'] .card,:root[data-theme='dark'] details.setsec{background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);box-shadow:var(--shadow)}
+:root[data-theme='dark'] .catalog-subtile,:root[data-theme='dark'] .personcard,:root[data-theme='dark'] .statbox,:root[data-theme='dark'] .onboarding-catalog,:root[data-theme='dark'] .davy-current,:root[data-theme='dark'] .davy-costume-box{background:var(--md-surface-container);border:1px solid var(--md-outline-variant);box-shadow:none}
+:root[data-theme='dark'] .catalog-items-subtile .dim,:root[data-theme='dark'] .onboarding-list{background:var(--md-surface);border-color:var(--md-outline-variant)}
+:root[data-theme='dark'] .btn,:root[data-theme='dark'] #theme-toggle,:root[data-theme='dark'] .domain button,:root[data-theme='dark'] .tabs button,:root[data-theme='dark'] .drawer button.authbtn,:root[data-theme='dark'] .authbtn{background:var(--md-surface-container-high);border:1px solid var(--md-outline-variant);color:var(--md-on-surface);box-shadow:none}
+:root[data-theme='dark'] .btn:hover,:root[data-theme='dark'] #theme-toggle:hover,:root[data-theme='dark'] .domain button:hover,:root[data-theme='dark'] .tabs button:hover,:root[data-theme='dark'] .drawer button.authbtn:hover,:root[data-theme='dark'] .authbtn:hover{background:var(--md-surface-container-highest);border-color:var(--md-outline);box-shadow:0 1px 4px rgba(0,0,0,.45)}
+:root[data-theme='dark'] #theme-toggle[aria-pressed=true],:root[data-theme='dark'] #details-toggle[aria-pressed=true],:root[data-theme='dark'] #columns-toggle[aria-pressed=true],:root[data-theme='dark'] .domain button[aria-selected=true],:root[data-theme='dark'] .tabs button[aria-selected=true],:root[data-theme='dark'] .viewswitch button[aria-selected=true],:root[data-theme='dark'] .seg .btn[aria-pressed=true],:root[data-theme='dark'] .mascot-opt[aria-pressed=true],:root[data-theme='dark'] .mascot-version[aria-pressed=true],:root[data-theme='dark'] .profile-auto-dir .btn[aria-pressed=true],:root[data-theme='dark'] .davy-drop-chip[aria-pressed=true]{background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
+:root[data-theme='dark'] .profile-crop-actions .primary,:root[data-theme='dark'] .btn.primary{background:var(--md-primary);border-color:var(--md-primary);color:var(--md-on-primary)}
+:root[data-theme='dark'] button:focus-visible,:root[data-theme='dark'] summary:focus-visible,:root[data-theme='dark'] a:focus-visible,:root[data-theme='dark'] input:focus-visible,:root[data-theme='dark'] select:focus-visible,:root[data-theme='dark'] textarea:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px}
+:root[data-theme='dark'] select,:root[data-theme='dark'] input[type=search],:root[data-theme='dark'] input[type=text],:root[data-theme='dark'] input[type=date],:root[data-theme='dark'] input[type=number],:root[data-theme='dark'] textarea{background:var(--md-surface-container);border:1px solid var(--md-outline);color:var(--md-on-surface)}
+:root[data-theme='dark'] input[type=checkbox],:root[data-theme='dark'] input[type=radio]{accent-color:var(--md-primary)}
+:root[data-theme='dark'] #settings-panel{background:var(--md-surface-container-low);border-left:1px solid var(--md-outline-variant);box-shadow:-12px 0 32px rgba(0,0,0,.55)}
+:root[data-theme='dark'] #settings-backdrop,:root[data-theme='dark'] .modalwrap,:root[data-theme='dark'] .profile-crop-wrap,:root[data-theme='dark'] .profile-photo-options-wrap{background:rgba(0,0,0,.80)}
+:root[data-theme='dark'] .modalcard,:root[data-theme='dark'] .profile-crop-card,:root[data-theme='dark'] .profile-photo-options-card{background:var(--md-surface-container-high);border:1px solid var(--md-outline-variant);color:var(--md-on-surface);box-shadow:0 18px 48px rgba(0,0,0,.55)}
+:root[data-theme='dark'] .table-wrap{background:var(--md-surface);border:1px solid var(--md-outline-variant)}
+:root[data-theme='dark'] table.advtable thead th,:root[data-theme='dark'] table.advtable tr.grouprow td,:root[data-theme='dark'] li.grouphead{background:var(--md-surface-container-high);color:var(--md-on-surface-variant)}
+:root[data-theme='dark'] table.advtable th,:root[data-theme='dark'] table.advtable td,:root[data-theme='dark'] li,:root[data-theme='dark'] table.badges td{border-top-color:var(--md-outline-variant)}
+:root[data-theme='dark'] .bar{background:var(--md-surface-container-high);border:1px solid var(--md-outline-variant)}
+:root[data-theme='dark'] .score-track,:root[data-theme='dark'] .davy-xp-track{background:var(--md-surface-container-highest);border-color:var(--md-outline-variant)}
+:root[data-theme='dark'] .chip .dicon,:root[data-theme='dark'] tr.earned .bstate{color:var(--md-success)}
+:root[data-theme='dark'] .demotag{color:var(--md-on-primary-container);border-color:var(--md-primary);background:var(--md-primary-container)}
+:root[data-theme='dark'] .times-pill{color:var(--md-on-secondary-container);border-color:var(--md-secondary);background:var(--md-secondary-container)}
+:root[data-theme='dark'] .onboarding-interest,:root[data-theme='dark'] .onboarding-favorites{background:var(--md-surface-container);border:1px solid var(--md-outline-variant)}
+:root[data-theme='dark'] .onboarding-interest:has(input:checked),:root[data-theme='dark'] .onboarding-favorites:has(input:checked){background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
+:root[data-theme='dark'] .onboarding-interest:has(input:checked) small,:root[data-theme='dark'] .onboarding-favorites:has(input:checked) small{color:var(--md-on-primary-container)}
+:root[data-theme='dark'] .davy-next-pin{border-color:var(--md-primary);background:var(--md-primary-container);color:var(--md-on-primary-container)}
+:root[data-theme='dark'] .davy-level-up-card{border-color:var(--md-success);background:linear-gradient(160deg,#0a2e18,var(--md-surface-container-high) 55%,var(--md-secondary-container));color:var(--md-on-surface)}
+:root[data-theme='dark'] #davy-drop{border-color:var(--md-outline-variant);background:linear-gradient(165deg,var(--md-secondary-container),var(--md-surface-container-low) 45%,var(--md-primary-container));box-shadow:0 0 0 100vmax rgba(0,0,0,.80),var(--shadow)}
+:root[data-theme='dark'] .davy-drop-head,:root[data-theme='dark'] .davy-drop-stack{background:var(--md-surface-container);border-color:var(--md-outline-variant)}
+:root[data-theme='dark'] .dd-c0{background:linear-gradient(150deg,#ff8a80,#d63a2a);color:#2b0605}
+:root[data-theme='dark'] .dd-c1{background:linear-gradient(150deg,#ff453a,#8f1d14);color:#ffffff}
+:root[data-theme='dark'] .dd-c2{background:linear-gradient(150deg,#7ee2a0,#1f9d4d);color:#04150a}
+:root[data-theme='dark'] .dd-c3{background:linear-gradient(150deg,#30d158,#146c2e);color:#ffffff}
+:root[data-theme='dark'] .dd-c4{background:linear-gradient(150deg,#7db4ff,#1e6fd9);color:#04182e}
+:root[data-theme='dark'] .dd-c5{background:linear-gradient(150deg,#2f8cff,#0a3d91);color:#ffffff}
+:root[data-theme='dark'] .dd-c6{background:linear-gradient(150deg,#d6e9ff,#7db4ff);color:#04182e}
+:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=yes]{background:#157347;color:#ffffff}
+:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=maybe]{background:var(--md-primary);color:var(--md-on-primary)}
+:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=notnow]{background:#d63a2a;color:#ffffff}
+:root[data-theme='dark'] .davy-drop-stack.yes{border-color:var(--md-success)}
+:root[data-theme='dark'] .davy-drop-stack.maybe{border-color:var(--md-primary)}
+:root[data-theme='dark'] .davy-drop-stack.notnow{border-color:var(--rgb-r)}
+:root[data-theme='dark'] #viewing-banner{background:var(--md-tertiary-container)!important;border-color:var(--md-tertiary)!important;color:var(--md-on-tertiary-container)}
+:root[data-theme='dark'] #confirm-yes{background:var(--md-error-container)!important;border-color:var(--md-error)!important;color:var(--md-on-error-container)!important}
+:root[data-theme='dark'] label:has(#rgb-r)>span{background:#ff453a!important}
+:root[data-theme='dark'] label:has(#rgb-g)>span{background:#30d158!important}
+:root[data-theme='dark'] label:has(#rgb-b)>span{background:#2f8cff!important}
+:root[data-theme='dark'] #rgb-r{accent-color:#ff453a!important}
+:root[data-theme='dark'] #rgb-g{accent-color:#30d158!important}
+:root[data-theme='dark'] #rgb-b{accent-color:#2f8cff!important}
+:root[data-theme='dark'] .wordmark-o circle:first-of-type{fill:var(--md-surface-container);stroke:var(--md-outline)}
+:root[data-theme='dark'] .wordmark-o circle:nth-of-type(2){stroke:#2f8cff}
+:root[data-theme='dark'] .wordmark-o circle:nth-of-type(3){stroke:#30d158}
+:root[data-theme='dark'] .wordmark-o circle:nth-of-type(4){stroke:#ff453a}
+:root[data-theme='dark'] .wordmark-o path{stroke:#30d158}
+:root[data-theme='dark'] .error,:root[data-theme='dark'] .danger{color:var(--md-error)}
+:root[data-theme='dark'] .warning{color:var(--md-warning)}
+:root[data-theme='dark'] .success{color:var(--md-success)}
 </style>
 </head>
 <body>
@@ -727,7 +813,7 @@ body.davy-battle-open{overflow:hidden}
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.12 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.13 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -1447,7 +1533,7 @@ function celebrateDavyLevelUp(info){
   wrap.id='davy-level-up';
   var confetti='';
   if(animationsOn&&!reducedMotion){
-    var colors=['#e23e2e','#f07d18','#e8a400','#1f9d4d','#1479c9','#7c3aed','#e5488c'];
+    var colors=(typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark')?['#ff453a','#30d158','#2f8cff','#ff6961','#4ade80','#4d9fff']:['#e23e2e','#f07d18','#e8a400','#1f9d4d','#1479c9','#7c3aed','#e5488c'];
     for(var i=0;i<90;i++){
       confetti+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--c:'+colors[i%colors.length]
         +';--delay:'+(Math.random()*0.7).toFixed(2)+'s;--dur:'+(2.4+Math.random()*1.6).toFixed(2)
@@ -1599,13 +1685,13 @@ function davyBattleOutcome(stacks){
   stacks=stacks||{};
   var yes=stacks.yes||[],maybe=stacks.maybe||[],no=stacks.no||[];
   if(yes.length>0)return {result:'win',title:'Davy Wins!',
-    subtitle:'Davy won over '+yes.length+' sea challenger'+(yes.length===1?'':'s')+' — pick your next thing to work on!',
+    subtitle:'Davy won over '+yes.length+' sea challenger'+(yes.length===1?'':'s')+' - pick your next thing to work on!',
     choices:yes.slice()};
   if(maybe.length>0)return {result:'tie',title:'It\'s a Tie!',
-    subtitle:'No clear winner — Davy and '+maybe.length+' sea challenger'+(maybe.length===1?'':'s')+' clashed to a friendly draw.',
+    subtitle:'No clear winner - Davy and '+maybe.length+' sea challenger'+(maybe.length===1?'':'s')+' clashed to a friendly draw.',
     choices:maybe.slice()};
   return {result:'defeat',title:'Davy is Defeated!',
-    subtitle:'All '+no.length+' sea challenger'+(no.length===1?'':'s')+' pushed Davy back! Fair enough — try a rematch for fresh picks.',
+    subtitle:'All '+no.length+' sea challenger'+(no.length===1?'':'s')+' pushed Davy back! Fair enough - try a rematch for fresh picks.',
     choices:[]};
 }
 function davyBattleSpriteHtml(ch,cls,title){
@@ -1862,7 +1948,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v7'; /* v7: drop not-founds cached before plain albums got an Apple Music fallback (Armstrong Greatest Hits stuck on Could not load); v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
-var MB_USER_AGENT='Progression/0.1.12 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.13 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=60*60*1000; /* constituent-only fallback retries within the hour, not next day */
@@ -4159,6 +4245,8 @@ function renderProfileCard(st,badges){
    sort it Yes / Maybe / Not now. No falling, no timer. */
 var davyDropState=null;
 var DAVY_BLOCK_COLORS=['red','orange','amber','green','blue','purple','pink'];
+var DAVY_BLOCK_COLORS_DARK=['light red','red','light green','green','light blue','blue','pale blue'];
+function davyBlockColorName(i){var dark=typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark';return (dark?DAVY_BLOCK_COLORS_DARK:DAVY_BLOCK_COLORS)[i]||'color'}
 var DAVY_BLOCK_SHAPES=[{glyph:'\u2605',name:'star'},{glyph:'\u2665',name:'heart'},
   {glyph:'\u25CF',name:'circle'},{glyph:'\u25B2',name:'triangle'}];
 function davyDropBlockStyle(i){
@@ -4257,7 +4345,7 @@ function renderDavyDrop(){
   }
   if(st.phase==='playing'){
     var c=st.pool[st.idx];
-    var styleName=DAVY_BLOCK_COLORS[c._ddColor]+' '+DAVY_BLOCK_SHAPES[c._ddShape].name;
+    var styleName=davyBlockColorName(c._ddColor)+' '+DAVY_BLOCK_SHAPES[c._ddShape].name;
     var board=st.board.map(function(poolIdx,pos){
       var b=st.pool[poolIdx],choice=st.sorted[poolIdx];
       var cls='davy-block dd-c'+b._ddColor
@@ -4265,7 +4353,7 @@ function renderDavyDrop(){
         +(st.matched&&poolIdx===st.idx?' matched':'')
         +(st.wrong===poolIdx?' wrong':'');
       var label=choice?(b.title+' - sorted '+choice)
-        :(DAVY_BLOCK_COLORS[b._ddColor]+' '+DAVY_BLOCK_SHAPES[b._ddShape].name+' block');
+        :(davyBlockColorName(b._ddColor)+' '+DAVY_BLOCK_SHAPES[b._ddShape].name+' block');
       return '<button class="'+cls+'" type="button" data-drop-block="'+poolIdx+'"'
         +((choice||st.matched)?' disabled':'')
         +' aria-label="'+esc(label)+'">'+DAVY_BLOCK_SHAPES[b._ddShape].glyph+'</button>';
@@ -4530,7 +4618,7 @@ function renderDavyBattle(){
       +'<div class="davy-battle-banner"><div class="davy-battle-banner-top"><span class="davy-battle-stars">\u2605\u2605</span><span class="davy-battle-charname">'+esc(previewChar.name)+'</span></div>'
       +'<div class="davy-battle-bio">'+esc(previewChar.bio)+'</div></div>'
       +'</div>'
-      +'<p class="muted">Davy battles random sea creatures — each one represents a real next item from your lists. '
+      +'<p class="muted">Davy battles random sea creatures - each one represents a real next item from your lists. '
       +'Pick <strong>Yes</strong> for Davy to win them over as your next choices, <strong>Maybe</strong> for a tie clash, or <strong>No</strong> to push back. '
       +'All Nos = Davy is defeated; only Maybes = a tie; any Yes = Davy wins!</p>'
       +'<p><strong>How much time do you have?</strong></p>'
@@ -4543,7 +4631,7 @@ function renderDavyBattle(){
   if(st.phase==='empty'){
     el.innerHTML='<div class="davy-battle" role="dialog" aria-modal="true" aria-label="Davy Battle">'
       +davyBattleTopHtml('Davy Battle','')
-      +'<p class="muted">No challengers available for that time filter — everything matching is done, snoozed, or in lists that are turned off. Try Any, or enable more lists in List Controls.</p>'
+      +'<p class="muted">No challengers available for that time filter - everything matching is done, snoozed, or in lists that are turned off. Try Any, or enable more lists in List Controls.</p>'
       +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-battle-again>Back</button>'
       +'<button class="btn davy-drop-bigbtn" type="button" data-battle-close>Close</button></div></div>';
     return;
@@ -4600,8 +4688,8 @@ function renderDavyBattle(){
       +'<div class="davy-battle-banner-top"><span class="davy-battle-charname">'+esc(out.title)+'</span></div>'
       +'<div class="davy-battle-bio">'+esc(out.subtitle)+'</div>'
       +'</div></div>'
-      +(out.result==='win'?'<p><strong>Your Next Choices</strong> — tap any sea creature Davy won over to jump straight to it:</p>'+davyBattleChoiceCardsHtml(out.choices,'yes')
-        :(out.result==='tie'?'<p><strong>Tie Bench</strong> — still tempted by one of your Maybes? Pick one or rematch:</p>'+davyBattleChoiceCardsHtml(out.choices,'maybe')
+      +(out.result==='win'?'<p><strong>Your Next Choices</strong> - tap any sea creature Davy won over to jump straight to it:</p>'+davyBattleChoiceCardsHtml(out.choices,'yes')
+        :(out.result==='tie'?'<p><strong>Tie Bench</strong> - still tempted by one of your Maybes? Pick one or rematch:</p>'+davyBattleChoiceCardsHtml(out.choices,'maybe')
           :'<p class="muted">Davy will rest up and bring different sea challengers for the rematch.</p>'))
       +davyBattleStacksHtml()
       +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-battle-again>Rematch</button>'
@@ -7134,6 +7222,7 @@ function applyTheme(t,store){
   themeBtn.setAttribute('aria-label','Switch to '+(t==='dark'?'light':'dark')+' mode');
   themeBtn.setAttribute('title','Switch to '+(t==='dark'?'light':'dark')+' mode');
   if(store){try{localStorage.setItem(TKEY,t)}catch(e){}}
+  if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}catch(e){}}
 }
 applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light',false);
 themeBtn.addEventListener('click',function(){
@@ -8200,7 +8289,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.12-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.13-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
@@ -8212,8 +8301,8 @@ var _hs=document.getElementById('help-submit');if(_hs){
 }
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
 function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
-function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
-function rgbSegs(prop){var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);if(!t)return '#8e8e93 0 100%';var st=0;return c.filter(function(x){return x.weight>0;}).map(function(x){var en=st+x.weight/t*100,seg=x[prop]+' '+st+'% '+en+'%';st=en;return seg;}).join(',');}
+function rgbColors(){var dark=typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark';return [{key:'rgbR',id:'rgb-r',color:dark?'#ff453a':'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:dark?'#30d158':'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:dark?'#2f8cff':'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
+function rgbSegs(prop){var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);if(!t)return '#94a3b8 0 100%';var st=0;return c.filter(function(x){return x.weight>0;}).map(function(x){var en=st+x.weight/t*100,seg=x[prop]+' '+st+'% '+en+'%';st=en;return seg;}).join(',');}
 function rgbRing(){return 'conic-gradient(from 210deg,'+rgbSegs('color')+')';}
 /* Publish slider proportions as CSS vars so Current Profile subtiles,
    the Overall card gradient, etc. follow the RGB theme live. */
@@ -8225,7 +8314,7 @@ function applyRgbTheme(){
   c.forEach(function(x,i){
     document.documentElement.style.setProperty(names[i],(t?x.weight/t*100:0)+'%');
     /* All sliders at zero: gray theme instead of a blue gradient. */
-    document.documentElement.style.setProperty(cols[i],t?x.color:'#8e8e93');
+    document.documentElement.style.setProperty(cols[i],t?x.color:'#94a3b8');
   });
 }
 function refreshAuth(){applyRgbTheme();if(!prefs.shareScope)prefs.shareScope='private';document.querySelectorAll('input[name="share-scope-signin"],input[name="share-scope"]').forEach(function(r){r.checked=(prefs.shareScope||'private')===r.value});

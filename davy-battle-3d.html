@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Davy Battle 3D — Wet Sea Arena</title>
+<title>Davy Battle 3D - Wet Sea Arena</title>
 <style>
   :root{
     --bg:#04131d;
@@ -148,8 +148,8 @@
     <div class="char-bio" id="char-bio">Swims in neat little loops</div>
     <div class="item-row">
       <span class="item-kicker">Challenger represents your next list item</span>
-      <span class="item-title" id="item-title">—</span>
-      <span class="item-meta" id="item-meta">—</span>
+      <span class="item-title" id="item-title">-</span>
+      <span class="item-meta" id="item-meta">-</span>
     </div>
   </div>
   <div class="battle-actions">
@@ -1133,11 +1133,11 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&
 function computeOutcome(stacks){
   if(stacks.yes.length > 0){
     return { result: 'win', title: 'Davy Wins!', choices: stacks.yes,
-      subtitle: `Davy won over ${stacks.yes.length} sea challenger${stacks.yes.length === 1 ? '' : 's'} — pick your next item to work on!` };
+      subtitle: `Davy won over ${stacks.yes.length} sea challenger${stacks.yes.length === 1 ? '' : 's'} - pick your next item to work on!` };
   }
   if(stacks.maybe.length > 0){
     return { result: 'tie', title: "It's a Tie!", choices: stacks.maybe,
-      subtitle: `No clear winner — Davy and ${stacks.maybe.length} sea challenger${stacks.maybe.length === 1 ? '' : 's'} clashed to a friendly draw.` };
+      subtitle: `No clear winner - Davy and ${stacks.maybe.length} sea challenger${stacks.maybe.length === 1 ? '' : 's'} clashed to a friendly draw.` };
   }
   return { result: 'defeat', title: 'Davy is Defeated!', choices: [],
     subtitle: `All ${stacks.no.length} challengers pushed Davy back! Try a rematch for fresh sea challengers.` };
@@ -1174,7 +1174,7 @@ function renderSetupModal(){
   if(document.pointerLockElement === canvas) document.exitPointerLock?.();
 
   modalEl.innerHTML = `
-    <h1>Davy Battle 3D — Wet Sea Arena</h1>
+    <h1>Davy Battle 3D - Wet Sea Arena</h1>
     <p>Walk the misty, rain-slicked sea cavern with <strong>WASD + Pointer Lock</strong> while <strong>${esc(davyInfo.label)}</strong> battles random sea creatures representing your next list items. Pick <strong>Yes</strong> to win them as your next choices, <strong>Maybe</strong> for a tie clash, or <strong>No</strong> to push back.</p>
     <p><strong>How much time do you have?</strong></p>
     <div class="chips" role="group" aria-label="Time filter">
