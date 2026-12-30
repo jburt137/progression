@@ -1362,3 +1362,21 @@ assert(html.includes("header.topbar{border-bottom:2px solid transparent;border-i
   'light mode header line, progress bar, and chip use red/green/blue, no cyan/pink bar gradient');
 assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}catch(e){}}"),
   'theme toggle repaints RGB-derived colors immediately');
+
+// story-arc is on every Marvel comic entry, so its chip says nothing:
+// hide it (data field kept), keep distinguishing formats like series.
+{
+  const m = html.match(/function displayFormat\(e\)\{[\s\S]*?\n\}/);
+  assert(m, 'displayFormat helper present');
+  const displayFormat = new Function(`${m[0]}; return displayFormat;`)();
+  assert.equal(displayFormat({format:'story-arc'}), '', 'story-arc chip hidden');
+  assert.equal(displayFormat({format:'Story_Arc'}), '', 'story_arc variant hidden');
+  assert.equal(displayFormat({format:'story arc'}), '', 'story arc variant hidden');
+  assert.equal(displayFormat({format:'series'}), 'series', 'series format still shown');
+  assert.equal(displayFormat({format:'graphic-novel'}), 'graphic-novel', 'graphic-novel format still shown');
+  assert.equal(displayFormat({}), '', 'no format, no chip');
+  assert(!html.includes("+(e.format?' <span class=\"tag\">'+esc(e.format)+'</span>':'')"),
+    'list rows no longer render raw format chip');
+  assert(html.includes('var hasFormat=dim.entries.some(function(e){return !!displayFormat(e)});'),
+    'Advanced Format column only appears for visible formats');
+}
