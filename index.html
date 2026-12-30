@@ -6046,6 +6046,10 @@ function entryMatches(e,q){
   }
   return false;
 }
+function displayFormat(e){
+  var f=String((e&&e.format)||'').trim();
+  return f.toLowerCase().replace(/[_\s]+/g,'-')==='story-arc'?'':f;
+}
 function dimColKeys(dim){
   var seen={}, keys=[];
   dim.entries.forEach(function(e){
@@ -6133,7 +6137,7 @@ function renderDimContent(u,dim,filtered){
         +'</div>'):'';
       return groupHtml+'<li class="'+(isDone?'done ':'')+(e.group?'subitem':'')+'"><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'">'
         +'<div class="item-main"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)
-        +(e.contentRating?' <span class="tag" title="Content rating">'+esc(e.contentRating)+'</span>':'')+(e.format?' <span class="tag">'+esc(e.format)+'</span>':'')
+        +(e.contentRating?' <span class="tag" title="Content rating">'+esc(e.contentRating)+'</span>':'')+(displayFormat(e)?' <span class="tag">'+esc(displayFormat(e))+'</span>':'')
         +(times>1?' <span class="times-pill">×'+times+'</span>':'')
         +(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')
         +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'+metaHtml+entrySublistHtml(u,dim,e)+'</div>'
@@ -6142,7 +6146,7 @@ function renderDimContent(u,dim,filtered){
     return head+'<ul>'+rows+'</ul>';
   }
   var colKeys=dimColKeys(dim);
-  var hasFormat=dim.entries.some(function(e){return !!e.format});
+  var hasFormat=dim.entries.some(function(e){return !!displayFormat(e)});
   function thCell(col,label){
     return '<th data-sort-dim="'+esc(dk)+'" data-sort-col="'+esc(col)+'" title="Sort by '+esc(label)+'">'+esc(label)+sortMark(col)+'</th>';
   }
@@ -6165,7 +6169,7 @@ function renderDimContent(u,dim,filtered){
       +'<td class="titlecell'+(e.group?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)+(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')+(e.contentRating?' <span class="tag">'+esc(e.contentRating)+'</span>':'')+'</label>'+entrySublistHtml(u,dim,e)
       +(times>1?' <span class="times-pill">×'+times+'</span>':'')+'</td>'
       +'<td class="numcell">'+(e.year||'')+'</td>'
-      +(hasFormat?'<td>'+(e.format?'<span class="tag">'+esc(e.format)+'</span>':'')+'</td>':'');
+      +(hasFormat?'<td>'+(displayFormat(e)?'<span class="tag">'+esc(displayFormat(e))+'</span>':'')+'</td>':'');
     colKeys.forEach(function(ck){
       var v=(e.cols&&e.cols[ck]!=null)?String(e.cols[ck]):'';
       if(ck==='Read link'&&v){
