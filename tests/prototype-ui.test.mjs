@@ -1236,3 +1236,20 @@ assert(!html.includes("var anchor=document.getElementById('lists-header')"),
          cardEnd > cardStart,
     'static order: What is this app?, profile, onboarding, top tiles, then My Catalogs, then bottom tiles');
 }
+
+// Both "Leave all groups" buttons stay wired: Manage Groups
+// (data-group-leave-all, inside #groups) and Profile & Recovery
+// (data-leave-all-groups, outside #groups) share leaveAllGroups().
+// PR #64 dropped the Profile & Recovery handler, leaving a dead button.
+assert(html.includes('data-leave-all-groups>') &&
+       html.includes("ev.target.closest('[data-leave-all-groups]')") &&
+       html.includes('if(btn)leaveAllGroups(btn);'),
+  'Profile & Recovery Leave all groups button has a click handler');
+assert(html.includes('data-group-leave-all>Leave all groups</button>') &&
+       html.includes("ev.target.closest('[data-group-leave-all]')") &&
+       html.includes('if(leaveAll){leaveAllGroups(leaveAll);return}'),
+  'Manage Groups Leave all groups button has a click handler');
+assert(html.includes('function leaveAllGroups(btn){') &&
+       html.includes("groupAction({action:'leave-all'},btn,'Left all groups.');") &&
+       html.includes("'Leave all '+groupState.myGroups.length+' group(s)? You can Request to Join again later.'"),
+  'leave-all confirmation and server action are shared by both buttons');
