@@ -92,6 +92,18 @@ details.setsec>summary::-webkit-details-marker{display:none}
 details.setsec>summary::after{content:'chevron_right';font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);font-size:22px;line-height:1;padding:0 2px;transition:transform .2s cubic-bezier(.2,0,0,1);display:inline-flex;align-items:center;justify-content:center}
 details.setsec[open]>summary::after{transform:rotate(90deg)}
 details.setsec[open]>summary{margin-bottom:8px}
+/* My Catalogs: one large collapsible card (like List Controls / My
+   Groups) holding the catalog picker, selected catalog summary,
+   find controls, and item area as sub-tiles. */
+details.my-catalogs-card{margin:16px 0;padding:12px 14px}
+.my-catalogs-body{display:grid;gap:10px;min-width:0}
+.catalog-subtile{border:2px solid var(--border);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--surface) 72%,var(--surface-2));min-width:0;box-sizing:border-box}
+.catalog-subtile .tabs{margin:2px 0 8px}
+.catalog-subtile .viewswitch{margin:2px 0 6px}
+.catalog-subtile .controls{margin:2px 0}
+.catalog-subtile:has(>#controls[hidden]){display:none}
+.catalog-items-subtile .dim{margin:6px 0}
+@media (max-width:560px){details.my-catalogs-card{padding:10px}.catalog-subtile{padding:10px}}
 .drawer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:8px}
 .drawer a,.drawer button{text-align:left;text-decoration:none}
 .orderrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
@@ -646,7 +658,7 @@ body.davy-drop-open{overflow:hidden}
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.10 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.11 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -935,8 +947,14 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="main-tiles-top"></div>
   <div id="main-groups" hidden><details class="dim" open><summary class="sechead"><h2><span class="ms" aria-hidden="true">groups</span> My Groups</h2><span class="muted" id="main-groups-count"></span><span class="secchev" aria-hidden="true">chevron_right</span></summary><div id="main-groups-body"></div></details></div>
   <div id="group-invite"></div>
-  <h2 id="lists-header" style="margin:16px 0 8px">My Catalogs</h2><nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
+  <details class="dim my-catalogs-card" id="my-catalogs-card" aria-label="My Catalogs" open>
+    <summary class="sechead" id="lists-header" aria-expanded="true" aria-controls="my-catalogs-body"><h2><span class="ms" aria-hidden="true">library_books</span> My Catalogs</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
+    <div class="my-catalogs-body" id="my-catalogs-body">
+    <section class="catalog-subtile" aria-label="Choose a catalog">
+  <nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
   <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" style="font-size:12px;padding:0 12px;min-height:40px;border-radius:9999px;white-space:nowrap" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show All</button><select id="tabs-sort" aria-label="Sort lists" style="border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="default">Sort</option><option value="az">A-Z</option><option value="za">Z-A</option><option value="most">High to Low</option><option value="least">Low to High</option></select><select id="domains-btn" aria-label="Domains" style="max-width:110px;border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="all">Catalogs</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
+    </section>
+    <section class="catalog-subtile" aria-label="Selected catalog">
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true"><span class="ms" aria-hidden="true">checklist</span> Items</button>
     <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false"><span class="ms" aria-hidden="true">bar_chart</span> Stats</button>
@@ -944,6 +962,8 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <button class="btn iconbtn" id="more-open" type="button" aria-label="More options" title="More"><span class="ms" aria-hidden="true">more_vert</span></button>
   </div>
   <div id="summary"></div>
+    </section>
+    <section class="catalog-subtile" aria-label="Find items">
   <div class="controls" id="controls">
     <select id="filter" aria-label="Filter items">
       <option value="all">All</option>
@@ -954,8 +974,13 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <span class="seg" role="group" aria-label="List view"><button class="btn" id="view-simple" type="button" aria-pressed="true">Basic</button><button class="btn" id="view-advanced" type="button" aria-pressed="false">Advanced</button></span>
     <button class="btn" id="details-toggle" type="button" aria-pressed="false" title="Toggle Date 1st Complete, Date Last Complete, and Times Complete">Dates</button>
   </div>
+    </section>
+    <section class="catalog-subtile catalog-items-subtile" aria-label="Catalog items">
   <div id="dims"></div>
   <div id="stats-view" hidden></div>
+    </section>
+    </div>
+  </details>
   <div id="main-tiles"></div>
 
   <details class="dim" aria-label="Badges">
@@ -1671,7 +1696,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v7'; /* v7: drop not-founds cached before plain albums got an Apple Music fallback (Armstrong Greatest Hits stuck on Could not load); v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
-var MB_USER_AGENT='Progression/0.1.10 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.11 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=60*60*1000; /* constituent-only fallback retries within the hour, not next day */
@@ -3759,6 +3784,7 @@ function onboardingWire(el){
       if(typeof syncOnboardingOption==='function')syncOnboardingOption();
       render();
       if(window.placeTiles)placeTiles();
+      expandMyCatalogs();
       var head=document.getElementById('lists-header');
       if(head&&head.scrollIntoView)head.scrollIntoView({behavior:'smooth',block:'start'});
     }
@@ -4162,6 +4188,7 @@ function davyDropJump(c){
   if(!c)return;
   davyDropPin(c);
   davyDropClose();
+  expandMyCatalogs();
   current=c.catalogId;
   if(typeof render==='function')render();
   setTimeout(function(){
@@ -4339,7 +4366,7 @@ function refreshGroups(){
   }
   groupState.loading=true;groupState.error='';
   return fetch('/api/groups',{headers:{accept:'application/json'}})
-    .then(function(r){return r.json().then(function(d){return {ok:r.ok,status:r.status,d:d}})})
+    .then(function(r){return r.text().then(function(t){var d=null;try{d=JSON.parse(t)}catch(e){}return {ok:r.ok,status:r.status,d:d}})})
     .then(function(res){
       groupState.loading=false;
       if(res.ok&&res.d&&res.d.ok){
@@ -4352,7 +4379,7 @@ function refreshGroups(){
       }else if(res.status===401){
         groupState.loaded=false;groupState.me=null;groupState.myGroups=[];groupState.pendingGroups=[];groupState.publicGroups=[];
       }else{
-        groupState.error=(res.d&&res.d.error)||'Could not load groups.';
+        groupState.error=(res.d&&res.d.error)||('Could not load groups (HTTP '+res.status+').');
       }
       renderAllGroupViews();
     })
@@ -4366,11 +4393,11 @@ function groupAction(payload,btn,okMessage){
   if(btn)btn.disabled=true;
   setGroupsMsg('Working…');
   return fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
-    .then(function(r){return r.json().then(function(d){return {ok:r.ok,status:r.status,d:d}})})
+    .then(function(r){return r.text().then(function(t){var d=null;try{d=JSON.parse(t)}catch(e){}return {ok:r.ok,status:r.status,d:d}})})
     .then(function(res){
       if(btn)btn.disabled=false;
       if(!res.ok||!res.d||!res.d.ok){
-        setGroupsMsg((res.d&&res.d.error)||'Action failed - please try again.');
+        setGroupsMsg((res.d&&res.d.error)||('Action failed (HTTP '+res.status+') - please try again.'));
         return res.d||{ok:false};
       }
       if(okMessage)setGroupsMsg(typeof okMessage==='function'?okMessage(res.d):okMessage);
@@ -4391,7 +4418,7 @@ function renderManageGroups(){
     return;
   }
   if(createBar)createBar.hidden=false;
-  if(groupState.error&&groupState.myGroups.length){
+  if(groupState.error&&!groupState.myGroups.length){
     el.innerHTML='<p class="muted">'+esc(groupState.error)+'</p><p><button type="button" class="btn" data-group-retry><span class="ms" aria-hidden="true">refresh</span> Retry</button></p>';
     return;
   }
@@ -4547,6 +4574,7 @@ function openAddedList(id){
   if(prefs.enabledCatalogs.indexOf(id)<0)prefs.enabledCatalogs.push(id);
   currentDomain='all';var db=document.getElementById('domains-btn');if(db)db.value='all';
   current=id;viewMode='items';
+  expandMyCatalogs();
   var panel=document.getElementById('settings-panel');
   if(panel&&!panel.hidden){var cb=document.getElementById('settings-close');if(cb&&cb.click)cb.click();else panel.hidden=true}
   render();
@@ -4989,6 +5017,18 @@ document.getElementById('groups').addEventListener('change',function(ev){
   setGroupHidden(cb.dataset.groupShow,!cb.checked);
   renderMyGroups();
 });
+/* Shared by Manage Groups (data-group-leave-all) and Profile &
+   Recovery (data-leave-all-groups) so both buttons stay wired to the
+   same confirmation and server action. */
+function leaveAllGroups(btn){
+  confirmDanger('Leave all groups?','Leave all '+groupState.myGroups.length+' group(s)? You can Request to Join again later.','Leave all',function(){
+    groupAction({action:'leave-all'},btn,'Left all groups.');
+  });
+}
+if(document.addEventListener)document.addEventListener('click',function(ev){
+  var btn=ev.target&&ev.target.closest&&ev.target.closest('[data-leave-all-groups]');
+  if(btn)leaveAllGroups(btn);
+});
 document.getElementById('groups').addEventListener('click',function(ev){
   if(!ev.target||!ev.target.closest)return;
   var retry=ev.target.closest('[data-group-retry]');if(retry){refreshGroups();return}
@@ -5010,12 +5050,7 @@ document.getElementById('groups').addEventListener('click',function(ev){
     return;
   }
   var leaveAll=ev.target.closest('[data-group-leave-all]');
-  if(leaveAll){
-    confirmDanger('Leave all groups?','Leave all '+groupState.myGroups.length+' group(s)?','Leave all',function(){
-      groupAction({action:'leave-all'},leaveAll,'Left all groups.');
-    });
-    return;
-  }
+  if(leaveAll){leaveAllGroups(leaveAll);return}
   var kick=ev.target.closest('[data-group-kick]');
   if(kick){
     confirmDanger('Remove member?','Remove this member from the group?','Remove',function(){
@@ -5985,6 +6020,41 @@ document.getElementById('p-remove-progress').addEventListener('click',function()
     document.getElementById('p-msg').textContent='Progress removed ('+n+' entries). Restore local backup can undo.';
   });
 });
+/* My Catalogs card: collapsed state persists in prefs (private-synced
+   like the profile subtiles). Anything that jumps to a list expands
+   the card first so the target is actually visible. */
+function syncMyCatalogsToggle(){
+  var card=document.getElementById('my-catalogs-card');
+  var head=document.getElementById('lists-header');
+  if(card&&head)head.setAttribute('aria-expanded',String(!!card.open));
+}
+function applyMyCatalogsPref(){
+  var card=document.getElementById('my-catalogs-card');
+  if(!card)return;
+  card.open=!(typeof prefs!=='undefined'&&prefs&&prefs.myCatalogsOpen===false);
+  syncMyCatalogsToggle();
+}
+function expandMyCatalogs(){
+  var card=document.getElementById('my-catalogs-card');
+  if(card&&!card.open){
+    card.open=true;
+    if(typeof prefs!=='undefined'&&prefs){prefs.myCatalogsOpen=true;if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
+  }
+  syncMyCatalogsToggle();
+  return card;
+}
+(function(){
+  var card=document.getElementById('my-catalogs-card');
+  if(!card||!card.addEventListener)return;
+  card.addEventListener('toggle',function(){
+    syncMyCatalogsToggle();
+    if(typeof prefs==='undefined'||!prefs)return;
+    if(prefs.myCatalogsOpen===!!card.open)return;
+    prefs.myCatalogsOpen=!!card.open;
+    if(typeof savePrefs==='function')savePrefs();
+    if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+  });
+})();
 function openScoreCatalog(id){
   if(id){
     var u=universes.filter(function(x){return x.id===id})[0];
@@ -5992,6 +6062,7 @@ function openScoreCatalog(id){
     if(!inDomain(u)){currentDomain='all';var db=document.getElementById('domains-btn');if(db)db.value='all'}
     current=id;viewMode='items';render();
   }
+  expandMyCatalogs();
   var target=document.getElementById(id?'summary':'lists-header');
   if(target&&target.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'start'});
   if(id)setTimeout(function(){
@@ -6426,7 +6497,6 @@ document.getElementById('restore-backup').addEventListener('click',function(){
     msg.textContent='Local backup restored: '+n+' checked entries.';
   });
 });
-if(document.addEventListener)document.addEventListener('click',function(ev){if(ev.target.closest && ev.target.closest('[data-leave-all-groups]')){confirmDanger('Leave all groups?','Leave all '+groups.length+' group(s)? You can Request to Join again later.','Leave all',function(){groups.forEach(function(g){g.members=g.members.filter(function(k){return k!==profileId});g.leftAt=new Date().toISOString();if(g.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:g.serverId,profileId:profileId})}).catch(function(){})});saveGroups();renderGroups();renderMainGroups()})}});
 document.getElementById('restore-cloud-backup').addEventListener('click',function(){
   var msg=document.getElementById('p-cloud-msg');
   var bk=null;try{bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null')}catch(e){}
@@ -6673,7 +6743,7 @@ var ORDER_VERSION=4;
    Anonymous explorer header; users can remove it in Settings. */
 var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -6711,6 +6781,7 @@ function initCatalogPrefs(){
   savePrefs();
 }
 initCatalogPrefs();
+applyMyCatalogsPref();
 function listVersionHtml(u){
   var sel=selectedListVersion(u),cur=currentListVersion(u);
   var def=catalogVersions(u).filter(function(x){return x.version===sel})[0]||{};
@@ -7446,7 +7517,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.10-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.11-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
@@ -7648,7 +7719,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
          unless this account has its own snapshot; server prefs override below */
       var _keepShare={shareScope:prefs.shareScope,privateGroupsSharing:prefs.privateGroupsSharing};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
       if(!prefs.shareScope&&_keepShare.shareScope)prefs.shareScope=_keepShare.shareScope;
       if(prefs.privateGroupsSharing===undefined&&_keepShare.privateGroupsSharing!==undefined)prefs.privateGroupsSharing=_keepShare.privateGroupsSharing;
       /* Identity in prefs is the new account's from here on, including across
@@ -7703,7 +7774,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();if(typeof syncOnboardingOption==='function')syncOnboardingOption();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();if(typeof syncOnboardingOption==='function')syncOnboardingOption();applyMyCatalogsPref();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         {var _localCustom=[];try{_localCustom=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
          var _mergedCustom=mergeCustomLists(_localCustom,Array.isArray(d.customLists)?d.customLists:[]);
          try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(_mergedCustom))}catch(e){}
@@ -7848,10 +7919,18 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
     function placeTiles(){
       ensureProfileTileDefault();
       var topEl=document.getElementById('main-tiles-top'),botEl=document.getElementById('main-tiles');
-      var tabsEl=document.getElementById('tabs');
-      if(topEl&&tabsEl){
-        var anchor=document.getElementById('lists-header')||tabsEl;
-        anchor.parentNode.insertBefore(topEl,anchor);
+      /* Anchor on the My Catalogs CARD, not #lists-header: the header
+         is now the card's summary, so inserting before it put the
+         whole top-tile container (Current Profile, What is this
+         app?, onboarding, My Groups...) inside the card. Top tiles
+         sit above the card, bottom tiles below it. */
+      var catalogsCard=document.getElementById('my-catalogs-card');
+      if(topEl&&catalogsCard&&catalogsCard.parentNode){
+        if(topEl.parentNode!==catalogsCard.parentNode||topEl.nextSibling!==catalogsCard)
+          catalogsCard.parentNode.insertBefore(topEl,catalogsCard);
+      }
+      if(botEl&&catalogsCard&&catalogsCard.parentNode&&botEl.parentNode!==catalogsCard.parentNode){
+        catalogsCard.parentNode.insertBefore(botEl,catalogsCard.nextSibling);
       }
       orderedTiles().forEach(function(t){
         var el=tileEl(t[0]);if(!el)return;
