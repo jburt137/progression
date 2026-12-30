@@ -243,6 +243,7 @@ function creatureForCell(cell, weight = 14){
   };
 }
 
+let lastBattleKeys3d = [];
 function buildItemPool(timeFilter = 'any', limit = 8){
   const data = window.DATA;
   if(!data || !Array.isArray(data.universes) || !data.universes.length){
@@ -263,13 +264,14 @@ function buildItemPool(timeFilter = 'any', limit = 8){
     (u.dimensions || []).forEach(dim => {
       if(hidden[u.id + '/' + dim.id]) return;
       const entries = (dim.entries || []).slice().sort((a,b) => (a.order||0)-(b.order||0));
-      let done = 0, next = null;
+      let done = 0; const upcoming = [];
       entries.forEach(e => {
         const k = u.id + '/' + (e._dimId || dim.id) + '/' + e.id;
         if(savedProgress[k]) done++;
-        else if(!next) next = {e, k};
+        else if(upcoming.length < 3) upcoming.push({e, k});
       });
-      if(!next) return;
+      if(!upcoming.length) return;
+      upcoming.forEach((next, depthIdx) => {
       const dId = String(dim.id || '').toLowerCase();
       const cat = dId.includes('album') ? 'albums'
         : dId.includes('movie') ? 'movies'
@@ -279,12 +281,13 @@ function buildItemPool(timeFilter = 'any', limit = 8){
         : dId.includes('play') ? 'plays' : 'books';
       if(timeCats && timeCats.indexOf(cat) === -1) return;
       if(Number(snoozed[next.k]) > now) return;
-      const weight = Math.max(1, 10 + (done > 0 ? 7 : 0) + Math.round(done / entries.length * 5) - Math.min(8, (Number(down[next.k]) || 0) * 3));
+      const weight = Math.max(1, 10 + (done > 0 ? 7 : 0) + Math.round(done / entries.length * 5) - Math.min(8, (Number(down[next.k]) || 0) * 3) - depthIdx * 2);
       const cand = {
         key: next.k, catalogId: u.id, catalog: u.name, dim: dim.name,
         title: next.e.title, year: next.e.year || '', weight, cat, wildcard: done === 0
       };
       (done > 0 ? started : wild).push(cand);
+      });
     });
   });
 
@@ -298,7 +301,7 @@ function buildItemPool(timeFilter = 'any', limit = 8){
     pool.push(wildCopy.splice(Math.floor(Math.random() * wildCopy.length), 1)[0]);
   }
   const out = [], perCat = {};
-  while(out.length < limit && pool.length){
+  while(out.length < Math.max(limit, 24) && pool.length){
     const total = pool.reduce((a,c) => a + c.weight, 0);
     let roll = Math.random() * total, pick = 0;
     for(let i = 0; i < pool.length; i++){ roll -= pool[i].weight; if(roll <= 0){ pick = i; break; } }
@@ -307,7 +310,15 @@ function buildItemPool(timeFilter = 'any', limit = 8){
     perCat[item.catalogId] = (perCat[item.catalogId] || 0) + 1;
     out.push(item);
   }
-  return out.length ? out : FALLBACK_ITEMS.slice(0, limit);
+  if(!out.length) return FALLBACK_ITEMS.slice(0, limit);
+  for(let i = out.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  const prev = new Set(lastBattleKeys3d);
+  const drawn = out.filter(c => !prev.has(c.key)).concat(out.filter(c => prev.has(c.key))).slice(0, limit);
+  lastBattleKeys3d = drawn.map(c => c.key);
+  return drawn;
 }
 
 /* =========================================================================

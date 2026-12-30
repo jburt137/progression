@@ -102,10 +102,10 @@ header.topbar{align-items:center}
 .drawer{margin:14px 0}
 #settings-panel{position:fixed;top:0;right:0;height:100dvh;width:min(26rem,92vw);z-index:60;overflow-y:auto;margin:0;border-radius:0;box-shadow:-6px 0 24px rgba(0,0,0,.35);background:var(--surface)}
 #settings-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:59}
-.tabwrap{position:relative}
-#tabs-fade-arrow-left{position:absolute;left:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(270deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:flex-start;padding-left:2px;z-index:2}
+.tabwrap{position:relative;--scroller-fade:var(--surface)}
+#tabs-fade-arrow-left{position:absolute;left:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(270deg,transparent,var(--scroller-fade) 65%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:flex-start;padding-left:2px;z-index:2}
 #tabs-position{font-size:.85em}
-#tabs-fade-arrow{position:absolute;right:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(90deg,transparent,var(--bg) 55%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;padding-right:2px;z-index:2}
+#tabs-fade-arrow{position:absolute;right:0;top:0;height:calc(100% - 6px);width:2.2rem;border:0;background:linear-gradient(90deg,transparent,var(--scroller-fade) 65%);color:var(--text);font-size:1.6rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;padding-right:2px;z-index:2}
 details.setsec{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:8px 14px;margin:8px 0;box-shadow:var(--shadow)}
 details.setsec>summary{cursor:pointer;font-weight:700;font-size:1.05rem;letter-spacing:-.01em;padding:0;min-height:1.9rem;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;color:var(--text)}
 details.setsec>summary::-webkit-details-marker{display:none}
@@ -117,7 +117,8 @@ details.setsec[open]>summary{margin-bottom:8px}
    find controls, and item area as sub-tiles. */
 details.my-catalogs-card{margin:16px 0;padding:12px 14px}
 .my-catalogs-body{display:grid;gap:10px;min-width:0}
-.catalog-subtile{border:2px solid var(--border);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--surface) 72%,var(--surface-2));min-width:0;box-sizing:border-box}
+.catalog-subtile{--scroller-fade:color-mix(in srgb,var(--surface) 72%,var(--surface-2));border:2px solid var(--border);border-radius:14px;padding:10px 12px;background:var(--scroller-fade);min-width:0;box-sizing:border-box}
+.catalog-subtile .tabwrap{--scroller-fade:color-mix(in srgb,var(--surface) 72%,var(--surface-2))}
 .catalog-subtile .tabs{margin:2px 0 8px}
 .catalog-subtile .viewswitch{margin:2px 0 6px}
 .catalog-subtile .controls{margin:2px 0}
@@ -1595,23 +1596,26 @@ function davyDropPool(opts){
       if(hidden[u.id+'/'+dim.id])return;
       var entries=(dim.entries||[]).slice().sort(function(a,b){return (a.order||0)-(b.order||0)});
       if(!entries.length)return;
-      var done=0,next=null;
+      var done=0,upcoming=[];
+      var depth=Math.max(1,Number(opts.depth)||1);
       entries.forEach(function(e){
         var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
-        if(prog[k])done++;else if(!next)next={e:e,k:k};
+        if(prog[k])done++;else if(upcoming.length<depth)upcoming.push({e:e,k:k});
       });
-      if(!next)return;
-      var cat=scoreCategory(dim,next.e);
-      if(time.cats&&time.cats.indexOf(cat)===-1)return;
-      if(Number(snoozed[next.k])>now)return;
-      var stat=davyStatForCategory(cat);
-      var weight=10+(done>0?6:0)+(opts.weakestStat&&stat===opts.weakestStat?7:0)
-        +Math.round(done/entries.length*4)-Math.min(8,(Number(down[next.k])||0)*3);
-      var cand={key:next.k,catalogId:u.id,catalog:u.name,dimId:next.e._dimId||dim.id,dim:dim.name,
-        title:next.e.title,year:next.e.year||'',category:cat,stat:stat,weight:Math.max(1,weight),
-        wildcard:done===0,reason:done>0?('Next in '+u.name+' - '+dim.name+' ('+done+' of '+entries.length+' done)')
-          :('Wildcard from '+u.name+' - '+dim.name)};
-      (done>0?started:wild).push(cand);
+      if(!upcoming.length)return;
+      upcoming.forEach(function(next,depthIdx){
+        var cat=scoreCategory(dim,next.e);
+        if(time.cats&&time.cats.indexOf(cat)===-1)return;
+        if(Number(snoozed[next.k])>now)return;
+        var stat=davyStatForCategory(cat);
+        var weight=10+(done>0?6:0)+(opts.weakestStat&&stat===opts.weakestStat?7:0)
+          +Math.round(done/entries.length*4)-Math.min(8,(Number(down[next.k])||0)*3)-depthIdx*2;
+        var cand={key:next.k,catalogId:u.id,catalog:u.name,dimId:next.e._dimId||dim.id,dim:dim.name,
+          title:next.e.title,year:next.e.year||'',category:cat,stat:stat,weight:Math.max(1,weight),
+          wildcard:done===0,reason:done>0?('Next in '+u.name+' - '+dim.name+' ('+done+' of '+entries.length+' done)')
+            :('Wildcard from '+u.name+' - '+dim.name)};
+        (done>0?started:wild).push(cand);
+      });
     });
   });
   /* A few wildcards keep it surprising; started lists do the deciding. */
@@ -1693,6 +1697,21 @@ function davyBattleOutcome(stacks){
   return {result:'defeat',title:'Davy is Defeated!',
     subtitle:'All '+no.length+' sea challenger'+(no.length===1?'':'s')+' pushed Davy back! Fair enough - try a rematch for fresh picks.',
     choices:[]};
+}
+/* Draw one battle's challengers: shuffle the wider candidate pool,
+   prefer items that were not in the previous battle, and only reuse
+   previous items when the pool is too small to fill the roster. */
+var lastDavyBattleKeys=[];
+function davyBattleDraw(candidates,limit,prevKeys,rand){
+  var r=typeof rand==='function'?rand:Math.random;
+  var prev={};(prevKeys||[]).forEach(function(k){prev[k]=1});
+  var shuffled=(candidates||[]).slice();
+  for(var i=shuffled.length-1;i>0;i--){
+    var j=Math.floor(r()*(i+1)),tmp=shuffled[i];shuffled[i]=shuffled[j];shuffled[j]=tmp;
+  }
+  var fresh=shuffled.filter(function(c){return !prev[c.key]});
+  var repeats=shuffled.filter(function(c){return prev[c.key]});
+  return fresh.concat(repeats).slice(0,Math.max(1,Number(limit)||8));
 }
 function davyBattleSpriteHtml(ch,cls,title){
   if(!ch)return '';
@@ -4539,9 +4558,11 @@ function davyBattleOpen(weakest){
 function davyBattleStart(){
   var st=davyBattleState;if(!st)return;
   if(st.timer){clearTimeout(st.timer);st.timer=null}
-  var raw=davyDropPool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
+  var candidates=davyDropPool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
     hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,downweighted:prefs.nextDownweighted,
-    weakestStat:st.weakest,timeFilter:st.timeFilter,limit:8});
+    weakestStat:st.weakest,timeFilter:st.timeFilter,limit:24,depth:3});
+  var raw=davyBattleDraw(candidates,8,lastDavyBattleKeys);
+  lastDavyBattleKeys=raw.map(function(c){return c.key});
   /* Shuffle all 100 sea-creature cells so challengers & spectators are all distinct. */
   var order=[];for(var n=0;n<100;n++)order.push(n);
   for(var i=order.length-1;i>0;i--){
