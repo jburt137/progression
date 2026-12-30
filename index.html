@@ -7913,10 +7913,18 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
     function placeTiles(){
       ensureProfileTileDefault();
       var topEl=document.getElementById('main-tiles-top'),botEl=document.getElementById('main-tiles');
-      var tabsEl=document.getElementById('tabs');
-      if(topEl&&tabsEl){
-        var anchor=document.getElementById('lists-header')||tabsEl;
-        anchor.parentNode.insertBefore(topEl,anchor);
+      /* Anchor on the My Catalogs CARD, not #lists-header: the header
+         is now the card's summary, so inserting before it put the
+         whole top-tile container (Current Profile, What is this
+         app?, onboarding, My Groups...) inside the card. Top tiles
+         sit above the card, bottom tiles below it. */
+      var catalogsCard=document.getElementById('my-catalogs-card');
+      if(topEl&&catalogsCard&&catalogsCard.parentNode){
+        if(topEl.parentNode!==catalogsCard.parentNode||topEl.nextSibling!==catalogsCard)
+          catalogsCard.parentNode.insertBefore(topEl,catalogsCard);
+      }
+      if(botEl&&catalogsCard&&catalogsCard.parentNode&&botEl.parentNode!==catalogsCard.parentNode){
+        catalogsCard.parentNode.insertBefore(botEl,catalogsCard.nextSibling);
       }
       orderedTiles().forEach(function(t){
         var el=tileEl(t[0]);if(!el)return;
