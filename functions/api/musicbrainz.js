@@ -33,7 +33,7 @@
 const MB_BASE = 'https://musicbrainz.org/ws/2';
 const OPEN_OPUS_BASE = 'https://api.openopus.org';
 const ITUNES_BASE = 'https://itunes.apple.com';
-const MB_USER_AGENT = 'Progression/0.1.7 ( https://progressionapp.pages.dev/ )';
+const MB_USER_AGENT = 'Progression/0.1.8 ( https://progressionapp.pages.dev/ )';
 const DEFAULT_MIN_INTERVAL_MS = 1100; // MusicBrainz: ~1 request/second
 const CACHE_SECONDS = 7 * 24 * 60 * 60;
 
@@ -399,7 +399,7 @@ async function itunesFetch(path) {
      the whole lookup direct from the user's browser on our 404. */
   const url = ITUNES_BASE + path + (path.includes('?') ? '&' : '?') + 'country=US';
   for (const ua of [MB_USER_AGENT,
-      'Mozilla/5.0 (compatible; Progression/0.1.7; +https://progressionapp.pages.dev/)']) {
+      'Mozilla/5.0 (compatible; Progression/0.1.8; +https://progressionapp.pages.dev/)']) {
     try {
       const res = await fetch(url, {
         headers: { 'user-agent': ua, accept: 'application/json' }
@@ -791,7 +791,7 @@ async function classicalMovements(artist, title, year, minIntervalMs) {
     return {
       ok: true, kind: 'movements', source: 'Open Opus',
       sourceUrl: 'https://openopus.org/', workId: null, openOpus,
-      artist: composerName, album: canonicalTitle, year, cacheSeconds: 3600,
+      artist: composerName, album: canonicalTitle, year, cacheSeconds: 300,
       tracks: constituents.map((w, i) => ({
         id: slug(w.title) + '-' + (i + 1),
         title: cleanText(w.title, 300),
@@ -878,6 +878,55 @@ async function classicalMovements(artist, title, year, minIntervalMs) {
 }
 
 
+
+/* Plain-album songs from Apple Music/iTunes Search (no key): the
+   fallback when MusicBrainz is busy (503) or has no match, so an
+   album like Louis Armstrong - All Time Greatest Hits does not end
+   at "Could not load songs from MusicBrainz". Accepted only when
+   artist and album title both match. Track ids use the MusicBrainz
+   slug-disc-position shape so check-offs survive switching source. */
+export function appleAlbumScore(albumObj, artist, album, year) {
+  if (!albumObj || !albumObj.collectionId) return -1;
+  const artistSim = titleSimilarity(albumObj.artistName || '', artist);
+  const albumSim = titleSimilarity(albumObj.collectionName || '', album);
+  if (artistSim < 0.5 || albumSim < 0.5) return -1;
+  let score = artistSim * 2 + albumSim * 3;
+  const y = Number(String(albumObj.releaseDate || '').slice(0, 4)) || null;
+  if (year && y === Number(year)) score += 1;
+  if (albumObj.trackCount) score += Math.min(albumObj.trackCount, 30) / 100;
+  return score;
+}
+export function normalizeAppleAlbumTracks(results) {
+  const raw = (results || []).filter(r => r && r.wrapperType === 'track' && r.trackName)
+    .sort((a, b) => ((Number(a.discNumber) || 1) - (Number(b.discNumber) || 1)) ||
+      ((Number(a.trackNumber) || 0) - (Number(b.trackNumber) || 0)));
+  return raw.map((r, i) => {
+    const disc = Number(r.discNumber) || 1;
+    const position = Number(r.trackNumber) || i + 1;
+    const title = cleanText(r.trackName, 300);
+    return { id: slug(title) + '-' + disc + '-' + position, title,
+      position, disc, lengthMs: Number(r.trackTimeMillis) || null };
+  }).filter(t => t.title);
+}
+async function appleAlbumSongs(artist, album, year) {
+  const data = await itunesFetch('/search?term=' +
+    encodeURIComponent(artist + ' ' + album) +
+    '&entity=album&media=music&limit=25');
+  const candidates = [];
+  ((data && data.results) || []).forEach(a => {
+    const score = appleAlbumScore(a, artist, album, year);
+    if (score >= 0) candidates.push({ album: a, score });
+  });
+  candidates.sort((a, b) => b.score - a.score);
+  for (const { album: found } of candidates.slice(0, 4)) {
+    const lookup = await itunesFetch('/lookup?id=' +
+      encodeURIComponent(found.collectionId) + '&entity=song&limit=200');
+    const tracks = normalizeAppleAlbumTracks(lookup && lookup.results);
+    if (tracks.length) return { album: found, tracks };
+  }
+  return null;
+}
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const artist = cleanText(url.searchParams.get('artist') || '', 200);
@@ -902,40 +951,59 @@ export async function onRequestGet({ request, env }) {
       delete result.cacheSeconds;
       return json(200, result, cacheSeconds || true);
     }
-    const query = 'release:' + luceneQuote(album) + ' AND artist:' + luceneQuote(artist);
-    const searchUrl = MB_BASE + '/release/?query=' + encodeURIComponent(query) +
-      '&fmt=json&limit=10';
-    const searchRes = await mbFetch(searchUrl, minIntervalMs);
-    if (!searchRes.ok) {
-      return json(502, { ok: false, error: 'musicbrainz_search_failed', status: searchRes.status });
+    /* MusicBrainz first; Apple Music fallback when it is busy
+       (503/429 after retry) or has no match, instead of failing
+       the whole album. Only if both fail is it an error/not-found. */
+    let mbStatus = null, mbResult = null;
+    try {
+      const query = 'release:' + luceneQuote(album) + ' AND artist:' + luceneQuote(artist);
+      const searchUrl = MB_BASE + '/release/?query=' + encodeURIComponent(query) +
+        '&fmt=json&limit=10';
+      const searchRes = await mbFetch(searchUrl, minIntervalMs);
+      if (!searchRes.ok) mbStatus = searchRes.status;
+      else {
+        const search = await searchRes.json();
+        const release = pickRelease(search.releases, year);
+        if (release) {
+          const releaseUrl = MB_BASE + '/release/' + encodeURIComponent(release.id) +
+            '?inc=recordings&fmt=json';
+          const releaseRes = await mbFetch(releaseUrl, minIntervalMs);
+          if (!releaseRes.ok) mbStatus = releaseRes.status;
+          else {
+            const full = await releaseRes.json();
+            const tracks = normalizeTracks(full);
+            if (tracks.length) mbResult = {
+              ok: true,
+              source: 'MusicBrainz',
+              sourceUrl: 'https://musicbrainz.org/release/' + release.id,
+              releaseId: release.id,
+              artist,
+              album: cleanText(full.title || album, 300),
+              year: Number(String(full.date || '').slice(0, 4)) || year,
+              tracks
+            };
+          }
+        }
+      }
+    } catch (err) { mbStatus = mbStatus || 502; }
+    if (mbResult) return json(200, mbResult, true);
+    const apple = await appleAlbumSongs(artist, album, year);
+    if (apple) {
+      return json(200, {
+        ok: true,
+        source: 'Apple Music',
+        sourceUrl: cleanText(apple.album.collectionViewUrl || '', 500) ||
+          'https://music.apple.com/',
+        artist,
+        album: cleanText(apple.album.collectionName || album, 300),
+        year: Number(String(apple.album.releaseDate || '').slice(0, 4)) || year,
+        tracks: apple.tracks
+      }, true);
     }
-    const search = await searchRes.json();
-    const release = pickRelease(search.releases, year);
-    if (!release) {
-      return json(404, { ok: false, error: 'not_found', artist, album });
+    if (mbStatus) {
+      return json(502, { ok: false, error: 'musicbrainz_search_failed', status: mbStatus });
     }
-
-    const releaseUrl = MB_BASE + '/release/' + encodeURIComponent(release.id) +
-      '?inc=recordings&fmt=json';
-    const releaseRes = await mbFetch(releaseUrl, minIntervalMs);
-    if (!releaseRes.ok) {
-      return json(502, { ok: false, error: 'musicbrainz_release_failed', status: releaseRes.status });
-    }
-    const full = await releaseRes.json();
-    const tracks = normalizeTracks(full);
-    if (!tracks.length) {
-      return json(404, { ok: false, error: 'not_found', artist, album });
-    }
-    return json(200, {
-      ok: true,
-      source: 'MusicBrainz',
-      sourceUrl: 'https://musicbrainz.org/release/' + release.id,
-      releaseId: release.id,
-      artist,
-      album: cleanText(full.title || album, 300),
-      year: Number(String(full.date || '').slice(0, 4)) || year,
-      tracks
-    }, true);
+    return json(404, { ok: false, error: 'not_found', artist, album });
   } catch (err) {
     return json(502, { ok: false, error: 'musicbrainz_unreachable' });
   }

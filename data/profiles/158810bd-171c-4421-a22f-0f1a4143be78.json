@@ -4,12 +4,20 @@
   "consent": true,
   "shareScope": "community",
   "profile": {
-    "name": "Fiznurbs42-2",
-    "city": "",
-    "region": ""
+    "name": "Fiznurbs42",
+    "city": "Kent",
+    "region": "WA USA"
   },
   "progress": [
+    "abba/albums/abba",
+    "abba/albums/super-trouper",
+    "ac-dc/albums/back-in-black",
+    "ac-dc/albums/highway-to-hell",
+    "anime-sagas/dragon-ball/dragon-ball",
+    "anime-sagas/dragon-ball/dragon-ball-z",
+    "anime-sagas/naruto/naruto",
     "bach/albums/brandenburg-concertos",
+    "bach/albums/inventions-and-sinfonias",
     "bach/albums/the-well-tempered-clavier-book-i",
     "bach/albums/toccata-and-fugue-in-d-minor",
     "beatles/albums/a-hard-day-s-night",
@@ -398,67 +406,51 @@
     "lord-of-the-rings/movies/the-lord-of-the-rings-the-two-towers",
     "lord-of-the-rings/tv/the-lord-of-the-rings-the-rings-of-power",
     "lord-of-the-rings/tv/the-lord-of-the-rings-the-rings-of-power-season-2",
-    "marvel/movies-tv/ant-man",
-    "marvel/movies-tv/ant-man-and-the-wasp",
-    "marvel/movies-tv/ant-man-and-the-wasp-quantumania",
-    "marvel/movies-tv/avengers-age-of-ultron",
-    "marvel/movies-tv/avengers-doomsday",
-    "marvel/movies-tv/avengers-endgame",
-    "marvel/movies-tv/avengers-infinity-war",
-    "marvel/movies-tv/black-panther",
-    "marvel/movies-tv/black-widow",
-    "marvel/movies-tv/captain-america-civil-war",
-    "marvel/movies-tv/captain-america-the-first-avenger",
-    "marvel/movies-tv/captain-america-the-winter-soldier",
-    "marvel/movies-tv/captain-marvel",
-    "marvel/movies-tv/daredevil-s1",
-    "marvel/movies-tv/daredevil-s2",
-    "marvel/movies-tv/dark-phoenix",
-    "marvel/movies-tv/deadpool",
-    "marvel/movies-tv/deadpool-2",
-    "marvel/movies-tv/doctor-strange",
-    "marvel/movies-tv/eternals",
-    "marvel/movies-tv/eyes-of-wakanda",
-    "marvel/movies-tv/guardians-of-the-galaxy",
-    "marvel/movies-tv/guardians-of-the-galaxy-vol-2",
-    "marvel/movies-tv/guardians-of-the-galaxy-vol-3",
-    "marvel/movies-tv/i-am-groot-s1",
-    "marvel/movies-tv/i-am-groot-s2",
-    "marvel/movies-tv/iron-man",
-    "marvel/movies-tv/iron-man-2",
-    "marvel/movies-tv/iron-man-3",
-    "marvel/movies-tv/logan",
-    "marvel/movies-tv/loki-s1",
-    "marvel/movies-tv/loki-s2",
-    "marvel/movies-tv/marvel-studios-one-shot-a-funny-thing-happened-on-the-way-to-thor-s-hammer",
-    "marvel/movies-tv/marvel-studios-one-shot-agent-carter",
-    "marvel/movies-tv/marvel-studios-one-shot-all-hail-the-king",
-    "marvel/movies-tv/marvel-studios-one-shot-item-47",
-    "marvel/movies-tv/marvel-studios-one-shot-the-consultant",
-    "marvel/movies-tv/moon-knight",
-    "marvel/movies-tv/shang-chi-and-the-legend-of-the-ten-rings",
-    "marvel/movies-tv/spider-man-brand-new-day",
-    "marvel/movies-tv/spider-man-far-from-home",
-    "marvel/movies-tv/spider-man-homecoming",
-    "marvel/movies-tv/spider-man-no-way-home",
-    "marvel/movies-tv/the-avengers",
-    "marvel/movies-tv/the-incredible-hulk",
-    "marvel/movies-tv/the-new-mutants",
-    "marvel/movies-tv/the-wolverine",
-    "marvel/movies-tv/thor",
-    "marvel/movies-tv/thor-love-and-thunder",
-    "marvel/movies-tv/thor-ragnarok",
-    "marvel/movies-tv/thor-the-dark-world",
-    "marvel/movies-tv/visionquest",
-    "marvel/movies-tv/wandavision",
-    "marvel/movies-tv/what-if-s1",
-    "marvel/movies-tv/x-men",
-    "marvel/movies-tv/x-men-apocalypse",
-    "marvel/movies-tv/x-men-days-of-future-past",
-    "marvel/movies-tv/x-men-first-class",
-    "marvel/movies-tv/x-men-origins-wolverine",
-    "marvel/movies-tv/x-men-the-last-stand",
-    "marvel/movies-tv/x2",
+    "marvel/movies/ant-man",
+    "marvel/movies/ant-man-and-the-wasp",
+    "marvel/movies/ant-man-and-the-wasp-quantumania",
+    "marvel/movies/avengers-age-of-ultron",
+    "marvel/movies/avengers-doomsday",
+    "marvel/movies/avengers-endgame",
+    "marvel/movies/avengers-infinity-war",
+    "marvel/movies/black-panther",
+    "marvel/movies/black-widow",
+    "marvel/movies/captain-america-civil-war",
+    "marvel/movies/captain-america-the-first-avenger",
+    "marvel/movies/captain-america-the-winter-soldier",
+    "marvel/movies/captain-marvel",
+    "marvel/movies/dark-phoenix",
+    "marvel/movies/deadpool",
+    "marvel/movies/deadpool-2",
+    "marvel/movies/doctor-strange",
+    "marvel/movies/eternals",
+    "marvel/movies/guardians-of-the-galaxy",
+    "marvel/movies/guardians-of-the-galaxy-vol-2",
+    "marvel/movies/guardians-of-the-galaxy-vol-3",
+    "marvel/movies/iron-man",
+    "marvel/movies/iron-man-2",
+    "marvel/movies/iron-man-3",
+    "marvel/movies/logan",
+    "marvel/movies/shang-chi-and-the-legend-of-the-ten-rings",
+    "marvel/movies/spider-man-brand-new-day",
+    "marvel/movies/spider-man-far-from-home",
+    "marvel/movies/spider-man-homecoming",
+    "marvel/movies/spider-man-no-way-home",
+    "marvel/movies/the-avengers",
+    "marvel/movies/the-incredible-hulk",
+    "marvel/movies/the-new-mutants",
+    "marvel/movies/the-wolverine",
+    "marvel/movies/thor",
+    "marvel/movies/thor-love-and-thunder",
+    "marvel/movies/thor-ragnarok",
+    "marvel/movies/thor-the-dark-world",
+    "marvel/movies/x-men",
+    "marvel/movies/x-men-apocalypse",
+    "marvel/movies/x-men-days-of-future-past",
+    "marvel/movies/x-men-first-class",
+    "marvel/movies/x-men-origins-wolverine",
+    "marvel/movies/x-men-the-last-stand",
+    "marvel/movies/x2",
     "marvel/sony-spider-man/spider-man-2",
     "marvel/sony-spider-man/spider-man-2002",
     "marvel/sony-spider-man/spider-man-3",
@@ -468,6 +460,22 @@
     "marvel/sony-spider-man/venom",
     "marvel/sony-spider-man/venom-let-there-be-carnage",
     "marvel/sony-spider-man/venom-the-last-dance",
+    "marvel/tv-streaming/daredevil-s1",
+    "marvel/tv-streaming/daredevil-s2",
+    "marvel/tv-streaming/eyes-of-wakanda",
+    "marvel/tv-streaming/i-am-groot-s1",
+    "marvel/tv-streaming/i-am-groot-s2",
+    "marvel/tv-streaming/loki-s1",
+    "marvel/tv-streaming/loki-s2",
+    "marvel/tv-streaming/marvel-studios-one-shot-a-funny-thing-happened-on-the-way-to-thor-s-hammer",
+    "marvel/tv-streaming/marvel-studios-one-shot-agent-carter",
+    "marvel/tv-streaming/marvel-studios-one-shot-all-hail-the-king",
+    "marvel/tv-streaming/marvel-studios-one-shot-item-47",
+    "marvel/tv-streaming/marvel-studios-one-shot-the-consultant",
+    "marvel/tv-streaming/moon-knight",
+    "marvel/tv-streaming/visionquest",
+    "marvel/tv-streaming/wandavision",
+    "marvel/tv-streaming/what-if-s1",
     "modern-board-games/games/7-wonders",
     "modern-board-games/games/azul",
     "modern-board-games/games/carcassonne",
@@ -488,7 +496,6 @@
     "nintendo/mario/super-mario-galaxy",
     "nintendo/mario/super-mario-galaxy-2",
     "nintendo/mario/super-mario-maker",
-    "nintendo/mario/super-mario-sunshine",
     "nintendo/mario/super-mario-world",
     "nintendo/zelda/a-link-to-the-past",
     "nintendo/zelda/breath-of-the-wild",
@@ -625,207 +632,6 @@
     "x-files/seasons/season-5"
   ],
   "meta": {
-    "marvel/movies-tv/iron-man": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/the-incredible-hulk": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/iron-man-2": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/x-men": {
-      "firstDate": "2026-12-01",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/x2": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/x-men-origins-wolverine": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/thor": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/x-men-first-class": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/captain-america-the-first-avenger": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/the-avengers": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/iron-man-3": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/marvel-studios-one-shot-agent-carter": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/thor-the-dark-world": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/captain-america-the-winter-soldier": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/x-men-days-of-future-past": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/guardians-of-the-galaxy": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/avengers-age-of-ultron": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/ant-man": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/deadpool": {
-      "times": 1
-    },
-    "marvel/movies-tv/captain-america-civil-war": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/doctor-strange": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/guardians-of-the-galaxy-vol-2": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/spider-man-homecoming": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/thor-ragnarok": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/black-panther": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/avengers-infinity-war": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/deadpool-2": {
-      "times": 1
-    },
-    "marvel/movies-tv/ant-man-and-the-wasp": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/captain-marvel": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/avengers-endgame": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/spider-man-far-from-home": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/wandavision": {
-      "times": 1
-    },
-    "marvel/movies-tv/loki-s1": {
-      "times": 1
-    },
-    "marvel/movies-tv/black-widow": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/what-if-s1": {
-      "times": 1
-    },
-    "marvel/movies-tv/shang-chi-and-the-legend-of-the-ten-rings": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/spider-man-no-way-home": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/moon-knight": {
-      "times": 1
-    },
-    "marvel/movies-tv/ant-man-and-the-wasp-quantumania": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/guardians-of-the-galaxy-vol-3": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/loki-s2": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/spider-man-brand-new-day": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/visionquest": {
-      "times": 1
-    },
     "bible/old-testament/genesis": {
       "times": 1
     },
@@ -935,91 +741,6 @@
       "times": 1
     },
     "lds-scripture/doctrine-and-covenants/doctrine-and-covenants-13": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/x-men-the-last-stand": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/marvel-studios-one-shot-the-consultant": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/marvel-studios-one-shot-a-funny-thing-happened-on-the-way-to-thor-s-hammer": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/marvel-studios-one-shot-item-47": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/the-wolverine": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/marvel-studios-one-shot-all-hail-the-king": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/daredevil-s1": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/daredevil-s2": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/x-men-apocalypse": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/logan": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/the-new-mutants": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/eternals": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/thor-love-and-thunder": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/i-am-groot-s1": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/i-am-groot-s2": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/eyes-of-wakanda": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/avengers-doomsday": {
       "firstDate": "2026-12-24",
       "lastDate": "2026-12-24",
       "times": 1
@@ -1686,7 +1407,7 @@
     },
     "star-wars/movies/star-wars-the-clone-wars": {
       "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "marvel/sony-spider-man/spider-man-2002": {
@@ -1726,7 +1447,7 @@
     },
     "lord-of-the-rings/tv/the-lord-of-the-rings-the-rings-of-power-season-2": {
       "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "harry-potter/movies/harry-potter-and-the-philosopher-s-stone": {
@@ -2035,11 +1756,6 @@
       "times": 1
     },
     "nintendo/mario/super-mario-world": {
-      "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "nintendo/mario/super-mario-sunshine": {
       "firstDate": "2026-12-24",
       "lastDate": "2026-12-24",
       "times": 1
@@ -2691,17 +2407,17 @@
     },
     "bach/albums/brandenburg-concertos": {
       "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "bach/albums/the-well-tempered-clavier-book-i": {
       "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "bach/albums/toccata-and-fugue-in-d-minor": {
       "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "stranger-things/seasons/season-1": {
@@ -2886,17 +2602,12 @@
     },
     "star-wars/tv/the-mandalorian-s2": {
       "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "star-wars/tv/the-mandalorian-s3": {
       "firstDate": "2026-12-24",
-      "lastDate": "2026-12-24",
-      "times": 1
-    },
-    "marvel/movies-tv/dark-phoenix": {
-      "firstDate": "2026-12-25",
-      "lastDate": "2026-12-25",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "beatles/books/the-beatles-anthology": {
@@ -3164,64 +2875,465 @@
       "lastDate": "2026-12-24",
       "times": 1
     },
+    "abba/albums/abba": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
+    },
+    "abba/albums/super-trouper": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
+    },
+    "ac-dc/albums/back-in-black": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
+    },
+    "ac-dc/albums/highway-to-hell": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
+    },
+    "anime-sagas/dragon-ball/dragon-ball": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
+    },
+    "anime-sagas/dragon-ball/dragon-ball-z": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
+    },
+    "anime-sagas/naruto/naruto": {
+      "firstDate": "2026-12-26",
+      "lastDate": "2026-12-26",
+      "times": 1
+    },
     "star-wars/movies/star-wars-episode-iv-a-new-hope": {
       "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "star-wars/movies/star-wars-episode-v-the-empire-strikes-back": {
       "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "star-wars/movies/star-wars-episode-vi-return-of-the-jedi": {
       "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "star-wars/movies/star-wars-episode-i-the-phantom-menace": {
       "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "star-wars/movies/star-wars-episode-ii-attack-of-the-clones": {
       "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "star-wars/movies/star-wars-episode-iii-revenge-of-the-sith": {
       "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "star-wars/movies/star-wars-episode-vii-the-force-awakens": {
       "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "star-wars/movies/rogue-one-a-star-wars-story": {
       "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "star-wars/movies/star-wars-episode-viii-the-last-jedi": {
       "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "star-wars/movies/solo-a-star-wars-story": {
       "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
       "times": 1
     },
     "star-wars/movies/star-wars-episode-ix-the-rise-of-skywalker": {
       "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "star-wars/tv/the-mandalorian": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "star-wars/tv/obi-wan-kenobi": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "star-wars/tv/the-book-of-boba-fett": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "lord-of-the-rings/movies/the-lord-of-the-rings-the-fellowship-of-the-ring": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "lord-of-the-rings/movies/the-lord-of-the-rings-the-two-towers": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "lord-of-the-rings/movies/the-lord-of-the-rings-the-return-of-the-king": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "lord-of-the-rings/movies/the-hobbit-an-unexpected-journey": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "lord-of-the-rings/movies/the-hobbit-the-desolation-of-smaug": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "lord-of-the-rings/movies/the-hobbit-the-battle-of-the-five-armies": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "lord-of-the-rings/tv/the-lord-of-the-rings-the-rings-of-power": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "lord-of-the-rings/books/the-hobbit": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "lord-of-the-rings/books/the-fellowship-of-the-ring": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "lord-of-the-rings/books/the-two-towers": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "lord-of-the-rings/books/the-return-of-the-king": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "bach/albums/inventions-and-sinfonias": {
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
+      "times": 1
+    },
+    "marvel/movies/iron-man": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/the-incredible-hulk": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/iron-man-2": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/x-men": {
+      "firstDate": "2026-12-01",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/x2": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/x-men-origins-wolverine": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/thor": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/x-men-first-class": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/captain-america-the-first-avenger": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/the-avengers": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/iron-man-3": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/marvel-studios-one-shot-agent-carter": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/thor-the-dark-world": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/captain-america-the-winter-soldier": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/x-men-days-of-future-past": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/guardians-of-the-galaxy": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/avengers-age-of-ultron": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/ant-man": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/deadpool": {
+      "times": 1
+    },
+    "marvel/movies/captain-america-civil-war": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/doctor-strange": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/guardians-of-the-galaxy-vol-2": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/spider-man-homecoming": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/thor-ragnarok": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/black-panther": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/avengers-infinity-war": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/deadpool-2": {
+      "times": 1
+    },
+    "marvel/movies/ant-man-and-the-wasp": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/captain-marvel": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/avengers-endgame": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/spider-man-far-from-home": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/wandavision": {
+      "times": 1
+    },
+    "marvel/tv-streaming/loki-s1": {
+      "times": 1
+    },
+    "marvel/movies/black-widow": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/what-if-s1": {
+      "times": 1
+    },
+    "marvel/movies/shang-chi-and-the-legend-of-the-ten-rings": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/spider-man-no-way-home": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/moon-knight": {
+      "times": 1
+    },
+    "marvel/movies/ant-man-and-the-wasp-quantumania": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/guardians-of-the-galaxy-vol-3": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/loki-s2": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/spider-man-brand-new-day": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/visionquest": {
+      "times": 1
+    },
+    "marvel/movies/x-men-the-last-stand": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/marvel-studios-one-shot-the-consultant": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/marvel-studios-one-shot-a-funny-thing-happened-on-the-way-to-thor-s-hammer": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/marvel-studios-one-shot-item-47": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/the-wolverine": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/marvel-studios-one-shot-all-hail-the-king": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/daredevil-s1": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/daredevil-s2": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/x-men-apocalypse": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/logan": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/the-new-mutants": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/eternals": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/thor-love-and-thunder": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/i-am-groot-s1": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/i-am-groot-s2": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/tv-streaming/eyes-of-wakanda": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/avengers-doomsday": {
+      "firstDate": "2026-12-24",
+      "lastDate": "2026-12-24",
+      "times": 1
+    },
+    "marvel/movies/dark-phoenix": {
+      "firstDate": "2026-12-25",
+      "lastDate": "2026-12-25",
       "times": 1
     },
     "star-wars/movies/the-mandalorian-and-grogu": {
-      "firstDate": "2026-12-28",
-      "lastDate": "2026-12-28",
+      "firstDate": "2026-12-29",
+      "lastDate": "2026-12-29",
       "times": 1
     }
   },
@@ -3330,9 +3442,9 @@
       "domains": [
         "saga-progress"
       ],
-      "pct": 68.2,
+      "pct": 88.2,
       "done": 30,
-      "total": 44
+      "total": 34
     },
     {
       "universe": "pixar",
@@ -3357,8 +3469,8 @@
       "domains": [
         "saga-progress"
       ],
-      "pct": 59,
-      "done": 23,
+      "pct": 56.4,
+      "done": 22,
       "total": 39
     },
     {
@@ -3384,8 +3496,8 @@
       "domains": [
         "saga-progress"
       ],
-      "pct": 0,
-      "done": 0,
+      "pct": 15.8,
+      "done": 3,
       "total": 19
     },
     {
@@ -3708,8 +3820,8 @@
       "domains": [
         "music-pop"
       ],
-      "pct": 0,
-      "done": 0,
+      "pct": 22.2,
+      "done": 2,
       "total": 9
     },
     {
@@ -3726,8 +3838,8 @@
       "domains": [
         "music-rock"
       ],
-      "pct": 0,
-      "done": 0,
+      "pct": 20,
+      "done": 2,
       "total": 10
     },
     {
@@ -3744,8 +3856,8 @@
       "domains": [
         "music-classical"
       ],
-      "pct": 15,
-      "done": 3,
+      "pct": 20,
+      "done": 4,
       "total": 20
     },
     {
@@ -3819,15 +3931,6 @@
       "pct": 0,
       "done": 0,
       "total": 6
-    },
-    {
-      "universe": "custom-donald-duck",
-      "domains": [
-        "tv-progress"
-      ],
-      "pct": 0,
-      "done": 0,
-      "total": 1
     },
     {
       "universe": "the-office",
@@ -4479,5 +4582,5 @@
     }
   ],
   "submittedAt": "2026-12-25T23:07:22.378Z",
-  "updatedAt": "2026-12-29T07:26:49.174Z"
+  "updatedAt": "2026-12-30T00:19:59.292Z"
 }

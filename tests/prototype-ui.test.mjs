@@ -69,7 +69,62 @@ assert(html.includes('DONATE_URL'), 'donate URL is a single configurable constan
 
 // Privacy opt-ins stay separate and off by default.
 assert(html.includes('Public summary'), 'public summary opt-in present');
-assert(html.includes('Private Groups (required to sign in)'), 'sharing radios present');
+assert(html.includes('Private Groups (share with your groups)'), 'sharing radios present');
+assert(html.includes('Only Me (default, private sync only)'), 'Only Me is the default sharing option');
+assert(html.includes('name="share-scope-signin" value="private" checked'), 'Only Me radio checked by default');
+assert((html.match(/shareScope:'private'/g) || []).length >= 2, 'fresh prefs default shareScope private');
+assert(html.includes('To share data in Groups, select the Private Groups or Community option'), 'note explains sharing is separate from sign-in');
+assert(!html.includes('required to sign in') && !html.includes('to sign in, select'), 'sign-in no longer requires sharing');
+assert(html.includes("querySelectorAll('[data-auth]').forEach(function(b){b.disabled=false"), 'sign-in buttons always enabled');
+// Leaving Community unpublishes the public profile file, not just the radio:
+// Only Me / Private Groups remove data/profiles/<id>.json (backed up server
+// side), and a still-listed own profile self-heals after the private pull.
+assert(html.includes('function removeFromCommunity()') && html.includes("fetch('/api/reset-profile'"), 'leaving Community unpublishes the public profile');
+assert(html.includes('else if(_wasCommunity||ownProfileListed())removeFromCommunity()'), 'radio change away from Community removes the listing');
+assert(html.includes('function healCommunityVisibility()') && html.includes('healCommunityVisibility();'), 'stuck Community profile self-heals once server scope is known');
+assert(html.includes('Removed from Community. Your progress and private sync are unchanged.'), 'removal confirms progress/private sync untouched');
+assert(html.includes('Switching back to Only Me or Private Groups removes your profile from Community.'), 'FAQ says leaving Community removes the profile');
+// Anonymous explorer is only for Only Me (private): choosing Private Groups
+// or Community with no display name pops up a random display name first
+// (adjective + oceanic creature, nature bug/animal if that name is taken).
+assert(html.includes("if((r.value==='groups'||r.value==='community')&&isAnonymousDisplayName(profile.name))"),
+  'anonymous Groups/Community choice intercepts for random name popup');
+assert(html.includes('promptAnonymousSharingName(r.value,function(){applyShareScope(r.value,_wasCommunity,true)})'),
+  'random name popup applies chosen sharing scope on confirm');
+assert(html.includes('you will be given a random display name'), 'popup tells user they will be given a random display name');
+assert(html.includes('Anonymous explorer is only for Only Me.'), 'popup/FAQ say Anonymous explorer is private only');
+assert(html.includes("promptAnonymousSharingName('community'"), 'manual Community publish also prompts anonymous users');
+{
+  const start = html.indexOf('/* random-display-name:start */');
+  const end = html.indexOf('/* random-display-name:end */');
+  assert(start !== -1 && end > start, 'random display name helpers present');
+  const { randomDisplayName, isAnonymousDisplayName, RANDOM_NAME_OCEAN, RANDOM_NAME_NATURE } =
+    new Function(html.slice(start, end) + ';return {randomDisplayName,isAnonymousDisplayName,RANDOM_NAME_OCEAN,RANDOM_NAME_NATURE};')();
+  const seq = values => { let i = 0; return () => values[i++ % values.length]; };
+  // First adjective + first oceanic creature, like Jared's example.
+  assert.equal(randomDisplayName({}, seq([0, 0])), 'Superb Salmon', 'random name is adjective + oceanic creature');
+  // That oceanic name taken: fall back to a nature bug/animal.
+  assert.equal(randomDisplayName({ 'superb salmon': true }, seq([0, 0, 0, 0])), 'Superb Ladybug',
+    'taken oceanic name falls back to nature bug/animal');
+  assert(RANDOM_NAME_OCEAN.includes('Salmon') && RANDOM_NAME_NATURE.includes('Ladybug'), 'ocean and nature name pools present');
+  assert(isAnonymousDisplayName('') && isAnonymousDisplayName('Anonymous explorer') && !isAnonymousDisplayName('Superb Salmon'),
+    'blank/Anonymous explorer counts as anonymous, generated name does not');
+}
+// Edit profile menu (Profile & Recovery) has a display name random
+// generator for anyone who does not like the name they were given, and
+// the popup/FAQ tell them to hit it there.
+assert(html.includes('id="p-random-name"') && html.includes('Generate new random name</button>'),
+  'Edit profile menu has Generate new random name button');
+assert(html.includes("document.getElementById('p-random-name').addEventListener('click'") &&
+  html.includes('var name=randomDisplayName(taken);') &&
+  html.includes('pName.value=name;'),
+  'generator button generates a name into the display name field');
+assert(html.includes("taken[String(profile.name).trim().toLowerCase()]=true"),
+  'generator never hands back the current display name');
+assert(html.includes('hit Generate new random name in the Edit profile menu'),
+  'random name popup tells users they can regenerate in the Edit profile menu');
+assert(html.includes('Hit Generate new random name in the Edit profile menu'),
+  'FAQ tells users they can regenerate in the Edit profile menu');
 assert(html.includes('publicSummary:false') && html.includes('dataSharing:false'),
   'opt-ins default off');
 
@@ -97,8 +152,20 @@ assert(html.includes('id="settings-progress-badges-info"') && html.includes('Pro
 assert(html.includes("pbiTargets={'Badges':1}"), 'Badges routes into Progress, Badges & Info when in Settings');
 assert(html.includes('Material+Symbols+Rounded') && html.includes('border-radius:9999px'), 'M3 Material Symbols Rounded icons and pill buttons present');
 assert(html.includes('id="headerMascot"') && html.includes('star_knight_header.png') && html.includes('id="mascot-reactions"') && html.includes('id="pref-mascot-enabled"'), 'Star Knight Davy header mascot, Appearance reaction buttons, and interactivity toggle present');
+assert(html.includes('id="headerMascot" type="button" aria-label="Star Knight Davy"') && html.includes('<img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy">') && html.includes('headerImg.src=DAVY_VERSIONS.knight.src') && html.includes('The Davy at the top always stays Star Knight Davy') && !html.includes('[headerBtn,previewBtn].forEach(function(b){\n      if(!b)return;\n      var img='), 'header mascot fixed as Level 19 Star Knight Davy regardless of worn form or costume');
 assert(html.includes('id="pref-mascot-sound"') && html.includes('Tap sound') && html.includes('mascotSound') && html.includes('playDavySound') && html.includes('AudioContext'), 'Davy tap sound synth with Settings toggle (default on)');
-assert(!html.includes('Dave') && html.includes('Star Knight "Davy" Reactions') && html.includes('Tap Davy'), 'mascot renamed Dave -> Davy everywhere user-facing');
+assert(!html.includes('Dave') && html.includes('"Davy" Reactions') && html.includes('Tap Davy'), 'mascot renamed Dave -> Davy everywhere user-facing');
+assert(html.includes('id="mascot-versions"') && ['baby','page','squire','knight','pirate','king','music','mega'].every(v=>html.includes('data-mascot-version="'+v+'"')) && html.includes('baby_davy.png') && html.includes('page_davy.png') && html.includes('squire_davy.png') && html.includes('pirate_davy.png') && html.includes('king_davy.png') && html.includes('music_davy.png') && html.includes('mega_knight_davy.png') && html.includes('Pirate Davy') && html.includes('King Davy') && html.includes('Cool Guy Music Davy') && html.includes('Mega Knight Davy') && html.includes('Baby Davy') && html.includes('Page Davy') && html.includes('Squire Davy') && html.includes('unlockLevel:1') && html.includes('unlockLevel:4') && html.includes('unlockLevel:11') && html.includes('unlockLevel:19') && html.includes('unlockLevel:20') && html.includes('unlockLevel:21') && html.includes('unlockLevel:22') && html.includes('unlockLevel:23') && html.includes('Unlocks Level 4') && html.includes('Unlocks Level 11') && html.includes('Unlocks Level 19') && html.includes('Unlocks Level 20') && html.includes('Unlocks Level 21') && html.includes('Unlocks Level 22') && html.includes('Unlocks Level 23') && html.includes('Davy costumes') && html.includes('mascotVersion') && html.includes('davyImgSrc()') && html.includes('applyMascotVersion') && html.includes('davyCostumeButtonsHtml'), 'Davy forms picker: Baby 1-3, Page 4-10, Squire 11-18, Star Knight 19, Mega Knight 20, Music 21, Pirate 22, King 23, choice in prefs');
+assert(['Baby Davy Lullaby','Page Davy Trail Tune','Squire Davy Training March','Star Knight Fanfare','Pirate Davy Shanty','King Davy Royal March','Cool Guy Music Groove','Mega Knight Anthem'].every(t=>html.includes(t)) && html.includes('var DAVY_THEMES=') && html.includes('function playDavyTheme') && html.includes('id="mascot-theme-play"') && html.includes('data-davy-theme-play') && html.includes('playDavyTheme(id)'), 'every Davy costume has a synthesized theme song, played on pick and from Play theme');
+assert(html.includes('Next level preview') && html.includes('data-davy-next-preview') && html.includes('nextLevelTitle') && html.includes('davy-costumes'), 'Davy companion shows next-level preview with costume options');
+assert(html.includes('Congrats! You reached Level ') && html.includes('id=\'davy-level-up\'') &&
+  html.includes('.davy-confetti') && html.includes('@keyframes davy-confetti-fall') &&
+  html.includes('data-davy-level-up-close') && html.includes('function playDavyLevelUpDing') &&
+  html.includes('window.playDavyLevelUpDing=playDavyLevelUpDing') &&
+  html.includes('var davyLevelBefore=currentDavyLevel') &&
+  (html.match(/maybeCelebrateDavyLevelUp\(davyLevelBefore\)/g)||[]).length===4,
+  'level-up ding + confetti + congrats, armed only by completion changes in the list');
+assert(['anim-hop','anim-swing','anim-spin','anim-wiggle','anim-boop'].every(a=>html.includes('data-mascot-anim="'+a+'"')&&html.includes('.'+a+' .sk-img')), 'all five Davy animations apply to whichever version is picked (shared sk-img classes)');
 assert((html.match(/data-mascot-sound-anim=/g)||[]).length===15 && html.includes('id="pref-mascot-sound-random"') && html.includes('Random rotation') && html.includes('mascotSounds') && html.includes('mascotSoundRandom') && html.includes('chooseSound'), 'three checkbox sounds per animation plus random rotation option');
 assert(['boing','sparkle-hop','double-bounce','whoosh','heroic-slash','shing','arpeggio','twirl','star-chime','wobble','giggle-wobble','bubble-wiggle','boop','pop','squeak'].every(id=>html.includes('value="'+id+'"')), 'all 15 Davy sound variants present');
 assert(html.includes('id="tabs-sort"') && html.includes('High to Low') && html.includes('Low to High'), 'List sort selector (Default, A-Z, Z-A, Most/Least Complete) present');
@@ -260,7 +327,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyDropPool,davyDropFinalists,davyDropBlockStyle,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -310,6 +377,8 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     'Current Profile header is photo + name + Progress % ★ score, no title or dots');
   assert(html.includes('function wireProfilePhoto') && html.includes('prefs.profilePhoto') &&
     html.includes("canvas.toDataURL('image/jpeg',0.87)") && html.includes('data-profile-photo-remove') &&
+    html.includes('function openProfilePhotoOptions') && html.includes('id=\'profile-photo-options\'') &&
+    html.includes('aria-label="Profile photo options"') &&
     html.includes('function openProfilePhotoCropper') && html.includes('profile-crop-stage') &&
     html.includes('data-crop-use') && html.includes('Choose another') &&
     html.includes("addEventListener('pointermove'") && html.includes('lastPinch') &&
@@ -329,17 +398,92 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   let pPhoto=basePrefs();pPhoto.profilePhoto='data:image/jpeg;base64,AAAA';
   let hPhoto=runScore(pPhoto,[marvel2]);hPhoto.renderProfileCard(hPhoto.computeStats(),[]);
   assert(hPhoto.els.profilecard.innerHTML.includes('<img src="data:image/jpeg;base64,AAAA"') &&
-    hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-remove') &&
-    hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-crop') &&
-    hPhoto.els.profilecard.innerHTML.includes('Crop / zoom photo') &&
-    hPhoto.els.profilecard.innerHTML.includes('aria-label="Crop or change profile photo"'),
-    'uploaded profile photo renders with crop/change/remove options');
+    hPhoto.els.profilecard.innerHTML.includes('aria-haspopup="dialog"') &&
+    hPhoto.els.profilecard.innerHTML.includes('aria-label="Edit profile photo"') &&
+    !hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-remove') &&
+    !hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-crop') &&
+    !hPhoto.els.profilecard.innerHTML.includes('data-profile-photo-change') &&
+    !hPhoto.els.profilecard.innerHTML.includes('Crop / zoom photo') &&
+    !hPhoto.els.profilecard.innerHTML.includes('Change photo') &&
+    !hPhoto.els.profilecard.innerHTML.includes('Remove photo'),
+    'photo edit options stay hidden until the photo itself is clicked');
+  assert(card.includes('data-edit-profile aria-controls="profile-recovery"') &&
+    card.includes('> Edit profile</button>') &&
+    html.includes('id="profile-recovery" aria-label="Your profile"') &&
+    html.includes('function openProfileRecovery()') &&
+    html.includes("el.querySelector('[data-edit-profile]')"),
+    'Edit profile button in Profile summary targets Profile & Recovery');
+  {
+    const start=html.indexOf('function openProfileRecovery()');
+    const end=html.indexOf('function renderProfileCard(',start);
+    assert(start>0 && end>start,'openProfileRecovery block found');
+    const makeNav=(inPanel,panelHidden)=>{
+      const calls=[];
+      const head={focus:opts=>calls.push(['focus',opts])};
+      const det={open:false,querySelector:sel=>sel==='summary'?head:null,
+        scrollIntoView:opts=>calls.push(['scroll',opts])};
+      const panel={hidden:panelHidden,contains:el=>inPanel&&el===det};
+      const els={'profile-recovery':det,'settings-panel':panel,
+        'settings-open':{click(){panel.hidden=false;calls.push(['open-settings'])}},
+        'settings-close':{click(){panel.hidden=true;calls.push(['close-settings'])}}};
+      const document2={getElementById:id=>els[id]||null,querySelector:()=>null};
+      const fn=new Function('document',html.slice(start,end)+';return openProfileRecovery;')(document2);
+      return {fn,det,panel,calls};
+    };
+    let nav=makeNav(true,true);nav.fn();
+    assert.equal(nav.panel.hidden,false,'Edit profile opens Settings when Profile & Recovery lives there');
+    assert.equal(nav.det.open,true,'Edit profile expands Profile & Recovery');
+    assert(nav.calls.some(c=>c[0]==='scroll'&&c[1].block==='start'),'Edit profile scrolls Profile & Recovery into view');
+    nav=makeNav(false,false);nav.fn();
+    assert.equal(nav.panel.hidden,true,'Edit profile closes Settings when Profile & Recovery is on the main page');
+    assert.equal(nav.det.open,true,'Edit profile expands main-page Profile & Recovery');
+  }
   assert(card.indexOf('Overall Progression') < card.indexOf('>Marvel<') || card.includes('<strong>Overall Progression</strong>'),
     'Overall Progression item on Current Profile');
-  assert(card.includes('Movies 100%'),'category subscore chip follows inclusion');
+  assert(card.startsWith('<details class="dim" aria-label="Current Profile" open>'),
+    'Current Profile starts expanded on startup');
+  assert(card.includes('data-profile-subtile="davy" aria-label="Davy companion">'),
+    'Davy companion tile is visible but collapsed on startup');
+  assert(card.includes('data-profile-subtile="summary" aria-label="Profile summary">') &&
+    card.includes('data-profile-subtile="scores" aria-label="Progression scores">'),
+    'Profile summary and Progression scores also start collapsed inside the expanded profile');
+  assert(html.includes('renderProfileCard._profileStartupOpen') &&
+    html.includes('renderProfileCard._subtileStartupClosed') &&
+    html.includes("addEventListener('pageshow'") &&
+    html.includes('render();\nif(window.placeTiles)placeTiles();'),
+    'startup-expanded profile is an explicit guard held through async renders and bfcache restore, not DOM wasOpen alone');
   assert(card.includes('profile-subtile profile-identity') && card.includes('profile-scores-tile') &&
-    card.includes('Category subscores') && card.includes('Totals &amp; badges'),
-    'Current Profile sections are subtiles');
+    !card.includes('Category subscores') && !card.includes('Totals &amp; badges'),
+    'Category subscores and Totals & badges are opt-in, absent by default');
+  assert(html.includes('id="settings-profile-tiles"') && html.includes('Profile Tiles') &&
+    ['summary','davy','scores'].every(id=>html.includes('data-profile-subtile-visible="'+id+'" checked')) &&
+    html.includes('data-profile-subtile-visible="categories"> Category subscores') &&
+    html.includes('data-profile-subtile-visible="totals"> Totals &amp; badges') &&
+    html.includes('Category subscores and Totals &amp; badges are off by default; check them here to add them') &&
+    html.includes('prefs.profileSubtileVisible') && html.includes('function syncProfileTileOptions') &&
+    html.split('profileSubtileVisible:{categories:false,totals:false}').length-1===2 &&
+    html.includes("if(typeof renderProfileCard==='function'&&renderProfileCard._profileStartupOpen)inner.open=true"),
+    'Settings Profile Tiles options add Category/Totals (off by default); placeTiles keeps profile expanded');
+  {
+    let pTiles=basePrefs();pTiles.profileSubtileVisible={categories:true,totals:true};
+    pTiles.profileSubtiles={davy:true};
+    let hTiles=runScore(pTiles,[marvel2]);hTiles.renderProfileCard(hTiles.computeStats(),[]);
+    const cardTiles=hTiles.els.profilecard.innerHTML;
+    assert(cardTiles.includes('Category subscores') && cardTiles.includes('Totals &amp; badges') &&
+      cardTiles.includes('Movies 100%') &&
+      (cardTiles.match(/data-profile-subtile=/g)||[]).length===5,
+      'checking Category/Totals in Settings adds both subtiles back');
+    assert(cardTiles.includes('data-profile-subtile="davy" aria-label="Davy companion">'),
+      'Davy stays collapsed on startup even if prefs saved him open');
+    let pHide=basePrefs();pHide.profileSubtileVisible={summary:false,davy:false,scores:false,categories:true,totals:true};
+    let hHide=runScore(pHide,[marvel2]);hHide.renderProfileCard(hHide.computeStats(),[]);
+    const cardHide=hHide.els.profilecard.innerHTML;
+    assert(!cardHide.includes('data-profile-subtile="summary"') &&
+      !cardHide.includes('data-profile-subtile="davy"') &&
+      !cardHide.includes('data-profile-subtile="scores"') &&
+      cardHide.includes('data-profile-subtile="categories"'),
+      'Profile Tiles options can hide summary, Davy, and scores too');
+  }
   assert(!card.includes('data-profile-scroll') && !html.includes('profile-scroll-btn') &&
     (card.match(/data-profile-auto-dir=/g)||[]).length===2 &&
     (card.match(/data-profile-jump=/g)||[]).length===2 &&
@@ -352,17 +496,17 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('.cardstats.profile-scores.auto-scrolling{scroll-snap-type:none}') &&
     html.includes("matchMedia('(hover: hover)')"),
     'icon-only arrows plus Home/End jumps; auto-scroll disables scroll-snap and gates hover-pause');
-  assert((card.match(/data-profile-subtile=/g)||[]).length===5 &&
-    (card.match(/class="secchev"/g)||[]).length>=6 &&
+  assert((card.match(/data-profile-subtile=/g)||[]).length===3 &&
+    (card.match(/class="secchev"/g)||[]).length>=4 &&
     card.includes('data-profile-subtile="summary"') && card.includes('data-profile-subtile="davy"') &&
     card.includes('data-profile-subtile="scores"') &&
-    card.includes('data-profile-subtile="categories"') && card.includes('data-profile-subtile="totals"') &&
-    html.includes('prefs.profileSubtiles') && html.includes("addEventListener('toggle'"),
-    'every Current Profile subtile is collapsible with an expansion arrow and remembered state');
+    html.includes('prefs.profileSubtiles') && html.includes("addEventListener('toggle'") &&
+    html.includes('renderProfileCard._davyStartupClosed'),
+    'default Current Profile subtiles are collapsible with expansion arrows; Davy startup-collapsed guard present');
   // Davy companion: derived XP/stats — Mind books, Heart movies/TV,
   // Rhythm albums; nothing stored, tap reuses Davy reactions/sounds.
   const davy0=h.davyCompanion({},0,0);
-  assert.deepEqual([davy0.level,davy0.title,davy0.xp],[1,'Star Pup',0],'new Davy starts Level 1 Star Pup at 0 XP');
+  assert.deepEqual([davy0.level,davy0.title,davy0.xp],[1,'Baby Star Pup',0],'new Davy starts Level 1 Baby Star Pup at 0 XP');
   assert(davy0.mood.includes('Sleepy') && davy0.quest.includes('Next quest:'),'sleepy Davy still offers a next quest');
   const davy1=h.davyCompanion({
     books:{done:10,runs:10,score:1000},'comic-books':{done:10,runs:10,score:1000},
@@ -374,12 +518,95 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert.equal(davy1.xp,557,'total XP is score/10 plus sub-item bonus');
   assert(davy1.level>1 && davy1.toNext>0 && davy1.quest.includes('grow Rhythm'),
     'level, XP-to-next, and weakest-stat quest');
+  assert.equal(davy0.nextLevel,2,'next level preview is level+1');
+  assert(davy0.nextLevelTitle && davy0.nextTitleLevel===4 && davy0.nextTitle==='Page',
+    'next title milestone previewed (Page at Level 4)');
+  // Starter growth: Baby 1-3, Page 4-10, Squire 11-18, Star Knight 19.
+  assert.deepEqual([1,3,4,10,11,18,19,25].map(l=>h.davyStarterVersion(l)),
+    ['baby','baby','page','page','squire','squire','knight','knight'],
+    'starter Davy form by level: Baby 1-3, Page 4-10, Squire 11-18, Star Knight 19+');
+  assert.deepEqual([davy0.starterId,davy0.nextPreviewId],['baby','baby'],
+    'Level 1 wears and previews Baby Davy');
+  const davy3=h.davyCompanion({},1000,0),davy10=h.davyCompanion({},20250,0),davy18=h.davyCompanion({},72250,0);
+  assert.deepEqual([davy3.level,davy3.starterId,davy3.unlockNextId,davy3.nextPreviewId],[3,'baby','page','page'],
+    'Level 3 Baby previews Page Davy at Level 4');
+  assert.deepEqual([davy10.level,davy10.title,davy10.starterId,davy10.unlockNextId,davy10.nextPreviewId],[10,'Page','page','squire','squire'],
+    'Level 10 Page previews Squire Davy at Level 11');
+  assert.deepEqual([davy18.level,davy18.title,davy18.starterId,davy18.unlockNextId,davy18.nextPreviewId],[18,'Squire','squire','knight','knight'],
+    'Level 18 Squire previews Star Knight Davy at Level 19');
+  assert.equal(h.davyCostumeUnlocked('page',3),false,'Page locked at Level 3');
+  assert.equal(h.davyCostumeUnlocked('page',4),true,'Page unlocked at Level 4');
+  assert.equal(h.davyCostumeUnlocked('squire',10),false,'Squire locked at Level 10');
+  assert.equal(h.davyCostumeUnlocked('squire',11),true,'Squire unlocked at Level 11');
+  assert.equal(h.davyCostumeUnlocked('knight',18),false,'Star Knight locked at Level 18');
+  assert.equal(h.davyCostumeUnlocked('knight',19),true,'Star Knight unlocked at Level 19');
+  const davy5=h.davyCompanion({},4050,0);
+  assert.deepEqual([davy5.level,davy5.xp,davy5.levelStartXp,davy5.levelXp,davy5.levelSpan,davy5.pct,davy5.toNext],
+    [5,405,400,5,225,2.2,220],'Level 5 XP bar data: 5 of 225 XP in level, 405 total');
+  assert(html.includes('.davy-xp-fill{') && html.includes('linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))') &&
+    html.includes('class="davy-xp-track" role="progressbar"') && html.includes('XP total'),
+    'Davy XP bar has its own visible RGB fill (not undefined --score-color)');
+  assert(card.includes('aria-label="Current Davy"') && card.includes('Current Davy') &&
+    card.indexOf('aria-label="Current Davy"') < card.indexOf('aria-label="Next level preview"') &&
+    card.indexOf('aria-label="Next level preview"') < card.indexOf('aria-label="Davy costumes"') &&
+    card.includes('</section>') ,
+    'Current Davy, next-level preview, and costumes are separate sections');
+  const davy19=h.davyCompanion({},81610,0);
+  assert.deepEqual([davy19.level,davy19.title,davy19.nextLevelTitle,davy19.megaUnlocksNext,davy19.megaUnlocked],
+    [19,'Grand Star Knight','Mega Knight',true,false],
+    'Level 19 previews Level 20 Mega Knight unlock');
+  const davy20=h.davyCompanion({},90250,0);
+  assert.deepEqual([davy20.level,davy20.title,davy20.megaUnlocksNext,davy20.megaUnlocked],
+    [20,'Mega Knight',false,true],
+    'Level 20 is Mega Knight and unlocks the costume');
+  // Costume unlock ladder: Mega 20, Music 21, Pirate 22, King 23.
+  // Level L needs 25*(L-1)^2 XP; score is XP*10.
+  assert.deepEqual([davy19.unlockNextId,davy19.nextUnlockId,davy19.nextUnlockLevel],['mega','mega',20],
+    'Level 19 next unlock is Mega Knight at 20');
+  assert.deepEqual([davy20.unlockNextId,davy20.nextUnlockId,davy20.nextUnlockLevel,davy20.nextUnlockLabel],
+    ['music','music',21,'Cool Guy Music Davy'],'Level 20 previews Music unlock at 21');
+  const davy21=h.davyCompanion({},100000,0);
+  assert.deepEqual([davy21.level,davy21.unlockNextId,davy21.nextUnlockLevel], [21,'pirate',22],
+    'Level 21 previews Pirate unlock at 22');
+  const davy22=h.davyCompanion({},110250,0);
+  assert.deepEqual([davy22.level,davy22.unlockNextId,davy22.nextUnlockLevel], [22,'king',23],
+    'Level 22 previews King unlock at 23');
+  const davy23=h.davyCompanion({},121000,0);
+  assert.deepEqual([davy23.level,davy23.unlockNextId,davy23.nextUnlockId,davy23.allCostumesUnlocked],
+    [23,null,null,true],'Level 23 has every costume unlocked');
+  assert.equal(h.davyCostumeUnlocked('music',20),false,'Music locked at 20');
+  assert.equal(h.davyCostumeUnlocked('music',21),true,'Music unlocked at 21');
+  assert.equal(h.davyCostumeUnlocked('pirate',21),false,'Pirate locked at 21');
+  assert.equal(h.davyCostumeUnlocked('pirate',22),true,'Pirate unlocked at 22');
+  assert.equal(h.davyCostumeUnlocked('king',22),false,'King locked at 22');
+  assert.equal(h.davyCostumeUnlocked('king',23),true,'King unlocked at 23');
+  // Level-up celebration info: only a real increase celebrates, and a
+  // multi-level jump still names the form/costume unlocked on the way.
+  assert.equal(h.davyLevelUpInfo(5,{level:5,title:'Page'}),null,'same level does not celebrate');
+  assert.equal(h.davyLevelUpInfo(6,{level:5,title:'Page'}),null,'dropping a level does not celebrate');
+  assert.deepEqual(
+    (({message,unlockId,unlockText})=>({message,unlockId,unlockText}))(h.davyLevelUpInfo(3,{level:4,title:'Page'})),
+    {message:'Congrats! You reached Level 4!',unlockId:'page',unlockText:'Page Davy unlocked!'},
+    'reaching Level 4 congratulates and unlocks Page Davy');
+  assert.equal(h.davyLevelUpInfo(3,{level:5,title:'Page'}).unlockId,'page',
+    'jumping Level 3 to 5 still unlocks Page Davy');
+  assert.deepEqual(
+    (({message,unlockId,unlockText})=>({message,unlockId,unlockText}))(h.davyLevelUpInfo(19,{level:20,title:'Mega Knight'})),
+    {message:'Congrats! You reached Level 20!',unlockId:'mega',unlockText:'Mega Knight Davy costume unlocked!'},
+    'reaching Level 20 congratulates and unlocks the Mega Knight costume');
+  assert.equal(h.davyLevelUpInfo(5,{level:6,title:'Page'}).unlockText,null,
+    'plain level-up has no unlock line');
+  assert(card.includes('<span class="ms" aria-hidden="true">star</span> Davy companion') &&
+    !card.includes('>pets</span> Davy companion') && !html.includes('davy-star-icon'),
+    'Davy companion icon is the standard Material Design 3 star, matching the other subtile icons');
   assert(card.includes('Davy companion') && card.includes('data-davy-companion') &&
     card.includes('Mind Level') && card.includes('Heart Level') && card.includes('Rhythm Level') &&
     !card.includes(' Lv ') &&
     card.includes('Intelligence / Mana') && card.includes('Stamina / Story') &&
     card.includes('Speed / Mood') && card.includes('Next quest:') &&
-    html.includes("closest('[data-davy-companion]')") && html.includes('playSelected(b)'),
+    card.includes('Next level preview: Level') && card.includes('data-davy-next-preview') &&
+    ['baby','page','squire','knight','pirate','king','music','mega'].every(v=>card.includes('data-mascot-version="'+v+'"')) && card.includes('Unlocks Level 4') && card.includes('Unlocks Level 11') && card.includes('Unlocks Level 19') && card.includes('Unlocks Level 20') && card.includes('Unlocks Level 21') && card.includes('Unlocks Level 22') && card.includes('Unlocks Level 23') && card.includes('data-davy-theme-play') &&
+    html.includes("closest('[data-davy-companion],[data-davy-next-preview]')") && html.includes('playSelected(b)'),
     'Davy companion subtile renders stats/quest and tap plays Davy reaction');
   // Davy Drop: pool is next-in-order from started lists plus wildcards,
   // snoozed excluded, time filter and weakest-stat weighting apply.
@@ -432,6 +659,10 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     !html.includes('Falling block') && !html.includes('davy-drop-lanes') &&
     !html.includes('translateY(104px)'),
     'Davy Drop opens near-fullscreen with a current-item header and matching board, no falling block');
+  assert(html.includes('.davy-drop{display:flex;flex-direction:column;flex:1 0 auto;gap:10px}') &&
+    html.includes('.davy-drop-board{flex:1 0 auto;') &&
+    html.includes('grid-auto-rows:minmax(72px,1fr)'),
+    'Davy Drop board never shrinks below its rows, so blocks cannot overlap the sort buttons');
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
     card.includes('aria-label="Auto-scroll left"') && card.includes('aria-label="Auto-scroll right"') &&
@@ -607,6 +838,60 @@ assert(html.includes('defaults only for new users; never clobber'), 'chosen list
 assert(!html.includes('enabledCatalogs.length<5'), 'chosen set of fewer than 5 lists stays chosen');
 assert(html.includes('new account = fresh defaults'), 'account switch resets to fresh defaults');
 assert(html.includes("profile={name:'',city:'',region:'',storeInfo:false}"), 'anonymous profile by default');
+// Account switch isolation: a different signed-in account (e.g. an empty
+// second Google account) must not assume the previous account's state.
+assert(html.includes('accountSnapshotForProfile(profileId,[_acct,_curEmail])'),
+  'local state owned by another account snapshot triggers a switch');
+assert(html.includes("_prevEmail.indexOf('@')>0&&_curEmail&&_prevEmail!==_curEmail"),
+  'previous account email in prefs triggers a switch even if progression-account was lost');
+assert(html.includes("profileId=(_snap&&_snap.profileId)?_snap.profileId:((window.crypto&&crypto.randomUUID)?crypto.randomUUID()"),
+  'new account gets its own Profile ID, not the previous account one');
+assert(html.includes('prefs.accountId=me.accountId||\'\';prefs.googleUser=me.email||me.name||\'\';prefs.picture=me.picture||\'\''),
+  'switch writes the new account identity into prefs before reload');
+assert(html.includes('function pushPrivate(){if(!_authVerified||'),
+  'private pushes wait until the session account is verified against local state');
+assert(html.includes('accountSnapshotForProfile(d.profileId,[_acct,_curEmail])') && html.includes('_clean.allowEmpty=true'),
+  'server private data copied from another account is refused and cleaned');
+// Flipping fix: duplicate profile ownership across snapshots must not
+// re-trigger the switch reload, and the reload itself is one-shot.
+assert(html.includes('Scan every snapshot, not just the first match') && html.includes('if(own){own.alsoOther=!!other;return own}'),
+  'own snapshot wins duplicate profile ownership, no reload loop');
+assert(html.includes("sessionStorage.getItem('progression-acct-switch-reload')") && html.includes('_guardSeen===window._switchGuardKey'),
+  'account switch reload is one-shot per tab session');
+assert(html.includes('function writeAccountSnapshot(key,snap)') && html.includes('Never replace a saved snapshot with an empty/blank copy'),
+  'empty copy never overwrites a saved account snapshot');
+
+// Profile tile starts on the main page by default (top), for new users,
+// new accounts, and existing users via a one-time migration; removing
+// it afterwards sticks.
+assert(html.includes("DEFAULT_MAIN_TILES=['current-profile']"), 'profile tile is the default main-page tile');
+assert.equal(html.split('mainTiles:DEFAULT_MAIN_TILES.slice()').length-1, 2,
+  'initial prefs and account-switch fresh defaults both use the default tiles');
+assert.equal(html.split("tilePositions:{'current-profile':'top'}").length-1, 2,
+  'profile tile defaults to the top in both default pref sets');
+{
+  const start = html.indexOf('function ensureProfileTileDefault');
+  const end = html.indexOf('var picker=', start);
+  assert(start > 0 && end > start, 'profile tile default migration found');
+  const make = new Function('prefs', 'savePrefs', html.slice(start, end) + '; return ensureProfileTileDefault;');
+  let saved = 0;
+  const fresh = { mainTiles: [], tilesVersion: 3 };
+  make(fresh, () => saved++)();
+  assert.deepEqual(fresh.mainTiles, ['current-profile'], 'existing user gets profile tile on main page');
+  assert.equal(fresh.tilePositions['current-profile'], 'top', 'profile tile migrates to top');
+  assert.equal(fresh.tilesVersion, 4, 'migration marks tilesVersion 4');
+  assert.equal(saved, 1, 'migration saves prefs');
+  // Removal after migration sticks: version 4 never re-adds it.
+  fresh.mainTiles = [];
+  make(fresh, () => saved++)();
+  assert.deepEqual(fresh.mainTiles, [], 'removing profile tile after migration sticks');
+  assert.equal(saved, 1, 'no re-save once migrated');
+  // Already-chosen tiles/positions are preserved; stale tiles cleaned.
+  const chosen = { mainTiles: ['my-groups', 'Your profile', 'Community'], tilePositions: { 'current-profile': 'bottom' }, tilesVersion: 2 };
+  make(chosen, () => {})();
+  assert.deepEqual(chosen.mainTiles, ['current-profile', 'my-groups'], 'profile added first, chosen tiles kept, stale tiles removed');
+  assert.equal(chosen.tilePositions['current-profile'], 'bottom', 'chosen profile position preserved');
+}
 
 // No long dashes in UI text: static copy uses plain hyphens, and catalog/API/
 // user text is normalized at render (stored data and progress keys unchanged).
@@ -626,3 +911,263 @@ assert(html.includes("r.artist+' - '+r.title"), 'API album titles use plain hyph
   assert.equal(plainDashes(null), '', 'plainDashes handles null');
 }
 assert(html.includes('o.textContent=plainDashes(d.name)'), 'domain names normalized in dropdown');
+
+// Onboarding: tile below Current Profile for users under 5% overall,
+// off switches in Settings and on the tile, combined Most popular +
+// Davy's favorites / interests wizard / pick-my-own paths, detailed
+// list + item marking.
+assert(html.includes('<div id="profilecard"></div>\n  <div id="onboarding-tile" hidden></div>'),
+  'onboarding tile sits directly below the profile tile in the page');
+assert(html.includes('prof.parentNode.insertBefore(ob,prof.nextSibling)'),
+  'placeTiles keeps onboarding directly below the profile tile on the main page');
+assert(html.includes('id="settings-onboarding"') && html.includes('id="pref-onboarding"'),
+  'onboarding can be turned off in Settings');
+assert(html.includes('data-onboarding-off') && html.includes('Turn off onboarding'),
+  'onboarding tile has its own turn-off checkbox');
+for (const label of ['Don\\u2019t see what you like? Add your own list:',
+  'data-onboarding-custom="api"', 'data-onboarding-custom="upload"',
+  'onboardingCustomHtml()', "openSettingsSection(customBtn.getAttribute('data-onboarding-custom')==='api'",
+  "'settings-api-list-add':'settings-upload-list'", 'No template needed:',
+  "name='My Custom List'"])
+  assert(html.includes(label), `onboarding custom-list prompt: ${label}`);
+assert(!html.includes('Add a custom list via API (movies') &&
+  !html.includes('no template needed: one item per line works'),
+  'custom-list prompt text is reduced, no category list');
+assert(!html.includes('+body+onboardingCustomHtml()'),
+  'custom-list prompt is not tacked onto the end of every onboarding step');
+assert(!html.includes('onboarding-path-own') && !html.includes('onboarding-path-main'),
+  'custom-list prompt removed from the top-level Pick my own lists tile');
+{
+  const listsStart=html.indexOf('function onboardingListsHtml()');
+  const listsEnd=html.indexOf('function onboardingDimDone',listsStart);
+  const listsBody=html.slice(listsStart,listsEnd);
+  assert(listsStart>0 && listsBody.includes("+onboardingCustomHtml();") &&
+    listsBody.indexOf("onboardingActionsHtml('to-mark'") < listsBody.indexOf('+onboardingCustomHtml();') &&
+    listsBody.lastIndexOf("onboardingActionsHtml('to-mark'") < listsBody.indexOf('+onboardingCustomHtml();'),
+    'custom-list API/upload links sit at the bottom of Step 2, below the bottom Back/Next');
+}
+assert((html.match(/onboardingCustomHtml\(\)/g)||[]).length===2,
+  'custom-list prompt renders in one place only (bottom of Step 2)');
+// Progression score cards jump to that list's check-off area.
+for (const label of ['data-score-catalog="\'+esc(u.id)+\'',
+  'aria-label="Open \'+esc(u.name)+\' to check things off"',
+  'function openScoreCatalog(id)', "current=id;viewMode='items';render()",
+  "closest('[data-score-catalog]')", 'button.score-card{'])
+  assert(html.includes(label), `score card click-to-list: ${label}`);
+
+// What is this app? tile: very top for new people (Overall 2% or
+// less), expandable summary description, then it moves to the Info
+// section of Settings (Progress, Badges & Info) past 2%.
+assert(html.includes('<div id="what-is-app-tile" hidden></div>\n  <div id="profilecard"></div>'),
+  'what-is-app tile starts above the profile tile');
+for (const label of ['What is this app?', 'function whatIsAppAtTop(pctValue,viewing)',
+                     'function renderWhatIsApp()', "el.dataset.placement=atTop?'top':'info'",
+                     "document.getElementById('settings-progress-badges-info')",
+                     'topEl.insertBefore(el,topEl.firstChild)',
+                     "try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}",
+                     'Progression tracks how much of the things you love you have finished',
+                     'This tile moves to Settings &gt; Progress, Badges &amp; Info once your Overall Progression passes 2%'])
+  assert(html.includes(label), `what-is-app tile: ${label}`);
+{
+  const start = html.indexOf('function whatIsAppAtTop');
+  const end = html.indexOf('function renderWhatIsApp', start);
+  assert(start > 0 && end > start, 'what-is-app helper block found');
+  const wia = new Function(html.slice(start, end) + ';return {whatIsAppAtTop,whatIsAppHtml};')();
+  assert.equal(wia.whatIsAppAtTop(0, false), true, 'brand new user sees what-is-app at top');
+  assert.equal(wia.whatIsAppAtTop(2, false), true, 'at 2% what-is-app still at top');
+  assert.equal(wia.whatIsAppAtTop(2.1, false), false, 'past 2% what-is-app leaves the top');
+  assert.equal(wia.whatIsAppAtTop(42, false), false, 'established user: info section only');
+  assert.equal(wia.whatIsAppAtTop(0, true), false, 'viewing another profile: not at top');
+  const body = wia.whatIsAppHtml();
+  assert(body.includes('<details class="dim" aria-label="What is this app?">') &&
+    body.includes('<summary class="sechead">') && body.includes('What is this app?</h2>'),
+    'what-is-app description expands on click (details/summary)');
+  for (const phrase of ['What counts as a completion?', 'Watched it, read it, listened to it, played it, visited it, finished it',
+                        'Future ideas:', 'memorized it, learned to play it (and on which instrument)',
+                        'other completion types proposed by the user community', 'No account needed'])
+    assert(body.includes(phrase), `what-is-app summary covers: ${phrase}`);
+  assert(!body.includes('<ul>') && body.length < 1200,
+    'what-is-app summary stays short (no verbose bullet list)');
+}
+
+assert(html.includes("onboardingOff:false,onboardingDone:false"), 'onboarding on by default for new users');
+// Not-showing hardening: onboarding places itself on every render and
+// placeTiles re-places both new-user tiles after shuffling, so async
+// pulls / tile moves cannot strand them in a hidden container. The
+// Settings status line says why the tile is hidden when it is.
+for (const label of ['id="onboarding-status"',
+                     'profEl.parentNode.insertBefore(el,profEl.nextSibling)',
+                     'topEl2.insertBefore(el,anchorEl)',
+                     'Not showing: ', 'onboarding was finished on this account',
+                     'the tile only shows under 5%'])
+  assert(html.includes(label), `onboarding not-showing hardening: ${label}`);
+{
+  const ptStart=html.indexOf('function placeTiles()');
+  const ptEnd=html.indexOf('window.placeTiles=placeTiles',ptStart);
+  const ptBody=html.slice(ptStart,ptEnd);
+  assert(ptStart>0 && ptBody.includes("try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}") &&
+    ptBody.includes("try{if(typeof renderOnboarding==='function')renderOnboarding()}catch(e){}"),
+    'placeTiles re-places what-is-app and onboarding after every shuffle');
+}
+// Regression (Dec 29, 2026): el.dataset=el.dataset||{} throws in real
+// browsers (dataset is a read-only getter), which killed render() and
+// hid BOTH new-user tiles. Stub-DOM tests missed it; a real-DOM
+// (jsdom) load caught it. Never assign to .dataset itself.
+assert(!/\.dataset\s*=[^=]/.test(html),
+  'never assign to el.dataset itself (read-only in real browsers)');
+assert(html.includes("try{if(typeof renderWhatIsApp==='function')renderWhatIsApp()}catch(e){}"),
+  'a what-is-app error must not kill the rest of render');
+for (const label of ['Most popular + Davy\\u2019s favorites', 'Add Davy\\u2019s favorites',
+                     'What are your interests?', 'Pick my own lists',
+                     'Mark what you have already done', 'Finish onboarding'])
+  assert(html.includes(label), `onboarding wizard shows: ${label}`);
+assert(!html.includes('data-onboarding-path="davy"'),
+  'Most popular and Davy favorites are one combined path, not two cards');
+assert(html.includes('data-onboarding-davy-favorites'),
+  'combined path has a checkbox to toggle Davy favorites');
+assert(html.includes("+' more lists handpicked by Davy</small>"),
+  'Davy favorites card says N more lists handpicked by Davy');
+assert(!html.includes('the rest of the default profile, outside Most popular'),
+  'Davy favorites card drops the default-profile explanation');
+{
+  const start = html.indexOf('var ONBOARDING_PACKS=');
+  const end = html.indexOf('function onboardingApplyLists', start);
+  assert(start > 0 && end > start, 'onboarding packs/interests block found');
+  const stubUniverses = index.universes.map(u => ({ id: u.id, name: u.id, domains: [], dimensions: [] }));
+  const davyVersions = {
+    baby:{src:'baby_davy.png',label:'Baby Davy',short:'Baby',unlockLevel:1,stage:'Levels 1 to 3'},
+    page:{src:'page_davy.png',label:'Page Davy',short:'Page',unlockLevel:4,stage:'Levels 4 to 10'},
+    squire:{src:'squire_davy.png',label:'Squire Davy',short:'Squire',unlockLevel:11,stage:'Levels 11 to 18'},
+    knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',unlockLevel:19,stage:'Level 19'},
+    mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',unlockLevel:20},
+    music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',unlockLevel:21},
+    pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',unlockLevel:22},
+    king:{src:'king_davy.png',label:'King Davy',short:'King',unlockLevel:23}};
+  const escStub = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const defaultsMatch = html.match(/var DEFAULT_CATALOGS=(\[[^\]]*\]);/);
+  assert(defaultsMatch, 'default profile catalogs found');
+  const defaultCatalogs = JSON.parse(defaultsMatch[1].replace(/'/g, '"'));
+  const ob = new Function('universes','DAVY_VERSIONS','esc','DEFAULT_CATALOGS', html.slice(start, end)
+    + ';return {ONBOARDING_PACKS,ONBOARDING_INTERESTS,onboardingState,onboardingEligible,onboardingDavyHtml,'
+    + 'onboardingSetSelected,onboardingSelectedIds,onboardingInterestCatalogs,onboardingCandidateIds,'
+    + 'onboardingDavyFavorites,onboardingDavyFavoritesState,onboardingSetDavyFavorites};')(
+    stubUniverses, davyVersions, escStub, defaultCatalogs);
+  // Eligibility: under 5% only, off/done/viewing hide it, active wizard stays.
+  assert.equal(ob.onboardingEligible(0, false, false, false, false), true, 'brand new user gets onboarding');
+  assert.equal(ob.onboardingEligible(4.9, false, false, false, false), true, 'under 5% gets onboarding');
+  assert.equal(ob.onboardingEligible(5, false, false, false, false), false, 'at 5% onboarding hides');
+  assert.equal(ob.onboardingEligible(42, false, false, false, false), false, 'over 5% no onboarding');
+  assert.equal(ob.onboardingEligible(0, true, false, false, false), false, 'turned off hides onboarding');
+  assert.equal(ob.onboardingEligible(0, false, true, false, false), false, 'finished onboarding hides');
+  assert.equal(ob.onboardingEligible(0, false, false, true, false), false, 'viewing another profile hides onboarding');
+  assert.equal(ob.onboardingEligible(9, false, false, false, true), true, 'open wizard does not vanish crossing 5%');
+  // Every pack/interest catalog id is a real catalog.
+  const known = new Set(index.universes.map(u => u.id));
+  for (const pack of Object.values(ob.ONBOARDING_PACKS))
+    for (const id of pack.catalogs) assert(known.has(id), `pack catalog exists: ${id}`);
+  for (const it of ob.ONBOARDING_INTERESTS)
+    for (const id of it.catalogs) assert(known.has(id), `interest catalog exists: ${id}`);
+  assert(ob.ONBOARDING_PACKS.popular.catalogs.includes('star-wars')
+    && ob.ONBOARDING_PACKS.popular.catalogs.includes('marvel'), 'popular pack leads with Star Wars and Marvel');
+  assert.equal(ob.ONBOARDING_PACKS.davy, undefined, 'no separate Davy favorites pack');
+  // Davy's favorites = the default profile outside Most popular.
+  const favorites = ob.onboardingDavyFavorites();
+  assert.deepEqual(favorites,
+    defaultCatalogs.filter(id => !ob.ONBOARDING_PACKS.popular.catalogs.includes(id)),
+    "Davy's favorites are the default profile lists outside Most popular");
+  for (const id of ['bible', 'lds-scripture', 'blizzard', 'dc', 'star-trek', 'studio-ghibli',
+                    'dune', 'narnia', 'psych', 'seinfeld', 'x-files', 'countries', 'us-states',
+                    'classic-board-games', 'radiohead', 'u2', 'nirvana', 'foo-fighters', 'bach'])
+    assert(favorites.includes(id), `Davy favorite from the default profile: ${id}`);
+  assert(!favorites.includes('star-wars') && !favorites.includes('the-office')
+    && !favorites.includes('national-parks'),
+    'favorites exclude Most popular and non-default lists');
+  // Interests wizard maps interests to deduped lists.
+  const fromInterests = ob.onboardingInterestCatalogs({ tv: true, family: true });
+  assert(fromInterests.includes('friends') && fromInterests.includes('disney') && fromInterests.includes('pixar'),
+    'TV + family interests line up matching lists');
+  assert.equal(fromInterests.length, new Set(fromInterests).size, 'interest lists are deduped');
+  assert.deepEqual(ob.onboardingInterestCatalogs({}), [], 'no interests, no lists yet');
+  // Candidate lists per path; own = every catalog (detailed level).
+  ob.onboardingState.path = 'popular';
+  assert.deepEqual(ob.onboardingCandidateIds(),
+    ob.ONBOARDING_PACKS.popular.catalogs.concat(favorites),
+    'combined path candidates are Most popular plus Davy favorites');
+  // Opening the combined path: Most popular selected, favorites off;
+  // the checkbox adds/removes exactly the favorites.
+  ob.onboardingSetSelected(ob.ONBOARDING_PACKS.popular.catalogs);
+  assert.deepEqual(ob.onboardingDavyFavoritesState(),
+    { selected: 0, total: favorites.length, all: false, some: false },
+    'combined path opens with Davy favorites unselected');
+  assert.equal(ob.onboardingSelectedIds().length, ob.ONBOARDING_PACKS.popular.catalogs.length,
+    'combined path opens with only Most popular selected');
+  ob.onboardingSetDavyFavorites(true);
+  assert.equal(ob.onboardingDavyFavoritesState().all, true, 'checkbox on selects all Davy favorites');
+  assert.equal(ob.onboardingSelectedIds().length,
+    ob.ONBOARDING_PACKS.popular.catalogs.length + favorites.length,
+    'checkbox on adds favorites on top of Most popular');
+  ob.onboardingState.selected[favorites[0]] = false;
+  assert.equal(ob.onboardingDavyFavoritesState().some, true,
+    'unchecking one favorite makes the toggle partial');
+  ob.onboardingSetDavyFavorites(false);
+  assert.deepEqual(ob.onboardingSelectedIds().sort(),
+    ob.ONBOARDING_PACKS.popular.catalogs.slice().sort(),
+    'checkbox off removes favorites and keeps Most popular');
+  ob.onboardingState.path = 'own';
+  assert.equal(ob.onboardingCandidateIds().length, index.universes.length, 'pick-my-own shows every list');
+  // Selection keeps only real catalogs.
+  ob.onboardingSetSelected(['star-wars', 'not-a-catalog', 'disney']);
+  assert.deepEqual(ob.onboardingSelectedIds().sort(), ['disney', 'star-wars'], 'selection drops unknown catalogs');
+  // Onboarding Davy starts as a tiny Baby starfish and animates
+  // through his changing levels, growing as he goes.
+  ob.onboardingState.davyAnimStart = 1000;
+  const davyHtml = ob.onboardingDavyHtml(1000, true);
+  for (const src of ['baby_davy.png','page_davy.png','squire_davy.png','star_knight_header.png',
+                     'mega_knight_davy.png','music_davy.png','pirate_davy.png','king_davy.png'])
+    assert(davyHtml.includes(src), `onboarding Davy cycles through ${src}`);
+  assert(davyHtml.indexOf('baby_davy.png') < davyHtml.indexOf('page_davy.png')
+    && davyHtml.indexOf('page_davy.png') < davyHtml.indexOf('king_davy.png'),
+    'onboarding Davy starts as Baby and grows through the levels in order');
+  assert(davyHtml.includes('--davy-scale:0.48') && davyHtml.includes('--davy-scale:1.04'),
+    'onboarding Davy starts small and grows to full size');
+  assert(davyHtml.includes('animation-delay:0.000s') && davyHtml.includes('animation-delay:1.500s')
+    && davyHtml.includes('animation-delay:10.500s'), 'each Davy form gets its own slot in the loop');
+  for (const label of ['Levels 1 to 3', 'Levels 4 to 10', 'Levels 11 to 18', 'Level 19', 'Level 23'])
+    assert(davyHtml.includes(label), `onboarding Davy label shows ${label}`);
+  // Stage text wraps under Davy on two lines instead of spilling
+  // sideways into the onboarding text beside him.
+  assert(davyHtml.includes('Levels 11 to 18<br>Squire'),
+    'onboarding Davy stage label breaks between stage and name');
+  assert(!davyHtml.includes('Levels 11 to 18 \u00b7 Squire'),
+    'onboarding Davy stage label is not one long line');
+  // Re-renders keep the phase instead of restarting at Baby.
+  assert(ob.onboardingDavyHtml(2500, true).includes('animation-delay:-1.500s'),
+    'onboarding Davy animation phase survives re-renders');
+  // Animations off / reduced motion: one static Davy, no cycle.
+  const staticHtml = ob.onboardingDavyHtml(1000, false);
+  assert(staticHtml.includes('is-static') && !staticHtml.includes('king_davy.png'),
+    'onboarding Davy is static when animations are off');
+}
+assert(html.includes('@keyframes onboarding-davy-grow') && html.includes('@keyframes onboarding-davy-label'),
+  'onboarding Davy level-change animation CSS present');
+assert(html.includes('.onboarding-davy{margin:0;width:108px')
+  && html.includes('.onboarding-davy figcaption{position:relative;height:32px')
+  && html.includes('white-space:normal;overflow-wrap:break-word'),
+  'onboarding Davy stage label wraps inside his column');
+assert(html.includes('onboardingDavyHtml()'), 'onboarding header uses the animated Davy');
+// Back / Next controls sit at both the top and bottom of each long
+// onboarding step, so Jared never has to scroll the list to continue.
+for (const action of ['to-mark', 'finish', 'interests-next']) {
+  assert.equal((html.match(new RegExp(`onboardingActionsHtml\\('${action}'`, 'g')) || []).length, 2,
+    `onboarding ${action} controls appear at top and bottom`);
+}
+assert(html.includes("onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'top')")
+  && html.includes("onboardingActionsHtml('to-mark','Next: mark what I have done',!onboardingSelectedIds().length,'bottom')"),
+  'lists step has Back / Next above and below the list');
+assert(html.indexOf("data-onboarding-search") < html.indexOf("'top')")
+  && html.indexOf("'top')") < html.indexOf('<div class="onboarding-list">'),
+  'top Back / Next sits directly above the onboarding list');
+assert(html.includes('el.querySelectorAll(\'[data-onboarding-action="to-mark"]\')'),
+  'both Next buttons enable/disable together with list selection');
+assert(html.includes('el.querySelectorAll(\'[data-onboarding-action="interests-next"]\')'),
+  'both interests Next buttons enable/disable together');
