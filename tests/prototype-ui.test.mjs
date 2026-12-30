@@ -1338,7 +1338,13 @@ assert(!html.includes('#14b8a6') && !html.includes('#2dd4bf') && !html.includes(
        html.includes('border-image:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%) 1'),
   'dark highlights are red/green/blue with no turquoise or yellow theme additions');
 assert(!html.includes('linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))') &&
-       (html.split('linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)').length-1)===3,
+       (html.split('linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)').length-1)===5,
   'RGB gradients stretch pure red/green/blue bands with narrow blends, not a rainbow');
+assert(html.includes("header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%) 1}") &&
+       html.includes('.bar>i{background:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)}') &&
+       !html.includes('#334f6d 0%,#38bdf8 45%,#34d399 75%,#f472b6 100%') &&
+       !html.includes('rgba(56,189,248,.55) 28%,rgba(52,211,153,.48) 50%,rgba(244,114,182,.5) 72%') &&
+       !html.includes('rgba(56,189,248,.1) 50%,rgba(244,114,182,.1)'),
+  'light mode header line, progress bar, and chip use red/green/blue, no cyan/pink bar gradient');
 assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}catch(e){}}"),
   'theme toggle repaints RGB-derived colors immediately');
