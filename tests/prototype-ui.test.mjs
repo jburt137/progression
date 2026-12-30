@@ -543,7 +543,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   const davy5=h.davyCompanion({},4050,0);
   assert.deepEqual([davy5.level,davy5.xp,davy5.levelStartXp,davy5.levelXp,davy5.levelSpan,davy5.pct,davy5.toNext],
     [5,405,400,5,225,2.2,220],'Level 5 XP bar data: 5 of 225 XP in level, 405 total');
-  assert(html.includes('.davy-xp-fill{') && html.includes('linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))') &&
+  assert(html.includes('.davy-xp-fill{') && html.includes('linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)') &&
     html.includes('class="davy-xp-track" role="progressbar"') && html.includes('XP total'),
     'Davy XP bar has its own visible RGB fill (not undefined --score-color)');
   assert(card.includes('aria-label="Current Davy"') && card.includes('Current Davy') &&
@@ -1254,20 +1254,25 @@ assert(html.includes('function leaveAllGroups(btn){') &&
        html.includes("'Leave all '+groupState.myGroups.length+' group(s)? You can Request to Join again later.'"),
   'leave-all confirmation and server action are shared by both buttons');
 
-// Dark mode trial: MD3 black shifted slightly toward darker blue, darker
-// blue primary, red/green/blue highlights only, light mode untouched.
-assert(html.includes('--md-background:#020712') && html.includes('--md-surface:#040d1a') &&
-       html.includes('--md-surface-container-low:#061222') &&
-       html.includes('--md-surface-container:#08182c') &&
-       html.includes('--md-surface-container-high:#0c213a') &&
-       html.includes('--md-surface-container-highest:#122c4a') &&
+// Dark mode trial: MD3 neutral dark gray like muse.ai, blue primary,
+// red/green/blue highlights only, light mode untouched.
+assert(html.includes('--md-background:#0f0f0f') && html.includes('--md-surface:#171717') &&
+       html.includes('--md-surface-container-low:#1c1c1c') &&
+       html.includes('--md-surface-container:#232323') &&
+       html.includes('--md-surface-container-high:#2c2c2c') &&
+       html.includes('--md-surface-container-highest:#383838') &&
+       html.includes('--md-on-surface:#f5f5f5') &&
+       html.includes('--md-on-surface-variant:#bdbdbd') &&
        html.includes('--md-primary:#1e6fd9') &&
-       html.includes('--md-on-primary:#ffffff') && html.includes('--md-outline-variant:#243d59') &&
+       html.includes('--md-on-primary:#ffffff') && html.includes('--md-outline:#737373') &&
+       html.includes('--md-outline-variant:#3d3d3d') &&
        html.includes('--md-error:#ffb4ab'),
-  'dark mode uses MD3 near-black dark-blue surfaces and darker blue primary tokens');
-assert(!html.includes('--md-background:#040a18') && !html.includes('--md-background:#02050a') && !html.includes('--md-surface:#050b14') &&
-       !html.includes('--md-background:#07111f') && !html.includes('--md-surface:#0d1b2e'),
-  'previous almost-black and lighter navy dark palettes are gone');
+  'dark mode uses MD3 neutral dark gray surfaces and blue primary tokens');
+assert(!html.includes('--md-background:#020712') && !html.includes('--md-surface:#040d1a') &&
+       !html.includes('--md-background:#040a18') && !html.includes('--md-background:#02050a') &&
+       !html.includes('--md-background:#07111f') && !html.includes('--md-surface:#0d1b2e') &&
+       !html.includes('--md-on-surface-variant:#a9bccd') && !html.includes('--md-outline-variant:#243d59'),
+  'previous dark-blue and navy dark palettes are gone');
 assert(html.includes('--bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:#10325c;--dim:#3d628c') &&
        html.includes('--accent:#3b5b7c'),
   'light mode palette is unchanged');
@@ -1300,8 +1305,11 @@ assert(!html.includes('#14b8a6') && !html.includes('#2dd4bf') && !html.includes(
        !html.includes('#fbbf24') && !html.includes('#f59e0b') && !html.includes('#fde68a') &&
        html.includes('--md-success:#30d158') && html.includes('--md-warning:#ff6961') &&
        html.includes('--md-info:#4d9fff') &&
-       html.includes(":root[data-theme='dark'] .bar>i{background:linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))}") &&
-       html.includes('border-image:linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b)) 1'),
+       html.includes(":root[data-theme='dark'] .bar>i{background:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)}") &&
+       html.includes('border-image:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%) 1'),
   'dark highlights are red/green/blue with no turquoise or yellow theme additions');
+assert(!html.includes('linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))') &&
+       (html.split('linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)').length-1)===3,
+  'RGB gradients stretch pure red/green/blue bands with narrow blends, not a rainbow');
 assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}catch(e){}}"),
   'theme toggle repaints RGB-derived colors immediately');
