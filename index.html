@@ -8922,8 +8922,8 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
       arrowL.style.display=(!expanded&&maxScroll>4&&!atLeft)?'flex':'none';
       var pos=document.getElementById('tabs-position');
       if(pos){
-        var btns=Array.prototype.slice.call(tabs.children),total=btns.length;
-        if(expanded||maxScroll<=4){pos.textContent=total+' lists · '}
+        var btns=Array.prototype.slice.call(tabs.querySelectorAll('button[data-u]')),total=btns.length;
+        if(expanded||maxScroll<=4||!total){pos.textContent=total+(total===1?' list · ':' lists · ')}
         else{
           var first=1,last=total;
           btns.forEach(function(b,i){
