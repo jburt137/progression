@@ -1254,18 +1254,18 @@ assert(html.includes('function leaveAllGroups(btn){') &&
        html.includes("'Leave all '+groupState.myGroups.length+' group(s)? You can Request to Join again later.'"),
   'leave-all confirmation and server action are shared by both buttons');
 
-// Dark mode trial: MD3 black shifted slightly toward dark blue, teal
+// Dark mode trial: MD3 black shifted slightly toward darker blue, deeper teal
 // primary, true red/green/blue RGB scheme, light mode untouched.
-assert(html.includes('--md-background:#040a18') && html.includes('--md-surface:#071120') &&
-       html.includes('--md-surface-container-low:#09162a') &&
-       html.includes('--md-surface-container:#0c1c34') &&
-       html.includes('--md-surface-container-high:#11263f') &&
-       html.includes('--md-surface-container-highest:#18314f') &&
-       html.includes('--md-primary:#2dd4bf') &&
-       html.includes('--md-on-primary:#04211d') && html.includes('--md-outline-variant:#304866') &&
+assert(html.includes('--md-background:#020712') && html.includes('--md-surface:#040d1a') &&
+       html.includes('--md-surface-container-low:#061222') &&
+       html.includes('--md-surface-container:#08182c') &&
+       html.includes('--md-surface-container-high:#0c213a') &&
+       html.includes('--md-surface-container-highest:#122c4a') &&
+       html.includes('--md-primary:#14b8a6') &&
+       html.includes('--md-on-primary:#04211d') && html.includes('--md-outline-variant:#243d59') &&
        html.includes('--md-error:#ffb4ab'),
   'dark mode uses MD3 near-black dark-blue surfaces and teal primary tokens');
-assert(!html.includes('--md-background:#02050a') && !html.includes('--md-surface:#050b14') &&
+assert(!html.includes('--md-background:#040a18') && !html.includes('--md-background:#02050a') && !html.includes('--md-surface:#050b14') &&
        !html.includes('--md-background:#07111f') && !html.includes('--md-surface:#0d1b2e'),
   'previous almost-black and lighter navy dark palettes are gone');
 assert(html.includes('--bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:#10325c;--dim:#3d628c') &&
@@ -1273,21 +1273,21 @@ assert(html.includes('--bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:
   'light mode palette is unchanged');
 assert(!html.includes('--bg:#070709') && !html.includes('#4b739c'),
   'old near-black dark palette and scattered selected-state hex are gone');
-assert(html.includes('--rgb-r:#ff453a;--rgb-g:#30d158;--rgb-b:#409cff') &&
+assert(html.includes('--rgb-r:#ff453a;--rgb-g:#30d158;--rgb-b:#2f8cff') &&
        html.includes("color:dark?'#ff453a':'#ff3b30'") &&
        html.includes("color:dark?'#30d158':'#34c759'") &&
-       html.includes("color:dark?'#409cff':'#0a84ff'"),
+       html.includes("color:dark?'#2f8cff':'#0a84ff'"),
   'RGB scheme stays true red/green/blue in dark mode, in dark-readable shades');
 assert(html.includes(":root[data-theme='dark'] .rgb-r{--score-ink:#ff6961}") &&
        html.includes(":root[data-theme='dark'] .rgb-g{--score-ink:#4ade80}") &&
-       html.includes(":root[data-theme='dark'] .rgb-b{--score-ink:#64a8ff}"),
+       html.includes(":root[data-theme='dark'] .rgb-b{--score-ink:#4d9fff}"),
   'dark score ink is lighter true red/green/blue for contrast');
 assert(html.includes(":root[data-theme='dark'] label:has(#rgb-r)>span{background:#ff453a!important}") &&
        html.includes(":root[data-theme='dark'] #rgb-g{accent-color:#30d158!important}") &&
-       html.includes(":root[data-theme='dark'] .wordmark-o circle:nth-of-type(2){stroke:#409cff}") &&
+       html.includes(":root[data-theme='dark'] .wordmark-o circle:nth-of-type(2){stroke:#2f8cff}") &&
        html.includes(":root[data-theme='dark'] .wordmark-o circle:nth-of-type(3){stroke:#30d158}") &&
        html.includes(":root[data-theme='dark'] .wordmark-o circle:nth-of-type(4){stroke:#ff453a}") &&
-       html.includes("['#ff453a','#30d158','#409cff'"),
+       html.includes("['#ff453a','#30d158','#2f8cff'"),
   'dark slider dots, wordmark, and confetti keep red/green/blue');
 assert(html.includes('background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)') &&
        html.includes("outline:3px solid var(--md-primary)"),
