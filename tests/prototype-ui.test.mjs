@@ -543,7 +543,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   const davy5=h.davyCompanion({},4050,0);
   assert.deepEqual([davy5.level,davy5.xp,davy5.levelStartXp,davy5.levelXp,davy5.levelSpan,davy5.pct,davy5.toNext],
     [5,405,400,5,225,2.2,220],'Level 5 XP bar data: 5 of 225 XP in level, 405 total');
-  assert(html.includes('.davy-xp-fill{') && html.includes('linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))') &&
+  assert(html.includes('.davy-xp-fill{') && html.includes('linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)') &&
     html.includes('class="davy-xp-track" role="progressbar"') && html.includes('XP total'),
     'Davy XP bar has its own visible RGB fill (not undefined --score-color)');
   assert(card.includes('aria-label="Current Davy"') && card.includes('Current Davy') &&
