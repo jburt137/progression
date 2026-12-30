@@ -885,8 +885,16 @@ assert(!html.includes("new users start on Star Wars"), 'Star Wars is not auto-se
 assert(!html.includes('enabledCatalogs.length<5'), 'chosen set of fewer than 5 lists stays chosen');
 assert(html.includes('New account with no snapshot = no lists selected'), 'account switch to a new account starts with zero lists');
 assert(html.includes("profile={name:'',city:'',region:'',storeInfo:false}"), 'anonymous profile by default');
-assert(html.includes('None selected yet. Pick your first lists in onboarding above, or add lists in Settings'),
-  'empty My Catalogs points to onboarding and Settings');
+assert(html.includes('Your catalog has no lists yet. Tap Add more to add some lists.'),
+  'empty My Catalogs says no lists yet and points to Add more');
+assert(!html.includes('None selected yet. Pick your first lists in onboarding above'),
+  'old empty My Catalogs copy is gone');
+assert(html.includes('class="tabs-empty"') && html.includes('.tabs-empty{display:flex;flex-direction:column;align-items:flex-start'),
+  'empty My Catalogs stacks copy over a natural-size Add more pill');
+assert(html.includes('.tabs-empty button{align-self:flex-start;flex:none;width:auto;height:auto;min-height:44px}'),
+  'empty-state Add more button cannot stretch into a giant oval');
+assert(html.includes('flex-wrap:nowrap;align-items:center;padding-bottom:6px'),
+  'catalog pill scroller does not stretch pills to row height');
 assert(!html.includes('if(!prefs.enabledCatalogs.length)prefs.enabledCatalogs=[id];'),
   'unchecking the last list in Settings stays at zero lists');
 assert(!html.includes('prefs.enabledCatalogs=[match[0].id]'),
