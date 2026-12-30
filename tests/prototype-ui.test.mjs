@@ -57,6 +57,9 @@ assert(html.includes('id="pref-label-mode"'), 'label abbreviation toggle present
 
 // Tab bar: both arrows + position numbers.
 assert(html.includes('tabs-fade-arrow-left'), 'left tab arrow present');
+assert(html.includes('--scroller-fade:color-mix(in srgb,var(--surface) 72%,var(--surface-2))'), 'catalog scroller fade matches subtile surface');
+assert(html.includes('linear-gradient(270deg,transparent,var(--scroller-fade) 65%)') && html.includes('linear-gradient(90deg,transparent,var(--scroller-fade) 65%)'), 'scroller arrows fade to card surface, not page background');
+assert(!html.includes('transparent,var(--bg) 55%'), 'no black page-background scroller fade');
 assert(html.includes('id="tabs-position"'), 'tab position numbers present');
 
 // Current Profile shows selected lists only.
@@ -327,7 +330,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -646,6 +649,17 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     'Davy Drop button, stacks, Next pin, snooze and downweight wiring');
   // Davy Battle: underwater sea-creature duels — Yes wins & builds Next
   // Choices, Maybe only = Tie, all No = Defeat; creatures also spectate.
+  // Battle randomness: shuffled draw varies and avoids last battle's set.
+  const battleCands=Array.from({length:16},(_,i)=>({key:'k'+i,title:'Item '+i}));
+  let seed=1;const stubRand=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  const draw1=h.davyBattleDraw(battleCands,8,[],stubRand).map(c=>c.key);
+  const draw2=h.davyBattleDraw(battleCands,8,draw1,stubRand).map(c=>c.key);
+  assert.equal(draw1.length,8,'battle draw fills roster');
+  assert(!draw2.some(k=>draw1.includes(k)),'consecutive battle draws avoid repeating the same choices');
+  const draw3=h.davyBattleDraw(battleCands,8,draw2,stubRand).map(c=>c.key);
+  assert(draw3.join()!==draw2.join(),'rematch draw differs from previous battle');
+  assert(html.includes('limit:24,depth:3') && html.includes('lastDavyBattleKeys'),
+    'battle draws from wider deeper pool and remembers last set');
   const bChar0=h.davyBattleCharacter({weight:16},0);
   const bChar20=h.davyBattleCharacter({weight:22},20);
   assert.equal(bChar0.name,'Coral Fish','cell 0 maps to Coral Fish');
