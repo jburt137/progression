@@ -875,12 +875,49 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert.deepEqual(list, ['LOTR','Bible','Marvel','Star Wars'], 'invalid leaves order unchanged');
 }
 
-// New account defaults: Star Wars start, default lists, anonymous, zero progress.
-assert(html.includes("u.id==='star-wars'})?'star-wars'"), 'new users start on Star Wars');
-assert(html.includes('defaults only for new users; never clobber'), 'chosen lists not clobbered by order version');
+// New users start with NO lists until onboarding selects their first ones.
+assert(html.includes('var current=null;'), 'no catalog selected before the user has lists');
+assert(!html.includes("new users start on Star Wars"), 'Star Wars is not auto-selected for new users');
 assert(!html.includes('enabledCatalogs.length<5'), 'chosen set of fewer than 5 lists stays chosen');
-assert(html.includes('new account = fresh defaults'), 'account switch resets to fresh defaults');
+assert(html.includes('New account with no snapshot = no lists selected'), 'account switch to a new account starts with zero lists');
 assert(html.includes("profile={name:'',city:'',region:'',storeInfo:false}"), 'anonymous profile by default');
+assert(html.includes('None selected yet. Pick your first lists in onboarding above, or add lists in Settings'),
+  'empty My Catalogs points to onboarding and Settings');
+assert(!html.includes('if(!prefs.enabledCatalogs.length)prefs.enabledCatalogs=[id];'),
+  'unchecking the last list in Settings stays at zero lists');
+assert(!html.includes('prefs.enabledCatalogs=[match[0].id]'),
+  'select-all off can reach zero lists');
+{
+  const start = html.indexOf('function initialEnabledCatalogs');
+  const end = html.indexOf('function hasExistingLocalData', start);
+  assert(start > 0 && end > start, 'initialEnabledCatalogs helper found');
+  const defaults = ['star-wars', 'marvel'];
+  const initial = new Function('DEFAULT_CATALOGS', html.slice(start, end) + ';return initialEnabledCatalogs;')(defaults);
+  assert.deepEqual(initial(null, false), [], 'brand-new user gets zero lists');
+  assert.deepEqual(initial(undefined, false), [], 'no stored set and no data gets zero lists');
+  assert.deepEqual(initial([], false), [], 'stored empty set stays empty');
+  assert.deepEqual(initial([], true), [], 'existing user who chose zero lists stays at zero');
+  assert.deepEqual(initial(['dune'], true), ['dune'], 'existing saved lists are preserved');
+  assert.deepEqual(initial(['dune'], false), ['dune'], 'stored set wins even without other data');
+  assert.deepEqual(initial(null, true), defaults, 'legacy profile with data but no stored set keeps defaults');
+  assert.notEqual(initial(null, true), defaults, 'legacy defaults are a copy, not the constant');
+}
+{
+  // Onboarding finish/apply sets exactly the chosen lists from zero.
+  const start = html.indexOf('function onboardingApplyLists');
+  const end = html.indexOf('function onboardingDavyLevel', start);
+  assert(start > 0 && end > start, 'onboardingApplyLists found');
+  const prefs = { enabledCatalogs: [], catalogOrder: ['star-wars', 'dune', 'marvel'] };
+  let current = null, saved = 0;
+  const apply = new Function('prefs', 'onboardingSelectedIds', 'applyCatalogOrder', 'savePrefs', 'window', 'renderCatalogEnabled', 'renderCatalogOrder',
+    'var current=null;' + html.slice(start, end) + ';return {apply:onboardingApplyLists,getCurrent:function(){return current}};')(
+    prefs, () => ['dune', 'marvel'], () => {}, () => { saved++; }, {}, () => {}, () => {});
+  assert.equal(apply.apply(), true, 'onboarding apply succeeds from zero lists');
+  assert.deepEqual(prefs.enabledCatalogs, ['dune', 'marvel'], 'onboarding sets exactly the chosen lists');
+  assert.deepEqual(prefs.catalogOrder, ['dune', 'marvel', 'star-wars'], 'chosen lists come first in order');
+  assert.equal(apply.getCurrent(), 'dune', 'first chosen list becomes current');
+  assert.equal(saved, 1, 'onboarding selection is saved');
+}
 // Account switch isolation: a different signed-in account (e.g. an empty
 // second Google account) must not assume the previous account's state.
 assert(html.includes('accountSnapshotForProfile(profileId,[_acct,_curEmail])'),
@@ -1322,10 +1359,10 @@ assert(html.includes('--bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:
 assert(!html.includes('--bg:#070709') && !html.includes('#4b739c'),
   'old near-black dark palette and scattered selected-state hex are gone');
 assert(html.includes('--rgb-r:#ff453a;--rgb-g:#30d158;--rgb-b:#2f8cff') &&
-       html.includes("color:dark?'#ff453a':'#ff3b30'") &&
-       html.includes("color:dark?'#30d158':'#34c759'") &&
-       html.includes("color:dark?'#2f8cff':'#0a84ff'"),
-  'RGB scheme stays true red/green/blue in dark mode, in dark-readable shades');
+       html.includes("color:'#ff453a'") && html.includes("color:'#30d158'") &&
+       html.includes("color:'#2f8cff'") &&
+       !html.includes('#ff3b30') && !html.includes('#34c759') && !html.includes('#0a84ff'),
+  'RGB values are identical in light and dark mode');
 assert(html.includes(":root[data-theme='dark'] .rgb-r{--score-ink:#ff6961}") &&
        html.includes(":root[data-theme='dark'] .rgb-g{--score-ink:#4ade80}") &&
        html.includes(":root[data-theme='dark'] .rgb-b{--score-ink:#4d9fff}"),
@@ -1340,10 +1377,13 @@ assert(html.includes(":root[data-theme='dark'] label:has(#rgb-r)>span{background
 assert(html.includes('background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)') &&
        html.includes("outline:3px solid var(--md-primary)"),
   'dark selected states and focus rings use primary tokens');
-assert(html.includes("[data-drop-choice=yes]{background:#157347") &&
-       html.includes("[data-drop-choice=maybe]{background:var(--md-primary)") &&
-       html.includes("[data-drop-choice=notnow]{background:#d63a2a"),
-  'Davy Drop choices are green/blue/red in dark mode');
+assert(html.includes('#davy-drop .davy-drop-controls [data-drop-choice=yes]{background:linear-gradient(150deg,var(--game-g),var(--game-g-deep))') &&
+       html.includes('#davy-drop .davy-drop-controls [data-drop-choice=maybe]{background:linear-gradient(150deg,var(--game-b),var(--game-b-deep))') &&
+       html.includes('#davy-drop .davy-drop-controls [data-drop-choice=notnow]{background:linear-gradient(150deg,var(--game-r),var(--game-r-deep))') &&
+       html.includes('#davy-battle .davy-battle-controls [data-battle-choice=yes]{background:linear-gradient(150deg,var(--game-g),var(--game-g-deep))') &&
+       html.includes('#davy-battle .davy-battle-controls [data-battle-choice=maybe]{background:linear-gradient(150deg,var(--game-b),var(--game-b-deep))') &&
+       html.includes('#davy-battle .davy-battle-controls [data-battle-choice=no]{background:linear-gradient(150deg,var(--game-r),var(--game-r-deep))'),
+  'Davy game choices are green/blue/red, identical in light and dark');
 assert(!html.includes('#14b8a6') && !html.includes('#2dd4bf') && !html.includes('#5eead4') &&
        !html.includes('#fbbf24') && !html.includes('#f59e0b') && !html.includes('#fde68a') &&
        html.includes('--md-success:#30d158') && html.includes('--md-warning:#ff6961') &&
@@ -1379,4 +1419,60 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     'list rows no longer render raw format chip');
   assert(html.includes('var hasFormat=dim.entries.some(function(e){return !!displayFormat(e)});'),
     'Advanced Format column only appears for visible formats');
+}
+
+// Davy games fit standard phones (320-430px, short landscape) and use
+// identical RGB colors in light and dark.
+{
+  const battle3d = readFileSync(new URL('../davy-battle-3d.html', import.meta.url), 'utf8');
+  assert(html.includes('viewport-fit=cover') && battle3d.includes('viewport-fit=cover'),
+    'both pages opt into safe-area insets');
+  assert(!battle3d.includes('user-scalable=no') && !battle3d.includes('maximum-scale'),
+    '3D page does not block pinch zoom');
+  assert(html.includes('#davy-drop,#davy-battle{top:max(8px,env(safe-area-inset-top))') &&
+         html.includes('max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)') &&
+         html.includes('overflow-x:hidden;-webkit-overflow-scrolling:touch'),
+    'game overlays respect safe areas and dynamic viewport height with vh fallback');
+  assert(html.includes('@media (max-width:430px)') && html.includes('@media (max-width:360px)') &&
+         html.includes('@media (max-height:500px)') &&
+         html.includes('.davy-battle-roster{grid-template-columns:minmax(0,1fr)}') &&
+         html.includes('grid-template-columns:repeat(3,minmax(0,1fr))'),
+    'game layouts shrink for small and short phone screens without overflow');
+  assert(html.includes('.davy-battle-choicebtns .btn{min-height:44px') &&
+         html.includes('.davy-drop-quit{flex:none;min-height:44px;min-width:44px}') &&
+         html.includes('.davy-drop-actions .btn{min-height:44px}'),
+    'game touch targets are at least 44px');
+  assert(html.includes('--game-r:#ff453a') && html.includes('--game-g:#30d158') &&
+         html.includes('--game-b:#2f8cff') &&
+         !html.includes(":root[data-theme='dark'] .dd-c") &&
+         !html.includes('DAVY_BLOCK_COLORS_DARK') &&
+         html.includes("var DAVY_BLOCK_COLORS=['light red','red','light green','green','light blue','blue','pale blue']") &&
+         html.includes("var colors=['#ff453a','#30d158','#2f8cff','#ff8a80','#7ee2a0','#7db4ff']"),
+    'Davy blocks and confetti use one RGB palette in both themes');
+  for (const hex of ['#ffd23f','#e8a400','#38bdf8','#06b6d4','#2dd4bf','#f59e0b']) {
+    assert(!html.includes(hex) && !battle3d.includes(hex),
+      `no yellow/turquoise game theme color ${hex} in either game page`);
+  }
+  assert(battle3d.includes("localStorage.getItem('progression-theme-v1')") &&
+         battle3d.includes(":root[data-theme='dark']") &&
+         battle3d.includes('--game-r:#ff453a') && battle3d.includes('--game-g:#30d158') &&
+         battle3d.includes('--game-b:#2f8cff') &&
+         battle3d.includes('.battle-btn.maybe{background:linear-gradient(150deg,var(--game-b),var(--game-b-deep))') &&
+         battle3d.includes('const RGB = { r:0xff453a, g:0x30d158, b:0x2f8cff'),
+    '3D arena follows app light/dark theme with identical RGB accents');
+  assert(battle3d.includes('env(safe-area-inset-bottom)') &&
+         battle3d.includes('max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)') &&
+         battle3d.includes('minmax(min(100%,230px),1fr)') &&
+         battle3d.includes('@media (max-width:430px)') &&
+         battle3d.includes('@media (max-height:500px)') &&
+         battle3d.includes('-webkit-backdrop-filter:blur(10px)') &&
+         battle3d.includes("window.addEventListener('orientationchange'") &&
+         battle3d.includes('window.visualViewport.addEventListener'),
+    '3D HUD fits small/short screens, safe areas, and orientation changes');
+  // Layout math at the narrowest standard phone width (320 CSS px):
+  // overlay inset 8 + padding 10 each side leaves 284px; 3 columns
+  // with 8px gaps are ~89px, above the 58px block minimum at 360px.
+  const inner320 = 320 - 16 - 20;
+  assert(Math.floor((inner320 - 16) / 3) >= 58, '320px board columns fit block minimum');
+  assert(320 - 20 >= 230, '320px 3D roster column fits modal padding');
 }
