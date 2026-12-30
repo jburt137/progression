@@ -11,6 +11,8 @@
                  GITHUB_PROFILES_DIR (default data/profiles)
 */
 
+import { assertSameOrigin, currentUser, userFileId } from '../_auth.js';
+
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_PROGRESS_KEYS = 2000;
 const FORBIDDEN_KEYS = new Set([
@@ -140,6 +142,7 @@ function githubHeaders(token) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!assertSameOrigin(request)) return json(403, { ok: false, error: 'cross-origin request blocked' });
   let config;
   try { config = cleanConfig(env || {}); }
   catch (e) { return json(503, { ok: false, code: 'backend_not_configured', error: e.message }); }
@@ -158,7 +161,7 @@ export async function onRequestPost({ request, env }) {
   catch { return bad('request body must be JSON'); }
   if (!isObject(body)) return bad('request body must be a JSON object');
   if (body.consent !== true) return json(403, { ok: false, error: 'consent is required' });
-  if (body.shareScope !== 'community' && body.shareScope !== 'groups') return json(403, { ok: false, error: 'groups or community share scope is required' });
+  if (body.shareScope !== 'community') return json(403, { ok: false, error: 'community share scope is required for public profile storage' });
   if (hasForbiddenKey(body)) return bad('email, IP address, and full-name fields are not accepted');
   if (!isObject(body.profile)) return bad('profile is required');
 
@@ -177,6 +180,19 @@ export async function onRequestPost({ request, env }) {
       : cleanText(body.profileId, 'profile ID', 80);
     if (!/^[A-Za-z0-9_-]{16,80}$/.test(profileId)) throw new Error('invalid profile ID');
   } catch (e) { return bad(e.message); }
+
+  if (env && env.DB) {
+    try {
+      const ownerRow = await env.DB.prepare('SELECT account_id FROM accounts WHERE profile_id = ?').bind(profileId).first();
+      if (ownerRow) {
+        const u = await currentUser(env, request);
+        const me = u ? await userFileId(u.sub) : null;
+        if (!me || me !== ownerRow.account_id) {
+          return json(403, { ok: false, error: 'Sign in as the owner of this profile to update it.' });
+        }
+      }
+    } catch { /* Graceful fallback before accounts table exists. */ }
+  }
 
   const path = config.dir + '/' + profileId + '.json';
   const apiPath = path.split('/').map(encodeURIComponent).join('/');
