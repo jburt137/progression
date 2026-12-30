@@ -165,13 +165,16 @@ export async function readProposalBody(request, env) {
   return { config, body };
 }
 
-export async function createIssue(config, title, body, labels) {
+export async function createIssue(config, title, body, labels, assignees) {
+  const payload = { title, body, labels };
+  if (assignees && assignees.length) payload.assignees = assignees;
   let result = await githubJson(config, '/issues', {
     method: 'POST',
-    body: JSON.stringify({ title, body, labels })
+    body: JSON.stringify(payload)
   });
-  // Labels may not exist yet in a fresh repository; retry without them.
-  if (!result.response.ok && result.response.status === 422 && labels && labels.length) {
+  // Labels/assignees may not exist yet in a fresh repository; retry plain.
+  if (!result.response.ok && result.response.status === 422 &&
+      ((labels && labels.length) || (assignees && assignees.length))) {
     result = await githubJson(config, '/issues', {
       method: 'POST',
       body: JSON.stringify({ title, body })
@@ -187,6 +190,103 @@ export async function createIssue(config, title, body, labels) {
     url: result.data.html_url,
     status: 'pending-review'
   });
+}
+
+const API_ADD_SOURCE_LABELS = {
+  movie: 'Movies', tv: 'TV / Streaming', book: 'Books',
+  comic: 'Comic Books / Graphic Novels', shortstory: 'Short Stories',
+  videogame: 'Video Games', boardgame: 'Board Games', album: 'Albums',
+  scripture: 'Scripture', play: 'Plays', place: 'Places'
+};
+
+async function apiAddFingerprint(record) {
+  const canonical = JSON.stringify({
+    source: record.source,
+    targetKind: record.targetKind,
+    catalogId: record.catalogId || '',
+    targetName: record.targetKind === 'catalog' ? '' : record.targetName.toLowerCase(),
+    items: record.items.map(i => [
+      i.apiId || '', i.title.toLowerCase(), i.year || '', (i.artist || '').toLowerCase()
+    ]).sort()
+  });
+  const digest = await crypto.subtle.digest(
+    'SHA-256', new TextEncoder().encode(canonical));
+  return [...new Uint8Array(digest)]
+    .map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+
+/* One approval issue per API List Add batch, assigned to the repo owner.
+   A hidden fingerprint marker dedupes re-adds: if an issue (open or
+   closed, so a rejected batch is not re-filed) already carries it, that
+   issue is returned instead of creating a second one. */
+export async function createApiAddIssue(config, record) {
+  const fingerprint = await apiAddFingerprint(record);
+  const marker = 'progression-api-add:' + fingerprint;
+  try {
+    const q = 'repo:' + config.owner + '/' + config.repo +
+      ' is:issue in:body "' + marker + '"';
+    const search = await fetch(
+      'https://api.github.com/search/issues?q=' + encodeURIComponent(q) + '&per_page=1',
+      { headers: githubHeaders(config) });
+    if (search.ok) {
+      const data = await search.json().catch(() => null);
+      const hit = data && Array.isArray(data.items) && data.items[0];
+      if (hit && hit.html_url) {
+        return json(200, {
+          ok: true, kind: 'issue', duplicate: true,
+          number: hit.number || null, url: hit.html_url,
+          status: hit.state === 'closed' ? 'already-reviewed' : 'pending-review'
+        });
+      }
+    }
+  } catch { /* Search is best-effort; still file the approval issue. */ }
+
+  const target = record.targetKind === 'catalog'
+    ? 'existing catalog **' + markdown(record.targetName) + '**' +
+      (record.catalogId ? ' (`' + record.catalogId + '`)' : '') +
+      ' (currently a local overlay on that catalog)'
+    : record.targetKind === 'existing-list'
+      ? 'existing local list **' + markdown(record.targetName) + '**'
+      : 'new local list **' + markdown(record.targetName) + '**';
+  const lines = record.items.map(item => {
+    const bits = [
+      item.year ? String(item.year) : '',
+      item.type || '',
+      item.artist ? 'by ' + item.artist : '',
+      item.genre || '',
+      item.subtitle || ''
+    ].filter(Boolean);
+    return '- [ ] **' + markdown(item.title) + '**' +
+      (bits.length ? ' - ' + bits.map(markdown).join(' - ') : '') +
+      (item.apiId ? ' - apiId `' + item.apiId.replace(/`/g, '') + '`' : '');
+  });
+  const body = [
+    '## API-added items awaiting approval',
+    '',
+    'A user added these items with **API List Add**. They are live only in',
+    'that user\'s local/group list. Approve here to add them to the shared',
+    'catalog (or scaffold a new progression); close to reject.',
+    '',
+    '**Category:** ' + (API_ADD_SOURCE_LABELS[record.source] || record.source),
+    '**Added to:** ' + target,
+    '**Search:** ' + markdown(record.query || 'Not supplied'),
+    '',
+    '### Items (' + record.items.length + ')',
+    ...lines,
+    '',
+    '### Moderator checklist',
+    '- [ ] Verify each item is real, correctly titled/yeared, and not already in the shared catalog.',
+    '- [ ] Decide placement: existing catalog/dimension, or a new progression.',
+    '- [ ] Add approved items to the catalog data (or scaffold from `data/_template/`), run `python3 tools/build_bundle.py` and `python3 tools/validate.py`.',
+    '- [ ] Close this issue when accepted or rejected.',
+    '',
+    '<!-- ' + marker + ' -->'
+  ].join('\n');
+  const title = ('API add approval: ' + record.targetName +
+    ' (' + record.items.length + (record.items.length === 1 ? ' item' : ' items') + ')')
+    .slice(0, 140);
+  return createIssue(config, title, body,
+    ['api-add', 'needs-review'], [config.owner]);
 }
 
 export async function createProgressionIssue(config, record) {

@@ -646,20 +646,20 @@ body.davy-drop-open{overflow:hidden}
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.9 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.10 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
     <div class="authgrid">
-      <p class="muted">Note: to sign in, select the Private Groups or Community option below the sign-in buttons.</p>
+      <p class="muted">Note: To share data in Groups, select the Private Groups or Community option below the sign-in buttons. Only Me still signs in and syncs privately.</p>
       <button class="btn authbtn" type="button" data-auth="Google"><svg class="authlogo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.17-2 3.71-4.94 3.71-8.7z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.71-2.88c-.98.66-2.23 1.06-3.57 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/></svg><span>Log In With Google</span></button>
       <button class="btn authbtn" type="button" data-auth="Facebook"><svg class="authlogo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path fill="#fff" d="M15.67 12.82l.43-2.82h-2.7V8.17c0-.77.38-1.52 1.59-1.52h1.23V4.25S15.1 4.06 14.03 4.06c-2.24 0-3.7 1.36-3.7 3.81V10H7.85v2.82h2.48v6.82a9.9 9.9 0 003.07 0v-6.82h2.27z"/></svg><span>Log In With Facebook</span></button>
       
       <button class="btn" type="button" id="auth-signout"><span class="ms" aria-hidden="true">logout</span> Sign out</button>
       <button class="btn" type="button" id="sync-now"><span class="ms" aria-hidden="true">sync</span> Sync now</button>
       <p><strong>Who can see my list?</strong></p>
-      <label class="checkline"><input type="radio" name="share-scope-signin" value="private"> <span>Only Me (anonymous outside groups)</span></label>
-      <label class="checkline"><input type="radio" name="share-scope-signin" value="groups"> <span>Private Groups (required to sign in)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="private" checked> <span>Only Me (default, private sync only)</span></label>
+      <label class="checkline"><input type="radio" name="share-scope-signin" value="groups"> <span>Private Groups (share with your groups)</span></label>
       <label class="checkline"><input type="radio" name="share-scope-signin" value="community"> <span>Community (includes groups)</span></label>
     </div>
     <p class="muted" id="auth-msg" role="status"></p>
@@ -672,7 +672,7 @@ body.davy-drop-open{overflow:hidden}
         <label class="checkline"><input type="checkbox" id="select-all-lists"> <span>Select all lists <span class="muted" id="select-all-lists-count"></span></span></label>
         <label class="checkline"><input type="checkbox" id="select-all-sublists"> <span>Select all sublists (every list) <span class="muted" id="select-all-sublists-count"></span></span></label>
         <label class="checkline"><input type="checkbox" id="pref-show-empty-lists"> <span>Show empty lists / sublists (e.g. Marvel Short Stories)</span></label>
-        <label class="checkline"><input type="checkbox" id="pref-albums-by-song"> <span>Albums by song / classical works by movement (MusicBrainz + Open Opus + Apple Music)</span></label>
+        <label class="checkline"><input type="checkbox" id="pref-albums-by-song"> <span>Albums by song</span></label>
         <label class="checkline"><input type="checkbox" id="pref-books-by-chapter"> <span>Books by chapter (chapter sublist under each book)</span></label>
         <label class="checkline"><input type="checkbox" id="pref-tv-by-episode"> <span>TV / Streaming by episode (seasons &amp; episodes from TVmaze)</span></label>
         <label>List labels <select id="pref-label-mode"><option value="full">Full names</option><option value="abbr">Acronyms / abbreviations</option><option value="both">Both</option></select></label>
@@ -724,7 +724,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       </details>
       <details class="setsec" id="settings-api-list-add">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">travel_explore</span> API List Add</span></summary>
-        <p class="muted">Search public APIs for every category - movies, TV series, books, comics, short stories, video games, board games, albums, scripture, plays, and places - and add them to a list. New list names are Title Cased. If a pick fits an existing catalog (e.g. Donald Duck in Disney), we recommend it below - or keep it as its own list. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists). TV episodes and album songs still expand with the toggles in List Controls.</p>
+        <p class="muted">Search public APIs for every category - movies, TV series, books, comics, short stories, video games, board games, albums, scripture, plays, and places - and add them to a list. New list names are Title Cased. Add to can be a new list, one of your lists, or any existing catalog (e.g. a board game into Board Games, Modern; Donald Duck into Disney). Catalogs for the category you searched are listed first in Add to, and we recommend a catalog below when a pick clearly fits one. Added lists stay <strong>local to this browser</strong> (or share with a group by link, like uploaded lists), and the items you add are <strong>automatically sent to the maintainer as a GitHub issue for approval</strong> to join the shared catalog (item titles and list name only - no profile or account info). TV episodes expand by episode and albums expand by song, both with the toggle in List Controls.</p>
         <p><select id="api-add-source" aria-label="API source">
           <option value="movie">Movies (Wikidata)</option>
           <option value="tv">TV / Streaming (TVmaze)</option>
@@ -733,7 +733,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
           <option value="shortstory">Short Stories (Wikidata)</option>
           <option value="videogame">Video Games (Wikidata)</option>
           <option value="boardgame">Board games (The Board Game Database)</option>
-          <option value="album">Albums / Works (MusicBrainz)</option>
+          <option value="album">Albums / Works (MusicBrainz + Apple Music)</option>
           <option value="scripture">Scripture (Wikidata)</option>
           <option value="play">Plays (Wikidata)</option>
           <option value="place">Places (OpenStreetMap)</option>
@@ -901,9 +901,10 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">person</span> Profile &amp; Recovery</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Name &amp; location for your summary card.</p>
     <div class="profilegrid">
-      <label>Name<input type="text" id="p-name" maxlength="40" placeholder="e.g. Bookwyrm" autocomplete="off"></label>
+      <label>Display name<input type="text" id="p-name" maxlength="40" placeholder="e.g. Bookwyrm" autocomplete="off"></label>
       <label>City<input type="text" id="p-city" maxlength="60" placeholder="e.g. Kent" autocomplete="off"></label>
       <label>Region / Country<input type="text" id="p-region" maxlength="60" placeholder="e.g. WA, USA" autocomplete="off"></label>
+      <div class="profileclear"><button class="btn" id="p-random-name" type="button"><span class="ms" aria-hidden="true">casino</span> Generate new random name</button> <span class="muted">Don’t like your display name? Generate a new random one.</span></div>
       <div class="profileclear"><button class="btn" id="p-update-name" type="button"><span class="ms" aria-hidden="true">save</span> Save profile updates</button> <span class="muted" id="p-msg" role="status"></span></div>
     </div>
     <div class="consent">
@@ -966,10 +967,10 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <details class="dim" aria-label="Contribute">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">help</span> Get Help &amp; Contribute</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <details class="dim"><summary class="sechead"><h2><span class="ms" aria-hidden="true">support</span> Get Help</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
-    <p><strong>Sync not working?</strong> Sign in, pick Private Groups or Community in Sign In &amp; Sync, then Sync now.</p>
+    <p><strong>Sync not working?</strong> Sign in (Only Me is fine, it syncs privately), then Sync now.</p>
     <p><strong>Progress missing?</strong> Check you are signed in to the same account. Try Reset &amp; Restore Options, Restore local/cloud backup.</p>
     <p><strong>Groups?</strong> Private groups need sign-in. Owner approves join requests in Manage Groups.</p>
-    <p><strong>Sharing?</strong> Only Me is anonymous outside groups. Community shows name and progress to all users.</p>
+    <p><strong>Sharing?</strong> Only Me (the default) signs in and syncs privately without sharing. Private Groups shares name and progress with your groups. Community shows name and progress to all users. Anonymous explorer is only for Only Me: if you have no display name, choosing Private Groups or Community gives you a random display name (like Superb Salmon). Don’t like it? Hit Generate new random name in the Edit profile menu (Profile &amp; Recovery). Switching back to Only Me or Private Groups removes your profile from Community.</p>
     <h3>Submit a Help Ticket</h3><style>#help-profile-id,#help-name,#help-email,#help-body{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px}</style>
     <label>Profile ID (required)<input type="text" id="help-profile-id" required></label>
     <label>Display name (required)<input type="text" id="help-name" required></label>
@@ -1669,18 +1670,26 @@ function displayDimensions(u){
    Results cache in localStorage, so each album/work is fetched once;
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
-var MB_CACHE_KEY='progression-musicbrainz-tracks-v6'; /* v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
-var MB_USER_AGENT='Progression/0.1.9 ( https://progressionapp.pages.dev/ )';
+var MB_CACHE_KEY='progression-musicbrainz-tracks-v7'; /* v7: drop not-founds cached before plain albums got an Apple Music fallback (Armstrong Greatest Hits stuck on Could not load); v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
+var MB_USER_AGENT='Progression/0.1.10 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=60*60*1000; /* constituent-only fallback retries within the hour, not next day */
 var mbCache=null,mbQueue=null,mbLastAt=0,openSublists={};
 function mbSlug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'track'}
-function mbArtistAlbum(u,e){
+function mbArtistAlbum(u,e,kind){
   var artist=e.artist||'',album=e.title||'';
   var split=album.split(/\s+[-\u2014\u2013]\s+/);
-  if(!artist&&split.length>1){artist=split[0];album=split.slice(1).join(' - ')}
+  if(split.length>1&&(!artist||album.indexOf(artist+' - ')===0||album.indexOf(artist+' \u2014 ')===0)){artist=split[0];album=split.slice(1).join(' - ')}
   if(!artist)artist=String(u.name||'').replace(/,\s*Band$/i,'');
+  /* Classical API albums name the performer as artist and the work as
+     "Composer: Work" in the title (Berlin Philharmonic - Ravel:
+     Bolero). Movements are looked up by composer + work, so the
+     composer before the colon wins over the performer. */
+  if(kind==='movements'){
+    var m=album.match(/^([^:]{2,40}):\s+(.+)$/);
+    if(m&&!/^(disc|cd|vol|part|no)\b/i.test(m[1])){artist=m[1].trim();album=m[2].trim()}
+  }
   return {artist:String(artist).trim(),album:String(album).trim(),year:e.year||null};
 }
 function mbCacheKey(artist,album,kind){return (kind||'songs')+'|'+mbSlug(artist)+'|'+mbSlug(album)}
@@ -1700,7 +1709,7 @@ function mbCacheStore(cacheKey,value){
   try{localStorage.setItem(MB_CACHE_KEY,JSON.stringify(mbCache))}catch(err){}
 }
 function mbCached(u,e,kind){
-  var aa=mbArtistAlbum(u,e),hit=mbCacheLoad()[mbCacheKey(aa.artist,aa.album,kind)];
+  var aa=mbArtistAlbum(u,e,kind),hit=mbCacheLoad()[mbCacheKey(aa.artist,aa.album,kind)];
   if(!hit)return null;
   if(hit.notFound&&Date.now()-(hit.fetchedAt||0)>MB_NOT_FOUND_TTL_MS)return null;
   /* Constituent-list fallback (MusicBrainz was down) expires too, so
@@ -1740,12 +1749,32 @@ function mbPickRelease(releases,year){
     return scoreDiff;
   })[0];
 }
-function isClassicalCatalog(u,dim,e){
-  if(e&&(e.type==='work'||e.type==='classical'))return true;
-  if(u&&(u.domains||[]).indexOf('music-classical')!==-1)return true;
+/* Movements vs tracks decision (one place, in order):
+   MOVEMENTS = the parts of a classical WORK (symphony, concerto,
+   sonata, opera, partita...), independent of any one recording.
+   Use them when the entry is a work, the catalog is classical, the
+   sublist is Works, or the album genre is Classical/Opera (an API
+   album like "Ravel: Bolero" is a recording OF a work, so its parts
+   are movements, looked up by composer + work).
+   SONGS (tracks) = the tracks of a recording/album in every other
+   genre (jazz, rock, pop...; e.g. a Louis Armstrong album), looked
+   up as that album's tracklist. Explicit contributed movements /
+   tracks data always wins over this inference. Note: the shared
+   "Albums / Works" sublist name is NOT a movements signal by
+   itself - most artist catalogs (Armstrong, Adele...) use it for
+   plain albums; classical ones are caught by domain/genre above. */
+function entryMusicKind(u,dim,e){
+  if(e&&Array.isArray(e.movements))return{kind:'movements',reason:'contributed songs'};
+  if(e&&(e.type==='work'||e.type==='classical'))return{kind:'movements',reason:'classical work'};
+  var genre=String((e&&e.genre)||'').toLowerCase();
+  if(/classical|opera/.test(genre))return{kind:'movements',reason:'classical genre'};
+  if(genre)return{kind:'songs',reason:'non-classical genre'};
+  if(u&&(u.domains||[]).indexOf('music-classical')!==-1)return{kind:'movements',reason:'classical catalog'};
   var dimName=String((dim&&dim.name)||'').toLowerCase();
-  return dimName==='works'||dimName==='albums / works';
+  if(dimName==='works')return{kind:'movements',reason:'works sublist'};
+  return{kind:'songs',reason:'album recording'};
 }
+function isClassicalCatalog(u,dim,e){return entryMusicKind(u,dim,e).kind==='movements'}
 function mbNormalizeTitle(t){return String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')}
 function mbStemToken(t){ /* partitas->partita, sonatas->sonata */
   if(t.length>3&&/ies$/.test(t))return t.slice(0,-3)+'y';
@@ -2136,6 +2165,63 @@ function mbAppleSingle(composerName,album,canonical,spaced,headers,openOpus){
   }
   return search(0);
 }
+
+/* Plain-album songs from Apple Music/iTunes Search (no key), the
+   fallback when MusicBrainz is busy (503) or has no match: Armstrong
+   Greatest Hits showed "Could not load songs from MusicBrainz" with
+   no second source, unlike classical. Accepted only when artist and
+   album title both match; ids use the MusicBrainz slug-disc-position
+   shape so check-offs survive switching source. */
+function mbAppleAlbum(artist,album,year,spaced,headers){
+  function itunes(path){
+    return spaced('https://itunes.apple.com'+path+'&country=US',headers)
+      .then(function(res){return res.ok?res.json():null}).catch(function(){return null});
+  }
+  function score(a){
+    if(!a||!a.collectionId)return -1;
+    var artistSim=mbTitleSimilarity(a.artistName||'',artist);
+    var albumSim=mbTitleSimilarity(a.collectionName||'',album);
+    if(artistSim<0.5||albumSim<0.5)return -1;
+    var sc=artistSim*2+albumSim*3;
+    var y=Number(String(a.releaseDate||'').slice(0,4))||null;
+    if(year&&y===Number(year))sc+=1;
+    if(a.trackCount)sc+=Math.min(a.trackCount,30)/100;
+    return sc;
+  }
+  return itunes('/search?term='+encodeURIComponent(artist+' '+album)+
+    '&entity=album&media=music&limit=25').then(function(data){
+    var candidates=[];
+    ((data&&data.results)||[]).forEach(function(a){
+      var sc=score(a); if(sc>=0)candidates.push({album:a,score:sc});
+    });
+    candidates.sort(function(a,b){return b.score-a.score});
+    var chain=Promise.resolve(null);
+    candidates.slice(0,4).forEach(function(c){
+      chain=chain.then(function(found){
+        if(found)return found;
+        return itunes('/lookup?id='+encodeURIComponent(c.album.collectionId)+
+          '&entity=song&limit=200').then(function(lookup){
+          var raw=((lookup&&lookup.results)||[]).filter(function(r){
+            return r&&r.wrapperType==='track'&&r.trackName;
+          }).sort(function(a,b){
+            return ((Number(a.discNumber)||1)-(Number(b.discNumber)||1))||
+              ((Number(a.trackNumber)||0)-(Number(b.trackNumber)||0));
+          });
+          if(!raw.length)return null;
+          var tracks=raw.map(function(r,i){
+            var disc=Number(r.discNumber)||1,pos=Number(r.trackNumber)||i+1;
+            return {id:mbSlug(r.trackName)+'-'+disc+'-'+pos,title:r.trackName,
+              position:pos,disc:disc,lengthMs:Number(r.trackTimeMillis)||null};
+          });
+          return {ok:true,source:'Apple Music',
+            sourceUrl:c.album.collectionViewUrl||'https://music.apple.com/',
+            artist:artist,album:c.album.collectionName||album,tracks:tracks};
+        });
+      });
+    });
+    return chain;
+  });
+}
 /* Serial queue spacing every MusicBrainz-bound request ~1.1s apart,
    per MusicBrainz rate-limit etiquette. opts: {fetchFn,intervalMs,
    proxyBase} exist for tests. Resolves {tracks,releaseId,sourceUrl}
@@ -2303,6 +2389,16 @@ function mbFetchTracks(artist,album,year,opts){
     if(kind==='classical')return directClassical();
     var q='release:"'+album.replace(/"/g,'')+'" AND artist:"'+artist.replace(/"/g,'')+'"';
     var headers={'User-Agent':MB_USER_AGENT,Accept:'application/json'};
+    return directAlbumMb(q,headers).then(function(result){
+      if(result&&!result.notFound)return result;
+      return mbAppleAlbum(artist,album,year,spaced,headers)
+        .then(function(apple){return apple||result});
+    },function(err){
+      return mbAppleAlbum(artist,album,year,spaced,headers)
+        .then(function(apple){if(apple)return apple;throw err});
+    });
+  }
+  function directAlbumMb(q,headers){
     return spaced('https://musicbrainz.org/ws/2/release/?query='+encodeURIComponent(q)+'&fmt=json&limit=10',headers)
       .then(function(res){if(!res.ok)throw new Error('MusicBrainz search '+res.status);return res.json()})
       .then(function(search){
@@ -2318,15 +2414,14 @@ function mbFetchTracks(artist,album,year,opts){
       });
   }
   if(!proxyBase)return direct();
-  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=6'; /* v6 busts CDN-cached constituent-only fallbacks */
+  var url=proxyBase+'?artist='+encodeURIComponent(artist)+'&album='+encodeURIComponent(album)+(year?'&year='+encodeURIComponent(year):'')+(kind==='classical'?'&kind=classical':'')+'&v=7'; /* v7 busts CDN cache after Apple album fallback */
   return spaced(url,{Accept:'application/json'}).then(function(res){
     /* Classical proxy 404 is not proof of absence: Apple/iTunes
        rate-limits Cloudflare's shared egress IPs, so the dedicated-
        album lookup fails server-side for big works (St John Passion)
        while the same lookup from this browser succeeds. Retry the
        whole classical flow direct before caching a not-found. */
-    if(res.status===404&&kind==='classical')return direct();
-    if(res.status===404)return {notFound:true,tracks:[]};
+    if(res.status===404)return direct();
     if(!res.ok)throw new Error('proxy '+res.status);
     return res.json();
   }).then(function(data){
@@ -2349,7 +2444,7 @@ function mbFetchTracks(artist,album,year,opts){
     /* Local preview / no Pages Function: go direct to MusicBrainz.
        (Browsers ignore the User-Agent header; the proxy is the
        etiquette-correct path in production.) */
-    if(err&&/proxy (404|405|501)/.test(err.message)||err instanceof TypeError||(kind==='classical'&&err&&/proxy 502/.test(err.message)))return direct();
+    if(err&&/proxy (404|405|501|502)/.test(err.message)||err instanceof TypeError)return direct();
     throw err;
   });
 }
@@ -2357,8 +2452,8 @@ function mbLoadSongs(details){
   if(!details||details.dataset.mbState==='loading'||details.dataset.mbState==='done')return;
   var artist=details.dataset.mbArtist,album=details.dataset.mbAlbum;
   var kind=details.dataset.mbKind==='classical'?'movements':'songs';
-  var noun=kind==='movements'?'movements':'songs';
-  var from=kind==='movements'?'Open Opus / MusicBrainz / Apple Music':'MusicBrainz';
+  var noun='songs'; /* UI always says Songs; movements stay under the hood */
+  var from=kind==='movements'?'Open Opus / MusicBrainz / Apple Music':'MusicBrainz / Apple Music';
   var year=details.dataset.mbYear?Number(details.dataset.mbYear):null;
   var base=details.dataset.sublistKey;
   var status=details.querySelector('[data-mb-status]');
@@ -2393,9 +2488,7 @@ function mbTrackLength(ms){
 }
 function mbSongsBodyHtml(base,cached,kind){
   if(!cached||!cached.tracks||!cached.tracks.length)
-    return '<p class="empty" data-mb-status>'+(kind==='movements'
-      ?'No movements found for this work yet.'
-      :'No tracklist found on MusicBrainz for this album yet.')+'</p>';
+    return '<p class="empty" data-mb-status>No songs found for this album yet.</p>';
   var multiDisc=cached.tracks.some(function(c){return c.disc>1});
   var list='<ul>'+cached.tracks.map(function(c){
       var k=base+'/'+c.id;
@@ -2403,7 +2496,7 @@ function mbSongsBodyHtml(base,cached,kind){
       return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+(c.title||c.id))+'</label></div><span class="year">'+esc(mbTrackLength(c.lengthMs))+'</span></li>';
     }).join('')+'</ul>';
   var sourceName=cached.source||'MusicBrainz';
-  var credit='<p class="muted" style="margin:4px 0 0">'+(kind==='movements'?'Movements':'Tracklist')+': '+
+  var credit='<p class="muted" style="margin:4px 0 0">Songs: '+
     (cached.sourceUrl?'<a href="'+esc(cached.sourceUrl)+'" target="_blank" rel="noopener">'+esc(sourceName)+'</a>':esc(sourceName))+
     (cached.openOpus&&cached.openOpus.work&&sourceName!=='Open Opus'?' \u00b7 work identified via Open Opus':'')+'</p>';
   return list+credit;
@@ -2595,16 +2688,15 @@ function isTvSeries(dim,e){
 function entrySublist(u,dim,e){
   var kind=null,label='',items=null;
   var dimId=e._dimId||dim.id;
-  if(Array.isArray(e.movements)){kind='movements';label='Movements';items=e.movements}
-  else if((Array.isArray(e.tracks)||e.type==='album'||/album/.test(dimId))&&isClassicalCatalog(u,dim,e)){kind='movements';label='Movements';items=e.tracks}
-  else if(Array.isArray(e.tracks)||e.type==='album'||/album/.test(dimId)){kind='songs';label='Songs';items=e.tracks}
+  var music=(Array.isArray(e.movements)||Array.isArray(e.tracks)||e.type==='album'||e.type==='work'||/album/.test(dimId))?entryMusicKind(u,dim,e):null;
+  if(music){kind=music.kind;label='Songs'; /* all songs on the UI, movements under the hood */items=kind==='movements'?(e.movements||e.tracks):e.tracks}
   else if(Array.isArray(e.episodes)||isTvSeries(dim,e)){kind='episodes';label='Episodes';items=e.episodes}
   else if(Array.isArray(e.chapters)||e.type==='book'||dim.id==='books'||e._dimId==='books'){kind='chapters';label='Chapters';items=e.chapters}
   else if(Array.isArray(e.subitems)){kind='subitems';label='Sublist';items=e.subitems}
   if(!kind)return null;
   var on=(typeof prefs!=='undefined'&&prefs)&&(((kind==='songs'||kind==='movements')&&prefs.albumsBySong)||(kind==='chapters'&&prefs.booksByChapter)||(kind==='episodes'&&prefs.tvByEpisode)||kind==='subitems');
   if(!on)return null;
-  var sub={kind:kind,label:label,items:Array.isArray(items)?items:[],musicbrainz:null,tvmaze:null};
+  var sub={kind:kind,label:label,reason:music?music.reason:'',items:Array.isArray(items)?items:[],musicbrainz:null,tvmaze:null};
   if((kind==='songs'||kind==='movements')&&!sub.items.length){
     var cached=mbCached(u,e,kind);
     if(cached&&cached.tracks&&cached.tracks.length){sub.items=cached.tracks;sub.musicbrainz=cached}
@@ -2625,11 +2717,9 @@ function entrySublistHtml(u,dim,e){
   var done=sub.items.filter(function(c){return progress[base+'/'+c.id]}).length;
   var body,attrs=' data-sublist-key="'+esc(base)+'"';
   if((sub.kind==='songs'||sub.kind==='movements')&&sub.musicbrainz==='pending'){
-    var aa=mbArtistAlbum(u,e);
+    var aa=mbArtistAlbum(u,e,sub.kind);
     attrs+=' data-mb-artist="'+esc(aa.artist)+'" data-mb-album="'+esc(aa.album)+'"'+(aa.year?' data-mb-year="'+esc(aa.year)+'"':'')+(sub.kind==='movements'?' data-mb-kind="classical"':'');
-    body='<div data-mb-body><p class="empty" data-mb-status>'+(sub.kind==='movements'
-      ?'Expand to load movements\u2026'
-      :'Expand to load songs from MusicBrainz\u2026')+'</p></div>';
+    body='<div data-mb-body><p class="empty" data-mb-status>Expand to load songs\u2026</p></div>';
   }else if((sub.kind==='songs'||sub.kind==='movements')&&sub.musicbrainz){
     body='<div data-mb-body>'+mbSongsBodyHtml(base,sub.musicbrainz,sub.kind)+'</div>';
   }else if(sub.kind==='episodes'&&sub.tvmaze==='pending'){
@@ -2645,7 +2735,7 @@ function entrySublistHtml(u,dim,e){
       :'<p class="empty">No '+sub.label.toLowerCase()+' added yet; this sublist is waiting for its first contribution.</p>';
   }
   var count=(sub.musicbrainz==='pending'||sub.tvmaze==='pending')?'':' \u00b7 '+done+' / '+sub.items.length;
-  return '<details class="sublist"'+attrs+(openSublists[base]?' open':'')+'><summary>'+esc(sub.label)+' <span class="muted" data-mb-count>'+count+'</span></summary>'+body+'</details>';
+  return '<details class="sublist"'+attrs+(openSublists[base]?' open':'')+'><summary'+(sub.reason?' title="'+esc(sub.label+': '+sub.reason)+'"':'')+'>'+esc(sub.label)+' <span class="muted" data-mb-count>'+count+'</span></summary>'+body+'</details>';
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -3806,7 +3896,7 @@ function renderProfileCard(st,badges){
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
     +nextPinHtml
     +(viewingOther?'':'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div>')
-    +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, movements, and chapters add bonus XP. Tap Davy.</p></details>';
+    +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><span class="profile-head">'+photoHtml
     +'<span class="profile-head-text"><span class="profile-head-name">'+esc(whoName)+'</span>'
@@ -4440,7 +4530,49 @@ function saveCustom(u){var l=[];try{l=JSON.parse(localStorage.getItem('progressi
   applyCustomList(u);
   var enableId=(u.extendsCatalog&&universes.some(function(x){return x.id===u.extendsCatalog}))?u.extendsCatalog:u.id;
   if(prefs.enabledCatalogs.indexOf(enableId)<0)prefs.enabledCatalogs.push(enableId);
-  if(prefs.catalogOrder.indexOf(enableId)<0)prefs.catalogOrder.push(enableId);savePrefs()}
+  if(prefs.catalogOrder.indexOf(enableId)<0)prefs.catalogOrder.push(enableId);
+  (u.dimensions||[]).forEach(function(d){if(prefs.hiddenDimensions)delete prefs.hiddenDimensions[enableId+'/'+d.id]});
+  savePrefs();
+  /* Sync it now: without this, the next private pull replaced local
+     custom lists/prefs with the older server copy and a just-added
+     API list (e.g. Louis Armstrong albums) vanished / was disabled. */
+  if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+  return enableId}
+/* After adding, open the list: a new list otherwise lands at the far
+   end of the My Catalogs tab scroller, unselected, behind Settings,
+   which reads as "added but I don't see it". */
+function openAddedList(id){
+  if(!id)return;
+  var u=universes.filter(function(x){return x.id===id})[0];if(!u)return;
+  if(prefs.enabledCatalogs.indexOf(id)<0)prefs.enabledCatalogs.push(id);
+  currentDomain='all';var db=document.getElementById('domains-btn');if(db)db.value='all';
+  current=id;viewMode='items';
+  var panel=document.getElementById('settings-panel');
+  if(panel&&!panel.hidden){var cb=document.getElementById('settings-close');if(cb&&cb.click)cb.click();else panel.hidden=true}
+  render();
+  var target=document.getElementById('lists-header')||document.getElementById('summary');
+  if(target&&target.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'start'});
+}
+/* Union local + server custom lists by id, merging sublist entries,
+   so a pull can never erase a list added on this device before it
+   synced (or vice versa). Local copy wins on name/description. */
+function mergeCustomLists(local,server){
+  var byId={},out=[];
+  (server||[]).concat(local||[]).forEach(function(u){
+    if(!u||!u.id)return;
+    if(!byId[u.id]){byId[u.id]=u;out.push(u);return}
+    var base=byId[u.id];
+    base.dimensions=base.dimensions||[];
+    (u.dimensions||[]).forEach(function(d){
+      var dim=base.dimensions.filter(function(x){return x.id===d.id||String(x.name).toLowerCase()===String(d.name).toLowerCase()})[0];
+      if(!dim){dim={id:d.id||slugify(d.name),name:d.name,entries:[]};base.dimensions.push(dim)}
+      dim.entries=dim.entries||dim.items||[];
+      (d.entries||d.items||[]).forEach(function(e){
+        var dup=dim.entries.some(function(x){return (e.apiId&&x.apiId&&e.apiId===x.apiId)||(String(x.title).toLowerCase()===String(e.title).toLowerCase()&&(!e.year||!x.year||String(x.year)===String(e.year)))});
+        if(!dup)dim.entries.push(e)});
+    });
+  });
+  return out}
 function renderCustom(){var el=document.getElementById('custom-lists');if(!el)return;var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
   el.innerHTML=l.length?'<p class="muted">Your uploaded lists (local only):</p>'+l.map(function(u){
     return '<p>'+esc(u.name)+' <button class="btn" type="button" data-custom-share="'+esc(u.id)+'"><span class="ms" aria-hidden="true">link</span> Copy group share link</button> <button class="btn" type="button" data-custom-del="'+esc(u.id)+'"><span class="ms" aria-hidden="true">delete</span> Delete</button></p>'}).join(''):'';
@@ -4460,7 +4592,7 @@ function renderCustom(){var el=document.getElementById('custom-lists');if(!el)re
     var t=JSON.stringify({name:'My List',category:'Saga',description:'Optional',dimensions:[{name:'Books',items:[{title:'First Book',year:2001},{title:'Second Book',year:2003}]}]},null,2);
     var a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(t);a.download='progression-list-template.json';a.click()});
   add.addEventListener('click',function(){var msg=document.getElementById('upload-msg');
-    function done(text){try{var u=parseUpload(text);saveCustom(u);msg.textContent='Added "'+u.name+'" locally; it is on your main page now.';renderCustom();render()}catch(e){msg.textContent='Could not add: '+e.message}}
+    function done(text){try{var u=parseUpload(text);saveCustom(u);msg.textContent='Added "'+u.name+'"; opening it below.';renderCustom();openAddedList(u.extendsCatalog||u.id)}catch(e){msg.textContent='Could not add: '+e.message}}
     var f=document.getElementById('upload-file').files[0];
     if(f){var r=new FileReader();r.onload=function(){done(r.result)};r.readAsText(f)}
     else done(document.getElementById('upload-paste').value)})})();
@@ -4495,7 +4627,8 @@ function titleCaseListName(name){
   }).join(' ')}
 function applyCustomList(u){if(!u||!u.id)return null;
   var list=(typeof DATA!=='undefined'&&DATA.universes)||(typeof universes!=='undefined'?universes:[]);
-  var target=u.extendsCatalog?list.filter(function(x){return x.id===u.extendsCatalog&&x.id!==u.id})[0]:null;
+  var target=u.extendsCatalog?list.filter(function(x){return x.id===u.extendsCatalog&&x.id!==u.id})[0]
+    :list.filter(function(x){return x.id===u.id&&x!==u})[0];
   if(!target){if(!list.some(function(x){return x.id===u.id}))list.push(u);return u}
   target.dimensions=target.dimensions||[];
   (u.dimensions||[]).forEach(function(d){
@@ -4571,8 +4704,35 @@ var API_ADD_DIM_NAMES={movie:'Movies',tv:'TV / Streaming',book:'Books',comic:'Co
 var API_ADD_DOMAINS={movie:'saga-progress',tv:'tv-progress',book:'saga-progress',comic:'saga-progress',shortstory:'saga-progress',videogame:'saga-progress',boardgame:'board-games-progress',album:'music-rock',scripture:'scripture-progress',play:'saga-progress',place:'place-progress'};
 function apiAddDimName(source){return API_ADD_DIM_NAMES[source]||'Books'}
 function apiAddDomain(source){return API_ADD_DOMAINS[source]||'saga-progress'}
+/* Existing catalogs that fit the searched category, so Add to can
+   offer e.g. Board Games, Modern/Classic for a board game even when
+   no franchise hint fires. Matched by the catalog's sublist names,
+   plus its domain for the single-category domains. */
+var API_ADD_DIM_MATCH={movie:['Movies','Movies & TV / Streaming','Classic Films','Sony Spider-Man Movies'],
+  tv:['TV / Streaming','Movies & TV / Streaming'],book:['Books'],
+  comic:['Comic Books','Comic Books / Graphic Novels'],shortstory:['Short Stories'],
+  videogame:['Video Games'],boardgame:['Games'],
+  album:['Albums','Albums / Works','Works'],
+  scripture:['Old Testament','New Testament','Book of Mormon','Doctrine and Covenants','Pearl of Great Price','Scripture'],
+  play:['Plays'],place:['Parks','Countries','States','Places']};
+var API_ADD_DOMAIN_MATCH={boardgame:'board-games-progress',scripture:'scripture-progress',place:'place-progress'};
+function apiAddCatalogMatchesSource(u,source){if(!u||u.custom)return false;
+  var dom=API_ADD_DOMAIN_MATCH[source];
+  if(dom&&(u.domains||[]).indexOf(dom)!==-1)return true;
+  var names=API_ADD_DIM_MATCH[source]||[];
+  return (u.dimensions||[]).some(function(d){return names.indexOf(d.name)!==-1})}
+/* Sublist inside the target catalog the item belongs in, using the
+   catalog's own sublist name (Games, Albums / Works, ...) so the
+   local overlay merges into that sublist instead of adding a new one. */
+function apiAddTargetDimName(catalog,source){
+  var names=API_ADD_DIM_MATCH[source]||[];
+  var dim=((catalog&&catalog.dimensions)||[]).filter(function(d){return names.indexOf(d.name)!==-1})[0];
+  return dim?dim.name:apiAddDimName(source)}
 function apiAddEntry(r,i){var title=r.type==='album'&&r.artist?r.artist+' - '+r.title:r.title;
-  return{id:slugify(title)+'-'+(i+1),title:title,year:r.year||null,type:r.type||'item',order:i+1,apiId:r.id}}
+  var e={id:slugify(title)+'-'+(i+1),title:title,year:r.year||null,type:r.type||'item',order:i+1,apiId:r.id};
+  if(r.artist)e.artist=r.artist;
+  if(r.genre)e.genre=r.genre; /* genre drives movements (Classical) vs songs/tracks */
+  return e}
 function apiAddBuildList(name,source,picked){
   name=titleCaseListName(name)||'My API List';
   return{id:'custom-'+slugify(name),name:name,
@@ -4585,8 +4745,8 @@ function apiAddCatalogOverlay(catalog,source){
     description:'My local additions to '+catalog.name+' (added with API List Add; shared catalog unchanged).',
     domains:catalog.domains||[apiAddDomain(source)],dimensions:[],custom:true,
     extendsCatalog:catalog.id}}
-function apiAddAppend(u,source,picked){
-  var dimName=apiAddDimName(source);
+function apiAddAppend(u,source,picked,dimNameOverride){
+  var dimName=dimNameOverride||apiAddDimName(source);
   u.dimensions=u.dimensions||[];
   var dim=u.dimensions.filter(function(d){return d.name===dimName})[0];
   if(!dim){dim={id:slugify(dimName),name:dimName,entries:[]};u.dimensions.push(dim)}
@@ -4601,26 +4761,105 @@ function apiAddAppend(u,source,picked){
     dim.entries.push(e);added++});
   dim.entries.forEach(function(e,i){e.order=i+1});
   return added}
-function renderApiAddTargets(recs){var sel=document.getElementById('api-add-target');if(!sel)return;
+function apiAddNormalizeAppleAlbums(data){
+  var rows=data&&Array.isArray(data.results)?data.results:[];
+  var seen={},out=[];
+  rows.forEach(function(r){
+    if(!r||!r.collectionId||!r.collectionName||out.length>=20)return;
+    var key=(r.collectionName+'|'+(r.artistName||'')).toLowerCase();
+    if(seen[key])return;seen[key]=1;
+    var y=Number(String(r.releaseDate||'').slice(0,4));
+    out.push({id:'apple-'+r.collectionId,title:r.collectionName,
+      year:y>=1000&&y<=2100?y:null,artist:r.artistName||'',
+      subtitle:[r.artistName,r.primaryGenreName].filter(Boolean).join(' \u00b7 '),
+      genre:r.primaryGenreName||'',type:'album'})});
+  return out}
+/* Items in picked that are not already in existingEntries (and not
+   repeated inside picked), using the same duplicate rule as
+   apiAddAppend. Only these newly added items are sent for approval. */
+function apiAddFreshItems(existingEntries,picked){
+  var seen={},out=[];
+  (picked||[]).forEach(function(r){
+    var title=r.type==='album'&&r.artist?r.artist+' - '+r.title:r.title;
+    var key=(r.id||'')+'|'+title.toLowerCase()+'|'+(r.year||'');
+    if(seen[key])return;seen[key]=1;
+    var dup=(existingEntries||[]).some(function(x){
+      return (r.id&&x.apiId&&r.id===x.apiId)
+        ||(String(x.title).toLowerCase()===title.toLowerCase()
+           &&(!r.year||!x.year||String(x.year)===String(r.year)))});
+    if(!dup)out.push(r)});
+  return out}
+function apiAddExistingEntries(u){
+  var out=[];(u&&u.dimensions||[]).forEach(function(d){
+    (d.entries||d.items||[]).forEach(function(e){out.push(e)})});return out}
+/* Automatically file the approval issue for an API add batch. Fire and
+   forget: the local add already succeeded, so a failure here only
+   updates the status line, never undoes the add. */
+function sendApiAddIssue(payload,msg){
+  if(!payload||!payload.items||!payload.items.length)return;
+  if(!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function')return;
+  fetch('/api/api-add-issue',{method:'POST',keepalive:true,
+    headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(res){return res.json().catch(function(){return null})
+      .then(function(data){return{ok:res.ok,data:data}})})
+    .then(function(result){
+      if(!msg)return;
+      if(result.ok&&result.data&&result.data.ok&&result.data.url
+          &&/^https:\/\/github\.com\//.test(result.data.url)){
+        msg.innerHTML=esc(msg.textContent)+' Sent for maintainer approval: '
+          +'<a href="'+esc(result.data.url)+'" target="_blank" rel="noopener">GitHub issue'
+          +(result.data.number?' #'+esc(result.data.number):'')+'</a>'
+          +(result.data.duplicate?' (already filed).':'.');
+      }else{
+        msg.textContent+=' (Could not send the approval issue; your list is still added.)';
+      }})
+    .catch(function(){if(msg)msg.textContent+=
+      ' (Could not send the approval issue; your list is still added.)'})}
+function apiAddIssuePayload(source,targetKind,targetName,catalogId,query,items){
+  return{source:source,targetKind:targetKind,targetName:targetName,
+    catalogId:catalogId||'',query:query||'',
+    items:(items||[]).map(function(r){return{title:r.title,year:r.year||null,
+      type:r.type||'',artist:r.artist||'',genre:r.genre||'',
+      subtitle:r.subtitle||'',apiId:r.id||''}})}}
+function renderApiAddTargets(recs,source){var sel=document.getElementById('api-add-target');if(!sel)return;
   var prev=sel.value;
   var l=[];try{l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
+  /* Every existing catalog is a valid Add to target, not just the
+     recommended ones: a board game with no franchise hint must still
+     be addable to Board Games, Modern. Category matches first
+     (enabled catalogs ahead of the rest), then my lists, then all
+     other catalogs. Choosing a catalog stores a local overlay. */
+  var seen={};(recs||[]).forEach(function(r){seen[r.id]=1});
+  var enabled=(typeof prefs!=='undefined'&&prefs&&Array.isArray(prefs.enabledCatalogs))?prefs.enabledCatalogs:null;
+  function byEnabledThenName(a,b){
+    var ea=enabled&&enabled.indexOf(a.id)!==-1?0:1,eb=enabled&&enabled.indexOf(b.id)!==-1?0:1;
+    return ea-eb||String(a.name).localeCompare(String(b.name))}
+  var catalogs=(typeof universes!=='undefined'?universes:[])
+    .filter(function(u){return u&&!u.custom&&!seen[u.id]});
+  var matching=catalogs.filter(function(u){return apiAddCatalogMatchesSource(u,source)}).sort(byEnabledThenName);
+  var matchingIds={};matching.forEach(function(u){matchingIds[u.id]=1});
+  var other=catalogs.filter(function(u){return !matchingIds[u.id]}).sort(byEnabledThenName);
+  function catalogOpt(u){return '<option value="catalog:'+esc(u.id)+'">'+esc(u.name)+'</option>'}
+  function group(label,opts){return opts?'<optgroup label="'+esc(label)+'">'+opts+'</optgroup>':''}
   sel.innerHTML='<option value="">New list (its own list)</option>'
-    +(recs||[]).map(function(r){
-      return '<option value="catalog:'+esc(r.id)+'">'+esc(r.name)+' (recommended existing catalog)</option>'}).join('')
-    +l.filter(function(u){return !u.extendsCatalog}).map(function(u){
-      return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>'}).join('');
+    +group('Recommended existing catalog',(recs||[]).map(function(r){
+      return '<option value="catalog:'+esc(r.id)+'">'+esc(r.name)+' (recommended existing catalog)</option>'}).join(''))
+    +group('Existing catalogs for this category',matching.map(catalogOpt).join(''))
+    +group('My lists',l.filter(function(u){return !u.extendsCatalog}).map(function(u){
+      return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>'}).join(''))
+    +group('All other existing catalogs',other.map(catalogOpt).join(''));
   var opts=sel.options||[];for(var i=0;i<opts.length;i++)if(opts[i].value===prev){sel.value=prev;break}}
-(function(){var btn=document.getElementById('api-add-search');if(!btn)return;renderApiAddTargets();
+(function(){var btn=document.getElementById('api-add-search');if(!btn)return;
   var qEl=document.getElementById('api-add-q'),srcEl=document.getElementById('api-add-source'),
       resEl=document.getElementById('api-add-results'),msg=document.getElementById('api-add-msg'),
       recEl=document.getElementById('api-add-recommend'),
       addBtn=document.getElementById('api-add-add'),nameEl=document.getElementById('api-add-name');
-  var autoName='';
+  var autoName='';renderApiAddTargets([],srcEl.value);
   function picked(){return apiAddResults.filter(function(r,i){
     var c=resEl.querySelector('[data-api-pick="'+i+'"]');return c&&c.checked})}
   function refreshRecommend(){
     var recs=apiAddRecommendCatalogs(qEl.value,picked());
-    renderApiAddTargets(recs);
+    renderApiAddTargets(recs,srcEl.value);
     if(!recEl)return;
     var top=recs[0];
     if(top&&top.allAlready){
@@ -4660,11 +4899,29 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
           ?'Will add to that catalog (your local additions) when you press Add selected.'
           :'Will create its own new list when you press Add selected.'})})}
   function syncAdd(){addBtn.disabled=!picked().length;refreshRecommend()}
+  srcEl.addEventListener('change',refreshRecommend);
   nameEl.addEventListener('blur',function(){nameEl.value=titleCaseListName(nameEl.value)});
   function search(){var q=qEl.value.trim();if(q.length<2){msg.textContent='Type at least 2 characters to search.';return}
     msg.textContent='Searching\u2026';resEl.innerHTML='';apiAddResults=[];syncAdd();
     fetch('/api/api-search?source='+encodeURIComponent(srcEl.value)+'&q='+encodeURIComponent(q))
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(function(d){
+        /* Albums: MusicBrainz search sheds load (503) and the proxy
+           can be throttled; if it came back empty, ask Apple Music
+           directly from this browser (CORS-open, no key). */
+        if(srcEl.value==='album'&&!(d.results||[]).length)
+          return fetch('https://itunes.apple.com/search?term='+encodeURIComponent(q)
+            +'&media=music&entity=album&limit=25&country=US')
+            .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+            .then(function(a){var rs=apiAddNormalizeAppleAlbums(a);
+              return rs.length?{results:rs,credit:'Apple Music'}:d});
+        return d})
+      .catch(function(e){
+        if(srcEl.value!=='album')throw e;
+        return fetch('https://itunes.apple.com/search?term='+encodeURIComponent(q)
+          +'&media=music&entity=album&limit=25&country=US')
+          .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+          .then(function(a){return{results:apiAddNormalizeAppleAlbums(a),credit:'Apple Music'}})})
       .then(function(d){apiAddResults=d.results||[];
         if(!nameEl.value||nameEl.value===autoName){autoName=titleCaseListName(q);nameEl.value=autoName}
         resEl.innerHTML=apiAddResults.length?apiAddResults.map(function(r,i){
@@ -4680,7 +4937,7 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
       .catch(function(){msg.textContent='Search failed; try again in a moment.'})}
   btn.addEventListener('click',search);
   qEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();search()}});
-  addBtn.addEventListener('click',function(){var sel=picked();if(!sel.length)return;
+  addBtn.addEventListener('click',function(){var sel=picked();if(!sel.length)return;var openId=null,issuePayload=null;
     var target=document.getElementById('api-add-target').value;
     if(target.indexOf('catalog:')===0){
       var catalog=universes.filter(function(x){return x.id===target.slice(8)})[0];
@@ -4695,19 +4952,24 @@ function renderApiAddTargets(recs){var sel=document.getElementById('api-add-targ
               ||((plainDashes(e.title).toLowerCase()===plainDashes(r.title).toLowerCase()
                    ||plainDashes(e.title).toLowerCase()===plainDashes((r.artist?r.artist+' - ':'')+r.title).toLowerCase())
                   &&(!r.year||!e.year||String(e.year)===String(r.year)))})})});
-      var n=apiAddAppend(overlay,srcEl.value,fresh);saveCustom(overlay);
+      var freshNew=apiAddFreshItems(apiAddExistingEntries(overlay),fresh);
+      var n=apiAddAppend(overlay,srcEl.value,fresh,apiAddTargetDimName(catalog,srcEl.value));openId=saveCustom(overlay);
+      if(n)issuePayload=apiAddIssuePayload(srcEl.value,'catalog',catalog.name,catalog.id,qEl.value.trim(),freshNew);
       msg.textContent=n?('Added '+n+' item(s) to '+catalog.name+' (your local additions; shared catalog unchanged).')
         :('Already in '+catalog.name+'; nothing added (duplicates are skipped).'
           +(srcEl.value==='tv'?' For seasons & episodes, turn on TV / Streaming by episode in List Controls and expand Episodes under the series in '+catalog.name+'.':''));
     }else if(target){var l2=[];try{l2=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
       var u=l2.filter(function(x){return x.id===target})[0];if(!u){msg.textContent='That list is gone; pick New list.';return}
-      var n2=apiAddAppend(u,srcEl.value,sel);saveCustom(u);
+      var fresh2=apiAddFreshItems(apiAddExistingEntries(u),sel);
+      var n2=apiAddAppend(u,srcEl.value,sel);openId=saveCustom(u);
+      if(n2)issuePayload=apiAddIssuePayload(srcEl.value,'existing-list',u.name,'',qEl.value.trim(),fresh2);
       msg.textContent=n2?('Added '+n2+' item(s) to "'+u.name+'".'):'Already in "'+u.name+'"; nothing added.';
     }else{var name=titleCaseListName(nameEl.value.trim()||qEl.value.trim()||'My API List');
       nameEl.value=name;
-      var nu=apiAddBuildList(name,srcEl.value,sel);saveCustom(nu);
-      msg.textContent='Added "'+nu.name+'" ('+sel.length+' item(s)) locally; it is on your main page now.'}
-    renderCustom();refreshRecommend();render()})})();
+      var nu=apiAddBuildList(name,srcEl.value,sel);openId=saveCustom(nu);
+      issuePayload=apiAddIssuePayload(srcEl.value,'new-list',nu.name,'',qEl.value.trim(),apiAddFreshItems([],sel));
+      msg.textContent='Added "'+nu.name+'" ('+sel.length+' item(s)); opening it below.'}
+    renderCustom();refreshRecommend();openAddedList(openId);sendApiAddIssue(issuePayload,msg)})})();
 document.getElementById('group-create').addEventListener('click',function(){
   var input=document.getElementById('group-name'),name=input.value.trim();
   if(!name){input.focus();return}
@@ -5498,8 +5760,8 @@ document.getElementById('dims').addEventListener('click',function(ev){
   else{sortState={dim:dk,col:col,dir:1}}
   render();
 });
-/* Albums by song / works by movement: expanding a Songs or
-   Movements sublist lazily loads it (cached after first load);
+/* Albums by song: expanding a Songs sublist lazily loads it
+   (cached after first load);
    open sublists stay open across re-renders, e.g. after checking. */
 document.getElementById('dims').addEventListener('toggle',function(ev){
   var d=ev.target.closest?ev.target.closest('details.sublist[data-sublist-key]'):null;
@@ -5698,6 +5960,23 @@ document.getElementById('p-update-name').addEventListener('click',function(){
   if(profile.storeInfo)submitProfileToCloud(false);
   });
 });
+/* Display name random generator in the Edit profile menu
+   (Profile & Recovery), for anyone who does not like the random name
+   they were given when joining Groups/Community. Applies right away
+   through profileChanged, so private sync / Community auto-sync and
+   the header/groups update like typing a new name would. */
+document.getElementById('p-random-name').addEventListener('click',function(){
+  if(typeof viewingProfile!=='undefined'&&viewingProfile){
+    document.getElementById('p-msg').textContent='Viewing another profile (read-only) - return to your profile to change your display name.';
+    return;
+  }
+  var taken=takenDisplayNames();
+  if(profile.name)taken[String(profile.name).trim().toLowerCase()]=true;
+  var name=randomDisplayName(taken);
+  pName.value=name;
+  profileChanged();
+  document.getElementById('p-msg').textContent='Display name changed to '+name+'. Don’t like it? Hit Generate new random name again.';
+});
 document.getElementById('p-remove-progress').addEventListener('click',function(){
   var n=Object.keys(progress).filter(function(k){return progress[k]}).length;
   confirmDanger('Remove progress?','This will remove all '+n+' checked entries and their dates from this browser. Current state is saved as local backup first.','Remove progress',function(){
@@ -5810,7 +6089,156 @@ function pullAndReconcileOwnProfile(){
     });
   return syncPullPromise;
 }
+/* random-display-name:start */
+/* Anonymous (no display name) sharing with Groups or Community gets a random display
+   name: a brief adjective plus an oceanic creature first (Superb Salmon).
+   If that name is already taken in Community, fall back to a nature bug
+   or animal instead. */
+var RANDOM_NAME_ADJECTIVES=['Superb','Brave','Bright','Calm','Cheery','Clever','Cozy','Daring','Eager','Gentle','Golden','Happy','Jolly','Kind','Lively','Lucky','Merry','Mighty','Noble','Plucky','Proud','Quick','Quiet','Regal','Rosy','Royal','Shiny','Silly','Sleek','Snappy','Sunny','Swift','Tidy','Vivid','Witty','Zesty'];
+var RANDOM_NAME_OCEAN=['Salmon','Seahorse','Octopus','Dolphin','Narwhal','Jellyfish','Starfish','Penguin','Puffin','Walrus','Otter','Seal','Crab','Lobster','Shrimp','Squid','Cuttlefish','Clownfish','Angelfish','Swordfish','Marlin','Tuna','Herring','Sardine','Anchovy','Mackerel','Halibut','Flounder','Stingray','Manta Ray','Orca','Beluga','Manatee','Sea Turtle','Nautilus','Conch','Scallop','Oyster','Pelican','Albatross'];
+var RANDOM_NAME_NATURE=['Ladybug','Firefly','Butterfly','Dragonfly','Bumblebee','Honeybee','Cricket','Grasshopper','Beetle','Moth','Snail','Frog','Toad','Newt','Salamander','Hedgehog','Fox','Beaver','Raccoon','Squirrel','Rabbit','Badger','Lynx','Owl','Falcon','Robin','Sparrow','Finch','Wren','Heron','Deer','Moose'];
+function isAnonymousDisplayName(name){
+  var n=String(name||'').trim().toLowerCase();
+  return !n||n==='anonymous'||n==='anonymous explorer';
+}
+function randomDisplayName(taken,rng){
+  rng=rng||Math.random;
+  taken=taken||{};
+  function pick(list){return list[Math.floor(rng()*list.length)]}
+  function make(creature){return pick(RANDOM_NAME_ADJECTIVES)+' '+creature}
+  var name=make(pick(RANDOM_NAME_OCEAN));
+  if(!taken[name.toLowerCase()])return name;
+  /* Oceanic name taken: use a nature bug or animal instead. */
+  for(var i=0;i<50;i++){
+    name=make(pick(RANDOM_NAME_NATURE));
+    if(!taken[name.toLowerCase()])return name;
+  }
+  var n=2;
+  while(taken[(name+' '+n).toLowerCase()])n++;
+  return name+' '+n;
+}
+/* random-display-name:end */
+function takenDisplayNames(){
+  var taken={};
+  (peopleProfiles||[]).forEach(function(p){
+    if(p&&p.profile&&p.profile.name&&p.profileId!==profileId){
+      taken[String(p.profile.name).trim().toLowerCase()]=true;
+    }
+  });
+  return taken;
+}
+/* Popup shown before an anonymous profile shares with Private Groups or
+   Community, so nobody is shown under a name they never saw. Cancel leaves
+   sharing as it was; confirming saves the generated name as their display
+   name (changeable later in Profile & Recovery), then onConfirm applies
+   the chosen sharing scope. */
+function promptAnonymousSharingName(scope,onConfirm){
+  var isCommunity=scope==='community';
+  var shown=false;
+  function show(){
+    if(shown)return;shown=true;
+    var name=randomDisplayName(takenDisplayNames());
+    var old=document.getElementById('random-name-modal');if(old)old.remove();
+    var wrap=document.createElement('div');wrap.id='random-name-modal';
+    wrap.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+    wrap.innerHTML='<div role="alertdialog" aria-modal="true" aria-label="Random display name" style="background:var(--surface,#fffdf7);color:var(--text);border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.3)">'
+      +'<h3 style="margin:0 0 8px">'+(isCommunity?'Join Community?':'Share with Private Groups?')+'</h3>'
+      +'<p class="muted" style="margin:0 0 8px">Anonymous explorer is only for Only Me. You do not have a display name yet, so you will be given a random display name:</p>'
+      +'<p id="random-name-value" style="margin:0 0 8px;font-size:22px;font-weight:700"></p>'
+      +'<p class="muted" style="margin:0 0 16px">Your name and progress will show '+(isCommunity?'in Community':'to your private groups')+'. Don’t like it? Try another now, or hit Generate new random name in the Edit profile menu (Profile &amp; Recovery) later.</p>'
+      +'<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" type="button" id="random-name-cancel">Cancel</button>'
+      +'<button class="btn" type="button" id="random-name-again">Try another</button>'
+      +'<button class="btn" type="button" id="random-name-yes">'+(isCommunity?'Join Community':'Share with Groups')+'</button></div></div>';
+    wrap.querySelector('#random-name-value').textContent=name;
+    document.body.appendChild(wrap);
+    function close(){wrap.remove();document.removeEventListener('keydown',onKey)}
+    function onKey(ev){if(ev.key==='Escape')close()}
+    document.addEventListener('keydown',onKey);
+    wrap.querySelector('#random-name-cancel').addEventListener('click',close);
+    wrap.addEventListener('click',function(ev){if(ev.target===wrap)close()});
+    wrap.querySelector('#random-name-again').addEventListener('click',function(){
+      name=randomDisplayName(takenDisplayNames());
+      wrap.querySelector('#random-name-value').textContent=name;
+    });
+    wrap.querySelector('#random-name-yes').addEventListener('click',function(){
+      close();
+      profile.name=name;
+      syncProfileInputs();saveProfile();markLocalDirty();render();
+      onConfirm();
+    });
+    wrap.querySelector('#random-name-yes').focus();
+  }
+  /* Refresh the Community list first so the taken check is current, but
+     do not leave the user waiting on a slow network for the popup. */
+  if(/^https?:$/.test(window.location.protocol)&&typeof fetch==='function'){
+    var timer=setTimeout(show,2500);
+    fetchStoredProfiles().then(function(result){
+      if(result.ok&&result.data&&Array.isArray(result.data.profiles)){
+        peopleProfiles=result.data.profiles;
+        renderPeople(peopleProfiles,'Stored people loaded from GitHub profile files.');
+      }
+    }).catch(function(){}).then(function(){clearTimeout(timer);show()});
+  }else{
+    show();
+  }
+}
+/* Leaving Community (Only Me or Private Groups) must also unpublish the
+   public profile file: flipping the radio alone left data/profiles/<id>.json
+   in place, so the profile kept showing in Community. /api/reset-profile
+   backs the file up to data/profile-backups/ then deletes it; private
+   account sync (D1) and local progress are untouched, and choosing
+   Community again republishes from current progress. */
+var _unpublishInFlight=false;
+function ownProfileListed(){return (peopleProfiles||[]).some(function(p){return p&&p.profileId===profileId&&p.demo!==true})}
+function removeFromCommunity(){
+  if(_unpublishInFlight)return;
+  if(typeof viewingProfile!=='undefined'&&viewingProfile)return;
+  if(!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function')return;
+  _unpublishInFlight=true;
+  var msg=document.getElementById('p-submit-msg');
+  if(msg)msg.textContent='Removing your profile from Community…';
+  fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:profileId})})
+    .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}}).catch(function(){return{ok:r.ok,d:null}})})
+    .then(function(res){
+      _unpublishInFlight=false;
+      if(res.ok&&res.d&&res.d.ok){
+        peopleProfiles=(peopleProfiles||[]).filter(function(p){return !(p&&p.profileId===profileId)});
+        renderPeople(peopleProfiles,'Stored people loaded from GitHub profile files.');
+        if(msg)msg.textContent='Removed from Community. Your progress and private sync are unchanged.';
+        var am=document.getElementById('auth-msg');
+        if(am)am.textContent='Removed from Community. Only '+(prefs.shareScope==='groups'?'your groups':'you')+' can see your progress now.';
+        loadPeople();
+      }else if(msg){
+        msg.textContent='Could not remove your Community profile yet'+(res.d&&res.d.error?(': '+res.d.error):'')+'. It may still be listed; try selecting Only Me again.';
+      }
+    })
+    .catch(function(){_unpublishInFlight=false;if(msg)msg.textContent='Could not reach the server to remove your Community profile. It may still be listed; try selecting Only Me again.'});
+}
+/* Self-heal for profiles published before unpublishing existed (or left
+   behind by an older build): once the signed-in account's stored sharing
+   scope is known and is not Community, a still-listed own profile is
+   removed. Runs only after the private pull, so the server scope, not a
+   stale local radio, decides. */
+function healCommunityVisibility(){
+  if(typeof prefs==='undefined'||prefs.shareScope==='community')return;
+  if(typeof viewingProfile!=='undefined'&&viewingProfile)return;
+  if(!/^https?:$/.test(window.location.protocol)||typeof fetch!=='function')return;
+  fetchStoredProfiles().then(function(result){
+    if(result.ok&&result.data&&Array.isArray(result.data.profiles)){
+      peopleProfiles=result.data.profiles;
+      renderPeople(peopleProfiles,'Stored people loaded from GitHub profile files.');
+      if(prefs.shareScope!=='community'&&ownProfileListed())removeFromCommunity();
+    }
+  }).catch(function(){});
+}
 function submitProfileToCloud(silent,options){
+  /* Never publish an anonymous profile to Community under no name: offer
+     the random display name popup first (radio change intercepts earlier;
+     this covers manual publish and older anonymous Community profiles). */
+  if(!silent&&!(options&&options.nameAssigned)&&typeof prefs!=='undefined'&&prefs.shareScope==='community'&&isAnonymousDisplayName(profile.name)){
+    promptAnonymousSharingName('community',function(){submitProfileToCloud(false,{confirmed:true,nameAssigned:true})});
+    return;
+  }
   if(!silent&&!(options&&options.confirmed)){
     var n=Object.keys(progress).filter(function(k){return progress[k]}).length;
     confirmDanger('Sync profile?','This will update your profile with '+n+' checked entries as '+(profile.name||'(no name)')+', sharing to '+((typeof prefs!=='undefined'&&prefs.shareScope)||'private')+'.','Update profile',function(){submitProfileToCloud(false,{confirmed:true})});
@@ -6245,7 +6673,7 @@ var ORDER_VERSION=4;
    Anonymous explorer header; users can remove it in Settings. */
 var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,rgbR:33,rgbG:33,rgbB:34};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
@@ -6297,7 +6725,7 @@ function sublistControlsHtml(u){
   var rows=dims.map(function(d){
     var n=(d.entries||[]).length;
     var extra='';
-    if(d.id==='albums')extra=' <span class="muted">(albums by song / works by movement: '+(prefs.albumsBySong?'on':'off, toggle above')+')</span>';
+    if(d.id==='albums')extra=' <span class="muted">(albums by song: '+(prefs.albumsBySong?'on':'off, toggle above')+')</span>';
     if(d.id==='books')extra=' <span class="muted">(books by chapter: '+(prefs.booksByChapter?'on':'off, toggle above')+')</span>';
     if(d.id==='tv'||d.id==='tv-streaming')extra=' <span class="muted">(by episode: '+(prefs.tvByEpisode?'on':'off, toggle above')+')</span>';
     return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-sublist="'+esc(u.id+'/'+d.id)+'" '+(dimEnabled(u.id,d.id)?'checked':'')+'> <span>'+esc(d.name)+' <span class="muted">· '+n+' items'+(n?'':' (empty)')+'</span>'+extra+'</span></label>';
@@ -6983,15 +7411,28 @@ document.getElementById('settings-open').addEventListener('click',function(){
     
   }
 });
+function applyShareScope(value,_wasCommunity,nameConfirmed){
+  prefs.shareScope=value;
+  profile.storeInfo=(value==='community');
+  prefs.publicSummary=profile.storeInfo;
+  syncProfileInputs();saveProfile();savePrefs();refreshAuth();
+  if(window.pushPrivate)pushPrivate();
+  if(value==='community')submitProfileToCloud(false,nameConfirmed?{confirmed:true,nameAssigned:true}:undefined);
+  else if(_wasCommunity||ownProfileListed())removeFromCommunity();
+}
 document.querySelectorAll('input[name="share-scope"],input[name="share-scope-signin"]').forEach(function(r){
     r.checked=(prefs.shareScope||'private')===r.value;
     r.addEventListener('change',function(){if(r.checked){
-      prefs.shareScope=r.value;
-      profile.storeInfo=(r.value==='community');
-      prefs.publicSummary=profile.storeInfo;
-      syncProfileInputs();saveProfile();savePrefs();refreshAuth();
-      if(window.pushPrivate)pushPrivate();
-      if(r.value==='community')submitProfileToCloud(false);
+      var _wasCommunity=prefs.shareScope==='community'||profile.storeInfo===true;
+      /* Anonymous explorer is only for Only Me (private): sharing with
+         Private Groups or Community first pops up a random display name.
+         Cancel leaves the previous sharing choice in place. */
+      if((r.value==='groups'||r.value==='community')&&isAnonymousDisplayName(profile.name)){
+        refreshAuth();
+        promptAnonymousSharingName(r.value,function(){applyShareScope(r.value,_wasCommunity,true)});
+        return;
+      }
+      applyShareScope(r.value,_wasCommunity,false);
     }})});
   var _ds=document.getElementById('pref-data-sharing');if(_ds)_ds.addEventListener('change',function(){
   prefs.dataSharing=this.checked;savePrefs();
@@ -7005,7 +7446,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.9-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.10-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
@@ -7033,8 +7474,8 @@ function applyRgbTheme(){
     document.documentElement.style.setProperty(cols[i],t?x.color:'#8e8e93');
   });
 }
-function refreshAuth(){applyRgbTheme();var _ok=(prefs.shareScope==='groups'||prefs.shareScope==='community');document.querySelectorAll('input[name="share-scope-signin"],input[name="share-scope"]').forEach(function(r){r.checked=(prefs.shareScope||'private')===r.value});
-  document.querySelectorAll('[data-auth]').forEach(function(b){b.disabled=!_ok;b.style.opacity=_ok?'':'.45'});
+function refreshAuth(){applyRgbTheme();if(!prefs.shareScope)prefs.shareScope='private';document.querySelectorAll('input[name="share-scope-signin"],input[name="share-scope"]').forEach(function(r){r.checked=(prefs.shareScope||'private')===r.value});
+  document.querySelectorAll('[data-auth]').forEach(function(b){b.disabled=false;b.style.opacity=''});
   var _sn=document.getElementById('sync-now');if(_sn){_sn.disabled=!prefs.googleUser;_sn.style.opacity=prefs.googleUser?'':'.45';_sn.title=prefs.googleUser?'Sync private backup':'Sign in to sync private backup'}
   var btn=document.getElementById('auth-open');
   if(btn)btn.innerHTML=prefs.demoUser?esc(prefs.demoUser.slice(0,1).toUpperCase()):'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -7207,7 +7648,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
          unless this account has its own snapshot; server prefs override below */
       var _keepShare={shareScope:prefs.shareScope,privateGroupsSharing:prefs.privateGroupsSharing};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
       if(!prefs.shareScope&&_keepShare.shareScope)prefs.shareScope=_keepShare.shareScope;
       if(prefs.privateGroupsSharing===undefined&&_keepShare.privateGroupsSharing!==undefined)prefs.privateGroupsSharing=_keepShare.privateGroupsSharing;
       /* Identity in prefs is the new account's from here on, including across
@@ -7263,10 +7704,19 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
         if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();if(typeof syncOnboardingOption==='function')syncOnboardingOption();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
-        if(Array.isArray(d.customLists)&&d.customLists.length){try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(d.customLists))}catch(e){}d.customLists.forEach(function(u){applyCustomList(u)})}
+        {var _localCustom=[];try{_localCustom=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
+         var _mergedCustom=mergeCustomLists(_localCustom,Array.isArray(d.customLists)?d.customLists:[]);
+         try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(_mergedCustom))}catch(e){}
+         _mergedCustom.forEach(function(u){applyCustomList(u);
+           var _eid=u.extendsCatalog||u.id;
+           if(_localCustom.some(function(x){return x.id===u.id})){
+             if(prefs.enabledCatalogs&&prefs.enabledCatalogs.indexOf(_eid)<0)prefs.enabledCatalogs.push(_eid);
+             if(prefs.catalogOrder&&prefs.catalogOrder.indexOf(_eid)<0)prefs.catalogOrder.push(_eid)}});
+         savePrefs()}
         if(d.profile){profile=mergeProfileFields(profile,d.profile);syncProfileInputs();saveProfile()}
         render()}
       pushPrivate();
+      healCommunityVisibility();
       return refreshGroups();
     });
   }).catch(function(){});

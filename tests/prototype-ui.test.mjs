@@ -69,7 +69,62 @@ assert(html.includes('DONATE_URL'), 'donate URL is a single configurable constan
 
 // Privacy opt-ins stay separate and off by default.
 assert(html.includes('Public summary'), 'public summary opt-in present');
-assert(html.includes('Private Groups (required to sign in)'), 'sharing radios present');
+assert(html.includes('Private Groups (share with your groups)'), 'sharing radios present');
+assert(html.includes('Only Me (default, private sync only)'), 'Only Me is the default sharing option');
+assert(html.includes('name="share-scope-signin" value="private" checked'), 'Only Me radio checked by default');
+assert((html.match(/shareScope:'private'/g) || []).length >= 2, 'fresh prefs default shareScope private');
+assert(html.includes('To share data in Groups, select the Private Groups or Community option'), 'note explains sharing is separate from sign-in');
+assert(!html.includes('required to sign in') && !html.includes('to sign in, select'), 'sign-in no longer requires sharing');
+assert(html.includes("querySelectorAll('[data-auth]').forEach(function(b){b.disabled=false"), 'sign-in buttons always enabled');
+// Leaving Community unpublishes the public profile file, not just the radio:
+// Only Me / Private Groups remove data/profiles/<id>.json (backed up server
+// side), and a still-listed own profile self-heals after the private pull.
+assert(html.includes('function removeFromCommunity()') && html.includes("fetch('/api/reset-profile'"), 'leaving Community unpublishes the public profile');
+assert(html.includes('else if(_wasCommunity||ownProfileListed())removeFromCommunity()'), 'radio change away from Community removes the listing');
+assert(html.includes('function healCommunityVisibility()') && html.includes('healCommunityVisibility();'), 'stuck Community profile self-heals once server scope is known');
+assert(html.includes('Removed from Community. Your progress and private sync are unchanged.'), 'removal confirms progress/private sync untouched');
+assert(html.includes('Switching back to Only Me or Private Groups removes your profile from Community.'), 'FAQ says leaving Community removes the profile');
+// Anonymous explorer is only for Only Me (private): choosing Private Groups
+// or Community with no display name pops up a random display name first
+// (adjective + oceanic creature, nature bug/animal if that name is taken).
+assert(html.includes("if((r.value==='groups'||r.value==='community')&&isAnonymousDisplayName(profile.name))"),
+  'anonymous Groups/Community choice intercepts for random name popup');
+assert(html.includes('promptAnonymousSharingName(r.value,function(){applyShareScope(r.value,_wasCommunity,true)})'),
+  'random name popup applies chosen sharing scope on confirm');
+assert(html.includes('you will be given a random display name'), 'popup tells user they will be given a random display name');
+assert(html.includes('Anonymous explorer is only for Only Me.'), 'popup/FAQ say Anonymous explorer is private only');
+assert(html.includes("promptAnonymousSharingName('community'"), 'manual Community publish also prompts anonymous users');
+{
+  const start = html.indexOf('/* random-display-name:start */');
+  const end = html.indexOf('/* random-display-name:end */');
+  assert(start !== -1 && end > start, 'random display name helpers present');
+  const { randomDisplayName, isAnonymousDisplayName, RANDOM_NAME_OCEAN, RANDOM_NAME_NATURE } =
+    new Function(html.slice(start, end) + ';return {randomDisplayName,isAnonymousDisplayName,RANDOM_NAME_OCEAN,RANDOM_NAME_NATURE};')();
+  const seq = values => { let i = 0; return () => values[i++ % values.length]; };
+  // First adjective + first oceanic creature, like Jared's example.
+  assert.equal(randomDisplayName({}, seq([0, 0])), 'Superb Salmon', 'random name is adjective + oceanic creature');
+  // That oceanic name taken: fall back to a nature bug/animal.
+  assert.equal(randomDisplayName({ 'superb salmon': true }, seq([0, 0, 0, 0])), 'Superb Ladybug',
+    'taken oceanic name falls back to nature bug/animal');
+  assert(RANDOM_NAME_OCEAN.includes('Salmon') && RANDOM_NAME_NATURE.includes('Ladybug'), 'ocean and nature name pools present');
+  assert(isAnonymousDisplayName('') && isAnonymousDisplayName('Anonymous explorer') && !isAnonymousDisplayName('Superb Salmon'),
+    'blank/Anonymous explorer counts as anonymous, generated name does not');
+}
+// Edit profile menu (Profile & Recovery) has a display name random
+// generator for anyone who does not like the name they were given, and
+// the popup/FAQ tell them to hit it there.
+assert(html.includes('id="p-random-name"') && html.includes('Generate new random name</button>'),
+  'Edit profile menu has Generate new random name button');
+assert(html.includes("document.getElementById('p-random-name').addEventListener('click'") &&
+  html.includes('var name=randomDisplayName(taken);') &&
+  html.includes('pName.value=name;'),
+  'generator button generates a name into the display name field');
+assert(html.includes("taken[String(profile.name).trim().toLowerCase()]=true"),
+  'generator never hands back the current display name');
+assert(html.includes('hit Generate new random name in the Edit profile menu'),
+  'random name popup tells users they can regenerate in the Edit profile menu');
+assert(html.includes('Hit Generate new random name in the Edit profile menu'),
+  'FAQ tells users they can regenerate in the Edit profile menu');
 assert(html.includes('publicSummary:false') && html.includes('dataSharing:false'),
   'opt-ins default off');
 
