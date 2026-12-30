@@ -1254,17 +1254,17 @@ assert(html.includes('function leaveAllGroups(btn){') &&
        html.includes("'Leave all '+groupState.myGroups.length+' group(s)? You can Request to Join again later.'"),
   'leave-all confirmation and server action are shared by both buttons');
 
-// Dark mode trial: MD3 black shifted slightly toward darker blue, deeper teal
-// primary, true red/green/blue RGB scheme, light mode untouched.
+// Dark mode trial: MD3 black shifted slightly toward darker blue, darker
+// blue primary, red/green/blue highlights only, light mode untouched.
 assert(html.includes('--md-background:#020712') && html.includes('--md-surface:#040d1a') &&
        html.includes('--md-surface-container-low:#061222') &&
        html.includes('--md-surface-container:#08182c') &&
        html.includes('--md-surface-container-high:#0c213a') &&
        html.includes('--md-surface-container-highest:#122c4a') &&
-       html.includes('--md-primary:#14b8a6') &&
-       html.includes('--md-on-primary:#04211d') && html.includes('--md-outline-variant:#243d59') &&
+       html.includes('--md-primary:#1e6fd9') &&
+       html.includes('--md-on-primary:#ffffff') && html.includes('--md-outline-variant:#243d59') &&
        html.includes('--md-error:#ffb4ab'),
-  'dark mode uses MD3 near-black dark-blue surfaces and teal primary tokens');
+  'dark mode uses MD3 near-black dark-blue surfaces and darker blue primary tokens');
 assert(!html.includes('--md-background:#040a18') && !html.includes('--md-background:#02050a') && !html.includes('--md-surface:#050b14') &&
        !html.includes('--md-background:#07111f') && !html.includes('--md-surface:#0d1b2e'),
   'previous almost-black and lighter navy dark palettes are gone');
@@ -1292,9 +1292,16 @@ assert(html.includes(":root[data-theme='dark'] label:has(#rgb-r)>span{background
 assert(html.includes('background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)') &&
        html.includes("outline:3px solid var(--md-primary)"),
   'dark selected states and focus rings use primary tokens');
-assert(html.includes("[data-drop-choice=yes]{background:var(--md-primary)") &&
-       html.includes("[data-drop-choice=maybe]{background:var(--md-tertiary)") &&
-       html.includes("[data-drop-choice=notnow]{background:var(--violet)"),
-  'Davy Drop choices avoid a red-vs-green distinction in dark mode');
+assert(html.includes("[data-drop-choice=yes]{background:#157347") &&
+       html.includes("[data-drop-choice=maybe]{background:var(--md-primary)") &&
+       html.includes("[data-drop-choice=notnow]{background:#d63a2a"),
+  'Davy Drop choices are green/blue/red in dark mode');
+assert(!html.includes('#14b8a6') && !html.includes('#2dd4bf') && !html.includes('#5eead4') &&
+       !html.includes('#fbbf24') && !html.includes('#f59e0b') && !html.includes('#fde68a') &&
+       html.includes('--md-success:#30d158') && html.includes('--md-warning:#ff6961') &&
+       html.includes('--md-info:#4d9fff') &&
+       html.includes(":root[data-theme='dark'] .bar>i{background:linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))}") &&
+       html.includes('border-image:linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b)) 1'),
+  'dark highlights are red/green/blue with no turquoise or yellow theme additions');
 assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}catch(e){}}"),
   'theme toggle repaints RGB-derived colors immediately');
