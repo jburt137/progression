@@ -24,30 +24,29 @@ document.documentElement.setAttribute('data-theme',t)})();
 --xyellow:#c99300;--green:#1d7a3a;--radius:10px;--dot:rgba(16,50,92,.06);
 --shadow:4px 4px 0 rgba(16,50,92,.12);color-scheme:light}
 /* Dark trial (dev): Material Design 3 tokens, black shifted slightly
-   toward darker blue, with deeper teal primary (TVmaze-like, per Jared).
-   Surfaces lift only slightly from the background; borders carry the
-   card separation. The red/green/blue RGB scheme is kept in dark mode
-   too, in dark-readable shades. Non-RGB state colors stay
-   colorblind-friendly, with labels, icons, shapes, and percentages. */
+   toward darker blue. Highlights stay in the red/green/blue family:
+   darker blue primary, green success, red warning/error. Surfaces lift
+   only slightly from the background; borders carry card separation.
+   State colors pair with labels, icons, shapes, and percentages. */
 :root[data-theme='dark']{
 --md-background:#020712;--md-surface:#040d1a;--md-surface-container-low:#061222;
 --md-surface-container:#08182c;--md-surface-container-high:#0c213a;
 --md-surface-container-highest:#122c4a;--md-on-surface:#f8fafc;
---md-on-surface-variant:#a9bccd;--md-primary:#14b8a6;--md-on-primary:#04211d;
---md-primary-container:#082a30;--md-on-primary-container:#7dd3c8;
---md-secondary:#2ea8e0;--md-on-secondary:#082f49;--md-secondary-container:#082238;
---md-on-secondary-container:#a5d8f5;--md-tertiary:#fbbf24;--md-on-tertiary:#451a03;
---md-tertiary-container:#2a1f05;--md-on-tertiary-container:#fde68a;
+--md-on-surface-variant:#a9bccd;--md-primary:#1e6fd9;--md-on-primary:#ffffff;
+--md-primary-container:#0a2a4d;--md-on-primary-container:#a9d3ff;
+--md-secondary:#4d9fff;--md-on-secondary:#04182e;--md-secondary-container:#082238;
+--md-on-secondary-container:#a9d3ff;--md-tertiary:#ff6961;--md-on-tertiary:#2b0605;
+--md-tertiary-container:#471816;--md-on-tertiary-container:#ffdad6;
 --md-error:#ffb4ab;--md-on-error:#690005;--md-error-container:#471816;
 --md-on-error-container:#ffdad6;--md-outline:#637d95;--md-outline-variant:#243d59;
---md-success:#14b8a6;--md-warning:#fbbf24;--md-info:#2ea8e0;
+--md-success:#30d158;--md-warning:#ff6961;--md-info:#4d9fff;
 --bg:var(--md-background);--surface:var(--md-surface);
 --surface-2:var(--md-surface-container);--text:var(--md-on-surface);
 --dim:var(--md-on-surface-variant);--border:var(--md-outline-variant);
---accent:var(--md-primary);--gold:var(--md-tertiary);--violet:#c4b5fd;
+--accent:var(--md-primary);--gold:var(--md-tertiary);--violet:#7db4ff;
 --steel:var(--md-secondary);--xyellow:var(--md-warning);--green:var(--md-success);
 --rgb-r:#ff453a;--rgb-g:#30d158;--rgb-b:#2f8cff;
---radius:16px;--dot:rgba(46,168,224,.03);
+--radius:16px;--dot:rgba(47,140,255,.03);
 --shadow:0 2px 12px rgba(0,0,0,.65);color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background-color:var(--bg);color:var(--text);
@@ -277,12 +276,12 @@ header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(9
 #theme-toggle[aria-pressed=true]:hover,#details-toggle[aria-pressed=true]:hover,#columns-toggle[aria-pressed=true]:hover,.domain button[aria-selected=true]:hover,.tabs button[aria-selected=true]:hover,.viewswitch button[aria-selected=true]:hover,.seg .btn[aria-pressed=true]:hover{background:color-mix(in srgb,#fff 10%,var(--accent));border-color:var(--accent);box-shadow:0 1px 3px rgba(16,50,92,.22)}
 .bar>i{background:linear-gradient(90deg,#334f6d 0%,#38bdf8 45%,#34d399 75%,#f472b6 100%)}
 .chip{border-color:rgba(59,91,124,.35);color:var(--text);background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(56,189,248,.1) 50%,rgba(244,114,182,.1))}
-:root[data-theme='dark'] header.topbar{border-bottom:1px solid var(--md-outline-variant);border-image:none;box-shadow:inset 0 -2px 0 var(--md-primary)}
+:root[data-theme='dark'] header.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b)) 1;box-shadow:none}
 :root[data-theme='dark'] .domain,:root[data-theme='dark'] section.dim,:root[data-theme='dark'] details.dim,:root[data-theme='dark'] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),var(--shadow)}
 :root[data-theme='dark'] #theme-toggle,:root[data-theme='dark'] #details-toggle,:root[data-theme='dark'] #columns-toggle,:root[data-theme='dark'] .domain button,:root[data-theme='dark'] .tabs button,:root[data-theme='dark'] .btn{box-shadow:none}
 :root[data-theme='dark'] #theme-toggle[aria-pressed=true],:root[data-theme='dark'] #details-toggle[aria-pressed=true],:root[data-theme='dark'] #columns-toggle[aria-pressed=true],:root[data-theme='dark'] .domain button[aria-selected=true],:root[data-theme='dark'] .tabs button[aria-selected=true],:root[data-theme='dark'] .seg .btn[aria-pressed=true]{background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
 :root[data-theme='dark'] #theme-toggle:hover,:root[data-theme='dark'] #details-toggle:hover,:root[data-theme='dark'] #columns-toggle:hover,:root[data-theme='dark'] .domain button:hover,:root[data-theme='dark'] .tabs button:hover,:root[data-theme='dark'] .btn:hover{background:color-mix(in srgb,#fff 8%,var(--surface-2));border-color:rgba(255,255,255,.32);box-shadow:0 1px 2px rgba(0,0,0,.4)}
-:root[data-theme='dark'] .bar>i{background:linear-gradient(90deg,var(--md-warning),var(--md-primary),var(--md-secondary))}
+:root[data-theme='dark'] .bar>i{background:linear-gradient(90deg,var(--rgb-r),var(--rgb-g),var(--rgb-b))}
 :root[data-theme='dark'] .chip{border-color:var(--md-outline);color:var(--md-on-surface);background:var(--md-surface-container)}
 .chip .dicon{font-size:15px;margin-right:4px;color:var(--green)}
 .bname .dicon{font-size:16px;margin-right:5px}
@@ -681,22 +680,22 @@ body.davy-drop-open{overflow:hidden}
 :root[data-theme='dark'] .onboarding-interest:has(input:checked),:root[data-theme='dark'] .onboarding-favorites:has(input:checked){background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
 :root[data-theme='dark'] .onboarding-interest:has(input:checked) small,:root[data-theme='dark'] .onboarding-favorites:has(input:checked) small{color:var(--md-on-primary-container)}
 :root[data-theme='dark'] .davy-next-pin{border-color:var(--md-primary);background:var(--md-primary-container);color:var(--md-on-primary-container)}
-:root[data-theme='dark'] .davy-level-up-card{border-color:var(--md-tertiary);background:linear-gradient(160deg,var(--md-tertiary-container),var(--md-surface-container-high) 55%,var(--md-secondary-container));color:var(--md-on-surface)}
+:root[data-theme='dark'] .davy-level-up-card{border-color:var(--md-success);background:linear-gradient(160deg,#0a2e18,var(--md-surface-container-high) 55%,var(--md-secondary-container));color:var(--md-on-surface)}
 :root[data-theme='dark'] #davy-drop{border-color:var(--md-outline-variant);background:linear-gradient(165deg,var(--md-secondary-container),var(--md-surface-container-low) 45%,var(--md-primary-container));box-shadow:0 0 0 100vmax rgba(1,4,10,.80),var(--shadow)}
 :root[data-theme='dark'] .davy-drop-head,:root[data-theme='dark'] .davy-drop-stack{background:var(--md-surface-container);border-color:var(--md-outline-variant)}
-:root[data-theme='dark'] .dd-c0{background:linear-gradient(150deg,#fdba74,#ea580c);color:#431407}
-:root[data-theme='dark'] .dd-c1{background:linear-gradient(150deg,#fcd34d,#d97706);color:#451a03}
-:root[data-theme='dark'] .dd-c2{background:linear-gradient(150deg,#fde68a,#f59e0b);color:#451a03}
-:root[data-theme='dark'] .dd-c3{background:linear-gradient(150deg,#5eead4,#0f766e);color:#04211d}
-:root[data-theme='dark'] .dd-c4{background:linear-gradient(150deg,#2ea8e0,#0369a1);color:#082f49}
-:root[data-theme='dark'] .dd-c5{background:linear-gradient(150deg,#c4b5fd,#7c3aed);color:#2e1065}
-:root[data-theme='dark'] .dd-c6{background:linear-gradient(150deg,#f9a8d4,#db2777);color:#500724}
-:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=yes]{background:var(--md-primary);color:var(--md-on-primary)}
-:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=maybe]{background:var(--md-tertiary);color:var(--md-on-tertiary)}
-:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=notnow]{background:var(--violet);color:#2e1065}
-:root[data-theme='dark'] .davy-drop-stack.yes{border-color:var(--md-primary)}
-:root[data-theme='dark'] .davy-drop-stack.maybe{border-color:var(--md-tertiary)}
-:root[data-theme='dark'] .davy-drop-stack.notnow{border-color:var(--violet)}
+:root[data-theme='dark'] .dd-c0{background:linear-gradient(150deg,#ff8a80,#d63a2a);color:#2b0605}
+:root[data-theme='dark'] .dd-c1{background:linear-gradient(150deg,#ff453a,#8f1d14);color:#ffffff}
+:root[data-theme='dark'] .dd-c2{background:linear-gradient(150deg,#7ee2a0,#1f9d4d);color:#04150a}
+:root[data-theme='dark'] .dd-c3{background:linear-gradient(150deg,#30d158,#146c2e);color:#ffffff}
+:root[data-theme='dark'] .dd-c4{background:linear-gradient(150deg,#7db4ff,#1e6fd9);color:#04182e}
+:root[data-theme='dark'] .dd-c5{background:linear-gradient(150deg,#2f8cff,#0a3d91);color:#ffffff}
+:root[data-theme='dark'] .dd-c6{background:linear-gradient(150deg,#d6e9ff,#7db4ff);color:#04182e}
+:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=yes]{background:#157347;color:#ffffff}
+:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=maybe]{background:var(--md-primary);color:var(--md-on-primary)}
+:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=notnow]{background:#d63a2a;color:#ffffff}
+:root[data-theme='dark'] .davy-drop-stack.yes{border-color:var(--md-success)}
+:root[data-theme='dark'] .davy-drop-stack.maybe{border-color:var(--md-primary)}
+:root[data-theme='dark'] .davy-drop-stack.notnow{border-color:var(--rgb-r)}
 :root[data-theme='dark'] #viewing-banner{background:var(--md-tertiary-container)!important;border-color:var(--md-tertiary)!important;color:var(--md-on-tertiary-container)}
 :root[data-theme='dark'] #confirm-yes{background:var(--md-error-container)!important;border-color:var(--md-error)!important;color:var(--md-on-error-container)!important}
 :root[data-theme='dark'] label:has(#rgb-r)>span{background:#ff453a!important}
@@ -1465,7 +1464,7 @@ function celebrateDavyLevelUp(info){
   wrap.id='davy-level-up';
   var confetti='';
   if(animationsOn&&!reducedMotion){
-    var colors=(typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark')?['#ff453a','#30d158','#2f8cff','#f07d18','#e8a400','#c4b5fd','#f9a8d4']:['#e23e2e','#f07d18','#e8a400','#1f9d4d','#1479c9','#7c3aed','#e5488c'];
+    var colors=(typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark')?['#ff453a','#30d158','#2f8cff','#ff6961','#4ade80','#4d9fff']:['#e23e2e','#f07d18','#e8a400','#1f9d4d','#1479c9','#7c3aed','#e5488c'];
     for(var i=0;i<90;i++){
       confetti+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--c:'+colors[i%colors.length]
         +';--delay:'+(Math.random()*0.7).toFixed(2)+'s;--dur:'+(2.4+Math.random()*1.6).toFixed(2)
@@ -4080,6 +4079,8 @@ function renderProfileCard(st,badges){
    sort it Yes / Maybe / Not now. No falling, no timer. */
 var davyDropState=null;
 var DAVY_BLOCK_COLORS=['red','orange','amber','green','blue','purple','pink'];
+var DAVY_BLOCK_COLORS_DARK=['light red','red','light green','green','light blue','blue','pale blue'];
+function davyBlockColorName(i){var dark=typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark';return (dark?DAVY_BLOCK_COLORS_DARK:DAVY_BLOCK_COLORS)[i]||'color'}
 var DAVY_BLOCK_SHAPES=[{glyph:'\u2605',name:'star'},{glyph:'\u2665',name:'heart'},
   {glyph:'\u25CF',name:'circle'},{glyph:'\u25B2',name:'triangle'}];
 function davyDropBlockStyle(i){
@@ -4178,7 +4179,7 @@ function renderDavyDrop(){
   }
   if(st.phase==='playing'){
     var c=st.pool[st.idx];
-    var styleName=DAVY_BLOCK_COLORS[c._ddColor]+' '+DAVY_BLOCK_SHAPES[c._ddShape].name;
+    var styleName=davyBlockColorName(c._ddColor)+' '+DAVY_BLOCK_SHAPES[c._ddShape].name;
     var board=st.board.map(function(poolIdx,pos){
       var b=st.pool[poolIdx],choice=st.sorted[poolIdx];
       var cls='davy-block dd-c'+b._ddColor
@@ -4186,7 +4187,7 @@ function renderDavyDrop(){
         +(st.matched&&poolIdx===st.idx?' matched':'')
         +(st.wrong===poolIdx?' wrong':'');
       var label=choice?(b.title+' - sorted '+choice)
-        :(DAVY_BLOCK_COLORS[b._ddColor]+' '+DAVY_BLOCK_SHAPES[b._ddShape].name+' block');
+        :(davyBlockColorName(b._ddColor)+' '+DAVY_BLOCK_SHAPES[b._ddShape].name+' block');
       return '<button class="'+cls+'" type="button" data-drop-block="'+poolIdx+'"'
         +((choice||st.matched)?' disabled':'')
         +' aria-label="'+esc(label)+'">'+DAVY_BLOCK_SHAPES[b._ddShape].glyph+'</button>';
