@@ -327,7 +327,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -644,6 +644,35 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('prefs.nextUp') && html.includes('prefs.nextSnoozed') &&
     html.includes('prefs.nextDownweighted') && html.includes('data-drop-choice="yes"'),
     'Davy Drop button, stacks, Next pin, snooze and downweight wiring');
+  // Davy Battle: underwater sea-creature duels — Yes wins & builds Next
+  // Choices, Maybe only = Tie, all No = Defeat; creatures also spectate.
+  const bChar0=h.davyBattleCharacter({weight:16},0);
+  const bChar20=h.davyBattleCharacter({weight:22},20);
+  assert.equal(bChar0.name,'Coral Fish','cell 0 maps to Coral Fish');
+  assert.equal(bChar0.stars,2,'star rank reflects candidate weight');
+  assert.deepEqual([bChar20.name,bChar20.stars,bChar20.row,bChar20.col],['Drift Jelly',3,2,0],
+    'cell 20 wraps species offset to Drift Jelly at row 2 col 0');
+  assert(h.davyBattleSpriteHtml(bChar0).includes('davy-battle-sprite') &&
+    h.davyBattleSpectatorsHtml([bChar0,bChar20]).includes('davy-battle-spectators') &&
+    h.davyBattleSeaSvg(true).includes('<svg'),
+    'Davy Battle renders sea-creature sprites, spectators, and underwater sea background');
+  assert.equal(h.davyBattleOutcome({yes:[{title:'A'}],maybe:[{title:'B'}],no:[{title:'C'}]}).result,'win',
+    'selecting at least one Yes means Davy wins');
+  assert.deepEqual(h.davyBattleOutcome({yes:[{title:'A'},{title:'D'}],maybe:[],no:[]}).choices.map(c=>c.title),
+    ['A','D'],'Yes characters represent next choices');
+  assert.equal(h.davyBattleOutcome({yes:[],maybe:[{title:'B'}],no:[{title:'C'}]}).result,'tie',
+    'selecting Maybes with no Yeses results in a tie');
+  assert.equal(h.davyBattleOutcome({yes:[],maybe:[],no:[{title:'C'},{title:'E'}]}).result,'defeat',
+    'selecting all Nos defeats Davy');
+  assert(card.includes('data-davy-battle-open') && card.includes('Play Davy Battle') &&
+    card.includes('id="davy-battle"') && html.includes('battle-creatures-sprites.png') &&
+    html.includes('function davyBattleChoose') &&
+    html.includes('function startDavyBattleMusic') && html.includes('function stopDavyBattleMusic') &&
+    html.includes('function playDavyBattleEndJingle') && html.includes('function playDavyBattleSfx') &&
+    html.includes('data-battle-music-toggle') &&
+    html.includes('data-battle-choice="yes"') && html.includes('data-battle-choice="maybe"') &&
+    html.includes('data-battle-choice="no"') && html.includes('#davy-battle{position:fixed;inset:8px;z-index:81'),
+    'Davy Battle button, sea-creature sprite sheet, battle music/SFX, overlay, and controls wired');
   // Davy Drop is block matching, not falling: near-fullscreen overlay,
   // header names the current item, blocks carry only color + shape.
   const ddStyles=Array.from({length:12},(_,i)=>h.davyDropBlockStyle(i));

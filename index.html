@@ -617,6 +617,75 @@ body.davy-drop-open{overflow:hidden}
 .davy-drop-hero .davy-drop-chipblock{width:120px;height:120px;border-radius:24px;font-size:4rem}
 @media (min-width:700px){#davy-drop{inset:16px;padding:22px}.davy-drop-board{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){.davy-block,.davy-drop-mini{transition:none;animation:none}}
+/* Davy Battle: underwater sea-creature arena where Davy battles
+   random sea creatures representing next items from your lists. */
+body.davy-battle-open{overflow:hidden}
+#davy-battle{position:fixed;inset:8px;z-index:81;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--border);border-radius:20px;padding:14px;background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 84%,#0284c7),var(--surface) 46%,color-mix(in srgb,var(--surface) 86%,#06b6d4));box-shadow:0 0 0 100vmax rgba(0,0,0,.58),var(--shadow)}
+.davy-battle{display:flex;flex-direction:column;flex:1 0 auto;gap:10px}
+.davy-battle-stage{position:relative;overflow:hidden;border:3px solid #0e4a6f;border-radius:18px;min-height:255px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#38bdf8 0%,#0ea5e9 34%,#0369a1 68%,#d4a359 68%,#b8843b 100%);box-shadow:inset 0 4px 0 rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.25)}
+.davy-battle-bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+.davy-battle-bg svg{width:100%;height:100%;display:block}
+.davy-battle-spectators{position:absolute;left:0;right:0;top:40px;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px;pointer-events:none}
+.davy-battle-spec-group{display:flex;align-items:flex-end;gap:4px}
+.davy-battle-spec{width:40px;height:40px;opacity:.95;filter:drop-shadow(0 2px 3px rgba(0,30,60,.35));animation:db-spec-bob 2.4s ease-in-out infinite}
+.davy-battle-spec:nth-child(2){width:34px;height:34px;animation-delay:.5s}
+.davy-battle-spec:nth-child(3){width:38px;height:38px;animation-delay:1s}
+.davy-battle-stage.clash-yes .davy-battle-spec,.davy-battle-stage.outcome-win .davy-battle-spec{animation:db-spec-cheer .55s ease infinite}
+@keyframes db-spec-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes db-spec-cheer{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.08)}}
+.davy-battle-sprite{display:inline-block;background-image:url('battle-creatures-sprites.png');background-size:1000% 1000%;background-repeat:no-repeat;flex:none}
+.davy-battle-hud{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px 0}
+.davy-battle-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(7,35,64,.74);color:#fff;font-size:.82rem;font-weight:800;border:2px solid rgba(186,230,253,.4)}
+.davy-battle-podium{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px;padding:24px 12px 10px;min-height:148px}
+.davy-battle-fighter{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative}
+.davy-battle-pad{width:98px;height:22px;border-radius:50%;background:linear-gradient(180deg,#f5d08a,#c99546);border:3px solid #38bdf8;box-shadow:0 4px 0 #7c5620,0 0 12px rgba(56,189,248,.35);margin-top:-10px;position:relative;z-index:0}
+.davy-battle-pad.foe{border-color:#2dd4bf}
+.davy-battle-pad.foe::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:10px;border-radius:999px;background:radial-gradient(circle,#5eead4,#0d9488 70%,transparent);opacity:.9}
+.davy-battle-davy-img{width:88px;height:88px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 4px 5px rgba(0,30,60,.4));transition:transform .2s ease}
+.davy-battle-foe-sprite{width:96px;height:96px;position:relative;z-index:1;filter:drop-shadow(0 4px 5px rgba(0,30,60,.4));transition:transform .2s ease}
+.davy-battle-stage.clash-yes .davy-battle-davy-img{animation:db-lunge-right .45s ease}
+.davy-battle-stage.clash-yes .davy-battle-foe-sprite{animation:db-foe-cheer .45s ease}
+.davy-battle-stage.clash-maybe .davy-battle-davy-img{animation:db-bump-right .45s ease}
+.davy-battle-stage.clash-maybe .davy-battle-foe-sprite{animation:db-bump-left .45s ease}
+.davy-battle-stage.clash-no .davy-battle-foe-sprite{animation:db-lunge-left .45s ease}
+.davy-battle-stage.clash-no .davy-battle-davy-img{animation:db-davy-hit .45s ease}
+.davy-battle-stage.outcome-defeat .davy-battle-davy-img{transform:rotate(-16deg) translateY(6px);filter:grayscale(.45) drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.davy-battle-stage.outcome-win .davy-battle-davy-img{animation:davy-level-up-bounce .9s ease infinite}
+@keyframes db-lunge-right{0%{transform:none}40%{transform:translateX(38px) scale(1.12) rotate(8deg)}100%{transform:none}}
+@keyframes db-lunge-left{0%{transform:none}40%{transform:translateX(-38px) scale(1.12) rotate(-8deg)}100%{transform:none}}
+@keyframes db-bump-right{0%{transform:none}45%{transform:translateX(20px) rotate(6deg)}100%{transform:none}}
+@keyframes db-bump-left{0%{transform:none}45%{transform:translateX(-20px) rotate(-6deg)}100%{transform:none}}
+@keyframes db-foe-cheer{0%{transform:none}45%{transform:translateY(-16px) scale(1.1) rotate(6deg)}100%{transform:scale(.92)}}
+@keyframes db-davy-hit{0%{transform:none}30%{transform:translateX(-14px) rotate(-12deg)}65%{transform:translateX(6px) rotate(5deg)}100%{transform:none}}
+.davy-battle-status{position:relative;z-index:2;text-align:center;min-height:1.35rem;padding:0 10px;font-weight:800;font-size:.9rem;color:#fff;text-shadow:0 2px 3px rgba(0,25,50,.75)}
+.davy-battle-banner{position:relative;z-index:2;margin:6px 10px 10px;padding:9px 12px;border-radius:12px;background:linear-gradient(180deg,#0c3559,#07223b);border:3px solid #38bdf8;box-shadow:inset 0 1px 0 rgba(186,230,253,.45),0 3px 8px rgba(0,0,0,.35);color:#fff;text-align:center}
+.davy-battle-banner-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.davy-battle-stars{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:linear-gradient(180deg,#f1f5f9,#cbd5e1);color:#0f172a;font-size:.82rem;font-weight:900;letter-spacing:1px;border:2px solid #64748b}
+.davy-battle-charname{font-size:1.25rem;font-weight:900;letter-spacing:.01em;color:#fff}
+.davy-battle-bio{margin-top:4px;padding-top:4px;border-top:1px solid rgba(125,211,252,.35);font-size:.85rem;color:#bae6fd}
+.davy-battle-itemcard{border:2px solid var(--border);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--surface) 90%,transparent);display:flex;flex-direction:column;gap:2px}
+.davy-battle-item-kicker{font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.davy-battle-item-title{font-size:1.3rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.davy-battle-item-meta{font-size:.9rem;color:var(--dim);overflow-wrap:anywhere}
+.davy-battle-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.davy-battle-controls .btn{min-height:58px;font-size:1.05rem;font-weight:800;border-radius:16px;border:2px solid transparent;color:#fff;flex-direction:column;gap:2px;padding:6px 8px;line-height:1.15}
+.davy-battle-controls .btn small{font-size:.72rem;font-weight:600;opacity:.92}
+.davy-battle-controls .btn:disabled{opacity:.45;cursor:default}
+.davy-battle-controls [data-battle-choice=yes]{background:linear-gradient(150deg,#5fd97a,#1f9d4d)}
+.davy-battle-controls [data-battle-choice=maybe]{background:linear-gradient(150deg,#ffd23f,#e8a400);color:#4a3200}
+.davy-battle-controls [data-battle-choice=no]{background:linear-gradient(150deg,#ff7a5c,#d63a2a)}
+.davy-battle-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:10px;margin:6px 0}
+.davy-battle-choicecard{display:flex;flex-direction:column;gap:8px;border:2px solid var(--border);border-radius:16px;padding:10px;background:color-mix(in srgb,var(--surface) 92%,transparent)}
+.davy-battle-choicehead{display:flex;align-items:center;gap:10px}
+.davy-battle-choice-sprite{width:56px;height:56px}
+.davy-battle-choiceinfo{min-width:0;flex:1}
+.davy-battle-choiceinfo strong{display:block;font-size:1rem;overflow-wrap:anywhere}
+.davy-battle-choiceinfo .muted{font-size:.82rem;overflow-wrap:anywhere}
+.davy-battle-choicebtns{display:flex;flex-wrap:wrap;gap:6px}
+.davy-battle-choicebtns .btn{min-height:40px;padding:0 14px;font-size:.88rem;font-weight:700}
+.davy-battle-mini-sprite{width:30px;height:30px;vertical-align:middle}
+@media (min-width:700px){#davy-battle{inset:16px;padding:22px}.davy-battle-stage{min-height:280px}.davy-battle-davy-img{width:104px;height:104px}.davy-battle-foe-sprite{width:112px;height:112px}.davy-battle-spec{width:46px;height:46px}.davy-battle-spec:nth-child(2){width:40px;height:40px}}
+@media (prefers-reduced-motion:reduce){.davy-battle-davy-img,.davy-battle-foe-sprite,.davy-battle-spec{transition:none;animation:none !important}}
 .profile-subtile .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;margin-right:0}
 :root[data-theme='dark'] .profile-subtile{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 :root[data-theme='dark'] .rgb-r{--score-ink:#ff8a80}
@@ -1488,6 +1557,103 @@ function davyDropFinalists(stacks){
   if(yes.length===1)return yes.slice();
   if(maybe.length)return maybe.slice(-1);
   return [];
+}
+/* ---- Davy Battle: underwater sea-creature duels for Next Choices ----
+   Uses battle-creatures-sprites.png (10x10 grid = 100 sea creature
+   sprites cycling across 20 species) for both challengers and cheering
+   underwater spectators. Yes = Davy wins & adds to Next Choices;
+   Maybe = tie clash; No = challenger hits Davy & downweights item. */
+var DAVY_BATTLE_SPECIES=[
+  {id:'clownfish',name:'Coral Fish',bio:'Swims in neat little loops'},
+  {id:'pufferfish',name:'Sunny Puffer',bio:'Puffs up when excited for snacks'},
+  {id:'octopus',name:'Bubble Octopus',bio:'Juggles eight lists at once'},
+  {id:'jellyfish',name:'Drift Jelly',bio:'Floats wherever the vibe goes'},
+  {id:'crab',name:'Snappy Crab',bio:'Clicks its claws to the beat'},
+  {id:'starfish',name:'Twinkle Star',bio:'Davy\'s distant reef cousin'},
+  {id:'whale',name:'Splash Whale',bio:'Sings ballads you can hear for miles'},
+  {id:'turtle',name:'Pebble Turtle',bio:'Never rushes a good story'},
+  {id:'seahorse',name:'Royal Seahorse',bio:'Keeps impeccable posture'},
+  {id:'shark',name:'Chompy Shark',bio:'Looks fierce, actually loves naps'},
+  {id:'stingray',name:'Glide Ray',bio:'Skims the seabed like a pancake'},
+  {id:'snail',name:'Swirl Snail',bio:'Carries a cozy library on its back'},
+  {id:'shrimp',name:'Zippy Shrimp',bio:'Always first in line for plot twists'},
+  {id:'otter',name:'Cozy Otter',bio:'Holds hands so nobody drifts away'},
+  {id:'squid',name:'Inky Squid',bio:'Writes glowing reviews in sea ink'},
+  {id:'clam',name:'Pearl Clam',bio:'Hides a shiny surprise inside'},
+  {id:'urchin',name:'Spiky Urchin',bio:'Prickly outside, marshmallow inside'},
+  {id:'narwhal',name:'Sparkle Narwhal',bio:'The unicorn of the deep blue'},
+  {id:'angelfish',name:'Stripe Tang',bio:'Always dressed for the premiere'},
+  {id:'axolotl',name:'Wiggle Axolotl',bio:'Smiles through every single boss fight'}
+];
+function davyBattleCharacter(item,cellIdx,rand){
+  var r=typeof rand==='function'?rand:Math.random;
+  var cell=typeof cellIdx==='number'&&cellIdx>=0?Math.floor(cellIdx)%100:Math.floor(r()*100);
+  var speciesIdx=(cell+Math.floor(cell/20)*3)%20;
+  var base=DAVY_BATTLE_SPECIES[speciesIdx];
+  var w=item&&Number(item.weight)||10;
+  var stars=w>=20?3:(w>=14?2:1);
+  return {id:base.id+'-'+cell,species:base.id,name:base.name,bio:base.bio,stars:stars,
+    cell:cell,col:cell%10,row:Math.floor(cell/10)};
+}
+function davyBattleOutcome(stacks){
+  stacks=stacks||{};
+  var yes=stacks.yes||[],maybe=stacks.maybe||[],no=stacks.no||[];
+  if(yes.length>0)return {result:'win',title:'Davy Wins!',
+    subtitle:'Davy won over '+yes.length+' sea challenger'+(yes.length===1?'':'s')+' — pick your next thing to work on!',
+    choices:yes.slice()};
+  if(maybe.length>0)return {result:'tie',title:'It\'s a Tie!',
+    subtitle:'No clear winner — Davy and '+maybe.length+' sea challenger'+(maybe.length===1?'':'s')+' clashed to a friendly draw.',
+    choices:maybe.slice()};
+  return {result:'defeat',title:'Davy is Defeated!',
+    subtitle:'All '+no.length+' sea challenger'+(no.length===1?'':'s')+' pushed Davy back! Fair enough — try a rematch for fresh picks.',
+    choices:[]};
+}
+function davyBattleSpriteHtml(ch,cls,title){
+  if(!ch)return '';
+  var x=((ch.col||0)*100/9).toFixed(4)+'%',y=((ch.row||0)*100/9).toFixed(4)+'%';
+  return '<span class="davy-battle-sprite '+(cls||'davy-battle-foe-sprite')+'" style="background-position:'+x+' '+y+'"'
+    +(title?' title="'+esc(title)+'"':'')+' aria-hidden="true"></span>';
+}
+function davyBattleSpectatorsHtml(specs){
+  if(!specs||!specs.length)return '';
+  var left=specs.slice(0,3),right=specs.slice(3,6);
+  return '<div class="davy-battle-spectators" aria-hidden="true">'
+    +'<div class="davy-battle-spec-group">'+left.map(function(s){return davyBattleSpriteHtml(s,'davy-battle-spec',s.name)}).join('')+'</div>'
+    +'<div class="davy-battle-spec-group">'+right.map(function(s){return davyBattleSpriteHtml(s,'davy-battle-spec',s.name)}).join('')+'</div>'
+    +'</div>';
+}
+function davyBattleSeaSvg(confettiOn){
+  return '<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+    /* Sunbeams streaming from ocean surface */
+    +'<g opacity=".22">'
+    +'<polygon points="30,0 85,0 135,165 65,165" fill="#e0f2fe"/>'
+    +'<polygon points="150,0 215,0 250,165 170,165" fill="#e0f2fe"/>'
+    +'<polygon points="280,0 345,0 375,165 305,165" fill="#e0f2fe"/>'
+    +'</g>'
+    /* Water surface ripples at top */
+    +'<path d="M0 14 Q25 6 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 L400 0 L0 0 Z" fill="#7dd3fc" opacity=".55"/>'
+    /* Distant underwater reef hills */
+    +'<path d="M0 150 Q65 112 135 142 T275 136 T400 148 L400 165 L0 165 Z" fill="#0c4a6e" opacity=".55"/>'
+    /* Swaying kelp & coral */
+    +'<path d="M22 158 Q12 128 24 102 Q34 82 22 64" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>'
+    +'<path d="M40 160 Q50 134 38 110 Q28 92 40 76" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>'
+    +'<path d="M362 158 Q372 128 360 100 Q350 82 362 66" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>'
+    +'<path d="M380 160 Q370 134 382 112" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>'
+    /* Coral clusters */
+    +'<path d="M74 156 L74 128 M74 142 L64 132 M74 138 L84 128" stroke="#fb7185" stroke-width="7" stroke-linecap="round"/>'
+    +'<path d="M322 156 L322 126 M322 140 L311 130 M322 136 L333 128" stroke="#f472b6" stroke-width="7" stroke-linecap="round"/>'
+    +'<circle cx="195" cy="154" r="10" fill="#fb923c" opacity=".85"/><circle cx="208" cy="156" r="7" fill="#facc15" opacity=".85"/>'
+    /* Sandy seabed wave */
+    +'<path d="M0 152 Q100 142 200 152 T400 150 L400 220 L0 220 Z" fill="#d4a359"/>'
+    +'<path d="M0 160 Q110 152 210 162 T400 158 L400 220 L0 220 Z" fill="#c28e42" opacity=".7"/>'
+    /* Sea bubbles */
+    +'<g fill="rgba(224,242,254,.45)" stroke="rgba(255,255,255,.7)" stroke-width="1.5">'
+    +'<circle cx="52" cy="48" r="5"/><circle cx="64" cy="32" r="3"/><circle cx="132" cy="54" r="4"/>'
+    +'<circle cx="268" cy="44" r="5"/><circle cx="280" cy="28" r="3"/><circle cx="342" cy="52" r="4"/>'
+    +'</g>'
+    /* Celebratory sea confetti & extra bubbles on win */
+    +(confettiOn?'<g opacity=".92"><rect x="44" y="18" width="9" height="9" fill="#f43f5e" transform="rotate(20 48 22)"/><rect x="122" y="26" width="8" height="8" fill="#facc15" transform="rotate(-15 126 30)"/><rect x="210" y="14" width="9" height="9" fill="#4ade80" transform="rotate(35 214 18)"/><rect x="292" y="24" width="8" height="8" fill="#f472b6" transform="rotate(15 296 28)"/><rect x="352" y="18" width="9" height="9" fill="#a855f7" transform="rotate(-25 356 22)"/><circle cx="172" cy="38" r="5" fill="#e0f2fe"/><circle cx="246" cy="42" r="4" fill="#e0f2fe"/></g>':'')
+    +'</svg>';
 }
 function shortScoreListName(name,catName){
   /* Drop labels the category already says: "Board Games, Classic" under
@@ -3940,7 +4106,7 @@ function renderProfileCard(st,badges){
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
     +nextPinHtml
-    +(viewingOther?'':'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div>')
+    +(viewingOther?'':'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button><button class="btn" type="button" data-davy-battle-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">swords</span> Play Davy Battle</button><a class="btn" href="davy-battle-3d.html"><span class="ms" aria-hidden="true">view_in_ar</span> Davy Battle 3D</a></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div><div id="davy-battle"'+((typeof davyBattleState!=='undefined'&&davyBattleState)?'':' hidden')+'></div>')
     +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><span class="profile-head">'+photoHtml
@@ -3985,7 +4151,7 @@ function renderProfileCard(st,badges){
   if(typeof wireProfilePhoto==='function')wireProfilePhoto(el);
   if(typeof window!=='undefined'&&window.applyMascotVersion)window.applyMascotVersion();
   if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
-  if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
+  if(typeof davyBattleState!=='undefined'&&davyBattleState&&typeof renderDavyBattle==='function')renderDavyBattle();
 }
 /* ---- Davy Drop game UI: near-fullscreen block matching ----
    The header names the current item and shows its color + shape chip;
@@ -4253,6 +4419,293 @@ if(typeof document!=='undefined'&&document.addEventListener){
     if(ev.key==='y'||ev.key==='Y')davyDropChoose('yes');
     else if(ev.key==='m'||ev.key==='M')davyDropChoose('maybe');
     else if(ev.key==='n'||ev.key==='N')davyDropChoose('notnow');
+  });
+}
+/* ---- Davy Battle game UI: blocky arena duels ----
+   Each challenger is a random blocky character representing a real next
+   item from your lists. Yes = Davy wins the clash and adds the character
+   to your Next Choices; Maybe = tie clash; No = challenger hits Davy and
+   item is downweighted. All Nos = Defeat, Maybes only = Tie, any Yes = Win. */
+var davyBattleState=null;
+function davyBattleEl(){return typeof document!=='undefined'&&document.getElementById?document.getElementById('davy-battle'):null}
+function davyBattleClose(){
+  var st=davyBattleState;
+  if(st&&st.timer)clearTimeout(st.timer);
+  if(typeof window!=='undefined'&&window.stopDavyBattleMusic)window.stopDavyBattleMusic();
+  davyBattleState=null;
+  var el=davyBattleEl();if(el){el.hidden=true;el.innerHTML=''}
+  if(typeof document!=='undefined'&&document.body&&document.body.classList)
+    document.body.classList.remove('davy-battle-open');
+}
+function davyBattleOpen(weakest){
+  if(davyDropState)davyDropClose();
+  var el=davyBattleEl();if(!el)return;
+  el.hidden=false;
+  if(typeof document!=='undefined'&&document.body&&document.body.classList)
+    document.body.classList.add('davy-battle-open');
+  var previewSpecs=[2,3,4,7,17,19].map(function(cell){return davyBattleCharacter(null,cell)});
+  davyBattleState={phase:'setup',timeFilter:'any',weakest:weakest||'',pool:[],spectators:previewSpecs,
+    idx:0,clash:'',statusText:'',stacks:{yes:[],maybe:[],no:[]},timer:null,outcome:null,musicMuted:false};
+  renderDavyBattle();
+}
+function davyBattleStart(){
+  var st=davyBattleState;if(!st)return;
+  if(st.timer){clearTimeout(st.timer);st.timer=null}
+  var raw=davyDropPool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
+    hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,downweighted:prefs.nextDownweighted,
+    weakestStat:st.weakest,timeFilter:st.timeFilter,limit:8});
+  /* Shuffle all 100 sea-creature cells so challengers & spectators are all distinct. */
+  var order=[];for(var n=0;n<100;n++)order.push(n);
+  for(var i=order.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1)),tmp=order[i];order[i]=order[j];order[j]=tmp;
+  }
+  st.pool=raw.map(function(item,k){
+    var copy=Object.assign({},item);
+    copy.character=davyBattleCharacter(item,order[k]);
+    return copy;
+  });
+  st.spectators=order.slice(st.pool.length,st.pool.length+6).map(function(cell){
+    return davyBattleCharacter(null,cell);
+  });
+  st.idx=0;st.clash='';st.statusText='';st.outcome=null;
+  st.stacks={yes:[],maybe:[],no:[]};
+  st.phase=st.pool.length?'playing':'empty';
+  if(st.phase==='playing'&&!st.musicMuted&&typeof window!=='undefined'&&window.startDavyBattleMusic)
+    window.startDavyBattleMusic();
+  renderDavyBattle();
+}
+function davyBattleStars(n){
+  var out='';for(var i=0;i<(Number(n)||1);i++)out+='\u2605';return out;
+}
+function davyBattleTopHtml(title,progress){
+  var st=davyBattleState,muted=st&&st.musicMuted;
+  return '<div class="davy-drop-top"><h4>'+esc(title)+'</h4>'
+    +(progress?'<span class="davy-drop-progress">'+esc(progress)+'</span>':'')
+    +(st&&st.phase==='playing'?'<button class="btn davy-drop-quit" type="button" data-battle-music-toggle aria-pressed="'+(!muted)+'" aria-label="'+(muted?'Unmute battle music':'Mute battle music')+'" title="'+(muted?'Unmute battle music':'Mute battle music')+'"><span class="ms" aria-hidden="true">'+(muted?'volume_off':'volume_up')+'</span></button>':'')
+    +'<button class="btn davy-drop-quit" type="button" data-battle-close aria-label="Close Davy Battle">'
+    +'<span class="ms" aria-hidden="true">close</span></button></div>';
+}
+function davyBattleStacksHtml(){
+  var st=davyBattleState;if(!st)return '';
+  function col(id,cls,label){
+    var items=st.stacks[id]||[];
+    return '<div class="davy-drop-stack '+cls+'"><h5>'+label+' \u00b7 '+items.length+'</h5><div class="davy-drop-pile">'
+      +items.map(function(c){
+        return davyBattleSpriteHtml(c.character,'davy-battle-mini-sprite',c.character.name+' \u2014 '+c.title);
+      }).join('')+'</div></div>';
+  }
+  return '<div class="davy-drop-stacks">'+col('yes','yes','Yes (Win)')+col('maybe','maybe','Maybe (Tie)')+col('no','notnow','No (Hit)')+'</div>';
+}
+function davyBattleChoiceCardsHtml(choices,kind){
+  if(!choices||!choices.length)return '';
+  return '<div class="davy-battle-roster">'+choices.map(function(c,i){
+    var ch=c.character;
+    return '<div class="davy-battle-choicecard">'
+      +'<div class="davy-battle-choicehead">'+davyBattleSpriteHtml(ch,'davy-battle-choice-sprite',ch.name)
+      +'<div class="davy-battle-choiceinfo">'
+      +'<strong>'+esc(c.title)+'</strong>'
+      +'<div class="muted">'+esc(ch.name)+' ('+davyBattleStars(ch.stars)+') \u00b7 '+esc(c.catalog)+' \u00b7 '+esc(c.dim)+(c.year?' \u00b7 '+esc(c.year):'')+'</div>'
+      +'</div></div>'
+      +'<div class="davy-battle-choicebtns">'
+      +'<button class="btn" type="button" data-battle-start-idx="'+i+'" data-battle-kind="'+kind+'">Start this</button>'
+      +'<button class="btn" type="button" data-battle-snooze-idx="'+i+'" data-battle-kind="'+kind+'">Snooze 7 days</button>'
+      +'</div></div>';
+  }).join('')+'</div>';
+}
+function renderDavyBattle(){
+  var el=davyBattleEl(),st=davyBattleState;if(!el||!st)return;
+  var davySrc=davyImgSrc(),davyName=davyImgLabel();
+  if(st.phase==='setup'){
+    var previewChar=davyBattleCharacter({weight:16},9);
+    el.innerHTML='<div class="davy-battle" role="dialog" aria-modal="true" aria-label="Davy Battle">'
+      +davyBattleTopHtml('Davy Battle \u2014 Sea Arena','')
+      +'<div class="davy-battle-stage">'
+      +'<div class="davy-battle-bg">'+davyBattleSeaSvg(true)+'</div>'
+      +davyBattleSpectatorsHtml(st.spectators)
+      +'<div class="davy-battle-hud"><span class="davy-battle-pill">'+esc(davyName)+' \u00b7 Lv.'+currentDavyLevel+'</span><span class="davy-battle-pill">8 Sea Challengers</span></div>'
+      +'<div class="davy-battle-podium">'
+      +'<div class="davy-battle-fighter"><img class="davy-battle-davy-img" src="'+davySrc+'" alt="'+esc(davyName)+'"><div class="davy-battle-pad"></div></div>'
+      +'<div class="davy-battle-fighter">'+davyBattleSpriteHtml(previewChar)+'<div class="davy-battle-pad foe"></div></div>'
+      +'</div>'
+      +'<div class="davy-battle-banner"><div class="davy-battle-banner-top"><span class="davy-battle-stars">\u2605\u2605</span><span class="davy-battle-charname">'+esc(previewChar.name)+'</span></div>'
+      +'<div class="davy-battle-bio">'+esc(previewChar.bio)+'</div></div>'
+      +'</div>'
+      +'<p class="muted">Davy battles random sea creatures — each one represents a real next item from your lists. '
+      +'Pick <strong>Yes</strong> for Davy to win them over as your next choices, <strong>Maybe</strong> for a tie clash, or <strong>No</strong> to push back. '
+      +'All Nos = Davy is defeated; only Maybes = a tie; any Yes = Davy wins!</p>'
+      +'<p><strong>How much time do you have?</strong></p>'
+      +'<div class="davy-drop-chips" role="group" aria-label="How much time do you have">'
+      +['short','tonight','any'].map(function(t){return '<button class="btn davy-drop-chip" type="button" data-battle-time="'+t+'" aria-pressed="'+(st.timeFilter===t)+'">'+DAVY_DROP_TIME[t].label+'</button>'}).join('')
+      +'</div><div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-battle-start>Enter Sea Arena</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-battle-close>Close</button></div></div>';
+    return;
+  }
+  if(st.phase==='empty'){
+    el.innerHTML='<div class="davy-battle" role="dialog" aria-modal="true" aria-label="Davy Battle">'
+      +davyBattleTopHtml('Davy Battle','')
+      +'<p class="muted">No challengers available for that time filter — everything matching is done, snoozed, or in lists that are turned off. Try Any, or enable more lists in List Controls.</p>'
+      +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-battle-again>Back</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-battle-close>Close</button></div></div>';
+    return;
+  }
+  if(st.phase==='playing'){
+    var c=st.pool[st.idx],ch=c.character;
+    var busy=!!st.clash;
+    el.innerHTML='<div class="davy-battle" role="dialog" aria-modal="true" aria-label="Davy Battle arena">'
+      +davyBattleTopHtml('Davy Battle','Round '+(st.idx+1)+' of '+st.pool.length)
+      +'<div class="davy-battle-stage'+(st.clash?' clash-'+st.clash:'')+'">'
+      +'<div class="davy-battle-bg">'+davyBattleSeaSvg(st.clash==='yes')+'</div>'
+      +davyBattleSpectatorsHtml(st.spectators)
+      +'<div class="davy-battle-hud">'
+      +'<span class="davy-battle-pill">'+esc(davyName)+' \u00b7 Lv.'+currentDavyLevel+'</span>'
+      +'<span class="davy-battle-pill">Yes '+st.stacks.yes.length+' \u00b7 Maybe '+st.stacks.maybe.length+' \u00b7 No '+st.stacks.no.length+'</span>'
+      +'</div>'
+      +'<div class="davy-battle-podium">'
+      +'<div class="davy-battle-fighter"><img class="davy-battle-davy-img" src="'+davySrc+'" alt="'+esc(davyName)+'"><div class="davy-battle-pad"></div></div>'
+      +'<div class="davy-battle-fighter">'+davyBattleSpriteHtml(ch)+'<div class="davy-battle-pad foe"></div></div>'
+      +'</div>'
+      +'<div class="davy-battle-status" role="status" aria-live="polite">'+esc(st.statusText||('A wild '+ch.name+' swam up!'))+'</div>'
+      +'<div class="davy-battle-banner">'
+      +'<div class="davy-battle-banner-top"><span class="davy-battle-stars">'+davyBattleStars(ch.stars)+'</span><span class="davy-battle-charname">'+esc(ch.name)+'</span></div>'
+      +'<div class="davy-battle-bio">'+esc(ch.bio)+'</div>'
+      +'</div></div>'
+      +'<div class="davy-battle-itemcard">'
+      +'<div class="davy-battle-item-kicker">Battle for your next item</div>'
+      +'<div class="davy-battle-item-title">'+esc(c.title)+'</div>'
+      +'<div class="davy-battle-item-meta">'+esc(c.catalog)+' \u00b7 '+esc(c.dim)+(c.year?' \u00b7 '+esc(c.year):'')+(c.wildcard?' \u00b7 wildcard':'')+'</div>'
+      +'</div>'
+      +'<div class="davy-battle-controls">'
+      +'<button class="btn" type="button" data-battle-choice="yes"'+(busy?' disabled':'')+'>Yes<small>Davy wins!</small></button>'
+      +'<button class="btn" type="button" data-battle-choice="maybe"'+(busy?' disabled':'')+'>Maybe<small>Tie clash</small></button>'
+      +'<button class="btn" type="button" data-battle-choice="no"'+(busy?' disabled':'')+'>No<small>Take a hit</small></button>'
+      +'</div>'
+      +davyBattleStacksHtml()+'</div>';
+    return;
+  }
+  if(st.phase==='done'){
+    var out=st.outcome||davyBattleOutcome(st.stacks);
+    var spotlight=out.choices[0]||(st.stacks.no[st.stacks.no.length-1]||null);
+    var spotChar=spotlight?spotlight.character:davyBattleCharacter(null,0);
+    el.innerHTML='<div class="davy-battle" role="dialog" aria-modal="true" aria-label="Davy Battle result">'
+      +davyBattleTopHtml(out.title,'')
+      +'<div class="davy-battle-stage outcome-'+out.result+'">'
+      +'<div class="davy-battle-bg">'+davyBattleSeaSvg(out.result==='win')+'</div>'
+      +davyBattleSpectatorsHtml(st.spectators)
+      +'<div class="davy-battle-hud"><span class="davy-battle-pill">'+esc(out.title)+'</span><span class="davy-battle-pill">Yes '+st.stacks.yes.length+' \u00b7 Maybe '+st.stacks.maybe.length+' \u00b7 No '+st.stacks.no.length+'</span></div>'
+      +'<div class="davy-battle-podium">'
+      +'<div class="davy-battle-fighter"><img class="davy-battle-davy-img" src="'+davySrc+'" alt="'+esc(davyName)+'"><div class="davy-battle-pad"></div></div>'
+      +'<div class="davy-battle-fighter">'+davyBattleSpriteHtml(spotChar)+'<div class="davy-battle-pad foe"></div></div>'
+      +'</div>'
+      +'<div class="davy-battle-banner">'
+      +'<div class="davy-battle-banner-top"><span class="davy-battle-charname">'+esc(out.title)+'</span></div>'
+      +'<div class="davy-battle-bio">'+esc(out.subtitle)+'</div>'
+      +'</div></div>'
+      +(out.result==='win'?'<p><strong>Your Next Choices</strong> — tap any sea creature Davy won over to jump straight to it:</p>'+davyBattleChoiceCardsHtml(out.choices,'yes')
+        :(out.result==='tie'?'<p><strong>Tie Bench</strong> — still tempted by one of your Maybes? Pick one or rematch:</p>'+davyBattleChoiceCardsHtml(out.choices,'maybe')
+          :'<p class="muted">Davy will rest up and bring different sea challengers for the rematch.</p>'))
+      +davyBattleStacksHtml()
+      +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-battle-again>Rematch</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-battle-close>Close</button></div></div>';
+  }
+}
+function davyBattleChoose(choice){
+  var st=davyBattleState;if(!st||st.phase!=='playing'||st.clash)return;
+  var c=st.pool[st.idx];if(!c)return;
+  if(choice!=='yes'&&choice!=='maybe'&&choice!=='no')return;
+  st.stacks[choice].push(c);
+  if(choice==='no'){
+    prefs.nextDownweighted=prefs.nextDownweighted||{};
+    prefs.nextDownweighted[c.key]=(Number(prefs.nextDownweighted[c.key])||0)+1;
+    davyDropSavePrefs();
+    st.statusText=c.character.name+' pushes Davy back!';
+    if(!st.musicMuted&&typeof window!=='undefined'&&window.playDavyBattleSfx)window.playDavyBattleSfx('no');
+  }else if(choice==='maybe'){
+    st.statusText='Tie clash with '+c.character.name+'!';
+    if(!st.musicMuted&&typeof window!=='undefined'&&window.playDavyBattleSfx)window.playDavyBattleSfx('maybe');
+  }else{
+    davyDropReact();
+    st.statusText='Davy wins! '+c.character.name+' joins your Next Choices!';
+    if(!st.musicMuted&&typeof window!=='undefined'&&window.playDavyBattleSfx)window.playDavyBattleSfx('yes');
+  }
+  st.clash=choice;
+  renderDavyBattle();
+  var reduced=false;
+  try{reduced=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  var advance=function(){
+    if(!davyBattleState||davyBattleState!==st)return;
+    st.timer=null;st.clash='';st.statusText='';st.idx++;
+    if(st.idx>=st.pool.length){
+      st.outcome=davyBattleOutcome(st.stacks);
+      st.phase='done';
+      if(typeof window!=='undefined'&&window.stopDavyBattleMusic)window.stopDavyBattleMusic();
+      if(!st.musicMuted&&typeof window!=='undefined'&&window.playDavyBattleEndJingle)
+        window.playDavyBattleEndJingle(st.outcome.result);
+      if(st.outcome.result==='win')davyDropReact();
+    }else if(!st.musicMuted&&typeof window!=='undefined'&&window.playDavyBattleSfx){
+      window.playDavyBattleSfx('appear');
+    }
+    renderDavyBattle();
+  };
+  if(reduced)advance();
+  else st.timer=setTimeout(advance,480);
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(ev){
+    var t=ev.target;if(!t||!t.closest)return;
+    var open=t.closest('[data-davy-battle-open]');
+    if(open){davyBattleOpen(open.dataset.weakest);return}
+    var st=davyBattleState;if(!st)return;
+    var timeBtn=t.closest('[data-battle-time]');
+    if(timeBtn){st.timeFilter=timeBtn.dataset.battleTime;renderDavyBattle();return}
+    if(t.closest('[data-battle-start]')){davyBattleStart();return}
+    if(t.closest('[data-battle-close]')){davyBattleClose();return}
+    if(t.closest('[data-battle-music-toggle]')){
+      st.musicMuted=!st.musicMuted;
+      if(st.musicMuted){if(typeof window!=='undefined'&&window.stopDavyBattleMusic)window.stopDavyBattleMusic()}
+      else if(st.phase==='playing'){if(typeof window!=='undefined'&&window.startDavyBattleMusic)window.startDavyBattleMusic()}
+      renderDavyBattle();return;
+    }
+    if(t.closest('[data-battle-again]')){
+      if(typeof window!=='undefined'&&window.stopDavyBattleMusic)window.stopDavyBattleMusic();
+      st.phase='setup';renderDavyBattle();return;
+    }
+    var chBtn=t.closest('[data-battle-choice]');
+    if(chBtn){davyBattleChoose(chBtn.dataset.battleChoice);return}
+    var startIdx=t.closest('[data-battle-start-idx]');
+    if(startIdx){
+      var list=st.stacks[startIdx.dataset.battleKind]||[];
+      var picked=list[Number(startIdx.dataset.battleStartIdx)];
+      if(picked){
+        if(!st.musicMuted&&typeof window!=='undefined'&&window.playDavyBattleSfx)window.playDavyBattleSfx('pick');
+        davyBattleClose();davyDropJump(picked);
+      }
+      return;
+    }
+    var snoozeIdx=t.closest('[data-battle-snooze-idx]');
+    if(snoozeIdx){
+      var kind=snoozeIdx.dataset.battleKind;
+      var sList=st.stacks[kind]||[],idxNum=Number(snoozeIdx.dataset.battleSnoozeIdx);
+      var item=sList[idxNum];
+      if(item){
+        if(!st.musicMuted&&typeof window!=='undefined'&&window.playDavyBattleSfx)window.playDavyBattleSfx('snooze');
+        prefs.nextSnoozed=prefs.nextSnoozed||{};
+        prefs.nextSnoozed[item.key]=Date.now()+7*24*60*60*1000;
+        if(prefs.nextUp&&prefs.nextUp.key===item.key)delete prefs.nextUp;
+        sList.splice(idxNum,1);
+        st.outcome=davyBattleOutcome(st.stacks);
+        davyDropSavePrefs();
+        renderDavyBattle();
+      }
+      return;
+    }
+  });
+  document.addEventListener('keydown',function(ev){
+    var st=davyBattleState;if(!st)return;
+    if(ev.key==='Escape'){davyBattleClose();return}
+    if(st.phase!=='playing'||st.clash)return;
+    if(ev.key==='y'||ev.key==='Y')davyBattleChoose('yes');
+    else if(ev.key==='m'||ev.key==='M')davyBattleChoose('maybe');
+    else if(ev.key==='n'||ev.key==='N')davyBattleChoose('no');
   });
 }
 function renderBadges(badges){
@@ -6923,7 +7376,6 @@ function renderOverallScoreControls(){
           +'<summary>Lists in '+esc(c.name)+' <span class="muted">('+on+' of '+lists.length+' on)</span></summary>'
           +lists.map(function(x){
             var over=prefs.scoreListOverrides&&prefs.scoreListOverrides[x.u.id];
-            var isOverride=!!(over&&typeof over[c.id]==='boolean');
             return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-list="'+esc(x.u.id)+'" data-score-list-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id,x.u.id)?'checked':'')+'> <span>Include in score: '+esc(x.u.name)+' <span class="muted">\u00b7 '+x.counts[c.id]+' '+esc(c.name)+' items'+(isOverride?' \u00b7 this list only':'')+'</span></span></label>';
           }).join('')
           +'</details>'
@@ -7234,6 +7686,218 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
     }catch(err){return false}
   }
   window.playDavyTheme=playDavyTheme;
+  /* ---- Davy Battle arena music: upbeat chiptune RPG battle loop ----
+     100% synthesized via WebAudio (no audio files): encounter intro
+     flourish + seamless looping 32-step heroic lead, harmony, galloping
+     octave bass, and synthesized kick/snare/hi-hat percussion, plus
+     win / tie / defeat end jingles. */
+  var battleMusic={active:false,timer:null,nodes:[],noiseBuf:null};
+  function stopDavyBattleMusic(){
+    battleMusic.active=false;
+    if(battleMusic.timer){clearTimeout(battleMusic.timer);battleMusic.timer=null}
+    battleMusic.nodes.forEach(function(n){try{n.stop()}catch(err){}});
+    battleMusic.nodes=[];
+  }
+  function battleNoiseBuffer(ctx){
+    if(battleMusic.noiseBuf&&battleMusic.noiseBuf.sampleRate===ctx.sampleRate)return battleMusic.noiseBuf;
+    var len=Math.floor(ctx.sampleRate*0.12),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+    battleMusic.noiseBuf=buf;return buf;
+  }
+  function startDavyBattleMusic(){
+    if(!isSoundOn())return false;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return false;
+      if(!audioCtx)audioCtx=new AC();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      stopDavyTheme();
+      stopDavyBattleMusic();
+      battleMusic.active=true;
+      var ctx=audioCtx,step=0.145; /* ~103 BPM 16th-drive / 207 eighth-note RPG battle pace */
+      var master=ctx.createGain();
+      master.gain.value=0.11;master.connect(ctx.destination);
+      function tone(freq,at,dur,wave,vol){
+        if(!freq)return;
+        var o=ctx.createOscillator(),g=ctx.createGain();
+        o.type=wave;o.frequency.setValueAtTime(freq,at);
+        g.gain.setValueAtTime(0.0001,at);
+        g.gain.linearRampToValueAtTime(vol,at+0.01);
+        g.gain.exponentialRampToValueAtTime(0.001,at+dur);
+        o.connect(g);g.connect(master);
+        o.start(at);o.stop(at+dur+0.03);
+        battleMusic.nodes.push(o);
+      }
+      function kick(at){
+        var o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='sine';
+        o.frequency.setValueAtTime(150,at);
+        o.frequency.exponentialRampToValueAtTime(42,at+0.09);
+        g.gain.setValueAtTime(0.75,at);
+        g.gain.exponentialRampToValueAtTime(0.001,at+0.11);
+        o.connect(g);g.connect(master);
+        o.start(at);o.stop(at+0.12);
+        battleMusic.nodes.push(o);
+      }
+      function snare(at,vol){
+        var src=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),g=ctx.createGain();
+        src.buffer=battleNoiseBuffer(ctx);
+        flt.type='highpass';flt.frequency.value=1600;
+        g.gain.setValueAtTime(vol||0.28,at);
+        g.gain.exponentialRampToValueAtTime(0.001,at+0.075);
+        src.connect(flt);flt.connect(g);g.connect(master);
+        src.start(at);src.stop(at+0.085);
+        battleMusic.nodes.push(src);
+      }
+      /* Encounter intro flourish (rapid rising chiptune arpeggio, 8 steps) */
+      var introLead=[330,392,494,659,587,659,784,988];
+      var introBass=[165,196,247,330,294,330,392,494];
+      var t0=ctx.currentTime+0.03;
+      introLead.forEach(function(f,i){
+        tone(f,t0+i*0.075,0.09,'square',0.5);
+        tone(introBass[i],t0+i*0.075,0.09,'triangle',0.4);
+      });
+      /* 32-step heroic arena loop (E minor -> G major -> C/D -> B7 lift) */
+      var lead=[
+        659,0,659,784, 659,587,494,587, 659,784,880,784, 659,587,659,0,
+        784,0,784,880, 988,880,784,659, 587,659,784,659, 587,494,587,659
+      ];
+      var harm=[
+        494,0,494,587, 494,440,392,440, 494,587,659,587, 494,440,494,0,
+        587,0,587,659, 784,659,587,494, 440,494,587,494, 440,392,440,494
+      ];
+      var bass=[
+        165,330,165,330, 165,330,196,330, 131,262,131,262, 147,294,147,294,
+        196,392,196,392, 196,392,165,330, 131,262,147,294, 123,247,147,294
+      ];
+      var loopDur=lead.length*step;
+      function scheduleLoop(startAt){
+        if(!battleMusic.active)return;
+        /* Prune finished node references so array stays small on long battles */
+        if(battleMusic.nodes.length>180)battleMusic.nodes=battleMusic.nodes.slice(-90);
+        for(var i=0;i<lead.length;i++){
+          var at=startAt+i*step;
+          if(lead[i])tone(lead[i],at,step*1.15,'square',0.44);
+          if(harm[i]&&i%2===0)tone(harm[i],at,step*1.3,'triangle',0.26);
+          if(bass[i])tone(bass[i],at,step*0.85,'sawtooth',0.28);
+          if(i%4===0)kick(at);
+          else if(i%4===2)snare(at,0.28);
+          else snare(at,0.08);
+        }
+        var nextAt=startAt+loopDur;
+        var waitMs=Math.max(50,Math.round((nextAt-ctx.currentTime-0.18)*1000));
+        battleMusic.timer=setTimeout(function(){scheduleLoop(nextAt)},waitMs);
+      }
+      scheduleLoop(t0+introLead.length*0.075+0.05);
+      return true;
+    }catch(err){return false}
+  }
+  function playDavyBattleEndJingle(result){
+    if(!isSoundOn())return false;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return false;
+      if(!audioCtx)audioCtx=new AC();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      stopDavyBattleMusic();
+      var ctx=audioCtx,t=ctx.currentTime+0.03;
+      var master=ctx.createGain();
+      master.gain.value=0.14;master.connect(ctx.destination);
+      function n(freq,at,dur,wave,vol){
+        var o=ctx.createOscillator(),g=ctx.createGain();
+        o.type=wave||'square';o.frequency.value=freq;
+        g.gain.setValueAtTime(0.0001,at);
+        g.gain.linearRampToValueAtTime(vol||0.5,at+0.01);
+        g.gain.exponentialRampToValueAtTime(0.001,at+dur);
+        o.connect(g);g.connect(master);
+        o.start(at);o.stop(at+dur+0.04);
+      }
+      if(result==='win'){
+        /* Classic triumphant RPG victory fanfare */
+        [[523,0,.12],[523,.13,.12],[523,.26,.12],[523,.39,.28],[415,.68,.28],[466,.97,.28],[523,1.26,.2],[466,1.47,.12],[523,1.6,.55]].forEach(function(p){
+          n(p[0],t+p[1],p[2],'square',0.48);n(p[0]/2,t+p[1],p[2],'triangle',0.35);
+        });
+        n(659,t+1.6,0.55,'triangle',0.35);n(784,t+1.6,0.55,'triangle',0.35);
+      }else if(result==='tie'){
+        /* Playful draw cadence */
+        [[523,0,.14],[659,.16,.14],[587,.32,.14],[659,.48,.38]].forEach(function(p){
+          n(p[0],t+p[1],p[2],'triangle',0.5);
+        });
+      }else{
+        /* Gentle retro defeat cadence */
+        [[494,0,.2],[466,.22,.2],[440,.44,.2],[392,.66,.52]].forEach(function(p){
+          n(p[0],t+p[1],p[2],'triangle',0.5);
+        });
+      }
+      return true;
+    }catch(err){return false}
+  }
+  function playDavyBattleSfx(kind){
+    if(!isSoundOn())return false;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return false;
+      if(!audioCtx)audioCtx=new AC();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      var ctx=audioCtx,t=ctx.currentTime+0.005;
+      var master=ctx.createGain();
+      master.gain.value=0.18;master.connect(ctx.destination);
+      function blip(f1,f2,at,dur,wave,vol){
+        var o=ctx.createOscillator(),g=ctx.createGain();
+        o.type=wave||'square';
+        o.frequency.setValueAtTime(f1,at);
+        if(f2&&f2!==f1)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),at+dur);
+        g.gain.setValueAtTime(0.0001,at);
+        g.gain.linearRampToValueAtTime(vol||0.5,at+0.008);
+        g.gain.exponentialRampToValueAtTime(0.001,at+dur);
+        o.connect(g);g.connect(master);
+        o.start(at);o.stop(at+dur+0.02);
+      }
+      function burst(at,dur,freq,vol){
+        var src=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),g=ctx.createGain();
+        src.buffer=battleNoiseBuffer(ctx);
+        flt.type='bandpass';flt.frequency.value=freq||1200;
+        g.gain.setValueAtTime(vol||0.4,at);
+        g.gain.exponentialRampToValueAtTime(0.001,at+dur);
+        src.connect(flt);flt.connect(g);g.connect(master);
+        src.start(at);src.stop(at+dur+0.02);
+      }
+      if(kind==='yes'){
+        /* Heroic super-effective hit + sparkling recruit chime */
+        burst(t,0.07,2200,0.45);
+        blip(523,659,t,0.08,'square',0.5);
+        blip(659,784,t+0.08,0.09,'square',0.52);
+        blip(1047,1047,t+0.17,0.18,'triangle',0.6);
+      }else if(kind==='maybe'){
+        /* Bouncy clash / stalemate clang-boing */
+        burst(t,0.05,1500,0.28);
+        blip(440,330,t,0.1,'triangle',0.5);
+        blip(392,466,t+0.1,0.14,'triangle',0.45);
+      }else if(kind==='no'){
+        /* Retro damage thump when challenger pushes Davy back */
+        burst(t,0.09,500,0.45);
+        blip(210,72,t,0.16,'sawtooth',0.55);
+        blip(130,60,t+0.09,0.14,'square',0.38);
+      }else if(kind==='appear'){
+        /* Bubbly encounter pop when a new sea creature swims up */
+        blip(280,560,t,0.07,'sine',0.42);
+        blip(420,760,t+0.065,0.08,'sine',0.42);
+      }else if(kind==='pick'){
+        /* Bright confirm fanfare when choosing a next item */
+        blip(587,587,t,0.08,'square',0.45);
+        blip(880,1175,t+0.08,0.2,'triangle',0.55);
+      }else if(kind==='snooze'){
+        /* Soft descending bubble sleep sound */
+        blip(523,392,t,0.12,'sine',0.4);
+        blip(392,262,t+0.12,0.18,'sine',0.38);
+      }
+      return true;
+    }catch(err){return false}
+  }
+  window.startDavyBattleMusic=startDavyBattleMusic;
+  window.stopDavyBattleMusic=stopDavyBattleMusic;
+  window.playDavyBattleEndJingle=playDavyBattleEndJingle;
+  window.playDavyBattleSfx=playDavyBattleSfx;
   /* Level-up ding: one bright bell strike with harmonics, synthesized
      like every other Davy sound. Respects the Tap sound toggle (and
      the animations toggle, via isSoundOn). Called from the checkbox
