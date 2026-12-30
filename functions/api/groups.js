@@ -45,6 +45,21 @@ function progressKeys(progressObj) {
 function placeholders(n) {
   return Array(n).fill('?').join(',');
 }
+function dbErrorResponse(err) {
+  const msg = String((err && err.message) || err || '');
+  if (/no such (table|column)|ON CONFLICT clause does not match|has no column named/i.test(msg)) {
+    return json(500, {
+      ok: false,
+      code: 'db_schema_mismatch',
+      error: 'Groups database schema is out of date. Run the D1 groups migration and try again.'
+    });
+  }
+  return json(500, {
+    ok: false,
+    code: 'db_error',
+    error: 'Groups database error - please try again.'
+  });
+}
 
 async function deleteGroupCascade(db, groupId) {
   await db.batch([
@@ -105,6 +120,7 @@ export async function onRequestGet({ env, request }) {
 
   const me = await userFileId(u.sub);
 
+  try {
   const myRows = (await env.DB.prepare(
     `SELECT g.id, g.name, g.visibility, g.join_mode, g.owner_user_id, g.invite_code, g.created_at, g.updated_at, gm.role
      FROM groups g
@@ -241,6 +257,9 @@ export async function onRequestGet({ env, request }) {
   }));
 
   return json(200, { ok: true, me, myGroups, pendingGroups, publicGroups });
+  } catch (err) {
+    return dbErrorResponse(err);
+  }
 }
 
 export async function onRequestPost({ env, request }) {
@@ -262,6 +281,7 @@ export async function onRequestPost({ env, request }) {
   }
   const now = new Date().toISOString();
 
+  try {
   if (body.action === 'create') {
     const name = cleanName(body.name);
     if (!name) return json(400, { ok: false, error: 'Group name is required (1-80 characters).' });
@@ -432,6 +452,9 @@ export async function onRequestPost({ env, request }) {
   }
 
   return json(400, { ok: false, error: 'unknown action' });
+  } catch (err) {
+    return dbErrorResponse(err);
+  }
 }
 
 export async function onRequest() {

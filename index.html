@@ -4366,7 +4366,7 @@ function refreshGroups(){
   }
   groupState.loading=true;groupState.error='';
   return fetch('/api/groups',{headers:{accept:'application/json'}})
-    .then(function(r){return r.json().then(function(d){return {ok:r.ok,status:r.status,d:d}})})
+    .then(function(r){return r.text().then(function(t){var d=null;try{d=JSON.parse(t)}catch(e){}return {ok:r.ok,status:r.status,d:d}})})
     .then(function(res){
       groupState.loading=false;
       if(res.ok&&res.d&&res.d.ok){
@@ -4379,7 +4379,7 @@ function refreshGroups(){
       }else if(res.status===401){
         groupState.loaded=false;groupState.me=null;groupState.myGroups=[];groupState.pendingGroups=[];groupState.publicGroups=[];
       }else{
-        groupState.error=(res.d&&res.d.error)||'Could not load groups.';
+        groupState.error=(res.d&&res.d.error)||('Could not load groups (HTTP '+res.status+').');
       }
       renderAllGroupViews();
     })
@@ -4393,11 +4393,11 @@ function groupAction(payload,btn,okMessage){
   if(btn)btn.disabled=true;
   setGroupsMsg('Working…');
   return fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
-    .then(function(r){return r.json().then(function(d){return {ok:r.ok,status:r.status,d:d}})})
+    .then(function(r){return r.text().then(function(t){var d=null;try{d=JSON.parse(t)}catch(e){}return {ok:r.ok,status:r.status,d:d}})})
     .then(function(res){
       if(btn)btn.disabled=false;
       if(!res.ok||!res.d||!res.d.ok){
-        setGroupsMsg((res.d&&res.d.error)||'Action failed - please try again.');
+        setGroupsMsg((res.d&&res.d.error)||('Action failed (HTTP '+res.status+') - please try again.'));
         return res.d||{ok:false};
       }
       if(okMessage)setGroupsMsg(typeof okMessage==='function'?okMessage(res.d):okMessage);
@@ -4418,7 +4418,7 @@ function renderManageGroups(){
     return;
   }
   if(createBar)createBar.hidden=false;
-  if(groupState.error&&groupState.myGroups.length){
+  if(groupState.error&&!groupState.myGroups.length){
     el.innerHTML='<p class="muted">'+esc(groupState.error)+'</p><p><button type="button" class="btn" data-group-retry><span class="ms" aria-hidden="true">refresh</span> Retry</button></p>';
     return;
   }
@@ -6490,7 +6490,6 @@ document.getElementById('restore-backup').addEventListener('click',function(){
     msg.textContent='Local backup restored: '+n+' checked entries.';
   });
 });
-if(document.addEventListener)document.addEventListener('click',function(ev){if(ev.target.closest && ev.target.closest('[data-leave-all-groups]')){confirmDanger('Leave all groups?','Leave all '+groups.length+' group(s)? You can Request to Join again later.','Leave all',function(){groups.forEach(function(g){g.members=g.members.filter(function(k){return k!==profileId});g.leftAt=new Date().toISOString();if(g.serverId)fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave',groupId:g.serverId,profileId:profileId})}).catch(function(){})});saveGroups();renderGroups();renderMainGroups()})}});
 document.getElementById('restore-cloud-backup').addEventListener('click',function(){
   var msg=document.getElementById('p-cloud-msg');
   var bk=null;try{bk=JSON.parse(localStorage.getItem('progression-backup-before-profile-switch')||'null')}catch(e){}
