@@ -868,6 +868,21 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     assert(!html.includes(":root[data-theme='dark'] .dd-c") &&
       (html.match(/--game-g-soft:#7ee2a0/g)||[]).length===1,
       'Davy Drop tones are identical in light and dark themes');
+    // Glyph color: the dd-c tone class is the ONLY color source.
+    // A color:#fff on chipblock/mini (later in the stylesheet,
+    // same specificity) overrode the dark glyph on light tones,
+    // so the header chip star was white while its grid twin was
+    // dark. No block surface rule may set its own color.
+    for(const sel of ['.davy-block{','.davy-drop-chipblock{','.davy-drop-mini{']){
+      const start=html.indexOf(sel);
+      const rule=start===-1?'':html.slice(start,html.indexOf('}',start));
+      assert(start!==-1 && !/(^|;)color:/.test(rule),
+        `Davy Drop ${sel} sets no glyph color; dd-c tone class alone decides it`);
+    }
+    assert(html.includes("return '<span class=\"davy-drop-mini dd-c'+c._ddColor") &&
+      html.includes("'<span class=\"davy-block dd-c'+c._ddColor+'\" aria-hidden=\"true\">'+DAVY_BLOCK_SHAPES[c._ddShape].glyph+'</span>'") &&
+      html.includes("return '<span class=\"davy-drop-chipblock dd-c'+i+'\" aria-hidden=\"true\">'"),
+      'stack minis, finalists and deco chips use the same dd-c tone+glyph class as header and board');
   }
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
