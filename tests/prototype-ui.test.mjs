@@ -2175,29 +2175,32 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   // Free Play Games: under Progression scores, gold coin balance in section header, none on game card.
   assert(html.includes('function gamesScoresHtml') &&
          html.includes('Free Play Games') && !html.includes('Games &amp; Scores') &&
-         html.includes('No lists needed. Winning earns FP coins.') &&
+         html.includes('No lists needed.') && !html.includes('Winning earns FP coins') &&
          html.includes('data-free-play-open') &&
-         html.includes('Bubble Rivals &amp; Soda Alchemy') &&
+         html.includes('<h3>Soda Alchemy</h3>') && !html.includes('Bubble Rivals') &&
          html.includes("free-play/fizz-academy/index.html") &&
          !html.includes('<p>Soda alchemy</p>') &&
-         html.includes('Win a level: 50 FP + 10 per star. Daily cap 300 FP.') &&
+         html.includes('Win a round: 40, 50, then 60, +5 per star. Repeats half. Daily cap 300.') && !html.includes('Win a level:') &&
          html.includes('fpBalanceHtml(p,\'fp-balance-head\')') &&
          html.includes('.fp-coin{') && html.includes('#f2c14e'),
-    'Free Play Games header gold coin balance, Bubble Rivals title');
-  assert(html.includes('text-overflow:ellipsis') && html.includes('.btn-label{display:none}'),
-    'overlay header truncates title, icon-only buttons on phone');
+    'Free Play Games header gold coin balance, Soda Alchemy title');
+  assert(html.includes('<strong>Soda Alchemy</strong>') && !html.includes('btn-label') && html.includes('aria-label="Open game in new tab"'),
+    'single overlay bar Soda Alchemy, icon-only open/close');
+  assert(html.includes('btn fp-play-bubble') && html.includes('.fp-play-bubble{') && html.includes('#ff4fa3') && html.includes('.fp-play-bubble{width:40px;height:40px;') && html.includes('border:none;outline:none') && !html.includes('#18c8c0') && html.includes('aria-label="Play Soda Alchemy"') && !html.includes('play_arrow</span> Play'), 'card Play smaller pink bubble, no outline, triangle icon only');
   assert(!/coming soon|future ideas|more games|future games/i.test(html),
     'no references to games not made yet in UI copy');
   {
     const fizz = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
     assert(!/future levels|pressure panic|constellation bottles|backstage escape|valve duet|rhythm fizz|supporting cast \(future\)|costume unlocks/i.test(fizz),
       'embedded Fizz Academy has no unmade-game references');
+    assert(fizz.includes('.embedded header.nav{display:none}') && fizz.includes('window.self!==window.top'),
+      'embedded game hides its own header bar, single overlay bar');
   }
   assert(html.indexOf("data-profile-subtile=\"scores\"") > 0 &&
          html.indexOf('gamesScoresHtml(typeof prefs') > html.indexOf("data-profile-subtile=\"scores\"") &&
          html.indexOf('gamesScoresHtml(typeof prefs') < html.indexOf("subtileShown('categories')"),
     'Free Play Games sits under Progression scores, before Category subscores');
-  assert(html.includes('Open in new tab') && html.includes('fp-frame-fallback'),
+  assert(html.includes('Open game in new tab') && html.includes('fp-frame-fallback'),
     'game overlay has open-in-new-tab fallback if iframe fails');
   {
     const mw = readFileSync(new URL('../functions/_middleware.js', import.meta.url), 'utf8');
@@ -2274,42 +2277,45 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const h = new Function(html.slice(fpStart, fpEnd) + ';return {fpCoinsBalance,fpAwardCoins,fpAwardWinOnce,mergeFpCoins,fpCoinsHtml,fpBalanceHtml,gamesScoresHtml};')();
     const fp = {};
     let r = h.fpAwardCoins(fp, 1, 3, '2026-12-31');
-    assert.equal(r.awarded, 80, 'level win 50 + 3 stars x10');
-    assert.equal(fp.fpCoins, 80, 'balance stored in prefs');
+    assert.equal(r.awarded, 55, 'round 1 win 40 base + 3 stars x5');
+    assert.equal(fp.fpCoins, 55, 'balance stored in prefs');
+    r = h.fpAwardCoins(fp, 2, 2, '2026-12-31');
+    assert.equal(r.awarded, 60, 'round 2 win 50 base + 2 stars x5');
+    r = h.fpAwardCoins(fp, 3, 3, '2026-12-31');
+    assert.equal(r.awarded, 75, 'round 3 win 60 base + 3 stars x5');
+    assert.equal(fp.fpCoins, 190, 'full level of rounds with stars');
     r = h.fpAwardCoins(fp, 1, 3, '2026-12-31');
-    assert.equal(r.awarded, 40, 'same level same day repeat pays half');
+    assert.equal(r.awarded, 27, 'same round same day repeat pays half');
     assert.equal(r.repeat, true, 'repeat flagged');
-    r = h.fpAwardCoins(fp, 2, 3, '2026-12-31');
-    assert.equal(r.awarded, 80, 'different level pays full');
+    for (let i = 0; i < 30 && fp.fpCoins < 300; i++) h.fpAwardCoins(fp, (i % 3) + 1, 3, '2026-12-31');
+    assert.equal(fp.fpCoins, 300, 'daily cap 300 stops awards');
     r = h.fpAwardCoins(fp, 3, 3, '2026-12-31');
-    assert.equal(r.awarded, 80, 'third level pays full');
-    r = h.fpAwardCoins(fp, 3, 3, '2026-12-31');
-    assert.equal(r.awarded, 20, 'daily cap 300 trims award');
+    assert.equal(r.awarded, 0, 'at cap pays nothing');
     assert.equal(r.capped, true, 'capped flagged');
-    assert.equal(fp.fpCoins, 300, 'balance at daily cap total');
     r = h.fpAwardCoins(fp, 1, 0, '2027-01-01');
-    assert.equal(r.awarded, 50, 'new day pays again');
-    const merged = h.mergeFpCoins(fp, {fpCoins: 120, fpEarned: [{date:'2026-12-31',game:'fizz-academy',level:1,stars:3,coins:80}]});
-    assert.equal(merged.fpCoins, 350, 'sync merge keeps max balance, never lowers');
+    assert.equal(r.awarded, 40, 'new day pays base again, no stars no bonus');
+    const merged = h.mergeFpCoins(fp, {fpCoins: 120, fpEarned: [{date:'2026-12-31',game:'fizz-academy',level:1,round:1,stars:0,coins:20}]});
+    assert.equal(merged.fpCoins, 340, 'sync merge keeps max balance, never lowers');
     assert(merged.fpEarned.length >= fp.fpEarned.length, 'sync merge unions earned log');
     assert.equal(h.fpCoinsBalance({fpCoins:-5}), 0, 'bad balance floors at zero');
-    assert(h.fpCoinsHtml({fpCoins:1234}).includes('fp-coin') && h.fpCoinsHtml({fpCoins:1234}).includes('FP coins: 1,234'), 'profile summary gold coin FP balance');
+    assert(h.fpCoinsHtml({fpCoins:1234}).includes('fp-coin') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-label="FP coins: 1,234"') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-hidden="true">1,234<'), 'profile summary gold coin FP balance');
     {
       const gs = h.gamesScoresHtml({fpCoins: 80});
       const head = gs.slice(0, gs.indexOf('</summary>'));
       const card = gs.slice(gs.indexOf('free-play-card'));
-      assert(head.includes('fp-coin') && head.includes('FP coins: 80'), 'Free Play Games header shows gold coin balance');
+      assert(head.includes('fp-coin') && head.includes('aria-label="FP coins: 80"') && head.includes('aria-hidden="true">80<'), 'Free Play Games header shows gold coin balance');
       assert(!card.includes('fp-coin') && !card.includes('FP coins:'), 'game card tile shows no coins');
     }
-    assert(html.includes('id="fp-balance-overlay"') && html.slice(html.indexOf('free-play-bar'), html.indexOf('fp-balance-overlay')).includes('fp-coin'),
-      'overlay bar gold coin icon beside FP balance');
+    assert(html.includes('id="fp-balance-overlay" aria-hidden="true">0<') && html.slice(html.indexOf('free-play-bar'), html.indexOf('fp-balance-overlay')).includes('fp-coin'),
+      'overlay bar gold coin icon plus number only');
     // Win-event dedupe: postMessage + localStorage queue share one id.
     const fp2 = {};
-    const win = {id:'w1', type:'fizz-academy-win', level:1, stars:3};
-    assert.equal(h.fpAwardWinOnce(fp2, win, '2026-12-31').awarded, 80, 'win event awards once');
+    const win = {id:'w1', type:'fizz-academy-win', level:1, round:2, stars:3};
+    assert.equal(h.fpAwardWinOnce(fp2, win, '2026-12-31').awarded, 65, 'round win base plus star bonus awards once');
     assert.equal(h.fpAwardWinOnce(fp2, win, '2026-12-31'), null, 'same win id not double-counted');
-    assert.equal(fp2.fpCoins, 80, 'balance unchanged after duplicate win event');
-    assert.equal(h.fpAwardWinOnce(fp2, {id:'w2', level:1, stars:3}, '2026-12-31').awarded, 40, 'new win id same level pays repeat half');
+    assert.equal(fp2.fpCoins, 65, 'balance unchanged after duplicate win event');
+    assert.equal(h.fpAwardWinOnce(fp2, {id:'w2', level:1, round:2, stars:3}, '2026-12-31').awarded, 32, 'new win id same round pays repeat half');
+    assert.equal(h.fpAwardWinOnce(fp2, {id:'w3', level:1, round:1, stars:0}, '2026-12-31').awarded, 40, 'different round pays full');
   }
   assert(html.includes('prefs.fpCoins=0;prefs.fpEarned=[]'), 'reset clears FP coins');
   assert(html.includes('mergeFpCoins(_localFp,d.prefs)'), 'private sync merges FP coins');
@@ -2320,5 +2326,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const fizz2 = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
     assert(fizz2.includes('progression-fp-pending-wins') && fizz2.includes('postMessage(winMsg'),
       'embedded game queues win and postMessages with shared id');
+    assert(fizz2.includes('function reportRoundWin') && fizz2.includes('reportRoundWin(levelTier(level) + 1, roundStars, level)') && fizz2.includes('round: roundNumber') && fizz2.includes('gameLevel: gameLevel'),
+      'game reports each round win for FP coins, not only level end');
   }
 }
