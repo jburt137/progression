@@ -619,9 +619,19 @@
   .seq-slot{
     flex:1 1 0; min-width:0; max-width:46px; aspect-ratio:1;
     border-radius:50%; border:none; position:relative;
-    display:grid; place-items:center; font-family:"Baloo 2"; font-weight:800; font-size:1.05rem;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; line-height:1;
     background:var(--card2); color:var(--muted); transition:transform .15s, background .15s;
   }
+  /* Easy mode slot: the ingredient's icon (matching its button) over
+     its hotkey on desktop, or its short label on touch. Hard mode
+     slots show the short label alone: no icon, no hotkey. */
+  .slot-icon{font-size:1rem; line-height:1.08}
+  .slot-sub{font-size:.66rem; line-height:1.05; font-weight:800}
+  .seq-slots.many .slot-icon{font-size:.88rem}
+  .seq-slots.many .slot-sub{font-size:.6rem}
+  .seq-slots.xmany .slot-icon{font-size:.76rem}
+  .seq-slots.xmany .slot-sub{font-size:.54rem}
   /* required taps are the outline itself: one arc segment per tap
      (2 segments = tap twice, 3 = thick pour), gold once poured.
      --ring is a conic-gradient built by tapRing(); the mask cuts it
@@ -750,9 +760,14 @@
     position:relative; border:2px solid var(--edge); border-radius:10px;
     background:var(--ing,var(--card)); color:var(--ing-ink,var(--ink));
     padding:5px 4px; min-height:36px; box-shadow:0 2px 0 var(--edge); font-weight:800;
-    display:flex; align-items:center; justify-content:center; text-align:center;
+    display:flex; align-items:center; justify-content:center; text-align:center; gap:5px;
     transition:transform .08s, box-shadow .08s, opacity .15s; touch-action:manipulation;
   }
+  /* every ingredient gets its own small icon, so similar colors
+     (cola / coconut / peach / root beer) are told apart at a glance;
+     the same icon appears in the recipe in Easy mode */
+  .ingredient .ing-icon{font-size:.95rem; line-height:1; flex:none}
+  .ingredient .ing-name{min-width:0}
   .ingredient:active{transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
   .ingredient .ing-name{font-size:.78rem; line-height:1.05}
   .ingredient .ing-name.long-name{font-size:.68rem; line-height:1.02}
@@ -762,12 +777,26 @@
   .ingredient.wrong{animation:ingWrong .45s ease; border-color:#d90429; background:#ffe3e3}
   @keyframes ingWrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
   .ingredient.flash-next{outline:4px solid var(--gold); outline-offset:2px; animation:slotPulse .5s ease-in-out 3}
-  /* hotkey next to the name, e.g. Strawberry (1) / Bubble Vent (Z).
+  /* hotkey next to the name, e.g. Strawberry (S) / Bubble Vent (1).
      Only where a keyboard makes sense: a fine pointer that can hover
      (desktop/laptop). Phones and touch tablets (coarse pointer, no
      hover) hide the tags, the boost key list, the keyboard help and
-     the Hotkeys buttons (home screen and in-game). */
+     the Hotkeys buttons (home and in-game). The Easy/Hard toggle
+     stays: Hard also hides the recipe icons, which matters on touch. */
   .hotkey-tag{opacity:.78; font-size:.92em; white-space:nowrap}
+  /* Easy / Hard mode: Easy shows icons and hotkeys in the recipe
+     slots, Hard shows neither there (see updateSlots). */
+  .mode-toggle{display:inline-flex; gap:3px; padding:3px; flex:none;
+    border:2.5px solid var(--edge); border-radius:999px; background:var(--inset);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.45), 0 3px 0 var(--edge)}
+  .mode-btn{border:none; background:transparent; color:var(--muted);
+    font-family:"Baloo 2"; font-weight:800; font-size:.9rem; line-height:1;
+    text-transform:uppercase; letter-spacing:.04em;
+    padding:7px 15px; min-height:34px; border-radius:999px}
+  .mode-btn.active{color:#fff; text-shadow:0 1px 0 rgba(120,0,60,.55);
+    background:linear-gradient(180deg,#ff9fd0 0%,#ff4fa8 52%,#e0218a 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.25)}
+  .mode-toggle.compact .mode-btn{font-size:.72rem; padding:4px 9px; min-height:28px}
   @media (hover:none), (pointer:coarse){
     .hotkey-tag,.keys-note,.keyboard-help,
     #hotkeysBtnHome,#hotkeysBtnGame{display:none}
@@ -792,9 +821,12 @@
     .seq-slots.many .seq-arrow{font-size:.58rem}
     .seq-slots.xmany .seq-arrow{font-size:.5rem}
     .ingredients{gap:5px}
-    .ingredient{padding:4px 2px; min-height:34px; border-radius:9px}
-    .ingredient .ing-name{font-size:.66rem}
-    .ingredient .ing-name.long-name{font-size:.6rem}
+    .ingredient{padding:4px 2px; min-height:34px; border-radius:9px; gap:2px}
+    .ingredient .ing-icon{font-size:.75rem}
+    .ingredient .ing-name{font-size:.57rem}
+    .ingredient .ing-name.long-name{font-size:.53rem}
+    .seq-slots.many .slot-icon{font-size:.8rem}
+    .seq-slots.xmany .slot-icon{font-size:.66rem}
     .battle-help{font-size:.82rem; margin-top:8px}
   }
 
@@ -1010,8 +1042,22 @@
   .duel-top{gap:22px; padding:12px 16px 0}
   .duel-meter .m-label{align-items:center; gap:10px; font-size:.78rem}
   .duel-meter .m-label>span:first-child{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* names are big colored plates at the outer edges; the brew count
+     is a smaller, muted, lowercase pill toward the middle, so the
+     two never read as one line of text */
+  .duel-meter .m-name{font-size:1.02rem; letter-spacing:.12em; line-height:1;
+    padding:4px 11px; border-radius:999px; border:2px solid var(--edge);
+    text-shadow:0 2px 0 rgba(4,26,40,.65)}
+  .duel-meter .m-name.finn{color:#04323a;
+    background:linear-gradient(180deg,#7ff5ea,#1fd8d2);
+    box-shadow:0 0 12px rgba(31,216,210,.55), inset 0 2px 0 rgba(255,255,255,.6)}
+  .duel-meter .m-name.cosmos{color:#fff;
+    background:linear-gradient(180deg,#ff9fd0,#e0218a);
+    box-shadow:0 0 12px rgba(255,79,168,.55), inset 0 2px 0 rgba(255,255,255,.5)}
+  .duel-meter.cosmos .m-label{flex-direction:row-reverse}
   #finnBrewNum,#cosmosBrewNum{flex:none; min-width:84px; text-align:center; white-space:nowrap;
-    font-size:.76rem; letter-spacing:.04em; padding:2px 10px; border-radius:999px;
+    font-size:.7rem; font-weight:700; letter-spacing:.02em; text-transform:none;
+    color:#a9cdd8; padding:2px 10px; border-radius:999px;
     background:rgba(6,35,54,.82); border:2px solid rgba(174,240,244,.4);
     box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
   .duel-meter .m-track{position:relative; height:17px; margin-top:5px; border-radius:999px;
@@ -1073,7 +1119,8 @@
     .face-cut .face-name{border-radius:0 0 15px 15px}
     .duel-top{gap:12px; padding:10px 10px 0}
     .duel-meter .m-label{font-size:.64rem; gap:6px}
-    #finnBrewNum,#cosmosBrewNum{min-width:72px; font-size:.66rem; padding:2px 7px}
+    .duel-meter .m-name{font-size:.64rem; letter-spacing:.05em; padding:3px 6px}
+    #finnBrewNum,#cosmosBrewNum{min-width:52px; font-size:.58rem; padding:2px 5px}
     .duel-meter .m-track{height:15px}
     .pressure-wrap{padding:12px 10px 12px}
     .pressure-label{font-size:.74rem; gap:10px}
@@ -1110,6 +1157,7 @@
     border-radius:11px; padding:5px 6px 5px 10px}
   .hotkey-dot{width:16px; height:16px; border-radius:50%; flex:none;
     border:2px solid var(--edge); background:var(--dot,#8ff5ee)}
+  .hotkey-icon{font-size:1rem; line-height:1; flex:none}
   .hotkey-name{flex:1; min-width:0; font-weight:800; font-size:.92rem;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .hotkey-key{
@@ -1165,12 +1213,17 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
           <button type="button" class="btn play-icon" id="playBtn" aria-label="Play the game" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
           <button type="button" class="btn" id="startBtn">▶ Start the story</button>
           <button type="button" class="btn" id="hotkeysBtnHome" aria-haspopup="dialog">⌨ Hotkeys</button>
+          <span class="mode-toggle" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
+            <button type="button" class="mode-btn active" data-mode="easy" aria-pressed="true" title="Easy: icons and hotkeys shown in the recipe">Easy</button>
+            <button type="button" class="mode-btn" data-mode="hard" aria-pressed="false" title="Hard: no icons or hotkeys in the recipe">Hard</button>
+          </span>
         </div>
         <div class="howto">
           <span class="chip"><b>9 levels</b> · calm start, meltdown finale</span>
           <span class="chip"><b>Easy taps</b> · many single taps, thick pours later</span>
           <span class="chip"><b>Manga story</b> · before &amp; after the game</span>
           <span class="chip"><b>Game boosts</b> · spend coins on special powers</span>
+          <span class="chip"><b>Easy / Hard</b> · Easy shows icons + hotkeys in the recipe</span>
         </div>
       </div>
     </div>
@@ -1252,7 +1305,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
     </div>
     <p class="hotkey-status" id="hotkeyStatus" aria-live="polite"></p>
     <div class="hotkey-list" id="hotkeyList"></div>
-    <p class="hotkey-note">Picking a key that is already used swaps the two. Backspace unbinds, Esc cancels. Keys follow the flavor, even when the shelf scrambles. Kept for this visit.</p>
+    <p class="hotkey-note">Defaults match the name where possible: Watermelon W, Lemon L, Pickle K (picKle), Pineapple N, Cream Soda Z for the fizz. Boosts are 1, 2, 3 and F for Fizz Shield; hint H, taunt T. Picking a key that is already used swaps the two. Backspace unbinds, Esc cancels. Keys follow the flavor, even when the shelf scrambles. Kept for this visit.</p>
     <div class="hotkey-foot">
       <button type="button" class="btn small" id="hotkeyResetBtn">Reset defaults</button>
       <span class="spacer"></span>
@@ -2007,9 +2060,9 @@ function levelComplete(levelId, stars, headline, detail) {
       <h3>${headline}</h3>
       <p style="color:var(--muted);font-weight:700;margin:8px auto 16px;max-width:520px">${detail}</p>
       <div class="cta-row" style="justify-content:center">
-        <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga</button>
-        <button type="button" class="btn" id="winReplayBtn">↻ Replay final level</button>
-        <button type="button" class="btn" id="winHomeBtn">Home</button>
+        <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga <span class="hotkey-tag" aria-hidden="true">(Enter)</span></button>
+        <button type="button" class="btn" id="winReplayBtn">↻ Replay final level <span class="hotkey-tag" aria-hidden="true">(Backspace)</span></button>
+        <button type="button" class="btn" id="winHomeBtn">Home <span class="hotkey-tag" aria-hidden="true">(Esc)</span></button>
       </div>
     </div>`;
   celebrate($("#winCard"));
@@ -2063,8 +2116,26 @@ const ADDINS = [
 ];
 const ALL_INGREDIENTS = FLAVORS.concat(ADDINS);
 const flavorById = id => ALL_INGREDIENTS.find(f => f.id === id);
+/* One small icon per ingredient, shown on its button and matched in
+   the recipe in Easy mode, so similar colors (cola, coconut, peach,
+   root beer, the pinks and greens) are unique at a glance. */
+const INGREDIENT_ICONS = {
+  strawberry: "🍓", lemon: "🍋", grape: "🍇", mint: "🌿", cola: "🥤",
+  cream: "🍦", lime: "🍋‍🟩", acv: "🍎", coconut: "🥥", cherry: "🍒",
+  vanilla: "🌼", pickle: "🥒", orange: "🍊", blueraspberry: "🫐",
+  cottoncandy: "🍭", rootbeer: "🍺", pineapple: "🍍", peach: "🍑",
+  watermelon: "🍉", ice: "🧊",
+};
+const iconFor = id => INGREDIENT_ICONS[id] || "";
 const isAddin = id => ADDINS.some(f => f.id === id);
-const SHELF_KEYS = "1234567890qweryuiopa"; // default hotkeys, one per ingredient in ALL_INGREDIENTS order (remappable, see HOTKEY_ACTIONS)
+/* Default hotkeys in ALL_INGREDIENTS order, matching the name where
+   possible: first letter for Strawberry S, Lemon L, Grape G, Mint M,
+   Cola C, Apple A, Vanilla V, Orange O, Blue Raspberry B, Root Beer R,
+   Peach P, Watermelon W, Ice I; a distinctive in-name letter where the
+   first is taken (Lime E, Coconut U, Cherry Y, Pickle K, Cotton Candy
+   D, Pineapple N); Cream Soda Z for the fizz, since C and S are taken.
+   Remappable, see HOTKEY_ACTIONS. */
+const SHELF_KEYS = "slgmczeauyvkobdrnpwi";
 const tapsFor = id => Math.min((flavorById(id) || {}).taps || 1,
   (l1 && l1.cfg) ? l1.cfg.maxTaps : 2);
 const tapPhrase = taps => taps === 1 ? "tap once" : "tap " + taps + " times";
@@ -2899,24 +2970,29 @@ function renderSpecials() {
    coins from the top-bar purse and then recharges, so they are a
    rescue button, not a replacement for brewing. Fizz Shield is a
    held charge instead: it stays up until it eats one wrong pick. */
+/* Boost keys: B, S and G belong to Blue Raspberry, Strawberry and
+   Grape, so Bubble Vent, Star Stun and Glove Surge take 1, 2, 3 in
+   tray order; Fizz Shield gets F. */
 const BOOSTS = [
-  { id: "vent",   name: "Bubble Vent", effect: "Pressure −30",      cost: 15, cooldown: 12, key: "z" },
-  { id: "stun",   name: "Star Stun",   effect: "Cosmos stops 6s",   cost: 20, cooldown: 15, key: "x" },
-  { id: "surge",  name: "Glove Surge", effect: "Auto-pour next",    cost: 25, cooldown: 10, key: "c" },
-  { id: "shield", name: "Fizz Shield", effect: "Blocks 1 mistake",  cost: 20, cooldown: 0,  key: "v" },
+  { id: "vent",   name: "Bubble Vent", effect: "Pressure −30",      cost: 15, cooldown: 12, key: "1" },
+  { id: "stun",   name: "Star Stun",   effect: "Cosmos stops 6s",   cost: 20, cooldown: 15, key: "2" },
+  { id: "surge",  name: "Glove Surge", effect: "Auto-pour next",    cost: 25, cooldown: 10, key: "3" },
+  { id: "shield", name: "Fizz Shield", effect: "Blocks 1 mistake",  cost: 20, cooldown: 0,  key: "f" },
 ];
 
 /* ----- hotkey mapping: every flavor, every boost, hint + taunt -----
    One settings panel, opened from the home screen (pre-game) or the
    ⌨ button in the recipe card (in-game, where it pauses pressure,
    Cosmos and the combo clock). Keys bind to the FLAVOR, not the
-   shelf slot, so a scrambled shelf keeps your mapping. Defaults are
-   the original layout: shelf order 1-0 q w e r y u i o p a, boosts
-   Z X C V, hint H, taunt T. Kept in memory for this visit, like the
-   rest of the game's progress. */
+   shelf slot, so a scrambled shelf keeps your mapping. Defaults
+   match the item name where possible (see SHELF_KEYS and BOOSTS),
+   hint H, taunt T. Easy mode shows these keys in the recipe slots;
+   Hard mode shows ingredient labels there instead (difficultyMode
+   below). Kept in memory for this visit, like the rest of the
+   game's progress. */
 const BOOST_DOT = { vent: "#0e9594", stun: "#6d28c9", surge: "#e0218a", shield: "#ffc53d" };
 const HOTKEY_ACTIONS = ALL_INGREDIENTS.map((f, i) => ({
-    id: "ing-" + f.id, label: f.name, color: f.color, def: SHELF_KEYS[i],
+    id: "ing-" + f.id, label: f.name, color: f.color, icon: iconFor(f.id), def: SHELF_KEYS[i],
     group: isAddin(f.id) ? "Specialty flavors" : "Main flavors",
   })).concat(
   BOOSTS.map(b => ({ id: "boost-" + b.id, label: b.name, color: BOOST_DOT[b.id], def: b.key, group: "Game boosts" })),
@@ -2930,6 +3006,33 @@ const hotkeyDefaults = () => {
   return m;
 };
 let hotkeyMap = hotkeyDefaults();
+/* Easy / Hard mode: Easy shows each ingredient's icon in the recipe
+   slots, plus its hotkey there on desktop/keyboard (see
+   updateSlots). Hard shows neither icon nor hotkey in the recipe,
+   only the short label; hotkeys still work and their tags stay on
+   the ingredient, boost and face names. Kept for this visit. */
+let difficultyMode = "easy";
+const hasKeyboardPointer = () => !!(window.matchMedia &&
+  window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+function syncModeButtons() {
+  $$(".mode-btn").forEach(btn => {
+    const on = btn.dataset.mode === difficultyMode;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function setDifficultyMode(mode) {
+  if (mode !== "easy" && mode !== "hard") return;
+  difficultyMode = mode;
+  syncModeButtons();
+  sfx.pick();
+  if (l1 && l1.recipe && !$("#view-game").classList.contains("hidden")) updateSlots();
+}
+function bindModeButtons(root) {
+  $$(".mode-btn", root).forEach(btn =>
+    btn.addEventListener("click", () => setDifficultyMode(btn.dataset.mode)));
+  syncModeButtons();
+}
 let hotkeysOpen = false, hotkeyListening = null;
 let hotkeyReturnFocus = null, hotkeysOpenedAt = 0;
 function hotkeyLabel(key) {
@@ -2966,6 +3069,7 @@ function renderHotkeyList() {
     const key = hotkeyMap[a.id], listening = hotkeyListening === a.id;
     html += `<div class="hotkey-row">
       <span class="hotkey-dot" style="--dot:${a.color}" aria-hidden="true"></span>
+      ${a.icon ? `<span class="hotkey-icon" aria-hidden="true">${a.icon}</span>` : ""}
       <span class="hotkey-name">${a.label}</span>
       <button type="button" class="hotkey-key${listening ? " listening" : key ? "" : " unbound"}"
         data-hotkey="${a.id}"
@@ -2994,7 +3098,7 @@ function applyHotkeyUi() {
     BOOSTS.map(b => hotkeyLabelHtml(hotkeyMap["boost-" + b.id])).join(" ") + "</span>";
   if (l1 && !$("#view-game").classList.contains("hidden")) {
     renderBoosts();
-    if (l1.recipe) renderShelf();
+    if (l1.recipe) { renderShelf(); updateSlots(); }
     const finn = $("#face-finn"), cosmos = $("#face-cosmos");
     if (finn) {
       finn.title = "Tap for a hint" + (hotkeyMap.hint ? " (key " + hotkeyLabel(hotkeyMap.hint) + ")" : "");
@@ -3094,6 +3198,7 @@ document.addEventListener("keydown", e => {
   }
 }, true);
 $("#hotkeysBtnHome").addEventListener("click", e => openHotkeys(e.currentTarget));
+bindModeButtons(document); // home Easy/Hard toggle; the in-game one binds in initLevel1
 $("#hotkeyDoneBtn").addEventListener("click", closeHotkeys);
 $("#hotkeyCloseBtn").addEventListener("click", closeHotkeys);
 $("#hotkeyResetBtn").addEventListener("click", () => {
@@ -3436,12 +3541,12 @@ function initLevel1(gameLevel, carry) {
       <div class="duel-alarm" id="duelAlarm"></div>
       <div class="duel-flash" id="duelFlash"></div>
       <div class="duel-top">
-        <div class="duel-meter">
-          <div class="m-label"><span>Finnegan</span><span id="finnBrewNum">0 / 2 brews</span></div>
+        <div class="duel-meter finn">
+          <div class="m-label"><span class="m-name finn">★ Finnegan</span><span id="finnBrewNum">0 / 2 brews</span></div>
           <div class="m-track"><div class="m-fill nerve" id="finnBrewFill" style="width:0%"></div></div>
         </div>
-        <div class="duel-meter">
-          <div class="m-label"><span>Cosmos</span><span id="cosmosBrewNum">0 / 2 brews</span></div>
+        <div class="duel-meter cosmos">
+          <div class="m-label"><span class="m-name cosmos">Cosmos ✦</span><span id="cosmosBrewNum">0 / 2 brews</span></div>
           <div class="m-track"><div class="m-fill composure" id="cosmosBrewFill" style="width:0%"></div></div>
         </div>
       </div>
@@ -3476,6 +3581,10 @@ function initLevel1(gameLevel, carry) {
           <div class="recipe-name" id="recipeName">Brew!</div>
           <div class="recipe-sub" id="recipeSub"></div>
         </div>
+        <span class="mode-toggle compact" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
+          <button type="button" class="mode-btn" data-mode="easy" aria-pressed="true" title="Easy: icons and hotkeys shown in the recipe">Easy</button>
+          <button type="button" class="mode-btn" data-mode="hard" aria-pressed="false" title="Hard: no icons or hotkeys in the recipe">Hard</button>
+        </span>
         <button type="button" class="restart-btn" id="hotkeysBtnGame" aria-haspopup="dialog" aria-label="Hotkey settings, pauses the game" title="Hotkeys (pauses the game)">⌨</button>
         <button type="button" class="restart-btn" id="restartRoundBtn" aria-label="Restart round" title="Restart round">↻</button>
       </div>
@@ -3483,7 +3592,7 @@ function initLevel1(gameLevel, carry) {
     </div>
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
     <div class="boost-tray" role="group" aria-label="Game boosts: pay P coins for special powers">
-      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with P coins<span class="keys-note"> · keys Z X C V</span></span></div>
+      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with P coins<span class="keys-note"> · keys 1 2 3 F</span></span></div>
       <div class="boost-grid" id="boostGrid"></div>
     </div>
     <div class="special-list-wrap hidden" id="specialListWrap">
@@ -3493,7 +3602,7 @@ function initLevel1(gameLevel, carry) {
     <p class="battle-help"><b>${cfg.title}</b> · First to <b>${cfg.target} brews</b>.<br>
       Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew." : ""}<br>
       Boosts below the flavors cost <b>P coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.<span class="keyboard-help"><br>
-      Keyboard: every flavor, boost, hint and taunt has a key, shown next to its name. Tap <b>⌨</b> above to remap them.</span></p>`;
+      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Easy</b> mode shows icons and keys in the recipe; <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> above to remap.</span></p>`;
   initStage($("#stageCanvas"));
   buildStageTanks(8);
   const finnFace = $("#face-finn"), cosmosFace = $("#face-cosmos");
@@ -3503,6 +3612,7 @@ function initLevel1(gameLevel, carry) {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
   }));
   $("#hotkeysBtnGame").addEventListener("click", e => openHotkeys(e.currentTarget));
+  bindModeButtons($("#recipeCard"));
   applyHotkeyUi();
   $("#restartRoundBtn").addEventListener("click", () => {
     if (!l1) return;
@@ -3657,7 +3767,7 @@ function renderShelf() {
         data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
         title="${f.name}${key ? " · key " + hotkeyLabel(key) : ""}"
         aria-label="${f.name}, ${tapPhrase(taps)}${key ? ", key " + hotkeyLabel(key) : ""}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
-      <span class="ing-name ${f.name.length > 8 ? "long-name" : ""}">${f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
+      <span class="ing-icon" aria-hidden="true">${iconFor(id)}</span><span class="ing-name ${f.name.length > 8 ? "long-name" : ""}">${f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
     </button>`;
   }).join("");
   $$("#ingredients [data-ing]").forEach(b =>
@@ -3668,13 +3778,34 @@ function updateSlots() {
   const slotsEl = $("#seqSlots");
   slotsEl.classList.toggle("many", rec.seq.length > 6);
   slotsEl.classList.toggle("xmany", rec.seq.length > 9);
+  /* Easy mode: each recipe slot shows the ingredient's icon, matching
+     its button, over its hotkey on desktop/keyboard (so the recipe
+     reads as the keys to type) or its short label on touch. Hard
+     mode shows the short label only: no icon, no hotkey in the
+     recipe, though hotkeys still work and stay tagged on the
+     ingredient buttons. Mystery and memorized slots stay "?" either
+     way, so icon and key never leak the answer. An unbound key falls
+     back to the short label. */
+  const easyMode = difficultyMode === "easy";
+  const showKeys = easyMode && hasKeyboardPointer();
+  const hiddenSeq = rec.mystery || l1.recipeHidden;
+  slotsEl.setAttribute("aria-label", hiddenSeq ? "Recipe sequence, hidden"
+    : "Recipe sequence: " + rec.seq.map(id => flavorById(id).name +
+        (showKeys && hotkeyMap["ing-" + id] ? " (key " + hotkeyLabel(hotkeyMap["ing-" + id]) + ")" : "")
+      ).join(", "));
   $("#seqSlots").innerHTML = rec.seq.map((id, i) => {
     const f = flavorById(id);
-    const letter = f.short || f.name[0];
+    const key = hotkeyMap["ing-" + id];
+    const rawLetter = (showKeys && key) ? hotkeyLabel(key) : (f.short || f.name[0]);
+    const sub = (showKeys && key) ? hotkeyLabelHtml(key) : rawLetter;
+    const letter = easyMode
+      ? `<span class="slot-icon" aria-hidden="true">${iconFor(id)}</span><span class="slot-sub">${sub}</span>`
+      : sub;
+    const keyTitle = (easyMode && key) ? ", key " + hotkeyLabelHtml(key) : ""; // Hard: no hotkey on the recipe, tooltip included
     const taps = tapsFor(id);
-    const slotFont = letter.length > 2 ? "font-size:.6rem;" : "";
+    const slotFont = rawLetter.length > 2 ? "font-size:.6rem;" : "";
     if (i < l1.stepIdx)
-      return `<span class="seq-slot filled" style="background:${f.color};--ring:${tapRing(taps, taps, f.color)};${slotFont}" title="${f.name}, poured">${letter}</span>`;
+      return `<span class="seq-slot filled" style="background:${f.color};--ring:${tapRing(taps, taps, f.color)};${slotFont}" title="${f.name}${keyTitle}, poured">${letter}</span>`;
     if (rec.mystery || l1.recipeHidden) {
       // mystery slots stay "?" until that flavor is fully tapped in;
       // a partial pour fills purple so the color doesn't leak the answer,
@@ -3690,10 +3821,10 @@ function updateSlots() {
       const pct = Math.round(l1.tapsDone / taps * 100);
       return `<span class="seq-slot next"
         style="--ring:${tapRing(taps, l1.tapsDone, f.color)};color:var(--ink);${slotFont}background:linear-gradient(to top,${f.color} ${pct}%,var(--card2) ${pct}%)"
-        title="${f.name}, ${l1.tapsDone} of ${taps} taps">${letter}</span>`;
+        title="${f.name}${keyTitle}, ${l1.tapsDone} of ${taps} taps">${letter}</span>`;
     }
     return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}"
-      style="--ring:${tapRing(taps, 0, f.color)};color:${f.color};${slotFont}" title="${f.name}, ${tapPhrase(taps)}">${letter}</span>`;
+      style="--ring:${tapRing(taps, 0, f.color)};color:${f.color};${slotFont}" title="${f.name}${keyTitle}, ${tapPhrase(taps)}">${letter}</span>`;
   }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
 }
 function pickIngredient(id, btn) {
@@ -3874,6 +4005,8 @@ function showOverlay(html) {
   const ov = $("#duelOverlay");
   ov.innerHTML = `<div class="panel-card">${html}</div>`;
   ov.classList.remove("hidden");
+  const primary = ov.querySelector(".btn.primary");
+  if (primary) primary.focus({ preventScroll: true });
 }
 function roundWon() {
   l1.roundDone = true;
@@ -3902,9 +4035,9 @@ function roundWon() {
         <p>+${coinsEarned} coins · +${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
         ${l1.specials.length ? "<br>Specials: " + l1.specials.join(" · ") : ""}<br>
         <b>Level ${next.level} · ${next.name}</b> unlocked: ${next.recipeLens[0]}–${next.recipeLens[next.recipeLens.length - 1]} ingredients, ${next.pressureLabel.toLowerCase()} pressure.</p>
-        <button type="button" class="btn primary" id="nextLevelBtn">Level ${next.level}: ${next.name} →</button><br>
-        <button type="button" class="btn small" id="replayLevelBtn">↻ Replay Level ${level}</button>
-        <button type="button" class="btn small" id="levelsBtn">Levels</button>`);
+        <button type="button" class="btn primary" id="nextLevelBtn">Level ${next.level}: ${next.name} → <span class="hotkey-tag" aria-hidden="true">(Enter)</span></button><br>
+        <button type="button" class="btn small" id="replayLevelBtn">↻ Replay Level ${level} <span class="hotkey-tag" aria-hidden="true">(Backspace)</span></button>
+        <button type="button" class="btn small" id="levelsBtn">Levels <span class="hotkey-tag" aria-hidden="true">(Esc)</span></button>`);
       $("#nextLevelBtn").addEventListener("click", () => {
         sfx.pick();
         launchLevel(next.level, {
@@ -3945,8 +4078,8 @@ function roundLost() {
     showOverlay(`
       <h3>Cosmos takes Level ${level}!</h3>
       <p>He brewed ${cfg.target} first. The core is rattling, the crowd is gasping, run it back, Finnegan.</p>
-      <button type="button" class="btn primary" id="retryLevelBtn">↻ Rematch Level ${level}</button><br>
-      <button type="button" class="btn small" id="levelsBtn">Levels</button>`);
+      <button type="button" class="btn primary" id="retryLevelBtn">↻ Rematch Level ${level} <span class="hotkey-tag" aria-hidden="true">(Enter)</span></button><br>
+      <button type="button" class="btn small" id="levelsBtn">Levels <span class="hotkey-tag" aria-hidden="true">(Esc)</span></button>`);
     $("#retryLevelBtn").addEventListener("click", () => {
       l1.score = l1.roundStartScore;
       sfx.pick();
@@ -4001,6 +4134,32 @@ function tauntCosmos() {
     later(() => emote("finn", "shock", "!", "rage", "AH AH! Okay okay, brewing!", "ah", 1400), 450);
   }
 }
+/* End-of-level hotkeys, shown on the buttons on desktop: Enter takes
+   the primary action (next level / rematch / closing manga),
+   Backspace replays the level, Esc goes back to Levels/Home. Fixed
+   keys, not remappable: Enter, Backspace and Esc cannot be bound to
+   flavors, so they never clash with the hotkey map. */
+document.addEventListener("keydown", e => {
+  if (hotkeysOpen || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key !== "Enter" && e.key !== "Backspace" && e.key !== "Escape") return;
+  if ($("#view-game").classList.contains("hidden")) return;
+  const ov = $("#duelOverlay");
+  const inOverlay = ov && !ov.classList.contains("hidden");
+  const primary = inOverlay ? ov.querySelector(".btn.primary") : $("#winStoryBtn");
+  const replay = inOverlay ? ($("#replayLevelBtn") || $("#retryLevelBtn")) : $("#winReplayBtn");
+  const back = inOverlay ? $("#levelsBtn") : $("#winHomeBtn");
+  if (!primary && !replay && !back) return;
+  const target = e.key === "Enter" ? primary : e.key === "Backspace" ? replay : back;
+  if (!target) return;
+  /* Enter on a focused overlay button already clicks it natively;
+     don't also fire the primary action underneath it */
+  if (e.key === "Enter" && document.activeElement &&
+      document.activeElement.tagName === "BUTTON" &&
+      (inOverlay ? ov.contains(document.activeElement)
+                 : $("#winMount").contains(document.activeElement))) return;
+  e.preventDefault();
+  target.click();
+});
 document.addEventListener("keydown", e => {
   if (hotkeysOpen) return;
   if (!l1 || $("#view-game").classList.contains("hidden") || currentLevel !== 1) return;
