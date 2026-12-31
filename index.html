@@ -212,8 +212,8 @@ table.advtable thead th:hover{color:var(--text)}
 .cloudsync{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--surface-2)}
 .cloudsync code{font-size:12px;padding:3px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);word-break:break-all}
 .cloudsync input[type=text]{flex:1 1 13rem;min-height:2.1rem;font-size:13px}
-table.advtable tr.done td{color:var(--dim)}
-table.advtable tr.done td.titlecell label{text-decoration:line-through}
+table.advtable tr.done>td{color:var(--dim)}
+table.advtable tr.done td.titlecell>label{text-decoration:line-through}
 table.advtable td.titlecell{min-width:13rem;font-weight:600}
 table.advtable td.numcell{font-variant-numeric:tabular-nums;white-space:nowrap}
 table.advtable input[type=checkbox]{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
@@ -231,7 +231,11 @@ table.advtable input[type=number]{width:5.5rem;min-height:2.5rem;padding:5px 8px
 ul{list-style:none;margin:6px 0 0;padding:0}
 li{display:flex;gap:9px;align-items:flex-start;padding:6px 2px;border-top:1px solid var(--surface-2)}
 li input[type=checkbox]{width:1.15rem;height:1.15rem;margin-top:2px;flex:none;accent-color:var(--accent)}
-li label{flex:1;cursor:pointer;min-width:0}li.done label{color:var(--dim);text-decoration:line-through}
+li label{flex:1;cursor:pointer;min-width:0}li.done>.item-main>label{color:var(--dim);text-decoration:line-through}
+/* A completed parent must not strike its unchecked sub-items:
+   only a checked row's own label is struck through. */
+details.sublist li.subitem:not(.done)>.item-main>label{color:var(--text);text-decoration:none}
+.subitem-meta{margin-top:4px;gap:6px}.subitem-meta label{font-size:11px}.subitem-meta input[type=date]{width:9.5rem;min-height:2.25rem;font-size:14px}.subitem-meta input[type=number]{width:3.8rem;min-height:2.25rem;font-size:14px}@media (max-width:560px){.subitem-meta{display:grid;grid-template-columns:1fr 1fr}.subitem-meta label:last-child{grid-column:auto}.subitem-meta input[type=date]{width:100%}}
 .year{color:var(--dim);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
 .tag{font-size:12px;color:var(--dim);border:1px solid var(--dim);border-radius:999px;padding:0 7px;white-space:nowrap}
 .notes{display:block;color:var(--dim);font-size:13px}
@@ -316,19 +320,20 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .brand{display:flex;align-items:center;gap:12px}.brand-logo{width:40px;height:40px;object-fit:contain}.wordmark-o{height:1.02em;width:1.02em;vertical-align:-.14em;margin:0 .015em}
 .sk-btn{position:relative;width:64px;height:64px;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;flex:none;border-radius:12px}
 .sk-img{width:100%;height:100%;object-fit:contain;transform-origin:center bottom;pointer-events:none}
-.idle-float .sk-img{animation:sk-float 2.8s ease-in-out infinite}
+.davy-sprite{display:block;width:100%;height:100%;background-image:url(davy-costumes-sheet.png);background-size:800% 400%;background-repeat:no-repeat;transform-origin:center bottom;pointer-events:none}
+.idle-float .sk-img,.idle-float .davy-sprite{animation:sk-float 2.8s ease-in-out infinite}
 @keyframes sk-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) rotate(1.5deg)}}
-.anim-hop .sk-img{animation:sk-hop .62s cubic-bezier(.28,.84,.42,1) forwards}
+.anim-hop .sk-img,.anim-hop .davy-sprite{animation:sk-hop .62s cubic-bezier(.28,.84,.42,1) forwards}
 @keyframes sk-hop{0%{transform:scale(1) translateY(0)}15%{transform:scale(1.12,.86) translateY(4px)}42%{transform:scale(.92,1.1) translateY(-18px) rotate(-6deg)}68%{transform:scale(1.06,.94) translateY(0) rotate(4deg)}100%{transform:scale(1) translateY(0)}}
-.anim-swing .sk-img{animation:sk-swing .58s ease-in-out forwards}
+.anim-swing .sk-img,.anim-swing .davy-sprite{animation:sk-swing .58s ease-in-out forwards}
 @keyframes sk-swing{0%{transform:rotate(0)}22%{transform:rotate(-22deg) translateX(-6px)}48%{transform:rotate(24deg) translateX(8px) scale(1.08)}100%{transform:rotate(0)}}
-.anim-spin .sk-img{animation:sk-spin .68s cubic-bezier(.34,1.56,.64,1) forwards}
+.anim-spin .sk-img,.anim-spin .davy-sprite{animation:sk-spin .68s cubic-bezier(.34,1.56,.64,1) forwards}
 @keyframes sk-spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(190deg) scale(1.12) translateY(-10px)}100%{transform:rotate(360deg) scale(1)}}
-.anim-wiggle .sk-img{animation:sk-wiggle .58s ease-in-out forwards}
+.anim-wiggle .sk-img,.anim-wiggle .davy-sprite{animation:sk-wiggle .58s ease-in-out forwards}
 @keyframes sk-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}}
-.anim-boop .sk-img{animation:sk-boop .45s cubic-bezier(.22,1,.36,1) forwards}
+.anim-boop .sk-img,.anim-boop .davy-sprite{animation:sk-boop .45s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes sk-boop{0%{transform:scale(1)}28%{transform:scale(1.24,.74) translateY(6px)}55%{transform:scale(.9,1.14) translateY(-4px)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.sk-img{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.sk-img,.davy-sprite{animation:none!important}}
 .mascot-box{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
 .mascot-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .mascot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px;margin-top:8px}
@@ -340,10 +345,11 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .mascot-versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:8px;margin-top:8px}
 .drawer button.mascot-version,.mascot-version{flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:12px;padding:8px;min-height:auto;height:auto;gap:4px}
 .mascot-version img{width:64px;height:64px;object-fit:contain;pointer-events:none}
+.mascot-version .davy-sprite{width:64px;height:64px;flex:none}
 .mascot-version strong{font-size:13px;font-weight:700;line-height:1.25}
 .mascot-version[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .mascot-version small{font-size:11px;font-weight:700;line-height:1.2;opacity:.82}
-.mascot-version.locked img{filter:grayscale(.35);opacity:.72}
+.mascot-version.locked img,.mascot-version.locked .davy-sprite{filter:grayscale(.35);opacity:.72}
 .mascot-version.locked{border-style:dashed}
 .mascot-theme-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .mascot-theme-name{font-size:13px;font-weight:700}
@@ -432,6 +438,7 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .onboarding-davy figcaption{position:relative;height:32px;margin-top:2px}
 .onboarding-davy figcaption span{position:absolute;inset:0;box-sizing:border-box;padding:0 2px;font-size:11px;font-weight:700;line-height:15px;color:var(--dim);white-space:normal;overflow-wrap:break-word;opacity:0;animation:onboarding-davy-label 12s ease-in-out infinite}
 .onboarding-davy.is-static img{position:static;width:72px;height:72px;opacity:1;animation:none}
+.onboarding-davy.is-static .davy-sprite{width:72px;height:72px;margin:0 auto}
 .onboarding-davy.is-static figcaption span{position:static;display:block;opacity:1;animation:none}
 .onboarding-davy.is-static .onboarding-davy-stage::after{display:none}
 @keyframes onboarding-davy-grow{0%{opacity:0;transform:scale(calc(var(--davy-scale,1)*.7)) translateY(8px) rotate(-7deg)}2.5%{opacity:1;transform:scale(calc(var(--davy-scale,1)*1.14)) translateY(-4px) rotate(3deg)}5%,10.5%{opacity:1;transform:scale(var(--davy-scale,1)) translateY(0) rotate(0)}12.5%,100%{opacity:0;transform:scale(calc(var(--davy-scale,1)*1.2)) translateY(-6px) rotate(6deg)}}
@@ -574,14 +581,14 @@ details.davy-section:not([open]){padding-bottom:0}
 .davy-quest{margin:10px 0 0;overflow-wrap:anywhere}
 .davy-next-level{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:10px;border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:14px;background:color-mix(in srgb,var(--surface) 88%,var(--accent))}
 .davy-next-btn{width:72px;height:72px}
-.davy-next-btn .sk-img{opacity:.62;filter:saturate(.75)}
+.davy-next-btn .sk-img,.davy-next-btn .davy-sprite{opacity:.62;filter:saturate(.75)}
 .davy-next-main{flex:1 1 auto;min-width:0}
 .davy-next-title{font-weight:800;overflow-wrap:anywhere}
 .davy-next-meta{color:var(--dim);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
 .davy-costume-label{font-weight:700;font-size:13px;margin-top:8px}
 .davy-costumes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
 .davy-costumes .mascot-version{padding:6px 2px}
-.davy-costumes .mascot-version img{width:44px;height:44px}
+.davy-costumes .mascot-version img,.davy-costumes .mascot-version .davy-sprite{width:44px;height:44px}
 .davy-costumes .mascot-version strong{font-size:11px}
 @media (max-width:420px){.davy-costumes{grid-template-columns:repeat(3,1fr)}}
 .davy-note{margin:6px 0 0;font-size:12px}
@@ -591,10 +598,14 @@ details.davy-section:not([open]){padding-bottom:0}
 #davy-level-up{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none;overflow:hidden}
 .davy-level-up-card{position:relative;z-index:2;pointer-events:auto;width:min(24rem,100%);box-sizing:border-box;text-align:center;border:3px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:22px;padding:18px;background:var(--surface);background:linear-gradient(160deg,color-mix(in srgb,var(--surface) 88%,var(--game-g)),var(--surface) 55%,color-mix(in srgb,var(--surface) 88%,var(--game-b)));color:var(--text);box-shadow:0 18px 50px rgba(0,0,0,.35);animation:davy-level-up-in .45s cubic-bezier(.2,1.4,.4,1)}
 .davy-level-up-card img{width:112px;height:112px;object-fit:contain;animation:davy-level-up-bounce .8s ease}
+.davy-level-up-card .davy-sprite{width:112px;height:112px;margin:0 auto;animation:davy-level-up-bounce .8s ease}
 .davy-level-up-title{font-size:1.55rem;font-weight:900;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
 .davy-level-up-sub{color:var(--dim);margin-top:6px;line-height:1.45;overflow-wrap:anywhere}
 .davy-level-up-card .btn{margin-top:14px;min-height:46px;padding:0 28px;font-weight:800}
-.davy-confetti{position:absolute;inset:0;z-index:1;overflow:hidden}
+/* pointer-events:none is load-bearing: confetti covers the whole
+   game panel, and without it the layer swallows every tap, so the
+   Glyph Drop 2 close/play-again buttons went dead after a match. */
+.davy-confetti{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .davy-confetti i{position:absolute;top:-4vh;left:var(--x);width:9px;height:15px;background:var(--c);opacity:0;animation:davy-confetti-fall var(--dur) ease-in var(--delay) forwards}
 .davy-confetti i:nth-child(3n){border-radius:50%;width:10px;height:10px}
 .davy-confetti i:nth-child(4n){width:7px;height:7px;transform:rotate(45deg)}
@@ -683,6 +694,42 @@ body.davy-drop-open{overflow:hidden}
 .davy-drop-hero .davy-drop-chipblock{width:120px;height:120px;border-radius:24px;font-size:4rem}
 @media (min-width:700px){#davy-drop{inset:16px;padding:22px}.davy-drop-board{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){.davy-block,.davy-drop-mini{transition:none;animation:none}}
+
+/* Glyph Drop 2: Tetris-style falling glyph blocks into Yes / Near
+   future / Maybe / Snooze a week / Distant future / Not now columns. Same flat dd-c tones + glyph colors as Davy Drop,
+   so a falling block and the stack top it matches look identical. */
+body.glyph-drop2-open{overflow:hidden}
+#glyph-drop2{position:fixed;inset:8px;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));z-index:82;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:2px solid var(--border);border-radius:20px;padding:14px;background:var(--surface);background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 90%,var(--game-g)),var(--surface) 42%,color-mix(in srgb,var(--surface) 90%,var(--game-r)));box-shadow:0 0 0 100vmax rgba(0,0,0,.55),var(--shadow);max-width:calc(100% - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+.gd2{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:8px;min-width:0;max-width:100%;position:relative}
+.gd2 .davy-drop-head{padding:8px 12px}.gd2 .davy-drop-head-title{font-size:1.2rem}.gd2 .davy-drop-chipblock{width:54px;height:54px;font-size:1.8rem}
+.gd2-speed{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.gd2-speed-label{font-weight:800}.gd2-speed .davy-drop-chip{min-height:44px;padding:0 18px}
+.gd2-well{position:relative;flex:1 1 auto;height:62dvh;min-height:55dvh;border:3px solid var(--border);border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--surface) 88%,transparent);touch-action:manipulation}
+.gd2-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.gd2-col{border:0;border-right:2px dashed var(--border);background:transparent;cursor:pointer;min-height:44px;padding:0;-webkit-tap-highlight-color:transparent}
+.gd2-col:last-child{border-right:0}
+.gd2-col.yes{background:color-mix(in srgb,var(--game-g) 12%,transparent)}
+.gd2-col.near{background:color-mix(in srgb,var(--game-g) 6%,color-mix(in srgb,var(--game-b) 6%,transparent))}
+.gd2-col.maybe{background:color-mix(in srgb,var(--game-b) 10%,transparent)}
+.gd2-col.snoozeweek{background:color-mix(in srgb,var(--game-b) 5%,color-mix(in srgb,var(--game-r) 5%,transparent))}
+.gd2-col.distant{background:color-mix(in srgb,var(--game-r) 6%,transparent)}
+.gd2-col.notnow{background:color-mix(in srgb,var(--game-r) 12%,transparent)}
+.gd2-col.active{box-shadow:inset 0 0 0 3px var(--text)}
+.gd2-col:focus-visible{outline:3px solid var(--text);outline-offset:-3px}
+.gd2-stack{position:absolute;bottom:40px;width:calc(16.666% - 6px);display:flex;flex-direction:column-reverse;gap:4px;pointer-events:none}
+.gd2-stack.yes{left:3px}.gd2-stack.near{left:calc(16.666% + 3px)}.gd2-stack.maybe{left:calc(33.333% + 3px)}.gd2-stack.snoozeweek{left:calc(50% + 3px)}.gd2-stack.distant{left:calc(66.666% + 3px)}.gd2-stack.notnow{left:calc(83.333% + 3px)}
+.gd2-cell{height:calc((62dvh - 40px)/7 - 4px);min-height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;line-height:1;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.22);text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.gd2-falling{position:absolute;width:calc(16.666% - 6px);height:calc((62dvh - 40px)/7 - 4px);min-height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;line-height:1;pointer-events:none;z-index:3;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 6px 14px rgba(0,0,0,.3);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:left .12s ease,top .14s linear}
+.gd2-labels{position:absolute;left:0;right:0;bottom:0;height:40px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));pointer-events:none}
+.gd2-labels span{display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 1px;font-weight:800;font-size:.72rem;line-height:1.08;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);overflow-wrap:anywhere}
+.gd2-labels .yes{background:var(--game-g-deep)}.gd2-labels .near{background:color-mix(in srgb,var(--game-g-deep) 55%,var(--game-b-deep))}.gd2-labels .maybe{background:var(--game-b-deep)}.gd2-labels .snoozeweek{background:color-mix(in srgb,var(--game-b-deep) 50%,var(--game-r-deep))}.gd2-labels .distant{background:color-mix(in srgb,var(--game-r-deep) 70%,var(--game-b-deep))}.gd2-labels .notnow{background:var(--game-r-deep)}
+.gd2-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gd2-controls .btn{min-height:54px;font-size:1rem;font-weight:800;border-radius:16px;touch-action:manipulation}
+.gd2-msg{min-height:1.4em;font-weight:800;text-align:center}
+.gd2-score{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-weight:700;color:var(--dim)}
+@media (max-width:430px){#glyph-drop2{padding:10px;border-radius:16px}.gd2-well{height:58dvh;min-height:55dvh}.gd2-cell,.gd2-falling{height:calc((58dvh - 40px)/7 - 4px);font-size:1.2rem}.gd2-labels span{font-size:.62rem}.gd2-controls .btn{min-height:50px;font-size:.92rem;padding:6px 2px}.gd2 .davy-drop-head-title{font-size:1.05rem}}
+@media (max-height:500px){.gd2-well{height:55dvh;min-height:240px}.gd2-cell,.gd2-falling{height:calc((55dvh - 40px)/7 - 4px)}}
+@media (prefers-reduced-motion:reduce){.gd2-falling{transition:none}}
+:root[data-theme='dark'] #glyph-drop2{border-color:var(--md-outline-variant);background:linear-gradient(165deg,var(--md-secondary-container),var(--md-surface-container-low) 45%,var(--md-primary-container));box-shadow:0 0 0 100vmax rgba(0,0,0,.80),var(--shadow)}
 /* Davy Battle: underwater sea-creature arena where Davy battles
    random sea creatures representing next items from your lists. */
 body.davy-battle-open{overflow:hidden}
@@ -707,7 +754,7 @@ body.davy-battle-open{overflow:hidden}
 .davy-battle-pad{width:min(98px,92%);height:22px;border-radius:50%;background:linear-gradient(180deg,var(--game-g-soft),var(--game-g-deep));border:3px solid var(--game-g);box-shadow:0 4px 0 #0d4d2a,0 0 12px rgba(48,209,88,.35);margin-top:-10px;position:relative;z-index:0}
 .davy-battle-pad.foe{background:linear-gradient(180deg,var(--game-b-soft),var(--game-b-deep));border-color:var(--game-b);box-shadow:0 4px 0 #0a3d91,0 0 12px rgba(47,140,255,.35)}
 .davy-battle-pad.foe::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:10px;border-radius:999px;background:radial-gradient(circle,var(--game-b-soft),var(--game-b-deep) 70%,transparent);opacity:.9}
-.davy-battle-davy-img{width:88px;height:88px;max-width:100%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 4px 5px rgba(0,30,60,.4));transition:transform .2s ease}
+.davy-battle-davy-img{display:block;width:88px;height:88px;max-width:100%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 4px 5px rgba(0,30,60,.4));transition:transform .2s ease}
 .davy-battle-foe-sprite{width:96px;height:96px;max-width:100%;position:relative;z-index:1;filter:drop-shadow(0 4px 5px rgba(0,30,60,.4));transition:transform .2s ease}
 .davy-battle-stage.clash-yes .davy-battle-davy-img{animation:db-lunge-right .45s ease}
 .davy-battle-stage.clash-yes .davy-battle-foe-sprite{animation:db-foe-cheer .45s ease}
@@ -912,7 +959,7 @@ body.davy-battle-team-open{overflow:hidden}
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.15 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.16 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -1025,7 +1072,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
             <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Baby Davy" title="Tap Davy to preview"><img class="sk-img" src="baby_davy.png" alt="Baby Davy"></button>
             <div>
               <strong>"Davy" Reactions</strong>
-              <div class="muted" style="font-size:12px">Davy grows with your progress: Baby Davy at Levels 1 to 3, Page Davy at Levels 4 to 10, Squire Davy at Levels 11 to 18, and Star Knight Davy at Level 19. Then costumes unlock: Mega Knight at Level 20, Cool Guy Music at Level 21, Pirate at Level 22, and King at Level 23. Every animation and sound works with every Davy, and each has its own theme song. Pick any unlocked Davy to wear him. The Davy at the top always stays Star Knight Davy.</div>
+              <div class="muted" style="font-size:12px">Davy grows with your progress: Baby Davy at Level 0, Page Davy at Level 3, Squire Davy at Level 6, and Star Knight Davy at Level 9. Then a new costume unlocks every 3 levels: Mega Knight at Level 12, Cool Guy Music at Level 15, Pirate at Level 18, King at Level 21, Renaissance Inventor at Level 24, and on to White Wizard at Level 117. Every animation works with every Davy, and every costume has its own original theme song. Pick any unlocked Davy to wear him. The Davy at the top always stays Star Knight Davy.</div>
               <label class="chk" style="font-size:13px;display:block;margin-top:4px"><input type="checkbox" id="pref-mascot-enabled" checked> Enable animations &amp; tap reactions</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-float" checked> Idle float</label>
               <label class="chk" style="font-size:13px;display:block"><input type="checkbox" id="pref-mascot-sound" checked> Tap sound</label>
@@ -1034,13 +1081,13 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
           <div class="davy-costume-label">Davy costumes</div>
           <div class="mascot-versions" id="mascot-versions" role="group" aria-label="Davy costume">
             <button class="btn mascot-version" type="button" data-mascot-version="baby" aria-pressed="true"><img src="baby_davy.png" alt=""><strong>Baby Davy</strong><small>Baby Davy Lullaby</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="page" aria-pressed="false" aria-label="Page Davy unlocks at Level 4. Tap to preview his theme song." title="Unlocks at Level 4"><img src="page_davy.png" alt=""><strong>Page Davy</strong><small data-mascot-lock>Unlocks Level 4</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="squire" aria-pressed="false" aria-label="Squire Davy unlocks at Level 11. Tap to preview his theme song." title="Unlocks at Level 11"><img src="squire_davy.png" alt=""><strong>Squire Davy</strong><small data-mascot-lock>Unlocks Level 11</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="knight" aria-pressed="false" aria-label="Star Knight Davy unlocks at Level 19. Tap to preview his theme song." title="Unlocks at Level 19"><img src="star_knight_header.png" alt=""><strong>Star Knight Davy</strong><small data-mascot-lock>Unlocks Level 19</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="mega" aria-pressed="false" aria-label="Mega Knight Davy unlocks at Level 20. Tap to preview his theme song." title="Unlocks at Level 20"><img src="mega_knight_davy.png" alt=""><strong>Mega Knight Davy</strong><small data-mascot-lock>Unlocks Level 20</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="music" aria-pressed="false" aria-label="Cool Guy Music Davy unlocks at Level 21. Tap to preview his theme song." title="Unlocks at Level 21"><img src="music_davy.png" alt=""><strong>Cool Guy Music Davy</strong><small data-mascot-lock>Unlocks Level 21</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="pirate" aria-pressed="false" aria-label="Pirate Davy unlocks at Level 22. Tap to preview his theme song." title="Unlocks at Level 22"><img src="pirate_davy.png" alt=""><strong>Pirate Davy</strong><small data-mascot-lock>Unlocks Level 22</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="king" aria-pressed="false" aria-label="King Davy unlocks at Level 23. Tap to preview his theme song." title="Unlocks at Level 23"><img src="king_davy.png" alt=""><strong>King Davy</strong><small data-mascot-lock>Unlocks Level 23</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="page" aria-pressed="false" aria-label="Page Davy unlocks at Level 3. Tap to preview his theme song." title="Unlocks at Level 3"><img src="page_davy.png" alt=""><strong>Page Davy</strong><small data-mascot-lock>Unlocks Level 3</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="squire" aria-pressed="false" aria-label="Squire Davy unlocks at Level 6. Tap to preview his theme song." title="Unlocks at Level 6"><img src="squire_davy.png" alt=""><strong>Squire Davy</strong><small data-mascot-lock>Unlocks Level 6</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="knight" aria-pressed="false" aria-label="Star Knight Davy unlocks at Level 9. Tap to preview his theme song." title="Unlocks at Level 9"><img src="star_knight_header.png" alt=""><strong>Star Knight Davy</strong><small data-mascot-lock>Unlocks Level 9</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="mega" aria-pressed="false" aria-label="Mega Knight Davy unlocks at Level 12. Tap to preview his theme song." title="Unlocks at Level 12"><img src="mega_knight_davy.png" alt=""><strong>Mega Knight Davy</strong><small data-mascot-lock>Unlocks Level 12</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="music" aria-pressed="false" aria-label="Cool Guy Music Davy unlocks at Level 15. Tap to preview his theme song." title="Unlocks at Level 15"><img src="music_davy.png" alt=""><strong>Cool Guy Music Davy</strong><small data-mascot-lock>Unlocks Level 15</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="pirate" aria-pressed="false" aria-label="Pirate Davy unlocks at Level 18. Tap to preview his theme song." title="Unlocks at Level 18"><img src="pirate_davy.png" alt=""><strong>Pirate Davy</strong><small data-mascot-lock>Unlocks Level 18</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="king" aria-pressed="false" aria-label="King Davy unlocks at Level 21. Tap to preview his theme song." title="Unlocks at Level 21"><img src="king_davy.png" alt=""><strong>King Davy</strong><small data-mascot-lock>Unlocks Level 21</small></button>
           </div>
           <div class="mascot-theme-row"><button class="btn" type="button" id="mascot-theme-play"><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" id="mascot-theme-name">Baby Davy Lullaby</span><span class="muted" style="font-size:12px">Picking a costume plays its theme. Tap sound controls themes too.</span></div>
           <div class="mascot-grid" id="mascot-reactions">
@@ -1448,11 +1495,16 @@ function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCateg
    thresholds grow quadratically so early levels come fast and later
    ones stay meaningful. Everything recomputes from progress, so
    unchecking, sync, reset, and account switching just work. */
-/* Davy forms and costumes: same animations/sounds, different art
-   and an original synthesized theme song each. Starter progress
-   grows Davy automatically: Baby Levels 1-3, Page 4-10, Squire
-   11-18, Star Knight 19. Then Mega Knight 20, Cool Guy Music 21,
-   Pirate 22, and King 23 unlock as costumes. The choice lives in
+/* Davy forms and costumes: same animations, different art and an
+   original synthesized theme song each. Costumes unlock every
+   3 levels starting at Level 0: Baby 0, Page 3, Squire 6,
+   Star Knight 9, Mega Knight 12, Cool Guy Music 15, Pirate 18,
+   King 21, then 32 sheet costumes (Renaissance Inventor 24 to
+   White Wizard 117) in story order: humble roles, skilled trades,
+   heroic fighters, wizards by power, then royal, cosmic, and
+   White Wizard last. Sheet costumes share the same animations;
+   each costume has its own theme. The
+   choice lives in
    prefs.mascotVersion and private-syncs with the rest of prefs;
    with no unlocked choice saved, Davy wears his starter form for
    his level. Locked forms are preview-only (art + theme), so a
@@ -1460,14 +1512,46 @@ function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCateg
    level. All forms share the .sk-img animation classes, so
    hop/swing/spin/wiggle/boop and idle float work on every one. */
 var DAVY_VERSIONS={
-  baby:{src:'baby_davy.png',label:'Baby Davy',short:'Baby',theme:'Baby Davy Lullaby',unlockLevel:1,stage:'Levels 1 to 3'},
-  page:{src:'page_davy.png',label:'Page Davy',short:'Page',theme:'Page Davy Trail Tune',unlockLevel:4,stage:'Levels 4 to 10'},
-  squire:{src:'squire_davy.png',label:'Squire Davy',short:'Squire',theme:'Squire Davy Training March',unlockLevel:11,stage:'Levels 11 to 18'},
-  knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',theme:'Star Knight Fanfare',unlockLevel:19,stage:'Level 19'},
-  mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',theme:'Mega Knight Anthem',unlockLevel:20},
-  music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',theme:'Cool Guy Music Groove',unlockLevel:21},
-  pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',theme:'Pirate Davy Shanty',unlockLevel:22},
-  king:{src:'king_davy.png',label:'King Davy',short:'King',theme:'King Davy Royal March',unlockLevel:23}
+  baby:{src:'baby_davy.png',label:'Baby Davy',short:'Baby',theme:'Baby Davy Lullaby',unlockLevel:0,stage:'Levels 0 to 2'},
+  page:{src:'page_davy.png',label:'Page Davy',short:'Page',theme:'Page Davy Trail Tune',unlockLevel:3,stage:'Levels 3 to 5'},
+  squire:{src:'squire_davy.png',label:'Squire Davy',short:'Squire',theme:'Squire Davy Training March',unlockLevel:6,stage:'Levels 6 to 8'},
+  knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',theme:'Star Knight Fanfare',unlockLevel:9,stage:'Level 9'},
+  mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',theme:'Mega Knight Anthem',unlockLevel:12},
+  music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',theme:'Cool Guy Music Groove',unlockLevel:15},
+  pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',theme:'Pirate Davy Shanty',unlockLevel:18},
+  king:{src:'king_davy.png',label:'King Davy',short:'King',theme:'King Davy Royal March',unlockLevel:21},
+  explorer:{src:'davy-costumes-sheet.png',sheet:24,label:'Renaissance Inventor Davy',short:'Renaissance Inventor',theme:'Renaissance Inventor\'s Clockwork Sketch',unlockLevel:24},
+  bard:{src:'davy-costumes-sheet.png',sheet:16,label:'Bard Davy',short:'Bard',theme:'Bard\'s Wandering Ballad',unlockLevel:27},
+  alchemist:{src:'davy-costumes-sheet.png',sheet:17,label:'Alchemist Davy',short:'Alchemist',theme:'Alchemist\'s Bubbling Waltz',unlockLevel:30},
+  cowboy:{src:'davy-costumes-sheet.png',sheet:26,label:'Cowboy Sheriff Davy',short:'Cowboy Sheriff',theme:'Cowboy Sheriff\'s Dusty Two-Step',unlockLevel:33},
+  druid:{src:'davy-costumes-sheet.png',sheet:15,label:'Druid Davy',short:'Druid',theme:'Druid\'s Forest Round',unlockLevel:36},
+  graywizard:{src:'davy-costumes-sheet.png',sheet:1,label:'Gray Wizard Davy',short:'Gray Wizard',theme:'Gray Wizard\'s Misty Processional',unlockLevel:39},
+  archer:{src:'davy-costumes-sheet.png',sheet:11,label:'Elven Archer Davy',short:'Elven Archer',theme:'Elven Archer\'s Leafwind Reel',unlockLevel:42},
+  blacksmith:{src:'davy-costumes-sheet.png',sheet:12,label:'Dwarven Blacksmith Davy',short:'Dwarven Blacksmith',theme:'Dwarven Blacksmith\'s Anvil March',unlockLevel:45},
+  engineer:{src:'davy-costumes-sheet.png',sheet:31,label:'Steampunk Engineer Davy',short:'Steampunk Engineer',theme:'Steampunk Engineer\'s Gearbox Groove',unlockLevel:48},
+  scholar:{src:'davy-costumes-sheet.png',sheet:29,label:'Astronomer Davy',short:'Astronomer',theme:'Astronomer\'s Star Chart Nocturne',unlockLevel:51},
+  trailblazer:{src:'davy-costumes-sheet.png',sheet:7,label:'Don Quixote Davy',short:'Don Quixote',theme:'Don Quixote\'s Windmill Charge',unlockLevel:54},
+  jester:{src:'davy-costumes-sheet.png',sheet:8,label:'Court Jester Davy',short:'Court Jester',theme:'Court Jester\'s Tumbling Jig',unlockLevel:57},
+  verdantwizard:{src:'davy-costumes-sheet.png',sheet:4,label:'Green Wizard Davy',short:'Green Wizard',theme:'Green Wizard\'s Verdant Spiral',unlockLevel:60},
+  musketeer:{src:'davy-costumes-sheet.png',sheet:28,label:'Musketeer Davy',short:'Musketeer',theme:'Musketeer\'s Feathered Flourish',unlockLevel:63},
+  viking:{src:'davy-costumes-sheet.png',sheet:21,label:'Viking Davy',short:'Viking',theme:'Viking\'s North Sea Row',unlockLevel:66},
+  roman:{src:'davy-costumes-sheet.png',sheet:22,label:'Roman Centurion Davy',short:'Roman Centurion',theme:'Roman Centurion\'s Legion Cadence',unlockLevel:69},
+  shadowknight:{src:'davy-costumes-sheet.png',sheet:9,label:'Black Knight Davy',short:'Black Knight',theme:'Black Knight\'s Iron Oath',unlockLevel:72},
+  paladin:{src:'davy-costumes-sheet.png',sheet:10,label:'Paladin Davy',short:'Paladin',theme:'Paladin\'s Dawn Aegis',unlockLevel:75},
+  azurewizard:{src:'davy-costumes-sheet.png',sheet:2,label:'Blue Wizard Davy',short:'Blue Wizard',theme:'Blue Wizard\'s Azure Current',unlockLevel:78},
+  buccaneer:{src:'davy-costumes-sheet.png',sheet:13,label:'Pirate Captain Davy',short:'Pirate Captain',theme:'Pirate Captain\'s Treasure Hornpipe',unlockLevel:81},
+  captain:{src:'davy-costumes-sheet.png',sheet:14,label:'Sea Captain Davy',short:'Sea Captain',theme:'Sea Captain\'s Harbor Bell Waltz',unlockLevel:84},
+  hermit:{src:'davy-costumes-sheet.png',sheet:6,label:'Old Wise Man Davy',short:'Old Wise Man',theme:'Old Wise Man\'s Lantern Path',unlockLevel:87},
+  warlock:{src:'davy-costumes-sheet.png',sheet:18,label:'Necromancer Davy',short:'Necromancer',theme:'Necromancer\'s Velvet Crypt',unlockLevel:90},
+  witchhunter:{src:'davy-costumes-sheet.png',sheet:27,label:'Plague Doctor (Cute) Davy',short:'Plague Doctor',theme:'Plague Doctor\'s Herbal Round',unlockLevel:93},
+  firemage:{src:'davy-costumes-sheet.png',sheet:3,label:'Red Wizard Davy',short:'Red Wizard',theme:'Red Wizard\'s Ember Ascendant',unlockLevel:96},
+  astronaut:{src:'davy-costumes-sheet.png',sheet:30,label:'Astronaut Davy',short:'Astronaut',theme:'Astronaut\'s Orbital Lullaby',unlockLevel:99},
+  highking:{src:'davy-costumes-sheet.png',sheet:0,label:'Wise Middle Age King Davy',short:'Wise Middle Age King',theme:'Wise Middle Age King\'s Council Hymn',unlockLevel:102},
+  dragontamer:{src:'davy-costumes-sheet.png',sheet:19,label:'Dragon Tamer Davy',short:'Dragon Tamer',theme:'Dragon Tamer\'s Skybond Call',unlockLevel:105},
+  detective:{src:'davy-costumes-sheet.png',sheet:25,label:'Sherlock Detective Davy',short:'Sherlock Detective',theme:'Sherlock Detective\'s Magnifying Minuet',unlockLevel:108},
+  samurai:{src:'davy-costumes-sheet.png',sheet:20,label:'Samurai Davy',short:'Samurai',theme:'Samurai\'s Cherry Blossom Stance',unlockLevel:111},
+  pharaoh:{src:'davy-costumes-sheet.png',sheet:23,label:'Egyptian Pharaoh Davy',short:'Egyptian Pharaoh',theme:'Egyptian Pharaoh\'s Golden Nile Procession',unlockLevel:114},
+  whitewizard:{src:'davy-costumes-sheet.png',sheet:5,label:'White Wizard Davy',short:'White Wizard',theme:'White Wizard\'s First Light',unlockLevel:117}
 };
 /* Theme songs are tiny original WebAudio melodies, no audio files.
    notes/bass are [frequencyHz, startBeat, lengthBeats]; beat is
@@ -1482,11 +1566,60 @@ var DAVY_THEMES={
   music:{beat:.16,wave:'sawtooth',notes:[[440,0,.5],[523,.5,.5],[659,1,.5],[523,1.5,.5],[587,2,.5],[659,2.5,.5],[784,3,1],[659,4,.5],[587,4.5,.5],[523,5,1.5]],bass:[[110,0,.5],[110,1,.5],[131,2,.5],[98,3,.5],[110,4,.5],[147,5,1.5]]},
   mega:{beat:.21,wave:'triangle',notes:[[392,0,1],[523,1,1],[659,2,1],[784,3,2],[659,5,1],[784,6,1],[1047,7,3],[784,10,1],[1047,11,4]],bass:[[98,0,3],[131,3,3],[98,6,4],[131,10,5]]}
 };
-var currentDavyLevel=1;
+
+/* Sheet-costume themes: one original melody per costume, generated
+   deterministically from a per-costume seed with a curated root,
+   scale, tempo, and timbre per family (wizards slow and lydian,
+   fighters dorian, royal major, spooky minor). No audio files and
+   no borrowed melodies; the same seed always sings the same tune. */
+var DAVY_THEME_FAMILIES={
+  explorer:[62,'major',.19,'triangle'],bard:[57,'dorian',.21,'triangle'],
+  alchemist:[65,'lydian',.24,'sine'],cowboy:[55,'major',.18,'triangle'],
+  druid:[60,'lydian',.23,'sine'],graywizard:[53,'dorian',.26,'sine'],
+  archer:[67,'lydian',.17,'triangle'],blacksmith:[50,'dorian',.2,'square'],
+  engineer:[58,'mixolydian',.16,'square'],scholar:[64,'lydian',.27,'sine'],
+  trailblazer:[59,'major',.17,'triangle'],jester:[66,'mixolydian',.15,'square'],
+  verdantwizard:[62,'lydian',.24,'sine'],musketeer:[63,'major',.17,'triangle'],
+  viking:[52,'minor',.2,'sawtooth'],roman:[55,'dorian',.19,'square'],
+  shadowknight:[51,'minor',.22,'sawtooth'],paladin:[60,'major',.21,'triangle'],
+  azurewizard:[65,'lydian',.25,'sine'],buccaneer:[57,'mixolydian',.16,'square'],
+  captain:[58,'major',.22,'triangle'],hermit:[56,'dorian',.28,'sine'],
+  warlock:[50,'minor',.27,'sawtooth'],witchhunter:[59,'minor',.23,'triangle'],
+  firemage:[61,'phrygian',.2,'sawtooth'],astronaut:[69,'lydian',.29,'sine'],
+  highking:[55,'major',.25,'triangle'],dragontamer:[64,'mixolydian',.19,'triangle'],
+  detective:[62,'dorian',.18,'triangle'],samurai:[57,'pentatonic',.24,'sine'],
+  pharaoh:[56,'phrygian',.26,'triangle'],whitewizard:[67,'lydian',.3,'sine']
+};
+var DAVY_SCALES={major:[0,2,4,5,7,9,11],dorian:[0,2,3,5,7,9,10],
+  mixolydian:[0,2,4,5,7,9,10],lydian:[0,2,4,6,7,9,11],
+  minor:[0,2,3,5,7,8,10],phrygian:[0,1,3,5,7,8,10],pentatonic:[0,2,4,7,9]};
+function davyThemeFor(id){
+  if(DAVY_THEMES[id])return DAVY_THEMES[id];
+  var v=DAVY_VERSIONS[id],fam=DAVY_THEME_FAMILIES[id];
+  if(!v||!fam)return DAVY_THEMES.knight;
+  var root=fam[0],scale=DAVY_SCALES[fam[1]],seed=(v.unlockLevel+1)*2654435761>>>0;
+  function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+  function freq(degree){
+    var oct=Math.floor(degree/scale.length),step=scale[((degree%scale.length)+scale.length)%scale.length];
+    return Math.round(440*Math.pow(2,(root+step+12*oct-69)/12));
+  }
+  var rhythms=[[.5,.5,1,.5,.5,1,1,2],[1,.5,.5,1,1,.5,.5,2],[.75,.75,.5,1,.5,.5,1,2],[1,1,.5,.5,.5,.5,1,2]];
+  var rhythm=rhythms[Math.floor(rnd()*rhythms.length)],notes=[],bass=[],at=0,degree=2+Math.floor(rnd()*3);
+  rhythm.forEach(function(len,i){
+    if(i===rhythm.length-1)degree=scale.length;
+    else if(i>0)degree=Math.max(0,Math.min(scale.length+2,degree+Math.floor(rnd()*5)-2));
+    notes.push([freq(degree),at,len]);at+=len;
+  });
+  for(var b=0;b<at;b+=2)bass.push([freq(b%4===0?-scale.length:-scale.length+4),b,2]);
+  DAVY_THEMES[id]={beat:fam[2],wave:fam[3],notes:notes,bass:bass,generated:true};
+  return DAVY_THEMES[id];
+}
+Object.keys(DAVY_THEME_FAMILIES).forEach(function(id){davyThemeFor(id)});
+var currentDavyLevel=0;
 function davyCostumeUnlocked(id,level){
   var v=DAVY_VERSIONS[id];if(!v)return false;
   var lv=Number(level);if(!isFinite(lv))lv=currentDavyLevel;
-  return !v.unlockLevel||lv>=v.unlockLevel;
+  return typeof v.unlockLevel!=='number'||lv>=v.unlockLevel;
 }
 function davyUnlockAtLevel(level){
   var ids=Object.keys(DAVY_VERSIONS);
@@ -1497,15 +1630,15 @@ function davyNextUnlock(level){
   var best=null;
   Object.keys(DAVY_VERSIONS).forEach(function(id){
     var v=DAVY_VERSIONS[id];
-    if(v.unlockLevel&&level<v.unlockLevel&&(!best||v.unlockLevel<DAVY_VERSIONS[best].unlockLevel))best=id;
+    if(typeof v.unlockLevel==='number'&&level<v.unlockLevel&&(!best||v.unlockLevel<DAVY_VERSIONS[best].unlockLevel))best=id;
   });
   return best;
 }
 function davyStarterVersion(level){
   var lv=Number(level);if(!isFinite(lv))lv=currentDavyLevel;
-  if(lv<=3)return 'baby';
-  if(lv<=10)return 'page';
-  if(lv<=18)return 'squire';
+  if(lv<3)return 'baby';
+  if(lv<6)return 'page';
+  if(lv<9)return 'squire';
   return 'knight';
 }
 function davyVersion(level){
@@ -1516,15 +1649,26 @@ function davyNextPreviewVersion(level){
   var lv=Number(level);if(!isFinite(lv))lv=currentDavyLevel;
   return davyUnlockAtLevel(lv+1)||davyVersion(lv+1);
 }
+function davySpritePos(id){
+  var v=DAVY_VERSIONS[id];if(!v||typeof v.sheet!=='number')return null;
+  var col=v.sheet%8,row=Math.floor(v.sheet/8);
+  return {col:col,row:row,x:(col/7*100),y:(row/3*100)};
+}
+function davyArtHtml(id,cls){
+  var v=DAVY_VERSIONS[id]||DAVY_VERSIONS.baby,pos=davySpritePos(id);
+  if(pos)return '<span class="davy-sprite'+(cls?' '+cls:'')+'" role="img" aria-label="'+v.label+'" style="background-position:'+pos.x+'% '+pos.y+'%"></span>';
+  return '<img'+(cls?' class="'+cls+'"':'')+' src="'+v.src+'" alt="'+v.label+'">';
+}
 function davyImgSrc(){return DAVY_VERSIONS[davyVersion()].src}
 function davyImgLabel(){return DAVY_VERSIONS[davyVersion()].label}
 function davySectionIsOpen(p,id){return !!(p&&p.davySections&&p.davySections[id]===true)}
 function davyThemeName(id){var v=DAVY_VERSIONS[id]||DAVY_VERSIONS[davyVersion()];return v.theme}
-function davyCostumeButtonsHtml(level){
+function davyCostumeButtonsHtml(level,full){
   var cur=davyVersion(level);
   return Object.keys(DAVY_VERSIONS).map(function(id){
     var v=DAVY_VERSIONS[id],locked=!davyCostumeUnlocked(id,level);
-    return '<button class="btn mascot-version'+(locked?' locked':'')+'" type="button" data-mascot-version="'+id+'" aria-pressed="'+(id===cur)+'" aria-label="'+(locked?v.label+' unlocks at Level '+v.unlockLevel+'. Tap to preview his theme song.':'Wear '+v.label+' costume and play '+v.theme)+'" title="'+(locked?'Unlocks at Level '+v.unlockLevel:v.label+' - '+v.theme)+'"><img src="'+v.src+'" alt=""><strong>'+v.short+'</strong><small>'+(locked?'Unlocks Level '+v.unlockLevel:v.theme)+'</small></button>';
+    var small=locked?'Unlocks Level '+v.unlockLevel:'Level '+v.unlockLevel+' \u00b7 '+v.theme;
+    return '<button class="btn mascot-version'+(locked?' locked':'')+'" type="button" data-mascot-version="'+id+'" aria-pressed="'+(id===cur)+'" aria-label="'+(locked?v.label+' unlocks at Level '+v.unlockLevel+'. Tap to preview.':'Wear '+v.label+' costume')+'" title="'+(locked?'Unlocks at Level '+v.unlockLevel:v.label)+'">'+davyArtHtml(id)+'<strong>'+(full?v.label:v.short)+'</strong><small>'+small+'</small></button>';
   }).join('');
 }
 var DAVY_STATS=[
@@ -1539,17 +1683,26 @@ var DAVY_STATS=[
    source:'Albums / Works',quest:'listen to an album or work',mood:'Grooving'}
 ];
 function davyLevelFor(xp,scale){
-  var level=Math.floor(Math.sqrt(Math.max(0,xp)/scale))+1;
-  var cur=scale*(level-1)*(level-1),next=scale*level*level;
+  /* Levels start at 0: Level L begins at scale*L*L XP, so Baby is
+     Level 0 at 0 XP and each costume level (every 3) needs
+     25*L*L total XP. */
+  var level=Math.floor(Math.sqrt(Math.max(0,xp)/scale));
+  var cur=scale*level*level,next=scale*(level+1)*(level+1);
   return {level:level,cur:cur,next:next,toNext:Math.max(0,next-xp),
     pct:next>cur?Math.round((xp-cur)/(next-cur)*1000)/10:0};
 }
 function davyTitle(level){
-  if(level>=25)return 'Legend of the Lists';
-  if(level>=20)return 'Mega Knight';
-  if(level>=19)return 'Grand Star Knight';
-  if(level>=11)return 'Squire';
-  if(level>=4)return 'Page';
+  if(level>=114)return 'Legend Beyond the Stars';
+  if(level>=99)return 'Living Legend';
+  if(level>=84)return 'Grand Legend';
+  if(level>=69)return 'Eternal Legend';
+  if(level>=54)return 'Cosmic Legend';
+  if(level>=39)return 'Star Legend';
+  if(level>=24)return 'Legend of the Lists';
+  if(level>=12)return 'Mega Knight';
+  if(level>=9)return 'Grand Star Knight';
+  if(level>=6)return 'Squire';
+  if(level>=3)return 'Page';
   return 'Baby Star Pup';
 }
 function davyCompanion(byCategory,totalScore,subitemCount){
@@ -1577,20 +1730,24 @@ function davyCompanion(byCategory,totalScore,subitemCount){
   else mood=strongest.mood+' - '+strongest.source.toLowerCase()+' is feeding Davy most';
   var itemsToLevel=Math.max(1,Math.ceil(lv.toNext/10));
   var nextTitleLevel=null;
-  [4,11,19,20,25].forEach(function(t){if(nextTitleLevel===null&&lv.level<t)nextTitleLevel=t});
+  [3,6,9,12,24,39,54,69,84,99,114].forEach(function(t){if(nextTitleLevel===null&&lv.level<t)nextTitleLevel=t});
   var unlockNextId=davyUnlockAtLevel(lv.level+1);
   var nextUnlockId=davyNextUnlock(lv.level);
   return {xp:xp,bonusXp:bonus,level:lv.level,title:davyTitle(lv.level),pct:lv.pct,levelStartXp:lv.cur,nextLevelXp:lv.next,levelXp:xp-lv.cur,levelSpan:lv.next-lv.cur,weakest:weakest.id,
     nextLevel:lv.level+1,nextLevelTitle:davyTitle(lv.level+1),
     nextTitleLevel:nextTitleLevel,nextTitle:nextTitleLevel?davyTitle(nextTitleLevel):null,
     starterId:davyStarterVersion(lv.level),nextPreviewId:davyNextPreviewVersion(lv.level),
+    costumeId:davyVersion(lv.level),costumeLabel:DAVY_VERSIONS[davyVersion(lv.level)].label,costumeTheme:DAVY_VERSIONS[davyVersion(lv.level)].theme,
+    nextPreviewLabel:DAVY_VERSIONS[davyNextPreviewVersion(lv.level)].label,nextPreviewTheme:DAVY_VERSIONS[davyNextPreviewVersion(lv.level)].theme,
     unlockNextId:unlockNextId,
     nextUnlockId:nextUnlockId,
     nextUnlockLevel:nextUnlockId?DAVY_VERSIONS[nextUnlockId].unlockLevel:null,
     nextUnlockLabel:nextUnlockId?DAVY_VERSIONS[nextUnlockId].label:null,
     nextUnlockTheme:nextUnlockId?DAVY_VERSIONS[nextUnlockId].theme:null,
+    nextUnlockXp:nextUnlockId?25*Math.pow(DAVY_VERSIONS[nextUnlockId].unlockLevel,2):null,
+    toNextCostumeXp:nextUnlockId?Math.max(0,25*Math.pow(DAVY_VERSIONS[nextUnlockId].unlockLevel,2)-xp):0,
     allCostumesUnlocked:!nextUnlockId,
-    megaUnlocked:lv.level>=20,megaUnlocksNext:lv.level===19,
+    megaUnlocked:lv.level>=12,megaUnlocksNext:lv.level===11,
     toNext:lv.toNext,itemsToLevel:itemsToLevel,mood:mood,stats:stats,
     quest:'Next quest: '+weakest.quest+' to grow '+weakest.name+
       ' (about '+itemsToLevel+' more completion'+(itemsToLevel===1?'':'s')+
@@ -1605,7 +1762,7 @@ function davyCompanion(byCategory,totalScore,subitemCount){
    because none of those is reaching a new level in the moment. */
 function davyLevelUpInfo(fromLevel,davy){
   var from=Math.floor(Number(fromLevel)||0),level=davy?Math.floor(Number(davy.level)||0):0;
-  if(!from||!level||level<=from)return null;
+  if(!isFinite(from)||from<0||level<=from)return null;
   /* Latest form or costume unlocked on the way up (a select-all can
      jump several levels at once, past an unlock level). */
   var unlockId=null;
@@ -1614,11 +1771,15 @@ function davyLevelUpInfo(fromLevel,davy){
     if(at>from&&at<=level&&(!unlockId||at>DAVY_VERSIONS[unlockId].unlockLevel))unlockId=id;
   });
   var unlock=unlockId?DAVY_VERSIONS[unlockId]:null;
-  return {fromLevel:from,level:level,title:davy.title||davyTitle(level),
+  var title=davy.title||davyTitle(level),prevTitle=davyTitle(from);
+  var themeCostume=unlock||DAVY_VERSIONS[davyVersion(level)];
+  return {fromLevel:from,level:level,title:title,prevTitle:prevTitle,
+    titleChanged:title!==prevTitle,
+    themeName:themeCostume?themeCostume.theme:null,
     message:'Congrats! You reached Level '+level+'!',
     unlockId:unlockId,
     unlockLabel:unlock?unlock.label:null,
-    unlockText:unlock?(unlock.label+(unlock.unlockLevel>=20?' costume':'')+' unlocked!'):null};
+    unlockText:unlock?(unlock.label+(unlock.unlockLevel>=12?' costume':'')+' unlocked!'):null};
 }
 var davyLevelUpTimer=null;
 function celebrateDavyLevelUp(info){
@@ -1644,10 +1805,12 @@ function celebrateDavyLevelUp(info){
   var art=DAVY_VERSIONS[info.unlockId||davyVersion(info.level)]||DAVY_VERSIONS.baby;
   wrap.innerHTML=confetti
     +'<div class="davy-level-up-card" role="status" aria-live="polite">'
-    +'<img src="'+art.src+'" alt="'+esc(art.label)+'">'
+    +davyArtHtml(info.unlockId||davyVersion(info.level))
     +'<div class="davy-level-up-title">'+esc(info.message)+'</div>'
     +'<div class="davy-level-up-sub">Davy is now Level '+info.level+' \u00b7 '+esc(info.title)+'.'
+    +(info.titleChanged?'<br>New title: <strong>'+esc(info.title)+'</strong>':'')
     +(info.unlockText?'<br><strong>'+esc(info.unlockText)+'</strong>':'')
+    +(info.themeName?'<br>Theme: '+esc(info.themeName):'')
     +'</div><button class="btn" type="button" data-davy-level-up-close>Yay!</button></div>';
   document.body.appendChild(wrap);
   var close=function(){
@@ -1888,6 +2051,147 @@ function davyBattleDraw(candidates,limit,prevKeys,rand){
   var repeats=shuffled.filter(function(c){return prev[c.key]})
     .sort(function(a,b){return prev[a.key]-prev[b.key]});
   return fresh.concat(repeats).slice(0,Math.max(1,Number(limit)||8));
+}
+
+/* ---- Glyph Drop 2: falling glyph blocks, Tetris-style sorting ----
+   18 unchecked items fall one at a time into six decision columns:
+   Yes, Near future, Maybe, Snooze a week, Distant future, Not now.
+   Landing sorts the item; matching the color+shape glyph on top of
+   that column stack clears both blocks and builds a combo. A column
+   stacked 6 high ends the round. Pure logic for tests. */
+var GLYPH_DROP2_COLS=['yes','near','maybe','snoozeweek','distant','notnow'];
+var GLYPH_DROP2_LABELS={yes:'Yes',near:'Near future',maybe:'Maybe',
+  snoozeweek:'Snooze a week',distant:'Distant future',notnow:'Not now'};
+var GLYPH_DROP2_SHORT={yes:'Yes',near:'Near',maybe:'Maybe',
+  snoozeweek:'Snooze 7d',distant:'Distant',notnow:'Not now'};
+var GLYPH_DROP2_ROWS=9,GLYPH_DROP2_MAX_STACK=6,GLYPH_DROP2_ROUND=18;
+var GLYPH_DROP2_SPEEDS={slow:{label:'Slow',base:1050,step:120,floor:500},medium:{label:'Medium',base:700,step:140,floor:260},fast:{label:'Fast',base:450,step:80,floor:200}};
+function glyphDrop2Pool(opts){
+  opts=opts||{};opts.limit=opts.limit||GLYPH_DROP2_ROUND;
+  return davyBattlePool(opts);
+}
+function glyphDrop2Glyph(stacks,rand){
+  var r=typeof rand==='function'?rand:Math.random;
+  var tops=GLYPH_DROP2_COLS.map(function(c){var a=(stacks&&stacks[c])||[];return a[a.length-1]})
+    .filter(function(t){return t&&typeof t._ddColor==='number'});
+  /* Bias: half the time copy a stack top so a match is possible if the
+     player lands there; the rest is a fresh random glyph. */
+  if(tops.length&&r()<0.5){
+    var t=tops[Math.min(tops.length-1,Math.floor(r()*tops.length))];
+    return {color:t._ddColor,shape:t._ddShape};
+  }
+  return {color:Math.floor(r()*6),shape:Math.floor(r()*4)};
+}
+function glyphDrop2MoveCol(col,dir){
+  return Math.max(0,Math.min(GLYPH_DROP2_COLS.length-1,(Number(col)||0)+(dir<0?-1:1)));
+}
+function glyphDrop2SpeedName(speed,reduced){
+  if(speed&&GLYPH_DROP2_SPEEDS[speed])return speed;
+  return reduced?'slow':'medium';
+}
+function glyphDrop2FallMs(idx,reduced,speed){
+  var cfg=GLYPH_DROP2_SPEEDS[glyphDrop2SpeedName(speed,reduced)];
+  var level=Math.floor(Math.max(0,Number(idx)||0)/6);
+  return Math.max(cfg.floor,cfg.base-level*cfg.step);
+}
+function glyphDrop2ApplyChoice(prefsObj,c,choice,now){
+  if(!prefsObj||!c)return prefsObj;
+  var t=Number(now)||Date.now(),day=24*60*60*1000;
+  function snooze(days,down){
+    prefsObj.nextSnoozed=prefsObj.nextSnoozed||{};
+    prefsObj.nextSnoozed[c.key]=t+days*day;
+    if(down){prefsObj.nextDownweighted=prefsObj.nextDownweighted||{};
+      prefsObj.nextDownweighted[c.key]=(Number(prefsObj.nextDownweighted[c.key])||0)+down;}
+  }
+  function dropNear(){
+    if(Array.isArray(prefsObj.nextNearFuture))
+      prefsObj.nextNearFuture=prefsObj.nextNearFuture.filter(function(x){return x&&x.key!==c.key});
+  }
+  function dropPin(){if(prefsObj.nextUp&&prefsObj.nextUp.key===c.key)delete prefsObj.nextUp;}
+  if(choice==='yes'){
+    prefsObj.nextUp={key:c.key,title:c.title,catalogId:c.catalogId,catalog:c.catalog,dim:c.dim};
+    if(prefsObj.nextSnoozed)delete prefsObj.nextSnoozed[c.key];
+    dropNear();
+  }else if(choice==='near'){
+    dropNear();
+    prefsObj.nextNearFuture=Array.isArray(prefsObj.nextNearFuture)?prefsObj.nextNearFuture:[];
+    prefsObj.nextNearFuture.push({key:c.key,title:c.title,catalogId:c.catalogId,catalog:c.catalog,dim:c.dim});
+    if(prefsObj.nextNearFuture.length>12)prefsObj.nextNearFuture=prefsObj.nextNearFuture.slice(-12);
+    snooze(3,0);dropPin();
+  }else if(choice==='maybe'){
+    snooze(1,1);dropNear();
+  }else if(choice==='snoozeweek'){
+    snooze(7,1);dropNear();dropPin();
+  }else if(choice==='distant'){
+    snooze(30,2);dropNear();dropPin();
+  }else if(choice==='notnow'){
+    snooze(14,2);dropNear();dropPin();
+  }
+  return prefsObj;
+}
+function glyphDrop2Land(st,choice){
+  if(!st||GLYPH_DROP2_COLS.indexOf(choice)===-1)return null;
+  var c=st.pool[st.idx];if(!c)return null;
+  var stack=st.stacks[choice],top=stack[stack.length-1];
+  var matched=!!(top&&top._ddColor===c._ddColor&&top._ddShape===c._ddShape);
+  st.sorted[choice].push(c);
+  var points;
+  if(matched){
+    stack.pop();st.combo++;st.matches++;
+    points=100*st.combo;
+  }else{
+    st.combo=0;stack.push(c);points=10;
+  }
+  st.bestCombo=Math.max(st.bestCombo,st.combo);
+  st.score+=points;st.idx++;
+  var columnFull=stack.length>=GLYPH_DROP2_MAX_STACK;
+  var done=columnFull||st.idx>=st.pool.length;
+  return {item:c,choice:choice,matched:matched,points:points,combo:st.combo,
+    columnFull:columnFull,done:done};
+}
+function glyphDrop2EmptyCols(){
+  var o={};GLYPH_DROP2_COLS.forEach(function(c){o[c]=[]});return o;
+}
+function glyphDrop2Winner(sorted){
+  sorted=sorted||{};
+  var yes=sorted.yes||[],near=sorted.near||[],maybe=sorted.maybe||[];
+  return yes[yes.length-1]||near[near.length-1]||maybe[maybe.length-1]||null;
+}
+/* ---- Davy game gating: a game only shows once the player has
+   enough playable items for a full round (Jared: don't show a game
+   until they have enough items to play it). Playable = unchecked,
+   in an enabled list, in a shown sublist, not snoozed. Thresholds
+   are the full round sizes. Battle Team shows once a teammate is
+   collected or battles are unlocked. Pure, for tests. */
+var DAVY_GAME_MIN_ITEMS={drop:12,glyph:18,battle:8,battle3d:8};
+function davyPlayableItemCount(opts){
+  opts=opts||{};
+  var lists=opts.universes||[],prog=opts.progress||{},enabled=opts.enabled||null;
+  var hidden=opts.hiddenDimensions||{},snoozed=opts.snoozed||{};
+  var now=Number(opts.now)||Date.now(),seen={},count=0;
+  lists.forEach(function(u){
+    if(enabled&&enabled.indexOf(u.id)===-1)return;
+    (u.dimensions||[]).forEach(function(dim){
+      if(hidden[u.id+'/'+dim.id])return;
+      (dim.entries||[]).forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k]||seen[k])return;
+        if(Number(snoozed[k])>now)return;
+        seen[k]=1;count++;
+      });
+    });
+  });
+  return count;
+}
+function davyGamesUnlocked(count,battleTeamCount){
+  var n=Math.max(0,Number(count)||0);
+  var battle=n>=DAVY_GAME_MIN_ITEMS.battle;
+  return {count:n,
+    drop:n>=DAVY_GAME_MIN_ITEMS.drop,
+    glyph:n>=DAVY_GAME_MIN_ITEMS.glyph,
+    battle:battle,
+    battle3d:n>=DAVY_GAME_MIN_ITEMS.battle3d,
+    battleTeam:(Number(battleTeamCount)||0)>0||battle};
 }
 /* ---- Battle Team: win a battle, recruit the defeated creatures ----
    Collection lives in prefs.battleTeam (private-synced, per account):
@@ -2289,7 +2593,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v7'; /* v7: drop not-founds cached before plain albums got an Apple Music fallback (Armstrong Greatest Hits stuck on Could not load); v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
-var MB_USER_AGENT='Progression/0.1.15 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.16 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=60*60*1000; /* constituent-only fallback retries within the hour, not next day */
@@ -3104,6 +3408,25 @@ function mbTrackLength(ms){
   var s=Math.round(ms/1000);
   return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 }
+/* Completion dates at the sub-item level (song / episode / chapter /
+   movement / contributed sub-item): same First / Last / Times meta as
+   items, keyed by the stable sub-item progress key
+   (catalog/dimension/entry/sub-id) in the shared meta store, so
+   private sync, account snapshots, export/import, and reset already
+   carry it. Controls show in Dates mode only, like item dates. */
+function subItemMetaHtml(k){
+  if(typeof detailsMode==='undefined'||!detailsMode)return '';
+  var im=(typeof meta!=='undefined'&&meta[k])||{},times=Number(im.times)||0,isDone=!!(typeof progress!=='undefined'&&progress[k]);
+  return '<div class="item-meta subitem-meta">'
+    +'<label>First Completion <input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></label>'
+    +'<label>Last Completion <input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></label>'
+    +'<label>Times Complete <input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></label>'
+    +'</div>';
+}
+function subItemTimesPill(k){
+  var im=(typeof meta!=='undefined'&&meta[k])||{},times=Number(im.times)||0;
+  return times>1?' <span class="times-pill">\u00d7'+times+'</span>':'';
+}
 function mbSongsBodyHtml(base,cached,kind){
   if(!cached||!cached.tracks||!cached.tracks.length)
     return '<p class="empty" data-mb-status>No songs found for this album yet.</p>';
@@ -3111,7 +3434,7 @@ function mbSongsBodyHtml(base,cached,kind){
   var list='<ul>'+cached.tracks.map(function(c){
       var k=base+'/'+c.id;
       var num=(multiDisc?c.disc+'-':'')+(c.position||'')+'. ';
-      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+(c.title||c.id))+'</label></div><span class="year">'+esc(mbTrackLength(c.lengthMs))+'</span></li>';
+      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+(c.title||c.id))+subItemTimesPill(k)+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+esc(mbTrackLength(c.lengthMs))+'</span></li>';
     }).join('')+'</ul>';
   var sourceName=cached.source||'MusicBrainz';
   var credit='<p class="muted" style="margin:4px 0 0">Songs: '+
@@ -3282,7 +3605,7 @@ function tvEpisodesBodyHtml(base,cached){
     return '<div data-season-group>'+head+'<ul>'+eps.map(function(c){
       var k=base+'/'+c.id;
       var num=c.special?'Special':('S'+c.season+' E'+c.number);
-      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+' \u00b7 '+(c.title||c.id))+'</label></div><span class="year">'+esc(c.airdate||'')+'</span></li>';
+      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+' \u00b7 '+(c.title||c.id))+subItemTimesPill(k)+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+esc(c.airdate||'')+'</span></li>';
     }).join('')+'</ul></div>';
   }).join('');
   return html+'<p class="muted" style="margin:4px 0 0">Episodes: '+
@@ -3367,7 +3690,7 @@ function entrySublistHtml(u,dim,e){
   }else{
     body=sub.items.length?'<ul>'+sub.items.map(function(c){
         var k=base+'/'+c.id;
-        return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(c.title||c.id)+'</label></div><span class="year">'+(c.year||'')+'</span></li>';
+        return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(c.title||c.id)+subItemTimesPill(k)+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+(c.year||'')+'</span></li>';
       }).join('')+'</ul>'
       :'<p class="empty">No '+sub.label.toLowerCase()+' added yet; this sublist is waiting for its first contribution.</p>';
   }
@@ -3376,7 +3699,42 @@ function entrySublistHtml(u,dim,e){
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function stampDone(k){var t=todayStr(),m=Object.assign({},meta[k]);if(!(Number(m.times)>=1))m.times=1;if(!m.firstDate)m.firstDate=t;if(!m.lastDate)m.lastDate=t;meta[k]=m}
+/* Completion meta rule (items and sub-items alike): first check sets
+   First = Last = today, Times = 1, preserving any existing partial
+   meta. Unchecking keeps the meta (hidden outside Dates mode).
+   Explicitly rechecking after an uncheck (wasChecked === false with
+   existing Times >= 1) counts a repeat: Times + 1, Last = today,
+   First kept. Callers that merely re-assert an already-checked row
+   (select-all, season-all, sync, render) pass wasChecked true or
+   omit it, so they never double count. */
+/* completion-meta-helpers:start */
+function completionMetaOnCheck(existing,today,wasChecked){
+  var m=Object.assign({},existing||{});
+  if(Number(m.times)>=1){
+    if(wasChecked===false){m.times=Math.floor(Number(m.times))+1;m.lastDate=today}
+  }else m.times=1;
+  if(!m.firstDate)m.firstDate=today;
+  if(!m.lastDate)m.lastDate=today;
+  return m;
+}
+function validMetaEdit(cur,field,value,isChecked){
+  var next=Object.assign({},cur||{});
+  if(field==='times'){
+    if(String(value).trim()===''||isNaN(Number(value)))return null;
+    var n=Math.floor(Number(value));
+    if(n<0)return null;
+    if(isChecked&&n<1)return null; /* Times >= 1 while checked */
+    next.times=n;
+  }else if(field==='firstDate'||field==='lastDate'){
+    var v=String(value||'').trim();
+    if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;
+    next[field]=v;
+    if(next.firstDate&&next.lastDate&&next.lastDate<next.firstDate)return null; /* Last >= First */
+  }else return null;
+  return next;
+}
+/* completion-meta-helpers:end */
+function stampDone(k,wasChecked){meta[k]=completionMetaOnCheck(meta[k],todayStr(),wasChecked)}
 function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function saveProfile(){try{localStorage.setItem(PKEY,JSON.stringify(profile))}catch(e){}if(window.pushPrivate)pushPrivate()}
 function plainDashes(s){return String(s==null?'':s).replace(/[\u2014\u2013]/g,'-')}
@@ -4029,9 +4387,8 @@ function onboardingDavyHtml(now,animate){
     try{if(animate&&typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)animate=false}catch(e){}
   }
   if(!animate){
-    var src=typeof davyImgSrc==='function'?davyImgSrc():'baby_davy.png';
     var label=typeof davyImgLabel==='function'?davyImgLabel():'Baby Davy';
-    return '<figure class="onboarding-davy is-static"><span class="onboarding-davy-stage"><img src="'+esc(src)+'" alt="'+esc(label)+'"></span>'
+    return '<figure class="onboarding-davy is-static"><span class="onboarding-davy-stage">'+(typeof davyArtHtml==='function'?davyArtHtml(davyVersion()):'<img src="baby_davy.png" alt="'+esc(label)+'">')+'</span>'
       +'<figcaption><span>'+esc(label)+'</span></figcaption></figure>';
   }
   var t=Number(now)||Date.now();
@@ -4523,11 +4880,34 @@ function renderProfileCard(st,badges){
       +scoreBar(s.pct)+'</article>';
   }).join('');
   var nextUp=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.nextUp&&prefs.nextUp.key&&!(typeof progress!=='undefined'&&progress&&progress[prefs.nextUp.key]))?prefs.nextUp:null;
+  var nearFuture=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&Array.isArray(prefs.nextNearFuture))?prefs.nextNearFuture.filter(function(x){return x&&x.key&&!(typeof progress!=='undefined'&&progress&&progress[x.key])}):[];
+  var nearHtml=nearFuture.length?'<div class="davy-next-pin" data-near-future><span>Near future: '+nearFuture.map(function(x){return '<strong>'+esc(x.title)+'</strong>'}).join(', ')+'</span></div>':'';
   var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
   if(!viewingOther&&typeof absorbPendingBattleTeam==='function')absorbPendingBattleTeam();
   var battleTeamCount=(typeof prefs!=='undefined'&&prefs)?battleTeamCollectedCount(prefs.battleTeam):0;
+  /* Game gating re-evaluates on every render (list add/remove, check,
+     snooze, account switch, onboarding finish all re-render). A game
+     already open stays shown until it closes, so a round can finish
+     even if sorting drops the count below its threshold. */
+  var gamesUnlocked=davyGamesUnlocked(davyPlayableItemCount({universes:universes,
+    progress:(typeof progress!=='undefined'&&progress)?progress:{},
+    enabled:(typeof prefs!=='undefined'&&prefs)?prefs.enabledCatalogs:null,
+    hiddenDimensions:(typeof prefs!=='undefined'&&prefs)?prefs.hiddenDimensions:null,
+    snoozed:(typeof prefs!=='undefined'&&prefs)?prefs.nextSnoozed:null}),battleTeamCount);
+  if(typeof davyDropState!=='undefined'&&davyDropState)gamesUnlocked.drop=true;
+  if(typeof glyphDrop2State!=='undefined'&&glyphDrop2State)gamesUnlocked.glyph=true;
+  if(typeof davyBattleState!=='undefined'&&davyBattleState)gamesUnlocked.battle=true;
+  var anyGameUnlocked=gamesUnlocked.drop||gamesUnlocked.glyph||gamesUnlocked.battle||gamesUnlocked.battle3d;
+  var davyGamesHtml='<div class="davy-drop-actions">'
+    +(gamesUnlocked.drop?'<button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button>':'')
+    +(gamesUnlocked.glyph?'<button class="btn" type="button" data-glyph-drop2-open aria-label="Play Glyph Drop 2, falling glyph sorting game"><span class="ms" aria-hidden="true">arrow_downward</span> Glyph Drop 2</button>':'')
+    +(gamesUnlocked.battle?'<button class="btn" type="button" data-davy-battle-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">swords</span> Play Davy Battle</button>':'')
+    +(gamesUnlocked.battle3d?'<a class="btn" href="davy-battle-3d.html"><span class="ms" aria-hidden="true">view_in_ar</span> Davy Battle 3D</a>':'')
+    +(gamesUnlocked.battleTeam?'<button class="btn" type="button" data-battle-team-open aria-label="Open Battle Team collection, '+battleTeamCount+' of '+DAVY_BATTLE_SPECIES.length+' teammates collected"><span class="ms" aria-hidden="true">groups</span> Battle Team ('+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length+')</button>':'')
+    +'</div>'
+    +(anyGameUnlocked?'':'<p class="muted">Please add more list items to play games</p>');
   function davySectionOpenAttr(id){
-    if(id==='games'&&((typeof davyDropState!=='undefined'&&davyDropState)||(typeof davyBattleState!=='undefined'&&davyBattleState)))return ' open';
+    if(id==='games'&&((typeof davyDropState!=='undefined'&&davyDropState)||(typeof davyBattleState!=='undefined'&&davyBattleState)||(typeof glyphDrop2State!=='undefined'&&glyphDrop2State)))return ' open';
     return davySectionIsOpen(typeof prefs!=='undefined'?prefs:null,id)?' open':'';
   }
   function davySectionHead(id,icon,title,meta){
@@ -4537,26 +4917,28 @@ function renderProfileCard(st,badges){
   var davyCostumeMeta=esc((DAVY_VERSIONS[davyVersion(davy.level)]||{}).short||'');
   var davyStatsMeta=davy.stats.map(function(s){return esc(s.name)+' '+s.level}).join(' \u00b7 ');
   var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('star','Davy companion')
-    +'<section class="davy-current" aria-label="Current Davy"><div class="davy-section-label">Current Davy</div><div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="'+davyImgSrc()+'" alt="'+davyImgLabel()+'"></button>'
+    +'<section class="davy-current" aria-label="Current Davy"><div class="davy-section-label">Current Davy</div><div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy">'+davyArtHtml(davyVersion(davy.level),'sk-img')+'</button>'
     +'<div class="davy-companion-main"><div class="davy-level">Level '+davy.level+' · '+esc(davy.title)+'</div>'
+    +'<div class="davy-mood">'+esc(davy.costumeLabel)+' · Theme: '+esc(davy.costumeTheme)+'</div>'
     +'<div class="davy-mood">'+esc(davy.mood)+'</div>'
     +'<div class="davy-xp-track" role="progressbar" aria-label="XP progress in Level '+davy.level+'" aria-valuemin="0" aria-valuemax="'+davy.levelSpan+'" aria-valuenow="'+davy.levelXp+'" aria-valuetext="'+davy.levelXp.toLocaleString()+' of '+davy.levelSpan.toLocaleString()+' XP in Level '+davy.level+'"><i class="davy-xp-fill" style="width:'+Math.max(0,Math.min(100,davy.pct))+'%"></i></div>'
     +'<div class="davy-xp-meta">'+davy.xp.toLocaleString()+' XP total · '+davy.levelXp.toLocaleString()+' / '+davy.levelSpan.toLocaleString()+' XP in Level '+davy.level+' ('+davy.pct+'%) · '+davy.toNext.toLocaleString()+' XP to Level '+(davy.level+1)+'</div></div></div></section>'
     +'<section class="davy-next-level" aria-label="Next level preview">'
-    +'<button class="sk-btn davy-next-btn'+davyFloat+'" type="button" data-davy-next-preview aria-label="Preview Level '+(davy.level+1)+' '+esc(nextDavyVersion.label)+'" title="Tap to preview next level Davy"><img class="sk-img" src="'+nextDavyVersion.src+'" alt="'+esc(nextDavyVersion.label)+'"></button>'
+    +'<button class="sk-btn davy-next-btn'+davyFloat+'" type="button" data-davy-next-preview aria-label="Preview Level '+(davy.level+1)+' '+esc(nextDavyVersion.label)+'" title="Tap to preview next level Davy">'+davyArtHtml(davy.nextPreviewId,'sk-img')+'</button>'
     +'<div class="davy-next-main"><div class="davy-next-title">Next level preview: Level '+(davy.level+1)+' \u00b7 '+esc(davy.nextLevelTitle||davy.title)+'</div>'
     +'<div class="davy-next-meta">'+davy.toNext.toLocaleString()+' XP to go (about '+davy.itemsToLevel+' more completion'+(davy.itemsToLevel===1?'':'s')+').'
-    +(davy.nextTitle&&davy.nextTitle!==davy.title?' New title ahead: '+esc(davy.nextTitle)+' at Level '+davy.nextTitleLevel+'.':'')
-    +(davy.unlockNextId?' '+esc(davy.nextUnlockLabel)+' costume and '+esc(davy.nextUnlockTheme)+' unlock at Level '+davy.nextUnlockLevel+'.'
-      :(davy.nextUnlockId?' Next costume unlock: '+esc(davy.nextUnlockLabel)+' at Level '+davy.nextUnlockLevel+'.'
+    +(davy.nextLevelTitle&&davy.nextLevelTitle!==davy.title?' New title at Level '+(davy.level+1)+': '+esc(davy.nextLevelTitle)+'.'
+      :' Title stays '+esc(davy.title)+'.'+(davy.nextTitle?' New title ahead: '+esc(davy.nextTitle)+' at Level '+davy.nextTitleLevel+'.':''))
+    +(davy.unlockNextId?' '+esc(davy.nextUnlockLabel)+' costume unlocks at Level '+davy.nextUnlockLevel+' with theme '+esc(davy.nextUnlockTheme)+'.'
+      :(davy.nextUnlockId?' Next costume unlock: '+esc(davy.nextUnlockLabel)+' at Level '+davy.nextUnlockLevel+' ('+davy.toNextCostumeXp.toLocaleString()+' XP to go), theme '+esc(davy.nextUnlockTheme)+'.'
         :' All Davy costumes are unlocked.'))
     +' Tap preview Davy to try his animations.</div></div></section>'
     +(viewingOther?'':'<details class="davy-section davy-costume-box" data-davy-section="costumes" aria-label="Costumes"'+davySectionOpenAttr('costumes')+'>'+davySectionHead('costumes','checkroom','Costumes',davyCostumeMeta)+'<div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml(davy.level)+'</div><div class="mascot-theme-row"><button class="btn" type="button" data-davy-theme-play><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" data-davy-theme-name>'+esc(davyThemeName())+'</span></div></details>')
     +'<details class="davy-section" data-davy-section="stats" aria-label="Davy Stats and Quests"'+davySectionOpenAttr('stats')+'>'+davySectionHead('stats','bar_chart','Davy Stats &amp; Quests',davyStatsMeta)
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
-    +nextPinHtml+'</details>'
-    +(viewingOther?'':'<details class="davy-section" data-davy-section="games" aria-label="Davy Games"'+davySectionOpenAttr('games')+'>'+davySectionHead('games','sports_esports','Davy Games','Battle Team '+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length)+'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button><button class="btn" type="button" data-davy-battle-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">swords</span> Play Davy Battle</button><a class="btn" href="davy-battle-3d.html"><span class="ms" aria-hidden="true">view_in_ar</span> Davy Battle 3D</a><button class="btn" type="button" data-battle-team-open aria-label="Open Battle Team collection, '+battleTeamCount+' of '+DAVY_BATTLE_SPECIES.length+' teammates collected"><span class="ms" aria-hidden="true">groups</span> Battle Team ('+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length+')</button></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div><div id="davy-battle"'+((typeof davyBattleState!=='undefined'&&davyBattleState)?'':' hidden')+'></div></details>')
+    +nextPinHtml+nearHtml+'</details>'
+    +(viewingOther?'':'<details class="davy-section" data-davy-section="games" aria-label="Davy Games"'+davySectionOpenAttr('games')+'>'+davySectionHead('games','sports_esports','Davy Games',gamesUnlocked.battleTeam?'Battle Team '+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length:'')+davyGamesHtml+'<div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div><div id="glyph-drop2"'+((typeof glyphDrop2State!=='undefined'&&glyphDrop2State)?'':' hidden')+'></div><div id="davy-battle"'+((typeof davyBattleState!=='undefined'&&davyBattleState)?'':' hidden')+'></div></details>')
     +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><span class="profile-head">'+photoHtml
@@ -4622,6 +5004,11 @@ function davyDropBlockStyle(i){
 function davyDropSavePrefs(){if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
 function davyDropReact(){if(typeof window!=='undefined'&&window.davyReact)window.davyReact()}
 function davyDropEl(){return typeof document!=='undefined'&&document.getElementById?document.getElementById('davy-drop'):null}
+function gameFocusReturn(sel){
+  if(typeof document==='undefined'||!document.querySelector)return;
+  var b=document.querySelector(sel);
+  if(b&&b.focus)b.focus({preventScroll:true});
+}
 function davyDropClose(){
   var st=davyDropState;
   if(st&&st.timer)clearTimeout(st.timer);
@@ -4629,6 +5016,7 @@ function davyDropClose(){
   var el=davyDropEl();if(el){el.hidden=true;el.innerHTML=''}
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.remove('davy-drop-open');
+  gameFocusReturn('[data-davy-drop-open]');
 }
 function davyDropOpen(weakest){
   var el=davyDropEl();if(!el)return;
@@ -4843,11 +5231,11 @@ if(typeof document!=='undefined'&&document.addEventListener){
       return;
     }
     if(t.closest('[data-next-start]')&&prefs.nextUp){davyDropJump(prefs.nextUp);return}
+    if(t.closest('[data-drop-close]')){davyDropClose();return}
     var st=davyDropState;if(!st)return;
     var timeBtn=t.closest('[data-drop-time]');
     if(timeBtn){st.timeFilter=timeBtn.dataset.dropTime;renderDavyDrop();return}
     if(t.closest('[data-drop-start]')){davyDropStart();return}
-    if(t.closest('[data-drop-close]')){davyDropClose();return}
     if(t.closest('[data-drop-again]')){st.phase='setup';renderDavyDrop();return}
     var block=t.closest('[data-drop-block]');
     if(block){davyDropMatch(Number(block.dataset.dropBlock));return}
@@ -4864,12 +5252,319 @@ if(typeof document!=='undefined'&&document.addEventListener){
     }
   });
   document.addEventListener('keydown',function(ev){
-    var st=davyDropState;if(!st)return;
-    if(ev.key==='Escape'){davyDropClose();return}
+    var st=davyDropState;
+    if(ev.key==='Escape'&&(st||(davyDropEl()&&!davyDropEl().hidden))){davyDropClose();return}
+    if(!st)return;
     if(st.phase!=='playing'||!st.matched)return;
     if(ev.key==='y'||ev.key==='Y')davyDropChoose('yes');
     else if(ev.key==='m'||ev.key==='M')davyDropChoose('maybe');
     else if(ev.key==='n'||ev.key==='N')davyDropChoose('notnow');
+  });
+}
+/* ---- Glyph Drop 2 game UI: falling glyphs, Tetris-style ----
+   Blocks fall down a 6-column well (Yes to Not now). Move with
+   tap, swipe, buttons, or arrow keys; landing sorts the item, and
+   matching the glyph on top of that column stack clears both. */
+var glyphDrop2State=null;
+function glyphDrop2El(){return typeof document!=='undefined'&&document.getElementById?document.getElementById('glyph-drop2'):null}
+function glyphDrop2Reduced(){
+  try{return typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}
+}
+function glyphDrop2StopTimer(st){if(st&&st.timer){clearInterval(st.timer);st.timer=null}}
+function glyphDrop2Close(){
+  var st=glyphDrop2State;glyphDrop2StopTimer(st);
+  glyphDrop2State=null;
+  var el=glyphDrop2El();if(el){el.hidden=true;el.innerHTML=''}
+  if(typeof document!=='undefined'&&document.body&&document.body.classList)
+    document.body.classList.remove('glyph-drop2-open');
+  gameFocusReturn('[data-glyph-drop2-open]');
+}
+function glyphDrop2Open(){
+  var el=glyphDrop2El();if(!el)return;
+  el.hidden=false;
+  if(typeof document!=='undefined'&&document.body&&document.body.classList)
+    document.body.classList.add('glyph-drop2-open');
+  glyphDrop2State={phase:'setup',pool:[],idx:0,col:2,row:0,paused:false,
+    speed:glyphDrop2SpeedName(typeof prefs!=='undefined'&&prefs?prefs.glyphDrop2Speed:null,glyphDrop2Reduced()),
+    stacks:glyphDrop2EmptyCols(),sorted:glyphDrop2EmptyCols(),
+    score:0,matches:0,combo:0,bestCombo:0,message:'',timer:null,
+    lastTapAt:0,lastTapCol:-1,confetti:false,columnFull:false,touchX:null};
+  renderGlyphDrop2();
+}
+function glyphDrop2Spawn(st){
+  var c=st.pool[st.idx];if(!c)return;
+  var g=glyphDrop2Glyph(st.stacks,Math.random);
+  c._ddColor=g.color;c._ddShape=g.shape;
+  st.col=2;st.row=0;
+}
+function glyphDrop2Start(){
+  var st=glyphDrop2State;if(!st)return;
+  glyphDrop2StopTimer(st);
+  st.pool=glyphDrop2Pool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
+    hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,
+    recent:davyBattleRecentKeys(),timeFilter:'any',limit:GLYPH_DROP2_ROUND});
+  if(st.pool.length)davyBattleRememberKeys(st.pool.map(function(c){return c.key}));
+  st.idx=0;st.paused=false;st.score=0;st.matches=0;st.combo=0;st.bestCombo=0;
+  st.message='';st.confetti=false;st.columnFull=false;
+  st.stacks=glyphDrop2EmptyCols();
+  st.sorted=glyphDrop2EmptyCols();
+  st.phase=st.pool.length>=GLYPH_DROP2_ROUND?'playing':'empty';
+  if(st.phase==='playing')glyphDrop2Spawn(st);
+  renderGlyphDrop2();
+  glyphDrop2ArmTimer();
+}
+function glyphDrop2ArmTimer(){
+  var st=glyphDrop2State;if(!st)return;
+  glyphDrop2StopTimer(st);
+  if(st.phase!=='playing'||st.paused)return;
+  st.timer=setInterval(function(){glyphDrop2Tick()},glyphDrop2FallMs(st.idx,glyphDrop2Reduced(),st.speed));
+}
+function glyphDrop2LandingRow(st,col){
+  return GLYPH_DROP2_ROWS-1-st.stacks[GLYPH_DROP2_COLS[col]].length;
+}
+function glyphDrop2Tick(){
+  var st=glyphDrop2State;
+  if(!st||st.phase!=='playing'||st.paused)return;
+  if(typeof document!=='undefined'&&document.hidden){glyphDrop2Pause(true);return}
+  if(st.row>=glyphDrop2LandingRow(st,st.col)){glyphDrop2LandNow();return}
+  st.row++;
+  glyphDrop2PaintFalling();
+  if(st.row>=glyphDrop2LandingRow(st,st.col))glyphDrop2LandNow();
+}
+function glyphDrop2PaintFalling(){
+  var st=glyphDrop2State,el=glyphDrop2El();if(!st||!el||!el.querySelector)return;
+  var f=el.querySelector('[data-gd2-falling]');if(!f)return;
+  f.style.left='calc('+(st.col*16.666)+'% + 3px)';
+  f.style.top='calc((100% - 40px) * '+(st.row/GLYPH_DROP2_ROWS)+' + 2px)';
+  GLYPH_DROP2_COLS.forEach(function(c,i){
+    var colEl=el.querySelector('[data-gd2-col="'+i+'"]');
+    if(colEl&&colEl.classList)colEl.classList.toggle('active',i===st.col);
+  });
+}
+function glyphDrop2Move(dir){
+  var st=glyphDrop2State;if(!st||st.phase!=='playing'||st.paused)return;
+  st.col=glyphDrop2MoveCol(st.col,dir);
+  glyphDrop2PaintFalling();
+}
+function glyphDrop2SoftDrop(){
+  var st=glyphDrop2State;if(!st||st.phase!=='playing'||st.paused)return;
+  st.score+=1;glyphDrop2Tick();
+}
+function glyphDrop2HardDrop(){
+  var st=glyphDrop2State;if(!st||st.phase!=='playing'||st.paused)return;
+  st.score+=Math.max(0,glyphDrop2LandingRow(st,st.col)-st.row)*2;
+  glyphDrop2LandNow();
+}
+function glyphDrop2LandNow(){
+  var st=glyphDrop2State;if(!st||st.phase!=='playing')return;
+  glyphDrop2StopTimer(st);
+  var choice=GLYPH_DROP2_COLS[st.col];
+  var ev=glyphDrop2Land(st,choice);if(!ev)return;
+  glyphDrop2ApplyChoice(prefs,ev.item,choice,Date.now());
+  davyDropSavePrefs();
+  st.columnFull=ev.columnFull;
+  st.confetti=ev.matched&&!glyphDrop2Reduced()&&
+    !(typeof prefs!=='undefined'&&prefs&&prefs.mascotEnabled===false);
+  var choiceMsg={yes:'Yes! Pinned as Next.',near:'Near future. Saved upcoming, back in 3 days.',
+    maybe:'Maybe. Snoozed a day.',snoozeweek:'Snoozed a week.',
+    distant:'Distant future. Back in 30 days.',notnow:'Not now. Snoozed 2 weeks.'};
+  st.message=ev.matched?('MATCH! +'+ev.points+(ev.combo>1?' Combo x'+ev.combo:'')):choiceMsg[choice];
+  if(typeof window!=='undefined'&&window.playDavyBattleSfx)
+    window.playDavyBattleSfx(ev.matched||choice==='yes'||choice==='near'?'yes':(choice==='maybe'||choice==='snoozeweek'?'maybe':'no'));
+  if(ev.done){
+    st.phase='done';st.paused=false;
+    if(st.sorted.yes.length)davyDropReact();
+  }else{
+    glyphDrop2Spawn(st);
+  }
+  renderGlyphDrop2();
+  glyphDrop2ArmTimer();
+}
+function glyphDrop2Pause(on){
+  var st=glyphDrop2State;if(!st||st.phase!=='playing')return;
+  st.paused=typeof on==='boolean'?on:!st.paused;
+  renderGlyphDrop2();
+  glyphDrop2ArmTimer();
+}
+function glyphDrop2ConfettiHtml(){
+  var colors=['var(--game-r)','var(--game-g)','var(--game-b)'],out='';
+  for(var i=0;i<36;i++)
+    out+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--c:'+colors[i%3]
+      +';--drift:'+(Math.random()*16-8).toFixed(1)+'vw;--rot:'+Math.floor(Math.random()*540-270)
+      +'deg;--dur:'+(1.4+Math.random()).toFixed(2)+'s;--delay:'+(Math.random()*.3).toFixed(2)+'s"></i>';
+  return '<div class="davy-confetti" aria-hidden="true">'+out+'</div>';
+}
+function glyphDrop2SpeedHtml(st){
+  return '<div class="gd2-speed" role="group" aria-label="Fall speed">'
+    +'<span class="gd2-speed-label">Speed</span>'
+    +['slow','medium','fast'].map(function(k){
+      return '<button class="btn davy-drop-chip" type="button" data-gd2-speed="'+k
+        +'" aria-pressed="'+(st.speed===k)+'">'+GLYPH_DROP2_SPEEDS[k].label+'</button>';
+    }).join('')+'</div>';
+}
+function glyphDrop2SetSpeed(k){
+  var st=glyphDrop2State;if(!st||!GLYPH_DROP2_SPEEDS[k])return;
+  st.speed=k;
+  if(typeof prefs!=='undefined'&&prefs){prefs.glyphDrop2Speed=k;davyDropSavePrefs()}
+  renderGlyphDrop2();glyphDrop2ArmTimer();
+}
+function glyphDrop2TopHtml(progress){
+  return '<div class="davy-drop-top"><h4>Glyph Drop 2</h4>'
+    +(progress?'<span class="davy-drop-progress">'+esc(progress)+'</span>':'')
+    +'<button class="btn davy-drop-quit" type="button" data-gd2-close aria-label="Close Glyph Drop 2">'
+    +'<span class="ms" aria-hidden="true">close</span></button></div>';
+}
+function glyphDrop2WellHtml(st){
+  var labels=GLYPH_DROP2_LABELS;
+  var cols=GLYPH_DROP2_COLS.map(function(c,i){
+    return '<button class="gd2-col '+c+(st.col===i?' active':'')+'" type="button" data-gd2-col="'+i
+      +'" aria-label="Move falling block to '+labels[c]+' column"></button>';
+  }).join('');
+  var stacks=GLYPH_DROP2_COLS.map(function(c){
+    return '<div class="gd2-stack '+c+'" aria-hidden="true">'+st.stacks[c].map(function(item){
+      return '<span class="gd2-cell dd-c'+item._ddColor+'" title="'+esc(item.title)+'">'
+        +DAVY_BLOCK_SHAPES[item._ddShape].glyph+'</span>';
+    }).join('')+'</div>';
+  }).join('');
+  var cur=st.pool[st.idx],falling='';
+  if(cur&&st.phase==='playing')
+    falling='<span class="gd2-falling dd-c'+cur._ddColor+'" data-gd2-falling aria-hidden="true" style="left:calc('
+      +(st.col*16.666)+'% + 3px);top:calc((100% - 40px) * '+(st.row/GLYPH_DROP2_ROWS)+' + 2px)">'
+      +DAVY_BLOCK_SHAPES[cur._ddShape].glyph+'</span>';
+  return '<div class="gd2-well" data-gd2-well aria-label="Falling glyph well. Columns are Yes, Near future, Maybe, Snooze a week, Distant future, and Not now.">'
+    +'<div class="gd2-cols">'+cols+'</div>'+stacks+falling
+    +'<div class="gd2-labels" aria-hidden="true">'+GLYPH_DROP2_COLS.map(function(c){
+      return '<span class="'+c+'">'+GLYPH_DROP2_SHORT[c]+'</span>'}).join('')+'</div></div>';
+}
+function renderGlyphDrop2(){
+  var el=glyphDrop2El(),st=glyphDrop2State;if(!el||!st)return;
+  if(st.phase==='setup'){
+    var deco=[0,1,2,3,4,5].map(function(i){
+      return '<span class="davy-drop-chipblock dd-c'+i+'" aria-hidden="true">'
+        +DAVY_BLOCK_SHAPES[i%4].glyph+'</span>'}).join('');
+    el.innerHTML='<div class="gd2" role="dialog" aria-modal="true" aria-label="Glyph Drop 2">'
+      +glyphDrop2TopHtml('')
+      +'<p class="muted">Glyph blocks fall like Tetris. Steer each real item from your lists '
+      +'into Yes, Near future, Maybe, Snooze a week, Distant future, or Not now before it lands. '
+      +'Match the color and shape on top of a '
+      +'column stack to clear both blocks and build a combo. A column stacked 6 high ends '
+      +'the round. 18 blocks, speed rises as you go.</p>'
+      +'<div class="davy-drop-deco" aria-hidden="true">'+deco+'</div>'
+      +'<p class="muted">Tap a column, swipe, use the buttons, arrow keys / A and D, or keys 1-6. '
+      +'Down arrow soft-drops, Space hard-drops. Yes pins Next now. Near future saves it upcoming '
+      +'(back in 3 days). Maybe snoozes a day, Snooze a week 7 days, Distant future 30 days, '
+      +'Not now 2 weeks and downweighted.</p>'
+      +glyphDrop2SpeedHtml(st)
+      +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-gd2-start>Start dropping</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-gd2-close>Close</button></div></div>';
+    return;
+  }
+  if(st.phase==='empty'){
+    el.innerHTML='<div class="gd2" role="dialog" aria-modal="true" aria-label="Glyph Drop 2">'
+      +glyphDrop2TopHtml('')
+      +'<p class="muted">Glyph Drop 2 needs '+GLYPH_DROP2_ROUND+' items to play and only '+st.pool.length+' are available right now. Please add more list items to play games.</p>'
+      +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-gd2-close>Close</button></div></div>';
+    return;
+  }
+  if(st.phase==='done'){
+    var w=glyphDrop2Winner(st.sorted);
+    el.innerHTML='<div class="gd2" role="dialog" aria-modal="true" aria-label="Glyph Drop 2 summary">'
+      +(st.confetti?glyphDrop2ConfettiHtml():'')
+      +glyphDrop2TopHtml('Score '+st.score)
+      +'<p class="gd2-msg">'+(st.columnFull?'Column full - round over!':'Round complete!')+'</p>'
+      +'<div class="gd2-score"><span>Score '+st.score+'</span><span>Matches '+st.matches+'</span>'
+      +'<span>Best combo x'+Math.max(1,st.bestCombo)+'</span></div>'
+      +'<div class="gd2-score">'+GLYPH_DROP2_COLS.map(function(c){
+        return '<span>'+GLYPH_DROP2_LABELS[c]+' '+st.sorted[c].length+'</span>'}).join('')+'</div>'
+      +(st.sorted.near.length?'<p class="muted">Near future: <strong>'
+        +st.sorted.near.map(function(x){return esc(x.title)}).join(', ')+'</strong></p>':'')
+      +glyphDrop2WellHtml(st)
+      +(w?'<p class="muted">Next up: <strong>'+esc(w.title)+'</strong> ('+esc(w.catalog)+' - '+esc(w.dim)+')</p>'
+        :'<p class="muted">Nothing picked for soon. Davy will drop different glyphs next time.</p>')
+      +'<div class="davy-drop-actions">'
+      +(w?'<button class="btn davy-drop-bigbtn" type="button" data-gd2-start-this>Start this</button>':'')
+      +'<button class="btn davy-drop-bigbtn" type="button" data-gd2-start>Play again</button>'
+      +'<button class="btn davy-drop-bigbtn" type="button" data-gd2-close>Close</button></div></div>';
+    st.confetti=false;
+    return;
+  }
+  var c=st.pool[st.idx];if(!c)return;
+  var styleName=davyBlockColorName(c._ddColor)+' '+DAVY_BLOCK_SHAPES[c._ddShape].name;
+  var level=Math.floor(st.idx/6)+1;
+  el.innerHTML='<div class="gd2" role="dialog" aria-modal="true" aria-label="Glyph Drop 2 falling blocks">'
+    +(st.confetti?glyphDrop2ConfettiHtml():'')
+    +glyphDrop2TopHtml('Block '+(st.idx+1)+' of '+st.pool.length+' - Level '+level)
+    +'<div class="davy-drop-head" aria-live="polite">'+davyBlockHtml(c)
+    +'<div class="davy-drop-head-text"><div class="davy-drop-head-kicker">'
+    +(st.paused?'Paused':'Falling - steer it')+'</div>'
+    +'<div class="davy-drop-head-title">'+esc(c.title)+'</div>'
+    +'<div class="davy-drop-head-meta">'+esc(c.catalog)+' - '+esc(c.dim)
+    +(c.year?' - '+esc(c.year):'')+' - '+esc(styleName)+'</div></div></div>'
+    +'<div class="gd2-score"><span>Score '+st.score+'</span><span>Matches '+st.matches+'</span>'
+    +(st.combo>1?'<span>Combo x'+st.combo+'</span>':'')
+    +'<span>'+GLYPH_DROP2_COLS.map(function(c){
+      return GLYPH_DROP2_SHORT[c]+' '+st.sorted[c].length}).join(' - ')+'</span></div>'
+    +glyphDrop2WellHtml(st)
+    +'<p class="gd2-msg" aria-live="polite">'+esc(st.message)+'</p>'
+    +(st.paused?glyphDrop2SpeedHtml(st):'')
+    +'<div class="gd2-controls">'
+    +'<button class="btn" type="button" data-gd2-left aria-label="Move block left"><span class="ms" aria-hidden="true">arrow_back</span></button>'
+    +'<button class="btn" type="button" data-gd2-drop aria-label="Drop block now">Drop</button>'
+    +'<button class="btn" type="button" data-gd2-right aria-label="Move block right"><span class="ms" aria-hidden="true">arrow_forward</span></button>'
+    +'<button class="btn" type="button" data-gd2-pause aria-pressed="'+st.paused+'" aria-label="'
+    +(st.paused?'Resume Glyph Drop 2':'Pause Glyph Drop 2')+'"><span class="ms" aria-hidden="true">'
+    +(st.paused?'play_arrow':'pause')+'</span></button></div></div>';
+  st.confetti=false;
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(ev){
+    var t=ev.target;if(!t||!t.closest)return;
+    if(t.closest('[data-glyph-drop2-open]')){glyphDrop2Open();return}
+    if(t.closest('[data-gd2-close]')){glyphDrop2Close();return}
+    var st=glyphDrop2State;if(!st)return;
+    var speedBtn=t.closest('[data-gd2-speed]');
+    if(speedBtn){glyphDrop2SetSpeed(speedBtn.dataset.gd2Speed);return}
+    if(t.closest('[data-gd2-start]')){glyphDrop2Start();return}
+    if(t.closest('[data-gd2-start-this]')){
+      var w=glyphDrop2Winner(st.sorted);
+      if(w){glyphDrop2Close();davyDropJump(w)}
+      return;
+    }
+    if(t.closest('[data-gd2-left]')){glyphDrop2Move(-1);return}
+    if(t.closest('[data-gd2-right]')){glyphDrop2Move(1);return}
+    if(t.closest('[data-gd2-drop]')){glyphDrop2HardDrop();return}
+    if(t.closest('[data-gd2-pause]')){glyphDrop2Pause();return}
+    var colBtn=t.closest('[data-gd2-col]');
+    if(colBtn&&st.phase==='playing'&&!st.paused){
+      var col=Number(colBtn.dataset.gd2Col),now=Date.now();
+      if(st.lastTapCol===col&&now-st.lastTapAt<350){st.lastTapAt=0;glyphDrop2HardDrop();return}
+      st.lastTapCol=col;st.lastTapAt=now;st.col=col;glyphDrop2PaintFalling();
+    }
+  });
+  document.addEventListener('keydown',function(ev){
+    var st=glyphDrop2State;
+    if(ev.key==='Escape'&&(st||(glyphDrop2El()&&!glyphDrop2El().hidden))){glyphDrop2Close();return}
+    if(!st)return;
+    if(st.phase!=='playing')return;
+    if(ev.key==='p'||ev.key==='P'){glyphDrop2Pause();return}
+    if(st.paused)return;
+    if(ev.key>='1'&&ev.key<='6'){ev.preventDefault();st.col=Number(ev.key)-1;glyphDrop2PaintFalling()}
+    else if(ev.key==='ArrowLeft'||ev.key==='a'||ev.key==='A'){ev.preventDefault();glyphDrop2Move(-1)}
+    else if(ev.key==='ArrowRight'||ev.key==='d'||ev.key==='D'){ev.preventDefault();glyphDrop2Move(1)}
+    else if(ev.key==='ArrowDown'||ev.key==='s'||ev.key==='S'){ev.preventDefault();glyphDrop2SoftDrop()}
+    else if(ev.key===' '){ev.preventDefault();glyphDrop2HardDrop()}
+  });
+  document.addEventListener('pointerdown',function(ev){
+    var st=glyphDrop2State;if(!st||st.phase!=='playing')return;
+    var t=ev.target;if(t&&t.closest&&t.closest('[data-gd2-well]'))st.touchX=ev.clientX;
+  });
+  document.addEventListener('pointerup',function(ev){
+    var st=glyphDrop2State;if(!st||st.phase!=='playing'||st.paused||st.touchX==null)return;
+    var dx=ev.clientX-st.touchX;st.touchX=null;
+    if(Math.abs(dx)>=36)glyphDrop2Move(dx<0?-1:1);
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden)glyphDrop2Pause(true);
   });
 }
 /* ---- Davy Battle game UI: blocky arena duels ----
@@ -4887,6 +5582,7 @@ function davyBattleClose(){
   var el=davyBattleEl();if(el){el.hidden=true;el.innerHTML=''}
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.remove('davy-battle-open');
+  gameFocusReturn('[data-davy-battle-open]');
 }
 function battleTeamEl(){
   if(typeof document==='undefined'||!document.getElementById)return null;
@@ -4901,6 +5597,7 @@ function battleTeamClose(){
   var el=battleTeamEl();if(el){el.hidden=true;el.innerHTML=''}
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.remove('davy-battle-team-open');
+  gameFocusReturn('[data-battle-team-open]');
 }
 function battleTeamOpen(){
   absorbPendingBattleTeam();
@@ -4999,7 +5696,7 @@ function davyBattleChoiceCardsHtml(choices,kind){
 }
 function renderDavyBattle(){
   var el=davyBattleEl(),st=davyBattleState;if(!el||!st)return;
-  var davySrc=davyImgSrc(),davyName=davyImgLabel();
+  var davyName=davyImgLabel();
   if(st.phase==='setup'){
     var previewChar=davyBattleCharacter({weight:16},9);
     el.innerHTML='<div class="davy-battle" role="dialog" aria-modal="true" aria-label="Davy Battle">'
@@ -5007,9 +5704,9 @@ function renderDavyBattle(){
       +'<div class="davy-battle-stage">'
       +'<div class="davy-battle-bg">'+davyBattleSeaSvg(true)+'</div>'
       +davyBattleSpectatorsHtml(st.spectators)
-      +'<div class="davy-battle-hud"><span class="davy-battle-pill">'+esc(davyName)+' \u00b7 Lv.'+currentDavyLevel+'</span><span class="davy-battle-pill">8 Sea Challengers</span></div>'
+      +'<div class="davy-battle-hud"><span class="davy-battle-pill">'+esc(davyName)+' \u00b7 Level '+currentDavyLevel+'</span><span class="davy-battle-pill">8 Sea Challengers</span></div>'
       +'<div class="davy-battle-podium">'
-      +'<div class="davy-battle-fighter"><img class="davy-battle-davy-img" src="'+davySrc+'" alt="'+esc(davyName)+'"><div class="davy-battle-pad"></div></div>'
+      +'<div class="davy-battle-fighter">'+davyArtHtml(davyVersion(),'davy-battle-davy-img')+'<div class="davy-battle-pad"></div></div>'
       +'<div class="davy-battle-fighter">'+davyBattleSpriteHtml(previewChar)+'<div class="davy-battle-pad foe"></div></div>'
       +'</div>'
       +'<div class="davy-battle-banner"><div class="davy-battle-banner-top"><span class="davy-battle-stars">\u2605\u2605</span><span class="davy-battle-charname">'+esc(previewChar.name)+'</span></div>'
@@ -5042,11 +5739,11 @@ function renderDavyBattle(){
       +'<div class="davy-battle-bg">'+davyBattleSeaSvg(st.clash==='yes')+'</div>'
       +davyBattleSpectatorsHtml(st.spectators)
       +'<div class="davy-battle-hud">'
-      +'<span class="davy-battle-pill">'+esc(davyName)+' \u00b7 Lv.'+currentDavyLevel+'</span>'
+      +'<span class="davy-battle-pill">'+esc(davyName)+' \u00b7 Level '+currentDavyLevel+'</span>'
       +'<span class="davy-battle-pill">Yes '+st.stacks.yes.length+' \u00b7 Maybe '+st.stacks.maybe.length+' \u00b7 No '+st.stacks.no.length+'</span>'
       +'</div>'
       +'<div class="davy-battle-podium">'
-      +'<div class="davy-battle-fighter"><img class="davy-battle-davy-img" src="'+davySrc+'" alt="'+esc(davyName)+'"><div class="davy-battle-pad"></div></div>'
+      +'<div class="davy-battle-fighter">'+davyArtHtml(davyVersion(),'davy-battle-davy-img')+'<div class="davy-battle-pad"></div></div>'
       +'<div class="davy-battle-fighter">'+davyBattleSpriteHtml(ch)+'<div class="davy-battle-pad foe"></div></div>'
       +'</div>'
       +'<div class="davy-battle-status" role="status" aria-live="polite">'+esc(st.statusText||('A wild '+ch.name+' swam up!'))+'</div>'
@@ -5078,7 +5775,7 @@ function renderDavyBattle(){
       +davyBattleSpectatorsHtml(st.spectators)
       +'<div class="davy-battle-hud"><span class="davy-battle-pill">'+esc(out.title)+'</span><span class="davy-battle-pill">Yes '+st.stacks.yes.length+' \u00b7 Maybe '+st.stacks.maybe.length+' \u00b7 No '+st.stacks.no.length+'</span></div>'
       +'<div class="davy-battle-podium">'
-      +'<div class="davy-battle-fighter"><img class="davy-battle-davy-img" src="'+davySrc+'" alt="'+esc(davyName)+'"><div class="davy-battle-pad"></div></div>'
+      +'<div class="davy-battle-fighter">'+davyArtHtml(davyVersion(),'davy-battle-davy-img')+'<div class="davy-battle-pad"></div></div>'
       +'<div class="davy-battle-fighter">'+davyBattleSpriteHtml(spotChar)+'<div class="davy-battle-pad foe"></div></div>'
       +'</div>'
       +'<div class="davy-battle-banner">'
@@ -5152,11 +5849,11 @@ if(typeof document!=='undefined'&&document.addEventListener){
     if(open){davyBattleOpen(open.dataset.weakest);return}
     if(t.closest('[data-battle-team-open]')){battleTeamOpen();return}
     if(t.closest('[data-battle-team-close]')){battleTeamClose();return}
+    if(t.closest('[data-battle-close]')){davyBattleClose();return}
     var st=davyBattleState;if(!st)return;
     var timeBtn=t.closest('[data-battle-time]');
     if(timeBtn){st.timeFilter=timeBtn.dataset.battleTime;renderDavyBattle();return}
     if(t.closest('[data-battle-start]')){davyBattleStart();return}
-    if(t.closest('[data-battle-close]')){davyBattleClose();return}
     if(t.closest('[data-battle-music-toggle]')){
       st.musicMuted=!st.musicMuted;
       if(st.musicMuted){if(typeof window!=='undefined'&&window.stopDavyBattleMusic)window.stopDavyBattleMusic()}
@@ -5200,8 +5897,9 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('keydown',function(ev){
     var teamEl=document.getElementById?document.getElementById('davy-battle-team'):null;
     if(ev.key==='Escape'&&teamEl&&!teamEl.hidden){battleTeamClose();return}
-    var st=davyBattleState;if(!st)return;
-    if(ev.key==='Escape'){davyBattleClose();return}
+    var st=davyBattleState;
+    if(ev.key==='Escape'&&(st||(davyBattleEl()&&!davyBattleEl().hidden))){davyBattleClose();return}
+    if(!st)return;
     if(st.phase!=='playing'||st.clash)return;
     if(ev.key==='y'||ev.key==='Y')davyBattleChoose('yes');
     else if(ev.key==='m'||ev.key==='M')davyBattleChoose('maybe');
@@ -6811,7 +7509,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
     if(group){
       group.querySelectorAll('input[type=checkbox][data-k]').forEach(function(box){
         var k=box.dataset.k;
-        if(seasonAll.checked){progress[k]=1;stampDone(k)}
+        if(seasonAll.checked){var was=!!progress[k];progress[k]=1;stampDone(k,was)}
         else delete progress[k];
       });
       save();saveMeta();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();
@@ -6823,7 +7521,7 @@ document.getElementById('dims').addEventListener('change',function(ev){
     var parts=sa.dataset.selectAll.split('/'),uu=universes.filter(function(x){return x.id===parts[0]})[0];
     var dd=uu&&uu.dimensions.filter(function(x){return x.id===parts[1]})[0];
     if(dd){dd.entries.forEach(function(e){var k=key(uu.id,dd.id,e.id);
-      if(sa.checked){progress[k]=1;stampDone(k)}
+      if(sa.checked){var was=!!progress[k];progress[k]=1;stampDone(k,was)}
       else delete progress[k];
     });save();saveMeta();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();}
     return;
@@ -6832,8 +7530,9 @@ document.getElementById('dims').addEventListener('change',function(ev){
   if(cb){
     var k=cb.dataset.k;
     if(cb.checked){
+      var wasChecked=!!progress[k];
       progress[k]=1;
-      stampDone(k);saveMeta()
+      stampDone(k,wasChecked);saveMeta()
     }else{
       delete progress[k];
     }
@@ -6841,16 +7540,13 @@ document.getElementById('dims').addEventListener('change',function(ev){
   }
   var inp=ev.target.closest('input[data-k][data-field]');
   if(!inp)return;
-  var k=inp.dataset.k, field=inp.dataset.field, cur=Object.assign({},meta[k]);
+  var k=inp.dataset.k, field=inp.dataset.field;
+  var cur=validMetaEdit(meta[k],field,inp.value,!!progress[k]);
+  if(!cur){render();return} /* invalid edit reverts to stored meta */
   if(field==='times'){
-    var n=Math.max(0,Math.floor(Number(inp.value)||0));
-    cur.times=n;
-    if(n>=1)progress[k]=1;
+    if(cur.times>=1)progress[k]=1;
     else if(!cur.firstDate&&!cur.lastDate)delete progress[k];
-  }else{
-    cur[field]=inp.value||'';
-    if(cur[field]&&!(Number(cur.times)>=1)){cur.times=1;progress[k]=1}
-  }
+  }else if(cur[field]&&!(Number(cur.times)>=1)){cur.times=1;progress[k]=1}
   if(!cur.firstDate&&!cur.lastDate&&!(Number(cur.times)>=1))delete meta[k];
   else meta[k]=cur;
   save();saveMeta();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();
@@ -6894,9 +7590,14 @@ function threeWayMergeProgress(baseList,localList,serverList){
 }
 function mergeMetaMaps(localMeta,serverMeta,progressList){
   var allowed=progressMapFromList(progressList),out={};
-  [serverMeta||{},localMeta||{}].forEach(function(source){
+  [serverMeta||{},localMeta||{}].forEach(function(source,sourceIdx){
     Object.keys(source).forEach(function(k){
-      if(!allowed[k]||!source[k]||typeof source[k]!=='object')return;
+      /* Checked keys merge from both sides. Unchecked sub-item meta
+         (song/episode/chapter history kept after uncheck) and any
+         local meta also survive; server meta for an unchecked item
+         is still dropped so a reset cannot resurrect it. */
+      var keep=allowed[k]||sourceIdx===1||String(k).split('/').length>3;
+      if(!keep||!source[k]||typeof source[k]!=='object')return;
       var cur=out[k]||{},next=Object.assign({},cur,source[k]);
       next.times=Math.max(Number(cur.times)||0,Number(source[k].times)||0)||undefined;
       if(cur.firstDate&&source[k].firstDate)next.firstDate=cur.firstDate<source[k].firstDate?cur.firstDate:source[k].firstDate;
@@ -6956,7 +7657,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
   fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:oldId})}).catch(function(){});
   if(isSignedIn())fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave-all'})}).then(function(){refreshGroups()}).catch(function(){});
   profile={name:'',city:'',region:'',storeInfo:false};
-  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};savePrefs();refreshAuth()}
+  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};prefs.nextNearFuture=[];savePrefs();refreshAuth()}
   try{localStorage.removeItem(DAVY_BATTLE_TEAM_PENDING_KEY)}catch(e){}
   profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'profile-'+Date.now();
   localStorage.setItem(PIDKEY,profileId);
@@ -8052,8 +8753,9 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
   var grid=document.getElementById('mascot-reactions');
   var versionGrid=document.getElementById('mascot-versions');
   function applyMascotVersion(){
-    var src=davyImgSrc(),label=davyImgLabel();
-    /* The mascot at the top always stays the Level 19 Star Knight
+    var label=davyImgLabel();
+    if(versionGrid)versionGrid.innerHTML=davyCostumeButtonsHtml(currentDavyLevel,true);
+    /* The mascot at the top always stays the Level 9 Star Knight
        Davy, whatever form or costume Davy is wearing elsewhere. */
     if(headerBtn){
       var headerImg=headerBtn.querySelector?headerBtn.querySelector('img'):null;
@@ -8061,25 +8763,24 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
       headerBtn.setAttribute('aria-label',DAVY_VERSIONS.knight.label);
     }
     if(previewBtn){
-      var previewImg=previewBtn.querySelector?previewBtn.querySelector('img'):null;
-      if(previewImg){previewImg.src=src;previewImg.alt=label}
+      previewBtn.innerHTML=davyArtHtml(davyVersion(),'sk-img');
       previewBtn.setAttribute('aria-label','Preview '+label);
     }
-    document.querySelectorAll('[data-davy-companion] img').forEach(function(img){img.src=src;img.alt=label});
+    document.querySelectorAll('[data-davy-companion]').forEach(function(btn){btn.innerHTML=davyArtHtml(davyVersion(),'sk-img')});
     /* When the next level grows or unlocks a new Davy (for example
-       Baby to Page at Level 4, or Mega Knight at Level 20), the
+       Baby to Page at Level 3, or Mega Knight at Level 12), the
        next-level preview shows that Davy, so do not overwrite it
        with the currently worn form. */
-    if(davyNextPreviewVersion(currentDavyLevel)===davyVersion())document.querySelectorAll('[data-davy-next-preview] img').forEach(function(img){img.src=src;img.alt=label});
+    if(davyNextPreviewVersion(currentDavyLevel)===davyVersion())document.querySelectorAll('[data-davy-next-preview]').forEach(function(btn){btn.innerHTML=davyArtHtml(davyVersion(),'sk-img')});
     document.querySelectorAll('[data-mascot-version]').forEach(function(b){
       var id=b.dataset.mascotVersion,v=DAVY_VERSIONS[id],locked=v&&!davyCostumeUnlocked(id);
       b.setAttribute('aria-pressed',String(id===davyVersion()));
       if(b.classList)b.classList.toggle('locked',!!locked);
       if(v){
-        b.setAttribute('aria-label',locked?v.label+' unlocks at Level '+v.unlockLevel+'. Tap to preview his theme song.':'Wear '+v.label+' costume and play '+v.theme);
-        b.title=locked?'Unlocks at Level '+v.unlockLevel:v.label+' - '+v.theme;
+        b.setAttribute('aria-label',locked?v.label+' unlocks at Level '+v.unlockLevel+'. Tap to preview.':'Wear '+v.label+' costume');
+        b.title=locked?'Unlocks at Level '+v.unlockLevel:v.label;
         var small=b.querySelector?b.querySelector('small'):null;
-        if(small)small.textContent=locked?'Unlocks Level '+v.unlockLevel:v.theme;
+        if(small)small.textContent=locked?'Unlocks Level '+v.unlockLevel:'Level '+v.unlockLevel+' \u00b7 '+v.theme;
       }
     });
     var themeName=davyThemeName();
@@ -8187,7 +8888,8 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
   }
   function playDavyTheme(id){
     if(!isSoundOn())return false;
-    var theme=DAVY_THEMES[id]||DAVY_THEMES[davyVersion()];
+    var v=DAVY_VERSIONS[id]||DAVY_VERSIONS[davyVersion()];
+    var theme=davyThemeFor((v&&id)||davyVersion());
     if(!theme)return false;
     try{
       var AC=window.AudioContext||window.webkitAudioContext;
@@ -8499,7 +9201,12 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
      tap is delegated; it plays the same selected reaction + sound. */
   if(document.addEventListener)document.addEventListener('pointerdown',function(ev){
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion],[data-davy-next-preview]');
-    if(b)playSelected(b);
+    if(!b)return;
+    playSelected(b,true);
+    /* Tap Davy plays the tapped costume's theme: current costume on
+       the companion, next-level costume on the preview. */
+    playDavyTheme(b.hasAttribute&&b.hasAttribute('data-davy-next-preview')
+      ?davyNextPreviewVersion(currentDavyLevel):davyVersion());
   });
   if(document.addEventListener)document.addEventListener('animationend',function(ev){
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-davy-companion],[data-davy-next-preview]');
@@ -8577,14 +9284,13 @@ var fh=document.getElementById('pref-freeze-header');if(fh){fh.checked=!!prefs.f
          art back; nothing is saved. */
       var lockedArt=DAVY_VERSIONS[id],swapped=[];
       [previewBtn,nextPreview].forEach(function(btn){
-        var img=btn&&btn.querySelector?btn.querySelector('img'):null;
-        if(img){swapped.push({img:img,src:img.getAttribute('src'),alt:img.alt});img.src=lockedArt.src;img.alt=lockedArt.label}
+        if(btn){swapped.push({btn:btn,html:btn.innerHTML});btn.innerHTML=davyArtHtml(id,'sk-img')}
       });
       playSelected(nextPreview||previewBtn,true);
       if(previewBtn&&nextPreview)triggerAnim(previewBtn,prefs.mascotAnim&&anims.indexOf(prefs.mascotAnim)!==-1?prefs.mascotAnim:'anim-boop');
       playDavyTheme(id);
       if(swapped.length&&typeof setTimeout==='function')setTimeout(function(){
-        swapped.forEach(function(s){if(s.img.getAttribute('src')===lockedArt.src){s.img.src=s.src;s.img.alt=s.alt}});
+        swapped.forEach(function(s){if(s.btn.innerHTML.indexOf(lockedArt.label)!==-1)s.btn.innerHTML=s.html});
       },2800);
       return;
     }
@@ -8774,7 +9480,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.15-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.16-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
@@ -8928,7 +9634,7 @@ document.getElementById('sync-now').addEventListener('click',function(){
   confirmDanger('Sync now?','This will update your private account data with '+checkedN+' checked entries and your current profile ('+(profile.name||'no name')+').','Sync',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
   fetch('/api/private').then(function(r){return r.json()}).then(function(res){
-    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});Object.assign(meta,res.data.meta||{});if(res.data.prefs&&res.data.prefs.battleTeam){prefs.battleTeam=mergeBattleTeam(prefs.battleTeam,res.data.prefs.battleTeam);savePrefs()}if(res.data.profile){profile=mergeProfileFields(profile,res.data.profile);syncProfileInputs()}save();saveMeta();render()}
+    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});meta=mergeMetaMaps(meta,res.data.meta||{},progressKeyList(progress));if(res.data.prefs&&res.data.prefs.battleTeam){prefs.battleTeam=mergeBattleTeam(prefs.battleTeam,res.data.prefs.battleTeam);savePrefs()}if(res.data.profile){profile=mergeProfileFields(profile,res.data.profile);syncProfileInputs()}save();saveMeta();render()}
     return fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
   .then(function(res){
@@ -9033,7 +9739,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         }
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
-        if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
+        if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});meta=mergeMetaMaps(meta,d.meta||{},progressKeyList(progress))}save();saveMeta();
         if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser,_localTeam=prefs.battleTeam;Object.assign(prefs,d.prefs);prefs.battleTeam=mergeBattleTeam(_localTeam,d.prefs.battleTeam);
           /* Stored set (even empty) wins. No stored set + real server data
              (progress/profile/custom lists) = legacy profile, keep defaults.
