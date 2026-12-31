@@ -1302,6 +1302,19 @@ assert((html.match(/expandMyCatalogs\(\);/g) || []).length >= 4,
   'score card, onboarding finish, API add, and Davy Drop expand My Catalogs first');
 assert(html.includes('.catalog-subtile:has(>#controls[hidden]){display:none}'),
   'find-items sub-tile hides itself in Stats view');
+// Stats and Filter are icon-only (Jared): no visible words, but the
+// names stay for screen readers and tooltips. Items keeps its word.
+assert(html.includes('<button class="btn iconbtn" id="mode-stats" type="button" role="tab" aria-selected="false" aria-label="Stats" title="Stats"><span class="ms" aria-hidden="true">bar_chart</span></button>'),
+  'Stats button is icon-only with aria-label and title');
+assert(!html.includes('bar_chart</span> Stats</button>'),
+  'visible Stats word is gone from the view switch');
+assert(html.includes('checklist</span> Items</button>'),
+  'Items button keeps its word');
+assert(html.includes('<span class="filterwrap" id="filter-wrap" data-active="false" title="Filter"><span class="ms" aria-hidden="true">filter_alt</span><select id="filter" aria-label="Filter items" title="Filter">'),
+  'filter select carries a filter icon, no visible Filter word');
+assert(html.includes("filterWrap&&filterWrap.dataset)filterWrap.dataset.active=String(filter!=='all')") &&
+       html.includes('.filterwrap[data-active=true] .ms{color:var(--steel)'),
+  'filter icon highlights when a filter is active');
 // Current Profile (and the other main-page tiles) stay OUTSIDE the
 // My Catalogs card: placeTiles anchors the top-tile container on the
 // card itself. Anchoring on #lists-header (now the card summary)
