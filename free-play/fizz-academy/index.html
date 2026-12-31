@@ -673,21 +673,21 @@
   }
   .special-chips{display:flex; gap:6px; flex-wrap:wrap; margin:-4px 0 12px}
   .special-chips .chip{font-size:.8rem; padding:3px 10px; border-color:var(--gold); background:rgba(242,160,7,.16)}
-  .ingredients{display:grid; grid-template-columns:repeat(auto-fit,minmax(68px,1fr)); gap:7px}
-  @media(max-width:640px){ .ingredients{grid-template-columns:repeat(4,1fr); gap:7px} .seq-slots.many .seq-slot{font-size:.78rem} .seq-slots.xmany .seq-slot{font-size:.7rem} }
+  .ingredients{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; max-width:640px; margin:0 auto}
+  @media(max-width:640px){ .ingredients{gap:5px} .seq-slots.many .seq-slot{font-size:.78rem} .seq-slots.xmany .seq-slot{font-size:.7rem} }
   /* ingredient buttons: small flat tiles filled with the ingredient
      color, name only. No orb, key, badge, dots or bright highlight;
      --ing / --ing-ink are set per ingredient in renderShelf(). */
   .ingredient{
-    position:relative; border:2.5px solid var(--edge); border-radius:13px;
+    position:relative; border:2px solid var(--edge); border-radius:10px;
     background:var(--ing,var(--card)); color:var(--ing-ink,var(--ink));
-    padding:8px 6px; min-height:46px; box-shadow:0 3px 0 var(--edge); font-weight:800;
+    padding:5px 4px; min-height:36px; box-shadow:0 2px 0 var(--edge); font-weight:800;
     display:flex; align-items:center; justify-content:center; text-align:center;
     transition:transform .08s, box-shadow .08s, opacity .15s; touch-action:manipulation;
   }
   .ingredient:active{transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
-  .ingredient .ing-name{font-size:.84rem; line-height:1.08}
-  .ingredient .ing-name.long-name{font-size:.74rem; line-height:1.05}
+  .ingredient .ing-name{font-size:.78rem; line-height:1.05}
+  .ingredient .ing-name.long-name{font-size:.68rem; line-height:1.02}
   .ingredient.used{opacity:.32; filter:grayscale(.6); box-shadow:none}
   .ingredient.pop{animation:ingPop .3s cubic-bezier(.16,1.8,.36,1)}
   @keyframes ingPop{0%{transform:scale(1.18) rotate(-3deg)}100%{transform:scale(1)}}
@@ -713,10 +713,10 @@
     .seq-slots.many{gap:2px}
     .seq-slots.many .seq-arrow{font-size:.58rem}
     .seq-slots.xmany .seq-arrow{font-size:.5rem}
-    .ingredients{gap:6px}
-    .ingredient{padding:7px 3px; min-height:42px; border-radius:11px}
-    .ingredient .ing-name{font-size:.7rem}
-    .ingredient .ing-name.long-name{font-size:.64rem}
+    .ingredients{gap:5px}
+    .ingredient{padding:4px 2px; min-height:34px; border-radius:9px}
+    .ingredient .ing-name{font-size:.66rem}
+    .ingredient .ing-name.long-name{font-size:.6rem}
     .battle-help{font-size:.82rem; margin-top:8px}
   }
 
@@ -896,9 +896,9 @@
     box-shadow:inset 0 3px 7px rgba(0,0,0,.55)}
   .seq-slot.hidden-slot{background:#123f57; color:var(--teal)}
 
-  .ingredient{border-color:var(--edge); box-shadow:0 3px 0 var(--edge)}
+  .ingredient{border-color:var(--edge); box-shadow:0 2px 0 var(--edge)}
   .ingredient:active{box-shadow:0 1px 0 var(--edge)}
-  .ingredient .ing-name{text-transform:uppercase; letter-spacing:.02em}
+  .ingredient .ing-name{text-transform:uppercase; letter-spacing:.01em}
   .ingredient.wrong{border-color:#ff5a7a; background:#7c2440; color:#fff}
   .ingredient.flash-next{outline-color:var(--gold)}
   .battle-help{color:var(--muted)}
@@ -1347,8 +1347,8 @@ const LEVELS = [
     id: 1, ep: "Free Play", title: "Soda Alchemy", genre: "Recipe race vs Cosmos",
     thumb: "assets/manga-finnegan-arms-crossed.webp",
     thumbAlt: "Black-and-white manga art of teen Finnegan the Fizzman with his arms crossed, a soda bubble floating beside him and soda bottles erupting below",
-    blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: REALLY long recipes, 7 to 12 ingredients, ice first and lime, coconut, cherry, vanilla, apple cider vinegar, even pickle in the mix. Tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase hides a long mystery mix behind a clue. Chain combos, taunt him mid-duel, and don\u2019t let the pressure hit 100%. HA HA!",
-    objective: "⚗️ <b>Alchemy duel:</b> really long recipes, <b>7 to 12 ingredients</b>, ice first, with lime, coconut, cherry, vanilla, apple cider vinegar and pickle all in regular rotation. Tap each ingredient <b>×2</b> (thick pours <b>×3</b>) in recipe order and out-brew Cosmos. <b>? phases</b> hide a long mystery mix behind a clue: build it right to reveal it. Wrong ingredient = explosion. Pressure never stops climbing!",
+    blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: REALLY long recipes, 7 to 12 ingredients, ice first and orange, blue raspberry, pink cotton candy, root beer, pineapple, peach, watermelon, lime, coconut, even pickle in the mix. Tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase hides a long mystery mix behind a clue. Chain combos, taunt him mid-duel, and don\u2019t let the pressure hit 100%. HA HA!",
+    objective: "⚗️ <b>Alchemy duel:</b> really long recipes, <b>7 to 12 ingredients</b>, ice first, with orange, blue raspberry, pink cotton candy, root beer, pineapple, peach, watermelon, lime, coconut and pickle all in regular rotation. Tap each ingredient <b>×2</b> (thick pours <b>×3</b>) in recipe order and out-brew Cosmos. <b>? phases</b> hide a long mystery mix behind a clue: build it right to reveal it. Wrong ingredient = explosion. Pressure never stops climbing!",
     introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
@@ -1712,50 +1712,57 @@ const ADDINS = [
   { id: "cherry",  name: "Cherry",              color: "#c9184a", taps: 2, short: "Ch" },
   { id: "vanilla", name: "Vanilla",             color: "#e0aa3e", taps: 2, short: "V" },
   { id: "pickle",  name: "Pickle",              color: "#558b2f", taps: 3, short: "Pi" },
+  { id: "orange",  name: "Orange",              color: "#f97316", taps: 2, short: "Or" },
+  { id: "blueraspberry", name: "Blue Raspberry", color: "#1d7bff", taps: 2, short: "BR" },
+  { id: "cottoncandy", name: "Cotton Candy",  color: "#ff8ac2", taps: 2, short: "CC" },
+  { id: "rootbeer", name: "Root Beer",          color: "#4a2c17", taps: 3, short: "RB" },
+  { id: "pineapple", name: "Pineapple",         color: "#eab308", taps: 2, short: "Pa" },
+  { id: "peach",   name: "Peach",               color: "#ffb38a", taps: 2, short: "Pe" },
+  { id: "watermelon", name: "Watermelon",       color: "#ff5964", taps: 2, short: "Wm" },
   { id: "ice",     name: "Ice",                 color: "#38a3c8", taps: 2, short: "Ice" },
 ];
 const ALL_INGREDIENTS = FLAVORS.concat(ADDINS);
 const flavorById = id => ALL_INGREDIENTS.find(f => f.id === id);
 const isAddin = id => ADDINS.some(f => f.id === id);
-const SHELF_KEYS = "123456789qwer"; // 13 shelf slots, keyboard order
+const SHELF_KEYS = "1234567890qweryuiopa"; // 20 shelf slots, keyboard order (t = taunt, h = hint)
 const tapsFor = id => (flavorById(id) || {}).taps || 2;
 /* ? phase mixes: long mystery recipes, the clue describes each of the
    8 to 10 flavors in order, build it right and the drink is revealed. */
 const MYSTERY_RECIPES = [
-  { name: "Dirty Soda, Long Pour", seq: ["ice", "cola", "coconut", "lime", "cream", "vanilla", "cherry", "mint"], effect: "mega", effectText: "big vent + stuns Cosmos",
-    clue: "frozen cubes → dark cola bubbles → a creamy tropical swirl → a green citrus wedge → a creamy float top → a warm vanilla bean → a red stone fruit → cool green leaves",
+  { name: "Dirty Soda, Long Pour", seq: ["ice", "rootbeer", "coconut", "lime", "cream", "vanilla", "cherry", "peach"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "frozen cubes → dark root-beer bubbles → a creamy tropical swirl → a green citrus wedge → a creamy float top → a warm vanilla bean → a red stone fruit → a soft fuzzy peach",
     reveal: "YA YA YA! DIRTY SODA, LONG POUR! HA HA, that's the one!",
     cosmosLine: "NO NO… wait. That actually looks delicious." },
-  { name: "Strawberry Shrub Cooler", seq: ["ice", "acv", "strawberry", "lemon", "lime", "mint", "grape", "vanilla"], effect: "vent", effectText: "vents extra pressure",
-    clue: "frozen cubes → a tangy apple-vinegar splash → sweet red berries → a yellow citrus squeeze → a green citrus wedge → cool green leaves → purple vine fruit → a warm vanilla bean",
+  { name: "Strawberry Shrub Cooler", seq: ["ice", "acv", "strawberry", "lemon", "lime", "mint", "orange", "vanilla"], effect: "vent", effectText: "vents extra pressure",
+    clue: "frozen cubes → a tangy apple-vinegar splash → sweet red berries → a yellow citrus squeeze → a green citrus wedge → cool green leaves → a round orange citrus → a warm vanilla bean",
     reveal: "HA HA! Strawberry Shrub Cooler! Tangy YA YA!",
     cosmosLine: "AH AH! Vinegar?! …Why is it working?!" },
-  { name: "Cherry Cola Float Supreme", seq: ["ice", "cola", "cherry", "cream", "vanilla", "strawberry", "coconut", "lime"], effect: "points", effectText: "+150 points",
-    clue: "frozen cubes → dark cola bubbles → a red stone fruit → a creamy float top → a warm vanilla bean → sweet red berries → a creamy tropical swirl → a green citrus wedge",
+  { name: "Cherry Cola Float Supreme", seq: ["ice", "cola", "cherry", "cream", "cottoncandy", "strawberry", "coconut", "lime"], effect: "points", effectText: "+150 points",
+    clue: "frozen cubes → dark cola bubbles → a red stone fruit → a creamy float top → fluffy pink cotton candy → sweet red berries → a creamy tropical swirl → a green citrus wedge",
     reveal: "YA YA! Cherry Cola Float Supreme! Classic, but LONG!",
     cosmosLine: "NO NO NO! A float?! At MY meltdown?!" },
-  { name: "Lime Rickey Glacier", seq: ["ice", "lime", "mint", "lemon", "grape", "acv", "cherry", "cream"], effect: "stun", effectText: "stuns Cosmos",
-    clue: "frozen cubes → a green citrus wedge → cool green leaves → a yellow citrus squeeze → purple vine fruit → a tangy apple-vinegar splash → a red stone fruit → a creamy float top",
+  { name: "Lime Rickey Glacier", seq: ["ice", "lime", "mint", "lemon", "blueraspberry", "acv", "cherry", "cream"], effect: "stun", effectText: "stuns Cosmos",
+    clue: "frozen cubes → a green citrus wedge → cool green leaves → a yellow citrus squeeze → electric-blue raspberry → a tangy apple-vinegar splash → a red stone fruit → a creamy float top",
     reveal: "HA HA! Lime Rickey Glacier! So fresh, YA!",
     cosmosLine: "AH AH! The freshness! It burns!" },
-  { name: "Coconut Lime Beach Fizz", seq: ["ice", "coconut", "lime", "mint", "lemon", "strawberry", "vanilla", "cream"], effect: "steal", effectText: "spills Cosmos's brew",
-    clue: "frozen cubes → a creamy tropical swirl → a green citrus wedge → cool green leaves → a yellow citrus squeeze → sweet red berries → a warm vanilla bean → a creamy float top",
+  { name: "Coconut Lime Beach Fizz", seq: ["ice", "coconut", "pineapple", "lime", "mint", "lemon", "strawberry", "cream"], effect: "steal", effectText: "spills Cosmos's brew",
+    clue: "frozen cubes → a creamy tropical swirl → golden pineapple chunks → a green citrus wedge → cool green leaves → a yellow citrus squeeze → sweet red berries → a creamy float top",
     reveal: "YA YA! Coconut Lime Beach Fizz! Beach day!",
     cosmosLine: "NO NO… I spilled. The drama is ruined." },
-  { name: "Vanilla Berry Glacier Cream", seq: ["ice", "cream", "vanilla", "strawberry", "cherry", "grape", "coconut", "lime", "mint"], effect: "points", effectText: "+150 points",
-    clue: "frozen cubes → a creamy float top → a warm vanilla bean → sweet red berries → a red stone fruit → purple vine fruit → a creamy tropical swirl → a green citrus wedge → cool green leaves",
+  { name: "Vanilla Berry Glacier Cream", seq: ["ice", "cream", "vanilla", "strawberry", "cherry", "blueraspberry", "coconut", "lime", "mint"], effect: "points", effectText: "+150 points",
+    clue: "frozen cubes → a creamy float top → a warm vanilla bean → sweet red berries → a red stone fruit → electric-blue raspberry → a creamy tropical swirl → a green citrus wedge → cool green leaves",
     reveal: "HA HA HA! Vanilla Berry Glacier Cream! YA!",
     cosmosLine: "AH AH… that one is just unfairly pretty." },
-  { name: "Pickle Pop Meltdown", seq: ["ice", "pickle", "lemon", "lime", "mint", "cola", "cherry", "grape", "cream"], effect: "mega", effectText: "big vent + stuns Cosmos",
-    clue: "frozen cubes → a briny green crunch → a yellow citrus squeeze → a green citrus wedge → cool green leaves → dark cola bubbles → a red stone fruit → purple vine fruit → a creamy float top",
+  { name: "Pickle Pop Meltdown", seq: ["ice", "pickle", "watermelon", "lemon", "lime", "mint", "cola", "cherry", "cream"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "frozen cubes → a briny green crunch → juicy watermelon → a yellow citrus squeeze → a green citrus wedge → cool green leaves → dark cola bubbles → a red stone fruit → a creamy float top",
     reveal: "YA YA?! PICKLE POP MELTDOWN! HA HA HA, it works!",
     cosmosLine: "NO NO NO! PICKLE?! I respect it. I hate that." },
-  { name: "ACV Citrus Sparkler Supreme", seq: ["ice", "acv", "lime", "lemon", "mint", "strawberry", "grape", "coconut", "vanilla"], effect: "mega", effectText: "big vent + stuns Cosmos",
-    clue: "frozen cubes → a tangy apple-vinegar splash → a green citrus wedge → a yellow citrus squeeze → cool green leaves → sweet red berries → purple vine fruit → a creamy tropical swirl → a warm vanilla bean",
+  { name: "ACV Citrus Sparkler Supreme", seq: ["ice", "acv", "lime", "orange", "mint", "strawberry", "peach", "coconut", "vanilla"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "frozen cubes → a tangy apple-vinegar splash → a green citrus wedge → a round orange citrus → cool green leaves → sweet red berries → a soft fuzzy peach → a creamy tropical swirl → a warm vanilla bean",
     reveal: "HA HA! ACV Citrus Sparkler Supreme! YA YA YA!",
     cosmosLine: "AH AH AH! So tangy! So dramatic!" },
-  { name: "Cosmos Kitchen Sink", seq: ["ice", "pickle", "acv", "cola", "coconut", "cherry", "lime", "vanilla", "cream", "mint"], effect: "mega", effectText: "big vent + stuns Cosmos",
-    clue: "frozen cubes → a briny green crunch → a tangy apple-vinegar splash → dark cola bubbles → a creamy tropical swirl → a red stone fruit → a green citrus wedge → a warm vanilla bean → a creamy float top → cool green leaves",
+  { name: "Cosmos Kitchen Sink", seq: ["ice", "pickle", "acv", "rootbeer", "coconut", "cherry", "lime", "cottoncandy", "cream", "mint"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "frozen cubes → a briny green crunch → a tangy apple-vinegar splash → dark root-beer bubbles → a creamy tropical swirl → a red stone fruit → a green citrus wedge → fluffy pink cotton candy → a creamy float top → cool green leaves",
     reveal: "YA YA YA! THE KITCHEN SINK! HA HA HA!",
     cosmosLine: "NO NO NO! Everything?! Even the pickle?! …Genius." },
 ];
@@ -1768,16 +1775,16 @@ const L1_ROUNDS = [
   {
     title: "Round 1 · First Brew", target: 3, startPressure: 28, rise: 1.0,
     cosmosInterval: 26, shuffleShelf: false, hideAfter: 0,
-    intro: "HA HA! An alchemy duel, Finnegan! REALLY long recipes now: ice first, lime, coconut, even pickle in the mix! Every ingredient TWO taps, thick pours THREE!",
+    intro: "HA HA! An alchemy duel, Finnegan! REALLY long recipes now: ice first, orange, blue raspberry, pink cotton candy, even pickle in the mix! Every ingredient TWO taps, thick pours THREE!",
     recipes: [
-      RECIPE("Festival Sunrise", ["ice", "strawberry", "lemon", "lime", "mint", "vanilla", "cream", "cherry"], "vent", "vents extra pressure"),
-      RECIPE("Berry Glacier Pop", ["ice", "strawberry", "grape", "cherry", "lemon", "cream", "vanilla"]),
-      RECIPE("Minty Comet Tail", ["ice", "mint", "lemon", "lime", "coconut", "cream", "vanilla", "strawberry"], "points", "+150 points"),
-      RECIPE("Grape Glacier Fizz", ["ice", "grape", "lemon", "lime", "mint", "cola", "cherry"]),
-      RECIPE("Cola Cloud Nine", ["ice", "cola", "cream", "vanilla", "cherry", "coconut", "strawberry", "lime"]),
-      RECIPE("Citrus Ice Spark", ["ice", "lemon", "lime", "mint", "acv", "grape", "cream"]),
-      RECIPE("Coconut Lime Cooler", ["ice", "coconut", "lime", "mint", "lemon", "vanilla", "cream"], "steal", "spills Cosmos's brew"),
-      RECIPE("Pickle Ice Pop", ["ice", "pickle", "lemon", "lime", "mint", "cola", "cherry"], "stun", "stuns Cosmos"),
+      RECIPE("Festival Sunrise", ["ice", "orange", "strawberry", "lemon", "lime", "mint", "cream", "cherry"], "vent", "vents extra pressure"),
+      RECIPE("Berry Glacier Pop", ["ice", "strawberry", "blueraspberry", "grape", "cherry", "lemon", "cream"]),
+      RECIPE("Minty Comet Tail", ["ice", "mint", "pineapple", "lime", "coconut", "cream", "vanilla", "strawberry"], "points", "+150 points"),
+      RECIPE("Grape Glacier Fizz", ["ice", "grape", "blueraspberry", "lemon", "lime", "mint", "rootbeer", "cherry"]),
+      RECIPE("Cola Cloud Nine", ["ice", "cola", "cream", "cottoncandy", "cherry", "coconut", "strawberry", "lime"]),
+      RECIPE("Citrus Ice Spark", ["ice", "orange", "lemon", "lime", "mint", "acv", "peach", "cream"]),
+      RECIPE("Coconut Lime Cooler", ["ice", "coconut", "pineapple", "lime", "mint", "lemon", "cream"], "steal", "spills Cosmos's brew"),
+      RECIPE("Pickle Ice Pop", ["ice", "pickle", "watermelon", "lemon", "lime", "mint", "cherry"], "stun", "stuns Cosmos"),
     ],
   },
   {
@@ -1785,14 +1792,14 @@ const L1_ROUNDS = [
     cosmosInterval: 24, shuffleShelf: true, hideAfter: 0,
     intro: "HEH HEH! Longer recipes, and I scramble your whole ingredient shelf after every brew. NO NO, don't look so worried!",
     recipes: [
-      RECIPE("Cosmic Eclipse", ["ice", "grape", "cola", "cream", "vanilla", "cherry", "coconut", "lime", "mint"], "stun", "stuns Cosmos"),
-      RECIPE("Berry Blackout", ["ice", "strawberry", "grape", "cola", "cherry", "acv", "lemon", "cream", "vanilla"], "steal", "spills Cosmos's brew"),
-      RECIPE("Sunset Glacier", ["ice", "strawberry", "lemon", "lime", "cola", "cherry", "mint", "coconut", "cream"]),
-      RECIPE("Nebula Nectar", ["ice", "grape", "mint", "coconut", "lemon", "lime", "vanilla", "cream", "strawberry", "cherry"]),
-      RECIPE("Solar Flare Freeze", ["ice", "lemon", "strawberry", "mint", "cola", "lime", "acv", "cherry", "cream"]),
-      RECIPE("Dirty Soda Deluxe", ["ice", "cola", "coconut", "lime", "cream", "vanilla", "cherry", "strawberry", "mint"], "points", "+150 points"),
-      RECIPE("ACV Orchard Sparkler", ["ice", "acv", "strawberry", "lemon", "lime", "mint", "grape", "coconut", "vanilla"], "vent", "vents extra pressure"),
-      RECIPE("Pickle Rickey Riot", ["ice", "pickle", "lime", "lemon", "mint", "cola", "cherry", "cream", "grape"], "stun", "stuns Cosmos"),
+      RECIPE("Cosmic Eclipse", ["ice", "grape", "rootbeer", "cream", "vanilla", "cherry", "coconut", "lime", "blueraspberry"], "stun", "stuns Cosmos"),
+      RECIPE("Berry Blackout", ["ice", "strawberry", "blueraspberry", "grape", "cola", "cherry", "acv", "cream", "vanilla"], "steal", "spills Cosmos's brew"),
+      RECIPE("Sunset Glacier", ["ice", "orange", "peach", "strawberry", "lemon", "lime", "cherry", "mint", "coconut", "cream"]),
+      RECIPE("Nebula Nectar", ["ice", "grape", "cottoncandy", "coconut", "lemon", "lime", "vanilla", "cream", "strawberry", "cherry"]),
+      RECIPE("Solar Flare Freeze", ["ice", "orange", "pineapple", "mint", "cola", "lime", "acv", "cherry", "cream"]),
+      RECIPE("Dirty Soda Deluxe", ["ice", "rootbeer", "coconut", "lime", "cream", "vanilla", "cherry", "peach", "mint"], "points", "+150 points"),
+      RECIPE("ACV Orchard Sparkler", ["ice", "acv", "peach", "lemon", "lime", "mint", "orange", "coconut", "vanilla"], "vent", "vents extra pressure"),
+      RECIPE("Pickle Rickey Riot", ["ice", "pickle", "watermelon", "lime", "lemon", "mint", "cola", "cherry", "cream"], "stun", "stuns Cosmos"),
     ],
   },
   {
@@ -1800,14 +1807,14 @@ const L1_ROUNDS = [
     cosmosInterval: 22, shuffleShelf: true, hideAfter: 12,
     intro: "FINAL DUEL! The LONGEST recipes, ice at both ends, and the recipe fades after a few seconds. Memorize it, Finnegan! HA HA HA!",
     recipes: [
-      RECIPE("Rainbow Meltdown", ["ice", "lemon", "grape", "mint", "strawberry", "lime", "cherry", "coconut", "vanilla", "cola", "cream", "ice"], "mega", "big vent + stuns Cosmos"),
-      RECIPE("Eclipse Prime", ["ice", "grape", "cream", "cola", "mint", "vanilla", "cherry", "coconut", "lime", "strawberry", "lemon"], "stun", "stuns Cosmos"),
-      RECIPE("Berry Blackout Deluxe", ["ice", "strawberry", "grape", "cola", "cream", "cherry", "acv", "lemon", "lime", "vanilla", "coconut", "ice"], "steal", "spills Cosmos's brew"),
-      RECIPE("Minty Comet Rush", ["ice", "mint", "lemon", "cream", "strawberry", "lime", "coconut", "vanilla", "cherry", "grape", "cola"], "points", "+150 points"),
-      RECIPE("Festival Sunrise Supreme", ["ice", "strawberry", "lemon", "mint", "grape", "lime", "cherry", "vanilla", "coconut", "cream", "acv", "ice"], "vent", "vents extra pressure"),
-      RECIPE("Nebula Nectar Prime", ["ice", "grape", "mint", "cream", "lemon", "coconut", "lime", "cherry", "vanilla", "strawberry", "cola"]),
-      RECIPE("Solar Flare Meltdown", ["ice", "lemon", "strawberry", "mint", "cola", "lime", "acv", "cherry", "grape", "cream", "pickle", "ice"]),
-      RECIPE("Pickle Cosmos Special", ["ice", "pickle", "lime", "lemon", "mint", "cola", "cherry", "coconut", "vanilla", "cream", "grape", "ice"], "mega", "big vent + stuns Cosmos"),
+      RECIPE("Rainbow Meltdown", ["ice", "orange", "lemon", "blueraspberry", "mint", "strawberry", "lime", "cherry", "cottoncandy", "cola", "cream", "ice"], "mega", "big vent + stuns Cosmos"),
+      RECIPE("Eclipse Prime", ["ice", "grape", "cream", "rootbeer", "mint", "vanilla", "cherry", "coconut", "lime", "strawberry", "orange"], "stun", "stuns Cosmos"),
+      RECIPE("Berry Blackout Deluxe", ["ice", "strawberry", "blueraspberry", "grape", "cola", "cream", "cherry", "acv", "lime", "cottoncandy", "coconut", "ice"], "steal", "spills Cosmos's brew"),
+      RECIPE("Minty Comet Rush", ["ice", "mint", "watermelon", "cream", "strawberry", "lime", "coconut", "pineapple", "cherry", "grape", "cola"], "points", "+150 points"),
+      RECIPE("Festival Sunrise Supreme", ["ice", "orange", "strawberry", "lemon", "peach", "lime", "cherry", "vanilla", "coconut", "cream", "acv", "ice"], "vent", "vents extra pressure"),
+      RECIPE("Nebula Nectar Prime", ["ice", "grape", "cottoncandy", "cream", "peach", "coconut", "lime", "cherry", "vanilla", "strawberry", "cola"]),
+      RECIPE("Solar Flare Meltdown", ["ice", "orange", "pineapple", "mint", "cola", "lime", "acv", "cherry", "watermelon", "cream", "pickle", "ice"]),
+      RECIPE("Pickle Cosmos Special", ["ice", "pickle", "watermelon", "lime", "lemon", "mint", "rootbeer", "cherry", "coconut", "vanilla", "cream", "ice"], "mega", "big vent + stuns Cosmos"),
     ],
   },
 ];
@@ -2539,10 +2546,10 @@ function initLevel1() {
     </div>
     <div class="special-chips hidden" id="specialChips" aria-label="Special combos unlocked"></div>
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
-    <p class="battle-help">Really long recipes, <b>7 to 12 ingredients</b>: ice first, lime and the pink specialty shelf in almost every brew.
+    <p class="battle-help">Really long recipes, <b>7 to 12 ingredients</b>: ice first, with orange, blue raspberry, pink cotton candy and the rest of the 20-flavor shelf in almost every brew.
       Tap each ingredient <b>×2</b> in recipe order (thick pours <b>×3</b>): the ring around each recipe circle has one segment per tap, turning gold as you pour. Fast, pressure never stops.
       Every few brews a <b>❓ ? PHASE</b> hides a long mystery mix: read the clue, build it right, reveal it.
-      Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Keys 1 to 9 and Q W E R work too.
+      Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Number and letter keys work too.
       <b>Win a round to earn coins</b> into your purse.</p>`;
   initStage($("#stageCanvas"));
   buildStageTanks(8);
@@ -2620,7 +2627,7 @@ function nextRecipe(first) {
   l1.recipeStart = Date.now();
   l1.recipeHidden = false;
   l1.hideTimer = r.hideAfter || 0;
-  // the whole shelf, all 13 ingredients, every recipe: lime, ice and
+  // the whole shelf, all 20 ingredients in a 4x5 grid, every recipe: lime, ice and
   // the specialty shelf are regulars now, not ?-phase surprises
   if (l1.recipe.mystery || r.shuffleShelf) l1.shelf = shuffled(ALL_INGREDIENTS.map(f => f.id));
   else l1.shelf = ALL_INGREDIENTS.map(f => f.id);
@@ -2688,7 +2695,7 @@ function renderShelf() {
     return `<button type="button" class="ingredient ${usedUp ? "used" : ""}"
         data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
         aria-label="${f.name}, tap ${taps} times${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
-      <span class="ing-name ${f.name.length > 12 ? "long-name" : ""}">${f.name}</span>
+      <span class="ing-name ${f.name.length > 9 ? "long-name" : ""}">${f.name}</span>
     </button>`;
   }).join("");
   $$("#ingredients [data-ing]").forEach(b =>
