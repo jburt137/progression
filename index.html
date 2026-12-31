@@ -2424,6 +2424,17 @@ function fpAwardCoins(prefsObj,level,stars,dateStr){
   prefsObj.fpEarned=log.slice(-200);
   return {awarded:awarded,balance:prefsObj.fpCoins,capped:awarded<base,repeat:repeat,earnedToday:earnedToday+awarded,dailyCap:FP_DAILY_CAP};
 }
+function fpAwardWinOnce(prefsObj,d,dateStr){
+  /* One award per win event id: the game both postMessages (overlay)
+     and queues to localStorage (new-tab play), so dedupe by id. */
+  prefsObj=prefsObj||{};d=d||{};
+  var seen=Array.isArray(prefsObj.fpSeenWins)?prefsObj.fpSeenWins:[];
+  var id=typeof d.id==='string'&&d.id?d.id:'';
+  if(id&&seen.indexOf(id)>=0)return null;
+  var res=fpAwardCoins(prefsObj,d.level,d.stars,dateStr);
+  if(id){seen.push(id);prefsObj.fpSeenWins=seen.slice(-200)}
+  return res;
+}
 function mergeFpCoins(localPrefs,remotePrefs){
   var local=localPrefs||{},remote=remotePrefs||{};
   var seen={},log=[];
@@ -2447,7 +2458,6 @@ function gamesScoresHtml(p){
     +'<div class="free-play-card">'
     +'<img src="free-play/fizz-academy/assets/key-visual.webp" alt="Finnegan the Fizzman and teen Doctor Cosmos at the Soda Academy" loading="lazy">'
     +'<div class="free-play-main"><h3>Bubble Rivals &amp; Soda Alchemy</h3>'
-    +'<p>Soda alchemy</p>'
     +'<p class="muted">Win a level: 50 FP + 10 per star. Daily cap 300 FP.</p>'
     +'<p><button class="btn" type="button" data-free-play-open><span class="ms" aria-hidden="true">play_arrow</span> Play</button></p>'
     +'<p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>'
@@ -5106,6 +5116,30 @@ function renderProfileCard(st,badges){
   if(typeof renderFreePlay==='function')renderFreePlay();
 }
 
+var FP_PENDING_KEY='progression-fp-pending-wins';
+function fpAwardWinUi(d){
+  if(typeof prefs==='undefined'||!prefs)return null;
+  var today=new Date();var ds=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  var res=fpAwardWinOnce(prefs,d,ds);
+  if(!res)return null;
+  if(typeof savePrefs==='function')savePrefs();
+  if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+  if(typeof renderProfileCard==='function')renderProfileCard();
+  renderFreePlay();
+  var toast=document.getElementById('fp-toast');
+  if(toast)toast.textContent=res.awarded>0?('+'+res.awarded+' FP coins! Balance: '+res.balance.toLocaleString()+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString());
+  return res;
+}
+function fpDrainPendingWins(){
+  /* Wins from playing in a new tab (same origin, no parent to
+     postMessage) queue in localStorage; award them here. */
+  var raw=null;try{raw=localStorage.getItem(FP_PENDING_KEY)}catch(e){}
+  if(!raw)return;
+  try{localStorage.removeItem(FP_PENDING_KEY)}catch(e){}
+  var queue=[];try{queue=JSON.parse(raw)||[]}catch(e){}
+  if(!Array.isArray(queue))return;
+  queue.forEach(function(d){if(d&&d.type==='fizz-academy-win')fpAwardWinUi(d)});
+}
 function renderFreePlay(){
   if(typeof document==='undefined'||!document.getElementById)return;
   var bal='FP coins: '+fpCoinsBalance(typeof prefs!=='undefined'?prefs:null).toLocaleString();
@@ -5148,16 +5182,10 @@ if(typeof document!=='undefined'&&document.addEventListener){
       if(ev.origin!==window.location.origin)return;
       var d=ev.data;
       if(!d||d.type!=='fizz-academy-win')return;
-      if(typeof prefs==='undefined'||!prefs)return;
-      var today=new Date();var ds=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
-      var res=fpAwardCoins(prefs,d.level,d.stars,ds);
-      if(typeof savePrefs==='function')savePrefs();
-      if(window.pushPrivate)window.pushPrivate();
-      if(typeof renderProfileCard==='function')renderProfileCard();
-      renderFreePlay();
-      var toast=document.getElementById('fp-toast');
-      if(toast)toast.textContent=res.awarded>0?('+'+res.awarded+' FP coins! Balance: '+res.balance.toLocaleString()+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString());
+      fpAwardWinUi(d);
     });
+    window.addEventListener('storage',function(ev){if(ev.key===FP_PENDING_KEY)fpDrainPendingWins()});
+    window.addEventListener('focus',function(){fpDrainPendingWins()});
   }
 }
 /* ---- Davy Drop game UI: near-fullscreen block matching ----
@@ -7899,7 +7927,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
   fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:oldId})}).catch(function(){});
   if(isSignedIn())fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave-all'})}).then(function(){refreshGroups()}).catch(function(){});
   profile={name:'',city:'',region:'',storeInfo:false};
-  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};prefs.nextNearFuture=[];prefs.fpCoins=0;prefs.fpEarned=[];savePrefs();refreshAuth()}
+  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};prefs.nextNearFuture=[];prefs.fpCoins=0;prefs.fpEarned=[];prefs.fpSeenWins=[];savePrefs();refreshAuth()}
   try{localStorage.removeItem(DAVY_BATTLE_TEAM_PENDING_KEY)}catch(e){}
   profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'profile-'+Date.now();
   localStorage.setItem(PIDKEY,profileId);
@@ -8670,7 +8698,7 @@ var ORDER_VERSION=4;
    Anonymous explorer header; users can remove it in Settings. */
 var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],fpSeenWins:[],rgbR:33,rgbG:33,rgbB:34};
 var _storedPrefsRaw=null;try{_storedPrefsRaw=localStorage.getItem(PREFKEY)}catch(e){}
 try{Object.assign(prefs,JSON.parse(_storedPrefsRaw||'{}'))}catch(e){}
 /* Brand-new users start with NO lists until onboarding (or Settings/API/
@@ -9926,7 +9954,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
          A snapshot is existing data: its stored set (even empty) wins, and
          a legacy snapshot with no stored set keeps the old defaults. */
       var _keepShare={shareScope:prefs.shareScope,privateGroupsSharing:prefs.privateGroupsSharing};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:[],labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:[],labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],fpSeenWins:[],rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
       prefs.enabledCatalogs=initialEnabledCatalogs(prefs.enabledCatalogs,!!_snap);
       if(!prefs.shareScope&&_keepShare.shareScope)prefs.shareScope=_keepShare.shareScope;
       if(prefs.privateGroupsSharing===undefined&&_keepShare.privateGroupsSharing!==undefined)prefs.privateGroupsSharing=_keepShare.privateGroupsSharing;
@@ -10324,6 +10352,7 @@ document.getElementById('tabs').addEventListener('click',function(ev){
 initProposals();
 render();
 if(window.placeTiles)placeTiles();
+if(typeof fpDrainPendingWins==='function')fpDrainPendingWins();
 if(window.addEventListener)window.addEventListener('pageshow',function(ev){
   if(!ev.persisted)return;
   renderProfileCard._profileStartupOpen=true;
