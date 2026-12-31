@@ -81,7 +81,7 @@ details.dim[open]>summary.sechead .secchev{transform:rotate(90deg)}
 .ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle;flex:none}
 .btn .ms,.tabs button .ms,.domain button .ms{font-size:18px;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20}
 .iconbtn .ms,.topactions .btn .ms{font-size:24px;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
-.sechead .ms,details.setsec>summary .ms{font-size:20px;color:var(--steel)}
+.sechead .ms,details.setsec>summary .ms{font-size:20px;color:inherit}
 .sum-title{display:inline-flex;align-items:center;gap:8px}
 .domain button{min-height:40px;background:var(--surface-2);border:1px solid var(--border);
 border-radius:9999px;font:inherit;font-size:14px;font-weight:500;letter-spacing:.01em;padding:0 20px;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
@@ -410,13 +410,13 @@ body.profile-photo-options-open{overflow:hidden}
 .profile-head-progress{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .profile-subtiles{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:2px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .profile-subtile{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;border:2px solid var(--border);border-radius:14px;padding:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--surface) 92%,var(--rgb-r)) 0 var(--rgb-r-share),color-mix(in srgb,var(--surface) 92%,var(--rgb-g)) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),color-mix(in srgb,var(--surface) 92%,var(--rgb-b)) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
-.profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0}
+.profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0;color:var(--text)}
 .profile-subtile-head h3{margin:0;font-size:1rem;display:inline-flex;align-items:center;gap:7px;min-width:0}
-.profile-subtile-head h3 .ms{color:var(--steel)}
+.profile-subtile-head h3 .ms{color:inherit}
 details.profile-subtile>summary.profile-subtile-head{cursor:pointer;list-style:none;margin-bottom:0;-webkit-tap-highlight-color:transparent}
 details.profile-subtile>summary.profile-subtile-head::-webkit-details-marker{display:none}
 details.profile-subtile[open]>summary.profile-subtile-head{margin-bottom:8px}
-details.profile-subtile>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
+details.profile-subtile>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:inherit;transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
 details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 /* Onboarding tile: below Current Profile for users under 5% overall. */
 #onboarding-tile,#what-is-app-tile{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
@@ -554,12 +554,12 @@ button.score-card:focus-visible{outline:3px solid var(--score-color);outline-off
 .davy-costume-box{margin-top:12px;padding:0 10px 10px;border:2px solid var(--border);border-radius:14px}
 details.davy-section{margin-top:12px;border:2px solid var(--border);border-radius:14px;padding:0 10px 10px;background:color-mix(in srgb,var(--surface) 94%,var(--accent))}
 details.davy-section.davy-costume-box{background:transparent}
-details.davy-section>summary.davy-section-head{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;font-weight:800;min-width:0}
+details.davy-section>summary.davy-section-head{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;font-weight:800;min-width:0;color:var(--text)}
 details.davy-section>summary.davy-section-head::-webkit-details-marker{display:none}
-details.davy-section>summary.davy-section-head .ms{color:var(--steel);flex:none}
+details.davy-section>summary.davy-section-head .ms{color:inherit;flex:none}
 .davy-section-title{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .davy-section-meta{color:var(--dim);font-size:13px;font-weight:600;text-align:right;overflow-wrap:anywhere}
-details.davy-section>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
+details.davy-section>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:inherit;transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
 details.davy-section[open]>summary .secchev{transform:rotate(90deg)}
 details.davy-section:not([open]){padding-bottom:0}
 @media (max-width:430px){.davy-section-meta{font-size:12px}}
