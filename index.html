@@ -2037,6 +2037,42 @@ function glyphDrop2Winner(sorted){
   var yes=sorted.yes||[],near=sorted.near||[],maybe=sorted.maybe||[];
   return yes[yes.length-1]||near[near.length-1]||maybe[maybe.length-1]||null;
 }
+/* ---- Davy game gating: a game only shows once the player has
+   enough playable items for a full round (Jared: don't show a game
+   until they have enough items to play it). Playable = unchecked,
+   in an enabled list, in a shown sublist, not snoozed. Thresholds
+   are the full round sizes. Battle Team shows once a teammate is
+   collected or battles are unlocked. Pure, for tests. */
+var DAVY_GAME_MIN_ITEMS={drop:12,glyph:18,battle:8,battle3d:8};
+function davyPlayableItemCount(opts){
+  opts=opts||{};
+  var lists=opts.universes||[],prog=opts.progress||{},enabled=opts.enabled||null;
+  var hidden=opts.hiddenDimensions||{},snoozed=opts.snoozed||{};
+  var now=Number(opts.now)||Date.now(),seen={},count=0;
+  lists.forEach(function(u){
+    if(enabled&&enabled.indexOf(u.id)===-1)return;
+    (u.dimensions||[]).forEach(function(dim){
+      if(hidden[u.id+'/'+dim.id])return;
+      (dim.entries||[]).forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k]||seen[k])return;
+        if(Number(snoozed[k])>now)return;
+        seen[k]=1;count++;
+      });
+    });
+  });
+  return count;
+}
+function davyGamesUnlocked(count,battleTeamCount){
+  var n=Math.max(0,Number(count)||0);
+  var battle=n>=DAVY_GAME_MIN_ITEMS.battle;
+  return {count:n,
+    drop:n>=DAVY_GAME_MIN_ITEMS.drop,
+    glyph:n>=DAVY_GAME_MIN_ITEMS.glyph,
+    battle:battle,
+    battle3d:n>=DAVY_GAME_MIN_ITEMS.battle3d,
+    battleTeam:(Number(battleTeamCount)||0)>0||battle};
+}
 /* ---- Battle Team: win a battle, recruit the defeated creatures ----
    Collection lives in prefs.battleTeam (private-synced, per account):
    {speciesId:{count,firstWonAt,lastWonAt,cell}}. Each distinct species
@@ -4730,6 +4766,27 @@ function renderProfileCard(st,badges){
   var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
   if(!viewingOther&&typeof absorbPendingBattleTeam==='function')absorbPendingBattleTeam();
   var battleTeamCount=(typeof prefs!=='undefined'&&prefs)?battleTeamCollectedCount(prefs.battleTeam):0;
+  /* Game gating re-evaluates on every render (list add/remove, check,
+     snooze, account switch, onboarding finish all re-render). A game
+     already open stays shown until it closes, so a round can finish
+     even if sorting drops the count below its threshold. */
+  var gamesUnlocked=davyGamesUnlocked(davyPlayableItemCount({universes:universes,
+    progress:(typeof progress!=='undefined'&&progress)?progress:{},
+    enabled:(typeof prefs!=='undefined'&&prefs)?prefs.enabledCatalogs:null,
+    hiddenDimensions:(typeof prefs!=='undefined'&&prefs)?prefs.hiddenDimensions:null,
+    snoozed:(typeof prefs!=='undefined'&&prefs)?prefs.nextSnoozed:null}),battleTeamCount);
+  if(typeof davyDropState!=='undefined'&&davyDropState)gamesUnlocked.drop=true;
+  if(typeof glyphDrop2State!=='undefined'&&glyphDrop2State)gamesUnlocked.glyph=true;
+  if(typeof davyBattleState!=='undefined'&&davyBattleState)gamesUnlocked.battle=true;
+  var anyGameUnlocked=gamesUnlocked.drop||gamesUnlocked.glyph||gamesUnlocked.battle||gamesUnlocked.battle3d;
+  var davyGamesHtml='<div class="davy-drop-actions">'
+    +(gamesUnlocked.drop?'<button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button>':'')
+    +(gamesUnlocked.glyph?'<button class="btn" type="button" data-glyph-drop2-open aria-label="Play Glyph Drop 2, falling glyph sorting game"><span class="ms" aria-hidden="true">arrow_downward</span> Glyph Drop 2</button>':'')
+    +(gamesUnlocked.battle?'<button class="btn" type="button" data-davy-battle-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">swords</span> Play Davy Battle</button>':'')
+    +(gamesUnlocked.battle3d?'<a class="btn" href="davy-battle-3d.html"><span class="ms" aria-hidden="true">view_in_ar</span> Davy Battle 3D</a>':'')
+    +(gamesUnlocked.battleTeam?'<button class="btn" type="button" data-battle-team-open aria-label="Open Battle Team collection, '+battleTeamCount+' of '+DAVY_BATTLE_SPECIES.length+' teammates collected"><span class="ms" aria-hidden="true">groups</span> Battle Team ('+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length+')</button>':'')
+    +'</div>'
+    +(anyGameUnlocked?'':'<p class="muted">Please add more list items to play games</p>');
   function davySectionOpenAttr(id){
     if(id==='games'&&((typeof davyDropState!=='undefined'&&davyDropState)||(typeof davyBattleState!=='undefined'&&davyBattleState)||(typeof glyphDrop2State!=='undefined'&&glyphDrop2State)))return ' open';
     return davySectionIsOpen(typeof prefs!=='undefined'?prefs:null,id)?' open':'';
@@ -4760,7 +4817,7 @@ function renderProfileCard(st,badges){
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
     +nextPinHtml+nearHtml+'</details>'
-    +(viewingOther?'':'<details class="davy-section" data-davy-section="games" aria-label="Davy Games"'+davySectionOpenAttr('games')+'>'+davySectionHead('games','sports_esports','Davy Games','Battle Team '+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length)+'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button><button class="btn" type="button" data-glyph-drop2-open aria-label="Play Glyph Drop 2, falling glyph sorting game"><span class="ms" aria-hidden="true">arrow_downward</span> Glyph Drop 2</button><button class="btn" type="button" data-davy-battle-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">swords</span> Play Davy Battle</button><a class="btn" href="davy-battle-3d.html"><span class="ms" aria-hidden="true">view_in_ar</span> Davy Battle 3D</a><button class="btn" type="button" data-battle-team-open aria-label="Open Battle Team collection, '+battleTeamCount+' of '+DAVY_BATTLE_SPECIES.length+' teammates collected"><span class="ms" aria-hidden="true">groups</span> Battle Team ('+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length+')</button></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div><div id="glyph-drop2"'+((typeof glyphDrop2State!=='undefined'&&glyphDrop2State)?'':' hidden')+'></div><div id="davy-battle"'+((typeof davyBattleState!=='undefined'&&davyBattleState)?'':' hidden')+'></div></details>')
+    +(viewingOther?'':'<details class="davy-section" data-davy-section="games" aria-label="Davy Games"'+davySectionOpenAttr('games')+'>'+davySectionHead('games','sports_esports','Davy Games',gamesUnlocked.battleTeam?'Battle Team '+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length:'')+davyGamesHtml+'<div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div><div id="glyph-drop2"'+((typeof glyphDrop2State!=='undefined'&&glyphDrop2State)?'':' hidden')+'></div><div id="davy-battle"'+((typeof davyBattleState!=='undefined'&&davyBattleState)?'':' hidden')+'></div></details>')
     +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><span class="profile-head">'+photoHtml
