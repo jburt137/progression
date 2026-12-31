@@ -2129,4 +2129,12 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   assert(html.includes('payload={v:2,progress:progress,meta:meta') &&
          html.includes("meta=(obj.meta&&typeof obj.meta==='object'"),
     'export/import carry the shared meta store including sub-items');
+  // Profile/Davy/section headers use primary text color (white in
+  // dark, dark in light), never link blue; links keep steel.
+  assert(html.includes('.profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0;color:var(--text)}') &&
+         html.includes('.profile-subtile-head h3 .ms{color:inherit}') &&
+         html.includes('details.davy-section>summary.davy-section-head{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;font-weight:800;min-width:0;color:var(--text)}') &&
+         html.includes('.sechead .ms,details.setsec>summary .ms{font-size:20px;color:inherit}') &&
+         html.includes('a{color:var(--steel)}'),
+    'subtile/section header text and icons match primary text, links stay blue');
 }
