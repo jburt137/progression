@@ -1125,8 +1125,17 @@ function levelComplete(levelId, stars, headline, detail) {
   /* Free Play in Progression: report the win for FP coins.
      Standalone play has no parent listener and is unaffected. */
   try {
+    var winMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10), type: "fizz-academy-win", game: "fizz-academy", level: levelId, stars: stars, score: stars * 100 };
+    /* Queue same-origin so new-tab play still earns FP coins in
+       Progression; parent dedupes by id against the postMessage. */
+    try {
+      var q = JSON.parse(localStorage.getItem("progression-fp-pending-wins") || "[]");
+      if (!Array.isArray(q)) q = [];
+      q.push(winMsg);
+      localStorage.setItem("progression-fp-pending-wins", JSON.stringify(q.slice(-20)));
+    } catch (e) {}
     if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: "fizz-academy-win", game: "fizz-academy", level: levelId, stars: stars, score: stars * 100 }, window.location.origin);
+      window.parent.postMessage(winMsg, window.location.origin);
     }
   } catch (e) {}
   sfx.win();
