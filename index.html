@@ -632,17 +632,26 @@ body.davy-drop-open{overflow:hidden}
 .davy-block{border:0;border-radius:18px;cursor:pointer;color:#fff;font-size:clamp(2rem,9vw,3.2rem);line-height:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:transform .15s ease,opacity .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}
 .davy-block:active{transform:scale(.96)}
 .davy-block:focus-visible{outline:3px solid var(--text);outline-offset:2px}
-.dd-c0{background:linear-gradient(150deg,var(--game-r-soft),var(--game-r-deep));color:#2b0605}
-.dd-c1{background:linear-gradient(150deg,var(--game-r),#8f1d14);color:#ffffff}
-.dd-c2{background:linear-gradient(150deg,var(--game-g-soft),#1f9d4d);color:#04150a}
-.dd-c3{background:linear-gradient(150deg,var(--game-g),#146c2e);color:#ffffff}
-.dd-c4{background:linear-gradient(150deg,var(--game-b-soft),var(--game-b-deep));color:#04182e}
-.dd-c5{background:linear-gradient(150deg,var(--game-b),#0a3d91);color:#ffffff}
-.dd-c6{background:linear-gradient(150deg,var(--game-b-pale),var(--game-b-soft));color:#04182e}
+/* Flat tones, not gradients: the header chip and its grid twin use
+   the same dd-c class, and a flat fill reads as the exact same tone
+   at chip size and board size in both themes. Light tones carry a
+   dark glyph, saturated tones a white glyph, everywhere the class
+   is used (header chip, board, stacks, finalists). */
+.dd-c0{background:var(--game-r-soft);color:#2b0605}
+.dd-c1{background:var(--game-r);color:#ffffff}
+.dd-c2{background:var(--game-g-soft);color:#04150a}
+.dd-c3{background:var(--game-g);color:#ffffff}
+.dd-c4{background:var(--game-b-soft);color:#04182e}
+.dd-c5{background:var(--game-b);color:#ffffff}
+.dd-c6{background:var(--game-b-pale);color:#04182e}
 .davy-block.matched{outline:4px solid var(--text);outline-offset:2px;animation:davy-pop .3s ease;z-index:1}
-.davy-block.sorted{opacity:.38;filter:saturate(.55);cursor:default;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
 .davy-block.wrong{animation:davy-wiggle .32s ease}
-.davy-block:disabled{cursor:default}
+/* Board blocks are disabled while matched (sorting), but the global
+   button:disabled fade must not wash the board pastel while the
+   header chip stays saturated: that made the matching twin look
+   like the wrong tone. Only already-sorted blocks fade. */
+.davy-block:disabled{opacity:1;filter:none;cursor:default;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25)}
+.davy-block.sorted,.davy-block.sorted:disabled{opacity:.38;filter:saturate(.55);cursor:default;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
 @keyframes davy-pop{0%{transform:scale(1)}45%{transform:scale(1.14) rotate(-2deg)}100%{transform:scale(1.05)}}
 @keyframes davy-wiggle{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}
 .davy-drop-chipblock{flex:none;width:74px;height:74px;border-radius:16px;color:#fff;font-size:2.4rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35)}
