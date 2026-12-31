@@ -1577,8 +1577,7 @@ for (const label of ['What is this app?', 'function whatIsAppAtTop(pctValue,view
     body.includes('<summary class="sechead">') && body.includes('What is this app?</h2>'),
     'what-is-app description expands on click (details/summary)');
   for (const phrase of ['What counts as a completion?', 'Watched it, read it, listened to it, played it, visited it, finished it',
-                        'Future ideas:', 'memorized it, learned to play it (and on which instrument)',
-                        'other completion types proposed by the user community', 'No account needed'])
+                        'No account needed'])
     assert(body.includes(phrase), `what-is-app summary covers: ${phrase}`);
   assert(!body.includes('<ul>') && body.length < 1200,
     'what-is-app summary stays short (no verbose bullet list)');
@@ -2171,13 +2170,20 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   // Games & Scores: under Progression scores in profile, zero lists OK.
   assert(html.includes('function gamesScoresHtml') &&
          html.includes('Games &amp; Scores') &&
-         html.includes('No lists needed. Winning earns FP coins.') &&
+         html.includes('No lists needed. Winning Fizz Academy earns FP coins.') &&
          html.includes('data-free-play-open') && html.includes('Play Fizz Academy') &&
          html.includes("free-play/fizz-academy/index.html") &&
          html.includes('<p>Soda alchemy</p>'),
     'Games & Scores section with Fizz Academy card, Soda alchemy description');
   assert(!html.includes('> Free Play<') && !html.includes('aria-label="Free Play"'),
     'Free Play label renamed to Games & Scores everywhere in UI');
+  assert(!/coming soon|future ideas|more games|future games/i.test(html),
+    'no references to games not made yet in UI copy');
+  {
+    const fizz = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
+    assert(!/future levels|pressure panic|constellation bottles|backstage escape|valve duet|rhythm fizz|supporting cast \(future\)|costume unlocks/i.test(fizz),
+      'embedded Fizz Academy has no unmade-game references');
+  }
   assert(html.indexOf("data-profile-subtile=\"scores\"") > 0 &&
          html.indexOf('gamesScoresHtml(typeof prefs') > html.indexOf("data-profile-subtile=\"scores\"") &&
          html.indexOf('gamesScoresHtml(typeof prefs') < html.indexOf("subtileShown('categories')"),
