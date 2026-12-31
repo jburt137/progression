@@ -161,6 +161,30 @@
   .level-card p{margin:0; color:var(--muted); font-weight:600; font-size:.95rem; flex:1}
   .stars{color:var(--gold); font-size:1.05rem; letter-spacing:2px; min-height:1.4em}
   .stars .off{color:var(--bad)}
+  /* level select: 3x3, teal starter tier, pink middle, purple finale.
+     Locked levels stay visible so the road ahead is clear. */
+  .level-grid-head{font-family:"Baloo 2"; font-weight:800; font-size:1rem; margin-top:4px}
+  .level-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+  .level-btn{
+    border:3px solid var(--edge); border-radius:14px; color:var(--ink);
+    padding:8px 6px 7px; min-height:96px; box-shadow:0 3px 0 var(--edge);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    text-align:center; transition:transform .08s, box-shadow .08s;
+  }
+  .level-btn.tier-0{background:linear-gradient(180deg,#1b7f8c,#14586e)}
+  .level-btn.tier-1{background:linear-gradient(180deg,#b03a78,#7c2456)}
+  .level-btn.tier-2{background:linear-gradient(180deg,#5b3a9e,#3a2568)}
+  .level-btn:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
+  .level-btn.is-next{outline:3px solid var(--teal); outline-offset:2px}
+  .level-btn:disabled{opacity:.42; filter:grayscale(.55); cursor:not-allowed; box-shadow:none}
+  .level-btn .lv-num{font-family:"Baloo 2"; font-weight:800; font-size:1.35rem; line-height:1}
+  .level-btn .lv-name{font-weight:800; font-size:.78rem; line-height:1.1}
+  .level-btn .lv-meta{font-weight:700; font-size:.66rem; line-height:1.15; color:#d8f2f7}
+  .level-btn .lv-stars{color:var(--gold); font-size:.8rem; letter-spacing:2px; line-height:1.2; min-height:1em}
+  .level-btn .lv-stars .off{color:rgba(216,242,247,.45)}
+  .level-btn .lv-locked{font-weight:800; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:#d8f2f7}
+  .card-play-row{display:flex; align-items:center; gap:10px; margin-top:2px}
+  .card-play-row .play-label{font-weight:800; color:var(--muted); font-size:.92rem}
   .progress-line{display:flex; align-items:center; gap:10px; font-weight:800; margin-top:14px; flex-wrap:wrap}
   .progress-track{flex:1; min-width:140px; height:14px; border:2px solid var(--edge); border-radius:999px; overflow:hidden; background:var(--card)}
   .progress-fill{height:100%; width:0%; background:repeating-linear-gradient(45deg,var(--teal) 0 12px,var(--magenta) 12px 24px); transition:width .5s}
@@ -950,8 +974,8 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
           <button type="button" class="btn" id="startBtn">▶ Start the story</button>
         </div>
         <div class="howto">
-          <span class="chip"><b>Easy to learn</b> · tap ×2, deduce the ? mixes</span>
-          <span class="chip"><b>Explosive</b> · combos, specials, meltdowns</span>
+          <span class="chip"><b>9 levels</b> · calm start, meltdown finale</span>
+          <span class="chip"><b>Easy taps</b> · many single taps, thick pours later</span>
           <span class="chip"><b>Manga story</b> · before &amp; after the game</span>
         </div>
       </div>
@@ -960,12 +984,12 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
     <section class="block" aria-labelledby="gameH">
       <div class="sec-head">
         <h2 id="gameH">Free Play Games</h2>
-        <p>Read the opening manga, play the duel, then read the ending.</p>
+        <p>Pick a level. Win to unlock the next one, earn coins, and work up to the meltdown.</p>
       </div>
       <div class="levels" id="levelCards"></div>
       <div class="progress-line">
-        <span id="progressLabel">Festival fizz restored: 0 of 1 game</span>
-        <div class="progress-track" role="progressbar" aria-label="Game completed" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" id="progressBar">
+        <span id="progressLabel">Levels cleared: 0 of 9</span>
+        <div class="progress-track" role="progressbar" aria-label="Levels cleared" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" id="progressBar">
           <div class="progress-fill" id="progressFill"></div>
         </div>
       </div>
@@ -1347,8 +1371,8 @@ const LEVELS = [
     id: 1, ep: "Free Play", title: "Soda Alchemy", genre: "Recipe race vs Cosmos",
     thumb: "assets/manga-finnegan-arms-crossed.webp",
     thumbAlt: "Black-and-white manga art of teen Finnegan the Fizzman with his arms crossed, a soda bubble floating beside him and soda bottles erupting below",
-    blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: REALLY long recipes, 7 to 12 ingredients, ice first and orange, blue raspberry, pink cotton candy, root beer, pineapple, peach, watermelon, lime, coconut, even pickle in the mix. Tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase hides a long mystery mix behind a clue. Chain combos, taunt him mid-duel, and don\u2019t let the pressure hit 100%. HA HA!",
-    objective: "⚗️ <b>Alchemy duel:</b> really long recipes, <b>7 to 12 ingredients</b>, ice first, with orange, blue raspberry, pink cotton candy, root beer, pineapple, peach, watermelon, lime, coconut and pickle all in regular rotation. Tap each ingredient <b>×2</b> (thick pours <b>×3</b>) in recipe order and out-brew Cosmos. <b>? phases</b> hide a long mystery mix behind a clue: build it right to reveal it. Wrong ingredient = explosion. Pressure never stops climbing!",
+    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, ? mystery mixes, a scrambled shelf, thick triple pours, and finally the 12-ingredient meltdown duel. Win a level to earn coins and unlock the next. HA HA!",
+    objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>×3</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn coins and unlock the next level!",
     introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
@@ -1357,7 +1381,7 @@ const LEVELS = [
       { who: "fiz",    text: "The core's going to erupt all over the festival! Shut it down!" },
       { who: "cosmos", text: "HA HA! The safety lock only releases when my recipes are brewed in exact order, by a true alchemist. Which is me. Obviously." },
       { who: "fiz",    text: "Then it's an alchemy duel! Same recipes, both of us brewing, first to finish saves the core. YA YA, goggles DOWN!" },
-      { who: "narr",   text: "Three rounds. One climbing pressure gauge. Two rivals laughing, screaming, and brewing for their lives…" },
+      { who: "narr",   text: "Nine levels. One pressure gauge, starting sleepy and ending at meltdown. Two rivals laughing, screaming, and brewing for their lives…" },
     ],
     outro: [
       { who: "fiz",    text: "FINAL RECIPE PERFECT! HA HA! Pressure dropping… dropping… WE'RE SAFE!" },
@@ -1371,8 +1395,65 @@ const LEVELS = [
 ];
 
 /* ---------------- state ---------------- */
-const progress = { done: [false], stars: [0] };
-let currentLevel = 1;
+const progress = {
+  done: [false], stars: [0],
+  unlocked: 1,                       // highest level you may play
+  cleared: Array(9).fill(false),
+  levelStars: Array(9).fill(0),
+};
+let currentLevel = 1;                // the episode (Soda Alchemy)
+let selectedLevel = 1;               // the game level Play launches
+
+/* Nine levels, gentle first. Early levels: short recipes, no triple
+   taps, no shelf scramble, no ? phases, slow pressure, slow Cosmos.
+   Each step up adds one new wrinkle at a time, and the finale is the
+   old meltdown duel. pool picks the recipe list in L1_ROUNDS below;
+   recipeLens is the ingredient count per brew, cycling. */
+const GAME_LEVELS = [
+  { name: "First Fizz",        pool: 0, target: 2, startPressure: 10, rise: 0.35, cosmosInterval: 45,
+    recipeLens: [4, 5],   maxTaps: 2, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 0, mysteryLen: 0,
+    wrongPressure: 3, cosmosPressure: 3, meltdownReset: 30, comboWindow: 9,   ventFactor: 0.35, intensityCap: 0.38, pressureLabel: "Calm",
+    intro: "Level 1, Finnegan! Short recipes, plenty of single taps, and the pressure is barely awake. HA HA… gently!" },
+  { name: "Berry Basics",      pool: 0, target: 2, startPressure: 12, rise: 0.45, cosmosInterval: 42,
+    recipeLens: [5, 6],   maxTaps: 2, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 0, mysteryLen: 0,
+    wrongPressure: 3, cosmosPressure: 3, meltdownReset: 32, comboWindow: 9,   ventFactor: 0.40, intensityCap: 0.42, pressureLabel: "Calm",
+    intro: "Level 2! A touch longer, still no triple taps. Warm up those gloves, YA… I mean, HA HA!" },
+  { name: "Citrus Steps",      pool: 0, target: 3, startPressure: 15, rise: 0.55, cosmosInterval: 38,
+    recipeLens: [6, 7],   maxTaps: 2, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 2, mysteryLen: 6,
+    wrongPressure: 4, cosmosPressure: 4, meltdownReset: 35, comboWindow: 8.5, ventFactor: 0.50, intensityCap: 0.48, pressureLabel: "Breezy",
+    intro: "Level 3! Three brews to win, and somewhere in here a little ? mystery is hiding. HEH HEH!" },
+  { name: "Shelf Scramble",    pool: 1, target: 3, startPressure: 18, rise: 0.70, cosmosInterval: 34,
+    recipeLens: [7, 8],   maxTaps: 3, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 7,
+    wrongPressure: 5, cosmosPressure: 5, meltdownReset: 40, comboWindow: 8,   ventFactor: 0.65, intensityCap: 0.58, pressureLabel: "Fizzy",
+    intro: "Level 4! Thick pours now take THREE taps, and I scramble your shelf after every brew. NO NO, don't look so worried!" },
+  { name: "Nebula Mixes",      pool: 1, target: 3, startPressure: 22, rise: 0.85, cosmosInterval: 31,
+    recipeLens: [8, 9],   maxTaps: 3, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 8,
+    wrongPressure: 5, cosmosPressure: 5, meltdownReset: 42, comboWindow: 7.5, ventFactor: 0.75, intensityCap: 0.66, pressureLabel: "Fizzy",
+    intro: "Level 5! Longer nebula mixes, faster pressure. My elixir sparkles with destiny!" },
+  { name: "Dirty Soda Dash",   pool: 1, target: 3, startPressure: 26, rise: 1.00, cosmosInterval: 28,
+    recipeLens: [9, 10],  maxTaps: 3, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 8,
+    wrongPressure: 6, cosmosPressure: 6, meltdownReset: 45, comboWindow: 7,   ventFactor: 0.85, intensityCap: 0.74, pressureLabel: "Spicy",
+    intro: "Level 6! The full long recipes at last, dirty soda and all. Keep up, Finnegan!" },
+  { name: "Comet Rush",        pool: 2, target: 4, startPressure: 30, rise: 1.15, cosmosInterval: 25,
+    recipeLens: [10, 11], maxTaps: 3, shuffleShelf: true,  hideAfter: 18, mysteryAfter: 2, mysteryLen: 9,
+    wrongPressure: 7, cosmosPressure: 6, meltdownReset: 48, comboWindow: 6.5, ventFactor: 0.90, intensityCap: 0.84, pressureLabel: "Spicy",
+    intro: "Level 7! Four brews, and the recipe fades if you dawdle. Memorize it! HA HA!" },
+  { name: "Eclipse Duel",      pool: 2, target: 4, startPressure: 34, rise: 1.30, cosmosInterval: 23,
+    recipeLens: [11, 12], maxTaps: 3, shuffleShelf: true,  hideAfter: 15, mysteryAfter: 2, mysteryLen: 10,
+    wrongPressure: 7, cosmosPressure: 7, meltdownReset: 52, comboWindow: 6.5, ventFactor: 0.95, intensityCap: 0.92, pressureLabel: "Hot",
+    intro: "Level 8! Nearly meltdown, Finnegan. The pipes are singing my favorite song!" },
+  { name: "THE MELTDOWN DUEL", pool: 2, target: 4, startPressure: 38, rise: 1.50, cosmosInterval: 21,
+    recipeLens: [11, 12], maxTaps: 3, shuffleShelf: true,  hideAfter: 12, mysteryAfter: 2, mysteryLen: 10,
+    wrongPressure: 8, cosmosPressure: 7, meltdownReset: 55, comboWindow: 6.5, ventFactor: 1,    intensityCap: 1,    pressureLabel: "Meltdown",
+    intro: "FINAL LEVEL! The LONGEST recipes, ice at both ends, and the recipe fades fast. Memorize it, Finnegan! HA HA HA!" },
+];
+GAME_LEVELS.forEach((cfg, i) => { cfg.level = i + 1; cfg.title = "Level " + (i + 1) + " · " + cfg.name; });
+function levelCfg() { return GAME_LEVELS[(l1 ? l1.level : selectedLevel) - 1]; }
+function nextUnfinishedLevel() {
+  for (let n = 1; n <= GAME_LEVELS.length; n++)
+    if (n <= progress.unlocked && !progress.cleared[n - 1]) return n;
+  return Math.min(progress.unlocked, GAME_LEVELS.length);
+}
 
 /* ---------------- view switching ---------------- */
 const VIEWS = ["home", "story", "game"];
@@ -1388,7 +1469,7 @@ function showView(name) {
    re-show the home view, so on the first screen it did nothing. */
 $$("[data-nav]").forEach(b => b.addEventListener("click", () => {
   sfx.pick(); stopMusic();
-  if (b.id === "navPlayBtn") launchLevel(1);
+  if (b.id === "navPlayBtn") launchLevel(nextUnfinishedLevel());
   else showView(b.dataset.nav);
 }));
 
@@ -1399,32 +1480,53 @@ function starRow(n) {
   return s;
 }
 function renderLevelCards() {
-  $("#levelCards").innerHTML = LEVELS.map((lv, i) => `
-    <article class="level-card ${progress.done[i] ? "is-done" : ""}">
-      <div class="thumb" data-play="${lv.id}" title="Play ${lv.title}">
+  const lv = LEVELS[0];
+  selectedLevel = nextUnfinishedLevel();
+  const grid = GAME_LEVELS.map(cfg => {
+    const n = cfg.level, locked = n > progress.unlocked, cleared = progress.cleared[n - 1];
+    const lens = cfg.recipeLens[0] + "–" + cfg.recipeLens[cfg.recipeLens.length - 1];
+    return `<button type="button" class="level-btn tier-${Math.floor((n - 1) / 3)} ${n === selectedLevel && !cleared ? "is-next" : ""}"
+        data-level="${n}" ${locked ? "disabled" : ""}
+        aria-label="Level ${n}, ${cfg.name}, ${lens} ingredients, ${cfg.pressureLabel.toLowerCase()} pressure${locked ? ", locked, win Level " + (n - 1) + " to unlock" : cleared ? ", cleared with " + progress.levelStars[n - 1] + " of 3 stars" : ""}">
+      <span class="lv-num">${n}</span>
+      <span class="lv-name">${cfg.name}</span>
+      <span class="lv-meta">${lens} ingredients · ${cfg.pressureLabel}</span>
+      ${locked ? '<span class="lv-locked">Locked</span>'
+        : `<span class="lv-stars">${cleared ? starRow(progress.levelStars[n - 1]) : '<span class="off">★ ★ ★</span>'}</span>`}
+    </button>`;
+  }).join("");
+  $("#levelCards").innerHTML = `
+    <article class="level-card ${progress.done[0] ? "is-done" : ""}">
+      <div class="thumb" data-story="1" title="Read the story, then play Level 1">
         <img src="${lv.thumb}" alt="${lv.thumbAlt}" loading="lazy" />
-        <span class="ep">${lv.ep}</span>
+        <span class="ep">${lv.ep} · 9 levels</span>
         <span class="done-badge">✓ Cleared</span>
       </div>
       <div class="body">
         <div class="genre">${lv.genre}</div>
         <h3>${lv.title}</h3>
         <p>${lv.blurb}</p>
-        <div class="stars" aria-label="${progress.stars[i]} of 3 stars">${progress.done[i] ? starRow(progress.stars[i]) : '<span class="off">★ ★ ★</span>'}</div>
-        <button type="button" class="btn play-icon" data-play="${lv.id}" aria-label="${progress.done[i] ? "Play again" : "Read and play"}" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
+        <div class="level-grid-head">Levels</div>
+        <div class="level-grid">${grid}</div>
+        <div class="card-play-row">
+          <button type="button" class="btn play-icon" data-play-level="${selectedLevel}" aria-label="Play Level ${selectedLevel}, ${GAME_LEVELS[selectedLevel - 1].name}" title="Play Level ${selectedLevel}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
+          <span class="play-label">Level ${selectedLevel} · ${GAME_LEVELS[selectedLevel - 1].name}</span>
+        </div>
       </div>
-    </article>`).join("");
-  $$("[data-play]").forEach(b => b.addEventListener("click", () => startEpisode(Number(b.dataset.play))));
-  const doneCount = progress.done.filter(Boolean).length;
-  $("#progressLabel").textContent = doneCount === 1
-    ? "Festival fizz fully restored, game cleared! ★"
-    : "Festival fizz restored: 0 of 1 game";
-  $("#progressFill").style.width = (doneCount * 100) + "%";
-  $("#progressBar").setAttribute("aria-valuenow", String(doneCount));
-  $("#startBtn").textContent = doneCount === 0 ? "▶ Start the story" : "↻ Replay the story & game";
+    </article>`;
+  $$("[data-story]").forEach(b => b.addEventListener("click", () => startEpisode(1)));
+  $$("[data-level]").forEach(b => b.addEventListener("click", () => { sfx.pick(); launchLevel(Number(b.dataset.level)); }));
+  $$("[data-play-level]").forEach(b => b.addEventListener("click", () => { sfx.pick(); launchLevel(Number(b.dataset.playLevel)); }));
+  const clearedCount = progress.cleared.filter(Boolean).length;
+  $("#progressLabel").textContent = clearedCount === GAME_LEVELS.length
+    ? "All 9 levels cleared, festival saved! ★"
+    : "Levels cleared: " + clearedCount + " of " + GAME_LEVELS.length;
+  $("#progressFill").style.width = (clearedCount / GAME_LEVELS.length * 100) + "%";
+  $("#progressBar").setAttribute("aria-valuenow", String(clearedCount));
+  $("#startBtn").textContent = clearedCount === 0 ? "▶ Start the story" : "↻ Replay the story & Level 1";
 }
 $("#startBtn").addEventListener("click", () => startEpisode(1));
-$("#playBtn").addEventListener("click", () => { sfx.pick(); launchLevel(1); });
+$("#playBtn").addEventListener("click", () => { sfx.pick(); launchLevel(nextUnfinishedLevel()); });
 
 /* ---------------- manga story reader ---------------- */
 let story = null; // {level, phase:'intro'|'outro', idx, onDone}
@@ -1482,18 +1584,21 @@ $("#storySkip").addEventListener("click", () => {
 /* ---------------- game shell ---------------- */
 function startEpisode(levelId) {
   currentLevel = levelId;
-  playStory(levelId, "intro", () => launchLevel(levelId));
+  playStory(levelId, "intro", () => launchLevel(1));
 }
-function launchLevel(levelId) {
-  currentLevel = levelId;
-  const lv = LEVELS[levelId - 1];
+/* Launch one game level (1-9) of Soda Alchemy. carry, when advancing
+   from the previous level's win overlay, keeps score and stats. */
+function launchLevel(gameLevel, carry) {
+  currentLevel = 1;
+  selectedLevel = Math.max(1, Math.min(GAME_LEVELS.length, gameLevel || 1));
+  const lv = LEVELS[0];
   $("#gameObjective").innerHTML = "" + lv.objective;
   $("#winMount").innerHTML = "";
   $("#gameHud").classList.remove("hidden");
   $("#gameMsg").classList.remove("hidden");
   $("#gameObjective").classList.remove("hidden");
   showView("game");
-  initLevel1();
+  initLevel1(selectedLevel, carry);
 }
 $("#exitLevelBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); sfx.pick(); });
 function setMsg(html) { $("#gameMsg").innerHTML = html; }
@@ -1516,14 +1621,17 @@ function celebrate(container) {
     setTimeout(() => b.remove(), 3800);
   }
 }
-/* Coin purse shown in the top bar: you start each game with a purse of
-   START_COINS, and winning a round pays ROUND_COINS[round] + 5 per
-   star (the same amounts Progression awards as FP coins). */
+/* Coin purse shown in the top bar: you start the visit with a purse of
+   START_COINS, it carries across levels, and winning a level pays
+   ROUND_COINS[tier] + 5 per star, tiers being Levels 1-3, 4-6, 7-9
+   (the same amounts Progression awards as FP coins per round). */
 const START_COINS = 100;
 const ROUND_COINS = [40, 50, 60];
-function roundCoinReward(roundIdx, stars) {
-  return (ROUND_COINS[roundIdx] || 40) + 5 * (stars || 0);
+let purseCoins = START_COINS;
+function roundCoinReward(tierIdx, stars) {
+  return (ROUND_COINS[tierIdx] || 40) + 5 * (stars || 0);
 }
+function levelTier(level) { return Math.floor((level - 1) / 3); }
 /* Two counters, one purse: the top-bar counter, plus a compact one in
    .embedded-coin-bar for the Progression overlay, where the host hides
    header.nav (and would hide the coins and the fly target with it).
@@ -1581,6 +1689,7 @@ function awardCoins(amount) {
   if (!counter || !l1 || amount <= 0) return;
   const from = l1.coins;
   l1.coins += amount;
+  purseCoins = l1.coins;
   const to = l1.coins;
   const cRect = counter.getBoundingClientRect();
   const plus = document.createElement("span");
@@ -1643,11 +1752,11 @@ function awardCoins(amount) {
    This hook lives in the game source so every sync carries it;
    do not add a second copy when embedding. Standalone play has
    no same-origin parent listener and is unaffected. */
-function reportRoundWin(roundNumber, stars) {
+function reportRoundWin(roundNumber, stars, gameLevel) {
   try {
     var winMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10),
       type: "fizz-academy-win", game: "fizz-academy", level: 1,
-      round: roundNumber, stars: stars,
+      round: roundNumber, gameLevel: gameLevel || roundNumber, stars: stars,
       score: (typeof l1 !== "undefined" && l1) ? l1.score : 0 };
     try {
       var q = JSON.parse(localStorage.getItem("progression-fp-pending-wins") || "[]");
@@ -1672,7 +1781,7 @@ function levelComplete(levelId, stars, headline, detail) {
       <p style="color:var(--muted);font-weight:700;margin:8px auto 16px;max-width:520px">${detail}</p>
       <div class="cta-row" style="justify-content:center">
         <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga</button>
-        <button type="button" class="btn" id="winReplayBtn">↻ Replay level</button>
+        <button type="button" class="btn" id="winReplayBtn">↻ Replay final level</button>
         <button type="button" class="btn" id="winHomeBtn">Home</button>
       </div>
     </div>`;
@@ -1684,7 +1793,7 @@ function levelComplete(levelId, stars, headline, detail) {
       showView("home");
     });
   });
-  $("#winReplayBtn").addEventListener("click", () => launchLevel(levelId));
+  $("#winReplayBtn").addEventListener("click", () => launchLevel(GAME_LEVELS.length));
   $("#winHomeBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); });
 }
 
@@ -1692,40 +1801,46 @@ function levelComplete(levelId, stars, headline, detail) {
    LEVEL 1 · ALCHEMY BATTLE (the polished flagship level)
    Tap each recipe's ingredients in order, faster than Cosmos brews.
    ============================================================ */
-/* Every ingredient takes more than one tap: squeezes/splashes ×2,
-   thick pours (cola, cream, coconut, pickle) ×3. The segmented ring
-   around each recipe slot shows the count. */
+/* Mixed taps, not everything multi-tap: fresh squeezes and drops
+   (lemon, mint, lime, cherry, orange, peach, watermelon, ice) take
+   ONE tap, regular flavors take two, and only thick pours (cola,
+   cream, coconut, pickle, root beer) take three, and those triple
+   taps only arrive from Level 4 (see maxTaps in GAME_LEVELS).
+   The ring around each recipe slot shows the count: a solid ring is
+   one tap, two arcs is two, three arcs is a thick pour. */
 const FLAVORS = [
   { id: "strawberry", name: "Strawberry", color: "#ef2b5c", taps: 2 },
-  { id: "lemon",      name: "Lemon",      color: "#f7c948", taps: 2 },
-  { id: "grape",      name: "Grape",      color: "#7c3aed", taps: 2 },
-  { id: "mint",       name: "Mint",       color: "#22b573", taps: 2 },
+  { id: "lemon",      name: "Lemon",      color: "#f7c948", taps: 1 },
+  { id: "grape",      name: "Grape",       color: "#7c3aed", taps: 2 },
+  { id: "mint",       name: "Mint",       color: "#22b573", taps: 1 },
   { id: "cola",       name: "Cola",       color: "#8a4b2a", taps: 3 },
   { id: "cream",      name: "Cream Soda", color: "#f3e3c2", taps: 3, short: "Cr" },
 ];
 /* Specialty shelf: lime, ice and friends live on the shelf for EVERY
    recipe now, and the long recipes below actually call for them. */
 const ADDINS = [
-  { id: "lime",    name: "Lime",                color: "#7cb518", taps: 2, short: "Li" },
+  { id: "lime",    name: "Lime",                color: "#7cb518", taps: 1, short: "Li" },
   { id: "acv",     name: "Cider Vinegar", color: "#c77400", taps: 2, short: "ACV" },
   { id: "coconut", name: "Coconut",             color: "#b08968", taps: 3, short: "Co" },
-  { id: "cherry",  name: "Cherry",              color: "#c9184a", taps: 2, short: "Ch" },
+  { id: "cherry",  name: "Cherry",              color: "#c9184a", taps: 1, short: "Ch" },
   { id: "vanilla", name: "Vanilla",             color: "#e0aa3e", taps: 2, short: "V" },
   { id: "pickle",  name: "Pickle",              color: "#558b2f", taps: 3, short: "Pi" },
-  { id: "orange",  name: "Orange",              color: "#f97316", taps: 2, short: "Or" },
+  { id: "orange",  name: "Orange",              color: "#f97316", taps: 1, short: "Or" },
   { id: "blueraspberry", name: "Blue Raspberry", color: "#1d7bff", taps: 2, short: "BR" },
   { id: "cottoncandy", name: "Cotton Candy",  color: "#ff8ac2", taps: 2, short: "CC" },
   { id: "rootbeer", name: "Root Beer",          color: "#4a2c17", taps: 3, short: "RB" },
   { id: "pineapple", name: "Pineapple",         color: "#eab308", taps: 2, short: "Pa" },
-  { id: "peach",   name: "Peach",               color: "#ffb38a", taps: 2, short: "Pe" },
-  { id: "watermelon", name: "Watermelon",       color: "#ff5964", taps: 2, short: "Wm" },
-  { id: "ice",     name: "Ice",                 color: "#38a3c8", taps: 2, short: "Ice" },
+  { id: "peach",   name: "Peach",               color: "#ffb38a", taps: 1, short: "Pe" },
+  { id: "watermelon", name: "Watermelon",       color: "#ff5964", taps: 1, short: "Wm" },
+  { id: "ice",     name: "Ice",                 color: "#38a3c8", taps: 1, short: "Ice" },
 ];
 const ALL_INGREDIENTS = FLAVORS.concat(ADDINS);
 const flavorById = id => ALL_INGREDIENTS.find(f => f.id === id);
 const isAddin = id => ADDINS.some(f => f.id === id);
 const SHELF_KEYS = "1234567890qweryuiopa"; // 20 shelf slots, keyboard order (t = taunt, h = hint)
-const tapsFor = id => (flavorById(id) || {}).taps || 2;
+const tapsFor = id => Math.min((flavorById(id) || {}).taps || 1,
+  (l1 && l1.cfg) ? l1.cfg.maxTaps : 2);
+const tapPhrase = taps => taps === 1 ? "tap once" : "tap " + taps + " times";
 /* ? phase mixes: long mystery recipes, the clue describes each of the
    8 to 10 flavors in order, build it right and the drink is revealed. */
 const MYSTERY_RECIPES = [
@@ -1767,15 +1882,13 @@ const MYSTERY_RECIPES = [
     cosmosLine: "NO NO NO! Everything?! Even the pickle?! …Genius." },
 ];
 const RECIPE = (name, seq, effect, effectText) => ({ name, seq, effect: effect || null, effectText: effectText || "" });
-/* Really long recipes: ice opens every brew, lime and the rest of the
-   specialty shelf are in regular rotation, and the final round even
-   bookends ice at both ends. Round 1 runs 7-8 ingredients, round 2
-   runs 9-10, the meltdown duel runs 11-12. */
+/* Recipe pools, one per tier of levels. Ice opens every brew, lime
+   and the rest of the specialty shelf are in regular rotation, and
+   the finale pool bookends ice at both ends. Early levels serve a
+   shorter cut of these (recipeLens in GAME_LEVELS); by Levels 6 and
+   9 you brew them at full 10 to 12 ingredient length. */
 const L1_ROUNDS = [
   {
-    title: "Round 1 · First Brew", target: 3, startPressure: 28, rise: 1.0,
-    cosmosInterval: 26, shuffleShelf: false, hideAfter: 0,
-    intro: "HA HA! An alchemy duel, Finnegan! REALLY long recipes now: ice first, orange, blue raspberry, pink cotton candy, even pickle in the mix! Every ingredient TWO taps, thick pours THREE!",
     recipes: [
       RECIPE("Festival Sunrise", ["ice", "orange", "strawberry", "lemon", "lime", "mint", "cream", "cherry"], "vent", "vents extra pressure"),
       RECIPE("Berry Glacier Pop", ["ice", "strawberry", "blueraspberry", "grape", "cherry", "lemon", "cream"]),
@@ -1788,9 +1901,6 @@ const L1_ROUNDS = [
     ],
   },
   {
-    title: "Round 2 · Shelf Scramble", target: 4, startPressure: 34, rise: 1.25,
-    cosmosInterval: 24, shuffleShelf: true, hideAfter: 0,
-    intro: "HEH HEH! Longer recipes, and I scramble your whole ingredient shelf after every brew. NO NO, don't look so worried!",
     recipes: [
       RECIPE("Cosmic Eclipse", ["ice", "grape", "rootbeer", "cream", "vanilla", "cherry", "coconut", "lime", "blueraspberry"], "stun", "stuns Cosmos"),
       RECIPE("Berry Blackout", ["ice", "strawberry", "blueraspberry", "grape", "cola", "cherry", "acv", "cream", "vanilla"], "steal", "spills Cosmos's brew"),
@@ -1803,9 +1913,6 @@ const L1_ROUNDS = [
     ],
   },
   {
-    title: "Round 3 · THE MELTDOWN DUEL", target: 4, startPressure: 40, rise: 1.5,
-    cosmosInterval: 22, shuffleShelf: true, hideAfter: 12,
-    intro: "FINAL DUEL! The LONGEST recipes, ice at both ends, and the recipe fades after a few seconds. Memorize it, Finnegan! HA HA HA!",
     recipes: [
       RECIPE("Rainbow Meltdown", ["ice", "orange", "lemon", "blueraspberry", "mint", "strawberry", "lime", "cherry", "cottoncandy", "cola", "cream", "ice"], "mega", "big vent + stuns Cosmos"),
       RECIPE("Eclipse Prime", ["ice", "grape", "cream", "rootbeer", "mint", "vanilla", "cherry", "coconut", "lime", "strawberry", "orange"], "stun", "stuns Cosmos"),
@@ -2322,7 +2429,7 @@ function updateCombo(pop) {
 }
 function updateRace() {
   if (!l1) return;
-  const r = L1_ROUNDS[l1.round];
+  const r = levelCfg();
   const f = $("#finnBrewFill"), c = $("#cosmosBrewFill");
   if (f) f.style.width = Math.min(100, l1.brews / r.target * 100) + "%";
   if (c) c.style.width = Math.min(100, (l1.cosmosBrews + l1.cosmosProgress) / r.target * 100) + "%";
@@ -2360,14 +2467,14 @@ function meltdown() {
   l1.inputLock = true;
   l1.meltdowns++; l1.roundMeltdowns++;
   l1.combo = 0; l1.perfectStreak = 0;
-  addScore(-75);
+  addScore(-(25 + l1.level * 6)); // gentler sting on the early levels
   updateCombo(false);
   explodeFX("bad", "MELTDOWN!", true);
   sfx.klaxon();
   emote("finn", "panic", "!", "rage", "AH AH AH! NO NO NO!", "ah", 2200);
   later(() => emote("cosmos", "panic", "!", "rage", "NO NO NO! MY CORE! MY HAIR!", "no", 2200), 350);
   later(() => {
-    l1.pressure = 55;
+    l1.pressure = levelCfg().meltdownReset;
     l1.stepIdx = 0;
     l1.tapsDone = 0;
     l1.recipePerfect = false;
@@ -2394,7 +2501,7 @@ function tickDuel(dt, now) {
   if (!l1 || l1.exited) return;
   const gameVisible = !$("#view-game").classList.contains("hidden");
   if (!gameVisible || currentLevel !== 1) { stopStage(); stopMusic(); return; }
-  const r = L1_ROUNDS[l1.round];
+  const r = levelCfg();
   const active = !l1.roundDone && !l1.inputLock && !document.hidden;
   if (active) {
     // a ? phase breathes a little slower so the clue can be read
@@ -2434,7 +2541,7 @@ function tickDuel(dt, now) {
         updateCombo(false);
       }
     }
-    // round 3: the recipe fades, memorize it!
+    // Levels 7+: the recipe fades, memorize it!
     if (r.hideAfter && !l1.recipeHidden) {
       l1.hideTimer -= dt;
       if (l1.hideTimer <= 0) {
@@ -2455,7 +2562,7 @@ function tickDuel(dt, now) {
     }
   }
   if (l1.roundDone) l1.pressure += (8 - l1.pressure) * Math.min(1, dt * 1.4);
-  MUSIC.intensity = Math.max(0.12, Math.min(1, l1.pressure / 100));
+  MUSIC.intensity = Math.max(0.12, Math.min(levelCfg().intensityCap, l1.pressure / 100));
   const fill = $("#pressureFill"), num = $("#pressureNum"), alarm = $("#duelAlarm");
   if (fill) {
     fill.style.width = l1.pressure + "%";
@@ -2465,7 +2572,7 @@ function tickDuel(dt, now) {
   if (alarm) alarm.style.opacity = l1.pressure > 68 && !REDUCED_MOTION
     ? String(Math.min(0.9, (l1.pressure - 68) / 32) * (0.55 + 0.45 * Math.sin(now / 160))) : "0";
   const cf = $("#comboFill");
-  if (cf) cf.style.width = Math.max(0, Math.min(100, l1.comboTimer / 6.5 * 100)) + "%";
+  if (cf) cf.style.width = Math.max(0, Math.min(100, l1.comboTimer / levelCfg().comboWindow * 100)) + "%";
   ["finn", "cosmos"].forEach(who => {
     const el = $("#face-" + who);
     if (!el || Date.now() < Number(el.dataset.moodUntil || 0)) return;
@@ -2475,14 +2582,20 @@ function tickDuel(dt, now) {
 }
 
 /* ----- level flow ----- */
-function initLevel1() {
+function initLevel1(gameLevel, carry) {
   gamePaused = false; musicWasPlaying = false;
+  const cfg = GAME_LEVELS[gameLevel - 1];
   l1 = {
-    session: (l1 ? l1.session + 1 : 1), round: 0, score: 0, roundStartScore: 0, coins: START_COINS,
-    combo: 0, comboTimer: 0, bestCombo: 0, perfectBrews: 0, perfectStreak: 0,
-    specials: [], meltdowns: 0, mistakes: 0, roundMeltdowns: 0, roundMistakes: 0, totalBrews: 0,
+    session: (l1 ? l1.session + 1 : 1), level: gameLevel, cfg,
+    score: carry ? carry.score : 0, roundStartScore: carry ? carry.score : 0,
+    coins: purseCoins,
+    combo: 0, comboTimer: 0, bestCombo: carry ? carry.bestCombo : 0,
+    perfectBrews: carry ? carry.perfectBrews : 0, perfectStreak: 0,
+    specials: carry ? carry.specials.slice() : [],
+    meltdowns: carry ? carry.meltdowns : 0, mistakes: carry ? carry.mistakes : 0,
+    roundMeltdowns: 0, roundMistakes: 0, totalBrews: carry ? carry.totalBrews : 0,
     brews: 0, cosmosBrews: 0, cosmosProgress: 0, stun: 0, wasStunned: false,
-    pressure: 28, recipe: null, stepIdx: 0, tapsDone: 0,
+    pressure: cfg.startPressure, recipe: null, stepIdx: 0, tapsDone: 0, recipeCount: 0,
     brewsSinceMystery: 0, mysteryCount: 0, lastMysteryName: "", taughtMultiTap: false,
     shelf: ALL_INGREDIENTS.map(f => f.id),
     roundDone: false, inputLock: false, warned: {}, banterAt: Date.now() + 9000,
@@ -2530,7 +2643,7 @@ function initLevel1() {
       <div class="impact-word" id="impactWord" aria-hidden="true"></div>
       <div class="duel-overlay hidden" id="duelOverlay"></div>
       <div class="pressure-wrap">
-        <div class="pressure-label"><span>⚠ Core pressure</span><span class="p-num" id="pressureNum">28%</span></div>
+        <div class="pressure-label"><span>⚠ Core pressure</span><span class="p-num" id="pressureNum">${cfg.startPressure}%</span></div>
         <div class="pressure-track"><div class="pressure-fill" id="pressureFill"></div></div>
       </div>
     </div>
@@ -2546,11 +2659,13 @@ function initLevel1() {
     </div>
     <div class="special-chips hidden" id="specialChips" aria-label="Special combos unlocked"></div>
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
-    <p class="battle-help">Really long recipes, <b>7 to 12 ingredients</b>: ice first, with orange, blue raspberry, pink cotton candy and the rest of the 20-flavor shelf in almost every brew.
-      Tap each ingredient <b>×2</b> in recipe order (thick pours <b>×3</b>): the ring around each recipe circle has one segment per tap, turning gold as you pour. Fast, pressure never stops.
-      Every few brews a <b>❓ ? PHASE</b> hides a long mystery mix: read the clue, build it right, reveal it.
+    <p class="battle-help"><b>${cfg.title}</b>: ${cfg.recipeLens[0]}–${cfg.recipeLens[cfg.recipeLens.length - 1]} ingredients per recipe, first to <b>${cfg.target} brews</b>, ${cfg.pressureLabel.toLowerCase()} pressure.
+      The ring on each recipe circle is the tap count: a <b>solid ring = one tap</b>, two arcs = two taps${cfg.maxTaps >= 3 ? ", three arcs = a thick triple pour" : ". No triple taps on this level"}.
+      Fresh ingredients like ice, lemon, mint and lime are single taps.
+      ${cfg.mysteryAfter ? "Every few brews a <b>❓ ? PHASE</b> hides a mystery mix: read the clue, build it right, reveal it." : "No ? mystery mixes yet, just brew the recipe you see."}
+      ${cfg.shuffleShelf ? "Cosmos scrambles the shelf after every brew." : "The shelf stays put on this level."}
       Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Number and letter keys work too.
-      <b>Win a round to earn coins</b> into your purse.</p>`;
+      <b>Win the level to earn coins</b>${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.</p</p>`;
   initStage($("#stageCanvas"));
   buildStageTanks(8);
   const finnFace = $("#face-finn"), cosmosFace = $("#face-cosmos");
@@ -2563,11 +2678,11 @@ function initLevel1() {
     if (!l1) return;
     l1.score = l1.roundStartScore;
     sfx.flat();
-    startL1Round(l1.round);
+    startGameLevel(l1.level);
   });
   startStage();
   startMusic();
-  startL1Round(0);
+  startGameLevel(gameLevel);
 }
 function shuffled(arr) {
   const a = arr.slice();
@@ -2577,48 +2692,59 @@ function shuffled(arr) {
   }
   return a;
 }
-function startL1Round(roundIdx) {
-  const r = L1_ROUNDS[roundIdx];
+function startGameLevel(levelNum) {
+  const cfg = GAME_LEVELS[levelNum - 1];
   l1.session++;
-  l1.round = roundIdx;
+  l1.level = levelNum;
+  l1.cfg = cfg;
+  selectedLevel = levelNum;
   l1.roundStartScore = l1.score;
   l1.brews = 0; l1.cosmosBrews = 0; l1.cosmosProgress = 0;
   l1.stun = 0; l1.wasStunned = false;
   l1.combo = 0; l1.comboTimer = 0; l1.perfectStreak = 0;
-  l1.tapsDone = 0; l1.brewsSinceMystery = 0;
-  l1.pressure = r.startPressure;
+  l1.tapsDone = 0; l1.brewsSinceMystery = 0; l1.recipeCount = 0;
+  l1.pressure = cfg.startPressure;
   l1.roundDone = false; l1.inputLock = false;
   l1.roundMeltdowns = 0; l1.roundMistakes = 0;
   l1.warned = {};
-  l1.queue = shuffled(r.recipes);
+  l1.queue = shuffled(L1_ROUNDS[cfg.pool].recipes);
   l1.banterAt = Date.now() + 10000;
   $("#duelOverlay").classList.add("hidden");
+  $("#winMount").innerHTML = "";
   addScore(0);
   updateCombo(false);
   renderSpecials();
   nextRecipe(true);
   updateRace();
-  impactWord(roundIdx === 2 ? "FINAL DUEL!" : "ROUND " + (roundIdx + 1) + "!");
+  impactWord(levelNum === GAME_LEVELS.length ? "FINAL LEVEL!" : "LEVEL " + levelNum + "!");
   sfx.shake();
-  emote("cosmos", "laugh", "★", "hot", r.intro, "laugh", 2400);
+  emote("cosmos", "laugh", "★", "hot", cfg.intro, "laugh", 2400);
   later(() => emote("finn", "taunt", "♥", "love", "YA YA YA! You're on, Cosmos!", "ya", 1800), 1900);
 }
 function nextRecipe(first) {
-  const r = L1_ROUNDS[l1.round];
-  // every third brew is a ? phase: a mystery mix built from a clue,
-  // with a long mystery mix hidden behind a clue
-  const wantMystery = !first && l1.brewsSinceMystery >= 2;
+  const cfg = levelCfg();
+  // ? phases join from Level 3, every third brew, sized to the level
+  const wantMystery = !first && cfg.mysteryAfter > 0 && l1.brewsSinceMystery >= cfg.mysteryAfter;
   if (wantMystery) {
-    let pool = MYSTERY_RECIPES.filter(m => m.seq.length <= 8 + l1.round);
+    let pool = MYSTERY_RECIPES.slice();
     if (pool.length > 1) pool = pool.filter(m => m.name !== l1.lastMysteryName);
     const m = pool[Math.floor(Math.random() * pool.length)];
-    l1.recipe = Object.assign({}, m, { mystery: true, revealed: false });
+    const len = Math.min(cfg.mysteryLen, m.seq.length);
+    l1.recipe = Object.assign({}, m, {
+      seq: m.seq.slice(0, len),
+      clue: m.clue.split(" → ").slice(0, len).join(" → "),
+      mystery: true, revealed: false,
+    });
     l1.lastMysteryName = m.name;
     l1.brewsSinceMystery = 0;
     l1.mysteryCount++;
   } else {
-    if (!l1.queue.length) l1.queue = shuffled(r.recipes);
-    l1.recipe = l1.queue.pop();
+    if (!l1.queue.length) l1.queue = shuffled(L1_ROUNDS[cfg.pool].recipes);
+    const base = l1.queue.pop();
+    // early levels serve a shorter cut of the pool recipe
+    const len = cfg.recipeLens[l1.recipeCount % cfg.recipeLens.length];
+    l1.recipeCount++;
+    l1.recipe = Object.assign({}, base, { seq: base.seq.slice(0, Math.min(len, base.seq.length)) });
   }
   l1.stepIdx = 0;
   l1.tapsDone = 0;
@@ -2626,11 +2752,12 @@ function nextRecipe(first) {
   l1.taunted = false;
   l1.recipeStart = Date.now();
   l1.recipeHidden = false;
-  l1.hideTimer = r.hideAfter || 0;
-  // the whole shelf, all 20 ingredients in a 4x5 grid, every recipe: lime, ice and
-  // the specialty shelf are regulars now, not ?-phase surprises
-  if (l1.recipe.mystery || r.shuffleShelf) l1.shelf = shuffled(ALL_INGREDIENTS.map(f => f.id));
-  else l1.shelf = ALL_INGREDIENTS.map(f => f.id);
+  l1.hideTimer = cfg.hideAfter || 0;
+  // the whole shelf, all 20 ingredients in a 4x5 grid, every recipe;
+  // it only scrambles from Level 4 up
+  l1.shelf = cfg.shuffleShelf
+    ? shuffled(ALL_INGREDIENTS.map(f => f.id))
+    : ALL_INGREDIENTS.map(f => f.id);
   if (!STAGE.ready || STAGE.tanks.length !== l1.recipe.seq.length)
     buildStageTanks(l1.recipe.seq.length); // one tank per ingredient, however long
   renderRecipe();
@@ -2642,28 +2769,29 @@ function nextRecipe(first) {
       impactWord("? PHASE!", "mystery");
       sfx.hiss();
       emote("cosmos", "shock", "?", "cool", "AH AH! A ? PHASE! Read the clue, build it right!", "ah", 2400);
-      later(() => emote("finn", "taunt", "★", "hot", "A long one, ice first… YA YA, deduce it!", "ya", 2000), 1700);
+      later(() => emote("finn", "taunt", "★", "hot", "Ice first, then deduce it… YA YA!", "ya", 2000), 1700);
     }, 650);
-  } else if (!first && r.shuffleShelf && Math.random() < 0.55) {
+  } else if (!first && cfg.shuffleShelf && Math.random() < 0.55) {
     emote("cosmos", "smug", "✦", "cool", "HEH HEH! Shelf scrambled!", "heh", 1400);
   }
 }
 function renderRecipe() {
-  const r = L1_ROUNDS[l1.round], rec = l1.recipe;
+  const r = levelCfg(), rec = l1.recipe;
   $("#recipeCard").classList.toggle("mystery", !!rec.mystery);
   if (rec.mystery && !rec.revealed) {
     $("#recipeName").textContent = "❓ ??? Mystery Mix";
     $("#recipeSub").innerHTML =
       `<span class="mystery-clue">Clue: ${rec.clue}</span><br>` +
-      r.title + " · " + rec.seq.length + " ingredients · first to " + r.target + " brews · build it right to reveal it!";
+      r.title + " · " + rec.seq.length + " ingredients · first to " + r.target + " brews · " + r.pressureLabel.toLowerCase() + " pressure · build it right to reveal it!";
     return;
   }
   $("#recipeName").textContent = (rec.mystery ? "❓ " : "🧪 ") + rec.name + (rec.mystery ? ", revealed!" : "");
-  $("#recipeSub").innerHTML = r.title + " · " + rec.seq.length + " ingredients · first to " + r.target + " brews" +
+  $("#recipeSub").innerHTML = r.title + " · " + rec.seq.length + " ingredients · first to " + r.target + " brews · " + r.pressureLabel.toLowerCase() + " pressure" +
     (rec.effect ? ` · <span class="special-tag">✦ SPECIAL: ${rec.effectText}</span>` : "");
 }
-/* Segmented tap ring for a circle: one arc per required tap, gaps
-   between arcs, poured taps turn gold. Returned as the --ring
+/* Segmented tap ring for a circle: one arc per required tap (a
+   single tap is one solid ring), gaps between arcs, poured taps
+   turn gold. Returned as the --ring
    conic-gradient the slot rim mask paints. */
 function tapRing(taps, done, color) {
   const gap = taps > 1 ? 16 : 0, step = 360 / taps, parts = [];
@@ -2694,7 +2822,7 @@ function renderShelf() {
     const done = id === current ? l1.tapsDone : (usedUp ? taps : 0);
     return `<button type="button" class="ingredient ${usedUp ? "used" : ""}"
         data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
-        aria-label="${f.name}, tap ${taps} times${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
+        aria-label="${f.name}, ${tapPhrase(taps)}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
       <span class="ing-name ${f.name.length > 9 ? "long-name" : ""}">${f.name}</span>
     </button>`;
   }).join("");
@@ -2722,7 +2850,7 @@ function updateSlots() {
       const ring = tapRing(taps, i === l1.stepIdx ? l1.tapsDone : 0, "#c4b5fd");
       return `<span class="seq-slot hidden-slot ${i === l1.stepIdx ? "next" : ""}"
         style="--ring:${ring}${partial ? `;background:linear-gradient(to top,#7c3aed ${pct}%,#3a2f73 ${pct}%);color:#fff` : ""}"
-        title="${rec.mystery ? "Mystery ingredient" : "Memorized ingredient"}, tap ${taps} times">?</span>`;
+        title="${rec.mystery ? "Mystery ingredient" : "Memorized ingredient"}, ${tapPhrase(taps)}">?</span>`;
     }
     if (i === l1.stepIdx && l1.tapsDone > 0) {
       const pct = Math.round(l1.tapsDone / taps * 100);
@@ -2731,7 +2859,7 @@ function updateSlots() {
         title="${f.name}, ${l1.tapsDone} of ${taps} taps">${letter}</span>`;
     }
     return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}"
-      style="--ring:${tapRing(taps, 0, f.color)};color:${f.color};${slotFont}" title="${f.name}, tap ${taps} times">${letter}</span>`;
+      style="--ring:${tapRing(taps, 0, f.color)};color:${f.color};${slotFont}" title="${f.name}, ${tapPhrase(taps)}">${letter}</span>`;
   }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
 }
 function pickIngredient(id, btn) {
@@ -2740,10 +2868,10 @@ function pickIngredient(id, btn) {
   if (id !== expected) { wrongPick(id, btn); return; }
   const needed = tapsFor(expected);
   l1.tapsDone++;
-  l1.comboTimer = 6.5;
+  l1.comboTimer = levelCfg().comboWindow;
   if (l1.tapsDone < needed) {
     // splash! one more tap (or two) to finish this ingredient
-    addPressure(-0.3);
+    addPressure(-0.3 * levelCfg().ventFactor);
     addScore(5);
     sfx.splash(l1.tapsDone);
     if (btn) {
@@ -2769,8 +2897,8 @@ function pickIngredient(id, btn) {
   l1.stepIdx++;
   l1.combo++;
   l1.bestCombo = Math.max(l1.bestCombo, l1.combo);
-  l1.comboTimer = 6.5;
-  addPressure(-0.6);
+  l1.comboTimer = levelCfg().comboWindow;
+  addPressure(-0.6 * levelCfg().ventFactor);
   const pts = 10 * comboMult();
   addScore(pts);
   updateCombo(true);
@@ -2797,7 +2925,7 @@ function pickIngredient(id, btn) {
 function fizzFrenzy() {
   addSpecial("Fizz Frenzy");
   addScore(75);
-  addPressure(-9);
+  addPressure(-9 * levelCfg().ventFactor);
   l1.stun = Math.max(l1.stun, 2.5);
   l1.wasStunned = true;
   explodeFX("gold", "FIZZ FRENZY!", false);
@@ -2813,11 +2941,11 @@ function wrongPick(id, btn) {
   const lostCombo = l1.combo;
   l1.combo = 0;
   updateCombo(false);
-  addPressure(8);
-  addScore(-25);
+  addPressure(levelCfg().wrongPressure);
+  addScore(-(8 + l1.level * 2));
   if (btn) btn.classList.add("wrong");
   explodeFX("bad", "WRONG!", false);
-  scorePop("−25", 46, "#ff8a7a");
+  scorePop("−" + (8 + l1.level * 2), 46, "#ff8a7a");
   emote("finn", "hurt", "!", "rage", "AH AH! NO NO NO!", "no", 1700);
   later(() => emote("cosmos", "laugh", "★", "hot",
     lostCombo >= 6 ? "HA HA HA! Combo CRUSHED!" : l1.recipe.mystery ? "HA HA! Not that flavor, Finnegan!" : "HA HA! Wrong ingredient, Finnegan!", "laugh", 1900), 420);
@@ -2847,12 +2975,12 @@ function completeRecipe() {
     pts += 50;
     if (l1.perfectStreak >= 2) addSpecial("Perfect Streak");
   } else l1.perfectStreak = 0;
-  addPressure(-(6 + rec.seq.length)); // longer brew, bigger vent
+  addPressure(-(6 + rec.seq.length) * levelCfg().ventFactor); // longer brew, bigger vent
   // special recipe effects
   let effectNote = "";
-  if (rec.effect === "vent") { addPressure(-8); effectNote = "Extra vented!"; }
+  if (rec.effect === "vent") { addPressure(-8 * levelCfg().ventFactor); effectNote = "Extra vented!"; }
   if (rec.effect === "stun") { l1.stun = Math.max(l1.stun, 4); l1.wasStunned = true; effectNote = "Cosmos stunned!"; }
-  if (rec.effect === "mega") { addPressure(-15); l1.stun = Math.max(l1.stun, 4); l1.wasStunned = true; effectNote = "MEGA vent + stun!"; }
+  if (rec.effect === "mega") { addPressure(-15 * levelCfg().ventFactor); l1.stun = Math.max(l1.stun, 4); l1.wasStunned = true; effectNote = "MEGA vent + stun!"; }
   if (rec.effect === "points") { pts += 150; effectNote = "+150 bonus!"; }
   if (rec.effect === "steal") { l1.cosmosProgress = Math.max(0, l1.cosmosProgress - 0.55); effectNote = "Cosmos spilled his brew!"; }
   if (rec.effect || isMystery) addSpecial(rec.name);
@@ -2869,7 +2997,7 @@ function completeRecipe() {
   later(() => emote("cosmos", rec.effect ? "dizzy" : "hurt", rec.effect ? "@" : "!", "rage",
     isMystery ? rec.cosmosLine : effectNote ? "NO NO NO! " + effectNote : "AH AH! He brewed it?!", "no", 1900), 480);
   updateRace();
-  const r = L1_ROUNDS[l1.round];
+  const r = levelCfg();
   later(() => {
     l1.inputLock = false;
     if (l1.brews >= r.target) roundWon();
@@ -2881,12 +3009,12 @@ function cosmosBrew() {
   l1.inputLock = true;
   l1.cosmosBrews++;
   l1.cosmosProgress = 0;
-  addPressure(7);
+  addPressure(levelCfg().cosmosPressure);
   explodeFX("purple", "COSMOS BREWS!", false);
   emote("cosmos", "laugh", "★", "hot", "HA HA HA! YA YA, elixir triumphs!", "laugh", 2000);
   later(() => emote("finn", "hurt", "!", "rage", "NO NO NO! Faster, faster!", "no", 1700), 450);
   updateRace();
-  const r = L1_ROUNDS[l1.round];
+  const r = levelCfg();
   later(() => {
     l1.inputLock = false;
     if (l1.cosmosBrews >= r.target) roundLost();
@@ -2899,27 +3027,47 @@ function showOverlay(html) {
 }
 function roundWon() {
   l1.roundDone = true;
+  const level = l1.level, cfg = levelCfg();
   const roundStars = l1.roundMeltdowns === 0 && l1.roundMistakes <= 1 ? 3
     : l1.roundMeltdowns <= 1 && l1.roundMistakes <= 3 ? 2 : 1;
-  reportRoundWin(l1.round + 1, roundStars);
-  const coinsEarned = roundCoinReward(l1.round, roundStars);
+  progress.cleared[level - 1] = true;
+  progress.levelStars[level - 1] = Math.max(progress.levelStars[level - 1], roundStars);
+  progress.unlocked = Math.max(progress.unlocked, Math.min(GAME_LEVELS.length, level + 1));
+  reportRoundWin(levelTier(level) + 1, roundStars, level);
+  const coinsEarned = roundCoinReward(levelTier(level), roundStars);
   awardCoins(coinsEarned);
   const bonus = 150 + Math.round(100 - l1.pressure);
   addScore(bonus);
-  explodeFX("gold", l1.round === 2 ? "CORE SAVED!" : "ROUND WON!", true);
+  explodeFX("gold", level === GAME_LEVELS.length ? "CORE SAVED!" : "LEVEL " + level + " CLEAR!", true);
   sfx.win();
   emote("finn", "win", "♥", "love", "HA HA HA! YA YA YA! WE WIN!", "cheer", 2400);
   later(() => emote("cosmos", "dizzy", "@", "cool", "NO NO… out-brewed… the drama…", "wah", 2400), 550);
   updateRace();
-  if (l1.round < L1_ROUNDS.length - 1) {
+  if (level < GAME_LEVELS.length) {
+    const next = GAME_LEVELS[level];
     later(() => {
       showOverlay(`
-        <h3>★ Round ${l1.round + 1} won! ${"★".repeat(roundStars)}${"☆".repeat(3 - roundStars)}</h3>
+        <h3>★ Level ${level} clear! ${"★".repeat(roundStars)}${"☆".repeat(3 - roundStars)}</h3>
         <p>+${coinsEarned} coins · +${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
         ${l1.specials.length ? "<br>Specials: " + l1.specials.join(" · ") : ""}<br>
-        Cosmos is already shaking the next core…</p>
-        <button type="button" class="btn primary" id="nextRoundBtn">Next round, faster! →</button>`);
-      $("#nextRoundBtn").addEventListener("click", () => { sfx.pick(); startL1Round(l1.round + 1); });
+        <b>Level ${next.level} · ${next.name}</b> unlocked: ${next.recipeLens[0]}–${next.recipeLens[next.recipeLens.length - 1]} ingredients, ${next.pressureLabel.toLowerCase()} pressure.</p>
+        <button type="button" class="btn primary" id="nextLevelBtn">Level ${next.level}: ${next.name} →</button><br>
+        <button type="button" class="btn small" id="replayLevelBtn">↻ Replay Level ${level}</button>
+        <button type="button" class="btn small" id="levelsBtn">Levels</button>`);
+      $("#nextLevelBtn").addEventListener("click", () => {
+        sfx.pick();
+        launchLevel(next.level, {
+          score: l1.score, bestCombo: l1.bestCombo, perfectBrews: l1.perfectBrews,
+          specials: l1.specials, meltdowns: l1.meltdowns, mistakes: l1.mistakes,
+          totalBrews: l1.totalBrews,
+        });
+      });
+      $("#replayLevelBtn").addEventListener("click", () => {
+        l1.score = l1.roundStartScore;
+        sfx.pick();
+        startGameLevel(level);
+      });
+      $("#levelsBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); sfx.pick(); });
     }, 1100);
   } else {
     later(() => {
@@ -2931,33 +3079,36 @@ function roundWon() {
       const stars = l1.meltdowns === 0 && l1.mistakes <= 3 ? 3
         : l1.meltdowns <= 1 && l1.mistakes <= 8 ? 2 : 1;
       levelComplete(1, stars, "Alchemy champion! Core saved!",
-        `You out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe, and Cosmos is taking his bow beside you.`);
+        `You cleared all 9 levels, out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe, and Cosmos is taking his bow beside you.`);
     }, 1300);
   }
 }
 function roundLost() {
   l1.roundDone = true;
+  const level = l1.level, cfg = levelCfg();
   explodeFX("bad", "COSMOS WINS!", true);
   sfx.klaxon();
   emote("cosmos", "laugh", "★", "hot", "HA HA HA! The Doctor reigns! YA YA!", "laugh", 2400);
   later(() => emote("finn", "dizzy", "@", "cool", "AH AH… no no… encore, Cosmos. ENCORE!", "wah", 2200), 550);
   later(() => {
     showOverlay(`
-      <h3>Cosmos takes the round!</h3>
-      <p>He brewed ${L1_ROUNDS[l1.round].target} first. The core is rattling, the crowd is gasping, run it back, Finnegan.</p>
-      <button type="button" class="btn primary" id="retryRoundBtn">↻ Rematch this round</button>`);
-    $("#retryRoundBtn").addEventListener("click", () => {
+      <h3>Cosmos takes Level ${level}!</h3>
+      <p>He brewed ${cfg.target} first. The core is rattling, the crowd is gasping, run it back, Finnegan.</p>
+      <button type="button" class="btn primary" id="retryLevelBtn">↻ Rematch Level ${level}</button><br>
+      <button type="button" class="btn small" id="levelsBtn">Levels</button>`);
+    $("#retryLevelBtn").addEventListener("click", () => {
       l1.score = l1.roundStartScore;
       sfx.pick();
-      startL1Round(l1.round);
+      startGameLevel(level);
     });
+    $("#levelsBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); sfx.pick(); });
   }, 1200);
 }
 function peekHint() {
   if (!l1 || l1.roundDone || l1.inputLock || !l1.recipe) return;
   l1.recipePerfect = false;
   addScore(-15);
-  l1.comboTimer = Math.max(l1.comboTimer, 3.5);
+  l1.comboTimer = Math.max(l1.comboTimer, levelCfg().comboWindow * 0.55);
   if (l1.recipeHidden) {
     l1.recipeHidden = false;
     l1.hideTimer = 2.5;
@@ -2970,8 +3121,10 @@ function peekHint() {
       btn.classList.add("flash-next");
       setTimeout(() => btn.classList.remove("flash-next"), 1600);
     }
+    const taps = tapsFor(nextId);
     emote("finn", "taunt", "♪", "cool",
-      l1.tapsDone > 0 ? "Again! YA YA, tap it ×" + tapsFor(nextId) + "!" : "That one! YA YA, tap it ×" + tapsFor(nextId) + "!", "ya", 1400);
+      taps === 1 ? "That one! YA YA, just one tap!"
+        : (l1.tapsDone > 0 ? "Again! YA YA, tap it ×" + taps + "!" : "That one! YA YA, tap it ×" + taps + "!"), "ya", 1400);
   }
   sfx.good();
 }
@@ -2992,7 +3145,7 @@ function tauntCosmos() {
     later(() => emote("cosmos", "dizzy", "@", "cool", "AH AH! NO NO! My hat is PERFECT!", "ah", 1900), 420);
     updateRace();
   } else {
-    addPressure(3);
+    addPressure(Math.max(1, levelCfg().wrongPressure - 2));
     emote("cosmos", "laugh", "★", "hot", "HA! Is that all? Brew first, taunt later!", "laugh", 1800);
     later(() => emote("finn", "shock", "!", "rage", "AH AH! Okay okay, brewing!", "ah", 1400), 450);
   }
