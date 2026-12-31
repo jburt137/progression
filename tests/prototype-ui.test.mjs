@@ -159,11 +159,11 @@ assert(html.includes('id="settings-progress-badges-info"') && html.includes('Pro
 assert(html.includes("pbiTargets={'Badges':1}"), 'Badges routes into Progress, Badges & Info when in Settings');
 assert(html.includes('Material+Symbols+Rounded') && html.includes('border-radius:9999px'), 'M3 Material Symbols Rounded icons and pill buttons present');
 assert(html.includes('id="headerMascot"') && html.includes('star_knight_header.png') && html.includes('id="mascot-reactions"') && html.includes('id="pref-mascot-enabled"'), 'Star Knight Davy header mascot, Appearance reaction buttons, and interactivity toggle present');
-assert(html.includes('id="headerMascot" type="button" aria-label="Star Knight Davy"') && html.includes('<img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy">') && html.includes('headerImg.src=DAVY_VERSIONS.knight.src') && html.includes('The Davy at the top always stays Star Knight Davy') && !html.includes('[headerBtn,previewBtn].forEach(function(b){\n      if(!b)return;\n      var img='), 'header mascot fixed as Level 19 Star Knight Davy regardless of worn form or costume');
+assert(html.includes('id="headerMascot" type="button" aria-label="Star Knight Davy"') && html.includes('<img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy">') && html.includes('headerImg.src=DAVY_VERSIONS.knight.src') && html.includes('The Davy at the top always stays Star Knight Davy') && !html.includes('[headerBtn,previewBtn].forEach(function(b){\n      if(!b)return;\n      var img='), 'header mascot fixed as Level 9 Star Knight Davy regardless of worn form or costume');
 assert(html.includes('id="pref-mascot-sound"') && html.includes('Tap sound') && html.includes('mascotSound') && html.includes('playDavySound') && html.includes('AudioContext'), 'Davy tap sound synth with Settings toggle (default on)');
 assert(!html.includes('Dave') && html.includes('"Davy" Reactions') && html.includes('Tap Davy'), 'mascot renamed Dave -> Davy everywhere user-facing');
-assert(html.includes('id="mascot-versions"') && ['baby','page','squire','knight','pirate','king','music','mega'].every(v=>html.includes('data-mascot-version="'+v+'"')) && html.includes('baby_davy.png') && html.includes('page_davy.png') && html.includes('squire_davy.png') && html.includes('pirate_davy.png') && html.includes('king_davy.png') && html.includes('music_davy.png') && html.includes('mega_knight_davy.png') && html.includes('Pirate Davy') && html.includes('King Davy') && html.includes('Cool Guy Music Davy') && html.includes('Mega Knight Davy') && html.includes('Baby Davy') && html.includes('Page Davy') && html.includes('Squire Davy') && html.includes('unlockLevel:1') && html.includes('unlockLevel:4') && html.includes('unlockLevel:11') && html.includes('unlockLevel:19') && html.includes('unlockLevel:20') && html.includes('unlockLevel:21') && html.includes('unlockLevel:22') && html.includes('unlockLevel:23') && html.includes('Unlocks Level 4') && html.includes('Unlocks Level 11') && html.includes('Unlocks Level 19') && html.includes('Unlocks Level 20') && html.includes('Unlocks Level 21') && html.includes('Unlocks Level 22') && html.includes('Unlocks Level 23') && html.includes('Davy costumes') && html.includes('mascotVersion') && html.includes('davyImgSrc()') && html.includes('applyMascotVersion') && html.includes('davyCostumeButtonsHtml'), 'Davy forms picker: Baby 1-3, Page 4-10, Squire 11-18, Star Knight 19, Mega Knight 20, Music 21, Pirate 22, King 23, choice in prefs');
-assert(['Baby Davy Lullaby','Page Davy Trail Tune','Squire Davy Training March','Star Knight Fanfare','Pirate Davy Shanty','King Davy Royal March','Cool Guy Music Groove','Mega Knight Anthem'].every(t=>html.includes(t)) && html.includes('var DAVY_THEMES=') && html.includes('function playDavyTheme') && html.includes('id="mascot-theme-play"') && html.includes('data-davy-theme-play') && html.includes('playDavyTheme(id)'), 'every Davy costume has a synthesized theme song, played on pick and from Play theme');
+assert(html.includes('id="mascot-versions"') && ['baby','page','squire','knight','pirate','king','music','mega'].every(v=>html.includes('data-mascot-version="'+v+'"')) && html.includes('baby_davy.png') && html.includes('page_davy.png') && html.includes('squire_davy.png') && html.includes('pirate_davy.png') && html.includes('king_davy.png') && html.includes('music_davy.png') && html.includes('mega_knight_davy.png') && html.includes('Pirate Davy') && html.includes('King Davy') && html.includes('Cool Guy Music Davy') && html.includes('Mega Knight Davy') && html.includes('Baby Davy') && html.includes('Page Davy') && html.includes('Squire Davy') && html.includes('unlockLevel:0') && html.includes('unlockLevel:3') && html.includes('unlockLevel:6') && html.includes('unlockLevel:9') && html.includes('unlockLevel:12') && html.includes('unlockLevel:15') && html.includes('unlockLevel:18') && html.includes('unlockLevel:21') && html.includes('Unlocks Level 3') && html.includes('Unlocks Level 6') && html.includes('Unlocks Level 9') && html.includes('Unlocks Level 12') && html.includes('Unlocks Level 15') && html.includes('Unlocks Level 18') && html.includes('Unlocks Level 21') && html.includes('Davy costumes') && html.includes('mascotVersion') && html.includes('davyImgSrc()') && html.includes('applyMascotVersion') && html.includes('davyCostumeButtonsHtml'), 'Davy forms picker every 3 levels: Baby 0, Page 3, Squire 6, Star Knight 9, Mega Knight 12, Music 15, Pirate 18, King 21, choice in prefs');
+assert(['Baby Davy Lullaby','Page Davy Trail Tune','Squire Davy Training March','Star Knight Fanfare','Pirate Davy Shanty','King Davy Royal March','Cool Guy Music Groove','Mega Knight Anthem',"Alchemist\\'s Bubbling Waltz","White Wizard\\'s First Light"].every(t=>html.includes(t)) && html.includes('var DAVY_THEMES=') && html.includes('function davyThemeFor') && html.includes('function playDavyTheme') && html.includes('id="mascot-theme-play"') && html.includes('data-davy-theme-play') && html.includes('playDavyTheme(id)') && html.includes('davyNextPreviewVersion(currentDavyLevel):davyVersion()'), 'every Davy costume has its own synthesized theme song, played on tap, pick, locked preview, and Play theme');
 assert(html.includes('Next level preview') && html.includes('data-davy-next-preview') && html.includes('nextLevelTitle') && html.includes('davy-costumes'), 'Davy companion shows next-level preview with costume options');
 assert(html.includes('Congrats! You reached Level ') && html.includes('id=\'davy-level-up\'') &&
   html.includes('.davy-confetti') && html.includes('@keyframes davy-confetti-fall') &&
@@ -334,7 +334,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,DAVY_VERSIONS,DAVY_THEMES,davyThemeFor,davyArtHtml,davySpritePos,davyCostumeButtonsHtml,davyTitle,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,davyPlayableItemCount,davyGamesUnlocked,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -513,7 +513,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   // Davy companion: derived XP/stats — Mind books, Heart movies/TV,
   // Rhythm albums; nothing stored, tap reuses Davy reactions/sounds.
   const davy0=h.davyCompanion({},0,0);
-  assert.deepEqual([davy0.level,davy0.title,davy0.xp],[1,'Baby Star Pup',0],'new Davy starts Level 1 Baby Star Pup at 0 XP');
+  assert.deepEqual([davy0.level,davy0.title,davy0.xp,davy0.costumeId,davy0.costumeTheme],[0,'Baby Star Pup',0,'baby','Baby Davy Lullaby'],'new Davy starts Level 0 Baby Star Pup at 0 XP');
   assert(davy0.mood.includes('Sleepy') && davy0.quest.includes('Next quest:'),'sleepy Davy still offers a next quest');
   const davy1=h.davyCompanion({
     books:{done:10,runs:10,score:1000},'comic-books':{done:10,runs:10,score:1000},
@@ -523,33 +523,42 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     [['mind',20,200],['heart',30,300],['rhythm',5,50]],
     'Mind/Heart/Rhythm XP from books, movies+TV, albums');
   assert.equal(davy1.xp,557,'total XP is score/10 plus sub-item bonus');
-  assert(davy1.level>1 && davy1.toNext>0 && davy1.quest.includes('grow Rhythm'),
+  assert(davy1.level>0 && davy1.toNext>0 && davy1.quest.includes('grow Rhythm'),
     'level, XP-to-next, and weakest-stat quest');
-  assert.equal(davy0.nextLevel,2,'next level preview is level+1');
-  assert(davy0.nextLevelTitle && davy0.nextTitleLevel===4 && davy0.nextTitle==='Page',
-    'next title milestone previewed (Page at Level 4)');
-  // Starter growth: Baby 1-3, Page 4-10, Squire 11-18, Star Knight 19.
-  assert.deepEqual([1,3,4,10,11,18,19,25].map(l=>h.davyStarterVersion(l)),
+  assert.equal(davy0.nextLevel,1,'next level preview is level+1');
+  assert(davy0.nextLevelTitle==='Baby Star Pup' && davy0.nextTitleLevel===3 && davy0.nextTitle==='Page',
+    'next title milestone previewed (Page at Level 3), title stays until then');
+  // Costume ladder every 3 levels from Baby at Level 0.
+  assert.deepEqual(Object.values(h.DAVY_VERSIONS).map(v=>v.unlockLevel),
+    Array.from({length:40},(_,i)=>i*3),'all 40 costumes unlock every 3 levels, 0 to 117');
+  assert.deepEqual([0,2,3,5,6,8,9,24].map(l=>h.davyStarterVersion(l)),
     ['baby','baby','page','page','squire','squire','knight','knight'],
-    'starter Davy form by level: Baby 1-3, Page 4-10, Squire 11-18, Star Knight 19+');
+    'starter Davy form by level: Baby 0-2, Page 3-5, Squire 6-8, Star Knight 9+');
   assert.deepEqual([davy0.starterId,davy0.nextPreviewId],['baby','baby'],
-    'Level 1 wears and previews Baby Davy');
-  const davy3=h.davyCompanion({},1000,0),davy10=h.davyCompanion({},20250,0),davy18=h.davyCompanion({},72250,0);
-  assert.deepEqual([davy3.level,davy3.starterId,davy3.unlockNextId,davy3.nextPreviewId],[3,'baby','page','page'],
-    'Level 3 Baby previews Page Davy at Level 4');
-  assert.deepEqual([davy10.level,davy10.title,davy10.starterId,davy10.unlockNextId,davy10.nextPreviewId],[10,'Page','page','squire','squire'],
-    'Level 10 Page previews Squire Davy at Level 11');
-  assert.deepEqual([davy18.level,davy18.title,davy18.starterId,davy18.unlockNextId,davy18.nextPreviewId],[18,'Squire','squire','knight','knight'],
-    'Level 18 Squire previews Star Knight Davy at Level 19');
-  assert.equal(h.davyCostumeUnlocked('page',3),false,'Page locked at Level 3');
-  assert.equal(h.davyCostumeUnlocked('page',4),true,'Page unlocked at Level 4');
-  assert.equal(h.davyCostumeUnlocked('squire',10),false,'Squire locked at Level 10');
-  assert.equal(h.davyCostumeUnlocked('squire',11),true,'Squire unlocked at Level 11');
-  assert.equal(h.davyCostumeUnlocked('knight',18),false,'Star Knight locked at Level 18');
-  assert.equal(h.davyCostumeUnlocked('knight',19),true,'Star Knight unlocked at Level 19');
-  const davy5=h.davyCompanion({},4050,0);
-  assert.deepEqual([davy5.level,davy5.xp,davy5.levelStartXp,davy5.levelXp,davy5.levelSpan,davy5.pct,davy5.toNext],
-    [5,405,400,5,225,2.2,220],'Level 5 XP bar data: 5 of 225 XP in level, 405 total');
+    'Level 0 wears and previews Baby Davy');
+  const davy2=h.davyCompanion({},1000,0),davy5b=h.davyCompanion({},6250,0),davy8=h.davyCompanion({},16000,0);
+  assert.deepEqual([davy2.level,davy2.starterId,davy2.unlockNextId,davy2.nextPreviewId,davy2.nextUnlockTheme],[2,'baby','page','page','Page Davy Trail Tune'],
+    'Level 2 Baby previews Page Davy and his theme at Level 3');
+  assert.deepEqual([davy5b.level,davy5b.title,davy5b.starterId,davy5b.unlockNextId,davy5b.nextPreviewId],[5,'Page','page','squire','squire'],
+    'Level 5 Page previews Squire Davy at Level 6');
+  assert.deepEqual([davy8.level,davy8.title,davy8.starterId,davy8.unlockNextId,davy8.nextPreviewId],[8,'Squire','squire','knight','knight'],
+    'Level 8 Squire previews Star Knight Davy at Level 9');
+  assert.equal(h.davyCostumeUnlocked('baby',0),true,'Baby unlocked at Level 0');
+  assert.equal(h.davyCostumeUnlocked('page',2),false,'Page locked at Level 2');
+  assert.equal(h.davyCostumeUnlocked('page',3),true,'Page unlocked at Level 3');
+  assert.equal(h.davyCostumeUnlocked('squire',5),false,'Squire locked at Level 5');
+  assert.equal(h.davyCostumeUnlocked('squire',6),true,'Squire unlocked at Level 6');
+  assert.equal(h.davyCostumeUnlocked('knight',8),false,'Star Knight locked at Level 8');
+  assert.equal(h.davyCostumeUnlocked('knight',9),true,'Star Knight unlocked at Level 9');
+  const davy4=h.davyCompanion({},4050,0);
+  assert.deepEqual([davy4.level,davy4.xp,davy4.levelStartXp,davy4.levelXp,davy4.levelSpan,davy4.pct,davy4.toNext],
+    [4,405,400,5,225,2.2,220],'Level 4 XP bar data: 5 of 225 XP in level, 405 total');
+  // Jared-like XP lands sensibly after renumbering: 18,319 XP is
+  // Level 27 (Bard just unlocked), Alchemist next at Level 30.
+  const davyJared=h.davyCompanion({},183190,0);
+  assert.deepEqual([davyJared.level,davyJared.title,davyJared.nextLevel,davyJared.nextLevelTitle,davyJared.nextUnlockId,davyJared.nextUnlockLevel,davyJared.nextUnlockTheme,davyJared.toNextCostumeXp],
+    [27,'Legend of the Lists',28,'Legend of the Lists','alchemist',30,"Alchemist's Bubbling Waltz",25*30*30-18319],
+    '18,319 XP is Level 27 Legend of the Lists, Alchemist next at 30');
   assert(html.includes('.davy-xp-fill{') && html.includes('linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)') &&
     html.includes('class="davy-xp-track" role="progressbar"') && html.includes('XP total'),
     'Davy XP bar has its own visible RGB fill (not undefined --score-color)');
@@ -558,50 +567,105 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     card.indexOf('aria-label="Next level preview"') < card.indexOf('data-davy-section="costumes"') &&
     card.includes('</section>') ,
     'Current Davy, next-level preview, and costumes are separate sections');
-  const davy19=h.davyCompanion({},81610,0);
-  assert.deepEqual([davy19.level,davy19.title,davy19.nextLevelTitle,davy19.megaUnlocksNext,davy19.megaUnlocked],
-    [19,'Grand Star Knight','Mega Knight',true,false],
-    'Level 19 previews Level 20 Mega Knight unlock');
-  const davy20=h.davyCompanion({},90250,0);
-  assert.deepEqual([davy20.level,davy20.title,davy20.megaUnlocksNext,davy20.megaUnlocked],
-    [20,'Mega Knight',false,true],
-    'Level 20 is Mega Knight and unlocks the costume');
-  // Costume unlock ladder: Mega 20, Music 21, Pirate 22, King 23.
-  // Level L needs 25*(L-1)^2 XP; score is XP*10.
-  assert.deepEqual([davy19.unlockNextId,davy19.nextUnlockId,davy19.nextUnlockLevel],['mega','mega',20],
-    'Level 19 next unlock is Mega Knight at 20');
-  assert.deepEqual([davy20.unlockNextId,davy20.nextUnlockId,davy20.nextUnlockLevel,davy20.nextUnlockLabel],
-    ['music','music',21,'Cool Guy Music Davy'],'Level 20 previews Music unlock at 21');
-  const davy21=h.davyCompanion({},100000,0);
-  assert.deepEqual([davy21.level,davy21.unlockNextId,davy21.nextUnlockLevel], [21,'pirate',22],
-    'Level 21 previews Pirate unlock at 22');
-  const davy22=h.davyCompanion({},110250,0);
-  assert.deepEqual([davy22.level,davy22.unlockNextId,davy22.nextUnlockLevel], [22,'king',23],
-    'Level 22 previews King unlock at 23');
-  const davy23=h.davyCompanion({},121000,0);
-  assert.deepEqual([davy23.level,davy23.unlockNextId,davy23.nextUnlockId,davy23.allCostumesUnlocked],
-    [23,null,null,true],'Level 23 has every costume unlocked');
-  assert.equal(h.davyCostumeUnlocked('music',20),false,'Music locked at 20');
-  assert.equal(h.davyCostumeUnlocked('music',21),true,'Music unlocked at 21');
-  assert.equal(h.davyCostumeUnlocked('pirate',21),false,'Pirate locked at 21');
-  assert.equal(h.davyCostumeUnlocked('pirate',22),true,'Pirate unlocked at 22');
-  assert.equal(h.davyCostumeUnlocked('king',22),false,'King locked at 22');
-  assert.equal(h.davyCostumeUnlocked('king',23),true,'King unlocked at 23');
+  const davy11=h.davyCompanion({},30250,0);
+  assert.deepEqual([davy11.level,davy11.title,davy11.nextLevelTitle,davy11.megaUnlocksNext,davy11.megaUnlocked],
+    [11,'Grand Star Knight','Mega Knight',true,false],
+    'Level 11 previews Level 12 Mega Knight title and unlock');
+  const davy12=h.davyCompanion({},36000,0);
+  assert.deepEqual([davy12.level,davy12.title,davy12.megaUnlocksNext,davy12.megaUnlocked],
+    [12,'Mega Knight',false,true],
+    'Level 12 is Mega Knight and unlocks the costume');
+  // Costume unlock ladder: Mega 12, Music 15, Pirate 18, King 21.
+  // Level L needs 25*L^2 XP; score is XP*10.
+  assert.deepEqual([davy11.unlockNextId,davy11.nextUnlockId,davy11.nextUnlockLevel],['mega','mega',12],
+    'Level 11 next unlock is Mega Knight at 12');
+  assert.deepEqual([davy12.nextUnlockId,davy12.nextUnlockLevel,davy12.nextUnlockLabel],
+    ['music',15,'Cool Guy Music Davy'],'Level 12 previews Music unlock at 15');
+  const davy15=h.davyCompanion({},56250,0);
+  assert.deepEqual([davy15.level,davy15.nextUnlockId,davy15.nextUnlockLevel], [15,'pirate',18],
+    'Level 15 previews Pirate unlock at 18');
+  const davy18b=h.davyCompanion({},81000,0);
+  assert.deepEqual([davy18b.level,davy18b.nextUnlockId,davy18b.nextUnlockLevel], [18,'king',21],
+    'Level 18 previews King unlock at 21');
+  const davy21=h.davyCompanion({},110250,0);
+  assert.deepEqual([davy21.level,davy21.nextUnlockId,davy21.nextUnlockLevel,davy21.allCostumesUnlocked],
+    [21,'explorer',24,false],'Level 21 previews Renaissance Inventor unlocking at 24');
+  // Sheet costumes: 32, every 3 levels 24..117, logical story order,
+  // Jared's exact names, sprite cells all used once, shared animations.
+  {
+    const sheet=Object.entries(h.DAVY_VERSIONS).filter(([,v])=>typeof v.sheet==='number')
+      .sort((a,b)=>a[1].unlockLevel-b[1].unlockLevel);
+    assert.equal(sheet.length,32,'32 sheet costumes');
+    assert.deepEqual(sheet.map(([,v])=>v.unlockLevel),
+      Array.from({length:32},(_,i)=>24+i*3),'new costume every 3 levels, 24 to 117');
+    assert.deepEqual(sheet.map(([,v])=>v.sheet).sort((a,b)=>a-b),
+      Array.from({length:32},(_,i)=>i),'every sheet cell used exactly once');
+    assert.deepEqual(sheet.map(([,v])=>v.label.replace(/ Davy$/,'')),['Renaissance Inventor', 'Bard', 'Alchemist', 'Cowboy Sheriff', 'Druid', 'Gray Wizard', 'Elven Archer', 'Dwarven Blacksmith', 'Steampunk Engineer', 'Astronomer', 'Don Quixote', 'Court Jester', 'Green Wizard', 'Musketeer', 'Viking', 'Roman Centurion', 'Black Knight', 'Paladin', 'Blue Wizard', 'Pirate Captain', 'Sea Captain', 'Old Wise Man', 'Necromancer', 'Plague Doctor (Cute)', 'Red Wizard', 'Astronaut', 'Wise Middle Age King', 'Dragon Tamer', 'Sherlock Detective', 'Samurai', 'Egyptian Pharaoh', 'White Wizard'],
+      'logical order humble to heroic to royal/cosmic, White Wizard last, exact names');
+    assert(sheet.every(([,v])=>v.src==='davy-costumes-sheet.png'&&v.theme&&v.theme!=='Star Knight Fanfare'),
+      'sheet costumes each name their own theme');
+    // Every costume has a unique named theme and a unique melody.
+    const allCostumes=Object.entries(h.DAVY_VERSIONS);
+    assert.equal(new Set(allCostumes.map(([,v])=>v.theme)).size,40,'40 unique costume theme names');
+    const melodies=allCostumes.map(([id])=>JSON.stringify(h.davyThemeFor(id)));
+    assert.equal(new Set(melodies).size,40,'40 unique costume theme melodies');
+    assert(allCostumes.every(([id])=>{const t=h.davyThemeFor(id);return t.notes.length>=6&&t.bass.length>=2&&t.beat>0&&t.wave}),
+      'every costume theme has melody, bass, tempo, and timbre');
+    assert.deepEqual(h.davySpritePos('astronaut'),{col:6,row:3,x:600/7,y:100},
+      'astronaut sprite position is row 4 col 7');
+    assert(h.davyArtHtml('astronaut','sk-img').includes('davy-sprite sk-img') &&
+      h.davyArtHtml('astronaut').includes('background-position:'+(600/7)+'% 100%') &&
+      h.davyArtHtml('baby').includes('<img'),
+      'sheet art renders as sprite span sharing sk-img animations, starter art stays img');
+    assert(html.includes('.anim-hop .sk-img,.anim-hop .davy-sprite') &&
+      html.includes('background-size:800% 400%'),
+      'same animation set applies to sprite costumes');
+    assert.equal(h.davyCostumeUnlocked('explorer',23),false,'Renaissance Inventor locked at 23');
+    assert.equal(h.davyCostumeUnlocked('explorer',24),true,'Renaissance Inventor unlocked at 24');
+    assert.equal(h.davyCostumeUnlocked('whitewizard',116),false,'White Wizard locked at 116');
+    assert.equal(h.davyCostumeUnlocked('whitewizard',117),true,'White Wizard unlocked at 117, final costume');
+    assert.equal(h.davyCostumeUnlocked('astronaut',99),true,'Astronaut unlocked at 108');
+    assert.equal(h.davyCostumeUnlocked('samurai',111),true,'Samurai top tier at 111');
+    assert.equal(h.davyCostumeUnlocked('pharaoh',114),true,'Egyptian Pharaoh second to last at 114');
+    const davy117=h.davyCompanion({},10*25*117*117,0);
+    assert.deepEqual([davy117.level,davy117.allCostumesUnlocked,davy117.title],
+      [117,true,'Legend Beyond the Stars'],'Level 117 reachable, all costumes unlocked');
+    assert.equal(h.davyCompanion({},110250,0).toNextCostumeXp,25*24*24-11025,
+      'XP to Renaissance Inventor from Level 21 XP');
+    assert.deepEqual([24,39,54,69,84,99,114].map(l=>h.davyTitle(l)),
+      ['Legend of the Lists','Star Legend','Cosmic Legend','Eternal Legend','Grand Legend','Living Legend','Legend Beyond the Stars'],
+      'title tiers extend past Legend of the Lists');
+    const btns=h.davyCostumeButtonsHtml(0);
+    assert.equal((btns.match(/data-mascot-version=/g)||[]).length,40,
+      'costume picker shows starter 8 plus 32 sheet costumes');
+    assert(btns.includes('Unlocks Level 117') && btns.includes('White Wizard'),
+      'picker names White Wizard with unlock level');
+    assert(html.includes("headerImg.src=DAVY_VERSIONS.knight.src"),
+      'header stays pinned to Level 9 Star Knight');
+  }
+  assert.equal(h.davyCostumeUnlocked('music',14),false,'Music locked at 14');
+  assert.equal(h.davyCostumeUnlocked('music',15),true,'Music unlocked at 15');
+  assert.equal(h.davyCostumeUnlocked('pirate',17),false,'Pirate locked at 17');
+  assert.equal(h.davyCostumeUnlocked('pirate',18),true,'Pirate unlocked at 18');
+  assert.equal(h.davyCostumeUnlocked('king',20),false,'King locked at 20');
+  assert.equal(h.davyCostumeUnlocked('king',21),true,'King unlocked at 21');
   // Level-up celebration info: only a real increase celebrates, and a
   // multi-level jump still names the form/costume unlocked on the way.
   assert.equal(h.davyLevelUpInfo(5,{level:5,title:'Page'}),null,'same level does not celebrate');
   assert.equal(h.davyLevelUpInfo(6,{level:5,title:'Page'}),null,'dropping a level does not celebrate');
+  assert.equal(h.davyLevelUpInfo(0,{level:1,title:'Baby Star Pup'}).message,
+    'Congrats! You reached Level 1!','level-up from Level 0 celebrates');
   assert.deepEqual(
-    (({message,unlockId,unlockText})=>({message,unlockId,unlockText}))(h.davyLevelUpInfo(3,{level:4,title:'Page'})),
-    {message:'Congrats! You reached Level 4!',unlockId:'page',unlockText:'Page Davy unlocked!'},
-    'reaching Level 4 congratulates and unlocks Page Davy');
-  assert.equal(h.davyLevelUpInfo(3,{level:5,title:'Page'}).unlockId,'page',
-    'jumping Level 3 to 5 still unlocks Page Davy');
+    (({message,unlockId,unlockText,titleChanged,themeName})=>({message,unlockId,unlockText,titleChanged,themeName}))(h.davyLevelUpInfo(2,{level:3,title:'Page'})),
+    {message:'Congrats! You reached Level 3!',unlockId:'page',unlockText:'Page Davy unlocked!',titleChanged:true,themeName:'Page Davy Trail Tune'},
+    'reaching Level 3 congratulates, unlocks Page Davy, new title and theme');
+  assert.equal(h.davyLevelUpInfo(2,{level:4,title:'Page'}).unlockId,'page',
+    'jumping Level 2 to 4 still unlocks Page Davy');
   assert.deepEqual(
-    (({message,unlockId,unlockText})=>({message,unlockId,unlockText}))(h.davyLevelUpInfo(19,{level:20,title:'Mega Knight'})),
-    {message:'Congrats! You reached Level 20!',unlockId:'mega',unlockText:'Mega Knight Davy costume unlocked!'},
-    'reaching Level 20 congratulates and unlocks the Mega Knight costume');
-  assert.equal(h.davyLevelUpInfo(5,{level:6,title:'Page'}).unlockText,null,
+    (({message,unlockId,unlockText,titleChanged,themeName})=>({message,unlockId,unlockText,titleChanged,themeName}))(h.davyLevelUpInfo(11,{level:12,title:'Mega Knight'})),
+    {message:'Congrats! You reached Level 12!',unlockId:'mega',unlockText:'Mega Knight Davy costume unlocked!',titleChanged:true,themeName:'Mega Knight Anthem'},
+    'reaching Level 12 congratulates and unlocks the Mega Knight costume and theme');
+  assert.equal(h.davyLevelUpInfo(4,{level:5,title:'Page'}).unlockText,null,
     'plain level-up has no unlock line');
   assert(card.includes('<span class="ms" aria-hidden="true">star</span> Davy companion') &&
     !card.includes('>pets</span> Davy companion') && !html.includes('davy-star-icon'),
@@ -612,9 +676,9 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     card.includes('Intelligence / Mana') && card.includes('Stamina / Story') &&
     card.includes('Speed / Mood') && card.includes('Next quest:') &&
     card.includes('Next level preview: Level') && card.includes('data-davy-next-preview') &&
-    ['baby','page','squire','knight','pirate','king','music','mega'].every(v=>card.includes('data-mascot-version="'+v+'"')) && card.includes('Unlocks Level 4') && card.includes('Unlocks Level 11') && card.includes('Unlocks Level 19') && card.includes('Unlocks Level 20') && card.includes('Unlocks Level 21') && card.includes('Unlocks Level 22') && card.includes('Unlocks Level 23') && card.includes('data-davy-theme-play') &&
+    ['baby','page','squire','knight','pirate','king','music','mega'].every(v=>card.includes('data-mascot-version="'+v+'"')) && card.includes('Level 1 · Baby Star Pup') && card.includes('Baby Davy · Theme: Baby Davy Lullaby') && card.includes('Next level preview: Level 2 · Baby Star Pup') && card.includes('Title stays Baby Star Pup') && card.includes('New title ahead: Page at Level 3') && card.includes('Next costume unlock: Page Davy at Level 3') && card.includes('theme Page Davy Trail Tune') && card.includes('Unlocks Level 3') && card.includes('Unlocks Level 6') && card.includes('Unlocks Level 9') && card.includes('Unlocks Level 12') && card.includes('Unlocks Level 15') && card.includes('Unlocks Level 18') && card.includes('Unlocks Level 21') && card.includes('data-davy-theme-play') &&
     html.includes("closest('[data-davy-companion],[data-davy-next-preview]')") && html.includes('playSelected(b)'),
-    'Davy companion subtile renders stats/quest and tap plays Davy reaction');
+    'Davy companion shows current/next title, costume and theme; tap plays costume theme');
   // Davy Drop: pool is next-in-order from started lists plus wildcards,
   // snoozed excluded, time filter and weakest-stat weighting apply.
   const dropLists=[
@@ -646,7 +710,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     ['B','C'],'finalists are top two Yes blocks');
   assert.deepEqual(h.davyDropFinalists({yes:[],maybe:[{title:'M'}]}).map(c=>c.title),['M'],
     'no Yes falls back to top Maybe');
-  assert(card.includes('data-davy-drop-open') && card.includes("What's next? Play Davy Drop") &&
+  assert(html.includes('data-davy-drop-open') && html.includes("What\\'s next? Play Davy Drop") &&
     card.includes('id="davy-drop"') && html.includes('function davyDropChoose') &&
     html.includes('prefs.nextUp') && html.includes('prefs.nextSnoozed') &&
     html.includes('prefs.nextDownweighted') && html.includes('data-drop-choice="yes"'),
@@ -762,8 +826,8 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       'empty collection explains how to recruit');
     assert(h.battleTeamAwardHtml(win1.awards).includes('New teammates won!'),'victory banner lists new teammates');
     assert(h.battleTeamAwardHtml(win2.awards).includes('Teammates leveled up!'),'duplicate victory banner says leveled up');
-    assert(card.includes('data-battle-team-open') && card.includes('Battle Team (0/20)'),
-      'Davy companion has Battle Team button with count');
+    assert(html.includes('data-battle-team-open') && html.includes('Battle Team ('),
+      'Davy companion Battle Team button markup exists (gated by item count)');
     assert(html.includes('progression-davy-battle-team-pending-v1') &&
       html.includes('function absorbPendingBattleTeam()') &&
       html.includes('prefs.battleTeam=mergeBattleTeam(_localTeam,d.prefs.battleTeam)'),
@@ -785,7 +849,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
         'Davy section default collapsed: '+id);
     }
     assert(card.includes('>Costumes</span>') && card.includes('Davy Stats &amp; Quests') &&
-      card.includes('>Davy Games</span>') && card.includes('Battle Team 0/20') &&
+      card.includes('>Davy Games</span>') && !card.includes('Battle Team 0/20') &&
       (card.match(/davy-section-head" aria-expanded="false"/g)||[]).length===3 &&
       (card.match(/class="secchev"/g)||[]).length>=3,
       'collapsed Davy section headers show titles, meta, chevrons, aria-expanded false');
@@ -806,7 +870,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       html.includes('davySections:{}'),
       'Davy section toggles persist to prefs with 44px headers');
   }
-  assert(card.includes('data-davy-battle-open') && card.includes('Play Davy Battle') &&
+  assert(html.includes('data-davy-battle-open') && html.includes('Play Davy Battle') &&
     card.includes('id="davy-battle"') && html.includes('battle-creatures-sprites.png') &&
     html.includes('function davyBattleChoose') &&
     html.includes('function startDavyBattleMusic') && html.includes('function stopDavyBattleMusic') &&
@@ -815,6 +879,71 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('data-battle-choice="yes"') && html.includes('data-battle-choice="maybe"') &&
     html.includes('data-battle-choice="no"') && html.includes('#davy-battle{position:fixed;inset:8px;z-index:81'),
     'Davy Battle button, sea-creature sprite sheet, battle music/SFX, overlay, and controls wired');
+  // Game gating: a game shows only with enough playable items for a
+  // full round (Battle/3D 8, Davy Drop 12, Glyph Drop 2 18). Below
+  // threshold the button is absent entirely, no locked teaser.
+  {
+    const mkList=(n,extra={})=>({id:'big',name:'Big',domains:['saga-progress'],
+      dimensions:[{id:'movies',name:'Movies',entries:Array.from({length:n},
+        (_,i)=>({id:'e'+i,title:'Item '+i,type:'movie',order:i+1}))},
+        ...(extra.dimensions||[])]});
+    const gamesCard=(n,prefsExtra={})=>{
+      const p={...basePrefs(),enabledCatalogs:['big'],...prefsExtra};
+      const hh=runScore(p,[mkList(n)]);
+      hh.renderProfileCard(hh.computeStats(),[]);
+      return hh.els.profilecard.innerHTML;
+    };
+    // Boundaries 7/8, 11/12, 17/18.
+    let gc=gamesCard(7);
+    assert(!gc.includes('data-davy-battle-open') && !gc.includes('davy-battle-3d.html') &&
+      !gc.includes('data-davy-drop-open') && !gc.includes('data-glyph-drop2-open') &&
+      !gc.includes('data-battle-team-open') &&
+      gc.includes('Please add more list items to play games'),
+      '7 playable items: all games hidden, plain unlock line, no teaser');
+    gc=gamesCard(8);
+    assert(gc.includes('data-davy-battle-open') && gc.includes('davy-battle-3d.html') &&
+      gc.includes('data-battle-team-open') && gc.includes('Battle Team (0/20)') &&
+      !gc.includes('data-davy-drop-open') && !gc.includes('data-glyph-drop2-open') &&
+      !gc.includes('Please add more list items to play games'),
+      '8 playable items: Battle, Battle 3D, Battle Team show; Drop/Glyph hidden');
+    gc=gamesCard(11);
+    assert(!gc.includes('data-davy-drop-open'),'11 playable items: Davy Drop still hidden');
+    gc=gamesCard(12);
+    assert(gc.includes('data-davy-drop-open') && !gc.includes('data-glyph-drop2-open'),
+      '12 playable items: Davy Drop shows, Glyph Drop 2 hidden');
+    gc=gamesCard(17);
+    assert(!gc.includes('data-glyph-drop2-open'),'17 playable items: Glyph Drop 2 still hidden');
+    gc=gamesCard(18);
+    assert(gc.includes('data-glyph-drop2-open') && gc.includes('data-davy-drop-open') &&
+      gc.includes('data-davy-battle-open'),'18 playable items: every game shows');
+    // Battle Team stays visible with a collected teammate even at 0 items.
+    gc=gamesCard(0,{battleTeam:{clownfish:{count:1,firstWonAt:'2026-12-30T00:00:00.000Z',lastWonAt:'2026-12-30T00:00:00.000Z',cell:0}}});
+    assert(gc.includes('data-battle-team-open') && gc.includes('Battle Team (1/20)') &&
+      gc.includes('Please add more list items to play games'),
+      'collected teammate keeps Battle Team visible below battle threshold');
+    // Count excludes checked, snoozed, hidden-dimension, disabled-list items.
+    const nowG=1700000000000;
+    const gateLists=[
+      {id:'a',name:'A',dimensions:[
+        {id:'movies',name:'Movies',entries:[{id:'e1',title:'1'},{id:'e2',title:'2'},{id:'e3',title:'3'},{id:'e4',title:'4'}]},
+        {id:'tv',name:'TV',entries:[{id:'t1',title:'T1'},{id:'t2',title:'T2'}]}]},
+      {id:'off',name:'Off',dimensions:[{id:'movies',name:'Movies',entries:[{id:'m1',title:'M'}]}]},
+    ];
+    assert.equal(h.davyPlayableItemCount({universes:gateLists,enabled:['a'],
+      progress:{'a/movies/e1':1},hiddenDimensions:{'a/tv':true},
+      snoozed:{'a/movies/e2':nowG+86400000,'a/movies/e3':nowG-1000},now:nowG}),2,
+      'playable count excludes checked, snoozed, hidden sublist, disabled list; expired snooze counts');
+    assert.deepEqual(
+      [7,8,11,12,17,18].map(n=>{const u=h.davyGamesUnlocked(n,0);
+        return [u.battle,u.drop,u.glyph]}),
+      [[false,false,false],[true,false,false],[true,false,false],
+       [true,true,false],[true,true,false],[true,true,true]],
+      'thresholds are full round sizes: battle 8, drop 12, glyph 18');
+    assert(html.includes('if(typeof davyDropState!==\'undefined\'&&davyDropState)gamesUnlocked.drop=true') &&
+      html.includes('if(typeof glyphDrop2State!==\'undefined\'&&glyphDrop2State)gamesUnlocked.glyph=true') &&
+      html.includes('if(typeof davyBattleState!==\'undefined\'&&davyBattleState)gamesUnlocked.battle=true'),
+      'open game stays shown mid-round, hides after close on next render');
+  }
   // Davy Drop is block matching, not falling: near-fullscreen overlay,
   // header names the current item, blocks carry only color + shape.
   const ddStyles=Array.from({length:12},(_,i)=>h.davyDropBlockStyle(i));
@@ -883,6 +1012,149 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       html.includes("'<span class=\"davy-block dd-c'+c._ddColor+'\" aria-hidden=\"true\">'+DAVY_BLOCK_SHAPES[c._ddShape].glyph+'</span>'") &&
       html.includes("return '<span class=\"davy-drop-chipblock dd-c'+i+'\" aria-hidden=\"true\">'"),
       'stack minis, finalists and deco chips use the same dd-c tone+glyph class as header and board');
+  }
+  // Glyph Drop 2: falling glyphs into six decision columns.
+  {
+    assert(html.includes('data-glyph-drop2-open') && html.includes('Glyph Drop 2') &&
+      card.includes('id="glyph-drop2"') && html.includes('function glyphDrop2Start') &&
+      html.includes('data-gd2-well') && html.includes('data-gd2-left') &&
+      html.includes('data-gd2-drop') && html.includes('data-gd2-pause') &&
+      html.includes("ev.key==='ArrowLeft'") && html.includes("ev.key===' '") &&
+      html.includes('visibilitychange') && html.includes('env(safe-area-inset-top)'),
+      'Glyph Drop 2 button, overlay, touch/keyboard controls, pause on hidden tab');
+    // Pool: uniform unchecked, no repeats in the 18-block round.
+    const gd2Pool=h.glyphDrop2Pool({universes:simLists,progress:simProg,
+      enabled:simLists.map(u=>u.id),recent:[],random:stubRand});
+    assert.equal(gd2Pool.length,18,'Glyph Drop 2 round is 18 blocks');
+    assert.equal(new Set(gd2Pool.map(c=>c.key)).size,18,'Glyph Drop 2 pool has no repeats');
+    // Start regression: Start must reset all six columns (the old
+    // 3-column reset made the 6-column render throw, dead Start).
+    const gd2StartSrc=html.slice(html.indexOf('function glyphDrop2Start()'),
+      html.indexOf('function glyphDrop2ArmTimer()'));
+    assert(gd2StartSrc.includes('st.stacks=glyphDrop2EmptyCols();') &&
+      gd2StartSrc.includes('st.sorted=glyphDrop2EmptyCols();') &&
+      !gd2StartSrc.includes('notnow:[]') &&
+      html.includes("if(t.closest('[data-gd2-start]')){glyphDrop2Start();return}") &&
+      html.includes('st.phase=st.pool.length>=GLYPH_DROP2_ROUND?') &&
+      html.includes('Please add more list items to play games'),
+      'Start dropping resets six columns and starts; pool under 18 shows plain message');
+    // Move clamps at the well walls.
+    assert.equal(h.glyphDrop2MoveCol(1,-1),0,'move left');
+    assert.equal(h.glyphDrop2MoveCol(0,-1),0,'move left clamps at Yes column');
+    assert.equal(h.glyphDrop2MoveCol(5,1),5,'move right clamps at Not now column');
+    assert.equal(h.glyphDrop2MoveCol(2,1),3,'move right across six columns');
+    assert(html.includes("ev.key>='1'&&ev.key<='6'") && html.includes('Near future') &&
+      html.includes('Snooze a week') && html.includes('Distant future') &&
+      html.includes('repeat(6,minmax(0,1fr))'),'six columns, keys 1-6, phone-fit labels');
+    // Speed rises by level; reduced motion is slower.
+    assert(h.glyphDrop2FallMs(0,false)>h.glyphDrop2FallMs(6,false) &&
+      h.glyphDrop2FallMs(6,false)>h.glyphDrop2FallMs(12,false),'fall speed increases each level');
+    assert(h.glyphDrop2FallMs(12,true)>h.glyphDrop2FallMs(0,false),'reduced motion falls slower');
+    // Speed choice: Slow/Medium/Fast scale the base, level still speeds up.
+    assert(h.glyphDrop2FallMs(0,false,'slow')>h.glyphDrop2FallMs(0,false,'medium') &&
+      h.glyphDrop2FallMs(0,false,'medium')>h.glyphDrop2FallMs(0,false,'fast'),
+      'Slow falls slower than Medium slower than Fast');
+    assert(h.glyphDrop2FallMs(0,false,'fast')>h.glyphDrop2FallMs(12,false,'fast') &&
+      h.glyphDrop2FallMs(0,false,'slow')>h.glyphDrop2FallMs(12,false,'slow'),
+      'level speed-up scales from the chosen base speed');
+    assert.equal(h.glyphDrop2FallMs(0,false),h.glyphDrop2FallMs(0,false,'medium'),
+      'Medium is the default speed');
+    assert.equal(h.glyphDrop2FallMs(0,true),h.glyphDrop2FallMs(0,false,'slow'),
+      'reduced motion defaults to Slow');
+    assert(html.includes('data-gd2-speed') && html.includes('glyphDrop2SpeedHtml(st)') &&
+      html.includes('prefs.glyphDrop2Speed=k') && html.includes("['slow','medium','fast']"),
+      'speed selector on start and pause screens, persisted as a pref');
+    // Taller well: most of the viewport, more fall rows.
+    assert(/\.gd2-well\{[^}]*height:62dvh/.test(html) &&
+      /\.gd2-well\{[^}]*min-height:55dvh/.test(html) &&
+      html.includes('height:58dvh') && html.includes('GLYPH_DROP2_ROWS=9'),
+      'falling well is at least 55-62% of viewport height with 9 fall rows');
+    // Glyph bias: copies a stack top half the time, else random.
+    const biasStacks={yes:[{_ddColor:3,_ddShape:1}],maybe:[],notnow:[]};
+    let rolls=[0.1,0];const biasRand=()=>rolls.shift();
+    assert.deepEqual(h.glyphDrop2Glyph(biasStacks,biasRand),{color:3,shape:1},
+      'glyph generation biases toward a stack top so matches are possible');
+    rolls=[0.9,0.5,0.25];
+    assert.deepEqual(h.glyphDrop2Glyph(biasStacks,biasRand),{color:3,shape:1},
+      'unbiased glyph is random color+shape');
+    // Land, match clears both, combo multiplies, column full ends.
+    const mk=(title,color,shape)=>({key:title,title,catalogId:'x',catalog:'X',dim:'D',_ddColor:color,_ddShape:shape});
+    const gd2={pool:[mk('A',3,1),mk('B',3,1),mk('C',3,1),mk('D',3,1),mk('E',0,0)],
+      idx:0,stacks:{yes:[],near:[],maybe:[],snoozeweek:[],distant:[],notnow:[]},sorted:{yes:[],near:[],maybe:[],snoozeweek:[],distant:[],notnow:[]},
+      score:0,matches:0,combo:0,bestCombo:0};
+    let ev=h.glyphDrop2Land(gd2,'yes');
+    assert(!ev.matched && gd2.stacks.yes.length===1 && ev.points===10,'first land stacks for 10');
+    h.glyphDrop2Land(gd2,'maybe');
+    ev=h.glyphDrop2Land(gd2,'yes');
+    assert(ev.matched && gd2.stacks.yes.length===0 && ev.points===100 && gd2.combo===1,
+      'matching stack top clears both blocks, +100');
+    ev=h.glyphDrop2Land(gd2,'maybe');
+    assert(ev.matched && ev.points===200 && gd2.bestCombo===2,
+      'clearing a second prepared stack straight after combos x2 for 200');
+    ev=h.glyphDrop2Land(gd2,'maybe');
+    assert(ev.done && gd2.combo===0,'non-match resets combo; last block ends round');
+    assert.equal(h.glyphDrop2Winner(gd2.sorted).title,'C','winner is the last Yes item');
+    const full={pool:Array.from({length:6},(_,i)=>mk('F'+i,i%6,i%4)),idx:0,
+      stacks:{yes:[],near:[],maybe:[],snoozeweek:[],distant:[],notnow:[]},sorted:{yes:[],near:[],maybe:[],snoozeweek:[],distant:[],notnow:[]},
+      score:0,matches:0,combo:0,bestCombo:0};
+    let lastEv=null;for(let i=0;i<6;i++)lastEv=h.glyphDrop2Land(full,'notnow');
+    assert(lastEv.columnFull && lastEv.done,'column stacked 6 high ends the round');
+    // Sorting side effects: Yes pins Next, Maybe mild, Not now stronger.
+    const now0=1700000000000,day=24*60*60*1000;
+    const prefsGd2={};
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('Y',3,1),'yes',now0);
+    assert.equal(prefsGd2.nextUp.title,'Y','Yes pins the item as Next');
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('M',5,0),'maybe',now0);
+    assert.equal(prefsGd2.nextSnoozed.M,now0+day,'Maybe snoozes one day');
+    assert.equal(prefsGd2.nextDownweighted.M,1,'Maybe downweights mildly');
+    h.glyphDrop2ApplyChoice(prefsGd2,{...mk('Y',3,1),key:'Y'},'notnow',now0);
+    assert.equal(prefsGd2.nextSnoozed.Y,now0+14*day,'Not now snoozes two weeks');
+    assert.equal(prefsGd2.nextDownweighted.Y,2,'Not now downweights stronger');
+    assert(!prefsGd2.nextUp,'Not now clears a stale Next pin for that item');
+    // New options: Near future list, Snooze a week, Distant future.
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('N',1,1),'near',now0);
+    assert.equal(prefsGd2.nextNearFuture[0].title,'N','Near future saves upcoming list');
+    assert.equal(prefsGd2.nextSnoozed.N,now0+3*day,'Near future resurfaces in 3 days');
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('S',2,2),'snoozeweek',now0);
+    assert.equal(prefsGd2.nextSnoozed.S,now0+7*day,'Snooze a week snoozes 7 days');
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('D',4,3),'distant',now0);
+    assert.equal(prefsGd2.nextSnoozed.D,now0+30*day,'Distant future snoozes 30 days');
+    assert.equal(prefsGd2.nextDownweighted.D,2,'Distant future downweights');
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('N',1,1),'yes',now0);
+    assert(!prefsGd2.nextNearFuture.some(x=>x.key==='N') && prefsGd2.nextUp.title==='N',
+      'Yes promotes a Near future item to Next and clears its snooze');
+    assert(!prefsGd2.nextSnoozed.N,'Yes clears snooze');
+    // Tone+glyph consistency: falling and stacked blocks use dd-c only.
+    assert(html.includes('gd2-falling dd-c'+String.fromCharCode(39)+'+cur._ddColor') &&
+      html.includes('gd2-cell dd-c'+String.fromCharCode(39)+'+item._ddColor') &&
+      !/\.gd2-(falling|cell)\{[^}]*color:/.test(html),
+      'Glyph Drop 2 falling/stacked blocks share Davy Drop dd-c tone+glyph, no own color');
+    // Close buttons: the match confetti layer covers the whole panel,
+    // so it must never intercept taps (it killed Close after a match
+    // and on the summary screen). Close is handled before the state
+    // gate and Escape works even if state was cleared, for every game.
+    assert(/\.davy-confetti\{[^}]*pointer-events:none/.test(html),
+      'confetti layer is pointer-events none so close buttons stay tappable');
+    for(const [closeAttr,closeFn,stateVar] of [
+      ['data-gd2-close','glyphDrop2Close','glyphDrop2State'],
+      ['data-drop-close','davyDropClose','davyDropState'],
+      ['data-battle-close','davyBattleClose','davyBattleState'],
+      ['data-battle-team-close','battleTeamClose','davyBattleState']]){
+      const closeAt=html.indexOf("if(t.closest('["+closeAttr+"]')){"+closeFn+'();return}');
+      assert(closeAt>-1,closeAttr+' click is wired to '+closeFn);
+      const gateAt=html.indexOf('var st='+stateVar+';if(!st)return;',closeAt);
+      assert(gateAt>closeAt,closeAttr+' is handled before the '+stateVar+' gate');
+    }
+    assert(html.includes("ev.key==='Escape'&&(st||(glyphDrop2El()&&!glyphDrop2El().hidden))") &&
+      html.includes("ev.key==='Escape'&&(st||(davyDropEl()&&!davyDropEl().hidden))") &&
+      html.includes("ev.key==='Escape'&&(st||(davyBattleEl()&&!davyBattleEl().hidden))") &&
+      html.includes("ev.key==='Escape'&&teamEl&&!teamEl.hidden"),
+      'Escape closes the top game overlay even if its state was cleared');
+    assert(html.includes("gameFocusReturn('[data-glyph-drop2-open]')") &&
+      html.includes("gameFocusReturn('[data-davy-drop-open]')") &&
+      html.includes("gameFocusReturn('[data-davy-battle-open]')") &&
+      html.includes("gameFocusReturn('[data-battle-team-open]')"),
+      'closing a game returns focus to its open button');
   }
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
@@ -1301,14 +1573,14 @@ assert(!html.includes('the rest of the default profile, outside Most popular'),
   assert(start > 0 && end > start, 'onboarding packs/interests block found');
   const stubUniverses = index.universes.map(u => ({ id: u.id, name: u.id, domains: [], dimensions: [] }));
   const davyVersions = {
-    baby:{src:'baby_davy.png',label:'Baby Davy',short:'Baby',unlockLevel:1,stage:'Levels 1 to 3'},
-    page:{src:'page_davy.png',label:'Page Davy',short:'Page',unlockLevel:4,stage:'Levels 4 to 10'},
-    squire:{src:'squire_davy.png',label:'Squire Davy',short:'Squire',unlockLevel:11,stage:'Levels 11 to 18'},
-    knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',unlockLevel:19,stage:'Level 19'},
-    mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',unlockLevel:20},
-    music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',unlockLevel:21},
-    pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',unlockLevel:22},
-    king:{src:'king_davy.png',label:'King Davy',short:'King',unlockLevel:23}};
+    baby:{src:'baby_davy.png',label:'Baby Davy',short:'Baby',unlockLevel:0,stage:'Levels 0 to 2'},
+    page:{src:'page_davy.png',label:'Page Davy',short:'Page',unlockLevel:3,stage:'Levels 3 to 5'},
+    squire:{src:'squire_davy.png',label:'Squire Davy',short:'Squire',unlockLevel:6,stage:'Levels 6 to 8'},
+    knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',unlockLevel:9,stage:'Level 9'},
+    mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',unlockLevel:12},
+    music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',unlockLevel:15},
+    pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',unlockLevel:18},
+    king:{src:'king_davy.png',label:'King Davy',short:'King',unlockLevel:21}};
   const escStub = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const defaultsMatch = html.match(/var DEFAULT_CATALOGS=(\[[^\]]*\]);/);
   assert(defaultsMatch, 'default profile catalogs found');
@@ -1398,13 +1670,13 @@ assert(!html.includes('the rest of the default profile, outside Most popular'),
     'onboarding Davy starts small and grows to full size');
   assert(davyHtml.includes('animation-delay:0.000s') && davyHtml.includes('animation-delay:1.500s')
     && davyHtml.includes('animation-delay:10.500s'), 'each Davy form gets its own slot in the loop');
-  for (const label of ['Levels 1 to 3', 'Levels 4 to 10', 'Levels 11 to 18', 'Level 19', 'Level 23'])
+  for (const label of ['Levels 0 to 2', 'Levels 3 to 5', 'Levels 6 to 8', 'Level 9', 'Level 21'])
     assert(davyHtml.includes(label), `onboarding Davy label shows ${label}`);
   // Stage text wraps under Davy on two lines instead of spilling
   // sideways into the onboarding text beside him.
-  assert(davyHtml.includes('Levels 11 to 18<br>Squire'),
+  assert(davyHtml.includes('Levels 6 to 8<br>Squire'),
     'onboarding Davy stage label breaks between stage and name');
-  assert(!davyHtml.includes('Levels 11 to 18 \u00b7 Squire'),
+  assert(!davyHtml.includes('Levels 6 to 8 \u00b7 Squire'),
     'onboarding Davy stage label is not one long line');
   // Re-renders keep the phase instead of restarting at Baby.
   assert(ob.onboardingDavyHtml(2500, true).includes('animation-delay:-1.500s'),
@@ -1690,4 +1962,96 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   const inner320 = 320 - 16 - 20;
   assert(Math.floor((inner320 - 16) / 3) >= 58, '320px board columns fit block minimum');
   assert(320 - 20 >= 230, '320px 3D roster column fits modal padding');
+}
+
+// Sub-item completion dates: songs, episodes, chapters, movements, and
+// contributed sub-items get First / Last / Times meta like items, and a
+// completed parent no longer strikes through unchecked sub-items.
+{
+  const cmStart = html.indexOf('/* completion-meta-helpers:start */');
+  const cmEnd = html.indexOf('/* completion-meta-helpers:end */');
+  assert(cmStart >= 0 && cmEnd > cmStart, 'completion meta helpers present');
+  const { completionMetaOnCheck, validMetaEdit } = new Function(
+    html.slice(cmStart, cmEnd) + '; return {completionMetaOnCheck, validMetaEdit};')();
+  const smStart = html.indexOf('/* sync-merge-helpers:start */');
+  const smEnd = html.indexOf('/* sync-merge-helpers:end */');
+  const { mergeMetaMaps } = new Function(
+    html.slice(smStart, smEnd) + '; return {mergeMetaMaps};')();
+
+  // First check of a song / episode / chapter stamps today, Times 1.
+  for (const k of ['coldplay/albums/parachutes/track-1',
+                   'star-wars/tv-streaming/clone-wars/s1e1',
+                   'dune/books/dune/chapter-1']) {
+    assert.deepEqual(completionMetaOnCheck(undefined, '2026-12-30', false),
+      {times: 1, firstDate: '2026-12-30', lastDate: '2026-12-30'}, `first check stamps ${k}`);
+  }
+  // Existing partial meta is preserved, missing fields filled.
+  assert.deepEqual(completionMetaOnCheck({firstDate: '2000-12-01'}, '2026-12-30', false),
+    {firstDate: '2000-12-01', times: 1, lastDate: '2026-12-30'});
+  // Recheck after uncheck counts a repeat; re-asserting a checked row
+  // (select-all / season-all / sync / render) never double counts.
+  const prior = {times: 2, firstDate: '2000-12-01', lastDate: '2020-01-01'};
+  assert.deepEqual(completionMetaOnCheck(prior, '2026-12-30', false),
+    {times: 3, firstDate: '2000-12-01', lastDate: '2026-12-30'}, 'explicit recheck increments');
+  assert.deepEqual(completionMetaOnCheck(prior, '2026-12-30', true), prior, 'already-checked does not increment');
+  assert.deepEqual(completionMetaOnCheck(prior, '2026-12-30', undefined), prior, 'omitted wasChecked does not increment');
+
+  // Edit validation: Last >= First, Times >= 1 while checked, bad
+  // input reverts (null), valid edits persist.
+  assert.equal(validMetaEdit(prior, 'lastDate', '1999-01-01', true), null, 'Last before First rejected');
+  assert.equal(validMetaEdit(prior, 'firstDate', '2021-01-01', true), null, 'First after Last rejected');
+  assert.equal(validMetaEdit(prior, 'times', '0', true), null, 'Times 0 while checked rejected');
+  assert.equal(validMetaEdit(prior, 'times', 'abc', true), null, 'non-numeric Times rejected');
+  assert.equal(validMetaEdit(prior, 'firstDate', 'not-a-date', true), null, 'bad date rejected');
+  assert.deepEqual(validMetaEdit(prior, 'times', '5', true), {...prior, times: 5}, 'valid Times edit');
+  assert.deepEqual(validMetaEdit(prior, 'lastDate', '2026-12-30', true),
+    {...prior, lastDate: '2026-12-30'}, 'valid Last edit');
+  assert(html.includes('if(!cur){render();return} /* invalid edit reverts to stored meta */'),
+    'invalid meta edit reverts in the handler');
+
+  // Sync merge: sub-item meta unions (earliest First, latest Last, max
+  // Times) and survives uncheck; server meta for an unchecked item is
+  // still dropped so reset cannot resurrect it.
+  const song = 'coldplay/albums/parachutes/track-1';
+  const ep = 'star-wars/tv-streaming/clone-wars/s1e1';
+  const album = 'coldplay/albums/parachutes';
+  assert.deepEqual(
+    mergeMetaMaps(
+      {[song]: {times: 2, firstDate: '2000-12-01', lastDate: '2020-01-01'}},
+      {[song]: {times: 3, firstDate: '2001-01-01', lastDate: '2026-12-30'},
+       [ep]: {times: 1, firstDate: '2026-01-01', lastDate: '2026-01-01'},
+       [album]: {times: 9}},
+      []),
+    {[song]: {times: 3, firstDate: '2000-12-01', lastDate: '2026-12-30'},
+     [ep]: {times: 1, firstDate: '2026-01-01', lastDate: '2026-01-01'}},
+    'unchecked sub-item meta merges and survives; unchecked item meta dropped');
+  assert(html.includes('meta=mergeMetaMaps(meta,res.data.meta||{},progressKeyList(progress))') &&
+         html.includes('meta=mergeMetaMaps(meta,d.meta||{},progressKeyList(progress))') &&
+         !html.includes('Object.assign(meta,'),
+    'private pulls merge meta instead of overwriting it');
+
+  // Controls render in all three sub-item row builders (MusicBrainz /
+  // Apple songs, TVmaze episodes, contributed chapters / movements /
+  // sub-items), Dates mode only, keyed by the sub-item progress key.
+  assert.equal((html.match(/subItemMetaHtml\(k\)/g) || []).length, 4,
+    'sub-item meta controls in song, episode, and generic sub-item rows');
+  assert(html.includes("if(typeof detailsMode==='undefined'||!detailsMode)return '';") &&
+         html.includes('class="item-meta subitem-meta"') &&
+         html.includes('data-field="firstDate"') && html.includes('.subitem-meta{'),
+    'compact sub-item date controls follow the item Dates UX');
+  // Checking stamps through the shared handler with the prior state.
+  assert(html.includes('stampDone(k,wasChecked)') &&
+         html.includes('stampDone(k,was)') &&
+         html.includes('function stampDone(k,wasChecked){meta[k]=completionMetaOnCheck(meta[k],todayStr(),wasChecked)}'),
+    'checkbox, select-all, and season-all stamp with wasChecked');
+  // Parent complete must not strike unchecked sub-items.
+  assert(html.includes('li.done>.item-main>label{color:var(--dim);text-decoration:line-through}') &&
+         html.includes('details.sublist li.subitem:not(.done)>.item-main>label{color:var(--text);text-decoration:none}') &&
+         html.includes('table.advtable tr.done td.titlecell>label{text-decoration:line-through}') &&
+         !html.includes('li.done label{'),
+    'strikethrough scoped to the checked row own label');
+  // Meta store is shared, so export/import/snapshot/reset carry it.
+  assert(html.includes('payload={v:2,progress:progress,meta:meta') &&
+         html.includes("meta=(obj.meta&&typeof obj.meta==='object'"),
+    'export/import carry the shared meta store including sub-items');
 }
