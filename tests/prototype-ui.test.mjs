@@ -662,8 +662,31 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert(!draw2.some(k=>draw1.includes(k)),'consecutive battle draws avoid repeating the same choices');
   const draw3=h.davyBattleDraw(battleCands,8,draw2,stubRand).map(c=>c.key);
   assert(draw3.join()!==draw2.join(),'rematch draw differs from previous battle');
-  assert(html.includes('limit:24,depth:3') && html.includes('lastDavyBattleKeys'),
-    'battle draws from wider deeper pool and remembers last set');
+  assert(html.includes('limit:96,depth:6,battle:true') &&
+    html.includes('progression-davy-battle-recent-v1') && html.includes('DAVY_BATTLE_RECENT_MAX=40'),
+    'battle draws from wide deep pool and persists recent items across reloads');
+  const battle3d=readFileSync(new URL('../davy-battle-3d.html',import.meta.url),'utf8');
+  assert(battle3d.includes('progression-davy-battle-recent-v1') &&
+    battle3d.includes('upcoming.length < 6') && battle3d.includes('Math.max(limit, 64)') &&
+    battle3d.includes('battleRememberKeys(drawn.map'),
+    '3D battle shares persisted recent exclusion, depth 6, 64-candidate draw');
+  // Simulation: 30 battles over a realistic fixture, recent-40 exclusion.
+  const simLists=Array.from({length:24},(_,ci)=>({id:'cat'+ci,name:'Cat '+ci,
+    dimensions:[{id:'movies',name:'Movies',entries:Array.from({length:20},(_,ei)=>(
+      {id:'e'+ei,title:'Cat '+ci+' Item '+ei,type:'movie',order:ei+1}))}]}));
+  const simProg={};for(let ci=0;ci<12;ci++)simProg['cat'+ci+'/movies/e0']=1;
+  let simRecent=[],simPrev=null,simOverlap=0,simUnique=new Set();
+  for(let b=0;b<30;b++){
+    const cands=h.davyDropPool({universes:simLists,progress:simProg,
+      enabled:simLists.map(u=>u.id),timeFilter:'any',limit:96,depth:6,battle:true,random:stubRand});
+    const roster=h.davyBattleDraw(cands,8,simRecent,stubRand).map(c=>c.key);
+    assert.equal(roster.length,8,'sim battle fills roster');
+    if(simPrev)simOverlap+=roster.filter(k=>simPrev.includes(k)).length;
+    roster.forEach(k=>simUnique.add(k));
+    simRecent=simRecent.concat(roster).slice(-40);simPrev=roster;
+  }
+  assert(simOverlap/29<=1,'sim consecutive overlap averages <=1 (got '+(simOverlap/29).toFixed(2)+')');
+  assert(simUnique.size>=60,'sim sees wide variety over 30 battles (got '+simUnique.size+' unique)');
   const bChar0=h.davyBattleCharacter({weight:16},0);
   const bChar20=h.davyBattleCharacter({weight:22},20);
   assert.equal(bChar0.name,'Coral Fish','cell 0 maps to Coral Fish');
