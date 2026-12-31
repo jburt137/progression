@@ -428,7 +428,11 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .free-play-main{flex:1;min-width:min(100%,220px)}
 .free-play-main h3{margin:0 0 4px}
 .free-play-main p{margin:4px 0}
-.fp-balance{font-weight:800}
+.fp-balance{font-weight:800;display:inline-flex;align-items:center;gap:.4em;white-space:nowrap}
+.fp-coin{flex:none;width:1.2em;height:1.2em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#ffe98a 0,#f2c14e 45%,#f5a623 78%,#c47f0a 100%);border:1px solid #a86e00;box-shadow:inset 0 0 0 2px rgba(255,244,180,.85),inset 0 -2px 3px rgba(146,90,0,.55),0 1px 2px rgba(0,0,0,.35);color:#8a5a00;font-size:.72em;line-height:1}
+.fp-coin::after{content:'\2605'}
+p.fp-balance{display:flex;margin:6px 0}
+.fp-balance-head{margin-left:auto;font-size:.92rem}
 .fp-toast{min-height:1.4em;font-weight:700;color:var(--text)}
 #free-play-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
 #free-play-overlay[hidden]{display:none}
@@ -1248,7 +1252,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="onboarding-tile" hidden></div>
 
   <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Bubble Rivals and Soda Alchemy game">
-    <div class="free-play-bar"><strong>Bubble Rivals &amp; Soda Alchemy</strong><span class="fp-balance" id="fp-balance-overlay">FP coins: 0</span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">open_in_new</span><span class="btn-label"> Open in new tab</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span><span class="btn-label"> Close</span></button></div>
+    <div class="free-play-bar"><strong>Bubble Rivals &amp; Soda Alchemy</strong><span class="fp-balance"><span class="fp-coin" aria-hidden="true"></span><span id="fp-balance-overlay">FP coins: 0</span></span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">open_in_new</span><span class="btn-label"> Open in new tab</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span><span class="btn-label"> Close</span></button></div>
     <p class="fp-frame-fallback" id="fp-frame-fallback" hidden>Game did not load here. <a href="free-play/fizz-academy/index.html" target="_blank" rel="noopener">Open the game in a new tab</a> to play.</p>
     <iframe id="free-play-frame" title="Bubble Rivals &amp; Soda Alchemy" allow="autoplay"></iframe>
   </div>
@@ -2446,13 +2450,20 @@ function mergeFpCoins(localPrefs,remotePrefs){
   });
   return {fpCoins:Math.max(fpCoinsBalance(local),fpCoinsBalance(remote)),fpEarned:log.slice(-200)};
 }
+function fpCoinIconHtml(){
+  return '<span class="fp-coin" aria-hidden="true"></span>';
+}
+function fpBalanceHtml(p,cls){
+  return '<span class="fp-balance'+(cls?' '+cls:'')+'">'+fpCoinIconHtml()+'<span>FP coins: '+fpCoinsBalance(p).toLocaleString()+'</span></span>';
+}
 function fpCoinsHtml(p){
-  return '<p class="fp-balance">FP coins: '+fpCoinsBalance(p).toLocaleString()+'</p>';
+  return '<p class="fp-balance">'+fpCoinIconHtml()+'<span>FP coins: '+fpCoinsBalance(p).toLocaleString()+'</span></p>';
 }
 
 function gamesScoresHtml(p){
   return '<details class="profile-subtile games-scores" id="free-play" aria-label="Free Play Games">'
     +'<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">sports_esports</span> Free Play Games</h3>'
+    +fpBalanceHtml(p,'fp-balance-head')
     +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +'<p class="muted">No lists needed. Winning earns FP coins.</p>'
     +'<div class="free-play-card">'
