@@ -2326,7 +2326,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const fizz2 = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
     assert(fizz2.includes('progression-fp-pending-wins') && fizz2.includes('postMessage(winMsg'),
       'embedded game queues win and postMessages with shared id');
-    assert(fizz2.includes('function reportRoundWin') && fizz2.includes('reportRoundWin(l1.round + 1, roundStars)') && fizz2.includes('round: roundNumber'),
+    assert(fizz2.includes('function reportRoundWin') && fizz2.includes('reportRoundWin(levelTier(level) + 1, roundStars, level)') && fizz2.includes('round: roundNumber') && fizz2.includes('gameLevel: gameLevel'),
       'game reports each round win for FP coins, not only level end');
   }
 }
