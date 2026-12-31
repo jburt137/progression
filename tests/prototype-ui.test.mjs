@@ -334,7 +334,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -662,31 +662,48 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert(!draw2.some(k=>draw1.includes(k)),'consecutive battle draws avoid repeating the same choices');
   const draw3=h.davyBattleDraw(battleCands,8,draw2,stubRand).map(c=>c.key);
   assert(draw3.join()!==draw2.join(),'rematch draw differs from previous battle');
-  assert(html.includes('limit:96,depth:6,battle:true') &&
-    html.includes('progression-davy-battle-recent-v1') && html.includes('DAVY_BATTLE_RECENT_MAX=40'),
-    'battle draws from wide deep pool and persists recent items across reloads');
+  assert(html.includes('davyBattlePool({universes:universes') &&
+    html.includes('progression-davy-battle-recent-v1') && html.includes('DAVY_BATTLE_RECENT_MAX=100'),
+    'battle draws uniform across all unchecked, recent-100 persists across reloads');
   const battle3d=readFileSync(new URL('../davy-battle-3d.html',import.meta.url),'utf8');
   assert(battle3d.includes('progression-davy-battle-recent-v1') &&
-    battle3d.includes('upcoming.length < 6') && battle3d.includes('Math.max(limit, 64)') &&
+    battle3d.includes("readLS('progression-prefs-v1'") &&
+    battle3d.includes('slice(-100)') && !battle3d.includes('upcoming.length < 6') &&
     battle3d.includes('battleRememberKeys(drawn.map'),
-    '3D battle shares persisted recent exclusion, depth 6, 64-candidate draw');
-  // Simulation: 30 battles over a realistic fixture, recent-40 exclusion.
-  const simLists=Array.from({length:24},(_,ci)=>({id:'cat'+ci,name:'Cat '+ci,
-    dimensions:[{id:'movies',name:'Movies',entries:Array.from({length:20},(_,ei)=>(
-      {id:'e'+ei,title:'Cat '+ci+' Item '+ei,type:'movie',order:ei+1}))}]}));
-  const simProg={};for(let ci=0;ci<12;ci++)simProg['cat'+ci+'/movies/e0']=1;
-  let simRecent=[],simPrev=null,simOverlap=0,simUnique=new Set();
-  for(let b=0;b<30;b++){
-    const cands=h.davyDropPool({universes:simLists,progress:simProg,
-      enabled:simLists.map(u=>u.id),timeFilter:'any',limit:96,depth:6,battle:true,random:stubRand});
-    const roster=h.davyBattleDraw(cands,8,simRecent,stubRand).map(c=>c.key);
+    '3D battle re-reads prefs/progress fresh, uniform all-unchecked, recent-100');
+  // Simulation: 50 battles, 36 lists varied sizes, some started.
+  const simSizes=[8,12,15,20,25,30,40,50,60,80,100,140,180,240,320,450];
+  const simLists=Array.from({length:36},(_,ci)=>({id:'cat'+ci,name:'Cat '+ci,
+    dimensions:[{id:'movies',name:'Movies',entries:Array.from(
+      {length:simSizes[ci%simSizes.length]+ci},(_,ei)=>(
+      {id:'e'+ei,title:'Cat '+ci+' Item '+ei,type:'movie',order:ei+1}))},
+      {id:'tv',name:'TV',entries:Array.from({length:5+(ci%17)},(_,ei)=>(
+      {id:'t'+ei,title:'Cat '+ci+' Show '+ei,type:'tv',order:ei+1}))}]}));
+  const simProg={};
+  for(let ci=0;ci<20;ci++)for(let ei=0;ei<3;ei++)simProg['cat'+ci+'/movies/e'+ei]=1;
+  let simRecent=[],simPrev=null,simOverlap=0,simUnique=new Set(),simWindow=[],simRepeat5=0;
+  for(let b=0;b<50;b++){
+    const roster=h.davyBattlePool({universes:simLists,progress:simProg,
+      enabled:simLists.map(u=>u.id),timeFilter:'any',limit:8,
+      recent:simRecent,random:stubRand}).map(c=>c.key);
     assert.equal(roster.length,8,'sim battle fills roster');
+    assert.equal(new Set(roster).size,8,'sim roster has no duplicates');
     if(simPrev)simOverlap+=roster.filter(k=>simPrev.includes(k)).length;
+    const last5=simWindow.slice(-5).flat();
+    simRepeat5+=roster.filter(k=>last5.includes(k)).length;
     roster.forEach(k=>simUnique.add(k));
-    simRecent=simRecent.concat(roster).slice(-40);simPrev=roster;
+    simRecent=simRecent.concat(roster).slice(-100);
+    simWindow.push(roster);simPrev=roster;
   }
-  assert(simOverlap/29<=1,'sim consecutive overlap averages <=1 (got '+(simOverlap/29).toFixed(2)+')');
-  assert(simUnique.size>=60,'sim sees wide variety over 30 battles (got '+simUnique.size+' unique)');
+  console.log('battle sim: unique='+simUnique.size+'/400 avgOverlap='+
+    (simOverlap/49).toFixed(2)+' repeatWithin5='+simRepeat5);
+  assert(simOverlap/49<=0.5,'sim consecutive overlap averages <=0.5 (got '+(simOverlap/49).toFixed(2)+')');
+  assert(simUnique.size>=370,'sim sees near-total variety over 50 battles (got '+simUnique.size+' unique)');
+  assert(simRepeat5===0,'no item repeats within 5 battles (got '+simRepeat5+')');
+  // Deep items beyond next-6 are reachable; checked/snoozed/disabled excluded.
+  const deepPool=h.davyBattlePool({universes:simLists,progress:simProg,
+    enabled:['cat35'],timeFilter:'any',limit:8,recent:[],random:stubRand});
+  assert(deepPool.every(c=>c.catalogId==='cat35'),'battle pool respects enabled catalogs');
   const bChar0=h.davyBattleCharacter({weight:16},0);
   const bChar20=h.davyBattleCharacter({weight:22},20);
   assert.equal(bChar0.name,'Coral Fish','cell 0 maps to Coral Fish');
