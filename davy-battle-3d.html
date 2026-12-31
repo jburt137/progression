@@ -1385,6 +1385,7 @@ function finishBattle(){
   if(!state.teamAwarded){
     state.teamAwarded = true;
     state.teamAwards = awardBattleTeam(state.stacks, state.outcome);
+    try{const q=readLS('progression-davy-coins-pending-v1',[])||[];q.push({id:'battle3d-'+Date.now(),base:state.outcome.result==='win'?30:(state.outcome.result==='tie'?15:5)});localStorage.setItem('progression-davy-coins-pending-v1',JSON.stringify(q.slice(-20)))}catch(e){}
   }
   state.phase = 'done';
   hudBottom.hidden = true;

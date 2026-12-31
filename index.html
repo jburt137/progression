@@ -2435,6 +2435,47 @@ function fpAwardCoins(prefsObj,round,stars,dateStr,doubleCoins){
   var newTitles=COIN_TITLES.filter(function(x){return _before<x.coins&&fpLifetimeCoins(prefsObj)>=x.coins}).map(function(x){return x.label});
   return {newTitles:newTitles,awarded:awarded,balance:prefsObj.fpCoins,capped:awarded<base,repeat:repeat,round:round,stars:stars,earnedToday:earnedToday+awarded,dailyCap:FP_DAILY_CAP};
 }
+var DAVY_COIN_AWARDS={'davy-drop':20,'davy-battle':30,'davy-battle-3d':30,'glyph-drop2':20};
+function fpAwardGame(prefsObj,game,base,eventId,dateStr,nowMs){
+  /* Davy games pay less than Soda Alchemy rounds. Shared daily cap.
+     Anti-farm: same game repeats today pay half, then quarter (min 5),
+     and a 60s per-game cooldown blocks rapid replays. Dedupe by id. */
+  prefsObj=prefsObj||{};game=String(game||'');if(!DAVY_COIN_AWARDS[game])return null;
+  var seen=Array.isArray(prefsObj.fpSeenWins)?prefsObj.fpSeenWins:[];
+  var id=typeof eventId==='string'&&eventId?eventId:'';
+  if(id&&seen.indexOf(id)>=0)return null;
+  nowMs=Number(nowMs)||Date.now();
+  prefsObj.fpGameCooldown=prefsObj.fpGameCooldown&&typeof prefsObj.fpGameCooldown==='object'?prefsObj.fpGameCooldown:{};
+  if(nowMs-(Number(prefsObj.fpGameCooldown[game])||0)<60000)return {awarded:0,balance:fpCoinsBalance(prefsObj),cooldown:true,game:game,dailyCap:FP_DAILY_CAP,newTitles:[]};
+  dateStr=/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr||''))?String(dateStr):new Date(nowMs).toISOString().slice(0,10);
+  var log=fpNormalizeEarned(prefsObj.fpEarned),today=log.filter(function(e){return e.date===dateStr});
+  var earnedToday=today.reduce(function(a,e){return a+e.coins},0);
+  var repeats=today.filter(function(e){return e.game===game}).length;
+  base=Math.max(0,Math.min(60,Math.floor(Number(base)||DAVY_COIN_AWARDS[game])));
+  if(repeats===1)base=Math.max(5,Math.floor(base/2));else if(repeats>=2)base=Math.max(5,Math.floor(base/4));
+  var awarded=Math.max(0,Math.min(base,FP_DAILY_CAP-earnedToday));
+  prefsObj.fpCoins=fpCoinsBalance(prefsObj)+awarded;
+  if(awarded>0)log.push({date:dateStr,game:game,level:1,round:0,stars:0,coins:awarded});
+  prefsObj.fpEarned=log.slice(-200);prefsObj.fpGameCooldown[game]=nowMs;
+  if(id){seen.push(id);prefsObj.fpSeenWins=seen.slice(-200)}
+  var _before=fpLifetimeCoins(prefsObj)-awarded;
+  var newTitles=COIN_TITLES.filter(function(x){return _before<x.coins&&fpLifetimeCoins(prefsObj)>=x.coins}).map(function(x){return x.label});
+  return {newTitles:newTitles,awarded:awarded,balance:prefsObj.fpCoins,capped:awarded<base,repeat:repeats>0,game:game,earnedToday:earnedToday+awarded,dailyCap:FP_DAILY_CAP};
+}
+function fpAwardGameUi(game,base,eventId){
+  if(typeof prefs==='undefined'||!prefs)return null;
+  var res=fpAwardGame(prefs,game,base,eventId);if(!res)return null;
+  if(res.awarded>0||res.capped){savePrefs();if(window.pushPrivate)pushPrivate();renderFreePlay()}
+  var toast=document.getElementById('fp-toast');
+  if(toast)toast.textContent=res.cooldown?'Coins cooling down for this game. Balance: '+res.balance.toLocaleString():res.awarded>0?('+'+res.awarded+' FP! Balance: '+res.balance.toLocaleString()+(res.newTitles.length?' New title: '+res.newTitles.join(', ')+'!':'')):'Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString();
+  return res;
+}
+function fpAbsorbBattle3dCoins(){
+  var raw=null;try{raw=localStorage.getItem('progression-davy-coins-pending-v1')}catch(e){}
+  if(!raw)return;try{localStorage.removeItem('progression-davy-coins-pending-v1')}catch(e){}
+  var q=[];try{q=JSON.parse(raw)||[]}catch(e){}
+  if(Array.isArray(q))q.forEach(function(d){if(d)fpAwardGameUi('davy-battle-3d',d.base,d.id)});
+}
 function fpAwardWinOnce(prefsObj,d,dateStr){
   /* One award per win event id: the game both postMessages (overlay)
      and queues to localStorage (new-tab play), so dedupe by id. */
@@ -2554,7 +2595,7 @@ function gamesScoresHtml(p){
     +'<div class="free-play-card">'
     +'<img src="free-play/fizz-academy/assets/key-visual.webp" alt="Finnegan the Fizzman and teen Doctor Cosmos at the Soda Academy" loading="lazy">'
     +'<div class="free-play-main"><h3>Soda Alchemy</h3>'
-    +'<p class="muted">Win a round: 40, 50, then 60, +5 per star. Repeats half. Daily cap 300.</p>'
+    +'<p class="muted">Win a round: 40, 50, then 60, +5 per star. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.</p>'
     +'<p><button class="btn fp-play-bubble" type="button" data-free-play-open aria-label="Play Soda Alchemy"><span class="ms" aria-hidden="true">play_arrow</span></button></p>'
     +'<p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>'
     +'</div></div>'+playerInventoryHtml(p)+coinShopHtml(p)+'</details>';
@@ -5106,7 +5147,7 @@ function renderProfileCard(st,badges){
   var nearFuture=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&Array.isArray(prefs.nextNearFuture))?prefs.nextNearFuture.filter(function(x){return x&&x.key&&!(typeof progress!=='undefined'&&progress&&progress[x.key])}):[];
   var nearHtml=nearFuture.length?'<div class="davy-next-pin" data-near-future><span>Near future: '+nearFuture.map(function(x){return '<strong>'+esc(x.title)+'</strong>'}).join(', ')+'</span></div>':'';
   var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
-  if(!viewingOther&&typeof absorbPendingBattleTeam==='function')absorbPendingBattleTeam();
+  if(!viewingOther&&typeof absorbPendingBattleTeam==='function')absorbPendingBattleTeam();if(typeof fpAbsorbBattle3dCoins==='function')fpAbsorbBattle3dCoins();
   var battleTeamCount=(typeof prefs!=='undefined'&&prefs)?battleTeamCollectedCount(prefs.battleTeam):0;
   /* Game gating re-evaluates on every render (list add/remove, check,
      snooze, account switch, onboarding finish all re-render). A game
@@ -5395,7 +5436,7 @@ function davyDropStart(){
     var j=Math.floor(Math.random()*(i+1)),tmp=st.board[i];st.board[i]=st.board[j];st.board[j]=tmp;
   }
   st.idx=0;st.matched=false;st.wrong=-1;st.sorted={};
-  st.combo=0;st.bestCombo=0;st.winner=null;st.finalists=null;
+  st.combo=0;st.bestCombo=0;st.winner=null;st.finalists=null;st.coinAwarded=false;
   st.stacks={yes:[],maybe:[],notnow:[]};
   st.phase=st.pool.length?'playing':'empty';
   st.spawnedAt=Date.now();
@@ -5555,7 +5596,7 @@ function davyDropChoose(choice){
   if(st.idx>=st.pool.length){
     var fins=davyDropFinalists(st.stacks);
     if(fins.length>=2)st.phase='final';
-    else{st.phase='done';st.winner=fins[0]||null;if(st.winner)davyDropReact()}
+    else{st.phase='done';st.winner=fins[0]||null;if(st.winner){davyDropReact();if(!st.coinAwarded){st.coinAwarded=true;fpAwardGameUi('davy-drop',20+Math.min(10,st.bestCombo*2),'drop-'+Date.now())}}}
   }
   renderDavyDrop();
 }
@@ -5597,7 +5638,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
     var choice=t.closest('[data-drop-choice]');
     if(choice){davyDropChoose(choice.dataset.dropChoice);return}
     var fin=t.closest('[data-drop-final]');
-    if(fin&&st.finalists){st.winner=st.finalists[Number(fin.dataset.dropFinal)];st.phase='done';davyDropReact();renderDavyDrop();return}
+    if(fin&&st.finalists){st.winner=st.finalists[Number(fin.dataset.dropFinal)];st.phase='done';davyDropReact();if(!st.coinAwarded){st.coinAwarded=true;fpAwardGameUi('davy-drop',20+Math.min(10,st.bestCombo*2),'drop-'+Date.now())}renderDavyDrop();return}
     if(t.closest('[data-drop-start-this]')&&st.winner){davyDropJump(st.winner);return}
     if(t.closest('[data-drop-snooze]')&&st.winner){
       prefs.nextSnoozed=prefs.nextSnoozed||{};
@@ -5730,7 +5771,7 @@ function glyphDrop2LandNow(){
   if(typeof window!=='undefined'&&window.playDavyBattleSfx)
     window.playDavyBattleSfx(ev.matched||choice==='yes'||choice==='near'?'yes':(choice==='maybe'||choice==='snoozeweek'?'maybe':'no'));
   if(ev.done){
-    st.phase='done';st.paused=false;
+    st.phase='done';st.paused=false;if(!st.coinAwarded){st.coinAwarded=true;fpAwardGameUi('glyph-drop2',Math.min(30,10+Math.floor((st.score||0)/50)),'glyph-'+Date.now())}
     if(st.sorted.yes.length)davyDropReact();
   }else{
     glyphDrop2Spawn(st);
@@ -6191,7 +6232,7 @@ function davyBattleChoose(choice){
       if(typeof window!=='undefined'&&window.stopDavyBattleMusic)window.stopDavyBattleMusic();
       if(!st.musicMuted&&typeof window!=='undefined'&&window.playDavyBattleEndJingle)
         window.playDavyBattleEndJingle(st.outcome.result);
-      if(st.outcome.result==='win')davyDropReact();
+      if(st.outcome.result==='win')davyDropReact();if(!st.coinAwarded){st.coinAwarded=true;fpAwardGameUi('davy-battle',st.outcome.result==='win'?30:(st.outcome.result==='tie'?15:5),'battle-'+Date.now())}
     }else if(!st.musicMuted&&typeof window!=='undefined'&&window.playDavyBattleSfx){
       window.playDavyBattleSfx('appear');
     }
