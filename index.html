@@ -942,6 +942,8 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
             <button class="btn mascot-version locked" type="button" data-mascot-version="music" aria-pressed="false" aria-label="Cool Guy Music Davy unlocks at Level 21. Tap to preview his theme song." title="Unlocks at Level 21"><img src="music_davy.png" alt=""><strong>Cool Guy Music Davy</strong><small data-mascot-lock>Unlocks Level 21</small></button>
             <button class="btn mascot-version locked" type="button" data-mascot-version="pirate" aria-pressed="false" aria-label="Pirate Davy unlocks at Level 22. Tap to preview his theme song." title="Unlocks at Level 22"><img src="pirate_davy.png" alt=""><strong>Pirate Davy</strong><small data-mascot-lock>Unlocks Level 22</small></button>
             <button class="btn mascot-version locked" type="button" data-mascot-version="king" aria-pressed="false" aria-label="King Davy unlocks at Level 23. Tap to preview his theme song." title="Unlocks at Level 23"><img src="king_davy.png" alt=""><strong>King Davy</strong><small data-mascot-lock>Unlocks Level 23</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="fizzman" aria-pressed="false" aria-label="Finnegan Fizzman Davy unlocks at Level 24. Tap to preview his theme song." title="Unlocks at Level 24"><img src="fizzman_davy.png" alt=""><strong>Finnegan Fizzman Davy</strong><small data-mascot-lock>Unlocks Level 24</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="cosmos" aria-pressed="false" aria-label="Dr. Cosmos Davy unlocks at Level 25. Tap to preview his theme song." title="Unlocks at Level 25"><img src="cosmos_davy.png" alt=""><strong>Dr. Cosmos Davy</strong><small data-mascot-lock>Unlocks Level 25</small></button>
           </div>
           <div class="mascot-theme-row"><button class="btn" type="button" id="mascot-theme-play"><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" id="mascot-theme-name">Baby Davy Lullaby</span><span class="muted" style="font-size:12px">Picking a costume plays its theme. Tap sound controls themes too.</span></div>
           <div class="mascot-grid" id="mascot-reactions">
@@ -1368,7 +1370,9 @@ var DAVY_VERSIONS={
   mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',theme:'Mega Knight Anthem',unlockLevel:20},
   music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',theme:'Cool Guy Music Groove',unlockLevel:21},
   pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',theme:'Pirate Davy Shanty',unlockLevel:22},
-  king:{src:'king_davy.png',label:'King Davy',short:'King',theme:'King Davy Royal March',unlockLevel:23}
+  king:{src:'king_davy.png',label:'King Davy',short:'King',theme:'King Davy Royal March',unlockLevel:23},
+  fizzman:{src:'fizzman_davy.png',label:'Finnegan Fizzman Davy',short:'Fizzman',theme:'Fizzman Bubble Pop',unlockLevel:24},
+  cosmos:{src:'cosmos_davy.png',label:'Dr. Cosmos Davy',short:'Dr. Cosmos',theme:'Dr. Cosmos Star Waltz',unlockLevel:25}
 };
 /* Theme songs are tiny original WebAudio melodies, no audio files.
    notes/bass are [frequencyHz, startBeat, lengthBeats]; beat is
@@ -1381,7 +1385,9 @@ var DAVY_THEMES={
   pirate:{beat:.17,wave:'square',notes:[[587,0,.75],[659,.75,.75],[784,1.5,.75],[659,2.25,.75],[587,3,1],[494,4,1],[587,5,2],[880,7,1],[784,8,2]],bass:[[147,0,2],[147,2,2],[196,4,2],[147,6,4]]},
   king:{beat:.24,wave:'triangle',notes:[[392,0,1],[523,1,1],[659,2,2],[587,4,1],[659,5,1],[784,6,3],[659,9,1],[784,10,3]],bass:[[98,0,3],[131,3,3],[98,6,3],[131,9,4]]},
   music:{beat:.16,wave:'sawtooth',notes:[[440,0,.5],[523,.5,.5],[659,1,.5],[523,1.5,.5],[587,2,.5],[659,2.5,.5],[784,3,1],[659,4,.5],[587,4.5,.5],[523,5,1.5]],bass:[[110,0,.5],[110,1,.5],[131,2,.5],[98,3,.5],[110,4,.5],[147,5,1.5]]},
-  mega:{beat:.21,wave:'triangle',notes:[[392,0,1],[523,1,1],[659,2,1],[784,3,2],[659,5,1],[784,6,1],[1047,7,3],[784,10,1],[1047,11,4]],bass:[[98,0,3],[131,3,3],[98,6,4],[131,10,5]]}
+  mega:{beat:.21,wave:'triangle',notes:[[392,0,1],[523,1,1],[659,2,1],[784,3,2],[659,5,1],[784,6,1],[1047,7,3],[784,10,1],[1047,11,4]],bass:[[98,0,3],[131,3,3],[98,6,4],[131,10,5]]},
+  fizzman:{beat:.15,wave:'square',notes:[[523,0,.5],[659,.5,.5],[784,1,.5],[1047,1.5,.75],[880,2.5,.5],[1047,3,.5],[1175,3.5,1],[1047,4.5,.5],[784,5,.5],[880,5.5,.5],[1047,6,1.5]],bass:[[131,0,1],[196,1,1],[175,2,1.5],[196,3.5,1.5],[131,5,2.5]]},
+  cosmos:{beat:.22,wave:'sine',notes:[[523,0,1],[659,1,1],[988,2,1],[880,3,2],[784,5,1],[659,6,1],[784,7,1],[1047,8,3]],bass:[[131,0,3],[165,3,3],[196,6,2],[262,8,3]]}
 };
 var currentDavyLevel=1;
 function davyCostumeUnlocked(id,level){
@@ -1650,35 +1656,165 @@ function davyDropFinalists(stacks){
    underwater spectators. Yes = Davy wins & adds to Next Choices;
    Maybe = tie clash; No = challenger hits Davy & downweights item. */
 var DAVY_BATTLE_SPECIES=[
-  {id:'clownfish',name:'Coral Fish',bio:'Swims in neat little loops'},
-  {id:'pufferfish',name:'Sunny Puffer',bio:'Puffs up when excited for snacks'},
-  {id:'octopus',name:'Bubble Octopus',bio:'Juggles eight lists at once'},
-  {id:'jellyfish',name:'Drift Jelly',bio:'Floats wherever the vibe goes'},
-  {id:'crab',name:'Snappy Crab',bio:'Clicks its claws to the beat'},
-  {id:'starfish',name:'Twinkle Star',bio:'Davy\'s distant reef cousin'},
-  {id:'whale',name:'Splash Whale',bio:'Sings ballads you can hear for miles'},
-  {id:'turtle',name:'Pebble Turtle',bio:'Never rushes a good story'},
-  {id:'seahorse',name:'Royal Seahorse',bio:'Keeps impeccable posture'},
-  {id:'shark',name:'Chompy Shark',bio:'Looks fierce, actually loves naps'},
-  {id:'stingray',name:'Glide Ray',bio:'Skims the seabed like a pancake'},
-  {id:'snail',name:'Swirl Snail',bio:'Carries a cozy library on its back'},
-  {id:'shrimp',name:'Zippy Shrimp',bio:'Always first in line for plot twists'},
-  {id:'otter',name:'Cozy Otter',bio:'Holds hands so nobody drifts away'},
-  {id:'squid',name:'Inky Squid',bio:'Writes glowing reviews in sea ink'},
-  {id:'clam',name:'Pearl Clam',bio:'Hides a shiny surprise inside'},
-  {id:'urchin',name:'Spiky Urchin',bio:'Prickly outside, marshmallow inside'},
-  {id:'narwhal',name:'Sparkle Narwhal',bio:'The unicorn of the deep blue'},
-  {id:'angelfish',name:'Stripe Tang',bio:'Always dressed for the premiere'},
-  {id:'axolotl',name:'Wiggle Axolotl',bio:'Smiles through every single boss fight'}
+  {id:'clownfish',name:'Coral Fish',bios:[
+    'Swims in neat little loops',
+    'Never skips the opening credits',
+    'Collects shiny seashells by release year',
+    'Brings popcorn to every reef premiere',
+    'Knows every trivia question by heart']},
+  {id:'pufferfish',name:'Puffer',bios:[
+    'Puffs up when excited for snacks',
+    'Bounces off coral like a beach ball',
+    'Gasps dramatically at every plot twist',
+    'Hides tiny bookmarks in its spikes',
+    'Swears it is just big-boned']},
+  {id:'octopus',name:'Octopus',bios:[
+    'Juggles eight lists at once',
+    'High-fives the whole arena in one go',
+    'Reads three chapters while making tea',
+    'Keeps a different playlist per tentacle',
+    'Never drops a single collectible']},
+  {id:'jellyfish',name:'Jelly',bios:[
+    'Floats wherever the vibe goes',
+    'Glows brighter during boss battles',
+    'Hums lo-fi beats under the waves',
+    'Drifts smoothly through huge backlogs',
+    'Always fashionably late to the party']},
+  {id:'crab',name:'Crab',bios:[
+    'Clicks its claws to the beat',
+    'Walks sideways straight to the finale',
+    'Guards the snack table with honor',
+    'Rates everything five out of five claws',
+    'Does a tiny victory pinch dance']},
+  {id:'starfish',name:'Starfish',bios:[
+    'Davy\'s distant reef cousin',
+    'Cartwheels across the sandy seabed',
+    'Wishes on every falling sea bubble',
+    'Practices heroic poses in the mirror',
+    'Brings extra gold stars for everyone']},
+  {id:'whale',name:'Whale',bios:[
+    'Sings ballads you can hear for miles',
+    'Loves three-hour director\'s cuts',
+    'Makes a splashy entrance every round',
+    'Remembers every lyric from 1974',
+    'Gentle giant of the deep backlog']},
+  {id:'turtle',name:'Turtle',bios:[
+    'Never rushes a good story',
+    'Steady pace, 100% completion rate',
+    'Naps inside a cozy kelp blanket',
+    'Keeps vintage classics in its shell',
+    'Always finishes what it starts']},
+  {id:'seahorse',name:'Seahorse',bios:[
+    'Keeps impeccable posture',
+    'Gallops proudly through saga timelines',
+    'Wears an invisible tiny monocle',
+    'Polite rival with a dramatic bow',
+    'Curates only the finest soundtracks']},
+  {id:'shark',name:'Shark',bios:[
+    'Looks fierce, actually loves naps',
+    'Grooves to every end-credits song',
+    'Ranks sequels in a waterproof notebook',
+    'Chomps through trilogies in one weekend',
+    'Secretly cries at happy endings']},
+  {id:'stingray',name:'Ray',bios:[
+    'Skims the seabed like a pancake',
+    'Glides effortlessly between genres',
+    'Flaps its wings to cheer on Davy',
+    'Leaves a trail of sparkly sand',
+    'Smoothest dancer in the tide pool']},
+  {id:'snail',name:'Snail',bios:[
+    'Carries a cozy library on its back',
+    'Savors every single bonus episode',
+    'Leaves a glittery trail of notes',
+    'Takes the scenic route to 100%',
+    'Never loses its place in a chapter']},
+  {id:'shrimp',name:'Shrimp',bios:[
+    'Always first in line for plot twists',
+    'Zips across the reef at turbo speed',
+    'Small in size, huge in enthusiasm',
+    'Finishes short stories before breakfast',
+    'Throws confetti out of nowhere']},
+  {id:'otter',name:'Otter',bios:[
+    'Holds hands so nobody drifts away',
+    'Balances a favorite pebble on its nose',
+    'Hosts cozy weekend watch parties',
+    'Claps enthusiastically after every song',
+    'Brings warm cocoa to the sea arena']},
+  {id:'squid',name:'Squid',bios:[
+    'Writes glowing reviews in sea ink',
+    'Zooms backward when surprised',
+    'Sketches fan art on cave walls',
+    'Tracks lore theories across ten tabs',
+    'Master of dramatic smoke-screen exits']},
+  {id:'clam',name:'Clam',bios:[
+    'Hides a shiny surprise inside',
+    'Opens up once you get to know it',
+    'Polishes its favorite pearl all day',
+    'Whispers spoiler-free hints to Davy',
+    'Snaps shut when it hears a bad pun']},
+  {id:'urchin',name:'Urchin',bios:[
+    'Prickly outside, marshmallow inside',
+    'Rocks the spikiest hairdo in the sea',
+    'Rolls into battle like a bowling ball',
+    'Collects indie albums and rare vinyl',
+    'Gives surprisingly gentle high-fives']},
+  {id:'narwhal',name:'Narwhal',bios:[
+    'The unicorn of the deep blue',
+    'Uses its horn as a tiny conductor baton',
+    'Sparkles under every volumetric beam',
+    'Spears the exact next item on your list',
+    'Believes every saga deserves a sequel']},
+  {id:'angelfish',name:'Tang',bios:[
+    'Always dressed for the premiere',
+    'Twirls through the coral spotlight',
+    'Knows every actor\'s filmography',
+    'Matches its stripes to the arena lights',
+    'Never forgets a classic soundtrack']},
+  {id:'axolotl',name:'Axolotl',bios:[
+    'Smiles through every single boss fight',
+    'Wiggles its frills when a song slaps',
+    'Zero stress, maximum sea-arena vibes',
+    'Befriends every rival after the match',
+    'Cheering loudest even when losing']}
 ];
+var DAVY_BATTLE_TITLES=[
+  ['Sunny','Captain','Breezy','Tidal','Lucky'],
+  ['Neon','Fizzy','Turbo','Coral','Zesty'],
+  ['Professor','Velvet','Mystic','Starlight','Bubble'],
+  ['Disco','Pocket','Biscuit','Gilded','Jazzy'],
+  ['Admiral','Cosmic','Noodle','Royal','Pixel']
+];
+function davyBattleCellFor(speciesIdx,variant){
+  var s=((speciesIdx%20)+20)%20,v=((variant%5)+5)%5;
+  return v*20+(((s-v*3)%20+20)%20);
+}
+function davyBattlePickCells(count,rand){
+  var r=typeof rand==='function'?rand:Math.random;
+  /* Shuffle all 20 species first so every challenger & spectator in a
+     battle is a distinct species with a random color variant (0..4). */
+  var sp=[];for(var i=0;i<20;i++)sp.push(i);
+  for(var i2=sp.length-1;i2>0;i2--){
+    var j=Math.floor(r()*(i2+1)),tmp=sp[i2];sp[i2]=sp[j];sp[j]=tmp;
+  }
+  var out=[];
+  for(var k=0;k<count;k++){
+    var sIdx=sp[k%20],variant=Math.floor(r()*5);
+    out.push(davyBattleCellFor(sIdx,variant));
+  }
+  return out;
+}
 function davyBattleCharacter(item,cellIdx,rand){
   var r=typeof rand==='function'?rand:Math.random;
   var cell=typeof cellIdx==='number'&&cellIdx>=0?Math.floor(cellIdx)%100:Math.floor(r()*100);
-  var speciesIdx=(cell+Math.floor(cell/20)*3)%20;
+  var variant=Math.floor(cell/20);
+  var speciesIdx=(cell+variant*3)%20;
   var base=DAVY_BATTLE_SPECIES[speciesIdx];
+  var prefix=DAVY_BATTLE_TITLES[variant][speciesIdx%5];
+  var bio=base.bios[variant%base.bios.length];
   var w=item&&Number(item.weight)||10;
   var stars=w>=20?3:(w>=14?2:1);
-  return {id:base.id+'-'+cell,species:base.id,name:base.name,bio:base.bio,stars:stars,
+  return {id:base.id+'-'+cell,species:base.id,variant:variant,
+    name:prefix+' '+base.name,bio:bio,stars:stars,
     cell:cell,col:cell%10,row:Math.floor(cell/10)};
 }
 function davyBattleOutcome(stacks){
@@ -4542,17 +4678,14 @@ function davyBattleStart(){
   var raw=davyDropPool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
     hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,downweighted:prefs.nextDownweighted,
     weakestStat:st.weakest,timeFilter:st.timeFilter,limit:8});
-  /* Shuffle all 100 sea-creature cells so challengers & spectators are all distinct. */
-  var order=[];for(var n=0;n<100;n++)order.push(n);
-  for(var i=order.length-1;i>0;i--){
-    var j=Math.floor(Math.random()*(i+1)),tmp=order[i];order[i]=order[j];order[j]=tmp;
-  }
+  /* Guarantee distinct species across all challengers & spectators in a battle. */
+  var pickedCells=davyBattlePickCells(raw.length+6);
   st.pool=raw.map(function(item,k){
     var copy=Object.assign({},item);
-    copy.character=davyBattleCharacter(item,order[k]);
+    copy.character=davyBattleCharacter(item,pickedCells[k]);
     return copy;
   });
-  st.spectators=order.slice(st.pool.length,st.pool.length+6).map(function(cell){
+  st.spectators=pickedCells.slice(st.pool.length,st.pool.length+6).map(function(cell){
     return davyBattleCharacter(null,cell);
   });
   st.idx=0;st.clash='';st.statusText='';st.outcome=null;
