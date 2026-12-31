@@ -334,7 +334,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -883,6 +883,76 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       html.includes("'<span class=\"davy-block dd-c'+c._ddColor+'\" aria-hidden=\"true\">'+DAVY_BLOCK_SHAPES[c._ddShape].glyph+'</span>'") &&
       html.includes("return '<span class=\"davy-drop-chipblock dd-c'+i+'\" aria-hidden=\"true\">'"),
       'stack minis, finalists and deco chips use the same dd-c tone+glyph class as header and board');
+  }
+  // Glyph Drop 2: falling glyphs into Yes/Maybe/Not now columns.
+  {
+    assert(card.includes('data-glyph-drop2-open') && card.includes('Glyph Drop 2') &&
+      card.includes('id="glyph-drop2"') && html.includes('function glyphDrop2Start') &&
+      html.includes('data-gd2-well') && html.includes('data-gd2-left') &&
+      html.includes('data-gd2-drop') && html.includes('data-gd2-pause') &&
+      html.includes("ev.key==='ArrowLeft'") && html.includes("ev.key===' '") &&
+      html.includes('visibilitychange') && html.includes('env(safe-area-inset-top)'),
+      'Glyph Drop 2 button, overlay, touch/keyboard controls, pause on hidden tab');
+    // Pool: uniform unchecked, no repeats in the 18-block round.
+    const gd2Pool=h.glyphDrop2Pool({universes:simLists,progress:simProg,
+      enabled:simLists.map(u=>u.id),recent:[],random:stubRand});
+    assert.equal(gd2Pool.length,18,'Glyph Drop 2 round is 18 blocks');
+    assert.equal(new Set(gd2Pool.map(c=>c.key)).size,18,'Glyph Drop 2 pool has no repeats');
+    // Move clamps at the well walls.
+    assert.equal(h.glyphDrop2MoveCol(1,-1),0,'move left');
+    assert.equal(h.glyphDrop2MoveCol(0,-1),0,'move left clamps at Yes column');
+    assert.equal(h.glyphDrop2MoveCol(2,1),2,'move right clamps at Not now column');
+    // Speed rises by level; reduced motion is slower.
+    assert(h.glyphDrop2FallMs(0,false)>h.glyphDrop2FallMs(6,false) &&
+      h.glyphDrop2FallMs(6,false)>h.glyphDrop2FallMs(12,false),'fall speed increases each level');
+    assert(h.glyphDrop2FallMs(12,true)>h.glyphDrop2FallMs(0,false),'reduced motion falls slower');
+    // Glyph bias: copies a stack top half the time, else random.
+    const biasStacks={yes:[{_ddColor:3,_ddShape:1}],maybe:[],notnow:[]};
+    let rolls=[0.1,0];const biasRand=()=>rolls.shift();
+    assert.deepEqual(h.glyphDrop2Glyph(biasStacks,biasRand),{color:3,shape:1},
+      'glyph generation biases toward a stack top so matches are possible');
+    rolls=[0.9,0.5,0.25];
+    assert.deepEqual(h.glyphDrop2Glyph(biasStacks,biasRand),{color:3,shape:1},
+      'unbiased glyph is random color+shape');
+    // Land, match clears both, combo multiplies, column full ends.
+    const mk=(title,color,shape)=>({key:title,title,catalogId:'x',catalog:'X',dim:'D',_ddColor:color,_ddShape:shape});
+    const gd2={pool:[mk('A',3,1),mk('B',3,1),mk('C',3,1),mk('D',3,1),mk('E',0,0)],
+      idx:0,stacks:{yes:[],maybe:[],notnow:[]},sorted:{yes:[],maybe:[],notnow:[]},
+      score:0,matches:0,combo:0,bestCombo:0};
+    let ev=h.glyphDrop2Land(gd2,'yes');
+    assert(!ev.matched && gd2.stacks.yes.length===1 && ev.points===10,'first land stacks for 10');
+    h.glyphDrop2Land(gd2,'maybe');
+    ev=h.glyphDrop2Land(gd2,'yes');
+    assert(ev.matched && gd2.stacks.yes.length===0 && ev.points===100 && gd2.combo===1,
+      'matching stack top clears both blocks, +100');
+    ev=h.glyphDrop2Land(gd2,'maybe');
+    assert(ev.matched && ev.points===200 && gd2.bestCombo===2,
+      'clearing a second prepared stack straight after combos x2 for 200');
+    ev=h.glyphDrop2Land(gd2,'maybe');
+    assert(ev.done && gd2.combo===0,'non-match resets combo; last block ends round');
+    assert.equal(h.glyphDrop2Winner(gd2.sorted).title,'C','winner is the last Yes item');
+    const full={pool:Array.from({length:6},(_,i)=>mk('F'+i,i%6,i%4)),idx:0,
+      stacks:{yes:[],maybe:[],notnow:[]},sorted:{yes:[],maybe:[],notnow:[]},
+      score:0,matches:0,combo:0,bestCombo:0};
+    let lastEv=null;for(let i=0;i<6;i++)lastEv=h.glyphDrop2Land(full,'notnow');
+    assert(lastEv.columnFull && lastEv.done,'column stacked 6 high ends the round');
+    // Sorting side effects: Yes pins Next, Maybe mild, Not now stronger.
+    const now0=1700000000000,day=24*60*60*1000;
+    const prefsGd2={};
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('Y',3,1),'yes',now0);
+    assert.equal(prefsGd2.nextUp.title,'Y','Yes pins the item as Next');
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('M',5,0),'maybe',now0);
+    assert.equal(prefsGd2.nextSnoozed.M,now0+day,'Maybe snoozes one day');
+    assert.equal(prefsGd2.nextDownweighted.M,1,'Maybe downweights mildly');
+    h.glyphDrop2ApplyChoice(prefsGd2,{...mk('Y',3,1),key:'Y'},'notnow',now0);
+    assert.equal(prefsGd2.nextSnoozed.Y,now0+7*day,'Not now snoozes a week');
+    assert.equal(prefsGd2.nextDownweighted.Y,2,'Not now downweights stronger');
+    assert(!prefsGd2.nextUp,'Not now clears a stale Next pin for that item');
+    // Tone+glyph consistency: falling and stacked blocks use dd-c only.
+    assert(html.includes('gd2-falling dd-c'+String.fromCharCode(39)+'+cur._ddColor') &&
+      html.includes('gd2-cell dd-c'+String.fromCharCode(39)+'+item._ddColor') &&
+      !/\.gd2-(falling|cell)\{[^}]*color:/.test(html),
+      'Glyph Drop 2 falling/stacked blocks share Davy Drop dd-c tone+glyph, no own color');
   }
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
@@ -1690,4 +1760,96 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   const inner320 = 320 - 16 - 20;
   assert(Math.floor((inner320 - 16) / 3) >= 58, '320px board columns fit block minimum');
   assert(320 - 20 >= 230, '320px 3D roster column fits modal padding');
+}
+
+// Sub-item completion dates: songs, episodes, chapters, movements, and
+// contributed sub-items get First / Last / Times meta like items, and a
+// completed parent no longer strikes through unchecked sub-items.
+{
+  const cmStart = html.indexOf('/* completion-meta-helpers:start */');
+  const cmEnd = html.indexOf('/* completion-meta-helpers:end */');
+  assert(cmStart >= 0 && cmEnd > cmStart, 'completion meta helpers present');
+  const { completionMetaOnCheck, validMetaEdit } = new Function(
+    html.slice(cmStart, cmEnd) + '; return {completionMetaOnCheck, validMetaEdit};')();
+  const smStart = html.indexOf('/* sync-merge-helpers:start */');
+  const smEnd = html.indexOf('/* sync-merge-helpers:end */');
+  const { mergeMetaMaps } = new Function(
+    html.slice(smStart, smEnd) + '; return {mergeMetaMaps};')();
+
+  // First check of a song / episode / chapter stamps today, Times 1.
+  for (const k of ['coldplay/albums/parachutes/track-1',
+                   'star-wars/tv-streaming/clone-wars/s1e1',
+                   'dune/books/dune/chapter-1']) {
+    assert.deepEqual(completionMetaOnCheck(undefined, '2026-12-30', false),
+      {times: 1, firstDate: '2026-12-30', lastDate: '2026-12-30'}, `first check stamps ${k}`);
+  }
+  // Existing partial meta is preserved, missing fields filled.
+  assert.deepEqual(completionMetaOnCheck({firstDate: '2000-12-01'}, '2026-12-30', false),
+    {firstDate: '2000-12-01', times: 1, lastDate: '2026-12-30'});
+  // Recheck after uncheck counts a repeat; re-asserting a checked row
+  // (select-all / season-all / sync / render) never double counts.
+  const prior = {times: 2, firstDate: '2000-12-01', lastDate: '2020-01-01'};
+  assert.deepEqual(completionMetaOnCheck(prior, '2026-12-30', false),
+    {times: 3, firstDate: '2000-12-01', lastDate: '2026-12-30'}, 'explicit recheck increments');
+  assert.deepEqual(completionMetaOnCheck(prior, '2026-12-30', true), prior, 'already-checked does not increment');
+  assert.deepEqual(completionMetaOnCheck(prior, '2026-12-30', undefined), prior, 'omitted wasChecked does not increment');
+
+  // Edit validation: Last >= First, Times >= 1 while checked, bad
+  // input reverts (null), valid edits persist.
+  assert.equal(validMetaEdit(prior, 'lastDate', '1999-01-01', true), null, 'Last before First rejected');
+  assert.equal(validMetaEdit(prior, 'firstDate', '2021-01-01', true), null, 'First after Last rejected');
+  assert.equal(validMetaEdit(prior, 'times', '0', true), null, 'Times 0 while checked rejected');
+  assert.equal(validMetaEdit(prior, 'times', 'abc', true), null, 'non-numeric Times rejected');
+  assert.equal(validMetaEdit(prior, 'firstDate', 'not-a-date', true), null, 'bad date rejected');
+  assert.deepEqual(validMetaEdit(prior, 'times', '5', true), {...prior, times: 5}, 'valid Times edit');
+  assert.deepEqual(validMetaEdit(prior, 'lastDate', '2026-12-30', true),
+    {...prior, lastDate: '2026-12-30'}, 'valid Last edit');
+  assert(html.includes('if(!cur){render();return} /* invalid edit reverts to stored meta */'),
+    'invalid meta edit reverts in the handler');
+
+  // Sync merge: sub-item meta unions (earliest First, latest Last, max
+  // Times) and survives uncheck; server meta for an unchecked item is
+  // still dropped so reset cannot resurrect it.
+  const song = 'coldplay/albums/parachutes/track-1';
+  const ep = 'star-wars/tv-streaming/clone-wars/s1e1';
+  const album = 'coldplay/albums/parachutes';
+  assert.deepEqual(
+    mergeMetaMaps(
+      {[song]: {times: 2, firstDate: '2000-12-01', lastDate: '2020-01-01'}},
+      {[song]: {times: 3, firstDate: '2001-01-01', lastDate: '2026-12-30'},
+       [ep]: {times: 1, firstDate: '2026-01-01', lastDate: '2026-01-01'},
+       [album]: {times: 9}},
+      []),
+    {[song]: {times: 3, firstDate: '2000-12-01', lastDate: '2026-12-30'},
+     [ep]: {times: 1, firstDate: '2026-01-01', lastDate: '2026-01-01'}},
+    'unchecked sub-item meta merges and survives; unchecked item meta dropped');
+  assert(html.includes('meta=mergeMetaMaps(meta,res.data.meta||{},progressKeyList(progress))') &&
+         html.includes('meta=mergeMetaMaps(meta,d.meta||{},progressKeyList(progress))') &&
+         !html.includes('Object.assign(meta,'),
+    'private pulls merge meta instead of overwriting it');
+
+  // Controls render in all three sub-item row builders (MusicBrainz /
+  // Apple songs, TVmaze episodes, contributed chapters / movements /
+  // sub-items), Dates mode only, keyed by the sub-item progress key.
+  assert.equal((html.match(/subItemMetaHtml\(k\)/g) || []).length, 4,
+    'sub-item meta controls in song, episode, and generic sub-item rows');
+  assert(html.includes("if(typeof detailsMode==='undefined'||!detailsMode)return '';") &&
+         html.includes('class="item-meta subitem-meta"') &&
+         html.includes('data-field="firstDate"') && html.includes('.subitem-meta{'),
+    'compact sub-item date controls follow the item Dates UX');
+  // Checking stamps through the shared handler with the prior state.
+  assert(html.includes('stampDone(k,wasChecked)') &&
+         html.includes('stampDone(k,was)') &&
+         html.includes('function stampDone(k,wasChecked){meta[k]=completionMetaOnCheck(meta[k],todayStr(),wasChecked)}'),
+    'checkbox, select-all, and season-all stamp with wasChecked');
+  // Parent complete must not strike unchecked sub-items.
+  assert(html.includes('li.done>.item-main>label{color:var(--dim);text-decoration:line-through}') &&
+         html.includes('details.sublist li.subitem:not(.done)>.item-main>label{color:var(--text);text-decoration:none}') &&
+         html.includes('table.advtable tr.done td.titlecell>label{text-decoration:line-through}') &&
+         !html.includes('li.done label{'),
+    'strikethrough scoped to the checked row own label');
+  // Meta store is shared, so export/import/snapshot/reset carry it.
+  assert(html.includes('payload={v:2,progress:progress,meta:meta') &&
+         html.includes("meta=(obj.meta&&typeof obj.meta==='object'"),
+    'export/import carry the shared meta store including sub-items');
 }
