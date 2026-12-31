@@ -598,7 +598,10 @@ details.davy-section:not([open]){padding-bottom:0}
 .davy-level-up-title{font-size:1.55rem;font-weight:900;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
 .davy-level-up-sub{color:var(--dim);margin-top:6px;line-height:1.45;overflow-wrap:anywhere}
 .davy-level-up-card .btn{margin-top:14px;min-height:46px;padding:0 28px;font-weight:800}
-.davy-confetti{position:absolute;inset:0;z-index:1;overflow:hidden}
+/* pointer-events:none is load-bearing: confetti covers the whole
+   game panel, and without it the layer swallows every tap, so the
+   Glyph Drop 2 close/play-again buttons went dead after a match. */
+.davy-confetti{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .davy-confetti i{position:absolute;top:-4vh;left:var(--x);width:9px;height:15px;background:var(--c);opacity:0;animation:davy-confetti-fall var(--dur) ease-in var(--delay) forwards}
 .davy-confetti i:nth-child(3n){border-radius:50%;width:10px;height:10px}
 .davy-confetti i:nth-child(4n){width:7px;height:7px;transform:rotate(45deg)}
@@ -693,8 +696,10 @@ body.davy-drop-open{overflow:hidden}
    so a falling block and the stack top it matches look identical. */
 body.glyph-drop2-open{overflow:hidden}
 #glyph-drop2{position:fixed;inset:8px;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));z-index:82;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:2px solid var(--border);border-radius:20px;padding:14px;background:var(--surface);background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 90%,var(--game-g)),var(--surface) 42%,color-mix(in srgb,var(--surface) 90%,var(--game-r)));box-shadow:0 0 0 100vmax rgba(0,0,0,.55),var(--shadow);max-width:calc(100% - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
-.gd2{display:flex;flex-direction:column;flex:1 0 auto;gap:10px;min-width:0;max-width:100%;position:relative}
-.gd2-well{position:relative;flex:none;height:min(52dvh,430px);min-height:300px;border:3px solid var(--border);border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--surface) 88%,transparent);touch-action:manipulation}
+.gd2{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:8px;min-width:0;max-width:100%;position:relative}
+.gd2 .davy-drop-head{padding:8px 12px}.gd2 .davy-drop-head-title{font-size:1.2rem}.gd2 .davy-drop-chipblock{width:54px;height:54px;font-size:1.8rem}
+.gd2-speed{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.gd2-speed-label{font-weight:800}.gd2-speed .davy-drop-chip{min-height:44px;padding:0 18px}
+.gd2-well{position:relative;flex:1 1 auto;height:62dvh;min-height:55dvh;border:3px solid var(--border);border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--surface) 88%,transparent);touch-action:manipulation}
 .gd2-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .gd2-col{border:0;border-right:2px dashed var(--border);background:transparent;cursor:pointer;min-height:44px;padding:0;-webkit-tap-highlight-color:transparent}
 .gd2-col:last-child{border-right:0}
@@ -705,8 +710,8 @@ body.glyph-drop2-open{overflow:hidden}
 .gd2-col:focus-visible{outline:3px solid var(--text);outline-offset:-3px}
 .gd2-stack{position:absolute;bottom:34px;width:calc(33.333% - 10px);display:flex;flex-direction:column-reverse;gap:4px;pointer-events:none}
 .gd2-stack.yes{left:5px}.gd2-stack.maybe{left:calc(33.333% + 5px)}.gd2-stack.notnow{left:calc(66.666% + 5px)}
-.gd2-cell{height:calc((min(52dvh,430px) - 34px)/7 - 4px);min-height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;line-height:1;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.22);text-shadow:0 2px 3px rgba(0,0,0,.35)}
-.gd2-falling{position:absolute;width:calc(33.333% - 10px);height:calc((min(52dvh,430px) - 34px)/7 - 4px);min-height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;line-height:1;pointer-events:none;z-index:3;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 6px 14px rgba(0,0,0,.3);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:left .12s ease,top .14s linear}
+.gd2-cell{height:calc((62dvh - 34px)/7 - 4px);min-height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;line-height:1;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.22);text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.gd2-falling{position:absolute;width:calc(33.333% - 10px);height:calc((62dvh - 34px)/7 - 4px);min-height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;line-height:1;pointer-events:none;z-index:3;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 6px 14px rgba(0,0,0,.3);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:left .12s ease,top .14s linear}
 .gd2-labels{position:absolute;left:0;right:0;bottom:0;height:34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));pointer-events:none}
 .gd2-labels span{display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .gd2-labels .yes{background:var(--game-g-deep)}.gd2-labels .maybe{background:var(--game-b-deep)}.gd2-labels .notnow{background:var(--game-r-deep)}
@@ -714,8 +719,8 @@ body.glyph-drop2-open{overflow:hidden}
 .gd2-controls .btn{min-height:54px;font-size:1rem;font-weight:800;border-radius:16px;touch-action:manipulation}
 .gd2-msg{min-height:1.4em;font-weight:800;text-align:center}
 .gd2-score{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-weight:700;color:var(--dim)}
-@media (max-width:430px){#glyph-drop2{padding:10px;border-radius:16px}.gd2-well{height:min(48dvh,380px);min-height:280px}.gd2-cell,.gd2-falling{height:calc((min(48dvh,380px) - 34px)/7 - 4px);font-size:1.5rem}.gd2-controls .btn{min-height:50px;font-size:.92rem;padding:6px 2px}}
-@media (max-height:500px){.gd2-well{height:260px;min-height:260px}.gd2-cell,.gd2-falling{height:calc((260px - 34px)/7 - 4px)}}
+@media (max-width:430px){#glyph-drop2{padding:10px;border-radius:16px}.gd2-well{height:58dvh;min-height:55dvh}.gd2-cell,.gd2-falling{height:calc((58dvh - 34px)/7 - 4px);font-size:1.5rem}.gd2-controls .btn{min-height:50px;font-size:.92rem;padding:6px 2px}.gd2 .davy-drop-head-title{font-size:1.05rem}}
+@media (max-height:500px){.gd2-well{height:55dvh;min-height:240px}.gd2-cell,.gd2-falling{height:calc((55dvh - 34px)/7 - 4px)}}
 @media (prefers-reduced-motion:reduce){.gd2-falling{transition:none}}
 :root[data-theme='dark'] #glyph-drop2{border-color:var(--md-outline-variant);background:linear-gradient(165deg,var(--md-secondary-container),var(--md-surface-container-low) 45%,var(--md-primary-container));box-shadow:0 0 0 100vmax rgba(0,0,0,.80),var(--shadow)}
 /* Davy Battle: underwater sea-creature arena where Davy battles
@@ -1931,7 +1936,8 @@ function davyBattleDraw(candidates,limit,prevKeys,rand){
    top of that column stack clears both blocks and builds a combo.
    A column stacked 6 high ends the round. Pure logic for tests. */
 var GLYPH_DROP2_COLS=['yes','maybe','notnow'];
-var GLYPH_DROP2_ROWS=7,GLYPH_DROP2_MAX_STACK=6,GLYPH_DROP2_ROUND=18;
+var GLYPH_DROP2_ROWS=9,GLYPH_DROP2_MAX_STACK=6,GLYPH_DROP2_ROUND=18;
+var GLYPH_DROP2_SPEEDS={slow:{label:'Slow',base:1050,step:120,floor:500},medium:{label:'Medium',base:700,step:140,floor:260},fast:{label:'Fast',base:450,step:80,floor:200}};
 function glyphDrop2Pool(opts){
   opts=opts||{};opts.limit=opts.limit||GLYPH_DROP2_ROUND;
   return davyBattlePool(opts);
@@ -1951,10 +1957,14 @@ function glyphDrop2Glyph(stacks,rand){
 function glyphDrop2MoveCol(col,dir){
   return Math.max(0,Math.min(2,(Number(col)||0)+(dir<0?-1:1)));
 }
-function glyphDrop2FallMs(idx,reduced){
-  if(reduced)return 1150;
+function glyphDrop2SpeedName(speed,reduced){
+  if(speed&&GLYPH_DROP2_SPEEDS[speed])return speed;
+  return reduced?'slow':'medium';
+}
+function glyphDrop2FallMs(idx,reduced,speed){
+  var cfg=GLYPH_DROP2_SPEEDS[glyphDrop2SpeedName(speed,reduced)];
   var level=Math.floor(Math.max(0,Number(idx)||0)/6);
-  return Math.max(260,700-level*140);
+  return Math.max(cfg.floor,cfg.base-level*cfg.step);
 }
 function glyphDrop2ApplyChoice(prefsObj,c,choice,now){
   if(!prefsObj||!c)return prefsObj;
@@ -4787,6 +4797,11 @@ function davyDropBlockStyle(i){
 function davyDropSavePrefs(){if(typeof savePrefs==='function')savePrefs();if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate()}
 function davyDropReact(){if(typeof window!=='undefined'&&window.davyReact)window.davyReact()}
 function davyDropEl(){return typeof document!=='undefined'&&document.getElementById?document.getElementById('davy-drop'):null}
+function gameFocusReturn(sel){
+  if(typeof document==='undefined'||!document.querySelector)return;
+  var b=document.querySelector(sel);
+  if(b&&b.focus)b.focus({preventScroll:true});
+}
 function davyDropClose(){
   var st=davyDropState;
   if(st&&st.timer)clearTimeout(st.timer);
@@ -4794,6 +4809,7 @@ function davyDropClose(){
   var el=davyDropEl();if(el){el.hidden=true;el.innerHTML=''}
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.remove('davy-drop-open');
+  gameFocusReturn('[data-davy-drop-open]');
 }
 function davyDropOpen(weakest){
   var el=davyDropEl();if(!el)return;
@@ -5008,11 +5024,11 @@ if(typeof document!=='undefined'&&document.addEventListener){
       return;
     }
     if(t.closest('[data-next-start]')&&prefs.nextUp){davyDropJump(prefs.nextUp);return}
+    if(t.closest('[data-drop-close]')){davyDropClose();return}
     var st=davyDropState;if(!st)return;
     var timeBtn=t.closest('[data-drop-time]');
     if(timeBtn){st.timeFilter=timeBtn.dataset.dropTime;renderDavyDrop();return}
     if(t.closest('[data-drop-start]')){davyDropStart();return}
-    if(t.closest('[data-drop-close]')){davyDropClose();return}
     if(t.closest('[data-drop-again]')){st.phase='setup';renderDavyDrop();return}
     var block=t.closest('[data-drop-block]');
     if(block){davyDropMatch(Number(block.dataset.dropBlock));return}
@@ -5029,8 +5045,9 @@ if(typeof document!=='undefined'&&document.addEventListener){
     }
   });
   document.addEventListener('keydown',function(ev){
-    var st=davyDropState;if(!st)return;
-    if(ev.key==='Escape'){davyDropClose();return}
+    var st=davyDropState;
+    if(ev.key==='Escape'&&(st||(davyDropEl()&&!davyDropEl().hidden))){davyDropClose();return}
+    if(!st)return;
     if(st.phase!=='playing'||!st.matched)return;
     if(ev.key==='y'||ev.key==='Y')davyDropChoose('yes');
     else if(ev.key==='m'||ev.key==='M')davyDropChoose('maybe');
@@ -5053,6 +5070,7 @@ function glyphDrop2Close(){
   var el=glyphDrop2El();if(el){el.hidden=true;el.innerHTML=''}
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.remove('glyph-drop2-open');
+  gameFocusReturn('[data-glyph-drop2-open]');
 }
 function glyphDrop2Open(){
   var el=glyphDrop2El();if(!el)return;
@@ -5060,6 +5078,7 @@ function glyphDrop2Open(){
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.add('glyph-drop2-open');
   glyphDrop2State={phase:'setup',pool:[],idx:0,col:1,row:0,paused:false,
+    speed:glyphDrop2SpeedName(typeof prefs!=='undefined'&&prefs?prefs.glyphDrop2Speed:null,glyphDrop2Reduced()),
     stacks:{yes:[],maybe:[],notnow:[]},sorted:{yes:[],maybe:[],notnow:[]},
     score:0,matches:0,combo:0,bestCombo:0,message:'',timer:null,
     lastTapAt:0,lastTapCol:-1,confetti:false,columnFull:false,touchX:null};
@@ -5091,7 +5110,7 @@ function glyphDrop2ArmTimer(){
   var st=glyphDrop2State;if(!st)return;
   glyphDrop2StopTimer(st);
   if(st.phase!=='playing'||st.paused)return;
-  st.timer=setInterval(function(){glyphDrop2Tick()},glyphDrop2FallMs(st.idx,glyphDrop2Reduced()));
+  st.timer=setInterval(function(){glyphDrop2Tick()},glyphDrop2FallMs(st.idx,glyphDrop2Reduced(),st.speed));
 }
 function glyphDrop2LandingRow(st,col){
   return GLYPH_DROP2_ROWS-1-st.stacks[GLYPH_DROP2_COLS[col]].length;
@@ -5166,6 +5185,20 @@ function glyphDrop2ConfettiHtml(){
       +'deg;--dur:'+(1.4+Math.random()).toFixed(2)+'s;--delay:'+(Math.random()*.3).toFixed(2)+'s"></i>';
   return '<div class="davy-confetti" aria-hidden="true">'+out+'</div>';
 }
+function glyphDrop2SpeedHtml(st){
+  return '<div class="gd2-speed" role="group" aria-label="Fall speed">'
+    +'<span class="gd2-speed-label">Speed</span>'
+    +['slow','medium','fast'].map(function(k){
+      return '<button class="btn davy-drop-chip" type="button" data-gd2-speed="'+k
+        +'" aria-pressed="'+(st.speed===k)+'">'+GLYPH_DROP2_SPEEDS[k].label+'</button>';
+    }).join('')+'</div>';
+}
+function glyphDrop2SetSpeed(k){
+  var st=glyphDrop2State;if(!st||!GLYPH_DROP2_SPEEDS[k])return;
+  st.speed=k;
+  if(typeof prefs!=='undefined'&&prefs){prefs.glyphDrop2Speed=k;davyDropSavePrefs()}
+  renderGlyphDrop2();glyphDrop2ArmTimer();
+}
 function glyphDrop2TopHtml(progress){
   return '<div class="davy-drop-top"><h4>Glyph Drop 2</h4>'
     +(progress?'<span class="davy-drop-progress">'+esc(progress)+'</span>':'')
@@ -5209,6 +5242,7 @@ function renderGlyphDrop2(){
       +'<p class="muted">Tap a column, swipe, use the buttons, or arrow keys / A and D. '
       +'Down arrow soft-drops, Space hard-drops. Yes pins your Next item, Maybe snoozes a day, '
       +'Not now snoozes a week.</p>'
+      +glyphDrop2SpeedHtml(st)
       +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-gd2-start>Start dropping</button>'
       +'<button class="btn davy-drop-bigbtn" type="button" data-gd2-close>Close</button></div></div>';
     return;
@@ -5258,6 +5292,7 @@ function renderGlyphDrop2(){
     +' - Not now '+st.sorted.notnow.length+'</span></div>'
     +glyphDrop2WellHtml(st)
     +'<p class="gd2-msg" aria-live="polite">'+esc(st.message)+'</p>'
+    +(st.paused?glyphDrop2SpeedHtml(st):'')
     +'<div class="gd2-controls">'
     +'<button class="btn" type="button" data-gd2-left aria-label="Move block left"><span class="ms" aria-hidden="true">arrow_back</span></button>'
     +'<button class="btn" type="button" data-gd2-drop aria-label="Drop block now">Drop</button>'
@@ -5271,8 +5306,10 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('click',function(ev){
     var t=ev.target;if(!t||!t.closest)return;
     if(t.closest('[data-glyph-drop2-open]')){glyphDrop2Open();return}
-    var st=glyphDrop2State;if(!st)return;
     if(t.closest('[data-gd2-close]')){glyphDrop2Close();return}
+    var st=glyphDrop2State;if(!st)return;
+    var speedBtn=t.closest('[data-gd2-speed]');
+    if(speedBtn){glyphDrop2SetSpeed(speedBtn.dataset.gd2Speed);return}
     if(t.closest('[data-gd2-start]')){glyphDrop2Start();return}
     if(t.closest('[data-gd2-start-this]')){
       var w=glyphDrop2Winner(st.sorted);
@@ -5291,8 +5328,9 @@ if(typeof document!=='undefined'&&document.addEventListener){
     }
   });
   document.addEventListener('keydown',function(ev){
-    var st=glyphDrop2State;if(!st)return;
-    if(ev.key==='Escape'){glyphDrop2Close();return}
+    var st=glyphDrop2State;
+    if(ev.key==='Escape'&&(st||(glyphDrop2El()&&!glyphDrop2El().hidden))){glyphDrop2Close();return}
+    if(!st)return;
     if(st.phase!=='playing')return;
     if(ev.key==='p'||ev.key==='P'){glyphDrop2Pause();return}
     if(st.paused)return;
@@ -5329,6 +5367,7 @@ function davyBattleClose(){
   var el=davyBattleEl();if(el){el.hidden=true;el.innerHTML=''}
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.remove('davy-battle-open');
+  gameFocusReturn('[data-davy-battle-open]');
 }
 function battleTeamEl(){
   if(typeof document==='undefined'||!document.getElementById)return null;
@@ -5343,6 +5382,7 @@ function battleTeamClose(){
   var el=battleTeamEl();if(el){el.hidden=true;el.innerHTML=''}
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.remove('davy-battle-team-open');
+  gameFocusReturn('[data-battle-team-open]');
 }
 function battleTeamOpen(){
   absorbPendingBattleTeam();
@@ -5594,11 +5634,11 @@ if(typeof document!=='undefined'&&document.addEventListener){
     if(open){davyBattleOpen(open.dataset.weakest);return}
     if(t.closest('[data-battle-team-open]')){battleTeamOpen();return}
     if(t.closest('[data-battle-team-close]')){battleTeamClose();return}
+    if(t.closest('[data-battle-close]')){davyBattleClose();return}
     var st=davyBattleState;if(!st)return;
     var timeBtn=t.closest('[data-battle-time]');
     if(timeBtn){st.timeFilter=timeBtn.dataset.battleTime;renderDavyBattle();return}
     if(t.closest('[data-battle-start]')){davyBattleStart();return}
-    if(t.closest('[data-battle-close]')){davyBattleClose();return}
     if(t.closest('[data-battle-music-toggle]')){
       st.musicMuted=!st.musicMuted;
       if(st.musicMuted){if(typeof window!=='undefined'&&window.stopDavyBattleMusic)window.stopDavyBattleMusic()}
@@ -5642,8 +5682,9 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('keydown',function(ev){
     var teamEl=document.getElementById?document.getElementById('davy-battle-team'):null;
     if(ev.key==='Escape'&&teamEl&&!teamEl.hidden){battleTeamClose();return}
-    var st=davyBattleState;if(!st)return;
-    if(ev.key==='Escape'){davyBattleClose();return}
+    var st=davyBattleState;
+    if(ev.key==='Escape'&&(st||(davyBattleEl()&&!davyBattleEl().hidden))){davyBattleClose();return}
+    if(!st)return;
     if(st.phase!=='playing'||st.clash)return;
     if(ev.key==='y'||ev.key==='Y')davyBattleChoose('yes');
     else if(ev.key==='m'||ev.key==='M')davyBattleChoose('maybe');
