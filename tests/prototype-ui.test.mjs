@@ -175,7 +175,7 @@ assert(html.includes('Congrats! You reached Level ') && html.includes('id=\'davy
 assert(['anim-hop','anim-swing','anim-spin','anim-wiggle','anim-boop'].every(a=>html.includes('data-mascot-anim="'+a+'"')&&html.includes('.'+a+' .sk-img')), 'all five Davy animations apply to whichever version is picked (shared sk-img classes)');
 assert((html.match(/data-mascot-sound-anim=/g)||[]).length===15 && html.includes('id="pref-mascot-sound-random"') && html.includes('Random rotation') && html.includes('mascotSounds') && html.includes('mascotSoundRandom') && html.includes('chooseSound'), 'three checkbox sounds per animation plus random rotation option');
 assert(['boing','sparkle-hop','double-bounce','whoosh','heroic-slash','shing','arpeggio','twirl','star-chime','wobble','giggle-wobble','bubble-wiggle','boop','pop','squeak'].every(id=>html.includes('value="'+id+'"')), 'all 15 Davy sound variants present');
-assert(html.includes('id="tabs-sort"') && html.includes('High to Low') && html.includes('Low to High'), 'List sort selector (Default, A-Z, Z-A, Most/Least Complete) present');
+assert(html.includes('id="tabs-sort"') && html.includes('data-sort="default"') && html.includes('High to Low') && html.includes('Low to High'), 'List sort menu (Default, A-Z, Z-A, Most/Least Complete) present');
 const orderBlock = html.slice(html.indexOf("document.getElementById('auth-panel'),"));
 const idxAuth = orderBlock.indexOf("document.getElementById('auth-panel')");
 const idxProf = orderBlock.indexOf("tileEl('Your profile')");
@@ -989,7 +989,7 @@ assert.equal(html.split("tilePositions:{'current-profile':'top'}").length-1, 2,
 // user text is normalized at render (stored data and progress keys unchanged).
 assert(!html.includes('\u2014') && !html.includes('\u2013') && !html.includes('&mdash;') && !html.includes('&ndash;'),
   'no literal em/en dashes in index.html');
-assert(html.includes('>A-Z</option>') && html.includes('>Z-A</option>'), 'sort labels use plain hyphens');
+assert(html.includes('data-sort="az"><span class="ms" aria-hidden="true">check</span>A-Z</button>') && html.includes('data-sort="za"><span class="ms" aria-hidden="true">check</span>Z-A</button>'), 'sort labels use plain hyphens');
 assert(html.includes("mood='Sleepy - check something off"), 'Davy mood uses plain hyphen');
 assert(html.includes("r.artist+' - '+r.title"), 'API album titles use plain hyphen');
 {
@@ -1315,6 +1315,22 @@ assert(html.includes('<span class="filterwrap" id="filter-wrap" data-active="fal
 assert(html.includes("filterWrap&&filterWrap.dataset)filterWrap.dataset.active=String(filter!=='all')") &&
        html.includes('.filterwrap[data-active=true] .ms{color:var(--steel)'),
   'filter icon highlights when a filter is active');
+// Sort is icon-only too (Jared): a sort-icon button opening a menu,
+// no visible Sort word in the closed control.
+assert(html.includes('<button class="btn iconbtn" id="tabs-sort" type="button" data-active="false" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-sort-menu" aria-label="Sort lists" title="Sort lists"><span class="ms" aria-hidden="true">sort</span></button>'),
+  'Sort button is icon-only with aria-label and title');
+assert(!html.includes('<option value="default">Sort</option>') && !html.includes('<select id="tabs-sort"'),
+  'visible Sort word / native sort select is gone');
+assert(['default','az','za','most','least'].every(v=>html.includes('role="menuitemradio"')&&html.includes('data-sort="'+v+'"')),
+  'sort menu offers Default, A-Z, Z-A, High to Low, Low to High as menuitemradios');
+assert(html.includes("item.setAttribute('aria-checked',String(selected))") &&
+       html.includes("_ts.setAttribute('aria-label','Sort lists, current: '+label)") &&
+       html.includes("ev.key==='ArrowDown'") && html.includes("ev.key==='Escape'"),
+  'sort menu shows current choice and supports keyboard navigation');
+assert(html.includes('#tabs-sort{width:44px;height:44px;min-width:44px;min-height:44px}') &&
+       html.includes('.sortmenu{position:absolute;') &&
+       html.includes('max-width:calc(100vw - 32px)'),
+  'sort icon is a 44px target and its menu fits phone widths');
 // Current Profile (and the other main-page tiles) stay OUTSIDE the
 // My Catalogs card: placeTiles anchors the top-tile container on the
 // card itself. Anchoring on #lists-header (now the card summary)
