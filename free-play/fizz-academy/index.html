@@ -559,10 +559,22 @@
   .duel-overlay h3{font-size:clamp(1.5rem,5vw,2.1rem); font-weight:800}
   .duel-overlay p{margin:8px 0 16px; color:var(--muted); font-weight:700}
   .recipe-card{
-    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
     background:var(--card); border:3px solid var(--edge); border-radius:18px;
-    padding:12px 16px; box-shadow:var(--shadow); margin-bottom:12px;
+    padding:10px 14px 9px; box-shadow:var(--shadow); margin-bottom:12px;
   }
+  .recipe-head{display:flex; align-items:flex-start; gap:10px}
+  .recipe-title{min-width:0; flex:1}
+  /* restart: small, up in the title row, never a row of its own */
+  .restart-btn{
+    flex:none; width:34px; height:34px; min-height:34px; padding:0;
+    display:grid; place-items:center; line-height:1;
+    border:2.5px solid var(--edge); border-radius:11px; color:var(--teal-d);
+    font-size:1.05rem; font-weight:800;
+    background:linear-gradient(180deg,#15506e,#0c354e);
+    box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -3px 0 rgba(0,0,0,.35), 0 3px 0 var(--edge);
+  }
+  .restart-btn:active{transform:translateY(2px);
+    box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -2px 0 rgba(0,0,0,.35), 0 1px 0 var(--edge)}
   .recipe-card .recipe-name{font-family:"Baloo 2"; font-weight:800; font-size:clamp(1.15rem,4vw,1.5rem); line-height:1.1}
   .recipe-card .recipe-sub{font-size:.82rem; font-weight:800; color:var(--muted)}
   .recipe-card .recipe-sub .special-tag{color:var(--magenta)}
@@ -570,22 +582,42 @@
     background:linear-gradient(135deg,rgba(224,33,138,.16),rgba(124,58,237,.16)),var(--card)}
   .recipe-card .recipe-sub{line-height:1.45}
   .recipe-card .recipe-sub .mystery-clue{color:var(--ink); font-size:.92rem}
-  .seq-slots{display:flex; gap:8px; align-items:center; margin-left:auto}
+  /* the recipe is always exactly one line: slots shrink to fit, never wrap */
+  .seq-slots{display:flex; gap:5px; align-items:center; flex-wrap:nowrap;
+    width:100%; margin-top:7px; padding:4px 3px 7px}
+  .seq-arrow{flex:none; font-weight:800; color:var(--muted); font-size:.78rem}
+  .seq-slots.many{gap:3px}
+  .seq-slots.many .seq-slot{font-size:.9rem}
+  .seq-slots.xmany{gap:2px}
+  .seq-slots.xmany .seq-slot{font-size:.8rem}
+  .seq-slots.many .seq-arrow{font-size:.64rem}
+  .seq-slots.xmany .seq-arrow{font-size:.55rem}
   .seq-slot{
-    width:48px; height:48px; border-radius:50%; border:3px solid var(--edge);
+    flex:1 1 0; min-width:0; max-width:46px; aspect-ratio:1;
+    border-radius:50%; border:none; position:relative;
     display:grid; place-items:center; font-family:"Baloo 2"; font-weight:800; font-size:1.05rem;
     background:var(--card2); color:var(--muted); transition:transform .15s, background .15s;
   }
-  .seq-slot{position:relative}
-  .seq-slot.next{outline:3px dashed var(--magenta); outline-offset:3px; animation:slotPulse .7s ease-in-out infinite}
-  .seq-slot .slot-taps{position:absolute; bottom:-5px; right:-5px; z-index:2;
-    background:#171321; color:#ffe93d; border:2.5px solid var(--edge); border-radius:999px;
-    font-size:.62rem; font-weight:800; line-height:1.35; padding:0 5px; text-shadow:none}
+  /* required taps are the outline itself: one arc segment per tap
+     (2 segments = tap twice, 3 = thick pour), gold once poured.
+     --ring is a conic-gradient built by tapRing(); the mask cuts it
+     down to just the rim. No x2 badges. */
+  .seq-slot::before{
+    content:""; position:absolute; border-radius:50%; pointer-events:none;
+    background:var(--ring,transparent);
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  }
+  .seq-slot::before{inset:0}
+  .seq-slots.many .seq-slot::before{
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+  }
+  .seq-slot.next{animation:slotPulse .7s ease-in-out infinite;
+    filter:drop-shadow(0 0 6px rgba(255,79,168,.85))}
   .seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08)}
   .seq-slot.hidden-slot{background:#3a2f73; color:#c4b5fd}
   @keyframes slotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
-  .recipe-side{display:flex; align-items:center; gap:10px}
-  .score-chip{font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; white-space:nowrap}
   .coin-counter{
     display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
     font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; color:#ffe08a;
@@ -601,6 +633,23 @@
     box-shadow:inset -2px -3px 5px rgba(122,74,0,.45), 0 2px 5px rgba(0,0,0,.35);
   }
   .coin-counter.pop{animation:coinCounterPop .45s cubic-bezier(.16,1.8,.36,1)}
+  header.nav .coin-counter{flex:none; font-size:.98rem; padding:1px 10px 1px 3px}
+  header.nav .coin-disc{width:21px; height:21px}
+  /* Embedded in the Progression overlay the host hides header.nav, which
+     would take the coin counter with it. This compact bar sits at the top
+     of the game (right below the host bar) and only appears then;
+     standalone, the top bar above is unchanged and this stays hidden. */
+  .embedded-coin-bar{
+    display:none; position:sticky; top:0; z-index:49;
+    background:linear-gradient(180deg,#1d5a7c,#123f57);
+    border-bottom:3px solid var(--edge);
+    box-shadow:inset 0 2px 0 rgba(174,240,244,.3), inset 0 -3px 0 rgba(255,79,168,.55), 0 8px 20px rgba(0,0,0,.35);
+  }
+  body.header-hidden .embedded-coin-bar{display:block}
+  .embedded-coin-in{max-width:1060px; margin:0 auto; padding:6px 16px;
+    display:flex; align-items:center; justify-content:flex-end}
+  .embedded-coin-bar .coin-counter{flex:none; font-size:.98rem; padding:1px 10px 1px 3px}
+  .embedded-coin-bar .coin-disc{width:21px; height:21px}
   @keyframes coinCounterPop{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-2deg)}100%{transform:scale(1)}}
   .coin-fly{
     position:fixed; z-index:200; width:27px; height:27px; margin:-13px 0 0 -13px;
@@ -624,38 +673,21 @@
   }
   .special-chips{display:flex; gap:6px; flex-wrap:wrap; margin:-4px 0 12px}
   .special-chips .chip{font-size:.8rem; padding:3px 10px; border-color:var(--gold); background:rgba(242,160,7,.16)}
-  .ingredients{display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); gap:10px}
-  @media(max-width:640px){ .ingredients{grid-template-columns:repeat(3,1fr)} .seq-slot{width:42px;height:42px} }
+  .ingredients{display:grid; grid-template-columns:repeat(auto-fit,minmax(68px,1fr)); gap:7px}
+  @media(max-width:640px){ .ingredients{grid-template-columns:repeat(4,1fr); gap:7px} .seq-slots.many .seq-slot{font-size:.78rem} .seq-slots.xmany .seq-slot{font-size:.7rem} }
+  /* ingredient buttons: small flat tiles filled with the ingredient
+     color, name only. No orb, key, badge, dots or bright highlight;
+     --ing / --ing-ink are set per ingredient in renderShelf(). */
   .ingredient{
-    position:relative; border:3px solid var(--edge); border-radius:18px; background:var(--card); color:var(--ink);
-    padding:12px 4px 10px; box-shadow:0 4px 0 var(--edge); font-weight:800;
-    display:flex; flex-direction:column; align-items:center; gap:6px;
+    position:relative; border:2.5px solid var(--edge); border-radius:13px;
+    background:var(--ing,var(--card)); color:var(--ing-ink,var(--ink));
+    padding:8px 6px; min-height:46px; box-shadow:0 3px 0 var(--edge); font-weight:800;
+    display:flex; align-items:center; justify-content:center; text-align:center;
     transition:transform .08s, box-shadow .08s, opacity .15s; touch-action:manipulation;
   }
-  .ingredient:active{transform:translateY(3px); box-shadow:0 1px 0 var(--edge)}
-  .ingredient .orb{
-    width:46px; height:46px; border-radius:50%; border:3px solid var(--edge);
-    display:grid; place-items:center; color:#fff; font-family:"Baloo 2"; font-weight:800; font-size:1.1rem;
-    text-shadow:1px 1px 0 rgba(0,0,0,.45);
-    background-image:radial-gradient(circle at 32% 26%, rgba(255,255,255,.95) 0 18%, transparent 42%);
-  }
-  .ingredient .ing-name{font-size:.88rem; line-height:1.1}
-  .ingredient .ing-name.long-name{font-size:.76rem; line-height:1.05}
-  .ingredient .tap-badge{position:absolute; top:5px; left:8px; font-size:.72rem; font-weight:800;
-    color:var(--magenta)}
-  .ingredient .dose-pips{display:flex; gap:4px; height:10px; align-items:center}
-  .ingredient .dose-pips .pip{width:10px; height:10px; border-radius:50%;
-    border:2px solid var(--edge); background:transparent; transition:background .12s, transform .12s}
-  .ingredient .dose-pips .pip.on{background:var(--magenta); transform:scale(1.18)}
-  .ingredient.addin{border-style:dashed;
-    background:linear-gradient(160deg,rgba(224,33,138,.14),rgba(255,233,61,.14)),var(--card);
-    animation:addinPop .5s cubic-bezier(.16,1.8,.36,1) both}
-  @keyframes addinPop{0%{transform:scale(.4) rotate(-7deg); opacity:0}
-    60%{transform:scale(1.14) rotate(3deg); opacity:1}100%{transform:scale(1) rotate(0)}}
-  .ingredient .new-tag{position:absolute; top:-10px; left:50%; transform:translateX(-50%) rotate(-4deg);
-    z-index:2; background:var(--magenta); color:#fff; border:2px solid #171321; border-radius:999px;
-    font-size:.62rem; font-weight:800; line-height:1.4; padding:0 7px; white-space:nowrap}
-  .ingredient .ing-key{position:absolute; top:5px; right:8px; font-size:.72rem; color:var(--muted); font-weight:800}
+  .ingredient:active{transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
+  .ingredient .ing-name{font-size:.84rem; line-height:1.08}
+  .ingredient .ing-name.long-name{font-size:.74rem; line-height:1.05}
   .ingredient.used{opacity:.32; filter:grayscale(.6); box-shadow:none}
   .ingredient.pop{animation:ingPop .3s cubic-bezier(.16,1.8,.36,1)}
   @keyframes ingPop{0%{transform:scale(1.18) rotate(-3deg)}100%{transform:scale(1)}}
@@ -667,22 +699,24 @@
     .speech{top:50px; max-width:46%}
     .combo-display{top:48px}
     .emote-badge{width:34px; height:34px; font-size:1.05rem}
-    .duel-stage{height:min(37vh,312px); min-height:262px; margin-bottom:10px}
+    .duel-stage{height:min(31vh,272px); min-height:226px; margin-bottom:8px}
     .duel-overlay{padding:8px}
     .duel-overlay .panel-card{padding:12px 14px; border-radius:16px}
     .duel-overlay h3{font-size:1.35rem}
     .duel-overlay p{font-size:.92rem; line-height:1.35; margin:6px 0 10px}
     .duel-overlay .btn{padding:8px 16px; font-size:.95rem}
     .face-cut{bottom:48px; width:clamp(80px,24%,104px)}
-    .recipe-card{padding:8px 12px; gap:8px; margin-bottom:10px}
-    .seq-slot{width:38px; height:38px}
-    .ingredients{gap:8px}
-    .ingredient{padding:6px 4px 5px; gap:3px}
-    .ingredient .orb{width:33px; height:33px; font-size:.92rem}
-    .ingredient .ing-name{font-size:.79rem}
-    .ingredient .ing-name.long-name{font-size:.7rem}
-    .ingredient .dose-pips{height:8px}
-    .ingredient .dose-pips .pip{width:8px; height:8px}
+    .recipe-card{padding:8px 10px 6px; margin-bottom:8px}
+    .recipe-card .recipe-sub{font-size:.76rem}
+    .restart-btn{width:32px; height:32px; min-height:32px; font-size:1rem; border-radius:10px}
+    .seq-slots{margin-top:5px; padding:3px 2px 6px}
+    .seq-slots.many{gap:2px}
+    .seq-slots.many .seq-arrow{font-size:.58rem}
+    .seq-slots.xmany .seq-arrow{font-size:.5rem}
+    .ingredients{gap:6px}
+    .ingredient{padding:7px 3px; min-height:42px; border-radius:11px}
+    .ingredient .ing-name{font-size:.7rem}
+    .ingredient .ing-name.long-name{font-size:.64rem}
     .battle-help{font-size:.82rem; margin-top:8px}
   }
 
@@ -858,27 +892,14 @@
   .recipe-card .recipe-sub .special-tag{color:#ff8ac2}
   .recipe-card.mystery{border-color:var(--edge);
     background:linear-gradient(135deg,rgba(255,79,168,.35),rgba(31,216,210,.28)),var(--panel)}
-  .seq-slot{border-color:var(--edge); background:var(--inset); color:var(--muted);
+  .seq-slot{background:var(--inset); color:var(--muted);
     box-shadow:inset 0 3px 7px rgba(0,0,0,.55)}
   .seq-slot.hidden-slot{background:#123f57; color:var(--teal)}
-  .seq-slot .slot-taps{background:var(--magenta); color:#fff}
-  .score-chip{color:#ffe08a; text-shadow:0 2px 0 var(--edge)}
 
-  .ingredient{
-    border:3px solid var(--edge); border-radius:16px; color:#eafcff; background:var(--panel);
-    box-shadow:inset 0 2px 0 rgba(210,250,252,.5), inset 0 -6px 0 rgba(4,26,40,.4), 0 5px 0 var(--edge), 0 10px 16px rgba(0,0,0,.28);
-  }
-  .ingredient:active{box-shadow:inset 0 2px 0 rgba(210,250,252,.5), inset 0 -3px 0 rgba(4,26,40,.4), 0 2px 0 var(--edge)}
-  .ingredient .orb{border-color:var(--edge); box-shadow:inset 0 -5px 8px rgba(0,0,0,.3), 0 3px 0 var(--edge)}
-  .ingredient .ing-name{color:#aef3ef; text-transform:uppercase; letter-spacing:.03em; text-shadow:0 2px 0 var(--edge)}
-  .ingredient .ing-key{color:#8fd8e2}
-  .ingredient .tap-badge{color:#ff8ac2}
-  .ingredient .dose-pips .pip{border-color:var(--edge); background:rgba(6,35,54,.6)}
-  .ingredient .dose-pips .pip.on{background:var(--magenta)}
-  .ingredient.addin{border-color:var(--magenta);
-    background:linear-gradient(160deg,rgba(255,79,168,.4),rgba(31,216,210,.3)),var(--panel)}
-  .ingredient .new-tag{border-color:var(--edge)}
-  .ingredient.wrong{border-color:#ff5a7a; background:linear-gradient(180deg,#7c2440,#5c1f2e)}
+  .ingredient{border-color:var(--edge); box-shadow:0 3px 0 var(--edge)}
+  .ingredient:active{box-shadow:0 1px 0 var(--edge)}
+  .ingredient .ing-name{text-transform:uppercase; letter-spacing:.02em}
+  .ingredient.wrong{border-color:#ff5a7a; background:#7c2440; color:#fff}
   .ingredient.flash-next{outline-color:var(--gold)}
   .battle-help{color:var(--muted)}
   .duel-overlay p{color:#cfeaf2}
@@ -900,13 +921,19 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
 <header class="nav">
   <div class="nav-in">
     <div class="brand"><span class="orb" aria-hidden="true"></span><span class="brand-name">Soda Alchemy</span></div>
+    <span class="coin-counter" id="coinCounter" role="status" aria-label="Coins: 100"><span class="coin-disc" aria-hidden="true">★</span><span id="coinVal">100</span></span>
     <nav class="nav-btns" aria-label="Sections">
-      <button type="button" class="icon-btn home-icon" id="exitLevelBtn" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z" fill="currentColor"/></svg></button>
       <button type="button" class="play-icon" id="navPlayBtn" data-nav="home" aria-current="true" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
+      <button type="button" class="icon-btn home-icon" id="exitLevelBtn" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z" fill="currentColor"/></svg></button>
     </nav>
   </div>
 </header>
+<div class="embedded-coin-bar" id="embeddedCoinBar">
+  <div class="embedded-coin-in">
+    <span class="coin-counter" id="coinCounterEmbedded" aria-hidden="true"><span class="coin-disc" aria-hidden="true">★</span><span id="coinValEmbedded">100</span></span>
+  </div>
+</div>
 
 <main class="wrap">
 
@@ -1320,8 +1347,8 @@ const LEVELS = [
     id: 1, ep: "Free Play", title: "Soda Alchemy", genre: "Recipe race vs Cosmos",
     thumb: "assets/manga-finnegan-arms-crossed.webp",
     thumbAlt: "Black-and-white manga art of teen Finnegan the Fizzman with his arms crossed, a soda bubble floating beside him and soda bottles erupting below",
-    blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase pops surprise add-ins onto the shelf, deduce the clue and reveal a Dirty Soda. Chain combos, taunt him mid-duel, and don\u2019t let the pressure hit 100%. HA HA!",
-    objective: "⚗️ <b>Alchemy duel:</b> tap each ingredient <b>×2</b> (thick pours <b>×3</b>) in recipe order and out-brew Cosmos. <b>? phases</b> pop surprise add-ins (lime, apple cider vinegar, pickle?!) onto the shelf: build the clue right to reveal a Dirty Soda. Wrong ingredient = explosion. Pressure never stops climbing!",
+    blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: REALLY long recipes, 7 to 12 ingredients, ice first and lime, coconut, cherry, vanilla, apple cider vinegar, even pickle in the mix. Tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase hides a long mystery mix behind a clue. Chain combos, taunt him mid-duel, and don\u2019t let the pressure hit 100%. HA HA!",
+    objective: "⚗️ <b>Alchemy duel:</b> really long recipes, <b>7 to 12 ingredients</b>, ice first, with lime, coconut, cherry, vanilla, apple cider vinegar and pickle all in regular rotation. Tap each ingredient <b>×2</b> (thick pours <b>×3</b>) in recipe order and out-brew Cosmos. <b>? phases</b> hide a long mystery mix behind a clue: build it right to reveal it. Wrong ingredient = explosion. Pressure never stops climbing!",
     introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
@@ -1489,7 +1516,7 @@ function celebrate(container) {
     setTimeout(() => b.remove(), 3800);
   }
 }
-/* Coin purse shown in the HUD: you start each game with a purse of
+/* Coin purse shown in the top bar: you start each game with a purse of
    START_COINS, and winning a round pays ROUND_COINS[round] + 5 per
    star (the same amounts Progression awards as FP coins). */
 const START_COINS = 100;
@@ -1497,11 +1524,61 @@ const ROUND_COINS = [40, 50, 60];
 function roundCoinReward(roundIdx, stars) {
   return (ROUND_COINS[roundIdx] || 40) + 5 * (stars || 0);
 }
+/* Two counters, one purse: the top-bar counter, plus a compact one in
+   .embedded-coin-bar for the Progression overlay, where the host hides
+   header.nav (and would hide the coins and the fly target with it).
+   The compact bar only shows while the header is actually hidden, so
+   standalone play keeps just the top bar. The host may hide the header
+   after load (same-origin style/class), so re-check on mutation, on
+   resize, once a second as a backstop, and before every award. */
+function setCoinDisplay(n) {
+  [["#coinCounter", "#coinVal"], ["#coinCounterEmbedded", "#coinValEmbedded"]]
+    .forEach(([c, v]) => {
+      const counter = $(c), val = $(v);
+      if (val) val.textContent = n;
+      if (counter) counter.setAttribute("aria-label", "Coins: " + n);
+    });
+}
+function syncEmbeddedCoinBar() {
+  const header = document.querySelector("header.nav");
+  let hidden = !header;
+  if (header) {
+    const cs = getComputedStyle(header);
+    hidden = cs.display === "none" || cs.visibility === "hidden" ||
+      cs.opacity === "0" || header.getBoundingClientRect().height === 0;
+  }
+  document.body.classList.toggle("header-hidden", hidden);
+  const emb = $("#coinCounterEmbedded"), top = $("#coinCounter");
+  if (emb) {
+    if (hidden) { emb.removeAttribute("aria-hidden"); emb.setAttribute("role", "status"); }
+    else { emb.setAttribute("aria-hidden", "true"); emb.removeAttribute("role"); }
+  }
+  if (top) {
+    if (hidden) top.setAttribute("aria-hidden", "true");
+    else top.removeAttribute("aria-hidden");
+  }
+  return hidden;
+}
+function visibleCoinCounter() {
+  return syncEmbeddedCoinBar()
+    ? ($("#coinCounterEmbedded") || $("#coinCounter"))
+    : $("#coinCounter");
+}
+syncEmbeddedCoinBar();
+window.addEventListener("resize", syncEmbeddedCoinBar);
+setInterval(syncEmbeddedCoinBar, 1000);
+if ("MutationObserver" in window) {
+  const headerEl = document.querySelector("header.nav");
+  if (headerEl) new MutationObserver(syncEmbeddedCoinBar)
+    .observe(headerEl, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+}
 /* Coins burst from the stage, fly into the counter, and the counter
    counts up to the new purse total with a +N pop. */
 function awardCoins(amount) {
-  const counter = $("#coinCounter"), val = $("#coinVal");
-  if (!counter || !val || !l1 || amount <= 0) return;
+  /* fly to whichever counter is on screen: top bar standalone,
+     compact embedded bar in the Progression overlay */
+  const counter = visibleCoinCounter();
+  if (!counter || !l1 || amount <= 0) return;
   const from = l1.coins;
   l1.coins += amount;
   const to = l1.coins;
@@ -1510,13 +1587,12 @@ function awardCoins(amount) {
   plus.className = "coin-plus";
   plus.textContent = "+" + amount + " coins";
   plus.style.left = (cRect.left + cRect.width / 2) + "px";
-  plus.style.top = (cRect.top - 6) + "px";
+  plus.style.top = (cRect.bottom + 8) + "px";
   document.body.appendChild(plus);
   setTimeout(() => plus.remove(), 1450);
   const finish = () => {
-    if (!val.isConnected) return;
-    val.textContent = to;
-    counter.setAttribute("aria-label", "Coins: " + to);
+    if (!counter.isConnected) return;
+    setCoinDisplay(to);
     counter.classList.remove("pop");
     void counter.offsetWidth;
     counter.classList.add("pop");
@@ -1549,10 +1625,10 @@ function awardCoins(amount) {
   /* count up as the coins land */
   const startAt = performance.now() + 480, dur = 680;
   const tick = now => {
-    if (!val.isConnected) return;
+    if (!counter.isConnected) return;
     const p = Math.min(1, Math.max(0, (now - startAt) / dur));
     const eased = 1 - Math.pow(1 - p, 3);
-    val.textContent = Math.round(from + (to - from) * eased);
+    setCoinDisplay(Math.round(from + (to - from) * eased));
     if (p < 1) requestAnimationFrame(tick);
     else finish();
   };
@@ -1617,8 +1693,8 @@ function levelComplete(levelId, stars, headline, detail) {
    Tap each recipe's ingredients in order, faster than Cosmos brews.
    ============================================================ */
 /* Every ingredient takes more than one tap: squeezes/splashes ×2,
-   thick pours (cola, cream, coconut, pickle) ×3. Pips on each button
-   and a ×N badge on each recipe slot show the count. */
+   thick pours (cola, cream, coconut, pickle) ×3. The segmented ring
+   around each recipe slot shows the count. */
 const FLAVORS = [
   { id: "strawberry", name: "Strawberry", color: "#ef2b5c", taps: 2 },
   { id: "lemon",      name: "Lemon",      color: "#f7c948", taps: 2 },
@@ -1627,11 +1703,11 @@ const FLAVORS = [
   { id: "cola",       name: "Cola",       color: "#8a4b2a", taps: 3 },
   { id: "cream",      name: "Cream Soda", color: "#f3e3c2", taps: 3, short: "Cr" },
 ];
-/* Surprise add-ins: they only pop onto the shelf during a ? phase,
-   the ones the mystery mix needs plus random decoys. */
+/* Specialty shelf: lime, ice and friends live on the shelf for EVERY
+   recipe now, and the long recipes below actually call for them. */
 const ADDINS = [
   { id: "lime",    name: "Lime",                color: "#7cb518", taps: 2, short: "Li" },
-  { id: "acv",     name: "Apple Cider Vinegar", color: "#c77400", taps: 2, short: "ACV" },
+  { id: "acv",     name: "Cider Vinegar", color: "#c77400", taps: 2, short: "ACV" },
   { id: "coconut", name: "Coconut",             color: "#b08968", taps: 3, short: "Co" },
   { id: "cherry",  name: "Cherry",              color: "#c9184a", taps: 2, short: "Ch" },
   { id: "vanilla", name: "Vanilla",             color: "#e0aa3e", taps: 2, short: "V" },
@@ -1641,84 +1717,97 @@ const ADDINS = [
 const ALL_INGREDIENTS = FLAVORS.concat(ADDINS);
 const flavorById = id => ALL_INGREDIENTS.find(f => f.id === id);
 const isAddin = id => ADDINS.some(f => f.id === id);
+const SHELF_KEYS = "123456789qwer"; // 13 shelf slots, keyboard order
 const tapsFor = id => (flavorById(id) || {}).taps || 2;
-/* ? phase mixes: the clue describes each flavor in order, build it
-   right with the certain flavors and the drink is revealed. */
+/* ? phase mixes: long mystery recipes, the clue describes each of the
+   8 to 10 flavors in order, build it right and the drink is revealed. */
 const MYSTERY_RECIPES = [
-  { name: "Dirty Soda", seq: ["cola", "coconut", "lime"], effect: "mega", effectText: "big vent + stuns Cosmos",
-    clue: "dark cola bubbles → a creamy tropical swirl → a green citrus wedge",
-    reveal: "YA YA YA! DIRTY SODA! HA HA, that's the one!",
+  { name: "Dirty Soda, Long Pour", seq: ["ice", "cola", "coconut", "lime", "cream", "vanilla", "cherry", "mint"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "frozen cubes → dark cola bubbles → a creamy tropical swirl → a green citrus wedge → a creamy float top → a warm vanilla bean → a red stone fruit → cool green leaves",
+    reveal: "YA YA YA! DIRTY SODA, LONG POUR! HA HA, that's the one!",
     cosmosLine: "NO NO… wait. That actually looks delicious." },
-  { name: "Strawberry Shrub", seq: ["acv", "strawberry", "lemon"], effect: "vent", effectText: "vents extra pressure",
-    clue: "a tangy apple-vinegar splash → sweet red berries → a yellow citrus squeeze",
-    reveal: "HA HA! Strawberry Shrub! Tangy YA YA!",
+  { name: "Strawberry Shrub Cooler", seq: ["ice", "acv", "strawberry", "lemon", "lime", "mint", "grape", "vanilla"], effect: "vent", effectText: "vents extra pressure",
+    clue: "frozen cubes → a tangy apple-vinegar splash → sweet red berries → a yellow citrus squeeze → a green citrus wedge → cool green leaves → purple vine fruit → a warm vanilla bean",
+    reveal: "HA HA! Strawberry Shrub Cooler! Tangy YA YA!",
     cosmosLine: "AH AH! Vinegar?! …Why is it working?!" },
-  { name: "Cherry Cola Float", seq: ["cola", "cherry", "cream"], effect: "points", effectText: "+150 points",
-    clue: "dark cola bubbles → a red stone fruit → a creamy float top",
-    reveal: "YA YA! Cherry Cola Float! Classic!",
+  { name: "Cherry Cola Float Supreme", seq: ["ice", "cola", "cherry", "cream", "vanilla", "strawberry", "coconut", "lime"], effect: "points", effectText: "+150 points",
+    clue: "frozen cubes → dark cola bubbles → a red stone fruit → a creamy float top → a warm vanilla bean → sweet red berries → a creamy tropical swirl → a green citrus wedge",
+    reveal: "YA YA! Cherry Cola Float Supreme! Classic, but LONG!",
     cosmosLine: "NO NO NO! A float?! At MY meltdown?!" },
-  { name: "Lime Rickey", seq: ["lime", "mint", "lemon"], effect: "stun", effectText: "stuns Cosmos",
-    clue: "a green citrus wedge → cool green leaves → a yellow citrus squeeze",
-    reveal: "HA HA! Lime Rickey! So fresh, YA!",
+  { name: "Lime Rickey Glacier", seq: ["ice", "lime", "mint", "lemon", "grape", "acv", "cherry", "cream"], effect: "stun", effectText: "stuns Cosmos",
+    clue: "frozen cubes → a green citrus wedge → cool green leaves → a yellow citrus squeeze → purple vine fruit → a tangy apple-vinegar splash → a red stone fruit → a creamy float top",
+    reveal: "HA HA! Lime Rickey Glacier! So fresh, YA!",
     cosmosLine: "AH AH! The freshness! It burns!" },
-  { name: "Coconut Lime Fizz", seq: ["coconut", "lime", "mint"], effect: "steal", effectText: "spills Cosmos's brew",
-    clue: "a creamy tropical swirl → a green citrus wedge → cool green leaves",
-    reveal: "YA YA! Coconut Lime Fizz! Beach day!",
+  { name: "Coconut Lime Beach Fizz", seq: ["ice", "coconut", "lime", "mint", "lemon", "strawberry", "vanilla", "cream"], effect: "steal", effectText: "spills Cosmos's brew",
+    clue: "frozen cubes → a creamy tropical swirl → a green citrus wedge → cool green leaves → a yellow citrus squeeze → sweet red berries → a warm vanilla bean → a creamy float top",
+    reveal: "YA YA! Coconut Lime Beach Fizz! Beach day!",
     cosmosLine: "NO NO… I spilled. The drama is ruined." },
-  { name: "Vanilla Berry Cream", seq: ["cream", "vanilla", "strawberry"], effect: "points", effectText: "+150 points",
-    clue: "a creamy soda base → a warm vanilla bean → sweet red berries",
-    reveal: "HA HA HA! Vanilla Berry Cream! YA!",
+  { name: "Vanilla Berry Glacier Cream", seq: ["ice", "cream", "vanilla", "strawberry", "cherry", "grape", "coconut", "lime", "mint"], effect: "points", effectText: "+150 points",
+    clue: "frozen cubes → a creamy float top → a warm vanilla bean → sweet red berries → a red stone fruit → purple vine fruit → a creamy tropical swirl → a green citrus wedge → cool green leaves",
+    reveal: "HA HA HA! Vanilla Berry Glacier Cream! YA!",
     cosmosLine: "AH AH… that one is just unfairly pretty." },
-  { name: "Pickle Pop", seq: ["pickle", "lemon", "ice"], effect: "mega", effectText: "big vent + stuns Cosmos",
-    clue: "a briny green crunch → a yellow citrus squeeze → frozen cubes",
-    reveal: "YA YA?! PICKLE POP! HA HA HA, it works!",
+  { name: "Pickle Pop Meltdown", seq: ["ice", "pickle", "lemon", "lime", "mint", "cola", "cherry", "grape", "cream"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "frozen cubes → a briny green crunch → a yellow citrus squeeze → a green citrus wedge → cool green leaves → dark cola bubbles → a red stone fruit → purple vine fruit → a creamy float top",
+    reveal: "YA YA?! PICKLE POP MELTDOWN! HA HA HA, it works!",
     cosmosLine: "NO NO NO! PICKLE?! I respect it. I hate that." },
-  { name: "ACV Citrus Sparkler", seq: ["acv", "lime", "lemon", "mint"], effect: "mega", effectText: "big vent + stuns Cosmos",
-    clue: "a tangy apple-vinegar splash → a green citrus wedge → a yellow citrus squeeze → cool green leaves",
-    reveal: "HA HA! ACV Citrus Sparkler! YA YA YA!",
+  { name: "ACV Citrus Sparkler Supreme", seq: ["ice", "acv", "lime", "lemon", "mint", "strawberry", "grape", "coconut", "vanilla"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "frozen cubes → a tangy apple-vinegar splash → a green citrus wedge → a yellow citrus squeeze → cool green leaves → sweet red berries → purple vine fruit → a creamy tropical swirl → a warm vanilla bean",
+    reveal: "HA HA! ACV Citrus Sparkler Supreme! YA YA YA!",
     cosmosLine: "AH AH AH! So tangy! So dramatic!" },
+  { name: "Cosmos Kitchen Sink", seq: ["ice", "pickle", "acv", "cola", "coconut", "cherry", "lime", "vanilla", "cream", "mint"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "frozen cubes → a briny green crunch → a tangy apple-vinegar splash → dark cola bubbles → a creamy tropical swirl → a red stone fruit → a green citrus wedge → a warm vanilla bean → a creamy float top → cool green leaves",
+    reveal: "YA YA YA! THE KITCHEN SINK! HA HA HA!",
+    cosmosLine: "NO NO NO! Everything?! Even the pickle?! …Genius." },
 ];
 const RECIPE = (name, seq, effect, effectText) => ({ name, seq, effect: effect || null, effectText: effectText || "" });
+/* Really long recipes: ice opens every brew, lime and the rest of the
+   specialty shelf are in regular rotation, and the final round even
+   bookends ice at both ends. Round 1 runs 7-8 ingredients, round 2
+   runs 9-10, the meltdown duel runs 11-12. */
 const L1_ROUNDS = [
   {
-    title: "Round 1 · First Brew", target: 4, startPressure: 28, rise: 1.55,
-    cosmosInterval: 15, shuffleShelf: false, hideAfter: 0,
-    intro: "HA HA! An alchemy duel, Finnegan! Every ingredient takes TWO taps, thick pours take THREE. Brew in order!",
+    title: "Round 1 · First Brew", target: 3, startPressure: 28, rise: 1.0,
+    cosmosInterval: 26, shuffleShelf: false, hideAfter: 0,
+    intro: "HA HA! An alchemy duel, Finnegan! REALLY long recipes now: ice first, lime, coconut, even pickle in the mix! Every ingredient TWO taps, thick pours THREE!",
     recipes: [
-      RECIPE("Festival Sunrise", ["strawberry", "lemon", "mint"], "vent", "vents extra pressure"),
-      RECIPE("Berry Pop", ["strawberry", "grape", "cream"]),
-      RECIPE("Minty Comet", ["mint", "lemon", "cream"], "points", "+150 points"),
-      RECIPE("Grape Fizz", ["grape", "lemon", "strawberry"]),
-      RECIPE("Cola Cloud", ["cola", "cream", "strawberry"]),
-      RECIPE("Citrus Spark", ["lemon", "mint", "grape"]),
+      RECIPE("Festival Sunrise", ["ice", "strawberry", "lemon", "lime", "mint", "vanilla", "cream", "cherry"], "vent", "vents extra pressure"),
+      RECIPE("Berry Glacier Pop", ["ice", "strawberry", "grape", "cherry", "lemon", "cream", "vanilla"]),
+      RECIPE("Minty Comet Tail", ["ice", "mint", "lemon", "lime", "coconut", "cream", "vanilla", "strawberry"], "points", "+150 points"),
+      RECIPE("Grape Glacier Fizz", ["ice", "grape", "lemon", "lime", "mint", "cola", "cherry"]),
+      RECIPE("Cola Cloud Nine", ["ice", "cola", "cream", "vanilla", "cherry", "coconut", "strawberry", "lime"]),
+      RECIPE("Citrus Ice Spark", ["ice", "lemon", "lime", "mint", "acv", "grape", "cream"]),
+      RECIPE("Coconut Lime Cooler", ["ice", "coconut", "lime", "mint", "lemon", "vanilla", "cream"], "steal", "spills Cosmos's brew"),
+      RECIPE("Pickle Ice Pop", ["ice", "pickle", "lemon", "lime", "mint", "cola", "cherry"], "stun", "stuns Cosmos"),
     ],
   },
   {
-    title: "Round 2 · Shelf Scramble", target: 5, startPressure: 34, rise: 1.95,
-    cosmosInterval: 13.5, shuffleShelf: true, hideAfter: 0,
-    intro: "HEH HEH! Now I scramble your ingredient shelf after every brew. NO NO, don't look so worried!",
+    title: "Round 2 · Shelf Scramble", target: 4, startPressure: 34, rise: 1.25,
+    cosmosInterval: 24, shuffleShelf: true, hideAfter: 0,
+    intro: "HEH HEH! Longer recipes, and I scramble your whole ingredient shelf after every brew. NO NO, don't look so worried!",
     recipes: [
-      RECIPE("Cosmic Eclipse", ["grape", "cream", "cola"], "stun", "stuns Cosmos"),
-      RECIPE("Berry Blackout", ["strawberry", "grape", "cola"], "steal", "spills Cosmos's brew"),
-      RECIPE("Sunset Fizz", ["strawberry", "lemon", "cola"]),
-      RECIPE("Minty Comet", ["mint", "lemon", "cream"], "points", "+150 points"),
-      RECIPE("Festival Sunrise", ["strawberry", "lemon", "mint"], "vent", "vents extra pressure"),
-      RECIPE("Nebula Nectar", ["grape", "mint", "cream", "lemon"]),
-      RECIPE("Solar Flare", ["lemon", "strawberry", "mint", "cola"]),
+      RECIPE("Cosmic Eclipse", ["ice", "grape", "cola", "cream", "vanilla", "cherry", "coconut", "lime", "mint"], "stun", "stuns Cosmos"),
+      RECIPE("Berry Blackout", ["ice", "strawberry", "grape", "cola", "cherry", "acv", "lemon", "cream", "vanilla"], "steal", "spills Cosmos's brew"),
+      RECIPE("Sunset Glacier", ["ice", "strawberry", "lemon", "lime", "cola", "cherry", "mint", "coconut", "cream"]),
+      RECIPE("Nebula Nectar", ["ice", "grape", "mint", "coconut", "lemon", "lime", "vanilla", "cream", "strawberry", "cherry"]),
+      RECIPE("Solar Flare Freeze", ["ice", "lemon", "strawberry", "mint", "cola", "lime", "acv", "cherry", "cream"]),
+      RECIPE("Dirty Soda Deluxe", ["ice", "cola", "coconut", "lime", "cream", "vanilla", "cherry", "strawberry", "mint"], "points", "+150 points"),
+      RECIPE("ACV Orchard Sparkler", ["ice", "acv", "strawberry", "lemon", "lime", "mint", "grape", "coconut", "vanilla"], "vent", "vents extra pressure"),
+      RECIPE("Pickle Rickey Riot", ["ice", "pickle", "lime", "lemon", "mint", "cola", "cherry", "cream", "grape"], "stun", "stuns Cosmos"),
     ],
   },
   {
-    title: "Round 3 · THE MELTDOWN DUEL", target: 6, startPressure: 40, rise: 2.35,
-    cosmosInterval: 11.5, shuffleShelf: true, hideAfter: 6,
-    intro: "FINAL DUEL! The recipe fades after a few seconds, memorize it, Finnegan! HA HA HA!",
+    title: "Round 3 · THE MELTDOWN DUEL", target: 4, startPressure: 40, rise: 1.5,
+    cosmosInterval: 22, shuffleShelf: true, hideAfter: 12,
+    intro: "FINAL DUEL! The LONGEST recipes, ice at both ends, and the recipe fades after a few seconds. Memorize it, Finnegan! HA HA HA!",
     recipes: [
-      RECIPE("Rainbow Meltdown", ["lemon", "grape", "mint", "strawberry"], "mega", "big vent + stuns Cosmos"),
-      RECIPE("Eclipse Prime", ["grape", "cream", "cola", "mint"], "stun", "stuns Cosmos"),
-      RECIPE("Berry Blackout Deluxe", ["strawberry", "grape", "cola", "cream"], "steal", "spills Cosmos's brew"),
-      RECIPE("Minty Comet Rush", ["mint", "lemon", "cream", "strawberry"], "points", "+150 points"),
-      RECIPE("Festival Sunrise Supreme", ["strawberry", "lemon", "mint", "grape"], "vent", "vents extra pressure"),
-      RECIPE("Nebula Nectar", ["grape", "mint", "cream", "lemon"]),
-      RECIPE("Solar Flare", ["lemon", "strawberry", "mint", "cola"]),
+      RECIPE("Rainbow Meltdown", ["ice", "lemon", "grape", "mint", "strawberry", "lime", "cherry", "coconut", "vanilla", "cola", "cream", "ice"], "mega", "big vent + stuns Cosmos"),
+      RECIPE("Eclipse Prime", ["ice", "grape", "cream", "cola", "mint", "vanilla", "cherry", "coconut", "lime", "strawberry", "lemon"], "stun", "stuns Cosmos"),
+      RECIPE("Berry Blackout Deluxe", ["ice", "strawberry", "grape", "cola", "cream", "cherry", "acv", "lemon", "lime", "vanilla", "coconut", "ice"], "steal", "spills Cosmos's brew"),
+      RECIPE("Minty Comet Rush", ["ice", "mint", "lemon", "cream", "strawberry", "lime", "coconut", "vanilla", "cherry", "grape", "cola"], "points", "+150 points"),
+      RECIPE("Festival Sunrise Supreme", ["ice", "strawberry", "lemon", "mint", "grape", "lime", "cherry", "vanilla", "coconut", "cream", "acv", "ice"], "vent", "vents extra pressure"),
+      RECIPE("Nebula Nectar Prime", ["ice", "grape", "mint", "cream", "lemon", "coconut", "lime", "cherry", "vanilla", "strawberry", "cola"]),
+      RECIPE("Solar Flare Meltdown", ["ice", "lemon", "strawberry", "mint", "cola", "lime", "acv", "cherry", "grape", "cream", "pickle", "ice"]),
+      RECIPE("Pickle Cosmos Special", ["ice", "pickle", "lime", "lemon", "mint", "cola", "cherry", "coconut", "vanilla", "cream", "grape", "ice"], "mega", "big vent + stuns Cosmos"),
     ],
   },
 ];
@@ -1874,13 +1963,31 @@ function resizeStage() {
 }
 function buildStageTanks(count) {
   if (!STAGE.ready) return;
-  while (STAGE.tankGroup.children.length) STAGE.tankGroup.remove(STAGE.tankGroup.children[0]);
+  while (STAGE.tankGroup.children.length) {
+    const old = STAGE.tankGroup.children[0];
+    STAGE.tankGroup.remove(old);
+    old.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) o.material.dispose();
+    });
+  }
   STAGE.tanks = [];
   const brass = new THREE.MeshStandardMaterial({ color: 0xc98a1b, roughness: 0.32, metalness: 0.9 });
+  // long recipes get two staggered rows of tanks: first half of the
+  // recipe in front, second half raised behind it
+  const rows = count > 6 ? 2 : 1;
+  const perRow = Math.ceil(count / rows);
+  const spacing = Math.min(2.45, 11.8 / perRow);
+  const scale = Math.min(1, spacing / 2.45);
   for (let i = 0; i < count; i++) {
+    const row = Math.floor(i / perRow);
+    const col = i % perRow;
+    const rowCount = row === 0 ? perRow : count - perRow;
     const g = new THREE.Group();
-    g.position.x = (i - (count - 1) / 2) * 2.45;
-    g.position.y = -1.5;
+    const baseX = (col - (rowCount - 1) / 2) * spacing;
+    const baseY = row ? -0.5 : -1.5;
+    g.position.set(baseX, baseY, row ? -1.8 : 0);
+    g.scale.setScalar(scale);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.14, 0.34, 30), brass);
     base.position.y = 0.17; g.add(base);
     const liquidGeo = new THREE.CylinderGeometry(0.74, 0.8, 2.35, 26);
@@ -1903,7 +2010,7 @@ function buildStageTanks(count) {
       new THREE.MeshBasicMaterial({ color: 0xe0218a, transparent: true, opacity: 0.95 }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; ring.visible = false; g.add(ring);
     STAGE.tankGroup.add(g);
-    STAGE.tanks.push({ group: g, liquid, ring, fill: 0.03, targetFill: 0.03, wobble: 0, baseY: -1.5 });
+    STAGE.tanks.push({ group: g, liquid, ring, fill: 0.03, targetFill: 0.03, wobble: 0, baseX, baseY, scale });
   }
   resizeStage();
 }
@@ -1952,7 +2059,7 @@ function spawnBurst(x, y, z, colorHex, count, speed, up) {
 function eruptTank(i, colorHex, power) {
   if (!STAGE.ready || !STAGE.tanks[i]) return;
   const p = STAGE.tanks[i].group.position;
-  spawnBurst(p.x, p.y + 3.35, p.z, colorHex, Math.round(70 * power), 1.5 * power, 5.2 * power);
+  spawnBurst(p.x, p.y + 3.35 * (STAGE.tanks[i].scale || 1), p.z, colorHex, Math.round(70 * power), 1.5 * power, 5.2 * power);
   STAGE.flash = Math.min(1, STAGE.flash + 0.55 * power);
   if (!REDUCED_MOTION) STAGE.shake = Math.min(0.55, STAGE.shake + 0.22 * power);
 }
@@ -2007,7 +2114,7 @@ function stageLoop(now) {
     tank.fill += (tank.targetFill - tank.fill) * Math.min(1, dt * 7);
     tank.liquid.scale.y = Math.max(0.03, tank.fill);
     const shudder = pressure > 72 && !REDUCED_MOTION ? (pressure - 72) / 28 * 0.035 : 0;
-    tank.group.position.x = (i - (STAGE.tanks.length - 1) / 2) * 2.45 +
+    tank.group.position.x = (tank.baseX || 0) +
       (Math.random() - 0.5) * shudder + (tank.wobble > 0 ? Math.sin(t * 34 + i) * 0.07 * tank.wobble : 0);
     tank.wobble = Math.max(0, tank.wobble - dt * 1.6);
     const lift = l1 && l1.selected === i && !l1.roundDone ? 0.22 : 0;
@@ -2161,8 +2268,6 @@ function scorePop(text, xPct, color) {
 }
 function addScore(n) {
   l1.score = Math.max(0, l1.score + n);
-  const el = $("#scoreVal");
-  if (el) el.textContent = "★ " + l1.score;
 }
 function explodeFX(kind, word, big) {
   const stage = $("#duelStage"), flash = $("#duelFlash");
@@ -2286,7 +2391,7 @@ function tickDuel(dt, now) {
   const active = !l1.roundDone && !l1.inputLock && !document.hidden;
   if (active) {
     // a ? phase breathes a little slower so the clue can be read
-    l1.pressure = Math.min(100, l1.pressure + r.rise * (l1.recipe && l1.recipe.mystery ? 0.72 : 1) * dt);
+    l1.pressure = Math.min(100, l1.pressure + r.rise * (l1.recipe && l1.recipe.mystery ? 0.65 : 1) * dt);
     if (l1.pressure >= 100) meltdown();
     PRESSURE_LINES.forEach(([mark, who, text, voice]) => {
       if (l1.pressure >= mark && !l1.warned[mark]) {
@@ -2372,9 +2477,11 @@ function initLevel1() {
     brews: 0, cosmosBrews: 0, cosmosProgress: 0, stun: 0, wasStunned: false,
     pressure: 28, recipe: null, stepIdx: 0, tapsDone: 0,
     brewsSinceMystery: 0, mysteryCount: 0, lastMysteryName: "", taughtMultiTap: false,
-    shelf: FLAVORS.map(f => f.id),
+    shelf: ALL_INGREDIENTS.map(f => f.id),
     roundDone: false, inputLock: false, warned: {}, banterAt: Date.now() + 9000,
   };
+  setCoinDisplay(l1.coins);
+  syncEmbeddedCoinBar();
   $("#gameHud").classList.add("hidden");
   $("#gameMsg").classList.add("hidden");
   $("#gameObjective").classList.add("hidden");
@@ -2421,25 +2528,24 @@ function initLevel1() {
       </div>
     </div>
     <div class="recipe-card" id="recipeCard">
-      <div>
-        <div class="recipe-name" id="recipeName">Brew!</div>
-        <div class="recipe-sub" id="recipeSub"></div>
+      <div class="recipe-head">
+        <div class="recipe-title">
+          <div class="recipe-name" id="recipeName">Brew!</div>
+          <div class="recipe-sub" id="recipeSub"></div>
+        </div>
+        <button type="button" class="restart-btn" id="restartRoundBtn" aria-label="Restart round" title="Restart round">↻</button>
       </div>
       <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
-      <div class="recipe-side">
-        <span class="coin-counter" id="coinCounter" role="status" aria-label="Coins: 100"><span class="coin-disc" aria-hidden="true">★</span><span id="coinVal">100</span></span>
-        <span class="score-chip" id="scoreVal">★ 0</span>
-        <button type="button" class="btn small" id="restartRoundBtn" aria-label="Restart round">↻</button>
-      </div>
     </div>
     <div class="special-chips hidden" id="specialChips" aria-label="Special combos unlocked"></div>
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
-    <p class="battle-help">Tap each ingredient <b>×2</b> in recipe order (thick pours <b>×3</b>, watch the pips), fast, pressure never stops.
-      Every few brews a <b>❓ ? PHASE</b> pops surprise add-ins onto the shelf: read the clue, build it right, reveal a Dirty Soda… or stranger.
-      Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Keys 1 to 9 work too.
+    <p class="battle-help">Really long recipes, <b>7 to 12 ingredients</b>: ice first, lime and the pink specialty shelf in almost every brew.
+      Tap each ingredient <b>×2</b> in recipe order (thick pours <b>×3</b>): the ring around each recipe circle has one segment per tap, turning gold as you pour. Fast, pressure never stops.
+      Every few brews a <b>❓ ? PHASE</b> hides a long mystery mix: read the clue, build it right, reveal it.
+      Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Keys 1 to 9 and Q W E R work too.
       <b>Win a round to earn coins</b> into your purse.</p>`;
   initStage($("#stageCanvas"));
-  buildStageTanks(4);
+  buildStageTanks(8);
   const finnFace = $("#face-finn"), cosmosFace = $("#face-cosmos");
   finnFace.addEventListener("click", peekHint);
   cosmosFace.addEventListener("click", tauntCosmos);
@@ -2493,10 +2599,10 @@ function startL1Round(roundIdx) {
 function nextRecipe(first) {
   const r = L1_ROUNDS[l1.round];
   // every third brew is a ? phase: a mystery mix built from a clue,
-  // with surprise add-ins popped onto the shelf
+  // with a long mystery mix hidden behind a clue
   const wantMystery = !first && l1.brewsSinceMystery >= 2;
   if (wantMystery) {
-    let pool = MYSTERY_RECIPES.filter(m => l1.round >= 2 || m.seq.length <= 3);
+    let pool = MYSTERY_RECIPES.filter(m => m.seq.length <= 8 + l1.round);
     if (pool.length > 1) pool = pool.filter(m => m.name !== l1.lastMysteryName);
     const m = pool[Math.floor(Math.random() * pool.length)];
     l1.recipe = Object.assign({}, m, { mystery: true, revealed: false });
@@ -2514,14 +2620,12 @@ function nextRecipe(first) {
   l1.recipeStart = Date.now();
   l1.recipeHidden = false;
   l1.hideTimer = r.hideAfter || 0;
-  if (l1.recipe.mystery) {
-    // base shelf + the add-ins the mix needs + random decoy add-ins, 9 options
-    const needed = l1.recipe.seq.filter(isAddin);
-    const decoys = shuffled(ADDINS.map(f => f.id).filter(id => !needed.includes(id)));
-    const extras = needed.concat(decoys).slice(0, 3);
-    l1.shelf = shuffled(FLAVORS.map(f => f.id).concat(extras));
-  } else if (r.shuffleShelf) l1.shelf = shuffled(FLAVORS.map(f => f.id));
-  else l1.shelf = FLAVORS.map(f => f.id); // add-ins pop back off after a ? phase
+  // the whole shelf, all 13 ingredients, every recipe: lime, ice and
+  // the specialty shelf are regulars now, not ?-phase surprises
+  if (l1.recipe.mystery || r.shuffleShelf) l1.shelf = shuffled(ALL_INGREDIENTS.map(f => f.id));
+  else l1.shelf = ALL_INGREDIENTS.map(f => f.id);
+  if (!STAGE.ready || STAGE.tanks.length !== l1.recipe.seq.length)
+    buildStageTanks(l1.recipe.seq.length); // one tank per ingredient, however long
   renderRecipe();
   renderShelf();
   updateSlots();
@@ -2531,7 +2635,7 @@ function nextRecipe(first) {
       impactWord("? PHASE!", "mystery");
       sfx.hiss();
       emote("cosmos", "shock", "?", "cool", "AH AH! A ? PHASE! Read the clue, build it right!", "ah", 2400);
-      later(() => emote("finn", "taunt", "★", "hot", "Could be a Dirty Soda… YA YA, deduce it!", "ya", 2000), 1700);
+      later(() => emote("finn", "taunt", "★", "hot", "A long one, ice first… YA YA, deduce it!", "ya", 2000), 1700);
     }, 650);
   } else if (!first && r.shuffleShelf && Math.random() < 0.55) {
     emote("cosmos", "smug", "✦", "cool", "HEH HEH! Shelf scrambled!", "heh", 1400);
@@ -2544,32 +2648,47 @@ function renderRecipe() {
     $("#recipeName").textContent = "❓ ??? Mystery Mix";
     $("#recipeSub").innerHTML =
       `<span class="mystery-clue">Clue: ${rec.clue}</span><br>` +
-      r.title + " · first to " + r.target + " brews · build it right to reveal it!";
+      r.title + " · " + rec.seq.length + " ingredients · first to " + r.target + " brews · build it right to reveal it!";
     return;
   }
   $("#recipeName").textContent = (rec.mystery ? "❓ " : "🧪 ") + rec.name + (rec.mystery ? ", revealed!" : "");
-  $("#recipeSub").innerHTML = r.title + " · first to " + r.target + " brews" +
+  $("#recipeSub").innerHTML = r.title + " · " + rec.seq.length + " ingredients · first to " + r.target + " brews" +
     (rec.effect ? ` · <span class="special-tag">✦ SPECIAL: ${rec.effectText}</span>` : "");
 }
+/* Segmented tap ring for a circle: one arc per required tap, gaps
+   between arcs, poured taps turn gold. Returned as the --ring
+   conic-gradient the slot rim mask paints. */
+function tapRing(taps, done, color) {
+  const gap = taps > 1 ? 16 : 0, step = 360 / taps, parts = [];
+  for (let i = 0; i < taps; i++) {
+    const a = i * step + gap / 2, b = (i + 1) * step - gap / 2;
+    parts.push((i < done ? "#ffd23d" : color) + " " + a + "deg " + b + "deg",
+      "transparent " + b + "deg " + ((i + 1) * step + gap / 2) + "deg");
+  }
+  return "conic-gradient(from -90deg," + parts.join(",") + ")";
+}
+/* readable name ink on a flat ingredient color */
+function inkFor(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const lum = 0.2126 * lin(n >> 16 & 255) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255);
+  return lum > 0.22 ? "#14202b" : "#fff";
+}
 function renderShelf() {
-  const used = l1.recipe.seq.slice(0, l1.stepIdx);
-  const current = l1.recipe.seq[l1.stepIdx];
-  $("#ingredients").innerHTML = l1.shelf.map((id, i) => {
+  const seq = l1.recipe.seq;
+  const current = seq[l1.stepIdx];
+  $("#ingredients").innerHTML = l1.shelf.map(id => {
     const f = flavorById(id);
-    const letter = f.short || f.name[0];
     const taps = tapsFor(id);
-    const done = used.includes(id) ? taps : (id === current ? l1.tapsDone : 0);
-    const pips = Array.from({ length: taps }, (_, k) =>
-      `<span class="pip ${k < done ? "on" : ""}"></span>`).join("");
-    return `<button type="button" class="ingredient ${used.includes(id) ? "used" : ""} ${isAddin(id) ? "addin" : ""}"
-        data-ing="${id}" ${isAddin(id) ? `style="animation-delay:${(i % 5) * 70}ms"` : ""}
-        aria-label="${f.name}, tap ${taps} times${isAddin(id) ? ", surprise add-in" : ""}${used.includes(id) ? ", already added" : done ? `, ${done} of ${taps} taps done` : ""}">
-      ${isAddin(id) ? `<span class="new-tag">✦ NEW!</span>` : ""}
-      <span class="tap-badge" aria-hidden="true">×${taps}</span>
-      <span class="ing-key">${i + 1}</span>
-      <span class="orb" style="background-color:${f.color}">${letter}</span>
+    // long recipes can call for an ingredient twice (ice at both ends):
+    // it only grays out once every appearance is brewed in
+    const usedUp = seq.slice(0, l1.stepIdx).includes(id) && !seq.slice(l1.stepIdx).includes(id);
+    const neededAgain = seq.slice(0, l1.stepIdx).includes(id) && seq.slice(l1.stepIdx).includes(id);
+    const done = id === current ? l1.tapsDone : (usedUp ? taps : 0);
+    return `<button type="button" class="ingredient ${usedUp ? "used" : ""}"
+        data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
+        aria-label="${f.name}, tap ${taps} times${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
       <span class="ing-name ${f.name.length > 12 ? "long-name" : ""}">${f.name}</span>
-      <span class="dose-pips" aria-hidden="true">${pips}</span>
     </button>`;
   }).join("");
   $$("#ingredients [data-ing]").forEach(b =>
@@ -2577,31 +2696,36 @@ function renderShelf() {
 }
 function updateSlots() {
   const rec = l1.recipe;
+  const slotsEl = $("#seqSlots");
+  slotsEl.classList.toggle("many", rec.seq.length > 6);
+  slotsEl.classList.toggle("xmany", rec.seq.length > 9);
   $("#seqSlots").innerHTML = rec.seq.map((id, i) => {
     const f = flavorById(id);
     const letter = f.short || f.name[0];
     const taps = tapsFor(id);
+    const slotFont = letter.length > 2 ? "font-size:.6rem;" : "";
     if (i < l1.stepIdx)
-      return `<span class="seq-slot filled" style="background:${f.color}" title="${f.name}">${letter}<span class="slot-taps">✓</span></span>`;
-    const badge = `<span class="slot-taps">×${taps}</span>`;
+      return `<span class="seq-slot filled" style="background:${f.color};--ring:${tapRing(taps, taps, f.color)};${slotFont}" title="${f.name}, poured">${letter}</span>`;
     if (rec.mystery || l1.recipeHidden) {
       // mystery slots stay "?" until that flavor is fully tapped in;
-      // a partial pour fills purple so the color doesn't leak the answer
+      // a partial pour fills purple so the color doesn't leak the answer,
+      // but the ring segments still show how many taps it needs
       const partial = i === l1.stepIdx && l1.tapsDone > 0;
       const pct = Math.round(l1.tapsDone / taps * 100);
+      const ring = tapRing(taps, i === l1.stepIdx ? l1.tapsDone : 0, "#c4b5fd");
       return `<span class="seq-slot hidden-slot ${i === l1.stepIdx ? "next" : ""}"
-        ${partial ? `style="background:linear-gradient(to top,#7c3aed ${pct}%,#3a2f73 ${pct}%);color:#fff"` : ""}
-        title="${rec.mystery ? "Mystery ingredient" : "Memorized ingredient"}, tap ${taps} times">?${badge}</span>`;
+        style="--ring:${ring}${partial ? `;background:linear-gradient(to top,#7c3aed ${pct}%,#3a2f73 ${pct}%);color:#fff` : ""}"
+        title="${rec.mystery ? "Mystery ingredient" : "Memorized ingredient"}, tap ${taps} times">?</span>`;
     }
     if (i === l1.stepIdx && l1.tapsDone > 0) {
       const pct = Math.round(l1.tapsDone / taps * 100);
       return `<span class="seq-slot next"
-        style="border-color:${f.color};color:var(--ink);background:linear-gradient(to top,${f.color} ${pct}%,var(--card2) ${pct}%)"
-        title="${f.name}, ${l1.tapsDone} of ${taps} taps">${letter}${badge}</span>`;
+        style="--ring:${tapRing(taps, l1.tapsDone, f.color)};color:var(--ink);${slotFont}background:linear-gradient(to top,${f.color} ${pct}%,var(--card2) ${pct}%)"
+        title="${f.name}, ${l1.tapsDone} of ${taps} taps">${letter}</span>`;
     }
     return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}"
-      style="border-color:${f.color};color:${f.color}" title="${f.name}, tap ${taps} times">${letter}${badge}</span>`;
-  }).join('<span aria-hidden="true" style="font-weight:800;color:var(--muted)">→</span>');
+      style="--ring:${tapRing(taps, 0, f.color)};color:${f.color};${slotFont}" title="${f.name}, tap ${taps} times">${letter}</span>`;
+  }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
 }
 function pickIngredient(id, btn) {
   if (!l1 || l1.exited || l1.roundDone || l1.inputLock) return;
@@ -2617,8 +2741,6 @@ function pickIngredient(id, btn) {
     sfx.splash(l1.tapsDone);
     if (btn) {
       btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
-      btn.querySelectorAll(".dose-pips .pip").forEach((pip, k) =>
-        pip.classList.toggle("on", k < l1.tapsDone));
       btn.setAttribute("aria-label",
         `${flavorById(id).name}, ${l1.tapsDone} of ${needed} taps done, tap again`);
     }
@@ -2627,7 +2749,7 @@ function pickIngredient(id, btn) {
     syncStageTanks();
     if (STAGE.ready && STAGE.tanks[l1.stepIdx]) {
       const p = STAGE.tanks[l1.stepIdx].group.position;
-      spawnBurst(p.x, 2.2, 0, l1.recipe.mystery ? "#a78bfa" : flavorById(id).color, 16, 0.55, 2.4);
+      spawnBurst(p.x, p.y + 2.2, p.z, l1.recipe.mystery ? "#a78bfa" : flavorById(id).color, 16, 0.55, 2.4);
     }
     if (!l1.taughtMultiTap) {
       l1.taughtMultiTap = true;
@@ -2646,15 +2768,16 @@ function pickIngredient(id, btn) {
   addScore(pts);
   updateCombo(true);
   if (btn) {
-    btn.classList.add("used", "pop");
-    btn.querySelectorAll(".dose-pips .pip").forEach(pip => pip.classList.add("on"));
+    btn.classList.add("pop");
+    // ice bookends a long recipe: stay lit if it is needed again later
+    if (!l1.recipe.seq.slice(l1.stepIdx).includes(id)) btn.classList.add("used");
   }
   updateSlots();
   syncStageTanks();
   sfx.pop();
   if (STAGE.ready && STAGE.tanks[l1.stepIdx - 1]) {
     const p = STAGE.tanks[l1.stepIdx - 1].group.position;
-    spawnBurst(p.x, 2.2, 0, flavorById(id).color, 30, 0.7, 3.0);
+    spawnBurst(p.x, p.y + 2.2, p.z, flavorById(id).color, 30, 0.7, 3.0);
   }
   if (l1.combo > 0 && l1.combo % 8 === 0) fizzFrenzy();
   else if (l1.combo === 5 || l1.combo === 12 || l1.combo === 20) {
@@ -2705,8 +2828,8 @@ function completeRecipe() {
   l1.brews++;
   l1.totalBrews++;
   const elapsed = (Date.now() - l1.recipeStart) / 1000;
-  const speedBonus = Math.max(0, Math.round(70 - elapsed * 4.5));
-  let pts = (100 + speedBonus) * comboMult();
+  const speedBonus = Math.max(0, Math.round(rec.seq.length * 16 - elapsed * 4));
+  let pts = (60 + rec.seq.length * 30 + speedBonus) * comboMult();
   const isMystery = !!rec.mystery;
   if (isMystery) { rec.revealed = true; renderRecipe(); pts += 200; }
   else l1.brewsSinceMystery++;
@@ -2717,7 +2840,7 @@ function completeRecipe() {
     pts += 50;
     if (l1.perfectStreak >= 2) addSpecial("Perfect Streak");
   } else l1.perfectStreak = 0;
-  addPressure(-11);
+  addPressure(-(6 + rec.seq.length)); // longer brew, bigger vent
   // special recipe effects
   let effectNote = "";
   if (rec.effect === "vent") { addPressure(-8); effectNote = "Extra vented!"; }
@@ -2869,8 +2992,9 @@ function tauntCosmos() {
 }
 document.addEventListener("keydown", e => {
   if (!l1 || $("#view-game").classList.contains("hidden") || currentLevel !== 1) return;
-  if (/^[1-9]$/.test(e.key)) {
-    const id = l1.shelf[Number(e.key) - 1];
+  const shelfIdx = SHELF_KEYS.indexOf(e.key.toLowerCase());
+  if (shelfIdx >= 0) {
+    const id = l1.shelf[shelfIdx];
     const btn = document.querySelector(`#ingredients [data-ing="${id}"]`);
     if (id) pickIngredient(id, btn);
   } else if (e.key === "t" || e.key === "T") tauntCosmos();
