@@ -485,6 +485,7 @@ p.fp-balance{display:flex;margin:6px 0}
 @media (prefers-reduced-motion:reduce){.toy-stage-card,.toy-flash,.toy-ring,.toy-particle,.toy-burst-word,.toy-stage-toy{animation:none!important}.toy-particle,.toy-ring,.toy-flash{display:none}}
 
 .profile-title{font-weight:700;color:var(--accent,#7c3aed)}
+.profile-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}.profile-title-row label{font-weight:700}.profile-title-select{font-weight:700;color:var(--accent,#7c3aed);max-width:100%}
 .fp-toast{min-height:1.4em;font-weight:700;color:var(--text)}
 #free-play-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
 #free-play-overlay[hidden]{display:none}
@@ -2639,6 +2640,8 @@ function shopBuy(p,kind,id){p=shopNormalize(p||{});var it=shopItem(kind,id);if(!
 function shopWriteBoosts(p){try{localStorage.setItem(SHOP_BOOSTS_KEY,JSON.stringify(shopNormalize(p||{}).shopBoosts))}catch(e){}}
 function shopReadBoosts(p){p=shopNormalize(p||{});try{var raw=localStorage.getItem(SHOP_BOOSTS_KEY);if(raw){var b=JSON.parse(raw)||{};Object.keys(SHOP_BOOSTS).forEach(function(k){if(typeof b[k]!=='undefined')p.shopBoosts[k]=Math.max(0,Math.floor(Number(b[k])||0))})}}catch(e){}return p.shopBoosts}
 function shopTitleLabel(p){p=shopNormalize(p||{});return p.equippedTitle?titleLabelById(p.equippedTitle):''}
+function availableTitles(p){p=shopNormalize(p||{});var seen={},rows=[];coinTitlesUnlocked(p).forEach(function(x){seen[x.id]=1;rows.push({id:x.id,label:x.label})});p.shopTitles.forEach(function(id){if(!seen[id]&&titleLabelById(id)){seen[id]=1;rows.push({id:id,label:titleLabelById(id)})}});return rows}
+function profileTitleHtml(p){p=shopNormalize(p||{});var rows=availableTitles(p);if(rows.length>1){return '<div class="profile-title-row"><label for="profile-title-select">Title</label><select class="profile-title-select" id="profile-title-select" data-profile-title-select aria-label="Choose your profile title"><option value=""'+(!p.equippedTitle?' selected':'')+'>No title</option>'+rows.map(function(r){return '<option value="'+r.id+'"'+(p.equippedTitle===r.id?' selected':'')+'>'+r.label+'</option>'}).join('')+'</select></div>'}return p.equippedTitle?'<div class="profile-title">'+titleLabelById(p.equippedTitle)+'</div>':''}
 function coinShopHtml(p){p=shopNormalize(p||{});var bal=fpCoinsBalance(p);
  function btn(kind,id,price,owned,label){return owned?'<button class="btn" type="button" disabled>'+(label||'Owned')+'</button>':'<button class="btn" type="button" data-shop-buy="'+kind+':'+id+'"'+(bal<price?' disabled title="Not enough coins"':'')+'>Buy '+price+'</button>'}
  var costumes=(typeof DAVY_VERSIONS!=='undefined'?Object.keys(DAVY_VERSIONS):[]).filter(function(id){return DAVY_VERSIONS[id].unlockLevel>0}).map(function(id){var v=DAVY_VERSIONS[id],owned=p.shopOwnedCostumes.indexOf(id)>=0,price=shopCostumePrice(id);return '<li class="shop-row"><div class="shop-main"><h4>'+String(v.label)+'</h4><p class="muted">Level '+v.unlockLevel+' or buy early</p>'+(owned?'<button class="btn" type="button" data-shop-wear="'+id+'">Wear</button>':btn('costume',id,price,false))+'</div></li>'}).join('');
@@ -5320,7 +5323,7 @@ function renderProfileCard(st,badges){
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
     +scoreBasisHtml()
-    +(!viewingOther&&typeof prefs!=='undefined'&&shopTitleLabel(prefs)?'<div class="profile-title">'+esc(shopTitleLabel(prefs))+'</div>':'')+(viewingOther?'':fpCoinsHtml(typeof prefs!=='undefined'?prefs:null))
+    +(viewingOther||typeof prefs==='undefined'?'':profileTitleHtml(prefs))+(viewingOther?'':fpCoinsHtml(typeof prefs!=='undefined'?prefs:null))
     +(viewingOther?'':'<p class="profile-edit-row"><button class="btn" type="button" data-edit-profile aria-controls="profile-recovery"><span class="ms" aria-hidden="true">edit</span> Edit profile</button></p>')
     +'</details>':'')
     +(subtileShown('davy')?davyHtml:'')
@@ -5470,6 +5473,11 @@ if(typeof document!=='undefined'&&document.addEventListener){
     var wear=t.closest('[data-shop-wear]');if(wear){prefs.mascotVersion=wear.getAttribute('data-shop-wear');savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard();return}
     if(t.closest('[data-free-play-open]')){shopReadBoosts(prefs);shopWriteBoosts(prefs);freePlayOpen();return}
     if(t.closest('[data-free-play-close]')){freePlayClose();return}
+  });
+  document.addEventListener('change',function(ev){
+    var sel=ev.target&&ev.target.closest?ev.target.closest('[data-profile-title-select]'):null;if(!sel)return;
+    var _tid=sel.value||'';if(_tid&&!titleUnlocked(prefs,_tid))return;
+    prefs.equippedTitle=_tid;savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard();var _ns=document.querySelector('[data-profile-title-select]');if(_ns)_ns.focus();
   });
   document.addEventListener('keydown',function(ev){
     if(ev.key!=='Escape')return;
