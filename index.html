@@ -99,6 +99,17 @@ border-radius:9999px;font:inherit;font-size:14px;font-weight:500;letter-spacing:
 .filterwrap .ms{font-size:22px;color:var(--dim)}
 .filterwrap[data-active=true] .ms{color:var(--steel);font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
 .filterwrap[data-active=true] select{border-color:var(--steel)}
+.sortwrap{position:relative;display:inline-flex;flex:none}
+#tabs-sort{width:44px;height:44px;min-width:44px;min-height:44px}
+#tabs-sort[data-active=true]{border-color:var(--steel);color:var(--steel)}
+#tabs-sort[data-active=true] .ms{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24}
+.sortmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:176px;max-width:calc(100vw - 32px);background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:6px;box-shadow:var(--shadow)}
+.sortmenu[hidden]{display:none}
+.sortmenu button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;background:transparent;border:0;border-radius:10px;padding:0 12px;color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer;white-space:nowrap}
+.sortmenu button:hover,.sortmenu button:focus-visible{background:var(--surface-2);outline:none}
+.sortmenu button .ms{font-size:20px;visibility:hidden;color:var(--steel)}
+.sortmenu button[aria-checked=true]{font-weight:700}
+.sortmenu button[aria-checked=true] .ms{visibility:visible}
 #signin-chip{border:0;color:var(--dim);display:inline-flex;align-items:center;justify-content:center}.topactions .btn{background:transparent;border-color:transparent;box-shadow:none;padding:0;min-width:48px;min-height:48px;width:48px;height:48px;border-radius:9999px}.topactions .btn:hover{background:color-mix(in srgb,var(--text) 8%,transparent);border-color:transparent;box-shadow:none}.topactions{display:flex;gap:4px;align-items:center;justify-content:center;flex:none}
 header.topbar{align-items:center}
 .tabs{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;align-items:center;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:thin}
@@ -1149,7 +1160,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <div class="my-catalogs-body" id="my-catalogs-body">
     <section class="catalog-subtile" aria-label="Choose a catalog">
   <nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
-  <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" style="font-size:12px;padding:0 12px;min-height:40px;border-radius:9999px;white-space:nowrap" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show All</button><select id="tabs-sort" aria-label="Sort lists" style="border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="default">Sort</option><option value="az">A-Z</option><option value="za">Z-A</option><option value="most">High to Low</option><option value="least">Low to High</option></select><select id="domains-btn" aria-label="Domains" style="max-width:110px;border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="all">Catalogs</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
+  <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" style="font-size:12px;padding:0 12px;min-height:40px;border-radius:9999px;white-space:nowrap" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show All</button><span class="sortwrap"><button class="btn iconbtn" id="tabs-sort" type="button" data-active="false" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-sort-menu" aria-label="Sort lists" title="Sort lists"><span class="ms" aria-hidden="true">sort</span></button><span class="sortmenu" id="tabs-sort-menu" role="menu" aria-label="Sort lists" hidden><button type="button" role="menuitemradio" aria-checked="true" data-sort="default"><span class="ms" aria-hidden="true">check</span>Default</button><button type="button" role="menuitemradio" aria-checked="false" data-sort="az"><span class="ms" aria-hidden="true">check</span>A-Z</button><button type="button" role="menuitemradio" aria-checked="false" data-sort="za"><span class="ms" aria-hidden="true">check</span>Z-A</button><button type="button" role="menuitemradio" aria-checked="false" data-sort="most"><span class="ms" aria-hidden="true">check</span>High to Low</button><button type="button" role="menuitemradio" aria-checked="false" data-sort="least"><span class="ms" aria-hidden="true">check</span>Low to High</button></span></span><select id="domains-btn" aria-label="Domains" style="max-width:110px;border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="all">Catalogs</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
     </section>
     <section class="catalog-subtile" aria-label="Selected catalog">
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
@@ -8274,15 +8285,61 @@ var _db=document.getElementById('domains-btn');domains.forEach(function(d){var o
   this.setAttribute('aria-expanded',String(open));
   this.innerHTML=open?'<span class="ms" aria-hidden="true">expand_less</span> Show fewer lists':'<span class="ms" aria-hidden="true">expand_more</span> Show All';
 });
-var _ts=document.getElementById('tabs-sort');
-if(_ts){
-  _ts.value=prefs.listSort||'default';
-  _ts.addEventListener('change',function(){
-    prefs.listSort=this.value||'default';
+var _ts=document.getElementById('tabs-sort'),_tsMenu=document.getElementById('tabs-sort-menu');
+function syncSortMenu(){
+  if(!_ts||!_tsMenu||!_tsMenu.querySelectorAll)return;
+  var value=prefs.listSort||'default',label='Default';
+  Array.prototype.forEach.call(_tsMenu.querySelectorAll('[data-sort]'),function(item){
+    var selected=item.dataset.sort===value;
+    item.setAttribute('aria-checked',String(selected));
+    if(selected)label=item.textContent.trim();
+  });
+  if(_ts.dataset)_ts.dataset.active=String(value!=='default');
+  _ts.setAttribute('aria-label','Sort lists, current: '+label);
+  _ts.title='Sort lists: '+label;
+}
+window.syncSortMenu=syncSortMenu;
+if(_ts&&_tsMenu&&_ts.addEventListener&&_tsMenu.addEventListener){
+  syncSortMenu();
+  var closeSortMenu=function(focusButton){
+    _tsMenu.hidden=true;
+    _ts.setAttribute('aria-expanded','false');
+    if(focusButton)_ts.focus();
+  };
+  _ts.addEventListener('click',function(){
+    var open=_tsMenu.hidden;
+    _tsMenu.hidden=!open;
+    _ts.setAttribute('aria-expanded',String(open));
+    if(open){
+      var selected=_tsMenu.querySelector('[aria-checked="true"]')||_tsMenu.querySelector('[data-sort]');
+      if(selected)selected.focus();
+    }
+  });
+  _tsMenu.addEventListener('click',function(ev){
+    var item=ev.target.closest('[data-sort]');if(!item)return;
+    prefs.listSort=item.dataset.sort||'default';
     savePrefs();
     if(window.pushPrivate)pushPrivate();
+    syncSortMenu();
+    closeSortMenu(true);
     var tabs=document.getElementById('tabs');if(tabs)tabs.scrollLeft=0;
     render();
+  });
+  _tsMenu.addEventListener('keydown',function(ev){
+    var items=Array.prototype.slice.call(_tsMenu.querySelectorAll('[data-sort]'));
+    var index=items.indexOf(document.activeElement);
+    if(ev.key==='Escape'){ev.preventDefault();closeSortMenu(true)}
+    else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
+      ev.preventDefault();
+      var next=ev.key==='ArrowDown'?(index+1)%items.length:(index-1+items.length)%items.length;
+      items[next].focus();
+    }
+    else if(ev.key==='Home'){ev.preventDefault();items[0].focus()}
+    else if(ev.key==='End'){ev.preventDefault();items[items.length-1].focus()}
+    else if(ev.key==='Tab'){closeSortMenu(false)}
+  });
+  if(document.addEventListener)document.addEventListener('click',function(ev){
+    if(!_tsMenu.hidden&&ev.target.closest&&!ev.target.closest('.sortwrap'))closeSortMenu(false);
   });
 }
 
@@ -8638,7 +8695,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
              (progress/profile/custom lists) = legacy profile, keep defaults.
              An empty account row stays at zero lists for onboarding. */
           prefs.enabledCatalogs=initialEnabledCatalogs(prefs.enabledCatalogs,
-            Object.keys(d.progress||{}).some(function(k){return d.progress[k]})||!!(d.profile&&d.profile.name)||(Array.isArray(d.customLists)&&d.customLists.length>0));prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();if(typeof syncOnboardingOption==='function')syncOnboardingOption();applyMyCatalogsPref();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
+            Object.keys(d.progress||{}).some(function(k){return d.progress[k]})||!!(d.profile&&d.profile.name)||(Array.isArray(d.customLists)&&d.customLists.length>0));prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;if(window.syncSortMenu)window.syncSortMenu();migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();if(typeof syncOnboardingOption==='function')syncOnboardingOption();applyMyCatalogsPref();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         {var _localCustom=[];try{_localCustom=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
          var _mergedCustom=mergeCustomLists(_localCustom,Array.isArray(d.customLists)?d.customLists:[]);
          try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(_mergedCustom))}catch(e){}
