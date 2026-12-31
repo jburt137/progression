@@ -334,7 +334,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -555,7 +555,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     'Davy XP bar has its own visible RGB fill (not undefined --score-color)');
   assert(card.includes('aria-label="Current Davy"') && card.includes('Current Davy') &&
     card.indexOf('aria-label="Current Davy"') < card.indexOf('aria-label="Next level preview"') &&
-    card.indexOf('aria-label="Next level preview"') < card.indexOf('aria-label="Davy costumes"') &&
+    card.indexOf('aria-label="Next level preview"') < card.indexOf('data-davy-section="costumes"') &&
     card.includes('</section>') ,
     'Current Davy, next-level preview, and costumes are separate sections');
   const davy19=h.davyCompanion({},81610,0);
@@ -758,6 +758,36 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       battle3d.includes('New teammate won!') &&
       battle3d.includes('index.html#battle-team'),
       '3D win writes same pending key, banner shows, links to collection');
+  }
+  // Davy companion sections (Costumes / Stats & Quests / Games) are
+  // collapsible, default collapsed, toggle state persists in prefs.
+  {
+    for (const id of ['costumes','stats','games']) {
+      assert(card.includes('data-davy-section="'+id+'"'), 'Davy section present: '+id);
+      assert(!card.includes('data-davy-section="'+id+'" aria-label') || !new RegExp('data-davy-section="'+id+'"[^>]* open>').test(card),
+        'Davy section default collapsed: '+id);
+    }
+    assert(card.includes('>Costumes</span>') && card.includes('Davy Stats &amp; Quests') &&
+      card.includes('>Davy Games</span>') && card.includes('Battle Team 0/20') &&
+      (card.match(/davy-section-head" aria-expanded="false"/g)||[]).length===3 &&
+      (card.match(/class="secchev"/g)||[]).length>=3,
+      'collapsed Davy section headers show titles, meta, chevrons, aria-expanded false');
+    assert.equal(h.davySectionIsOpen({},'costumes'),false,'no stored pref means collapsed');
+    assert.equal(h.davySectionIsOpen({davySections:{costumes:true}},'costumes'),true,'stored open pref opens');
+    assert.equal(h.davySectionIsOpen({davySections:{costumes:false}},'costumes'),false,'stored closed pref stays collapsed');
+    const pOpen=basePrefs(); pOpen.davySections={costumes:true,games:true};
+    const hOpen=runScore(pOpen,[marvel2,beatles2]);
+    hOpen.renderProfileCard(hOpen.computeStats(),[]);
+    const cardOpen=hOpen.els.profilecard.innerHTML;
+    assert(/data-davy-section="costumes"[^>]* open>/.test(cardOpen) &&
+      /data-davy-section="games"[^>]* open>/.test(cardOpen) &&
+      !/data-davy-section="stats"[^>]* open>/.test(cardOpen) &&
+      (cardOpen.match(/davy-section-head" aria-expanded="true"/g)||[]).length===2,
+      'explicitly opened Davy sections render open, others stay collapsed');
+    assert(html.includes("prefs.davySections[d.getAttribute('data-davy-section')]=!!d.open") &&
+      html.includes("details.davy-section>summary.davy-section-head{display:flex;align-items:center;gap:8px;min-height:44px") &&
+      html.includes('davySections:{}'),
+      'Davy section toggles persist to prefs with 44px headers');
   }
   assert(card.includes('data-davy-battle-open') && card.includes('Play Davy Battle') &&
     card.includes('id="davy-battle"') && html.includes('battle-creatures-sprites.png') &&
