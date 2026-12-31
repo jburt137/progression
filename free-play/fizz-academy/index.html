@@ -843,6 +843,93 @@
     border:1.5px solid rgba(255,255,255,.7); animation:rise 2.6s ease-out forwards}
   @keyframes rise{from{transform:translateY(30px) scale(.6); opacity:0} 18%{opacity:1} to{transform:translateY(-190px) scale(1.15); opacity:0}}
 
+  /* ---------- grand finale: all 9 levels clear ---------- */
+  .win-card.grand{
+    padding:0; text-align:left; border-color:var(--gold);
+    background:
+      radial-gradient(520px 300px at 12% -40px, rgba(255,197,61,.38), transparent 68%),
+      radial-gradient(520px 340px at 96% 0%, rgba(255,79,168,.34), transparent 70%),
+      var(--panel);
+    box-shadow:0 0 0 3px rgba(255,197,61,.35), 0 0 44px rgba(255,197,61,.35), var(--shadow);
+    animation:grandCardIn .55s cubic-bezier(.16,1.5,.36,1) both;
+  }
+  .win-card.grand.hard{
+    box-shadow:0 0 0 4px rgba(255,197,61,.55), 0 0 72px rgba(255,79,168,.55), 0 0 110px rgba(255,197,61,.45), var(--shadow);
+  }
+  @keyframes grandCardIn{from{transform:translateY(26px) scale(.96); opacity:0} to{transform:none; opacity:1}}
+  .grand-banner{padding:22px 22px 4px; text-align:center; position:relative; z-index:2}
+  .grand-kicker{
+    display:inline-block; font-family:"Baloo 2"; font-weight:800; letter-spacing:.12em;
+    font-size:.8rem; text-transform:uppercase; color:#4a2c00;
+    background:linear-gradient(180deg,#ffe08a,#ffc53d 58%,#f09c00);
+    border:3px solid var(--edge); border-radius:999px; padding:4px 16px;
+    box-shadow:0 4px 0 var(--edge), inset 0 2px 0 rgba(255,255,255,.65);
+  }
+  .win-card.grand h3{
+    font-size:clamp(2rem,6.5vw,3.2rem); margin-top:10px; color:#fff;
+    text-shadow:0 3px 0 var(--edge), 0 0 26px rgba(255,197,61,.65);
+  }
+  .win-card.grand .big-stars{font-size:2.7rem}
+  .grand-body{
+    display:grid; grid-template-columns:minmax(0,1fr) 248px; gap:20px;
+    padding:12px 22px 22px; align-items:stretch; position:relative; z-index:2;
+  }
+  .grand-main{display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px}
+  .grand-main p{color:#e8f7fb; font-weight:700; margin:0; max-width:540px}
+  .grand-bonus{
+    display:inline-flex; align-items:center; gap:10px; font-family:"Baloo 2"; font-weight:800;
+    font-size:clamp(1.25rem,4vw,1.7rem); color:#ffe08a; background:rgba(6,35,54,.82);
+    border:3px solid var(--gold); border-radius:999px; padding:6px 20px 6px 8px;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.55), 0 0 22px rgba(255,197,61,.45);
+    animation:grandBonusPop .6s cubic-bezier(.16,1.8,.36,1) .25s both;
+  }
+  .grand-bonus .coin-disc{width:46px; height:46px; font-size:1.3rem}
+  .grand-bonus .grand-x2{color:#ff8ac2}
+  @keyframes grandBonusPop{from{transform:scale(.55) rotate(-4deg); opacity:0} to{transform:none; opacity:1}}
+  .grand-main .cta-row{justify-content:center; margin-top:auto}
+  .grand-cosmos{margin:0; position:relative; border:3.5px solid #2a0a4a; border-radius:18px;
+    overflow:hidden; min-height:300px; background:#2a0a4a;
+    box-shadow:0 0 0 3px rgba(255,79,168,.45), 0 0 34px rgba(139,92,246,.65), 0 12px 26px rgba(0,0,0,.45)}
+  .grand-cosmos img{position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; object-position:center 12%}
+  .grand-quote{
+    position:absolute; left:10px; right:10px; bottom:10px; z-index:2;
+    background:rgba(255,255,255,.96); color:#2a0a4a; border:3px solid #2a0a4a;
+    border-radius:16px; padding:9px 12px; font-family:"Baloo 2"; font-weight:800;
+    font-size:.98rem; line-height:1.3; text-align:center;
+    box-shadow:0 6px 16px rgba(0,0,0,.45);
+    animation:grandQuoteIn .5s cubic-bezier(.16,1.6,.36,1) .55s both;
+  }
+  .grand-quote .grand-who{display:block; font-size:.72rem; letter-spacing:.12em;
+    text-transform:uppercase; color:#a4136b; margin-bottom:2px}
+  @keyframes grandQuoteIn{from{transform:translateY(16px) scale(.9) rotate(-2deg); opacity:0} to{transform:none; opacity:1}}
+  @media(max-width:720px){
+    .grand-body{grid-template-columns:1fr; padding:10px 16px 18px}
+    .grand-cosmos{min-height:320px; order:-1}
+    .grand-banner{padding:18px 14px 2px}
+  }
+  /* vengeful Cosmos on the duel stage itself */
+  .face-cut.mood-vengeful{animation:faceVengeful .5s ease-in-out 4; z-index:8;
+    outline:3.5px solid #ff2e63; outline-offset:-3px;
+    box-shadow:0 0 30px rgba(255,46,99,.75), 0 10px 24px rgba(0,0,0,.55)}
+  .face-cut.mood-vengeful img{filter:saturate(1.35) contrast(1.1)}
+  @keyframes faceVengeful{0%,100%{transform:rotate(2deg) translateY(0) scale(1.05)}
+    25%{transform:rotate(-1deg) translateY(-7px) scale(1.1)}
+    55%{transform:rotate(3deg) translateY(2px) scale(1.07)}
+    80%{transform:rotate(0deg) translateY(-5px) scale(1.1)}}
+  /* full-viewport coin + confetti rain (pointer-events none, removed after) */
+  .grand-rain{position:fixed; inset:0; z-index:300; pointer-events:none; overflow:hidden}
+  .grand-piece{position:absolute; top:-48px; pointer-events:none; will-change:transform,opacity}
+  .grand-piece.confetti{border:1.5px solid rgba(6,35,54,.55)}
+  .grand-piece.coin-rain{
+    border-radius:50%; display:grid; place-items:center;
+    font-family:"Baloo 2"; font-weight:800; color:#6e4200;
+    text-shadow:0 1px 0 rgba(255,240,190,.95);
+    background:radial-gradient(circle at 32% 26%, #fff3c4 0 20%, #ffd23d 46%, #e89b00 78%, #b96f00 100%);
+    border:2px solid rgba(58,36,0,.65);
+    box-shadow:inset 0 0 0 2px rgba(255,243,196,.55), inset -2px -3px 5px rgba(122,74,0,.5), 0 3px 8px rgba(0,0,0,.4);
+  }
+
   /* ---------- rivals ---------- */
   .duo{display:grid; grid-template-columns:1fr 1fr; gap:16px}
   @media(max-width:720px){ .duo{grid-template-columns:1fr} }
@@ -1021,18 +1108,30 @@
   .face-cut.finn,.face-cut.cosmos{clip-path:none}
   .face-cut img{border-radius:19px}
   .face-cut .face-name{border-radius:0 0 19px 19px; padding:16px 8px 7px}
-  .coin-disc,.coin-fly,.mini-coin{
-    font-family:"Baloo 2"; font-weight:800; color:#6e4200;
-    text-shadow:0 1px 0 rgba(255,240,190,.95), 0 -1px 0 rgba(122,74,0,.45);
-    background:radial-gradient(circle at 32% 26%, #fff3c4 0 20%, #ffd23d 46%, #e89b00 78%, #b96f00 100%);
-    box-shadow:inset 0 0 0 2px rgba(255,243,196,.55), inset -2px -3px 5px rgba(122,74,0,.5), 0 2px 5px rgba(0,0,0,.35);
+  /* One consistent P coin everywhere (top bar, boosts, flying coins,
+     finale rain): bronze-gold ring, dark center, light-gold P, bronze
+     outline, matching the uploaded coin. */
+  .coin-disc,.coin-fly,.mini-coin,.grand-piece.coin-rain{
+    font-family:"Baloo 2"; font-weight:800; color:#ffe98a;
+    text-shadow:0 1px 0 rgba(0,0,0,.85), 0 -1px 1px rgba(255,240,170,.35);
+    /* clear bevel: light catches the gold ring at top-left, shade at
+       bottom-right, black center sunk inside the ring */
+    background:
+      radial-gradient(circle at 50% 50%, #14161c 0 54%, rgba(60,40,8,.6) 55% 58%, transparent 59%),
+      conic-gradient(from 215deg, #ffe9a8 0deg, #e8b34b 70deg, #b57e2e 160deg,
+        #8a5f1d 215deg, #e8b34b 300deg, #ffe9a8 360deg);
+    border:2.5px solid #6b4a12;
+    box-shadow:
+      inset 2px 2px 3px rgba(255,255,255,.6),
+      inset -2px -3px 4px rgba(0,0,0,.65),
+      inset 0 0 0 1px rgba(255,243,176,.35),
+      0 2px 5px rgba(0,0,0,.45);
   }
-  .coin-disc{font-size:.82rem}
-  header.nav .coin-disc{font-size:.78rem}
-  .coin-fly{font-size:.9rem}
-  .mini-coin{width:17px; height:17px; border-radius:50%; flex:none;
-    display:inline-grid; place-items:center; font-size:.62rem; line-height:1;
-    border:1.5px solid rgba(58,36,0,.65)}
+  .coin-disc{width:28px; height:28px; font-size:.95rem}
+  header.nav .coin-disc{width:27px; height:27px; font-size:.92rem}
+  .coin-fly{width:34px; height:34px; margin:-17px 0 0 -17px; font-size:1.05rem}
+  .mini-coin{width:22px; height:22px; border-radius:50%; flex:none;
+    display:inline-grid; place-items:center; font-size:.78rem; line-height:1}
   .boost-tray{margin:12px auto 0}
   .boost-btn .boost-cost{display:inline-flex; align-items:center; gap:5px; padding:1px 9px 1px 3px}
   .battle-help{max-width:680px; margin:14px auto 0; line-height:1.55; font-size:.95rem}
@@ -1665,7 +1764,9 @@ function stopMusic() {
 }
 
 /* ---------------- data ---------------- */
-const ART = { fiz: "assets/teen-fizman.webp", cosmos: "assets/teen-cosmos.webp", key: "assets/key-visual.webp" };
+const ART = { fiz: "assets/teen-fizman.webp", cosmos: "assets/teen-cosmos.webp",
+  cosmosVengeful: "assets/teen-cosmos-vengeful.webp", key: "assets/key-visual.webp" };
+new Image().src = ART.cosmosVengeful; // preload so the finale swap is instant
 const WHO = {
   fiz:    { name: "Finnegan the Fizzman", cls: "fiz",    art: ART.fiz,    alt: "Teen Fizzman manga panel" },
   cosmos: { name: "Doctor Cosmos",         cls: "cosmos", art: ART.cosmos, alt: "Teen Doctor Cosmos manga panel" },
@@ -1907,7 +2008,7 @@ function launchLevel(gameLevel, carry) {
   showView("game");
   initLevel1(selectedLevel, carry);
 }
-$("#exitLevelBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); sfx.pick(); });
+$("#exitLevelBtn").addEventListener("click", () => { stopGrandCelebration(); renderLevelCards(); showView("home"); sfx.pick(); });
 function setMsg(html) { $("#gameMsg").innerHTML = html; }
 function setHud(html) { $("#gameHud").innerHTML = html; }
 function hudButtons(hintFn, restartFn) {
@@ -1927,6 +2028,82 @@ function celebrate(container) {
     container.appendChild(b);
     setTimeout(() => b.remove(), 3800);
   }
+}
+/* Grand finale for clearing ALL 9 levels: a full-viewport rain of
+   P coins and confetti in waves, plus coin chimes. Winning the final
+   level on Hard DOUBLES everything: twice the confetti, twice the
+   coins, twice the waves, twice the champion coin bonus (see
+   roundWon). Decorative only: pointer-events none, aria-hidden, and
+   skipped entirely under prefers-reduced-motion (the grand card,
+   vengeful Cosmos and his parting line still show). */
+const CHAMPION_BONUS = 250; // doubled to 500 on Hard
+let grandRainEl = null, grandRainTimers = [];
+function stopGrandCelebration() {
+  grandRainTimers.forEach(clearTimeout);
+  grandRainTimers = [];
+  if (grandRainEl) { grandRainEl.remove(); grandRainEl = null; }
+}
+function grandCelebration(hard) {
+  stopGrandCelebration();
+  if (REDUCED_MOTION || !document.body.animate) return;
+  const mult = hard ? 2 : 1;
+  const layer = document.createElement("div");
+  layer.className = "grand-rain";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(layer);
+  grandRainEl = layer;
+  const colors = ["#ff4fa8", "#1fd8d2", "#ffc53d", "#8b5cf6", "#7ff5ea", "#ff8ac2", "#ffffff", "#2ee6a8"];
+  const W = window.innerWidth, H = window.innerHeight;
+  const spawn = (isCoin) => {
+    const el = document.createElement("span");
+    const size = isCoin ? 30 + Math.random() * 26 : 8 + Math.random() * 11;
+    el.className = "grand-piece " + (isCoin ? "coin-rain" : "confetti");
+    if (isCoin) {
+      el.textContent = "P";
+      el.style.fontSize = Math.round(size * 0.52) + "px";
+      el.style.width = el.style.height = size + "px";
+    } else {
+      el.style.width = size + "px";
+      el.style.height = (Math.random() < 0.4 ? size : size * 0.45) + "px";
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.borderRadius = Math.random() < 0.35 ? "50%" : "2px";
+    }
+    layer.appendChild(el);
+    const cannon = Math.random() < 0.38; // burst up from a bottom corner
+    const fromLeft = Math.random() < 0.5;
+    const x0 = cannon ? (fromLeft ? -20 : W + 20) : Math.random() * W;
+    const sway = (Math.random() - 0.5) * 260;
+    const spin = (Math.random() - 0.5) * 1080;
+    const dur = 3000 + Math.random() * 1800;
+    const flip = isCoin ? " scaleX(" + (Math.random() < 0.5 ? -1 : 1) + ")" : "";
+    const frames = cannon ? [
+      { transform: `translate(${x0}px,${H + 40}px) rotate(0deg)`, opacity: 1 },
+      { transform: `translate(${x0 + (fromLeft ? 1 : -1) * (W * (0.18 + Math.random() * 0.3))}px,${H * (0.08 + Math.random() * 0.3)}px) rotate(${spin * 0.55}deg)${flip}`, opacity: 1, offset: 0.42 },
+      { transform: `translate(${x0 + (fromLeft ? 1 : -1) * (W * (0.3 + Math.random() * 0.45)) + sway}px,${H + 70}px) rotate(${spin}deg)`, opacity: 0.9 },
+    ] : [
+      { transform: `translate(${x0}px,-60px) rotate(0deg)`, opacity: 1 },
+      { transform: `translate(${x0 + sway * 0.6}px,${H * 0.55}px) rotate(${spin * 0.6}deg)${flip}`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${x0 + sway}px,${H + 70}px) rotate(${spin}deg)`, opacity: 0.9 },
+    ];
+    const anim = el.animate(frames, { duration: dur, easing: cannon ? "cubic-bezier(.18,.7,.36,1)" : "cubic-bezier(.3,.6,.6,1)", fill: "forwards" });
+    anim.onfinish = () => el.remove();
+    grandRainTimers.push(setTimeout(() => el.remove(), dur + 400));
+  };
+  const waves = 3 * mult;               // Hard: 6 waves instead of 3
+  const confettiPerWave = 38;           // 114 pieces, Hard 228
+  const coinsPerWave = 14;              // 42 coins, Hard 84
+  for (let w = 0; w < waves; w++) {
+    grandRainTimers.push(setTimeout(() => {
+      if (grandRainEl !== layer) return;
+      for (let i = 0; i < confettiPerWave; i++)
+        grandRainTimers.push(setTimeout(() => { if (grandRainEl === layer) spawn(false); }, Math.random() * 420));
+      for (let i = 0; i < coinsPerWave; i++)
+        grandRainTimers.push(setTimeout(() => { if (grandRainEl === layer) spawn(true); }, Math.random() * 420));
+      // coin chimes ride each wave
+      [1319, 1568, 1976, 2637].forEach((f, i) => beep(f, 0.12, "triangle", null, i * 0.09));
+    }, w * 850));
+  }
+  grandRainTimers.push(setTimeout(stopGrandCelebration, waves * 850 + 5600));
 }
 /* Coin purse shown in the top bar: you start the visit with a purse of
    START_COINS, it carries across levels, and winning a level pays
@@ -2049,32 +2226,62 @@ function reportRoundWin(roundNumber, stars, gameLevel, allCleared) {
     }
   } catch (e) { /* coin reporting is best-effort */ }
 }
-function levelComplete(levelId, stars, headline, detail) {
+function levelComplete(levelId, stars, headline, detail, finale) {
   stopMusic();
   progress.done[levelId - 1] = true;
   progress.stars[levelId - 1] = Math.max(progress.stars[levelId - 1], stars);
   sfx.win();
-  $("#winMount").innerHTML = `
+  const buttons = `
+        <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga <span class="hotkey-tag" aria-hidden="true">(Enter)</span></button>
+        <button type="button" class="btn" id="winReplayBtn">↻ Replay final level <span class="hotkey-tag" aria-hidden="true">(Backspace)</span></button>
+        <button type="button" class="btn" id="winHomeBtn">Home <span class="hotkey-tag" aria-hidden="true">(Esc)</span></button>`;
+  if (finale) {
+    /* All 9 levels clear: the grand card. Hard doubles the bonus
+       shown here and the coin/confetti rain behind it. */
+    const hard = !!finale.hard;
+    $("#winMount").innerHTML = `
+    <div class="win-card grand${hard ? " hard" : ""}" id="winCard" role="status"
+         aria-label="${hard ? "Hard mode: " : ""}all 9 levels clear. Champion bonus ${finale.bonus} coins. Doctor Cosmos vows revenge in the next chapter.">
+      <div class="grand-banner">
+        <span class="grand-kicker">${hard ? "★ Hard mode · all 9 levels clear · ×2 ★" : "★ All 9 levels clear ★"}</span>
+        <h3>${headline}</h3>
+        <div class="big-stars" aria-hidden="true">${starRow(stars)}</div>
+      </div>
+      <div class="grand-body">
+        <div class="grand-main">
+          <div class="grand-bonus"><span class="coin-disc" aria-hidden="true">P</span>+${finale.bonus} champion coins${hard ? ' <span class="grand-x2">(Hard ×2!)</span>' : ""}</div>
+          <p>${detail}</p>
+          <div class="cta-row">${buttons}
+          </div>
+        </div>
+        <figure class="grand-cosmos">
+          <img src="${ART.cosmosVengeful}" alt="Doctor Cosmos looking vengeful: narrowed glowing violet eyes, clenched-teeth grin and a clenched gloved fist, crackling purple revenge energy around his starry top hat and elixir flask" />
+          <figcaption class="grand-quote"><span class="grand-who">Doctor Cosmos</span>“Until next chapter, Finnegan. You've won this time… but I'll get you in the next battle!”</figcaption>
+        </figure>
+      </div>
+    </div>`;
+    grandCelebration(hard);
+  } else {
+    $("#winMount").innerHTML = `
     <div class="win-card" id="winCard">
       <div class="big-stars">${starRow(stars)}</div>
       <h3>${headline}</h3>
       <p style="color:var(--muted);font-weight:700;margin:8px auto 16px;max-width:520px">${detail}</p>
-      <div class="cta-row" style="justify-content:center">
-        <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga <span class="hotkey-tag" aria-hidden="true">(Enter)</span></button>
-        <button type="button" class="btn" id="winReplayBtn">↻ Replay final level <span class="hotkey-tag" aria-hidden="true">(Backspace)</span></button>
-        <button type="button" class="btn" id="winHomeBtn">Home <span class="hotkey-tag" aria-hidden="true">(Esc)</span></button>
+      <div class="cta-row" style="justify-content:center">${buttons}
       </div>
     </div>`;
-  celebrate($("#winCard"));
-  $("#winCard").scrollIntoView({ behavior: "smooth", block: "center" });
+    celebrate($("#winCard"));
+  }
+  $("#winCard").scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "center" });
   $("#winStoryBtn").addEventListener("click", () => {
+    stopGrandCelebration();
     playStory(levelId, "outro", () => {
       renderLevelCards();
       showView("home");
     });
   });
-  $("#winReplayBtn").addEventListener("click", () => launchLevel(GAME_LEVELS.length));
-  $("#winHomeBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); });
+  $("#winReplayBtn").addEventListener("click", () => { stopGrandCelebration(); launchLevel(GAME_LEVELS.length); });
+  $("#winHomeBtn").addEventListener("click", () => { stopGrandCelebration(); renderLevelCards(); showView("home"); });
 }
 
 /* ============================================================
@@ -2773,7 +2980,7 @@ function startStage() {
 function stopStage() { STAGE.active = false; STAGE.zoomTarget = 0; }
 
 /* ----- duel presentation: emotes, speech bubbles, explosions ----- */
-const MOODS = ["shock", "panic", "win", "smug", "flat", "laugh", "hurt", "dizzy", "taunt"];
+const MOODS = ["shock", "panic", "win", "smug", "flat", "laugh", "hurt", "dizzy", "taunt", "vengeful"];
 function setMood(who, mood, holdMs) {
   const el = $("#face-" + who);
   if (!el) return;
@@ -4019,13 +4226,30 @@ function roundWon() {
   const allCleared = progress.cleared.every(Boolean);
   reportRoundWin(levelTier(level) + 1, roundStars, level, allCleared);
   const coinsEarned = roundCoinReward(levelTier(level), roundStars);
-  awardCoins(coinsEarned);
+  /* Clearing the final level = all 9 levels defeated: champion bonus
+     on top of the level coins, DOUBLED on Hard (250 -> 500), with a
+     doubled coin/confetti grand finale in levelComplete. */
+  const isFinale = level === GAME_LEVELS.length;
+  const hardFinale = isFinale && difficultyMode === "hard";
+  const championBonus = isFinale ? CHAMPION_BONUS * (hardFinale ? 2 : 1) : 0;
+  awardCoins(coinsEarned + championBonus);
   const bonus = 150 + Math.round(100 - l1.pressure);
   addScore(bonus);
-  explodeFX("gold", level === GAME_LEVELS.length ? "CORE SAVED!" : "LEVEL " + level + " CLEAR!", true);
+  explodeFX("gold", isFinale ? (hardFinale ? "HARD MODE CHAMPION!" : "CORE SAVED!") : "LEVEL " + level + " CLEAR!", true);
   sfx.win();
   emote("finn", "win", "♥", "love", "HA HA HA! YA YA YA! WE WIN!", "cheer", 2400);
-  later(() => emote("cosmos", "dizzy", "@", "cool", "NO NO… out-brewed… the drama…", "wah", 2400), 550);
+  if (isFinale) {
+    later(() => {
+      const img = document.querySelector("#face-cosmos img");
+      if (img) img.src = ART.cosmosVengeful;
+      emote("cosmos", "vengeful", "!", "rage",
+        hardFinale ? "HARD MODE TOO?! Until next chapter, Finnegan… I'll get you in the next battle!"
+                   : "Until next chapter, Finnegan. You've won this time… but I'll get you in the next battle!",
+        "no", 3200);
+    }, 550);
+  } else {
+    later(() => emote("cosmos", "dizzy", "@", "cool", "NO NO… out-brewed… the drama…", "wah", 2400), 550);
+  }
   updateRace();
   if (level < GAME_LEVELS.length) {
     const next = GAME_LEVELS[level];
@@ -4056,15 +4280,17 @@ function roundWon() {
   } else {
     later(() => {
       $("#gameMsg").classList.remove("hidden");
-      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> +${coinsEarned} coins (purse <b>${l1.coins}</b>) · Final score <b>${l1.score}</b> · ` +
+      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> +${coinsEarned} level coins + <b>${championBonus} champion coins</b>${hardFinale ? " (Hard ×2!)" : ""} (purse <b>${l1.coins}</b>) · Final score <b>${l1.score}</b> · ` +
         `best combo <b>${l1.bestCombo}</b> · ${l1.perfectBrews} perfect brews` +
         (l1.specials.length ? ` · specials: <b>${l1.specials.join(", ")}</b>` : "") +
         (l1.meltdowns ? ` · survived ${l1.meltdowns} meltdown${l1.meltdowns === 1 ? "" : "s"}` : " · zero meltdowns") + ".");
       const stars = l1.meltdowns === 0 && l1.mistakes <= 3 ? 3
         : l1.meltdowns <= 1 && l1.mistakes <= 8 ? 2 : 1;
-      levelComplete(1, stars, "Alchemy champion! Core saved!",
-        `You cleared all 9 levels, out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe, and Cosmos is taking his bow beside you. Finnegan Fizzman Davy is now unlocked, and Dr. Cosmos Davy has arrived in the Coin Shop!`);
-    }, 1300);
+      levelComplete(1, stars,
+        hardFinale ? "Hard mode champion!" : "Alchemy champion! Core saved!",
+        `You cleared all 9 levels${hardFinale ? " on <b>Hard</b>, with no icons or hotkeys in the recipe" : ""}, out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe… and Cosmos is already plotting his revenge. Finnegan Fizzman Davy is now unlocked, and Dr. Cosmos Davy has arrived in the Coin Shop!`,
+        { hard: hardFinale, bonus: championBonus });
+    }, 1500);
   }
 }
 function roundLost() {
