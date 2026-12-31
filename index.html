@@ -691,8 +691,8 @@ body.davy-drop-open{overflow:hidden}
 @media (min-width:700px){#davy-drop{inset:16px;padding:22px}.davy-drop-board{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){.davy-block,.davy-drop-mini{transition:none;animation:none}}
 
-/* Glyph Drop 2: Tetris-style falling glyph blocks into Yes / Maybe /
-   Not now columns. Same flat dd-c tones + glyph colors as Davy Drop,
+/* Glyph Drop 2: Tetris-style falling glyph blocks into Yes / Near
+   future / Maybe / Snooze a week / Distant future / Not now columns. Same flat dd-c tones + glyph colors as Davy Drop,
    so a falling block and the stack top it matches look identical. */
 body.glyph-drop2-open{overflow:hidden}
 #glyph-drop2{position:fixed;inset:8px;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));z-index:82;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:2px solid var(--border);border-radius:20px;padding:14px;background:var(--surface);background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 90%,var(--game-g)),var(--surface) 42%,color-mix(in srgb,var(--surface) 90%,var(--game-r)));box-shadow:0 0 0 100vmax rgba(0,0,0,.55),var(--shadow);max-width:calc(100% - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
@@ -700,27 +700,30 @@ body.glyph-drop2-open{overflow:hidden}
 .gd2 .davy-drop-head{padding:8px 12px}.gd2 .davy-drop-head-title{font-size:1.2rem}.gd2 .davy-drop-chipblock{width:54px;height:54px;font-size:1.8rem}
 .gd2-speed{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.gd2-speed-label{font-weight:800}.gd2-speed .davy-drop-chip{min-height:44px;padding:0 18px}
 .gd2-well{position:relative;flex:1 1 auto;height:62dvh;min-height:55dvh;border:3px solid var(--border);border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--surface) 88%,transparent);touch-action:manipulation}
-.gd2-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gd2-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .gd2-col{border:0;border-right:2px dashed var(--border);background:transparent;cursor:pointer;min-height:44px;padding:0;-webkit-tap-highlight-color:transparent}
 .gd2-col:last-child{border-right:0}
-.gd2-col.yes{background:color-mix(in srgb,var(--game-g) 10%,transparent)}
+.gd2-col.yes{background:color-mix(in srgb,var(--game-g) 12%,transparent)}
+.gd2-col.near{background:color-mix(in srgb,var(--game-g) 6%,color-mix(in srgb,var(--game-b) 6%,transparent))}
 .gd2-col.maybe{background:color-mix(in srgb,var(--game-b) 10%,transparent)}
-.gd2-col.notnow{background:color-mix(in srgb,var(--game-r) 10%,transparent)}
+.gd2-col.snoozeweek{background:color-mix(in srgb,var(--game-b) 5%,color-mix(in srgb,var(--game-r) 5%,transparent))}
+.gd2-col.distant{background:color-mix(in srgb,var(--game-r) 6%,transparent)}
+.gd2-col.notnow{background:color-mix(in srgb,var(--game-r) 12%,transparent)}
 .gd2-col.active{box-shadow:inset 0 0 0 3px var(--text)}
 .gd2-col:focus-visible{outline:3px solid var(--text);outline-offset:-3px}
-.gd2-stack{position:absolute;bottom:34px;width:calc(33.333% - 10px);display:flex;flex-direction:column-reverse;gap:4px;pointer-events:none}
-.gd2-stack.yes{left:5px}.gd2-stack.maybe{left:calc(33.333% + 5px)}.gd2-stack.notnow{left:calc(66.666% + 5px)}
-.gd2-cell{height:calc((62dvh - 34px)/7 - 4px);min-height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;line-height:1;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.22);text-shadow:0 2px 3px rgba(0,0,0,.35)}
-.gd2-falling{position:absolute;width:calc(33.333% - 10px);height:calc((62dvh - 34px)/7 - 4px);min-height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;line-height:1;pointer-events:none;z-index:3;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 6px 14px rgba(0,0,0,.3);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:left .12s ease,top .14s linear}
-.gd2-labels{position:absolute;left:0;right:0;bottom:0;height:34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));pointer-events:none}
-.gd2-labels span{display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
-.gd2-labels .yes{background:var(--game-g-deep)}.gd2-labels .maybe{background:var(--game-b-deep)}.gd2-labels .notnow{background:var(--game-r-deep)}
+.gd2-stack{position:absolute;bottom:40px;width:calc(16.666% - 6px);display:flex;flex-direction:column-reverse;gap:4px;pointer-events:none}
+.gd2-stack.yes{left:3px}.gd2-stack.near{left:calc(16.666% + 3px)}.gd2-stack.maybe{left:calc(33.333% + 3px)}.gd2-stack.snoozeweek{left:calc(50% + 3px)}.gd2-stack.distant{left:calc(66.666% + 3px)}.gd2-stack.notnow{left:calc(83.333% + 3px)}
+.gd2-cell{height:calc((62dvh - 40px)/7 - 4px);min-height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;line-height:1;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.22);text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.gd2-falling{position:absolute;width:calc(16.666% - 6px);height:calc((62dvh - 40px)/7 - 4px);min-height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;line-height:1;pointer-events:none;z-index:3;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 6px 14px rgba(0,0,0,.3);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:left .12s ease,top .14s linear}
+.gd2-labels{position:absolute;left:0;right:0;bottom:0;height:40px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));pointer-events:none}
+.gd2-labels span{display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 1px;font-weight:800;font-size:.72rem;line-height:1.08;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);overflow-wrap:anywhere}
+.gd2-labels .yes{background:var(--game-g-deep)}.gd2-labels .near{background:color-mix(in srgb,var(--game-g-deep) 55%,var(--game-b-deep))}.gd2-labels .maybe{background:var(--game-b-deep)}.gd2-labels .snoozeweek{background:color-mix(in srgb,var(--game-b-deep) 50%,var(--game-r-deep))}.gd2-labels .distant{background:color-mix(in srgb,var(--game-r-deep) 70%,var(--game-b-deep))}.gd2-labels .notnow{background:var(--game-r-deep)}
 .gd2-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .gd2-controls .btn{min-height:54px;font-size:1rem;font-weight:800;border-radius:16px;touch-action:manipulation}
 .gd2-msg{min-height:1.4em;font-weight:800;text-align:center}
 .gd2-score{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-weight:700;color:var(--dim)}
-@media (max-width:430px){#glyph-drop2{padding:10px;border-radius:16px}.gd2-well{height:58dvh;min-height:55dvh}.gd2-cell,.gd2-falling{height:calc((58dvh - 34px)/7 - 4px);font-size:1.5rem}.gd2-controls .btn{min-height:50px;font-size:.92rem;padding:6px 2px}.gd2 .davy-drop-head-title{font-size:1.05rem}}
-@media (max-height:500px){.gd2-well{height:55dvh;min-height:240px}.gd2-cell,.gd2-falling{height:calc((55dvh - 34px)/7 - 4px)}}
+@media (max-width:430px){#glyph-drop2{padding:10px;border-radius:16px}.gd2-well{height:58dvh;min-height:55dvh}.gd2-cell,.gd2-falling{height:calc((58dvh - 40px)/7 - 4px);font-size:1.2rem}.gd2-labels span{font-size:.62rem}.gd2-controls .btn{min-height:50px;font-size:.92rem;padding:6px 2px}.gd2 .davy-drop-head-title{font-size:1.05rem}}
+@media (max-height:500px){.gd2-well{height:55dvh;min-height:240px}.gd2-cell,.gd2-falling{height:calc((55dvh - 40px)/7 - 4px)}}
 @media (prefers-reduced-motion:reduce){.gd2-falling{transition:none}}
 :root[data-theme='dark'] #glyph-drop2{border-color:var(--md-outline-variant);background:linear-gradient(165deg,var(--md-secondary-container),var(--md-surface-container-low) 45%,var(--md-primary-container));box-shadow:0 0 0 100vmax rgba(0,0,0,.80),var(--shadow)}
 /* Davy Battle: underwater sea-creature arena where Davy battles
@@ -1931,11 +1934,16 @@ function davyBattleDraw(candidates,limit,prevKeys,rand){
 }
 
 /* ---- Glyph Drop 2: falling glyph blocks, Tetris-style sorting ----
-   18 unchecked items fall one at a time into Yes / Maybe / Not now
-   columns. Landing sorts the item; matching the color+shape glyph on
-   top of that column stack clears both blocks and builds a combo.
-   A column stacked 6 high ends the round. Pure logic for tests. */
-var GLYPH_DROP2_COLS=['yes','maybe','notnow'];
+   18 unchecked items fall one at a time into six decision columns:
+   Yes, Near future, Maybe, Snooze a week, Distant future, Not now.
+   Landing sorts the item; matching the color+shape glyph on top of
+   that column stack clears both blocks and builds a combo. A column
+   stacked 6 high ends the round. Pure logic for tests. */
+var GLYPH_DROP2_COLS=['yes','near','maybe','snoozeweek','distant','notnow'];
+var GLYPH_DROP2_LABELS={yes:'Yes',near:'Near future',maybe:'Maybe',
+  snoozeweek:'Snooze a week',distant:'Distant future',notnow:'Not now'};
+var GLYPH_DROP2_SHORT={yes:'Yes',near:'Near',maybe:'Maybe',
+  snoozeweek:'Snooze 7d',distant:'Distant',notnow:'Not now'};
 var GLYPH_DROP2_ROWS=9,GLYPH_DROP2_MAX_STACK=6,GLYPH_DROP2_ROUND=18;
 var GLYPH_DROP2_SPEEDS={slow:{label:'Slow',base:1050,step:120,floor:500},medium:{label:'Medium',base:700,step:140,floor:260},fast:{label:'Fast',base:450,step:80,floor:200}};
 function glyphDrop2Pool(opts){
@@ -1955,7 +1963,7 @@ function glyphDrop2Glyph(stacks,rand){
   return {color:Math.floor(r()*6),shape:Math.floor(r()*4)};
 }
 function glyphDrop2MoveCol(col,dir){
-  return Math.max(0,Math.min(2,(Number(col)||0)+(dir<0?-1:1)));
+  return Math.max(0,Math.min(GLYPH_DROP2_COLS.length-1,(Number(col)||0)+(dir<0?-1:1)));
 }
 function glyphDrop2SpeedName(speed,reduced){
   if(speed&&GLYPH_DROP2_SPEEDS[speed])return speed;
@@ -1969,19 +1977,35 @@ function glyphDrop2FallMs(idx,reduced,speed){
 function glyphDrop2ApplyChoice(prefsObj,c,choice,now){
   if(!prefsObj||!c)return prefsObj;
   var t=Number(now)||Date.now(),day=24*60*60*1000;
+  function snooze(days,down){
+    prefsObj.nextSnoozed=prefsObj.nextSnoozed||{};
+    prefsObj.nextSnoozed[c.key]=t+days*day;
+    if(down){prefsObj.nextDownweighted=prefsObj.nextDownweighted||{};
+      prefsObj.nextDownweighted[c.key]=(Number(prefsObj.nextDownweighted[c.key])||0)+down;}
+  }
+  function dropNear(){
+    if(Array.isArray(prefsObj.nextNearFuture))
+      prefsObj.nextNearFuture=prefsObj.nextNearFuture.filter(function(x){return x&&x.key!==c.key});
+  }
+  function dropPin(){if(prefsObj.nextUp&&prefsObj.nextUp.key===c.key)delete prefsObj.nextUp;}
   if(choice==='yes'){
     prefsObj.nextUp={key:c.key,title:c.title,catalogId:c.catalogId,catalog:c.catalog,dim:c.dim};
+    if(prefsObj.nextSnoozed)delete prefsObj.nextSnoozed[c.key];
+    dropNear();
+  }else if(choice==='near'){
+    dropNear();
+    prefsObj.nextNearFuture=Array.isArray(prefsObj.nextNearFuture)?prefsObj.nextNearFuture:[];
+    prefsObj.nextNearFuture.push({key:c.key,title:c.title,catalogId:c.catalogId,catalog:c.catalog,dim:c.dim});
+    if(prefsObj.nextNearFuture.length>12)prefsObj.nextNearFuture=prefsObj.nextNearFuture.slice(-12);
+    snooze(3,0);dropPin();
   }else if(choice==='maybe'){
-    prefsObj.nextSnoozed=prefsObj.nextSnoozed||{};
-    prefsObj.nextSnoozed[c.key]=t+1*day;
-    prefsObj.nextDownweighted=prefsObj.nextDownweighted||{};
-    prefsObj.nextDownweighted[c.key]=(Number(prefsObj.nextDownweighted[c.key])||0)+1;
+    snooze(1,1);dropNear();
+  }else if(choice==='snoozeweek'){
+    snooze(7,1);dropNear();dropPin();
+  }else if(choice==='distant'){
+    snooze(30,2);dropNear();dropPin();
   }else if(choice==='notnow'){
-    prefsObj.nextSnoozed=prefsObj.nextSnoozed||{};
-    prefsObj.nextSnoozed[c.key]=t+7*day;
-    prefsObj.nextDownweighted=prefsObj.nextDownweighted||{};
-    prefsObj.nextDownweighted[c.key]=(Number(prefsObj.nextDownweighted[c.key])||0)+2;
-    if(prefsObj.nextUp&&prefsObj.nextUp.key===c.key)delete prefsObj.nextUp;
+    snooze(14,2);dropNear();dropPin();
   }
   return prefsObj;
 }
@@ -2005,10 +2029,13 @@ function glyphDrop2Land(st,choice){
   return {item:c,choice:choice,matched:matched,points:points,combo:st.combo,
     columnFull:columnFull,done:done};
 }
+function glyphDrop2EmptyCols(){
+  var o={};GLYPH_DROP2_COLS.forEach(function(c){o[c]=[]});return o;
+}
 function glyphDrop2Winner(sorted){
   sorted=sorted||{};
-  var yes=sorted.yes||[],maybe=sorted.maybe||[];
-  return yes[yes.length-1]||maybe[maybe.length-1]||null;
+  var yes=sorted.yes||[],near=sorted.near||[],maybe=sorted.maybe||[];
+  return yes[yes.length-1]||near[near.length-1]||maybe[maybe.length-1]||null;
 }
 /* ---- Battle Team: win a battle, recruit the defeated creatures ----
    Collection lives in prefs.battleTeam (private-synced, per account):
@@ -4698,6 +4725,8 @@ function renderProfileCard(st,badges){
       +scoreBar(s.pct)+'</article>';
   }).join('');
   var nextUp=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.nextUp&&prefs.nextUp.key&&!(typeof progress!=='undefined'&&progress&&progress[prefs.nextUp.key]))?prefs.nextUp:null;
+  var nearFuture=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&Array.isArray(prefs.nextNearFuture))?prefs.nextNearFuture.filter(function(x){return x&&x.key&&!(typeof progress!=='undefined'&&progress&&progress[x.key])}):[];
+  var nearHtml=nearFuture.length?'<div class="davy-next-pin" data-near-future><span>Near future: '+nearFuture.map(function(x){return '<strong>'+esc(x.title)+'</strong>'}).join(', ')+'</span></div>':'';
   var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
   if(!viewingOther&&typeof absorbPendingBattleTeam==='function')absorbPendingBattleTeam();
   var battleTeamCount=(typeof prefs!=='undefined'&&prefs)?battleTeamCollectedCount(prefs.battleTeam):0;
@@ -4730,7 +4759,7 @@ function renderProfileCard(st,badges){
     +'<details class="davy-section" data-davy-section="stats" aria-label="Davy Stats and Quests"'+davySectionOpenAttr('stats')+'>'+davySectionHead('stats','bar_chart','Davy Stats &amp; Quests',davyStatsMeta)
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
-    +nextPinHtml+'</details>'
+    +nextPinHtml+nearHtml+'</details>'
     +(viewingOther?'':'<details class="davy-section" data-davy-section="games" aria-label="Davy Games"'+davySectionOpenAttr('games')+'>'+davySectionHead('games','sports_esports','Davy Games','Battle Team '+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length)+'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button><button class="btn" type="button" data-glyph-drop2-open aria-label="Play Glyph Drop 2, falling glyph sorting game"><span class="ms" aria-hidden="true">arrow_downward</span> Glyph Drop 2</button><button class="btn" type="button" data-davy-battle-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">swords</span> Play Davy Battle</button><a class="btn" href="davy-battle-3d.html"><span class="ms" aria-hidden="true">view_in_ar</span> Davy Battle 3D</a><button class="btn" type="button" data-battle-team-open aria-label="Open Battle Team collection, '+battleTeamCount+' of '+DAVY_BATTLE_SPECIES.length+' teammates collected"><span class="ms" aria-hidden="true">groups</span> Battle Team ('+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length+')</button></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div><div id="glyph-drop2"'+((typeof glyphDrop2State!=='undefined'&&glyphDrop2State)?'':' hidden')+'></div><div id="davy-battle"'+((typeof davyBattleState!=='undefined'&&davyBattleState)?'':' hidden')+'></div></details>')
     +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
@@ -5055,7 +5084,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   });
 }
 /* ---- Glyph Drop 2 game UI: falling glyphs, Tetris-style ----
-   Blocks fall down a 3-column well (Yes / Maybe / Not now). Move with
+   Blocks fall down a 6-column well (Yes to Not now). Move with
    tap, swipe, buttons, or arrow keys; landing sorts the item, and
    matching the glyph on top of that column stack clears both. */
 var glyphDrop2State=null;
@@ -5077,9 +5106,9 @@ function glyphDrop2Open(){
   el.hidden=false;
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.add('glyph-drop2-open');
-  glyphDrop2State={phase:'setup',pool:[],idx:0,col:1,row:0,paused:false,
+  glyphDrop2State={phase:'setup',pool:[],idx:0,col:2,row:0,paused:false,
     speed:glyphDrop2SpeedName(typeof prefs!=='undefined'&&prefs?prefs.glyphDrop2Speed:null,glyphDrop2Reduced()),
-    stacks:{yes:[],maybe:[],notnow:[]},sorted:{yes:[],maybe:[],notnow:[]},
+    stacks:glyphDrop2EmptyCols(),sorted:glyphDrop2EmptyCols(),
     score:0,matches:0,combo:0,bestCombo:0,message:'',timer:null,
     lastTapAt:0,lastTapCol:-1,confetti:false,columnFull:false,touchX:null};
   renderGlyphDrop2();
@@ -5088,7 +5117,7 @@ function glyphDrop2Spawn(st){
   var c=st.pool[st.idx];if(!c)return;
   var g=glyphDrop2Glyph(st.stacks,Math.random);
   c._ddColor=g.color;c._ddShape=g.shape;
-  st.col=1;st.row=0;
+  st.col=2;st.row=0;
 }
 function glyphDrop2Start(){
   var st=glyphDrop2State;if(!st)return;
@@ -5127,8 +5156,8 @@ function glyphDrop2Tick(){
 function glyphDrop2PaintFalling(){
   var st=glyphDrop2State,el=glyphDrop2El();if(!st||!el||!el.querySelector)return;
   var f=el.querySelector('[data-gd2-falling]');if(!f)return;
-  f.style.left='calc('+(st.col*33.333)+'% + 5px)';
-  f.style.top='calc((100% - 34px) * '+(st.row/GLYPH_DROP2_ROWS)+' + 2px)';
+  f.style.left='calc('+(st.col*16.666)+'% + 3px)';
+  f.style.top='calc((100% - 40px) * '+(st.row/GLYPH_DROP2_ROWS)+' + 2px)';
   GLYPH_DROP2_COLS.forEach(function(c,i){
     var colEl=el.querySelector('[data-gd2-col="'+i+'"]');
     if(colEl&&colEl.classList)colEl.classList.toggle('active',i===st.col);
@@ -5158,10 +5187,12 @@ function glyphDrop2LandNow(){
   st.columnFull=ev.columnFull;
   st.confetti=ev.matched&&!glyphDrop2Reduced()&&
     !(typeof prefs!=='undefined'&&prefs&&prefs.mascotEnabled===false);
-  st.message=ev.matched?('MATCH! +'+ev.points+(ev.combo>1?' Combo x'+ev.combo:''))
-    :(choice==='yes'?'Yes! Pinned as Next.':(choice==='maybe'?'Maybe. Snoozed a day.':'Not now. Snoozed a week.'));
+  var choiceMsg={yes:'Yes! Pinned as Next.',near:'Near future. Saved upcoming, back in 3 days.',
+    maybe:'Maybe. Snoozed a day.',snoozeweek:'Snoozed a week.',
+    distant:'Distant future. Back in 30 days.',notnow:'Not now. Snoozed 2 weeks.'};
+  st.message=ev.matched?('MATCH! +'+ev.points+(ev.combo>1?' Combo x'+ev.combo:'')):choiceMsg[choice];
   if(typeof window!=='undefined'&&window.playDavyBattleSfx)
-    window.playDavyBattleSfx(ev.matched||choice==='yes'?'yes':(choice==='maybe'?'maybe':'no'));
+    window.playDavyBattleSfx(ev.matched||choice==='yes'||choice==='near'?'yes':(choice==='maybe'||choice==='snoozeweek'?'maybe':'no'));
   if(ev.done){
     st.phase='done';st.paused=false;
     if(st.sorted.yes.length)davyDropReact();
@@ -5206,7 +5237,7 @@ function glyphDrop2TopHtml(progress){
     +'<span class="ms" aria-hidden="true">close</span></button></div>';
 }
 function glyphDrop2WellHtml(st){
-  var labels={yes:'Yes',maybe:'Maybe',notnow:'Not now'};
+  var labels=GLYPH_DROP2_LABELS;
   var cols=GLYPH_DROP2_COLS.map(function(c,i){
     return '<button class="gd2-col '+c+(st.col===i?' active':'')+'" type="button" data-gd2-col="'+i
       +'" aria-label="Move falling block to '+labels[c]+' column"></button>';
@@ -5220,11 +5251,12 @@ function glyphDrop2WellHtml(st){
   var cur=st.pool[st.idx],falling='';
   if(cur&&st.phase==='playing')
     falling='<span class="gd2-falling dd-c'+cur._ddColor+'" data-gd2-falling aria-hidden="true" style="left:calc('
-      +(st.col*33.333)+'% + 5px);top:calc((100% - 34px) * '+(st.row/GLYPH_DROP2_ROWS)+' + 2px)">'
+      +(st.col*16.666)+'% + 3px);top:calc((100% - 40px) * '+(st.row/GLYPH_DROP2_ROWS)+' + 2px)">'
       +DAVY_BLOCK_SHAPES[cur._ddShape].glyph+'</span>';
-  return '<div class="gd2-well" data-gd2-well aria-label="Falling glyph well. Columns are Yes, Maybe, and Not now.">'
+  return '<div class="gd2-well" data-gd2-well aria-label="Falling glyph well. Columns are Yes, Near future, Maybe, Snooze a week, Distant future, and Not now.">'
     +'<div class="gd2-cols">'+cols+'</div>'+stacks+falling
-    +'<div class="gd2-labels" aria-hidden="true"><span class="yes">Yes</span><span class="maybe">Maybe</span><span class="notnow">Not now</span></div></div>';
+    +'<div class="gd2-labels" aria-hidden="true">'+GLYPH_DROP2_COLS.map(function(c){
+      return '<span class="'+c+'">'+GLYPH_DROP2_SHORT[c]+'</span>'}).join('')+'</div></div>';
 }
 function renderGlyphDrop2(){
   var el=glyphDrop2El(),st=glyphDrop2State;if(!el||!st)return;
@@ -5235,13 +5267,15 @@ function renderGlyphDrop2(){
     el.innerHTML='<div class="gd2" role="dialog" aria-modal="true" aria-label="Glyph Drop 2">'
       +glyphDrop2TopHtml('')
       +'<p class="muted">Glyph blocks fall like Tetris. Steer each real item from your lists '
-      +'into Yes, Maybe, or Not now before it lands. Match the color and shape on top of a '
+      +'into Yes, Near future, Maybe, Snooze a week, Distant future, or Not now before it lands. '
+      +'Match the color and shape on top of a '
       +'column stack to clear both blocks and build a combo. A column stacked 6 high ends '
       +'the round. 18 blocks, speed rises as you go.</p>'
       +'<div class="davy-drop-deco" aria-hidden="true">'+deco+'</div>'
-      +'<p class="muted">Tap a column, swipe, use the buttons, or arrow keys / A and D. '
-      +'Down arrow soft-drops, Space hard-drops. Yes pins your Next item, Maybe snoozes a day, '
-      +'Not now snoozes a week.</p>'
+      +'<p class="muted">Tap a column, swipe, use the buttons, arrow keys / A and D, or keys 1-6. '
+      +'Down arrow soft-drops, Space hard-drops. Yes pins Next now. Near future saves it upcoming '
+      +'(back in 3 days). Maybe snoozes a day, Snooze a week 7 days, Distant future 30 days, '
+      +'Not now 2 weeks and downweighted.</p>'
       +glyphDrop2SpeedHtml(st)
       +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-gd2-start>Start dropping</button>'
       +'<button class="btn davy-drop-bigbtn" type="button" data-gd2-close>Close</button></div></div>';
@@ -5262,11 +5296,13 @@ function renderGlyphDrop2(){
       +'<p class="gd2-msg">'+(st.columnFull?'Column full - round over!':'Round complete!')+'</p>'
       +'<div class="gd2-score"><span>Score '+st.score+'</span><span>Matches '+st.matches+'</span>'
       +'<span>Best combo x'+Math.max(1,st.bestCombo)+'</span></div>'
-      +'<div class="gd2-score"><span>Yes '+st.sorted.yes.length+'</span><span>Maybe '
-      +st.sorted.maybe.length+'</span><span>Not now '+st.sorted.notnow.length+'</span></div>'
+      +'<div class="gd2-score">'+GLYPH_DROP2_COLS.map(function(c){
+        return '<span>'+GLYPH_DROP2_LABELS[c]+' '+st.sorted[c].length+'</span>'}).join('')+'</div>'
+      +(st.sorted.near.length?'<p class="muted">Near future: <strong>'
+        +st.sorted.near.map(function(x){return esc(x.title)}).join(', ')+'</strong></p>':'')
       +glyphDrop2WellHtml(st)
       +(w?'<p class="muted">Next up: <strong>'+esc(w.title)+'</strong> ('+esc(w.catalog)+' - '+esc(w.dim)+')</p>'
-        :'<p class="muted">Everything landed in Not now. Davy will drop different glyphs next time.</p>')
+        :'<p class="muted">Nothing picked for soon. Davy will drop different glyphs next time.</p>')
       +'<div class="davy-drop-actions">'
       +(w?'<button class="btn davy-drop-bigbtn" type="button" data-gd2-start-this>Start this</button>':'')
       +'<button class="btn davy-drop-bigbtn" type="button" data-gd2-start>Play again</button>'
@@ -5288,8 +5324,8 @@ function renderGlyphDrop2(){
     +(c.year?' - '+esc(c.year):'')+' - '+esc(styleName)+'</div></div></div>'
     +'<div class="gd2-score"><span>Score '+st.score+'</span><span>Matches '+st.matches+'</span>'
     +(st.combo>1?'<span>Combo x'+st.combo+'</span>':'')
-    +'<span>Yes '+st.sorted.yes.length+' - Maybe '+st.sorted.maybe.length
-    +' - Not now '+st.sorted.notnow.length+'</span></div>'
+    +'<span>'+GLYPH_DROP2_COLS.map(function(c){
+      return GLYPH_DROP2_SHORT[c]+' '+st.sorted[c].length}).join(' - ')+'</span></div>'
     +glyphDrop2WellHtml(st)
     +'<p class="gd2-msg" aria-live="polite">'+esc(st.message)+'</p>'
     +(st.paused?glyphDrop2SpeedHtml(st):'')
@@ -5334,7 +5370,8 @@ if(typeof document!=='undefined'&&document.addEventListener){
     if(st.phase!=='playing')return;
     if(ev.key==='p'||ev.key==='P'){glyphDrop2Pause();return}
     if(st.paused)return;
-    if(ev.key==='ArrowLeft'||ev.key==='a'||ev.key==='A'){ev.preventDefault();glyphDrop2Move(-1)}
+    if(ev.key>='1'&&ev.key<='6'){ev.preventDefault();st.col=Number(ev.key)-1;glyphDrop2PaintFalling()}
+    else if(ev.key==='ArrowLeft'||ev.key==='a'||ev.key==='A'){ev.preventDefault();glyphDrop2Move(-1)}
     else if(ev.key==='ArrowRight'||ev.key==='d'||ev.key==='D'){ev.preventDefault();glyphDrop2Move(1)}
     else if(ev.key==='ArrowDown'||ev.key==='s'||ev.key==='S'){ev.preventDefault();glyphDrop2SoftDrop()}
     else if(ev.key===' '){ev.preventDefault();glyphDrop2HardDrop()}
@@ -7442,7 +7479,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
   fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:oldId})}).catch(function(){});
   if(isSignedIn())fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave-all'})}).then(function(){refreshGroups()}).catch(function(){});
   profile={name:'',city:'',region:'',storeInfo:false};
-  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};savePrefs();refreshAuth()}
+  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};prefs.nextNearFuture=[];savePrefs();refreshAuth()}
   try{localStorage.removeItem(DAVY_BATTLE_TEAM_PENDING_KEY)}catch(e){}
   profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'profile-'+Date.now();
   localStorage.setItem(PIDKEY,profileId);
