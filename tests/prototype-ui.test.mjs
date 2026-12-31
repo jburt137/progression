@@ -2351,6 +2351,14 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const m=h.mergeFpCoins(p,{fpCoins:900,fpSpent:0,shopTitles:['bubbleBaron'],shopBoosts:{hintReveal:2},equippedTitle:'bubbleBaron'});
     assert(m.shopTitles.includes('fizzWizard')&&m.shopTitles.includes('bubbleBaron')&&m.shopBoosts.hintReveal===2&&m.shopOwnedCostumes.includes('mega'),'sync merge shop owned/boosts/titles');
     assert(h.playerInventoryHtml(p).includes('Player Inventory')&&h.playerInventoryHtml(p).includes('Toys')&&h.playerInventoryHtml(p).includes('Mega Knight'),'inventory costumes/boosts/toys/titles');
+    const shopList=h.coinShopHtml({fpCoins:500});
+    assert(shopList.includes('shop-section')&&shopList.includes('shop-list')&&shopList.includes('shop-row')&&!shopList.includes('shop-grid')&&!shopList.includes('shop-item'),'shop compact expandable lists, no cards');
+    [5,10,15,20,25,30].forEach(function(pr){assert(shopList.includes('Buy '+pr),'entry item '+pr)});
+    assert(shopList.includes('Paper Straw')&&shopList.includes('Level 1 toy')&&shopList.includes('Glow Ice Cube')&&shopList.includes('Level 3 toy'),'level toys entry tiers');
+    assert.equal(h.shopBuy({fpCoins:5},'prize','paperStraw').ok,true,'5 coin toy buyable');
+    assert.equal(h.shopBuy({fpCoins:10},'boost','bubbleHint').ok,true,'10 coin boost buyable');
+    assert.equal(h.shopBuy({fpCoins:15},'title','sodaHelper').ok,true,'15 coin title buyable');
+    assert(h.playerInventoryHtml({fpCoins:0,shopPrizes:['paperStraw']}).includes('shop-section'),'inventory expandable lists');
     assert(h.coinShopHtml({fpCoins:500}).includes('Coin Shop')&&h.coinShopHtml({fpCoins:500}).includes('Pressure Freeze'),'shop html');
     // Coin titles auto-unlock by lifetime coins (balance + spent).
     assert.equal(h.COIN_TITLES[0].label,'Sip Scout'); assert.equal(h.COIN_TITLES[0].coins,0);
