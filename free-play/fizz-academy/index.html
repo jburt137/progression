@@ -106,7 +106,7 @@
     background:var(--card); border:3px solid var(--ink); border-radius:20px; overflow:hidden;
     box-shadow:var(--shadow); display:flex; flex-direction:column;
   }
-  .level-card .thumb{position:relative}
+  .level-card .thumb{position:relative; cursor:pointer}
   .level-card .thumb img{width:100%; aspect-ratio:16/10; object-fit:cover; object-position:center top}
   .level-card .thumb .ep{
     position:absolute; top:10px; left:10px; background:#171321; color:#fff;
@@ -508,14 +508,19 @@
   .duel-stage.shake{animation:stageShake .45s ease}
   .duel-stage.shake-big{animation:stageShakeBig .8s ease}
   .duel-overlay{
-    position:absolute; inset:0; z-index:9; display:grid; place-items:center; padding:16px;
+    position:absolute; inset:0; z-index:9; display:flex; padding:12px;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
     background:rgba(8,4,26,.52);
   }
   .duel-overlay .panel-card{
+    /* margin:auto centers when it fits and lets the overlay scroll
+       when it doesn't, so the button is never clipped by the stage */
+    margin:auto;
     background:var(--card); color:var(--ink); border:3.5px solid var(--ink); border-radius:20px;
-    padding:20px 22px; text-align:center; max-width:440px; width:100%; box-shadow:var(--shadow);
+    padding:18px 20px; text-align:center; max-width:440px; width:100%; box-shadow:var(--shadow);
     animation:panelIn .35s cubic-bezier(.16,1.5,.36,1) both;
   }
+  .duel-overlay .panel-card .btn{margin-bottom:4px; max-width:100%; white-space:normal}
   .duel-overlay h3{font-size:clamp(1.5rem,5vw,2.1rem); font-weight:800}
   .duel-overlay p{margin:8px 0 16px; color:var(--muted); font-weight:700}
   .recipe-card{
@@ -592,6 +597,11 @@
     .combo-display{top:48px}
     .emote-badge{width:34px; height:34px; font-size:1.05rem}
     .duel-stage{height:min(37vh,312px); min-height:262px; margin-bottom:10px}
+    .duel-overlay{padding:8px}
+    .duel-overlay .panel-card{padding:12px 14px; border-radius:16px}
+    .duel-overlay h3{font-size:1.35rem}
+    .duel-overlay p{font-size:.92rem; line-height:1.35; margin:6px 0 10px}
+    .duel-overlay .btn{padding:8px 16px; font-size:.95rem}
     .face-cut{bottom:48px; width:clamp(80px,24%,104px)}
     .game-head{flex-wrap:wrap; margin:12px 0 8px}
     .game-head h2{font-size:1.18rem}
@@ -642,7 +652,7 @@
   <div class="nav-in">
     <div class="brand"><span class="orb" aria-hidden="true"></span><span class="brand-name">Bubble Rivals &amp; Soda Alchemy</span></div>
     <nav class="nav-btns" aria-label="Sections">
-      <button type="button" data-nav="home" aria-current="true">Play</button>
+      <button type="button" id="navPlayBtn" data-nav="home" aria-current="true">▶ Play</button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
     </nav>
   </div>
@@ -659,7 +669,8 @@
         <h1><span class="tealc">Bubble Rivals</span> &amp; <span class="pink">Soda Alchemy</span></h1>
         <p>Festival day at the Soda Academy, and the Bubble Planet fountain is rattling toward meltdown — Doctor Cosmos triple-carbonated the core for drama and scrambled the only mixes that can shut it down. Sixteen-year-old Finnegan the Fizzman has carbonation in his gloves and a rival sweating beside him. Out-brew him recipe by recipe in a full-blown alchemy duel — and maybe, maybe, get Cosmos to share the spotlight.</p>
         <div class="cta-row">
-          <button type="button" class="btn primary" id="startBtn">▶ Start the story</button>
+          <button type="button" class="btn primary" id="playBtn">▶ Play the game</button>
+          <button type="button" class="btn" id="startBtn">▶ Start the story</button>
         </div>
         <div class="howto">
           <span class="chip"><b>Easy to learn</b> · tap ×2, deduce the ? mixes</span>
@@ -951,7 +962,7 @@ const WHO = {
 
 const LEVELS = [
   {
-    id: 1, ep: "Free Play", title: "Bubble Rivals & Soda Alchemy", genre: "Soda alchemy · recipe race vs Cosmos",
+    id: 1, ep: "Free Play", title: "Bubble Rivals & Soda Alchemy", genre: "Recipe race vs Cosmos",
     thumb: "assets/manga-fizman-polished.webp",
     thumbAlt: "Polished black-and-white manga art of teen Finnegan the Fizzman popping a soda bubble, with erupting soda bottles below",
     blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase pops surprise add-ins onto the shelf — deduce the clue and reveal a Dirty Soda. Chain combos, taunt him mid-duel — and don\u2019t let the pressure hit 100%. HA HA!",
@@ -990,7 +1001,13 @@ function showView(name) {
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-$$("[data-nav]").forEach(b => b.addEventListener("click", () => { sfx.pick(); stopMusic(); showView(b.dataset.nav); }));
+/* The header Play button starts the game itself — it used to just
+   re-show the home view, so on the first screen it did nothing. */
+$$("[data-nav]").forEach(b => b.addEventListener("click", () => {
+  sfx.pick(); stopMusic();
+  if (b.id === "navPlayBtn") launchLevel(1);
+  else showView(b.dataset.nav);
+}));
 
 /* ---------------- level select ---------------- */
 function starRow(n) {
@@ -1001,7 +1018,7 @@ function starRow(n) {
 function renderLevelCards() {
   $("#levelCards").innerHTML = LEVELS.map((lv, i) => `
     <article class="level-card ${progress.done[i] ? "is-done" : ""}">
-      <div class="thumb">
+      <div class="thumb" data-play="${lv.id}" title="Play ${lv.title}">
         <img src="${lv.thumb}" alt="${lv.thumbAlt}" loading="lazy" />
         <span class="ep">${lv.ep}</span>
         <span class="done-badge">✓ Cleared</span>
@@ -1026,6 +1043,7 @@ function renderLevelCards() {
   $("#startBtn").textContent = doneCount === 0 ? "▶ Start the story" : "↻ Replay the story & game";
 }
 $("#startBtn").addEventListener("click", () => startEpisode(1));
+$("#playBtn").addEventListener("click", () => { sfx.pick(); launchLevel(1); });
 
 /* ---------------- manga story reader ---------------- */
 let story = null; // {level, phase:'intro'|'outro', idx, onDone}
@@ -1087,6 +1105,7 @@ function startEpisode(levelId) {
 }
 function launchLevel(levelId) {
   currentLevel = levelId;
+  winReported = false;
   const lv = LEVELS[levelId - 1];
   $("#gameTitle").textContent = lv.title;
   $("#gameObjective").innerHTML = "" + lv.objective;
@@ -1118,32 +1137,45 @@ function celebrate(container) {
     setTimeout(() => b.remove(), 3800);
   }
 }
+let winReported = false;
 function levelComplete(levelId, stars, headline, detail) {
   stopMusic();
   progress.done[levelId - 1] = true;
   progress.stars[levelId - 1] = Math.max(progress.stars[levelId - 1], stars);
-  /* Free Play in Progression: report the win for FP coins.
-     Standalone play has no parent listener and is unaffected. */
-  try {
-    var winMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10), type: "fizz-academy-win", game: "fizz-academy", level: levelId, stars: stars, score: stars * 100 };
-    /* Queue same-origin so new-tab play still earns FP coins in
-       Progression; parent dedupes by id against the postMessage. */
+  /* Free Play in Progression: report the win so FP coins are counted
+     (50 + 10 per star, repeat wins today half, daily cap — all applied
+     by the parent). This hook lives in the game source so every sync
+     carries it; do not add a second copy when embedding. Standalone
+     play has no same-origin parent listener and is unaffected.
+     winReported guards against double-counting one win. */
+  if (!winReported) {
+    winReported = true;
     try {
-      var q = JSON.parse(localStorage.getItem("progression-fp-pending-wins") || "[]");
-      if (!Array.isArray(q)) q = [];
-      q.push(winMsg);
-      localStorage.setItem("progression-fp-pending-wins", JSON.stringify(q.slice(-20)));
-    } catch (e) {}
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage(winMsg, window.location.origin);
-    }
-  } catch (e) {}
+      /* Embedded-copy addition (Progression sync): one win message with
+         a unique id, queued same-origin for new-tab play AND sent once
+         via postMessage for overlay play; parent dedupes by id, so the
+         win counts exactly once either way. */
+      var winMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10),
+        type: "fizz-academy-win", game: "fizz-academy", level: levelId,
+        stars: stars, score: (typeof l1 !== "undefined" && l1) ? l1.score : stars * 100 };
+      try {
+        var q = JSON.parse(localStorage.getItem("progression-fp-pending-wins") || "[]");
+        if (!Array.isArray(q)) q = [];
+        q.push(winMsg);
+        localStorage.setItem("progression-fp-pending-wins", JSON.stringify(q.slice(-20)));
+      } catch (e) {}
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(winMsg, window.location.origin);
+      }
+    } catch (e) { /* coin reporting is best-effort */ }
+  }
   sfx.win();
   $("#winMount").innerHTML = `
     <div class="win-card" id="winCard">
       <div class="big-stars">${starRow(stars)}</div>
       <h3>${headline}</h3>
-      <p style="color:var(--muted);font-weight:700;margin:8px auto 16px;max-width:520px">${detail}</p>
+      <p style="color:var(--muted);font-weight:700;margin:8px auto 8px;max-width:520px">${detail}</p>
+      <p style="font-weight:800;margin:0 auto 16px;max-width:520px">🪙 In Free Play this win is counted for FP coins — 50 + 10 per star (repeat wins today earn half, daily cap applies).</p>
       <div class="cta-row" style="justify-content:center">
         <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga</button>
         <button type="button" class="btn" id="winReplayBtn">↻ Replay level</button>
