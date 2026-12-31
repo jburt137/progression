@@ -334,7 +334,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,davyPlayableItemCount,davyGamesUnlocked,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -646,7 +646,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     ['B','C'],'finalists are top two Yes blocks');
   assert.deepEqual(h.davyDropFinalists({yes:[],maybe:[{title:'M'}]}).map(c=>c.title),['M'],
     'no Yes falls back to top Maybe');
-  assert(card.includes('data-davy-drop-open') && card.includes("What's next? Play Davy Drop") &&
+  assert(html.includes('data-davy-drop-open') && html.includes("What\\'s next? Play Davy Drop") &&
     card.includes('id="davy-drop"') && html.includes('function davyDropChoose') &&
     html.includes('prefs.nextUp') && html.includes('prefs.nextSnoozed') &&
     html.includes('prefs.nextDownweighted') && html.includes('data-drop-choice="yes"'),
@@ -762,8 +762,8 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       'empty collection explains how to recruit');
     assert(h.battleTeamAwardHtml(win1.awards).includes('New teammates won!'),'victory banner lists new teammates');
     assert(h.battleTeamAwardHtml(win2.awards).includes('Teammates leveled up!'),'duplicate victory banner says leveled up');
-    assert(card.includes('data-battle-team-open') && card.includes('Battle Team (0/20)'),
-      'Davy companion has Battle Team button with count');
+    assert(html.includes('data-battle-team-open') && html.includes('Battle Team ('),
+      'Davy companion Battle Team button markup exists (gated by item count)');
     assert(html.includes('progression-davy-battle-team-pending-v1') &&
       html.includes('function absorbPendingBattleTeam()') &&
       html.includes('prefs.battleTeam=mergeBattleTeam(_localTeam,d.prefs.battleTeam)'),
@@ -785,7 +785,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
         'Davy section default collapsed: '+id);
     }
     assert(card.includes('>Costumes</span>') && card.includes('Davy Stats &amp; Quests') &&
-      card.includes('>Davy Games</span>') && card.includes('Battle Team 0/20') &&
+      card.includes('>Davy Games</span>') && !card.includes('Battle Team 0/20') &&
       (card.match(/davy-section-head" aria-expanded="false"/g)||[]).length===3 &&
       (card.match(/class="secchev"/g)||[]).length>=3,
       'collapsed Davy section headers show titles, meta, chevrons, aria-expanded false');
@@ -806,7 +806,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       html.includes('davySections:{}'),
       'Davy section toggles persist to prefs with 44px headers');
   }
-  assert(card.includes('data-davy-battle-open') && card.includes('Play Davy Battle') &&
+  assert(html.includes('data-davy-battle-open') && html.includes('Play Davy Battle') &&
     card.includes('id="davy-battle"') && html.includes('battle-creatures-sprites.png') &&
     html.includes('function davyBattleChoose') &&
     html.includes('function startDavyBattleMusic') && html.includes('function stopDavyBattleMusic') &&
@@ -815,6 +815,71 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('data-battle-choice="yes"') && html.includes('data-battle-choice="maybe"') &&
     html.includes('data-battle-choice="no"') && html.includes('#davy-battle{position:fixed;inset:8px;z-index:81'),
     'Davy Battle button, sea-creature sprite sheet, battle music/SFX, overlay, and controls wired');
+  // Game gating: a game shows only with enough playable items for a
+  // full round (Battle/3D 8, Davy Drop 12, Glyph Drop 2 18). Below
+  // threshold the button is absent entirely, no locked teaser.
+  {
+    const mkList=(n,extra={})=>({id:'big',name:'Big',domains:['saga-progress'],
+      dimensions:[{id:'movies',name:'Movies',entries:Array.from({length:n},
+        (_,i)=>({id:'e'+i,title:'Item '+i,type:'movie',order:i+1}))},
+        ...(extra.dimensions||[])]});
+    const gamesCard=(n,prefsExtra={})=>{
+      const p={...basePrefs(),enabledCatalogs:['big'],...prefsExtra};
+      const hh=runScore(p,[mkList(n)]);
+      hh.renderProfileCard(hh.computeStats(),[]);
+      return hh.els.profilecard.innerHTML;
+    };
+    // Boundaries 7/8, 11/12, 17/18.
+    let gc=gamesCard(7);
+    assert(!gc.includes('data-davy-battle-open') && !gc.includes('davy-battle-3d.html') &&
+      !gc.includes('data-davy-drop-open') && !gc.includes('data-glyph-drop2-open') &&
+      !gc.includes('data-battle-team-open') &&
+      gc.includes('Please add more list items to play games'),
+      '7 playable items: all games hidden, plain unlock line, no teaser');
+    gc=gamesCard(8);
+    assert(gc.includes('data-davy-battle-open') && gc.includes('davy-battle-3d.html') &&
+      gc.includes('data-battle-team-open') && gc.includes('Battle Team (0/20)') &&
+      !gc.includes('data-davy-drop-open') && !gc.includes('data-glyph-drop2-open') &&
+      !gc.includes('Please add more list items to play games'),
+      '8 playable items: Battle, Battle 3D, Battle Team show; Drop/Glyph hidden');
+    gc=gamesCard(11);
+    assert(!gc.includes('data-davy-drop-open'),'11 playable items: Davy Drop still hidden');
+    gc=gamesCard(12);
+    assert(gc.includes('data-davy-drop-open') && !gc.includes('data-glyph-drop2-open'),
+      '12 playable items: Davy Drop shows, Glyph Drop 2 hidden');
+    gc=gamesCard(17);
+    assert(!gc.includes('data-glyph-drop2-open'),'17 playable items: Glyph Drop 2 still hidden');
+    gc=gamesCard(18);
+    assert(gc.includes('data-glyph-drop2-open') && gc.includes('data-davy-drop-open') &&
+      gc.includes('data-davy-battle-open'),'18 playable items: every game shows');
+    // Battle Team stays visible with a collected teammate even at 0 items.
+    gc=gamesCard(0,{battleTeam:{clownfish:{count:1,firstWonAt:'2026-12-30T00:00:00.000Z',lastWonAt:'2026-12-30T00:00:00.000Z',cell:0}}});
+    assert(gc.includes('data-battle-team-open') && gc.includes('Battle Team (1/20)') &&
+      gc.includes('Please add more list items to play games'),
+      'collected teammate keeps Battle Team visible below battle threshold');
+    // Count excludes checked, snoozed, hidden-dimension, disabled-list items.
+    const nowG=1700000000000;
+    const gateLists=[
+      {id:'a',name:'A',dimensions:[
+        {id:'movies',name:'Movies',entries:[{id:'e1',title:'1'},{id:'e2',title:'2'},{id:'e3',title:'3'},{id:'e4',title:'4'}]},
+        {id:'tv',name:'TV',entries:[{id:'t1',title:'T1'},{id:'t2',title:'T2'}]}]},
+      {id:'off',name:'Off',dimensions:[{id:'movies',name:'Movies',entries:[{id:'m1',title:'M'}]}]},
+    ];
+    assert.equal(h.davyPlayableItemCount({universes:gateLists,enabled:['a'],
+      progress:{'a/movies/e1':1},hiddenDimensions:{'a/tv':true},
+      snoozed:{'a/movies/e2':nowG+86400000,'a/movies/e3':nowG-1000},now:nowG}),2,
+      'playable count excludes checked, snoozed, hidden sublist, disabled list; expired snooze counts');
+    assert.deepEqual(
+      [7,8,11,12,17,18].map(n=>{const u=h.davyGamesUnlocked(n,0);
+        return [u.battle,u.drop,u.glyph]}),
+      [[false,false,false],[true,false,false],[true,false,false],
+       [true,true,false],[true,true,false],[true,true,true]],
+      'thresholds are full round sizes: battle 8, drop 12, glyph 18');
+    assert(html.includes('if(typeof davyDropState!==\'undefined\'&&davyDropState)gamesUnlocked.drop=true') &&
+      html.includes('if(typeof glyphDrop2State!==\'undefined\'&&glyphDrop2State)gamesUnlocked.glyph=true') &&
+      html.includes('if(typeof davyBattleState!==\'undefined\'&&davyBattleState)gamesUnlocked.battle=true'),
+      'open game stays shown mid-round, hides after close on next render');
+  }
   // Davy Drop is block matching, not falling: near-fullscreen overlay,
   // header names the current item, blocks carry only color + shape.
   const ddStyles=Array.from({length:12},(_,i)=>h.davyDropBlockStyle(i));
@@ -886,7 +951,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   }
   // Glyph Drop 2: falling glyphs into six decision columns.
   {
-    assert(card.includes('data-glyph-drop2-open') && card.includes('Glyph Drop 2') &&
+    assert(html.includes('data-glyph-drop2-open') && html.includes('Glyph Drop 2') &&
       card.includes('id="glyph-drop2"') && html.includes('function glyphDrop2Start') &&
       html.includes('data-gd2-well') && html.includes('data-gd2-left') &&
       html.includes('data-gd2-drop') && html.includes('data-gd2-pause') &&
