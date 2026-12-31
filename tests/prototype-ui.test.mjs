@@ -2180,7 +2180,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
          html.includes('<h3>Soda Alchemy</h3>') && !html.includes('Bubble Rivals') &&
          html.includes("free-play/fizz-academy/index.html") &&
          !html.includes('<p>Soda alchemy</p>') &&
-         html.includes('Win a round: 40, 50, then 60, +5 per star. Repeats half. Daily cap 300.') && !html.includes('Win a level:') &&
+         html.includes('Win a round: 40, 50, then 60, +5 per star. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.') && !html.includes('Win a level:') &&
          html.includes('fpBalanceHtml(p,\'fp-balance-head\')') &&
          html.includes('.fp-coin{') && html.includes('#f2c14e'),
     'Free Play Games header gold coin balance, Soda Alchemy title');
@@ -2274,7 +2274,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const fpStart = html.indexOf('var FP_DAILY_CAP');
     const fpEnd = html.indexOf('function davyBattleSpriteHtml', fpStart);
     assert(fpStart > 0 && fpEnd > fpStart, 'FP coin helpers found');
-    const h = new Function(html.slice(fpStart, fpEnd) + ';return {fpCoinsBalance,fpAwardCoins,fpAwardWinOnce,fpSpendOnce,mergeFpCoins,fpCoinsHtml,fpBalanceHtml,gamesScoresHtml,shopBuy,shopCostumePrice,coinShopHtml,shopTitleLabel,SHOP_BOOSTS,SHOP_TITLES};')();
+    const h = new Function(html.slice(fpStart, fpEnd) + ';return {fpCoinsBalance,fpAwardCoins,fpAwardWinOnce,fpAwardGame,fpSpendOnce,mergeFpCoins,fpCoinsHtml,fpBalanceHtml,gamesScoresHtml,shopBuy,shopCostumePrice,coinShopHtml,shopTitleLabel,SHOP_BOOSTS,SHOP_TITLES};')();
     const fp = {};
     let r = h.fpAwardCoins(fp, 1, 3, '2026-12-31');
     assert.equal(r.awarded, 55, 'round 1 win 40 base + 3 stars x5');
@@ -2292,6 +2292,22 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     r = h.fpAwardCoins(fp, 3, 3, '2026-12-31');
     assert.equal(r.awarded, 0, 'at cap pays nothing');
     assert.equal(r.capped, true, 'capped flagged');
+    const dg={fpCoins:0,fpEarned:[],fpSeenWins:[]};
+    let gr=h.fpAwardGame(dg,'davy-drop',20,'drop-1','2026-12-31',1000000);
+    assert.equal(gr.awarded,20,'Davy Drop pays 20');
+    assert.equal(h.fpAwardGame(dg,'davy-drop',20,'drop-1','2026-12-31',2000000),null,'dedupe by id');
+    gr=h.fpAwardGame(dg,'davy-drop',20,'drop-2','2026-12-31',1030000);
+    assert.equal(gr.awarded,0,'60s cooldown anti-farm');assert.ok(gr.cooldown);
+    gr=h.fpAwardGame(dg,'davy-drop',20,'drop-3','2026-12-31',1200000);
+    assert.equal(gr.awarded,10,'repeat same day half');
+    gr=h.fpAwardGame(dg,'davy-battle',30,'battle-1','2026-12-31',1200000);
+    assert.equal(gr.awarded,30,'Battle win 30');
+    gr=h.fpAwardGame(dg,'glyph-drop2',20,'glyph-1','2026-12-31',1200000);
+    assert.equal(gr.awarded,20,'Glyph pays');
+    const capped={fpCoins:290,fpEarned:[{date:'2026-12-31',game:'fizz-academy',level:1,round:1,stars:0,coins:290}],fpSeenWins:[]};
+    gr=h.fpAwardGame(capped,'davy-battle-3d',30,'b3d-1','2026-12-31',1200000);
+    assert.equal(gr.awarded,10,'shared daily cap 300');
+    assert.ok(html.includes('Davy games pay too'),'copy mentions Davy coins');
     r = h.fpAwardCoins(fp, 1, 0, '2027-01-01');
     assert.equal(r.awarded, 40, 'new day pays base again, no stars no bonus');
     const merged = h.mergeFpCoins(fp, {fpCoins: 120, fpEarned: [{date:'2026-12-31',game:'fizz-academy',level:1,round:1,stars:0,coins:20}]});
