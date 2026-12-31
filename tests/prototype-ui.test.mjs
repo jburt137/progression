@@ -2167,16 +2167,18 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   assert.equal(mando.length, 3, 'three Mandalorian season entries grouped');
   assert.equal(swTv.entries.filter(e => e.title === 'Star Wars Rebels').length, 1, 'Rebels one entry');
 
-  // Games & Scores: under Progression scores in profile, zero lists OK.
+  // Free Play Games tile: under Progression scores, no coins on tile.
   assert(html.includes('function gamesScoresHtml') &&
-         html.includes('Games &amp; Scores') &&
-         html.includes('No lists needed. Winning Fizz Academy earns FP coins.') &&
-         html.includes('data-free-play-open') && html.includes('Play Fizz Academy') &&
+         html.includes('Free Play Games') && !html.includes('Games &amp; Scores') &&
+         html.includes('No lists needed. Winning earns FP coins.') &&
+         html.includes('data-free-play-open') &&
+         html.includes('Bubble Rivals &amp; Soda Alchemy') &&
          html.includes("free-play/fizz-academy/index.html") &&
-         html.includes('<p>Soda alchemy</p>'),
-    'Games & Scores section with Fizz Academy card, Soda alchemy description');
-  assert(!html.includes('> Free Play<') && !html.includes('aria-label="Free Play"'),
-    'Free Play label renamed to Games & Scores everywhere in UI');
+         html.includes('<p>Soda alchemy</p>') &&
+         !html.includes('id="fp-balance"'),
+    'Free Play Games tile, Bubble Rivals title, no FP coins on tile');
+  assert(html.includes('text-overflow:ellipsis') && html.includes('.btn-label{display:none}'),
+    'overlay header truncates title, icon-only buttons on phone');
   assert(!/coming soon|future ideas|more games|future games/i.test(html),
     'no references to games not made yet in UI copy');
   {
@@ -2187,7 +2189,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   assert(html.indexOf("data-profile-subtile=\"scores\"") > 0 &&
          html.indexOf('gamesScoresHtml(typeof prefs') > html.indexOf("data-profile-subtile=\"scores\"") &&
          html.indexOf('gamesScoresHtml(typeof prefs') < html.indexOf("subtileShown('categories')"),
-    'Games & Scores sits under Progression scores, before Category subscores');
+    'Free Play Games sits under Progression scores, before Category subscores');
   assert(html.includes('Open in new tab') && html.includes('fp-frame-fallback'),
     'game overlay has open-in-new-tab fallback if iframe fails');
   {
@@ -2202,7 +2204,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
          html.includes("d.type!=='fizz-academy-win'"),
     'win postMessage accepted same-origin only');
   assert(html.includes('data-free-play-close') && html.includes("ov.hidden=true"),
-    'Games & Scores overlay close button');
+    'Free Play Games overlay close button');
   {
     const fpStart = html.indexOf('var FP_DAILY_CAP');
     const fpEnd = html.indexOf('function davyBattleSpriteHtml', fpStart);
