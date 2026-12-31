@@ -2172,7 +2172,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   assert.equal(mando.length, 3, 'three Mandalorian season entries grouped');
   assert.equal(swTv.entries.filter(e => e.title === 'Star Wars Rebels').length, 1, 'Rebels one entry');
 
-  // Free Play Games: under Progression scores, gold coin balance in section header, none on game card.
+  // Free Play Games: under Progression scores, copper starfish P coin balance in section header, none on game card.
   assert(html.includes('function gamesScoresHtml') &&
          html.includes('Free Play Games') && !html.includes('Games &amp; Scores') &&
          html.includes('No lists needed.') && !html.includes('Winning earns FP coins') &&
@@ -2182,8 +2182,8 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
          !html.includes('<p>Soda alchemy</p>') &&
          html.includes('Win a round: 40, 50, then 60, +5 per star. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.') && !html.includes('Win a level:') &&
          html.includes('fpBalanceHtml(p,\'fp-balance-head\')') &&
-         html.includes('.fp-coin{') && html.includes('#f2c14e'),
-    'Free Play Games header gold coin balance, Soda Alchemy title');
+         html.includes('.fp-coin{') && html.includes('#b87333') && html.includes("content:'P'") && html.includes('width:1.9em'),
+    'Free Play Games header copper starfish P coin balance, Soda Alchemy title');
   assert(html.includes('<strong>Soda Alchemy</strong>') && !html.includes('btn-label') && html.includes('aria-label="Open game in new tab"'),
     'single overlay bar Soda Alchemy, icon-only open/close');
   assert(html.includes('btn fp-play-bubble') && html.includes('.fp-play-bubble{') && html.includes('#ff4fa3') && html.includes('.fp-play-bubble{width:40px;height:40px;') && html.includes('border:none;outline:none') && !html.includes('#18c8c0') && html.includes('aria-label="Play Soda Alchemy"') && !html.includes('play_arrow</span> Play'), 'card Play smaller pink bubble, no outline, triangle icon only');
@@ -2314,16 +2314,16 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert.equal(merged.fpCoins, 340, 'sync merge keeps max balance, never lowers');
     assert(merged.fpEarned.length >= fp.fpEarned.length, 'sync merge unions earned log');
     assert.equal(h.fpCoinsBalance({fpCoins:-5}), 0, 'bad balance floors at zero');
-    assert(h.fpCoinsHtml({fpCoins:1234}).includes('fp-coin') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-label="FP coins: 1,234"') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-hidden="true">1,234<'), 'profile summary gold coin FP balance');
+    assert(h.fpCoinsHtml({fpCoins:1234}).includes('fp-coin') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-label="FP coins: 1,234"') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-hidden="true">1,234<'), 'profile summary copper starfish P coin FP balance');
     {
       const gs = h.gamesScoresHtml({fpCoins: 80});
       const head = gs.slice(0, gs.indexOf('</summary>'));
       const card = gs.slice(gs.indexOf('free-play-card'), gs.indexOf('coin-shop'));
-      assert(head.includes('fp-coin') && head.includes('aria-label="FP coins: 80"') && head.includes('aria-hidden="true">80<'), 'Free Play Games header shows gold coin balance');
+      assert(head.includes('fp-coin') && head.includes('aria-label="FP coins: 80"') && head.includes('aria-hidden="true">80<'), 'Free Play Games header shows copper starfish P coin balance');
       assert(!card.includes('fp-coin') && !card.includes('FP coins:'), 'game card tile shows no coins');
     }
     assert(html.includes('id="fp-balance-overlay" aria-hidden="true">0<') && html.slice(html.indexOf('free-play-bar'), html.indexOf('fp-balance-overlay')).includes('fp-coin'),
-      'overlay bar gold coin icon plus number only');
+      'overlay bar copper starfish P coin icon plus number only');
     // Win-event dedupe: postMessage + localStorage queue share one id.
     const fp2 = {};
     const win = {id:'w1', type:'fizz-academy-win', level:1, round:2, stars:3};
