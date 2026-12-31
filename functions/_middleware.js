@@ -8,7 +8,10 @@ export async function onRequest(context) {
 
   headers.set('x-content-type-options', 'nosniff');
   headers.set('referrer-policy', 'strict-origin-when-cross-origin');
-  headers.set('x-frame-options', 'DENY');
+  /* Games under /free-play/ are framed same-origin by the app overlay,
+     so they get SAMEORIGIN; everything else stays DENY. */
+  headers.set('x-frame-options',
+    url.pathname.startsWith('/free-play/') ? 'SAMEORIGIN' : 'DENY');
   headers.set('permissions-policy', 'geolocation=(), camera=(), microphone=()');
 
   if (url.pathname.startsWith('/api/')) {

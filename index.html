@@ -81,7 +81,7 @@ details.dim[open]>summary.sechead .secchev{transform:rotate(90deg)}
 .ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle;flex:none}
 .btn .ms,.tabs button .ms,.domain button .ms{font-size:18px;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20}
 .iconbtn .ms,.topactions .btn .ms{font-size:24px;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
-.sechead .ms,details.setsec>summary .ms{font-size:20px;color:var(--steel)}
+.sechead .ms,details.setsec>summary .ms{font-size:20px;color:inherit}
 .sum-title{display:inline-flex;align-items:center;gap:8px}
 .domain button{min-height:40px;background:var(--surface-2);border:1px solid var(--border);
 border-radius:9999px;font:inherit;font-size:14px;font-weight:500;letter-spacing:.01em;padding:0 20px;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
@@ -168,7 +168,10 @@ details.my-catalogs-card{margin:16px 0;padding:12px 14px}
 select,input[type=search],input[type=text],input[type=date],input[type=number]{max-width:100%;box-sizing:border-box;min-height:2.25rem;background:var(--surface);color:var(--text);
 border:2px solid var(--border);border-radius:8px;padding:5px 9px;font:inherit;max-width:100%}
 .item-main{flex:1;min-width:0}
-li.grouphead{display:block;font-weight:700;background:var(--surface-2);border-radius:8px;padding:8px 10px;margin-top:8px}
+li.grouphead{display:flex;align-items:center;gap:9px;font-weight:700;background:var(--surface-2);border-radius:8px;padding:8px 10px;margin-top:8px}
+.group-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer;padding:2px 0}
+.group-toggle .group-chev{flex:none;transition:transform .15s}
+.group-toggle[aria-expanded='true'] .group-chev{transform:rotate(90deg)}
 li.grouphead .muted{font-weight:400;font-size:13px}
 li.subitem{margin-left:1.6rem;border-left:3px solid var(--surface-2);padding-left:10px}
 /* Entry sublists (Songs/Movements/Chapters): keep them wide and
@@ -195,7 +198,6 @@ table.advtable td.subcell{padding-left:2rem}
 .item-meta input[type=date]{width:11.5rem;max-width:100%;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
 .item-meta input[type=number]{width:5.5rem;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
 .item-meta input[type=number]{width:4.4rem}
-.times-pill{font-size:11px;font-weight:700;color:var(--steel);border:1px solid var(--steel);border-radius:999px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .viewswitch{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
 .viewswitch button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme='dark'] .viewswitch button[aria-selected=true]{background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
@@ -410,15 +412,33 @@ body.profile-photo-options-open{overflow:hidden}
 .profile-head-progress{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .profile-subtiles{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:2px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .profile-subtile{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;border:2px solid var(--border);border-radius:14px;padding:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--surface) 92%,var(--rgb-r)) 0 var(--rgb-r-share),color-mix(in srgb,var(--surface) 92%,var(--rgb-g)) var(--rgb-r-share) calc(var(--rgb-r-share) + var(--rgb-g-share)),color-mix(in srgb,var(--surface) 92%,var(--rgb-b)) calc(var(--rgb-r-share) + var(--rgb-g-share)) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
-.profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0}
+.profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0;color:var(--text)}
 .profile-subtile-head h3{margin:0;font-size:1rem;display:inline-flex;align-items:center;gap:7px;min-width:0}
-.profile-subtile-head h3 .ms{color:var(--steel)}
+.profile-subtile-head h3 .ms{color:inherit}
 details.profile-subtile>summary.profile-subtile-head{cursor:pointer;list-style:none;margin-bottom:0;-webkit-tap-highlight-color:transparent}
 details.profile-subtile>summary.profile-subtile-head::-webkit-details-marker{display:none}
 details.profile-subtile[open]>summary.profile-subtile-head{margin-bottom:8px}
-details.profile-subtile>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
+details.profile-subtile>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:inherit;transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
 details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 /* Onboarding tile: below Current Profile for users under 5% overall. */
+.free-play{margin:16px 0}
+.fp-frame-fallback{margin:0;padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--border)}
+.free-play-card{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.free-play-card img{width:112px;height:84px;object-fit:cover;border-radius:12px;flex:none}
+.free-play-main{flex:1;min-width:min(100%,220px)}
+.free-play-main h3{margin:0 0 4px}
+.free-play-main p{margin:4px 0}
+.fp-balance{font-weight:800;display:inline-flex;align-items:center;gap:.4em;white-space:nowrap}
+.fp-coin{flex:none;width:1.2em;height:1.2em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#ffe98a 0,#f2c14e 45%,#f5a623 78%,#c47f0a 100%);border:1px solid #a86e00;box-shadow:inset 0 0 0 2px rgba(255,244,180,.85),inset 0 -2px 3px rgba(146,90,0,.55),0 1px 2px rgba(0,0,0,.35);color:#8a5a00;font-size:.72em;line-height:1}
+.fp-coin::after{content:'\2605'}
+p.fp-balance{display:flex;margin:6px 0}
+.fp-balance-head{margin-left:auto;font-size:.92rem}
+.fp-toast{min-height:1.4em;font-weight:700;color:var(--text)}
+#free-play-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
+#free-play-overlay[hidden]{display:none}
+.free-play-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:nowrap;overflow:hidden}
+.free-play-bar strong{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.free-play-bar .fp-balance{flex:0 0 auto;white-space:nowrap}.free-play-bar .btn{flex:0 0 auto;white-space:nowrap;padding:8px 10px}@media(max-width:560px){.free-play-bar .btn-label{display:none}.free-play-bar{gap:6px;padding-left:8px;padding-right:8px}}
+#free-play-frame{flex:1;width:100%;border:0;background:#111}
 #onboarding-tile,#what-is-app-tile{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #onboarding-tile[hidden],#what-is-app-tile[hidden]{display:none}
 .what-is-app-body p{margin:6px 0}
@@ -554,12 +574,12 @@ button.score-card:focus-visible{outline:3px solid var(--score-color);outline-off
 .davy-costume-box{margin-top:12px;padding:0 10px 10px;border:2px solid var(--border);border-radius:14px}
 details.davy-section{margin-top:12px;border:2px solid var(--border);border-radius:14px;padding:0 10px 10px;background:color-mix(in srgb,var(--surface) 94%,var(--accent))}
 details.davy-section.davy-costume-box{background:transparent}
-details.davy-section>summary.davy-section-head{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;font-weight:800;min-width:0}
+details.davy-section>summary.davy-section-head{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;font-weight:800;min-width:0;color:var(--text)}
 details.davy-section>summary.davy-section-head::-webkit-details-marker{display:none}
-details.davy-section>summary.davy-section-head .ms{color:var(--steel);flex:none}
+details.davy-section>summary.davy-section-head .ms{color:inherit;flex:none}
 .davy-section-title{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .davy-section-meta{color:var(--dim);font-size:13px;font-weight:600;text-align:right;overflow-wrap:anywhere}
-details.davy-section>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
+details.davy-section>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:inherit;transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
 details.davy-section[open]>summary .secchev{transform:rotate(90deg)}
 details.davy-section:not([open]){padding-bottom:0}
 @media (max-width:430px){.davy-section-meta{font-size:12px}}
@@ -903,8 +923,7 @@ body.davy-battle-team-open{overflow:hidden}
 :root[data-theme='dark'] .score-track,:root[data-theme='dark'] .davy-xp-track{background:var(--md-surface-container-highest);border-color:var(--md-outline-variant)}
 :root[data-theme='dark'] .chip .dicon,:root[data-theme='dark'] tr.earned .bstate{color:var(--md-success)}
 :root[data-theme='dark'] .demotag{color:var(--md-on-primary-container);border-color:var(--md-primary);background:var(--md-primary-container)}
-:root[data-theme='dark'] .times-pill{color:var(--md-on-secondary-container);border-color:var(--md-secondary);background:var(--md-secondary-container)}
-:root[data-theme='dark'] .onboarding-interest,:root[data-theme='dark'] .onboarding-favorites{background:var(--md-surface-container);border:1px solid var(--md-outline-variant)}
+:root[data-theme='dark'] :root[data-theme='dark'] .onboarding-interest,:root[data-theme='dark'] .onboarding-favorites{background:var(--md-surface-container);border:1px solid var(--md-outline-variant)}
 :root[data-theme='dark'] .onboarding-interest:has(input:checked),:root[data-theme='dark'] .onboarding-favorites:has(input:checked){background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
 :root[data-theme='dark'] .onboarding-interest:has(input:checked) small,:root[data-theme='dark'] .onboarding-favorites:has(input:checked) small{color:var(--md-on-primary-container)}
 :root[data-theme='dark'] .davy-next-pin{border-color:var(--md-primary);background:var(--md-primary-container);color:var(--md-on-primary-container)}
@@ -959,7 +978,7 @@ body.davy-battle-team-open{overflow:hidden}
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.17 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.18 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -1232,6 +1251,12 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="profilecard"></div>
   <div id="onboarding-tile" hidden></div>
 
+  <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Bubble Rivals and Soda Alchemy game">
+    <div class="free-play-bar"><strong>Bubble Rivals &amp; Soda Alchemy</strong><span class="fp-balance"><span class="fp-coin" aria-hidden="true"></span><span id="fp-balance-overlay">FP coins: 0</span></span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">open_in_new</span><span class="btn-label"> Open in new tab</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span><span class="btn-label"> Close</span></button></div>
+    <p class="fp-frame-fallback" id="fp-frame-fallback" hidden>Game did not load here. <a href="free-play/fizz-academy/index.html" target="_blank" rel="noopener">Open the game in a new tab</a> to play.</p>
+    <iframe id="free-play-frame" title="Bubble Rivals &amp; Soda Alchemy" allow="autoplay"></iframe>
+  </div>
+
   <details class="dim" aria-label="Community">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">public</span> Community</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Shared progress summaries. No ranking.</p>
@@ -1273,7 +1298,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </select></span>
     <input type="search" id="search" placeholder="Search…" aria-label="Search titles">
     <span class="seg" role="group" aria-label="List view"><button class="btn" id="view-simple" type="button" aria-pressed="true">Basic</button><button class="btn" id="view-advanced" type="button" aria-pressed="false">Advanced</button></span>
-    <button class="btn" id="details-toggle" type="button" aria-pressed="false" title="Toggle Date 1st Complete, Date Last Complete, and Times Complete">Dates</button>
+    <button class="btn" id="details-toggle" type="button" aria-pressed="false" title="Toggle Date 1st Complete and Date Last Complete">Dates</button>
   </div>
     </section>
     <section class="catalog-subtile catalog-items-subtile" aria-label="Catalog items">
@@ -2375,6 +2400,80 @@ function battleTeamHtml(team){
     +'</p><div class="davy-team-progress" role="progressbar" aria-label="Battle Team collected" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+collected+'"><i style="width:'+pct+'%"></i></div>'
     +'<div class="davy-team-grid">'+cards+'</div></div>';
 }
+
+/* ---- Games & Scores FP coins ----
+   Balance + earned log live in prefs (private-synced, per account).
+   Coins are for games only; they never change progress or XP. */
+var FP_DAILY_CAP=300;
+function fpCoinsBalance(p){var n=p?Number(p.fpCoins):0;return isFinite(n)&&n>0?Math.floor(n):0}
+function fpNormalizeEarned(log){
+  if(!Array.isArray(log))return [];
+  return log.filter(function(e){return e&&typeof e==='object'&&typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number(e.coins)>0})
+    .map(function(e){return {date:e.date,game:String(e.game||'fizz-academy'),level:Math.max(1,Math.min(9,Math.floor(Number(e.level)||1))),stars:Math.max(0,Math.min(3,Math.floor(Number(e.stars)||0))),coins:Math.floor(Number(e.coins))}});
+}
+function fpAwardCoins(prefsObj,level,stars,dateStr){
+  prefsObj=prefsObj||{};
+  level=Math.max(1,Math.min(9,Math.floor(Number(level)||1)));
+  stars=Math.max(0,Math.min(3,Math.floor(Number(stars)||0)));
+  dateStr=/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr||''))?String(dateStr):new Date().toISOString().slice(0,10);
+  var log=fpNormalizeEarned(prefsObj.fpEarned);
+  var today=log.filter(function(e){return e.date===dateStr});
+  var earnedToday=today.reduce(function(a,e){return a+e.coins},0);
+  var repeat=today.some(function(e){return e.game==='fizz-academy'&&e.level===level});
+  var base=50+stars*10;
+  if(repeat)base=Math.floor(base/2);
+  var awarded=Math.max(0,Math.min(base,FP_DAILY_CAP-earnedToday));
+  prefsObj.fpCoins=fpCoinsBalance(prefsObj)+awarded;
+  if(awarded>0)log.push({date:dateStr,game:'fizz-academy',level:level,stars:stars,coins:awarded});
+  prefsObj.fpEarned=log.slice(-200);
+  return {awarded:awarded,balance:prefsObj.fpCoins,capped:awarded<base,repeat:repeat,earnedToday:earnedToday+awarded,dailyCap:FP_DAILY_CAP};
+}
+function fpAwardWinOnce(prefsObj,d,dateStr){
+  /* One award per win event id: the game both postMessages (overlay)
+     and queues to localStorage (new-tab play), so dedupe by id. */
+  prefsObj=prefsObj||{};d=d||{};
+  var seen=Array.isArray(prefsObj.fpSeenWins)?prefsObj.fpSeenWins:[];
+  var id=typeof d.id==='string'&&d.id?d.id:'';
+  if(id&&seen.indexOf(id)>=0)return null;
+  var res=fpAwardCoins(prefsObj,d.level,d.stars,dateStr);
+  if(id){seen.push(id);prefsObj.fpSeenWins=seen.slice(-200)}
+  return res;
+}
+function mergeFpCoins(localPrefs,remotePrefs){
+  var local=localPrefs||{},remote=remotePrefs||{};
+  var seen={},log=[];
+  fpNormalizeEarned(local.fpEarned).concat(fpNormalizeEarned(remote.fpEarned)).forEach(function(e){
+    var k=e.date+'|'+e.game+'|'+e.level+'|'+e.stars+'|'+e.coins+'|'+log.filter(function(x){return x.date===e.date&&x.game===e.game&&x.level===e.level&&x.coins===e.coins}).length;
+    /* Union by entry identity; identical repeats on both sides collapse
+       to the larger count via the running index in the key. */
+    if(seen[k])return;seen[k]=1;log.push(e);
+  });
+  return {fpCoins:Math.max(fpCoinsBalance(local),fpCoinsBalance(remote)),fpEarned:log.slice(-200)};
+}
+function fpCoinIconHtml(){
+  return '<span class="fp-coin" aria-hidden="true"></span>';
+}
+function fpBalanceHtml(p,cls){
+  return '<span class="fp-balance'+(cls?' '+cls:'')+'">'+fpCoinIconHtml()+'<span>FP coins: '+fpCoinsBalance(p).toLocaleString()+'</span></span>';
+}
+function fpCoinsHtml(p){
+  return '<p class="fp-balance">'+fpCoinIconHtml()+'<span>FP coins: '+fpCoinsBalance(p).toLocaleString()+'</span></p>';
+}
+
+function gamesScoresHtml(p){
+  return '<details class="profile-subtile games-scores" id="free-play" aria-label="Free Play Games">'
+    +'<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">sports_esports</span> Free Play Games</h3>'
+    +fpBalanceHtml(p,'fp-balance-head')
+    +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +'<p class="muted">No lists needed. Winning earns FP coins.</p>'
+    +'<div class="free-play-card">'
+    +'<img src="free-play/fizz-academy/assets/key-visual.webp" alt="Finnegan the Fizzman and teen Doctor Cosmos at the Soda Academy" loading="lazy">'
+    +'<div class="free-play-main"><h3>Bubble Rivals &amp; Soda Alchemy</h3>'
+    +'<p class="muted">Win a level: 50 FP + 10 per star. Daily cap 300 FP.</p>'
+    +'<p><button class="btn" type="button" data-free-play-open><span class="ms" aria-hidden="true">play_arrow</span> Play</button></p>'
+    +'<p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>'
+    +'</div></div></details>';
+}
 function davyBattleSpriteHtml(ch,cls,title){
   if(!ch)return '';
   var x=((ch.col||0)*100/9).toFixed(4)+'%',y=((ch.row||0)*100/9).toFixed(4)+'%';
@@ -2629,7 +2728,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v7'; /* v7: drop not-founds cached before plain albums got an Apple Music fallback (Armstrong Greatest Hits stuck on Could not load); v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
-var MB_USER_AGENT='Progression/0.1.17 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.18 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=60*60*1000; /* constituent-only fallback retries within the hour, not next day */
@@ -3445,23 +3544,18 @@ function mbTrackLength(ms){
   return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 }
 /* Completion dates at the sub-item level (song / episode / chapter /
-   movement / contributed sub-item): same First / Last / Times meta as
+   movement / contributed sub-item): same First / Last meta as
    items, keyed by the stable sub-item progress key
    (catalog/dimension/entry/sub-id) in the shared meta store, so
    private sync, account snapshots, export/import, and reset already
    carry it. Controls show in Dates mode only, like item dates. */
 function subItemMetaHtml(k){
   if(typeof detailsMode==='undefined'||!detailsMode)return '';
-  var im=(typeof meta!=='undefined'&&meta[k])||{},times=Number(im.times)||0,isDone=!!(typeof progress!=='undefined'&&progress[k]);
+  var im=(typeof meta!=='undefined'&&meta[k])||{};
   return '<div class="item-meta subitem-meta">'
     +'<label>First Completion <input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></label>'
     +'<label>Last Completion <input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></label>'
-    +'<label>Times Complete <input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></label>'
     +'</div>';
-}
-function subItemTimesPill(k){
-  var im=(typeof meta!=='undefined'&&meta[k])||{},times=Number(im.times)||0;
-  return times>1?' <span class="times-pill">\u00d7'+times+'</span>':'';
 }
 function mbSongsBodyHtml(base,cached,kind){
   if(!cached||!cached.tracks||!cached.tracks.length)
@@ -3470,7 +3564,7 @@ function mbSongsBodyHtml(base,cached,kind){
   var list='<ul>'+cached.tracks.map(function(c){
       var k=base+'/'+c.id;
       var num=(multiDisc?c.disc+'-':'')+(c.position||'')+'. ';
-      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+(c.title||c.id))+subItemTimesPill(k)+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+esc(mbTrackLength(c.lengthMs))+'</span></li>';
+      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+(c.title||c.id))+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+esc(mbTrackLength(c.lengthMs))+'</span></li>';
     }).join('')+'</ul>';
   var sourceName=cached.source||'MusicBrainz';
   var credit='<p class="muted" style="margin:4px 0 0">Songs: '+
@@ -3641,7 +3735,7 @@ function tvEpisodesBodyHtml(base,cached){
     return '<div data-season-group>'+head+'<ul>'+eps.map(function(c){
       var k=base+'/'+c.id;
       var num=c.special?'Special':('S'+c.season+' E'+c.number);
-      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+' \u00b7 '+(c.title||c.id))+subItemTimesPill(k)+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+esc(c.airdate||'')+'</span></li>';
+      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+' \u00b7 '+(c.title||c.id))+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+esc(c.airdate||'')+'</span></li>';
     }).join('')+'</ul></div>';
   }).join('');
   return html+'<p class="muted" style="margin:4px 0 0">Episodes: '+
@@ -3726,7 +3820,7 @@ function entrySublistHtml(u,dim,e){
   }else{
     body=sub.items.length?'<ul>'+sub.items.map(function(c){
         var k=base+'/'+c.id;
-        return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(c.title||c.id)+subItemTimesPill(k)+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+(c.year||'')+'</span></li>';
+        return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(c.title||c.id)+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+(c.year||'')+'</span></li>';
       }).join('')+'</ul>'
       :'<p class="empty">No '+sub.label.toLowerCase()+' added yet; this sublist is waiting for its first contribution.</p>';
   }
@@ -4304,7 +4398,6 @@ function whatIsAppHtml(){
     +'<p><strong>Progression tracks how much of the things you love you have finished.</strong> Pick lists (Star Wars, Marvel, Disney, the Beatles, board games, national parks, scripture...) and check off what you have done. Add your own lists by API or upload.</p>'
     +'<p><strong>What counts as a completion?</strong> Watched it, read it, listened to it, played it, visited it, finished it. Honestly, your call.</p>'
     +'<p>Your <strong>Overall Progression</strong> % and star score grow as you check things off, and <strong>Davy</strong> your starfish companion earns XP, levels, and costumes. No account needed to start.</p>'
-    +'<p><strong>Future ideas:</strong> memorized it, learned to play it (and on which instrument), and other completion types proposed by the user community.</p>'
     +'<p class="muted">New here? Use Get started with Davy below. This tile moves to Settings &gt; Progress, Badges &amp; Info once your Overall Progression passes 2%.</p>'
     +'</div></details>';
 }
@@ -4996,6 +5089,7 @@ function renderProfileCard(st,badges){
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
     +scoreBasisHtml()
+    +(viewingOther?'':fpCoinsHtml(typeof prefs!=='undefined'?prefs:null))
     +(viewingOther?'':'<p class="profile-edit-row"><button class="btn" type="button" data-edit-profile aria-controls="profile-recovery"><span class="ms" aria-hidden="true">edit</span> Edit profile</button></p>')
     +'</details>':'')
     +(subtileShown('davy')?davyHtml:'')
@@ -5005,6 +5099,7 @@ function renderProfileCard(st,badges){
     +'</div>'
     +'<div class="cardstats profile-scores" id="profile-scores" tabindex="0" aria-label="Overall and list progression scores">'+overallItem+stats+'</div>'
     +'<p class="muted profile-scroll-hint">Turn on Auto-scroll to drift through scores; the arrows pick the direction, or tap one to page when Auto-scroll is off.</p></details>':'')
+    +(viewingOther?'':gamesScoresHtml(typeof prefs!=='undefined'?prefs:null))
     +(subtileShown('categories')?'<details class="profile-subtile" data-profile-subtile="categories" aria-label="Category subscores"'+subtileOpen('categories')+'>'+subtileHead('category','Category subscores')
     +(catSubs?'<div class="profile-cat-grid" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
     +'</details>':'')
@@ -5029,6 +5124,112 @@ function renderProfileCard(st,badges){
   if(typeof window!=='undefined'&&window.applyMascotVersion)window.applyMascotVersion();
   if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
   if(typeof davyBattleState!=='undefined'&&davyBattleState&&typeof renderDavyBattle==='function')renderDavyBattle();
+  if(typeof renderFreePlay==='function')renderFreePlay();
+}
+
+var FP_PENDING_KEY='progression-fp-pending-wins';
+function fpAwardWinUi(d){
+  if(typeof prefs==='undefined'||!prefs)return null;
+  var today=new Date();var ds=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  var res=fpAwardWinOnce(prefs,d,ds);
+  if(!res)return null;
+  if(typeof savePrefs==='function')savePrefs();
+  if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+  if(typeof renderProfileCard==='function')renderProfileCard();
+  renderFreePlay();
+  var toast=document.getElementById('fp-toast');
+  if(toast)toast.textContent=res.awarded>0?('+'+res.awarded+' FP coins! Balance: '+res.balance.toLocaleString()+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString());
+  return res;
+}
+function fpDrainPendingWins(){
+  /* Wins from playing in a new tab (same origin, no parent to
+     postMessage) queue in localStorage; award them here. */
+  var raw=null;try{raw=localStorage.getItem(FP_PENDING_KEY)}catch(e){}
+  if(!raw)return;
+  try{localStorage.removeItem(FP_PENDING_KEY)}catch(e){}
+  var queue=[];try{queue=JSON.parse(raw)||[]}catch(e){}
+  if(!Array.isArray(queue))return;
+  queue.forEach(function(d){if(d&&d.type==='fizz-academy-win')fpAwardWinUi(d)});
+}
+function renderFreePlay(){
+  if(typeof document==='undefined'||!document.getElementById)return;
+  var bal='FP coins: '+fpCoinsBalance(typeof prefs!=='undefined'?prefs:null).toLocaleString();
+  ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=bal});
+}
+var freePlayLoadTimer=null;
+function freePlayEnsureFrame(ov){
+  var fr=document.getElementById('free-play-frame');
+  if(fr)return fr;
+  fr=document.createElement('iframe');
+  fr.id='free-play-frame';
+  fr.title='Bubble Rivals & Soda Alchemy';
+  fr.setAttribute('allow','autoplay');
+  ov.appendChild(fr);
+  return fr;
+}
+function freePlayStopFrame(){
+  var fr=document.getElementById('free-play-frame');
+  if(!fr)return;
+  /* Stop sound first, then unload and remove the frame entirely so
+     timers, music and gameplay cannot keep running behind the page. */
+  try{
+    var doc=fr.contentDocument;
+    if(doc&&doc.querySelectorAll){
+      var media=doc.querySelectorAll('audio,video');
+      for(var i=0;i<media.length;i++){try{media[i].pause()}catch(e){}}
+    }
+  }catch(e){}
+  fr.onload=null;
+  try{fr.src='about:blank'}catch(e){}
+  try{fr.removeAttribute('src')}catch(e){}
+  if(fr.remove)fr.remove();
+  else if(fr.parentNode)fr.parentNode.removeChild(fr);
+}
+function freePlayOpen(){
+  var ov=document.getElementById('free-play-overlay');
+  if(!ov)return;
+  var fr=freePlayEnsureFrame(ov);
+  var fb=document.getElementById('fp-frame-fallback');if(fb)fb.hidden=true;
+  fr.onload=function(){if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);freePlayLoadTimer=null;var f=document.getElementById('fp-frame-fallback');if(f)f.hidden=true};
+  /* Fresh load every open: the frame was removed on close. */
+  fr.setAttribute('src','free-play/fizz-academy/index.html');
+  ov.hidden=false;renderFreePlay();
+  if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);
+  freePlayLoadTimer=setTimeout(function(){
+    var o=document.getElementById('free-play-overlay'),f=document.getElementById('fp-frame-fallback');
+    if(o&&!o.hidden&&f)f.hidden=false;
+  },8000);
+  var c=ov.querySelector('[data-free-play-close]');if(c&&c.focus)c.focus();
+}
+function freePlayClose(){
+  if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);freePlayLoadTimer=null;
+  freePlayStopFrame();
+  var ov=document.getElementById('free-play-overlay');
+  if(ov)ov.hidden=true;
+  var fb=document.getElementById('fp-frame-fallback');if(fb)fb.hidden=true;
+  gameFocusReturn('[data-free-play-open]');
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(ev){
+    var t=ev.target;if(!t||!t.closest)return;
+    if(t.closest('[data-free-play-open]')){freePlayOpen();return}
+    if(t.closest('[data-free-play-close]')){freePlayClose();return}
+  });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key!=='Escape')return;
+    var ov=document.getElementById('free-play-overlay');
+    if(ov&&!ov.hidden)freePlayClose();
+  });
+  if(typeof window!=='undefined'&&window.addEventListener){
+    window.addEventListener('message',function(ev){
+      if(ev.origin!==window.location.origin)return;
+      var d=ev.data;
+      if(!d||d.type!=='fizz-academy-win')return;
+      fpAwardWinUi(d);
+    });
+    window.addEventListener('storage',function(ev){if(ev.key===FP_PENDING_KEY)fpDrainPendingWins()});
+    window.addEventListener('focus',function(){fpDrainPendingWins()});
+  }
 }
 /* ---- Davy Drop game UI: near-fullscreen block matching ----
    The header names the current item and shows its color + shape chip;
@@ -7213,7 +7414,7 @@ function sortEntries(list,uId,dimId){
   var dk=uId+'/'+dimId;
   if(sortState.dim!==dk||!sortState.col)return list;
   var col=sortState.col, dir=sortState.dir;
-  return list.slice().sort(function(a,b){
+  var sorted=list.slice().sort(function(a,b){
     var va=colSortVal(a,uId,dimId,col), vb=colSortVal(b,uId,dimId,col);
     var ea=(va===''||va===null||va===undefined), eb=(vb===''||vb===null||vb===undefined);
     if(ea&&eb)return 0;
@@ -7224,6 +7425,17 @@ function sortEntries(list,uId,dimId){
     if(!isNaN(na)&&!isNaN(nb)&&String(va).trim()!==''&&String(vb).trim()!=='')return (na-nb)*dir;
     return String(va).localeCompare(String(vb),undefined,{numeric:true,sensitivity:'base'})*dir;
   });
+  /* Keep each series' seasons nested together under its header even
+     when sorting would interleave them with other entries. */
+  var grouped=[],seenGroups={};
+  sorted.forEach(function(e){
+    var g=entryGroup(e);
+    if(!g){grouped.push(e);return}
+    if(seenGroups[g])return;
+    seenGroups[g]=1;
+    sorted.forEach(function(x){if(entryGroup(x)===g)grouped.push(x)});
+  });
+  return grouped;
 }
 function syncTableScrollbars(){
   document.querySelectorAll('.table-scroll-top').forEach(function(topEl){
@@ -7247,6 +7459,42 @@ function selectAllHtml(u,dim){
   var done=dim.entries.filter(function(e){return progress[key(u.id,e._dimId||dim.id,e.id)]}).length;
   return '<label class="checkline" style="text-transform:none;letter-spacing:0"><input type="checkbox" data-select-all="'+esc(u.id+'/'+dim.id)+'" '+(done===dim.entries.length?'checked':'')+(done>0&&done<dim.entries.length?' data-indeterminate="1"':'')+' aria-label="Select all in '+esc(dim.name)+'"> <span>'+(done===dim.entries.length?'Deselect all':'Select all')+' ('+dim.entries.length+')</span></label>';
 }
+/* Series branches: entries sharing a group (explicit group field, or a
+   "Title Season N" pattern) render under one series header like a single
+   show (e.g. Rebels). Tap the series name to branch out its seasons;
+   the parent checkbox checks/unchecks every season. The parent is not
+   an entry, so progress counts seasons exactly as before. */
+var closedSeriesGroups={};
+function entryGroup(e){
+  if(e.group)return e.group;
+  var m=/^(.+?)\s+Season\s+\d+(?:\s*\(\d{4}\))?$/.exec(e.title||'');
+  return m?m[1]:'';
+}
+function entrySublabel(e){
+  if(e.sublabel)return e.sublabel;
+  var g=entryGroup(e);
+  if(g&&e.title.indexOf(g)===0)return e.title.slice(g.length).trim()||e.title;
+  return e.title;
+}
+function seriesGroupKey(u,dim,group){return u.id+'/'+dim.id+'/'+group}
+function seriesGroupInfo(u,dim,group,filtered){
+  var entries=dim.entries.filter(function(x){return entryGroup(x)===group});
+  var done=entries.filter(function(x){return progress[key(u.id,x._dimId||dim.id,x.id)]}).length;
+  var gk=seriesGroupKey(u,dim,group);
+  /* Seasons are there but nested: expanded under the series header by
+     default, same for every grouped show; tap the name to collapse.
+     A search/filter auto-expands matching seasons. */
+  var open=!closedSeriesGroups[gk]||filtered.length<dim.entries.length;
+  return {entries:entries,done:done,open:open,gk:gk};
+}
+function seriesGroupHeadHtml(u,dim,group,filtered){
+  var info=seriesGroupInfo(u,dim,group,filtered);
+  var all=info.done===info.entries.length, some=info.done>0&&!all;
+  return '<input type="checkbox" data-group-all="'+esc(info.gk)+'" '+(all?'checked':'')+(some?' data-indeterminate="1"':'')
+    +' aria-label="Check all '+info.entries.length+' seasons of '+esc(group)+'">'
+    +'<button type="button" class="group-toggle" data-group-toggle="'+esc(info.gk)+'" aria-expanded="'+info.open+'" aria-label="'+(info.open?'Hide':'Show')+' seasons of '+esc(group)+'">'
+    +'<span class="group-chev" aria-hidden="true">\u25b8</span><span>'+esc(group)+' <span class="muted">\u00b7 '+info.done+' / '+info.entries.length+' seasons</span></span></button>';
+}
 function renderDimContent(u,dim,filtered){
   if(!dim.entries.length)return '<p class="empty">No entries yet; this dimension is waiting for its first contribution.</p>';
   if(!filtered.length)return '<p class="empty">Nothing matches the current filter.</p>';
@@ -7261,24 +7509,19 @@ function renderDimContent(u,dim,filtered){
       +'</div>';
     var lastGroup=null;
     var rows=sorted.map(function(e){
-      var groupHtml='';
-      if(e.group&&e.group!==lastGroup){
-        lastGroup=e.group;
-        var ge=dim.entries.filter(function(x){return x.group===e.group});
-        var gd=ge.filter(function(x){return progress[key(u.id,x._dimId||dim.id,x.id)]}).length;
-        groupHtml='<li class="grouphead">'+esc(e.group)+' <span class="muted">· '+gd+' / '+ge.length+' seasons</span></li>';
-      }
+      var groupHtml='', grp=entryGroup(e), grpOpen=true;
+      if(grp){
+        grpOpen=seriesGroupInfo(u,dim,grp,filtered).open;
+        if(grp!==lastGroup){lastGroup=grp;groupHtml='<li class="grouphead">'+seriesGroupHeadHtml(u,dim,grp,filtered)+'</li>'}
+      }else lastGroup=null;
       var k=key(u.id,e._dimId||dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
-      var times=Number(im.times)||0;
       var metaHtml=detailsMode?('<div class="item-meta">'
         +'<label>First Completion <input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></label>'
         +'<label>Last Completion <input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></label>'
-        +'<label>Times Complete <input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></label>'
-        +'</div>'):'';
-      return groupHtml+'<li class="'+(isDone?'done ':'')+(e.group?'subitem':'')+'"><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'">'
-        +'<div class="item-main"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)
+            +'</div>'):'';
+      return groupHtml+'<li class="'+(isDone?'done ':'')+(grp?'subitem':'')+'"'+(grp&&!grpOpen?' hidden':'')+' data-series-group="'+esc(grp)+'"><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'">'
+        +'<div class="item-main"><label for="cb-'+esc(k)+'">'+esc(entrySublabel(e))
         +(e.contentRating?' <span class="tag" title="Content rating">'+esc(e.contentRating)+'</span>':'')+(displayFormat(e)?' <span class="tag">'+esc(displayFormat(e))+'</span>':'')
-        +(times>1?' <span class="times-pill">×'+times+'</span>':'')
         +(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')
         +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'+metaHtml+entrySublistHtml(u,dim,e)+'</div>'
         +'<span class="year">'+(e.year||'')+'</span></li>';
@@ -7293,21 +7536,18 @@ function renderDimContent(u,dim,filtered){
   var th=thCell('__done','✓')+'<th>'+selectAllHtml(u,dim)+' <span data-sort-dim="'+esc(dk)+'" data-sort-col="__title" title="Sort by Title">Title'+sortMark('__title')+'</span></th>'+thCell('__year','Year')
     +(hasFormat?thCell('__format','Format'):'')
     +colKeys.map(function(ck){return thCell(ck,ck)}).join('')
-    +(detailsMode?(thCell('__firstDate','First Completion')+thCell('__lastDate','Last Completion')+thCell('__times','Times Complete')):'');
+    +(detailsMode?(thCell('__firstDate','First Completion')+thCell('__lastDate','Last Completion')):'');
   var lastGroupAdv=null;
   var body=sorted.map(function(e){
-    var groupRow='';
-    if(e.group&&e.group!==lastGroupAdv){
-      lastGroupAdv=e.group;
-      var ge2=dim.entries.filter(function(x){return x.group===e.group});
-      var gd2=ge2.filter(function(x){return progress[key(u.id,x._dimId||dim.id,x.id)]}).length;
-      groupRow='<tr class="grouprow"><td colspan="99">'+esc(e.group)+' <span class="muted">· '+gd2+' / '+ge2.length+' seasons</span></td></tr>';
-    }
+    var groupRow='', grp2=entryGroup(e), grpOpen2=true;
+    if(grp2){
+      grpOpen2=seriesGroupInfo(u,dim,grp2,filtered).open;
+      if(grp2!==lastGroupAdv){lastGroupAdv=grp2;groupRow='<tr class="grouprow"><td colspan="99"><span style="display:flex;align-items:center;gap:9px">'+seriesGroupHeadHtml(u,dim,grp2,filtered)+'</span></td></tr>'}
+    }else lastGroupAdv=null;
     var k=key(u.id,e._dimId||dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
-    var times=Number(im.times)||0;
     var cells='<td><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'" aria-label="'+esc(e.title)+'"></td>'
-      +'<td class="titlecell'+(e.group?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)+(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')+(e.contentRating?' <span class="tag">'+esc(e.contentRating)+'</span>':'')+'</label>'+entrySublistHtml(u,dim,e)
-      +(times>1?' <span class="times-pill">×'+times+'</span>':'')+'</td>'
+      +'<td class="titlecell'+(grp2?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(entrySublabel(e))+(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')+(e.contentRating?' <span class="tag">'+esc(e.contentRating)+'</span>':'')+'</label>'+entrySublistHtml(u,dim,e)
++'</td>'
       +'<td class="numcell">'+(e.year||'')+'</td>'
       +(hasFormat?'<td>'+(displayFormat(e)?'<span class="tag">'+esc(displayFormat(e))+'</span>':'')+'</td>':'');
     colKeys.forEach(function(ck){
@@ -7320,10 +7560,9 @@ function renderDimContent(u,dim,filtered){
     });
     if(detailsMode){
       cells+='<td class="datecell"><input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></td>'
-        +'<td class="datecell"><input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></td>'
-        +'<td class="timescell"><input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></td>';
+        +'<td class="datecell"><input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></td>';
     }
-    return groupRow+'<tr class="'+(isDone?'done':'')+'">'+cells+'</tr>';
+    return groupRow+'<tr class="'+(isDone?'done':'')+'"'+(grp2&&!grpOpen2?' hidden':'')+' data-series-group="'+esc(grp2)+'">'+cells+'</tr>';
   }).join('');
   return '<div class="table-scroll-top" aria-label="Scroll table horizontally"><div class="table-scroll-spacer"></div></div>'
     +'<div class="table-wrap"><table class="advtable"><thead><tr>'+th+'</tr></thead><tbody>'+body+'</tbody></table></div>';
@@ -7545,6 +7784,13 @@ document.getElementById('dims').addEventListener('click',function(ev){
     if(td){td.dataset.tvState='';tvLoadEpisodes(td)}
   }
 });
+document.getElementById('dims').addEventListener('click',function(ev){
+  var gt=ev.target.closest('[data-group-toggle]');
+  if(!gt)return;
+  var gk=gt.dataset.groupToggle;
+  if(closedSeriesGroups[gk])delete closedSeriesGroups[gk];else closedSeriesGroups[gk]=1;
+  render();
+});
 document.getElementById('dims').addEventListener('change',function(ev){
   /* Davy's level before this completion change, for the level-up
      ding + confetti + congrats after the re-render. */
@@ -7562,6 +7808,25 @@ document.getElementById('dims').addEventListener('change',function(ev){
       });
       save();saveMeta();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();
     }
+    return;
+  }
+  var ga=ev.target.closest('input[type=checkbox][data-group-all]');
+  if(ga){
+    /* Parent series checkbox: check/uncheck every season entry in the
+       group. Seasons keep their own dates/meta; stampDone only stamps
+       newly checked seasons, unchecking keeps meta history. */
+    var gparts=ga.dataset.groupAll.split('/'),gu=universes.filter(function(x){return x.id===gparts[0]})[0];
+    var gd3=gu&&gu.dimensions.filter(function(x){return x.id===gparts[1]})[0];
+    var gname=gparts.slice(2).join('/');
+    /* Joined pseudo-dimensions are not in u.dimensions; fall back to
+       scanning every dimension for the group (keys use each entry's
+       own dimension id, so progress lands in the right place). */
+    var gEntries=gd3?gd3.entries.filter(function(e){return entryGroup(e)===gname})
+      :(gu?gu.dimensions.reduce(function(acc,d){return acc.concat(d.entries.filter(function(e){return entryGroup(e)===gname}).map(function(e){return Object.assign({_dimId:d.id},e)}))},[]):[]);
+    if(gEntries.length){gEntries.forEach(function(e){var k=key(gu.id,e._dimId||gd3.id,e.id);
+      if(ga.checked){var was=!!progress[k];progress[k]=1;stampDone(k,was)}
+      else delete progress[k];
+    });save();saveMeta();render();maybeCelebrateDavyLevelUp(davyLevelBefore);scheduleAutoSync();}
     return;
   }
   var sa=ev.target.closest('input[type=checkbox][data-select-all]');
@@ -7705,7 +7970,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
   fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:oldId})}).catch(function(){});
   if(isSignedIn())fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave-all'})}).then(function(){refreshGroups()}).catch(function(){});
   profile={name:'',city:'',region:'',storeInfo:false};
-  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};prefs.nextNearFuture=[];savePrefs();refreshAuth()}
+  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};prefs.nextNearFuture=[];prefs.fpCoins=0;prefs.fpEarned=[];prefs.fpSeenWins=[];savePrefs();refreshAuth()}
   try{localStorage.removeItem(DAVY_BATTLE_TEAM_PENDING_KEY)}catch(e){}
   profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'profile-'+Date.now();
   localStorage.setItem(PIDKEY,profileId);
@@ -8476,7 +8741,7 @@ var ORDER_VERSION=4;
    Anonymous explorer header; users can remove it in Settings. */
 var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],fpSeenWins:[],rgbR:33,rgbG:33,rgbB:34};
 var _storedPrefsRaw=null;try{_storedPrefsRaw=localStorage.getItem(PREFKEY)}catch(e){}
 try{Object.assign(prefs,JSON.parse(_storedPrefsRaw||'{}'))}catch(e){}
 /* Brand-new users start with NO lists until onboarding (or Settings/API/
@@ -9528,7 +9793,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.17-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.18-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
@@ -9682,7 +9947,7 @@ document.getElementById('sync-now').addEventListener('click',function(){
   confirmDanger('Sync now?','This will update your private account data with '+checkedN+' checked entries and your current profile ('+(profile.name||'no name')+').','Sync',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
   fetch('/api/private').then(function(r){return r.json()}).then(function(res){
-    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});meta=mergeMetaMaps(meta,res.data.meta||{},progressKeyList(progress));if(res.data.prefs&&res.data.prefs.battleTeam){prefs.battleTeam=mergeBattleTeam(prefs.battleTeam,res.data.prefs.battleTeam);savePrefs()}if(res.data.profile){profile=mergeProfileFields(profile,res.data.profile);syncProfileInputs()}save();saveMeta();render()}
+    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});meta=mergeMetaMaps(meta,res.data.meta||{},progressKeyList(progress));if(res.data.prefs&&(res.data.prefs.battleTeam||res.data.prefs.fpCoins||res.data.prefs.fpEarned)){if(res.data.prefs.battleTeam)prefs.battleTeam=mergeBattleTeam(prefs.battleTeam,res.data.prefs.battleTeam);var _fp2=mergeFpCoins(prefs,res.data.prefs);prefs.fpCoins=_fp2.fpCoins;prefs.fpEarned=_fp2.fpEarned;savePrefs()}if(res.data.profile){profile=mergeProfileFields(profile,res.data.profile);syncProfileInputs()}save();saveMeta();render()}
     return fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
   .then(function(res){
@@ -9732,7 +9997,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
          A snapshot is existing data: its stored set (even empty) wins, and
          a legacy snapshot with no stored set keeps the old defaults. */
       var _keepShare={shareScope:prefs.shareScope,privateGroupsSharing:prefs.privateGroupsSharing};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:[],labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:[],labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],fpSeenWins:[],rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
       prefs.enabledCatalogs=initialEnabledCatalogs(prefs.enabledCatalogs,!!_snap);
       if(!prefs.shareScope&&_keepShare.shareScope)prefs.shareScope=_keepShare.shareScope;
       if(prefs.privateGroupsSharing===undefined&&_keepShare.privateGroupsSharing!==undefined)prefs.privateGroupsSharing=_keepShare.privateGroupsSharing;
@@ -9788,7 +10053,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});meta=mergeMetaMaps(meta,d.meta||{},progressKeyList(progress))}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser,_localTeam=prefs.battleTeam;Object.assign(prefs,d.prefs);prefs.battleTeam=mergeBattleTeam(_localTeam,d.prefs.battleTeam);
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser,_localTeam=prefs.battleTeam,_localFp={fpCoins:prefs.fpCoins,fpEarned:prefs.fpEarned};Object.assign(prefs,d.prefs);prefs.battleTeam=mergeBattleTeam(_localTeam,d.prefs.battleTeam);var _fp=mergeFpCoins(_localFp,d.prefs);prefs.fpCoins=_fp.fpCoins;prefs.fpEarned=_fp.fpEarned;
           /* Stored set (even empty) wins. No stored set + real server data
              (progress/profile/custom lists) = legacy profile, keep defaults.
              An empty account row stays at zero lists for onboarding. */
@@ -10130,6 +10395,7 @@ document.getElementById('tabs').addEventListener('click',function(ev){
 initProposals();
 render();
 if(window.placeTiles)placeTiles();
+if(typeof fpDrainPendingWins==='function')fpDrainPendingWins();
 if(window.addEventListener)window.addEventListener('pageshow',function(ev){
   if(!ev.persisted)return;
   renderProfileCard._profileStartupOpen=true;
