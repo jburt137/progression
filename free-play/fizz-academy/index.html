@@ -659,21 +659,10 @@
   .coin-counter.pop{animation:coinCounterPop .45s cubic-bezier(.16,1.8,.36,1)}
   header.nav .coin-counter{flex:none; font-size:.98rem; padding:1px 10px 1px 3px}
   header.nav .coin-disc{width:21px; height:21px}
-  /* Embedded in the Progression overlay the host hides header.nav, which
-     would take the coin counter with it. This compact bar sits at the top
-     of the game (right below the host bar) and only appears then;
-     standalone, the top bar above is unchanged and this stays hidden. */
-  .embedded-coin-bar{
-    display:none; position:sticky; top:0; z-index:49;
-    background:linear-gradient(180deg,#1d5a7c,#123f57);
-    border-bottom:3px solid var(--edge);
-    box-shadow:inset 0 2px 0 rgba(174,240,244,.3), inset 0 -3px 0 rgba(255,79,168,.55), 0 8px 20px rgba(0,0,0,.35);
-  }
-  body.header-hidden .embedded-coin-bar{display:block}
-  .embedded-coin-in{max-width:1060px; margin:0 auto; padding:6px 16px;
-    display:flex; align-items:center; justify-content:flex-end}
-  .embedded-coin-bar .coin-counter{flex:none; font-size:.98rem; padding:1px 10px 1px 3px}
-  .embedded-coin-bar .coin-disc{width:21px; height:21px}
+  /* One top bar in every play mode: standalone this header is the bar.
+     Embedded (Progression overlay) the host hides header.nav and its own
+     bar, with its coin count, is the only bar: the game adds no second
+     coin bar of its own, and earned coins fly up to the top edge. */
   @keyframes coinCounterPop{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-2deg)}100%{transform:scale(1)}}
   .coin-fly{
     position:fixed; z-index:200; width:27px; height:27px; margin:-13px 0 0 -13px;
@@ -695,8 +684,18 @@
     32%{transform:translate(-50%,-22px) scale(1)}
     100%{transform:translate(-50%,-58px) scale(1.02); opacity:0}
   }
-  .special-chips{display:flex; gap:6px; flex-wrap:wrap; margin:-4px 0 12px}
-  .special-chips .chip{font-size:.8rem; padding:3px 10px; border-color:var(--gold); background:rgba(242,160,7,.16)}
+  /* unlocked special recipes: a plain list under the flavor buttons,
+     never chips between the recipe card and the buttons */
+  .special-list-wrap{max-width:640px; margin:14px auto 0; text-align:left;
+    background:var(--inset); border:2.5px solid var(--edge); border-radius:14px;
+    padding:9px 14px 7px; box-shadow:inset 0 2px 6px rgba(0,0,0,.45), inset 0 -2px 0 rgba(255,197,61,.3)}
+  .special-list-head{font-family:"Baloo 2"; font-weight:800; font-size:.82rem;
+    letter-spacing:.08em; text-transform:uppercase; color:#ffe08a}
+  .special-list{list-style:none; margin:4px 0 0; padding:0}
+  .special-list li{display:flex; align-items:baseline; gap:8px; padding:4px 2px;
+    font-weight:800; font-size:.95rem; color:#ffe08a}
+  .special-list li + li{border-top:1px solid rgba(255,224,138,.18)}
+  .special-list li .spark{color:var(--gold); flex:none}
   .ingredients{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; max-width:640px; margin:0 auto}
   @media(max-width:640px){ .ingredients{gap:5px} .seq-slots.many .seq-slot{font-size:.78rem} .seq-slots.xmany .seq-slot{font-size:.7rem} }
   /* ingredient buttons: small flat tiles filled with the ingredient
@@ -827,7 +826,6 @@
     box-shadow:inset 0 2px 6px rgba(0,0,0,.45), inset 0 -2px 0 rgba(174,240,244,.18);
   }
   .chip b{color:#ff8ac2}
-  .special-chips .chip{border-color:var(--edge); background:#123f57; color:#ffe08a}
 
   .sec-head h2{color:var(--teal-d); text-shadow:0 3px 0 var(--edge); position:relative; padding-bottom:8px}
   .sec-head h2::after{content:""; position:absolute; left:2px; bottom:0; width:58px; height:5px;
@@ -953,11 +951,6 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
     </nav>
   </div>
 </header>
-<div class="embedded-coin-bar" id="embeddedCoinBar">
-  <div class="embedded-coin-in">
-    <span class="coin-counter" id="coinCounterEmbedded" aria-hidden="true"><span class="coin-disc" aria-hidden="true">★</span><span id="coinValEmbedded">100</span></span>
-  </div>
-</div>
 
 <main class="wrap">
 
@@ -1632,85 +1625,58 @@ function roundCoinReward(tierIdx, stars) {
   return (ROUND_COINS[tierIdx] || 40) + 5 * (stars || 0);
 }
 function levelTier(level) { return Math.floor((level - 1) / 3); }
-/* Two counters, one purse: the top-bar counter, plus a compact one in
-   .embedded-coin-bar for the Progression overlay, where the host hides
-   header.nav (and would hide the coins and the fly target with it).
-   The compact bar only shows while the header is actually hidden, so
-   standalone play keeps just the top bar. The host may hide the header
-   after load (same-origin style/class), so re-check on mutation, on
-   resize, once a second as a backstop, and before every award. */
+/* One counter, one purse, one top bar: the header counter standalone.
+   Embedded in the Progression overlay the host hides header.nav and its
+   own bar (with its coin count) is the bar, so the game shows no second
+   coin bar; earned coins fly up to the top edge toward that bar instead.
+   The host may hide the header after load, so check at award time. */
 function setCoinDisplay(n) {
-  [["#coinCounter", "#coinVal"], ["#coinCounterEmbedded", "#coinValEmbedded"]]
-    .forEach(([c, v]) => {
-      const counter = $(c), val = $(v);
-      if (val) val.textContent = n;
-      if (counter) counter.setAttribute("aria-label", "Coins: " + n);
-    });
+  const counter = $("#coinCounter"), val = $("#coinVal");
+  if (val) val.textContent = n;
+  if (counter) counter.setAttribute("aria-label", "Coins: " + n);
 }
-function syncEmbeddedCoinBar() {
+function headerIsHidden() {
   const header = document.querySelector("header.nav");
-  let hidden = !header;
-  if (header) {
-    const cs = getComputedStyle(header);
-    hidden = cs.display === "none" || cs.visibility === "hidden" ||
-      cs.opacity === "0" || header.getBoundingClientRect().height === 0;
-  }
-  document.body.classList.toggle("header-hidden", hidden);
-  const emb = $("#coinCounterEmbedded"), top = $("#coinCounter");
-  if (emb) {
-    if (hidden) { emb.removeAttribute("aria-hidden"); emb.setAttribute("role", "status"); }
-    else { emb.setAttribute("aria-hidden", "true"); emb.removeAttribute("role"); }
-  }
-  if (top) {
-    if (hidden) top.setAttribute("aria-hidden", "true");
-    else top.removeAttribute("aria-hidden");
-  }
-  return hidden;
+  if (!header) return true;
+  const cs = getComputedStyle(header);
+  return cs.display === "none" || cs.visibility === "hidden" ||
+    cs.opacity === "0" || header.getBoundingClientRect().height === 0;
 }
-function visibleCoinCounter() {
-  return syncEmbeddedCoinBar()
-    ? ($("#coinCounterEmbedded") || $("#coinCounter"))
-    : $("#coinCounter");
-}
-syncEmbeddedCoinBar();
-window.addEventListener("resize", syncEmbeddedCoinBar);
-setInterval(syncEmbeddedCoinBar, 1000);
-if ("MutationObserver" in window) {
-  const headerEl = document.querySelector("header.nav");
-  if (headerEl) new MutationObserver(syncEmbeddedCoinBar)
-    .observe(headerEl, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
-}
-/* Coins burst from the stage, fly into the counter, and the counter
-   counts up to the new purse total with a +N pop. */
+/* Coins burst from the stage and fly into the top-bar counter (or, when
+   embedded with the header hidden, up to the top edge under the host
+   bar), with a +N pop; the counter counts up as they land. */
 function awardCoins(amount) {
-  /* fly to whichever counter is on screen: top bar standalone,
-     compact embedded bar in the Progression overlay */
-  const counter = visibleCoinCounter();
-  if (!counter || !l1 || amount <= 0) return;
+  if (!l1 || amount <= 0) return;
+  const embedded = headerIsHidden();
+  const counter = embedded ? null : $("#coinCounter");
   const from = l1.coins;
   l1.coins += amount;
   purseCoins = l1.coins;
   const to = l1.coins;
-  const cRect = counter.getBoundingClientRect();
+  /* fly target: the coin disc in the top bar, or the top edge roughly
+     under where the host bar keeps its coin count */
+  const cRect = counter ? counter.getBoundingClientRect() : null;
+  const tx = cRect ? cRect.left + 16 : Math.round(window.innerWidth * 0.7);
+  const ty = cRect ? cRect.top + cRect.height / 2 : 0;
   const plus = document.createElement("span");
   plus.className = "coin-plus";
   plus.textContent = "+" + amount + " coins";
-  plus.style.left = (cRect.left + cRect.width / 2) + "px";
-  plus.style.top = (cRect.bottom + 8) + "px";
+  plus.style.left = (cRect ? cRect.left + cRect.width / 2 : tx) + "px";
+  plus.style.top = (cRect ? cRect.bottom + 8 : 34) + "px";
   document.body.appendChild(plus);
   setTimeout(() => plus.remove(), 1450);
   const finish = () => {
-    if (!counter.isConnected) return;
     setCoinDisplay(to);
+    if (!counter || !counter.isConnected) return;
     counter.classList.remove("pop");
     void counter.offsetWidth;
     counter.classList.add("pop");
   };
   if (REDUCED_MOTION || !document.body.animate) { finish(); return; }
   const stage = $("#duelStage");
-  const sRect = stage ? stage.getBoundingClientRect() : cRect;
-  const ox = sRect.left + sRect.width / 2, oy = sRect.top + sRect.height * 0.42;
-  const tx = cRect.left + 16, ty = cRect.top + cRect.height / 2;
+  const sRect = stage ? stage.getBoundingClientRect() : null;
+  const ox = sRect ? sRect.left + sRect.width / 2 : tx;
+  const oy = sRect ? sRect.top + sRect.height * 0.42 : window.innerHeight / 2;
   const count = Math.min(12, Math.max(7, Math.round(amount / 5)));
   for (let i = 0; i < count; i++) {
     const coin = document.createElement("span");
@@ -1734,7 +1700,6 @@ function awardCoins(amount) {
   /* count up as the coins land */
   const startAt = performance.now() + 480, dur = 680;
   const tick = now => {
-    if (!counter.isConnected) return;
     const p = Math.min(1, Math.max(0, (now - startAt) / dur));
     const eased = 1 - Math.pow(1 - p, 3);
     setCoinDisplay(Math.round(from + (to - from) * eased));
@@ -2442,10 +2407,11 @@ function addSpecial(name) {
   renderSpecials();
 }
 function renderSpecials() {
-  const el = $("#specialChips");
-  if (!el || !l1) return;
-  el.innerHTML = l1.specials.map(s => `<span class="chip">✦ ${s}</span>`).join("");
-  el.classList.toggle("hidden", l1.specials.length === 0);
+  const wrap = $("#specialListWrap"), el = $("#specialList");
+  if (!wrap || !el || !l1) return;
+  el.innerHTML = l1.specials.map(s =>
+    `<li><span class="spark" aria-hidden="true">✦</span><span>${s}</span></li>`).join("");
+  wrap.classList.toggle("hidden", l1.specials.length === 0);
 }
 /* setTimeout that dies if the level/round was restarted or left */
 function later(fn, ms) {
@@ -2601,7 +2567,6 @@ function initLevel1(gameLevel, carry) {
     roundDone: false, inputLock: false, warned: {}, banterAt: Date.now() + 9000,
   };
   setCoinDisplay(l1.coins);
-  syncEmbeddedCoinBar();
   $("#gameHud").classList.add("hidden");
   $("#gameMsg").classList.add("hidden");
   $("#gameObjective").classList.add("hidden");
@@ -2657,8 +2622,11 @@ function initLevel1(gameLevel, carry) {
       </div>
       <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
     </div>
-    <div class="special-chips hidden" id="specialChips" aria-label="Special combos unlocked"></div>
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
+    <div class="special-list-wrap hidden" id="specialListWrap">
+      <div class="special-list-head">Special recipes unlocked</div>
+      <ul class="special-list" id="specialList" aria-label="Special recipes unlocked"></ul>
+    </div>
     <p class="battle-help"><b>${cfg.title}</b>: ${cfg.recipeLens[0]}–${cfg.recipeLens[cfg.recipeLens.length - 1]} ingredients per recipe, first to <b>${cfg.target} brews</b>, ${cfg.pressureLabel.toLowerCase()} pressure.
       The ring on each recipe circle is the tap count: a <b>solid ring = one tap</b>, two arcs = two taps${cfg.maxTaps >= 3 ? ", three arcs = a thick triple pour" : ". No triple taps on this level"}.
       Fresh ingredients like ice, lemon, mint and lime are single taps.
