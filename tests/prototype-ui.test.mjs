@@ -2274,7 +2274,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const fpStart = html.indexOf('var FP_DAILY_CAP');
     const fpEnd = html.indexOf('function davyBattleSpriteHtml', fpStart);
     assert(fpStart > 0 && fpEnd > fpStart, 'FP coin helpers found');
-    const h = new Function(html.slice(fpStart, fpEnd) + ';return {fpCoinsBalance,fpAwardCoins,fpAwardWinOnce,mergeFpCoins,fpCoinsHtml,fpBalanceHtml,gamesScoresHtml};')();
+    const h = new Function(html.slice(fpStart, fpEnd) + ';return {fpCoinsBalance,fpAwardCoins,fpAwardWinOnce,fpSpendOnce,mergeFpCoins,fpCoinsHtml,fpBalanceHtml,gamesScoresHtml,shopBuy,shopCostumePrice,coinShopHtml,shopTitleLabel,SHOP_BOOSTS,SHOP_TITLES};')();
     const fp = {};
     let r = h.fpAwardCoins(fp, 1, 3, '2026-12-31');
     assert.equal(r.awarded, 55, 'round 1 win 40 base + 3 stars x5');
@@ -2302,7 +2302,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     {
       const gs = h.gamesScoresHtml({fpCoins: 80});
       const head = gs.slice(0, gs.indexOf('</summary>'));
-      const card = gs.slice(gs.indexOf('free-play-card'));
+      const card = gs.slice(gs.indexOf('free-play-card'), gs.indexOf('coin-shop'));
       assert(head.includes('fp-coin') && head.includes('aria-label="FP coins: 80"') && head.includes('aria-hidden="true">80<'), 'Free Play Games header shows gold coin balance');
       assert(!card.includes('fp-coin') && !card.includes('FP coins:'), 'game card tile shows no coins');
     }
@@ -2316,8 +2316,49 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert.equal(fp2.fpCoins, 65, 'balance unchanged after duplicate win event');
     assert.equal(h.fpAwardWinOnce(fp2, {id:'w2', level:1, round:2, stars:3}, '2026-12-31').awarded, 32, 'new win id same round pays repeat half');
     assert.equal(h.fpAwardWinOnce(fp2, {id:'w3', level:1, round:1, stars:0}, '2026-12-31').awarded, 40, 'different round pays full');
+    const spend={id:'s1',type:'fizz-academy-spend',item:'boost-freeze',amount:30};
+    assert.equal(h.fpSpendOnce(fp2,spend).deducted,30,'boost spend deducts FP');
+    assert.equal(h.fpSpendOnce(fp2,spend),null,'same spend id not double-counted');
+    assert.equal(fp2.fpSpent,30,'spend tracked in fpSpent');
+    const poor={fpCoins:10,fpSpent:5};assert.equal(h.fpSpendOnce(poor,{id:'s2',amount:50}).deducted,10,'spend floors at zero');assert.equal(poor.fpCoins,0);assert.equal(poor.fpSpent,15,'fpSpent only actual deducted');
+    assert(html.includes('progression-fp-pending-spends'),'pending spends queue drained');
   }
-  assert(html.includes('prefs.fpCoins=0;prefs.fpEarned=[]'), 'reset clears FP coins');
+  {
+    const fpStart2 = html.indexOf('var FP_DAILY_CAP'); const fpEnd2 = html.indexOf('function davyBattleSpriteHtml', fpStart2);
+    const h = new Function('DAVY_VERSIONS', html.slice(fpStart2, fpEnd2) + ';return {shopBuy,shopCostumePrice,mergeFpCoins,coinShopHtml,shopTitleLabel,playerInventoryHtml,COIN_TITLES,fpLifetimeCoins,coinTitleTier,coinTitleNext,titleUnlocked,fpAwardCoins};')({mega:{label:'Mega Knight Davy',unlockLevel:12},whitewizard:{label:'White Wizard Davy',unlockLevel:117}});
+    assert.equal(h.shopCostumePrice('mega'),150); assert.equal(h.shopCostumePrice('whitewizard'),600);
+    const p={fpCoins:1000}; assert.equal(h.shopBuy(p,'costume','mega').ok,true); assert.equal(p.fpCoins,850);
+    assert.equal(h.shopBuy(p,'costume','mega').reason,'owned');
+    assert.equal(h.shopBuy(p,'boost','doubleCoins').ok,true); assert.equal(p.shopBoosts.doubleCoins,1);
+    assert.equal(h.shopBuy(p,'title','fizzWizard').ok,true); assert.equal(h.shopTitleLabel(p),'Fizz Wizard');
+    assert.equal(h.shopBuy({fpCoins:10},'prize','goldenStraw').reason,'insufficient');
+    const m=h.mergeFpCoins(p,{fpCoins:900,fpSpent:0,shopTitles:['bubbleBaron'],shopBoosts:{hintReveal:2},equippedTitle:'bubbleBaron'});
+    assert(m.shopTitles.includes('fizzWizard')&&m.shopTitles.includes('bubbleBaron')&&m.shopBoosts.hintReveal===2&&m.shopOwnedCostumes.includes('mega'),'sync merge shop owned/boosts/titles');
+    assert(h.playerInventoryHtml(p).includes('Player Inventory')&&h.playerInventoryHtml(p).includes('Toys')&&h.playerInventoryHtml(p).includes('Mega Knight'),'inventory costumes/boosts/toys/titles');
+    assert(h.coinShopHtml({fpCoins:500}).includes('Coin Shop')&&h.coinShopHtml({fpCoins:500}).includes('Pressure Freeze'),'shop html');
+    // Coin titles auto-unlock by lifetime coins (balance + spent).
+    assert.equal(h.COIN_TITLES[0].label,'Sip Scout'); assert.equal(h.COIN_TITLES[0].coins,0);
+    assert.equal(h.COIN_TITLES[h.COIN_TITLES.length-1].label,'Supreme Sip'); assert.equal(h.COIN_TITLES[h.COIN_TITLES.length-1].coins,10000);
+    assert(h.COIN_TITLES.some(x=>x.label==='Brewmaster')&&h.COIN_TITLES.some(x=>x.label==='Soda Inventor')&&h.COIN_TITLES.some(x=>x.label==='Head Soda Master'),'Brewmaster/Soda Inventor/Head Soda Master tiers');
+    assert.deepEqual(h.COIN_TITLES.map(x=>[x.label,x.coins]),[['Sip Scout',0],['Fizz Finder',100],['Bubble Bandit',250],['Soda Inventor',500],['Junior Brewmaster',750],['Brewmaster',1000],['Soda Alchemist',1500],['Golden Guzzler',2000],['Carbonation Captain',2750],['Treasure Tapper',3500],['Fizz Tycoon',5000],['Grand Brewmaster',6250],['Head Soda Master',7500],['Soda Grandmaster',8750],['Supreme Sip',10000]],'coin title ladder with in-between tiers');
+    assert.equal(new Set(h.COIN_TITLES.map(x=>x.id)).size,h.COIN_TITLES.length,'coin title ids unique');
+    assert.equal(h.coinTitleTier({}).label,'Sip Scout','starting title at 0');
+    assert.equal(h.coinTitleTier({fpCoins:120,fpSpent:400}).label,'Soda Inventor','lifetime is balance plus spent, spending keeps tier');
+    assert.equal(h.coinTitleNext({fpCoins:120,fpSpent:400}).label,'Junior Brewmaster');
+    assert.equal(h.coinTitleTier({fpCoins:1600}).label,'Soda Alchemist','in-between title unlocks');
+    assert.equal(h.coinTitleNext({fpCoins:1600}).label,'Golden Guzzler');
+    assert.equal(h.titleUnlocked({fpCoins:0,fpSpent:10000},'supremeSip'),true,'top title at 10000 lifetime');
+    assert.equal(h.titleUnlocked({fpCoins:9999},'supremeSip'),false,'locked below tier');
+    assert.equal(h.shopBuy({fpCoins:99999},'title','supremeSip').ok,false,'tier titles earned, not bought');
+    const tp={fpCoins:10000,equippedTitle:'supremeSip'}; assert.equal(h.shopTitleLabel(tp),'Supreme Sip','equipped tier title labels profile');
+    const tm=h.mergeFpCoins({fpCoins:6000,fpSpent:4000,equippedTitle:'supremeSip'},{fpCoins:10,equippedTitle:'sipScout'});
+    assert.equal(tm.equippedTitle,'supremeSip','sync merge keeps equipped tier title');
+    assert(h.playerInventoryHtml({fpCoins:600,shopTitles:['fizzWizard'],equippedTitle:'sodaInventor'}).includes('Soda Inventor')&&h.playerInventoryHtml({fpCoins:600,shopTitles:['fizzWizard']}).includes('Fizz Wizard')&&h.playerInventoryHtml({fpCoins:600}).includes('Next coin title'),'inventory lists tier plus bought titles with next progress');
+    assert(h.coinShopHtml({fpCoins:600}).includes('Coin titles')&&h.coinShopHtml({fpCoins:600}).includes('Lifetime coins: 600')&&h.coinShopHtml({fpCoins:600}).includes('Buy titles'),'shop coin titles progress plus bought titles');
+    const aw={fpCoins:90}; const ar=h.fpAwardCoins(aw,1,0,'2026-12-31'); assert(ar.newTitles.includes('Fizz Finder'),'award crossing tier reports new title');
+  }
+  assert(html.includes('prefs.fpCoins=0;prefs.fpEarned=[]') && html.includes('prefs.shopOwnedCostumes=[]') && html.includes('localStorage.removeItem(SHOP_BOOSTS_KEY)'), 'reset clears FP coins and shop');
+  assert(html.includes('Coin Shop') && html.includes('data-shop-buy') && html.includes('confirmDanger(\'Buy ') && html.includes('Not enough coins') && html.includes('progression-boosts') && html.includes('profile-title'), 'coin shop UI, confirm, boosts key, profile title');
   assert(html.includes('mergeFpCoins(_localFp,d.prefs)'), 'private sync merges FP coins');
   assert(html.includes('progression-fp-pending-wins') && html.includes('fpDrainPendingWins') &&
          html.includes("ev.key===FP_PENDING_KEY"),
