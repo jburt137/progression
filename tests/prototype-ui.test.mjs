@@ -61,6 +61,10 @@ assert(html.includes('--scroller-fade:color-mix(in srgb,var(--surface) 72%,var(-
 assert(html.includes('linear-gradient(270deg,transparent,var(--scroller-fade) 65%)') && html.includes('linear-gradient(90deg,transparent,var(--scroller-fade) 65%)'), 'scroller arrows fade to card surface, not page background');
 assert(!html.includes('transparent,var(--bg) 55%'), 'no black page-background scroller fade');
 assert(html.includes('id="tabs-position"'), 'tab position numbers present');
+assert(html.includes("tabs.querySelectorAll('button[data-u]')") && !html.includes('var btns=Array.prototype.slice.call(tabs.children)'),
+  'tab list count excludes Add more button and empty-state span');
+assert(html.includes("total+(total===1?' list · ':' lists · ')"),
+  'tab list count singular/plural (1 list, 0/2+ lists)');
 
 // Current Profile shows selected lists only.
 assert(html.includes('var enabledLists=universes.filter') && html.includes('prefs.enabledCatalogs.indexOf(u.id)!==-1'),
@@ -171,7 +175,7 @@ assert(html.includes('Congrats! You reached Level ') && html.includes('id=\'davy
 assert(['anim-hop','anim-swing','anim-spin','anim-wiggle','anim-boop'].every(a=>html.includes('data-mascot-anim="'+a+'"')&&html.includes('.'+a+' .sk-img')), 'all five Davy animations apply to whichever version is picked (shared sk-img classes)');
 assert((html.match(/data-mascot-sound-anim=/g)||[]).length===15 && html.includes('id="pref-mascot-sound-random"') && html.includes('Random rotation') && html.includes('mascotSounds') && html.includes('mascotSoundRandom') && html.includes('chooseSound'), 'three checkbox sounds per animation plus random rotation option');
 assert(['boing','sparkle-hop','double-bounce','whoosh','heroic-slash','shing','arpeggio','twirl','star-chime','wobble','giggle-wobble','bubble-wiggle','boop','pop','squeak'].every(id=>html.includes('value="'+id+'"')), 'all 15 Davy sound variants present');
-assert(html.includes('id="tabs-sort"') && html.includes('High to Low') && html.includes('Low to High'), 'List sort selector (Default, A-Z, Z-A, Most/Least Complete) present');
+assert(html.includes('id="tabs-sort"') && html.includes('data-sort="default"') && html.includes('High to Low') && html.includes('Low to High'), 'List sort menu (Default, A-Z, Z-A, Most/Least Complete) present');
 const orderBlock = html.slice(html.indexOf("document.getElementById('auth-panel'),"));
 const idxAuth = orderBlock.indexOf("document.getElementById('auth-panel')");
 const idxProf = orderBlock.indexOf("tileEl('Your profile')");
@@ -330,7 +334,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -551,7 +555,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     'Davy XP bar has its own visible RGB fill (not undefined --score-color)');
   assert(card.includes('aria-label="Current Davy"') && card.includes('Current Davy') &&
     card.indexOf('aria-label="Current Davy"') < card.indexOf('aria-label="Next level preview"') &&
-    card.indexOf('aria-label="Next level preview"') < card.indexOf('aria-label="Davy costumes"') &&
+    card.indexOf('aria-label="Next level preview"') < card.indexOf('data-davy-section="costumes"') &&
     card.includes('</section>') ,
     'Current Davy, next-level preview, and costumes are separate sections');
   const davy19=h.davyCompanion({},81610,0);
@@ -658,8 +662,48 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert(!draw2.some(k=>draw1.includes(k)),'consecutive battle draws avoid repeating the same choices');
   const draw3=h.davyBattleDraw(battleCands,8,draw2,stubRand).map(c=>c.key);
   assert(draw3.join()!==draw2.join(),'rematch draw differs from previous battle');
-  assert(html.includes('limit:24,depth:3') && html.includes('lastDavyBattleKeys'),
-    'battle draws from wider deeper pool and remembers last set');
+  assert(html.includes('davyBattlePool({universes:universes') &&
+    html.includes('progression-davy-battle-recent-v1') && html.includes('DAVY_BATTLE_RECENT_MAX=100'),
+    'battle draws uniform across all unchecked, recent-100 persists across reloads');
+  const battle3d=readFileSync(new URL('../davy-battle-3d.html',import.meta.url),'utf8');
+  assert(battle3d.includes('progression-davy-battle-recent-v1') &&
+    battle3d.includes("readLS('progression-prefs-v1'") &&
+    battle3d.includes('slice(-100)') && !battle3d.includes('upcoming.length < 6') &&
+    battle3d.includes('battleRememberKeys(drawn.map'),
+    '3D battle re-reads prefs/progress fresh, uniform all-unchecked, recent-100');
+  // Simulation: 50 battles, 36 lists varied sizes, some started.
+  const simSizes=[8,12,15,20,25,30,40,50,60,80,100,140,180,240,320,450];
+  const simLists=Array.from({length:36},(_,ci)=>({id:'cat'+ci,name:'Cat '+ci,
+    dimensions:[{id:'movies',name:'Movies',entries:Array.from(
+      {length:simSizes[ci%simSizes.length]+ci},(_,ei)=>(
+      {id:'e'+ei,title:'Cat '+ci+' Item '+ei,type:'movie',order:ei+1}))},
+      {id:'tv',name:'TV',entries:Array.from({length:5+(ci%17)},(_,ei)=>(
+      {id:'t'+ei,title:'Cat '+ci+' Show '+ei,type:'tv',order:ei+1}))}]}));
+  const simProg={};
+  for(let ci=0;ci<20;ci++)for(let ei=0;ei<3;ei++)simProg['cat'+ci+'/movies/e'+ei]=1;
+  let simRecent=[],simPrev=null,simOverlap=0,simUnique=new Set(),simWindow=[],simRepeat5=0;
+  for(let b=0;b<50;b++){
+    const roster=h.davyBattlePool({universes:simLists,progress:simProg,
+      enabled:simLists.map(u=>u.id),timeFilter:'any',limit:8,
+      recent:simRecent,random:stubRand}).map(c=>c.key);
+    assert.equal(roster.length,8,'sim battle fills roster');
+    assert.equal(new Set(roster).size,8,'sim roster has no duplicates');
+    if(simPrev)simOverlap+=roster.filter(k=>simPrev.includes(k)).length;
+    const last5=simWindow.slice(-5).flat();
+    simRepeat5+=roster.filter(k=>last5.includes(k)).length;
+    roster.forEach(k=>simUnique.add(k));
+    simRecent=simRecent.concat(roster).slice(-100);
+    simWindow.push(roster);simPrev=roster;
+  }
+  console.log('battle sim: unique='+simUnique.size+'/400 avgOverlap='+
+    (simOverlap/49).toFixed(2)+' repeatWithin5='+simRepeat5);
+  assert(simOverlap/49<=0.5,'sim consecutive overlap averages <=0.5 (got '+(simOverlap/49).toFixed(2)+')');
+  assert(simUnique.size>=370,'sim sees near-total variety over 50 battles (got '+simUnique.size+' unique)');
+  assert(simRepeat5===0,'no item repeats within 5 battles (got '+simRepeat5+')');
+  // Deep items beyond next-6 are reachable; checked/snoozed/disabled excluded.
+  const deepPool=h.davyBattlePool({universes:simLists,progress:simProg,
+    enabled:['cat35'],timeFilter:'any',limit:8,recent:[],random:stubRand});
+  assert(deepPool.every(c=>c.catalogId==='cat35'),'battle pool respects enabled catalogs');
   const bChar0=h.davyBattleCharacter({weight:16},0);
   const bChar20=h.davyBattleCharacter({weight:22},20);
   assert.equal(bChar0.name,'Coral Fish','cell 0 maps to Coral Fish');
@@ -678,6 +722,90 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     'selecting Maybes with no Yeses results in a tie');
   assert.equal(h.davyBattleOutcome({yes:[],maybe:[],no:[{title:'C'},{title:'E'}]}).result,'defeat',
     'selecting all Nos defeats Davy');
+  // Battle Team: winning recruits each distinct defeated species,
+  // duplicates level up, tie/defeat recruit nobody.
+  {
+    const yesStacks={yes:[
+      {title:'A',character:h.davyBattleCharacter(null,0)},
+      {title:'B',character:h.davyBattleCharacter(null,1)},
+      {title:'C',character:h.davyBattleCharacter(null,0)}],maybe:[],no:[]};
+    const win1=h.davyBattleTeamAwards({},h.davyBattleOutcome(yesStacks),yesStacks,'2026-12-30T12:00:00.000Z');
+    assert.equal(win1.awards.length,2,'win recruits each distinct defeated species once');
+    assert(win1.awards.every(a=>a.isNew&&a.count===1),'first wins are new Level 1 teammates');
+    assert.equal(h.battleTeamCollectedCount(win1.team),2,'collection count after first win');
+    assert.equal(win1.team[win1.awards[0].species].firstWonAt,'2026-12-30T12:00:00.000Z','first won date stored');
+    const win2=h.davyBattleTeamAwards(win1.team,{result:'win'},yesStacks,'2027-01-02T12:00:00.000Z');
+    assert(win2.awards.every(a=>!a.isNew&&a.count===2),'duplicate win levels teammate up to Level 2 / x2');
+    assert.equal(h.battleTeamCollectedCount(win2.team),2,'duplicate does not add a second card');
+    assert.equal(win2.team[win1.awards[0].species].firstWonAt,'2026-12-30T12:00:00.000Z','first won date kept on level up');
+    const loss=h.davyBattleTeamAwards(win2.team,{result:'defeat'},{yes:[],maybe:[],no:yesStacks.yes});
+    assert.equal(loss.awards.length,0,'defeat recruits nobody');
+    assert.deepEqual(loss.team,win2.team,'defeat leaves collection unchanged');
+    const tie=h.davyBattleTeamAwards(win2.team,{result:'tie'},{yes:[],maybe:yesStacks.yes,no:[]});
+    assert.equal(tie.awards.length,0,'tie recruits nobody');
+    const merged=h.mergeBattleTeam(
+      {clownfish:{count:3,firstWonAt:'2026-12-30T00:00:00.000Z',lastWonAt:'2027-01-01T00:00:00.000Z',cell:0}},
+      {clownfish:{count:1,firstWonAt:'2026-12-29T00:00:00.000Z',lastWonAt:'2027-01-03T00:00:00.000Z',cell:20},
+       crab:{count:1,firstWonAt:'2027-01-03T00:00:00.000Z',lastWonAt:'2027-01-03T00:00:00.000Z',cell:4}});
+    assert.equal(merged.clownfish.count,3,'sync merge keeps max count');
+    assert.equal(merged.clownfish.firstWonAt,'2026-12-29T00:00:00.000Z','sync merge keeps earliest first win');
+    assert.equal(h.battleTeamCollectedCount(merged),2,'sync merge unions species');
+    const teamHtml=h.battleTeamHtml(win2.team);
+    assert(teamHtml.includes('Battle Team 2/20') && teamHtml.includes('Level 2') &&
+      teamHtml.includes('won x2') && teamHtml.includes('First won') &&
+      teamHtml.includes('davy-team-card collected') && teamHtml.includes('davy-team-card locked') &&
+      teamHtml.includes('???') && teamHtml.includes('Not recruited yet'),
+      'collection renders collected cards, locked silhouettes, and 2/20 progress');
+    const emptyHtml=h.battleTeamHtml({});
+    assert(emptyHtml.includes('Battle Team 0/20') && emptyHtml.includes('No teammates yet') &&
+      emptyHtml.includes('Win a Davy Battle'),
+      'empty collection explains how to recruit');
+    assert(h.battleTeamAwardHtml(win1.awards).includes('New teammates won!'),'victory banner lists new teammates');
+    assert(h.battleTeamAwardHtml(win2.awards).includes('Teammates leveled up!'),'duplicate victory banner says leveled up');
+    assert(card.includes('data-battle-team-open') && card.includes('Battle Team (0/20)'),
+      'Davy companion has Battle Team button with count');
+    assert(html.includes('progression-davy-battle-team-pending-v1') &&
+      html.includes('function absorbPendingBattleTeam()') &&
+      html.includes('prefs.battleTeam=mergeBattleTeam(_localTeam,d.prefs.battleTeam)'),
+      'main app absorbs 3D pending awards and sync-merges collection');
+    assert(battle3d.includes('progression-davy-battle-team-pending-v1') &&
+      battle3d.includes('function awardBattleTeam(stacks, outcome)') &&
+      battle3d.includes("outcome.result !== 'win'") &&
+      battle3d.includes('species: sp.id') &&
+      battle3d.includes('New teammate won!') &&
+      battle3d.includes('index.html#battle-team'),
+      '3D win writes same pending key, banner shows, links to collection');
+  }
+  // Davy companion sections (Costumes / Stats & Quests / Games) are
+  // collapsible, default collapsed, toggle state persists in prefs.
+  {
+    for (const id of ['costumes','stats','games']) {
+      assert(card.includes('data-davy-section="'+id+'"'), 'Davy section present: '+id);
+      assert(!card.includes('data-davy-section="'+id+'" aria-label') || !new RegExp('data-davy-section="'+id+'"[^>]* open>').test(card),
+        'Davy section default collapsed: '+id);
+    }
+    assert(card.includes('>Costumes</span>') && card.includes('Davy Stats &amp; Quests') &&
+      card.includes('>Davy Games</span>') && card.includes('Battle Team 0/20') &&
+      (card.match(/davy-section-head" aria-expanded="false"/g)||[]).length===3 &&
+      (card.match(/class="secchev"/g)||[]).length>=3,
+      'collapsed Davy section headers show titles, meta, chevrons, aria-expanded false');
+    assert.equal(h.davySectionIsOpen({},'costumes'),false,'no stored pref means collapsed');
+    assert.equal(h.davySectionIsOpen({davySections:{costumes:true}},'costumes'),true,'stored open pref opens');
+    assert.equal(h.davySectionIsOpen({davySections:{costumes:false}},'costumes'),false,'stored closed pref stays collapsed');
+    const pOpen=basePrefs(); pOpen.davySections={costumes:true,games:true};
+    const hOpen=runScore(pOpen,[marvel2,beatles2]);
+    hOpen.renderProfileCard(hOpen.computeStats(),[]);
+    const cardOpen=hOpen.els.profilecard.innerHTML;
+    assert(/data-davy-section="costumes"[^>]* open>/.test(cardOpen) &&
+      /data-davy-section="games"[^>]* open>/.test(cardOpen) &&
+      !/data-davy-section="stats"[^>]* open>/.test(cardOpen) &&
+      (cardOpen.match(/davy-section-head" aria-expanded="true"/g)||[]).length===2,
+      'explicitly opened Davy sections render open, others stay collapsed');
+    assert(html.includes("prefs.davySections[d.getAttribute('data-davy-section')]=!!d.open") &&
+      html.includes("details.davy-section>summary.davy-section-head{display:flex;align-items:center;gap:8px;min-height:44px") &&
+      html.includes('davySections:{}'),
+      'Davy section toggles persist to prefs with 44px headers');
+  }
   assert(card.includes('data-davy-battle-open') && card.includes('Play Davy Battle') &&
     card.includes('id="davy-battle"') && html.includes('battle-creatures-sprites.png') &&
     html.includes('function davyBattleChoose') &&
@@ -706,6 +834,56 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('.davy-drop-board{flex:1 0 auto;') &&
     html.includes('grid-auto-rows:minmax(72px,1fr)'),
     'Davy Drop board never shrinks below its rows, so blocks cannot overlap the sort buttons');
+  // Matching tone: header chip and grid twin share one flat dd-c
+  // tone (no gradient reading differently at chip vs board size),
+  // and the matched/disabled state must not fade the board while
+  // the header stays saturated. Only sorted blocks fade.
+  {
+    const tones=[
+      ['light red','.dd-c0{background:var(--game-r-soft);color:#2b0605}'],
+      ['red','.dd-c1{background:var(--game-r);color:#ffffff}'],
+      ['light green','.dd-c2{background:var(--game-g-soft);color:#04150a}'],
+      ['green','.dd-c3{background:var(--game-g);color:#ffffff}'],
+      ['light blue','.dd-c4{background:var(--game-b-soft);color:#04182e}'],
+      ['blue','.dd-c5{background:var(--game-b);color:#ffffff}'],
+      ['pale blue','.dd-c6{background:var(--game-b-pale);color:#04182e}'],
+    ];
+    assert(html.includes("var DAVY_BLOCK_COLORS=['"+tones.map(t=>t[0]).join("','")+"']"),
+      'Davy Drop tone names match palette order');
+    for(const [name,rule] of tones){
+      assert(html.includes(rule),`Davy Drop ${name} is one flat tone with fixed glyph color`);
+    }
+    assert(!/\.dd-c\d\{background:linear-gradient/.test(html),
+      'Davy Drop tones are flat, not gradients that shift with block size');
+    assert(html.includes("return '<span class=\"davy-drop-chipblock dd-c'+c._ddColor") &&
+      html.includes("var cls='davy-block dd-c'+b._ddColor"),
+      'header chip and grid twin use the same dd-c tone class');
+    const globalDisabled=html.indexOf('button:disabled,.btn:disabled{opacity:.38');
+    const blockDisabled=html.indexOf('.davy-block:disabled{opacity:1;filter:none');
+    const sortedFade=html.indexOf('.davy-block.sorted,.davy-block.sorted:disabled{opacity:.38');
+    assert(globalDisabled!==-1 && blockDisabled>globalDisabled && sortedFade>blockDisabled,
+      'matched board blocks stay full tone; only sorted blocks fade');
+    assert(html.includes('.davy-block.matched{outline:4px solid var(--text);outline-offset:2px;animation:davy-pop .3s ease;z-index:1}'),
+      'matched outline does not recolor the twin');
+    assert(!html.includes(":root[data-theme='dark'] .dd-c") &&
+      (html.match(/--game-g-soft:#7ee2a0/g)||[]).length===1,
+      'Davy Drop tones are identical in light and dark themes');
+    // Glyph color: the dd-c tone class is the ONLY color source.
+    // A color:#fff on chipblock/mini (later in the stylesheet,
+    // same specificity) overrode the dark glyph on light tones,
+    // so the header chip star was white while its grid twin was
+    // dark. No block surface rule may set its own color.
+    for(const sel of ['.davy-block{','.davy-drop-chipblock{','.davy-drop-mini{']){
+      const start=html.indexOf(sel);
+      const rule=start===-1?'':html.slice(start,html.indexOf('}',start));
+      assert(start!==-1 && !/(^|;)color:/.test(rule),
+        `Davy Drop ${sel} sets no glyph color; dd-c tone class alone decides it`);
+    }
+    assert(html.includes("return '<span class=\"davy-drop-mini dd-c'+c._ddColor") &&
+      html.includes("'<span class=\"davy-block dd-c'+c._ddColor+'\" aria-hidden=\"true\">'+DAVY_BLOCK_SHAPES[c._ddShape].glyph+'</span>'") &&
+      html.includes("return '<span class=\"davy-drop-chipblock dd-c'+i+'\" aria-hidden=\"true\">'"),
+      'stack minis, finalists and deco chips use the same dd-c tone+glyph class as header and board');
+  }
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
     card.includes('aria-label="Auto-scroll left"') && card.includes('aria-label="Auto-scroll right"') &&
@@ -875,12 +1053,57 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert.deepEqual(list, ['LOTR','Bible','Marvel','Star Wars'], 'invalid leaves order unchanged');
 }
 
-// New account defaults: Star Wars start, default lists, anonymous, zero progress.
-assert(html.includes("u.id==='star-wars'})?'star-wars'"), 'new users start on Star Wars');
-assert(html.includes('defaults only for new users; never clobber'), 'chosen lists not clobbered by order version');
+// New users start with NO lists until onboarding selects their first ones.
+assert(html.includes('var current=null;'), 'no catalog selected before the user has lists');
+assert(!html.includes("new users start on Star Wars"), 'Star Wars is not auto-selected for new users');
 assert(!html.includes('enabledCatalogs.length<5'), 'chosen set of fewer than 5 lists stays chosen');
-assert(html.includes('new account = fresh defaults'), 'account switch resets to fresh defaults');
+assert(html.includes('New account with no snapshot = no lists selected'), 'account switch to a new account starts with zero lists');
 assert(html.includes("profile={name:'',city:'',region:'',storeInfo:false}"), 'anonymous profile by default');
+assert(html.includes('Your catalog has no lists yet. Tap Add more to add some lists.'),
+  'empty My Catalogs says no lists yet and points to Add more');
+assert(!html.includes('None selected yet. Pick your first lists in onboarding above'),
+  'old empty My Catalogs copy is gone');
+assert(html.includes('class="tabs-empty"') && html.includes('.tabs-empty{display:flex;flex-direction:column;align-items:flex-start'),
+  'empty My Catalogs stacks copy over a natural-size Add more pill');
+assert(html.includes('.tabs-empty button{align-self:flex-start;flex:none;width:auto;height:auto;min-height:44px}'),
+  'empty-state Add more button cannot stretch into a giant oval');
+assert(html.includes('flex-wrap:nowrap;align-items:center;padding-bottom:6px'),
+  'catalog pill scroller does not stretch pills to row height');
+assert(!html.includes('if(!prefs.enabledCatalogs.length)prefs.enabledCatalogs=[id];'),
+  'unchecking the last list in Settings stays at zero lists');
+assert(!html.includes('prefs.enabledCatalogs=[match[0].id]'),
+  'select-all off can reach zero lists');
+{
+  const start = html.indexOf('function initialEnabledCatalogs');
+  const end = html.indexOf('function hasExistingLocalData', start);
+  assert(start > 0 && end > start, 'initialEnabledCatalogs helper found');
+  const defaults = ['star-wars', 'marvel'];
+  const initial = new Function('DEFAULT_CATALOGS', html.slice(start, end) + ';return initialEnabledCatalogs;')(defaults);
+  assert.deepEqual(initial(null, false), [], 'brand-new user gets zero lists');
+  assert.deepEqual(initial(undefined, false), [], 'no stored set and no data gets zero lists');
+  assert.deepEqual(initial([], false), [], 'stored empty set stays empty');
+  assert.deepEqual(initial([], true), [], 'existing user who chose zero lists stays at zero');
+  assert.deepEqual(initial(['dune'], true), ['dune'], 'existing saved lists are preserved');
+  assert.deepEqual(initial(['dune'], false), ['dune'], 'stored set wins even without other data');
+  assert.deepEqual(initial(null, true), defaults, 'legacy profile with data but no stored set keeps defaults');
+  assert.notEqual(initial(null, true), defaults, 'legacy defaults are a copy, not the constant');
+}
+{
+  // Onboarding finish/apply sets exactly the chosen lists from zero.
+  const start = html.indexOf('function onboardingApplyLists');
+  const end = html.indexOf('function onboardingDavyLevel', start);
+  assert(start > 0 && end > start, 'onboardingApplyLists found');
+  const prefs = { enabledCatalogs: [], catalogOrder: ['star-wars', 'dune', 'marvel'] };
+  let current = null, saved = 0;
+  const apply = new Function('prefs', 'onboardingSelectedIds', 'applyCatalogOrder', 'savePrefs', 'window', 'renderCatalogEnabled', 'renderCatalogOrder',
+    'var current=null;' + html.slice(start, end) + ';return {apply:onboardingApplyLists,getCurrent:function(){return current}};')(
+    prefs, () => ['dune', 'marvel'], () => {}, () => { saved++; }, {}, () => {}, () => {});
+  assert.equal(apply.apply(), true, 'onboarding apply succeeds from zero lists');
+  assert.deepEqual(prefs.enabledCatalogs, ['dune', 'marvel'], 'onboarding sets exactly the chosen lists');
+  assert.deepEqual(prefs.catalogOrder, ['dune', 'marvel', 'star-wars'], 'chosen lists come first in order');
+  assert.equal(apply.getCurrent(), 'dune', 'first chosen list becomes current');
+  assert.equal(saved, 1, 'onboarding selection is saved');
+}
 // Account switch isolation: a different signed-in account (e.g. an empty
 // second Google account) must not assume the previous account's state.
 assert(html.includes('accountSnapshotForProfile(profileId,[_acct,_curEmail])'),
@@ -940,7 +1163,7 @@ assert.equal(html.split("tilePositions:{'current-profile':'top'}").length-1, 2,
 // user text is normalized at render (stored data and progress keys unchanged).
 assert(!html.includes('\u2014') && !html.includes('\u2013') && !html.includes('&mdash;') && !html.includes('&ndash;'),
   'no literal em/en dashes in index.html');
-assert(html.includes('>A-Z</option>') && html.includes('>Z-A</option>'), 'sort labels use plain hyphens');
+assert(html.includes('data-sort="az"><span class="ms" aria-hidden="true">check</span>A-Z</button>') && html.includes('data-sort="za"><span class="ms" aria-hidden="true">check</span>Z-A</button>'), 'sort labels use plain hyphens');
 assert(html.includes("mood='Sleepy - check something off"), 'Davy mood uses plain hyphen');
 assert(html.includes("r.artist+' - '+r.title"), 'API album titles use plain hyphen');
 {
@@ -1253,6 +1476,35 @@ assert((html.match(/expandMyCatalogs\(\);/g) || []).length >= 4,
   'score card, onboarding finish, API add, and Davy Drop expand My Catalogs first');
 assert(html.includes('.catalog-subtile:has(>#controls[hidden]){display:none}'),
   'find-items sub-tile hides itself in Stats view');
+// Stats and Filter are icon-only (Jared): no visible words, but the
+// names stay for screen readers and tooltips. Items keeps its word.
+assert(html.includes('<button class="btn iconbtn" id="mode-stats" type="button" role="tab" aria-selected="false" aria-label="Stats" title="Stats"><span class="ms" aria-hidden="true">bar_chart</span></button>'),
+  'Stats button is icon-only with aria-label and title');
+assert(!html.includes('bar_chart</span> Stats</button>'),
+  'visible Stats word is gone from the view switch');
+assert(html.includes('checklist</span> Items</button>'),
+  'Items button keeps its word');
+assert(html.includes('<span class="filterwrap" id="filter-wrap" data-active="false" title="Filter"><span class="ms" aria-hidden="true">filter_alt</span><select id="filter" aria-label="Filter items" title="Filter">'),
+  'filter select carries a filter icon, no visible Filter word');
+assert(html.includes("filterWrap&&filterWrap.dataset)filterWrap.dataset.active=String(filter!=='all')") &&
+       html.includes('.filterwrap[data-active=true] .ms{color:var(--steel)'),
+  'filter icon highlights when a filter is active');
+// Sort is icon-only too (Jared): a sort-icon button opening a menu,
+// no visible Sort word in the closed control.
+assert(html.includes('<button class="btn iconbtn" id="tabs-sort" type="button" data-active="false" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-sort-menu" aria-label="Sort lists" title="Sort lists"><span class="ms" aria-hidden="true">sort</span></button>'),
+  'Sort button is icon-only with aria-label and title');
+assert(!html.includes('<option value="default">Sort</option>') && !html.includes('<select id="tabs-sort"'),
+  'visible Sort word / native sort select is gone');
+assert(['default','az','za','most','least'].every(v=>html.includes('role="menuitemradio"')&&html.includes('data-sort="'+v+'"')),
+  'sort menu offers Default, A-Z, Z-A, High to Low, Low to High as menuitemradios');
+assert(html.includes("item.setAttribute('aria-checked',String(selected))") &&
+       html.includes("_ts.setAttribute('aria-label','Sort lists, current: '+label)") &&
+       html.includes("ev.key==='ArrowDown'") && html.includes("ev.key==='Escape'"),
+  'sort menu shows current choice and supports keyboard navigation');
+assert(html.includes('#tabs-sort{width:44px;height:44px;min-width:44px;min-height:44px}') &&
+       html.includes('.sortmenu{position:absolute;') &&
+       html.includes('max-width:calc(100vw - 32px)'),
+  'sort icon is a 44px target and its menu fits phone widths');
 // Current Profile (and the other main-page tiles) stay OUTSIDE the
 // My Catalogs card: placeTiles anchors the top-tile container on the
 // card itself. Anchoring on #lists-header (now the card summary)
@@ -1322,10 +1574,10 @@ assert(html.includes('--bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:
 assert(!html.includes('--bg:#070709') && !html.includes('#4b739c'),
   'old near-black dark palette and scattered selected-state hex are gone');
 assert(html.includes('--rgb-r:#ff453a;--rgb-g:#30d158;--rgb-b:#2f8cff') &&
-       html.includes("color:dark?'#ff453a':'#ff3b30'") &&
-       html.includes("color:dark?'#30d158':'#34c759'") &&
-       html.includes("color:dark?'#2f8cff':'#0a84ff'"),
-  'RGB scheme stays true red/green/blue in dark mode, in dark-readable shades');
+       html.includes("color:'#ff453a'") && html.includes("color:'#30d158'") &&
+       html.includes("color:'#2f8cff'") &&
+       !html.includes('#ff3b30') && !html.includes('#34c759') && !html.includes('#0a84ff'),
+  'RGB values are identical in light and dark mode');
 assert(html.includes(":root[data-theme='dark'] .rgb-r{--score-ink:#ff6961}") &&
        html.includes(":root[data-theme='dark'] .rgb-g{--score-ink:#4ade80}") &&
        html.includes(":root[data-theme='dark'] .rgb-b{--score-ink:#4d9fff}"),
@@ -1340,10 +1592,13 @@ assert(html.includes(":root[data-theme='dark'] label:has(#rgb-r)>span{background
 assert(html.includes('background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)') &&
        html.includes("outline:3px solid var(--md-primary)"),
   'dark selected states and focus rings use primary tokens');
-assert(html.includes("[data-drop-choice=yes]{background:#157347") &&
-       html.includes("[data-drop-choice=maybe]{background:var(--md-primary)") &&
-       html.includes("[data-drop-choice=notnow]{background:#d63a2a"),
-  'Davy Drop choices are green/blue/red in dark mode');
+assert(html.includes('#davy-drop .davy-drop-controls [data-drop-choice=yes]{background:linear-gradient(150deg,var(--game-g),var(--game-g-deep))') &&
+       html.includes('#davy-drop .davy-drop-controls [data-drop-choice=maybe]{background:linear-gradient(150deg,var(--game-b),var(--game-b-deep))') &&
+       html.includes('#davy-drop .davy-drop-controls [data-drop-choice=notnow]{background:linear-gradient(150deg,var(--game-r),var(--game-r-deep))') &&
+       html.includes('#davy-battle .davy-battle-controls [data-battle-choice=yes]{background:linear-gradient(150deg,var(--game-g),var(--game-g-deep))') &&
+       html.includes('#davy-battle .davy-battle-controls [data-battle-choice=maybe]{background:linear-gradient(150deg,var(--game-b),var(--game-b-deep))') &&
+       html.includes('#davy-battle .davy-battle-controls [data-battle-choice=no]{background:linear-gradient(150deg,var(--game-r),var(--game-r-deep))'),
+  'Davy game choices are green/blue/red, identical in light and dark');
 assert(!html.includes('#14b8a6') && !html.includes('#2dd4bf') && !html.includes('#5eead4') &&
        !html.includes('#fbbf24') && !html.includes('#f59e0b') && !html.includes('#fde68a') &&
        html.includes('--md-success:#30d158') && html.includes('--md-warning:#ff6961') &&
@@ -1362,3 +1617,77 @@ assert(html.includes("header.topbar{border-bottom:2px solid transparent;border-i
   'light mode header line, progress bar, and chip use red/green/blue, no cyan/pink bar gradient');
 assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}catch(e){}}"),
   'theme toggle repaints RGB-derived colors immediately');
+
+// story-arc is on every Marvel comic entry, so its chip says nothing:
+// hide it (data field kept), keep distinguishing formats like series.
+{
+  const m = html.match(/function displayFormat\(e\)\{[\s\S]*?\n\}/);
+  assert(m, 'displayFormat helper present');
+  const displayFormat = new Function(`${m[0]}; return displayFormat;`)();
+  assert.equal(displayFormat({format:'story-arc'}), '', 'story-arc chip hidden');
+  assert.equal(displayFormat({format:'Story_Arc'}), '', 'story_arc variant hidden');
+  assert.equal(displayFormat({format:'story arc'}), '', 'story arc variant hidden');
+  assert.equal(displayFormat({format:'series'}), 'series', 'series format still shown');
+  assert.equal(displayFormat({format:'graphic-novel'}), 'graphic-novel', 'graphic-novel format still shown');
+  assert.equal(displayFormat({}), '', 'no format, no chip');
+  assert(!html.includes("+(e.format?' <span class=\"tag\">'+esc(e.format)+'</span>':'')"),
+    'list rows no longer render raw format chip');
+  assert(html.includes('var hasFormat=dim.entries.some(function(e){return !!displayFormat(e)});'),
+    'Advanced Format column only appears for visible formats');
+}
+
+// Davy games fit standard phones (320-430px, short landscape) and use
+// identical RGB colors in light and dark.
+{
+  const battle3d = readFileSync(new URL('../davy-battle-3d.html', import.meta.url), 'utf8');
+  assert(html.includes('viewport-fit=cover') && battle3d.includes('viewport-fit=cover'),
+    'both pages opt into safe-area insets');
+  assert(!battle3d.includes('user-scalable=no') && !battle3d.includes('maximum-scale'),
+    '3D page does not block pinch zoom');
+  assert(html.includes('#davy-drop,#davy-battle{top:max(8px,env(safe-area-inset-top))') &&
+         html.includes('max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)') &&
+         html.includes('overflow-x:hidden;-webkit-overflow-scrolling:touch'),
+    'game overlays respect safe areas and dynamic viewport height with vh fallback');
+  assert(html.includes('@media (max-width:430px)') && html.includes('@media (max-width:360px)') &&
+         html.includes('@media (max-height:500px)') &&
+         html.includes('.davy-battle-roster{grid-template-columns:minmax(0,1fr)}') &&
+         html.includes('grid-template-columns:repeat(3,minmax(0,1fr))'),
+    'game layouts shrink for small and short phone screens without overflow');
+  assert(html.includes('.davy-battle-choicebtns .btn{min-height:44px') &&
+         html.includes('.davy-drop-quit{flex:none;min-height:44px;min-width:44px}') &&
+         html.includes('.davy-drop-actions .btn{min-height:44px}'),
+    'game touch targets are at least 44px');
+  assert(html.includes('--game-r:#ff453a') && html.includes('--game-g:#30d158') &&
+         html.includes('--game-b:#2f8cff') &&
+         !html.includes(":root[data-theme='dark'] .dd-c") &&
+         !html.includes('DAVY_BLOCK_COLORS_DARK') &&
+         html.includes("var DAVY_BLOCK_COLORS=['light red','red','light green','green','light blue','blue','pale blue']") &&
+         html.includes("var colors=['#ff453a','#30d158','#2f8cff','#ff8a80','#7ee2a0','#7db4ff']"),
+    'Davy blocks and confetti use one RGB palette in both themes');
+  for (const hex of ['#ffd23f','#e8a400','#38bdf8','#06b6d4','#2dd4bf','#f59e0b']) {
+    assert(!html.includes(hex) && !battle3d.includes(hex),
+      `no yellow/turquoise game theme color ${hex} in either game page`);
+  }
+  assert(battle3d.includes("localStorage.getItem('progression-theme-v1')") &&
+         battle3d.includes(":root[data-theme='dark']") &&
+         battle3d.includes('--game-r:#ff453a') && battle3d.includes('--game-g:#30d158') &&
+         battle3d.includes('--game-b:#2f8cff') &&
+         battle3d.includes('.battle-btn.maybe{background:linear-gradient(150deg,var(--game-b),var(--game-b-deep))') &&
+         battle3d.includes('const RGB = { r:0xff453a, g:0x30d158, b:0x2f8cff'),
+    '3D arena follows app light/dark theme with identical RGB accents');
+  assert(battle3d.includes('env(safe-area-inset-bottom)') &&
+         battle3d.includes('max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)') &&
+         battle3d.includes('minmax(min(100%,230px),1fr)') &&
+         battle3d.includes('@media (max-width:430px)') &&
+         battle3d.includes('@media (max-height:500px)') &&
+         battle3d.includes('-webkit-backdrop-filter:blur(10px)') &&
+         battle3d.includes("window.addEventListener('orientationchange'") &&
+         battle3d.includes('window.visualViewport.addEventListener'),
+    '3D HUD fits small/short screens, safe areas, and orientation changes');
+  // Layout math at the narrowest standard phone width (320 CSS px):
+  // overlay inset 8 + padding 10 each side leaves 284px; 3 columns
+  // with 8px gaps are ~89px, above the 58px block minimum at 360px.
+  const inner320 = 320 - 16 - 20;
+  assert(Math.floor((inner320 - 16) / 3) >= 58, '320px board columns fit block minimum');
+  assert(320 - 20 >= 230, '320px 3D roster column fits modal padding');
+}

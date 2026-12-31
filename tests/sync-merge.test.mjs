@@ -234,7 +234,7 @@ console.log('sync startup pull/no-empty-post test OK');
     const prefs = JSON.parse(store.get('progression-prefs-v1'));
     assert.equal(prefs.accountId, 'acct-viz', 'prefs identity is the new account');
     assert.equal(prefs.googleUser, 'viz@example.com', 'prefs email is the new account');
-    assert.ok(prefs.enabledCatalogs.includes('star-wars'), 'new account gets default lists');
+    assert.deepEqual(prefs.enabledCatalogs, [], 'new account gets zero lists until onboarding');
     assert.deepEqual(JSON.parse(store.get('progression-custom-lists-v1')), [], 'previous custom lists do not carry over');
     const snap = JSON.parse(store.get('progression-acct-data:acct-jb'));
     assert.equal(Object.keys(snap.progress).length, 2, 'previous account state is snapshotted for switch-back');

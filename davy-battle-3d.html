@@ -2,92 +2,113 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var t=null;try{t=localStorage.getItem('progression-theme-v1')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
 <title>Davy Battle 3D - Wet Sea Arena</title>
 <style>
   :root{
-    --bg:#04131d;
-    --panel:rgba(6,24,38,.82);
-    --border:rgba(125,211,252,.38);
-    --text:#f0f9ff;
-    --muted:#94c5e0;
-    --yes:#22c55e;
-    --maybe:#f59e0b;
-    --no:#ef4444;
-    --accent:#38bdf8;
+    --game-r:#ff453a;--game-r-deep:#d63a2a;--game-r-soft:#ff8a80;
+    --game-g:#30d158;--game-g-deep:#157347;--game-g-soft:#7ee2a0;
+    --game-b:#2f8cff;--game-b-deep:#1e6fd9;--game-b-soft:#7db4ff;--game-b-pale:#d6e9ff;
+    --bg:#f7f1e3;
+    --panel:rgba(255,250,240,.90);
+    --panel-solid:#fffaf0;
+    --border:rgba(30,111,217,.45);
+    --text:#10325c;
+    --muted:#3d628c;
+    --yes:var(--game-g);
+    --maybe:var(--game-b);
+    --no:var(--game-r);
+    --accent:var(--game-b);
+    color-scheme:light;
+  }
+  :root[data-theme='dark']{
+    --bg:#0f0f0f;
+    --panel:rgba(28,28,28,.88);
+    --panel-solid:#1c1c1c;
+    --border:rgba(125,180,255,.45);
+    --text:#f5f5f5;
+    --muted:#bdbdbd;
+    color-scheme:dark;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;height:100vh;height:100dvh;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
   #scene-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
 
   /* Crosshair when pointer-locked */
   #crosshair{position:fixed;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);pointer-events:none;z-index:10;opacity:0;transition:opacity .2s}
   body.locked #crosshair{opacity:.85}
-  #crosshair::before,#crosshair::after{content:'';position:absolute;background:rgba(224,242,254,.9);box-shadow:0 0 6px #38bdf8}
+  #crosshair::before,#crosshair::after{content:'';position:absolute;background:rgba(214,233,255,.9);box-shadow:0 0 6px var(--game-b)}
   #crosshair::before{left:6px;top:0;width:2px;height:14px}
   #crosshair::after{top:6px;left:0;width:14px;height:2px}
 
   /* Top HUD bar */
-  .hud-top{position:fixed;top:12px;left:12px;right:12px;z-index:20;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+  .hud-top{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));z-index:20;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
   .hud-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:auto}
-  .pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:var(--panel);border:1.5px solid var(--border);backdrop-filter:blur(10px);font-size:13px;font-weight:700;color:var(--text);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:7px 13px;max-width:100%;border-radius:999px;background:var(--panel);border:1.5px solid var(--border);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;font-weight:700;color:var(--text);box-shadow:0 6px 18px rgba(0,0,0,.35)}
   .pill small{font-weight:500;color:var(--muted)}
-  .btn{appearance:none;border:1.5px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(10px);transition:transform .12s ease,background .15s ease,border-color .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-  .btn:hover{background:rgba(14,52,82,.92);border-color:#7dd3fc}
+  .btn{appearance:none;border:1.5px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:13px;font-weight:700;min-height:44px;padding:8px 14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:999px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .12s ease,background .15s ease,border-color .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+  .btn:hover{border-color:var(--game-b)}
   .btn:active{transform:scale(.96)}
   .btn:disabled{opacity:.42;cursor:default;transform:none}
-  .btn-primary{background:linear-gradient(145deg,#0ea5e9,#0369a1);border-color:#7dd3fc;color:#fff}
+  .btn-primary{background:linear-gradient(145deg,var(--game-b),var(--game-b-deep));border-color:var(--game-b-soft);color:#fff}
 
   /* Controls hint */
-  .controls-hint{position:fixed;left:12px;top:60px;z-index:15;padding:7px 12px;border-radius:12px;background:rgba(4,18,30,.68);border:1px solid rgba(125,211,252,.22);font-size:12px;color:var(--muted);pointer-events:none;line-height:1.45}
-  .controls-hint kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:11px;font-weight:700}
+  .controls-hint{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 52px);z-index:15;padding:7px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--border);max-width:calc(100% - 24px);font-size:12px;color:var(--muted);pointer-events:none;line-height:1.45}
+  .controls-hint kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--panel-solid);border:1px solid var(--border);color:var(--text);font-size:11px;font-weight:700}
 
   /* Bottom RPG Battle HUD */
-  .hud-bottom{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));z-index:20;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .hud-bottom{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100% - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;z-index:20;display:flex;flex-direction:column;gap:8px;pointer-events:none}
   .hud-bottom>*{pointer-events:auto}
-  .status-toast{text-align:center;font-weight:800;font-size:15px;min-height:22px;color:#e0f2fe;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 12px rgba(56,189,248,.6)}
-  .rpg-banner{border-radius:16px;padding:11px 16px;background:linear-gradient(180deg,rgba(12,53,89,.92),rgba(6,28,48,.94));border:2.5px solid #38bdf8;box-shadow:inset 0 1px 0 rgba(186,230,253,.45),0 10px 26px rgba(0,0,0,.55);backdrop-filter:blur(10px);text-align:center}
+  .status-toast{text-align:center;font-weight:800;font-size:15px;min-height:22px;color:var(--text);text-shadow:0 1px 0 var(--panel-solid),0 2px 8px rgba(0,0,0,.35);overflow-wrap:anywhere}
+  .rpg-banner{border-radius:16px;padding:11px 16px;background:var(--panel);border:2.5px solid var(--game-b);box-shadow:inset 0 1px 0 rgba(214,233,255,.45),0 10px 26px rgba(0,0,0,.35);color:var(--text);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-align:center}
   .rpg-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
   .stars{padding:2px 8px;border-radius:6px;background:linear-gradient(180deg,#f8fafc,#cbd5e1);color:#0f172a;font-size:12px;font-weight:900;letter-spacing:1px;border:1.5px solid #64748b}
-  .char-name{font-size:20px;font-weight:900;letter-spacing:.01em}
-  .char-bio{font-size:13px;color:#bae6fd;margin-top:3px;padding-bottom:6px;border-bottom:1px solid rgba(125,211,252,.28)}
+  .char-name{font-size:20px;font-weight:900;letter-spacing:.01em;overflow-wrap:anywhere;min-width:0}
+  .char-bio{font-size:13px;color:var(--muted);margin-top:3px;padding-bottom:6px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
   .item-row{margin-top:7px;display:flex;flex-direction:column;gap:2px}
-  .item-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7dd3fc}
-  .item-title{font-size:18px;font-weight:800;color:#fff}
-  .item-meta{font-size:12px;color:var(--muted)}
+  .item-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--game-b-deep)}
+  .item-title{font-size:18px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
+  .item-meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 
-  .battle-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-  .battle-btn{min-height:56px;border-radius:14px;border:2px solid rgba(255,255,255,.25);color:#fff;font:inherit;font-size:16px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 18px rgba(0,0,0,.42);transition:transform .12s ease,filter .15s ease}
+  .battle-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .battle-btn{min-height:56px;text-shadow:0 1px 3px rgba(0,0,0,.5);touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:6px 4px;border-radius:14px;border:2px solid rgba(255,255,255,.25);color:#fff;font:inherit;font-size:16px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 18px rgba(0,0,0,.42);transition:transform .12s ease,filter .15s ease}
   .battle-btn small{font-size:11px;font-weight:700;opacity:.9}
   .battle-btn:hover{filter:brightness(1.08)}
   .battle-btn:active{transform:scale(.96)}
   .battle-btn:disabled{opacity:.4;cursor:default;transform:none}
-  .battle-btn.yes{background:linear-gradient(150deg,#4ade80,#15803d)}
-  .battle-btn.maybe{background:linear-gradient(150deg,#fcd34d,#d97706);color:#3b2100}
-  .battle-btn.no{background:linear-gradient(150deg,#fb7185,#dc2626)}
+  .battle-btn.yes{background:linear-gradient(150deg,var(--game-g),var(--game-g-deep));color:#fff}
+  .battle-btn.maybe{background:linear-gradient(150deg,var(--game-b),var(--game-b-deep));color:#fff}
+  .battle-btn.no{background:linear-gradient(150deg,var(--game-r),var(--game-r-deep));color:#fff}
 
   /* Center overlay (Intro / Results) */
-  .overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,12,22,.62);backdrop-filter:blur(6px)}
+  .overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   .overlay[hidden]{display:none}
-  .modal{width:min(620px,100%);max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:20px;background:linear-gradient(170deg,rgba(10,38,62,.96),rgba(5,20,34,.97));border:2px solid #38bdf8;box-shadow:0 20px 50px rgba(0,0,0,.65);display:flex;flex-direction:column;gap:12px}
+  .modal{width:min(620px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:20px;padding:20px;background:var(--panel-solid);color:var(--text);border:2px solid var(--game-b);box-shadow:0 20px 50px rgba(0,0,0,.65);display:flex;flex-direction:column;gap:12px}
   .modal h1,.modal h2{margin:0;font-size:24px;line-height:1.15}
   .modal p{margin:0;color:var(--muted);line-height:1.5;font-size:14px}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chip-btn{padding:8px 16px;border-radius:999px;border:1.5px solid var(--border);background:rgba(15,45,70,.7);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
-  .chip-btn[aria-pressed="true"]{background:#0ea5e9;border-color:#bae6fd;color:#fff}
-  .roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-  .choice-card{border:1.5px solid var(--border);border-radius:14px;padding:10px;background:rgba(8,30,49,.82);display:flex;flex-direction:column;gap:8px}
+  .chip-btn{min-height:44px;padding:8px 16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:999px;border:1.5px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--game-b-deep);border-color:var(--game-b-soft);color:#fff}
+  .roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+  .choice-card{border:1.5px solid var(--border);border-radius:14px;padding:10px;background:var(--panel);min-width:0;display:flex;flex-direction:column;gap:8px}
   .choice-head{display:flex;align-items:center;gap:10px}
   .choice-sprite{width:52px;height:52px;flex:none;background-image:url('battle-creatures-sprites.png');background-size:1000% 1000%;background-repeat:no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
   .choice-info{min-width:0;flex:1}
-  .choice-info strong{display:block;font-size:14px;color:#fff;overflow-wrap:anywhere}
+  .choice-info strong{display:block;font-size:14px;color:var(--text);overflow-wrap:anywhere}
   .choice-info span{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
   .modal-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+  .team-award{border:2.5px solid var(--game-g);border-radius:16px;padding:12px;background:var(--panel);text-align:center}
+  .team-award h3{margin:0 0 8px;font-size:20px}
+  .team-award-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .team-award-item{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:92px}
+  .team-award-item .choice-sprite{width:72px;height:72px}
+  .team-award-item span{font-size:12px;color:var(--muted)}
   .modal-actions .btn{padding:11px 20px;font-size:14px}
 
   /* Mobile virtual thumbstick (shown on touch devices) */
-  #touch-pad{position:fixed;left:16px;bottom:238px;z-index:22;width:96px;height:96px;border-radius:50%;background:rgba(6,24,38,.52);border:2px solid rgba(125,211,252,.4);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;touch-action:none}
-  #touch-knob{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7dd3fc,#0284c7);border:2px solid rgba(255,255,255,.7);box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none;transition:transform .06s linear}
+  #touch-pad{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 224px);z-index:22;width:96px;height:96px;border-radius:50%;background:var(--panel);border:2px solid var(--game-b-soft);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;touch-action:none}
+  #touch-knob{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--game-b-soft),var(--game-b-deep));border:2px solid rgba(255,255,255,.7);box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none;transition:transform .06s linear}
   @media (pointer:coarse),(max-width:760px){
     #touch-pad{display:flex}
     #btn-pointer-lock{display:none}
@@ -95,16 +116,30 @@
 
   @media (max-width:600px){
     .controls-hint{display:none}
-    .hud-top{top:max(10px,env(safe-area-inset-top));left:10px;right:10px}
+    .hud-top{top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
     .pill{padding:5px 10px;font-size:12px}
     .btn{padding:6px 11px;font-size:12px}
-    .hud-bottom{bottom:max(10px,env(safe-area-inset-bottom))}
+    .hud-bottom{bottom:max(10px,env(safe-area-inset-bottom));width:calc(100% - 20px)}
     .rpg-banner{padding:9px 12px}
     .char-name{font-size:17px}
     .item-title{font-size:15px}
     .battle-btn{min-height:50px;font-size:14px}
-    #touch-pad{bottom:215px;left:12px;width:86px;height:86px}
+    #touch-pad{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 205px);left:max(12px,env(safe-area-inset-left));width:86px;height:86px}
     #touch-knob{width:36px;height:36px}
+  }
+  @media (max-width:430px){
+    .hud-group{gap:6px}.pill{font-size:11px;padding:4px 8px}
+    .modal{padding:14px}.modal h1,.modal h2{font-size:20px}
+    .battle-actions{gap:8px}.battle-btn{font-size:14px}
+    .rpg-banner{padding:8px 10px}.char-name{font-size:16px}.item-title{font-size:15px}
+  }
+  @media (max-height:500px){
+    .controls-hint{display:none}
+    .hud-bottom{left:auto;right:max(10px,env(safe-area-inset-right));transform:none;width:min(560px,calc(100% - 118px))}
+    #touch-pad{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 104px);width:76px;height:76px}
+    .rpg-banner{padding:7px 10px}.char-bio{display:none}
+    .battle-btn{min-height:48px}.status-toast{min-height:18px;font-size:13px}
+    .modal{padding:14px}
   }
 </style>
 <script type="importmap">
@@ -238,40 +273,122 @@ function creatureForCell(cell, weight = 14){
   const sp = SPECIES[(c + Math.floor(c / 20) * 3) % 20];
   return {
     cell: c, col: c % 10, row: Math.floor(c / 10),
-    name: sp.name, bio: sp.bio,
+    species: sp.id, name: sp.name, bio: sp.bio,
     stars: weight >= 20 ? 3 : (weight >= 14 ? 2 : 1)
   };
 }
 
-let lastBattleKeys3d = [];
+const BATTLE_RECENT_KEY = 'progression-davy-battle-recent-v1';
+function battleRecentKeys(){
+  const v = readLS(BATTLE_RECENT_KEY, []);
+  return Array.isArray(v) ? v.filter(k => typeof k === 'string').slice(-100) : [];
+}
+function battleRememberKeys(keys){
+  const merged = battleRecentKeys().concat(keys || []);
+  const seen = new Set(), out = [];
+  for(let i = merged.length - 1; i >= 0; i--){
+    if(!seen.has(merged[i])){ seen.add(merged[i]); out.unshift(merged[i]); }
+  }
+  try{ localStorage.setItem(BATTLE_RECENT_KEY, JSON.stringify(out.slice(-100))); }catch(e){}
+}
+const BATTLE_TEAM_PENDING_KEY = 'progression-davy-battle-team-pending-v1';
+function awardBattleTeam(stacks, outcome){
+  /* Win = recruit each distinct defeated (Yes) species. This page cannot
+     private-sync, so increments go to a pending localStorage key the main
+     app absorbs into prefs.battleTeam. Returns award list for the banner;
+     tie/defeat recruit nobody and write nothing. */
+  if(!outcome || outcome.result !== 'win') return [];
+  const now = new Date().toISOString();
+  const pending = readLS(BATTLE_TEAM_PENDING_KEY, {}) || {};
+  const known = {};
+  const existing = (savedPrefs && savedPrefs.battleTeam) || {};
+  Object.keys(existing).forEach(id => { known[id] = Math.max(0, Math.floor(Number(existing[id] && existing[id].count) || 0)); });
+  Object.keys(pending).forEach(id => { known[id] = (known[id] || 0) + Math.max(0, Math.floor(Number(pending[id] && pending[id].count) || 0)); });
+  const seen = new Set(), awards = [];
+  (stacks.yes || []).forEach(c => {
+    const ch = c && c.creature;
+    if(!ch || !ch.species || seen.has(ch.species)) return;
+    seen.add(ch.species);
+    const prevCount = known[ch.species] || 0;
+    const prevPending = pending[ch.species] || {};
+    pending[ch.species] = {
+      count: Math.max(0, Math.floor(Number(prevPending.count) || 0)) + 1,
+      firstWonAt: prevPending.firstWonAt || now,
+      lastWonAt: now,
+      cell: ch.cell
+    };
+    awards.push({ species: ch.species, name: ch.name, cell: ch.cell, col: ch.col, row: ch.row,
+      count: prevCount + 1, isNew: prevCount === 0 });
+  });
+  if(awards.length){
+    try{ localStorage.setItem(BATTLE_TEAM_PENDING_KEY, JSON.stringify(pending)); }catch(e){}
+  }
+  return awards;
+}
+function battleTeamAwardHtml(awards){
+  if(!awards || !awards.length) return '';
+  const newOnes = awards.filter(a => a.isNew);
+  const title = newOnes.length
+    ? (newOnes.length > 1 ? 'New teammates won!' : 'New teammate won!')
+    : (awards.length > 1 ? 'Teammates leveled up!' : 'Teammate leveled up!');
+  return `<section class="team-award" aria-label="${esc(title)}"><h3>${esc(title)}</h3>
+    <div class="team-award-row">${awards.map(a => {
+      const x = (a.col * 100 / 9).toFixed(4) + '%';
+      const y = (a.row * 100 / 9).toFixed(4) + '%';
+      return `<div class="team-award-item">
+        <span class="choice-sprite" style="background-image:url('${creaturesSrc}');background-position:${x} ${y}" aria-hidden="true"></span>
+        <strong>${esc(a.name)}</strong>
+        <span>${a.isNew ? 'Joined the Battle Team!' : 'Teammate leveled up!'} Level ${a.count} · won x${a.count}</span>
+      </div>`;
+    }).join('')}</div></section>`;
+}
+function drawFallback(limit){
+  const items = FALLBACK_ITEMS.slice();
+  for(let i = items.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  const recent = battleRecentKeys();
+  const rank = {}; recent.forEach((k, i) => { rank[k] = i + 1; });
+  const drawn = items.filter(c => !rank[c.key])
+    .concat(items.filter(c => rank[c.key]).sort((a, b) => rank[a.key] - rank[b.key]))
+    .slice(0, limit);
+  battleRememberKeys(drawn.map(c => c.key));
+  return drawn;
+}
 function buildItemPool(timeFilter = 'any', limit = 8){
+  /* Fresh every battle/rematch: re-read prefs/progress from localStorage
+     (main app may have changed them), then near-uniform stratified draw
+     across ALL unchecked items in enabled catalogs. Catalogs shuffled,
+     dealt round-robin one random item each, so a huge catalog cannot
+     dominate. Last ~100 battle items excluded first (shared key with
+     the main app); repeats only fill in oldest-seen first. */
   const data = window.DATA;
   if(!data || !Array.isArray(data.universes) || !data.universes.length){
-    return FALLBACK_ITEMS.slice(0, limit);
+    return drawFallback(limit);
   }
-  const enabled = Array.isArray(savedPrefs.enabledCatalogs) ? savedPrefs.enabledCatalogs : null;
-  const hidden = savedPrefs.hiddenDimensions || {};
-  const snoozed = savedPrefs.nextSnoozed || {};
-  const down = savedPrefs.nextDownweighted || {};
+  const prefs = readLS('progression-prefs-v1', {}) || {};
+  const prog = readLS('progression-v1', {}) || {};
+  const enabled = Array.isArray(prefs.enabledCatalogs) ? prefs.enabledCatalogs : null;
+  const hidden = prefs.hiddenDimensions || {};
+  const snoozed = prefs.nextSnoozed || {};
   const now = Date.now();
   const timeCats = timeFilter === 'short'
     ? ['tv-streaming','albums','short-stories','comic-books']
     : (timeFilter === 'tonight' ? ['movies','albums','books','plays'] : null);
-
-  const started = [], wild = [];
+  const recent = battleRecentKeys();
+  const rank = {}; recent.forEach((k, i) => { rank[k] = i + 1; });
+  const byCat = {}, catOrder = [], seenKey = new Set();
   data.universes.forEach(u => {
     if(enabled && enabled.indexOf(u.id) === -1) return;
     (u.dimensions || []).forEach(dim => {
       if(hidden[u.id + '/' + dim.id]) return;
       const entries = (dim.entries || []).slice().sort((a,b) => (a.order||0)-(b.order||0));
-      let done = 0; const upcoming = [];
+      let done = 0, nextKey = null;
       entries.forEach(e => {
         const k = u.id + '/' + (e._dimId || dim.id) + '/' + e.id;
-        if(savedProgress[k]) done++;
-        else if(upcoming.length < 3) upcoming.push({e, k});
+        if(prog[k]) done++; else if(!nextKey) nextKey = k;
       });
-      if(!upcoming.length) return;
-      upcoming.forEach((next, depthIdx) => {
       const dId = String(dim.id || '').toLowerCase();
       const cat = dId.includes('album') ? 'albums'
         : dId.includes('movie') ? 'movies'
@@ -280,44 +397,48 @@ function buildItemPool(timeFilter = 'any', limit = 8){
         : dId.includes('short') ? 'short-stories'
         : dId.includes('play') ? 'plays' : 'books';
       if(timeCats && timeCats.indexOf(cat) === -1) return;
-      if(Number(snoozed[next.k]) > now) return;
-      const weight = Math.max(1, 10 + (done > 0 ? 7 : 0) + Math.round(done / entries.length * 5) - Math.min(8, (Number(down[next.k]) || 0) * 3) - depthIdx * 2);
-      const cand = {
-        key: next.k, catalogId: u.id, catalog: u.name, dim: dim.name,
-        title: next.e.title, year: next.e.year || '', weight, cat, wildcard: done === 0
-      };
-      (done > 0 ? started : wild).push(cand);
+      entries.forEach(e => {
+        const k = u.id + '/' + (e._dimId || dim.id) + '/' + e.id;
+        if(prog[k] || seenKey.has(k)) return;
+        if(Number(snoozed[k]) > now) return;
+        seenKey.add(k);
+        if(!byCat[u.id]){ byCat[u.id] = []; catOrder.push(u.id); }
+        byCat[u.id].push({
+          key: k, catalogId: u.id, catalog: u.name, dim: dim.name,
+          title: e.title, year: e.year || '', weight: k === nextKey ? 14 : 10,
+          cat, wildcard: done === 0
+        });
       });
     });
   });
-
-  const pool = started.slice();
-  const wildCopy = wild.slice();
-  const wildTake = Math.min(wildCopy.length, Math.max(2, Math.ceil(limit / 3)));
-  for(let w = 0; w < wildTake && wildCopy.length; w++){
-    pool.push(wildCopy.splice(Math.floor(Math.random() * wildCopy.length), 1)[0]);
+  const shuffle = a => {
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const freshByCat = {}, repeats = [];
+  catOrder.forEach(id => {
+    freshByCat[id] = shuffle(byCat[id].filter(c => !rank[c.key]));
+    byCat[id].forEach(c => { if(rank[c.key]) repeats.push(c); });
+  });
+  repeats.sort((a, b) => rank[a.key] - rank[b.key]);
+  const out = [];
+  let round = 0;
+  while(out.length < limit){
+    const cats = shuffle(catOrder.filter(id => freshByCat[id].length > round));
+    if(!cats.length) break;
+    for(const id of cats){
+      if(out.length >= limit) break;
+      out.push(freshByCat[id][round]);
+    }
+    round++;
   }
-  while(pool.length < limit && wildCopy.length){
-    pool.push(wildCopy.splice(Math.floor(Math.random() * wildCopy.length), 1)[0]);
-  }
-  const out = [], perCat = {};
-  while(out.length < Math.max(limit, 24) && pool.length){
-    const total = pool.reduce((a,c) => a + c.weight, 0);
-    let roll = Math.random() * total, pick = 0;
-    for(let i = 0; i < pool.length; i++){ roll -= pool[i].weight; if(roll <= 0){ pick = i; break; } }
-    const item = pool.splice(pick, 1)[0];
-    if((perCat[item.catalogId] || 0) >= 2 && pool.length) continue;
-    perCat[item.catalogId] = (perCat[item.catalogId] || 0) + 1;
-    out.push(item);
-  }
-  if(!out.length) return FALLBACK_ITEMS.slice(0, limit);
-  for(let i = out.length - 1; i > 0; i--){
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  const prev = new Set(lastBattleKeys3d);
-  const drawn = out.filter(c => !prev.has(c.key)).concat(out.filter(c => prev.has(c.key))).slice(0, limit);
-  lastBattleKeys3d = drawn.map(c => c.key);
+  for(let r = 0; out.length < limit && r < repeats.length; r++) out.push(repeats[r]);
+  if(!out.length) return drawFallback(limit);
+  const drawn = shuffle(out);
+  battleRememberKeys(drawn.map(c => c.key));
   return drawn;
 }
 
@@ -489,6 +610,8 @@ const AudioEngine = (() => {
       WASD + Pointer-Lock Controls)
    ========================================================================= */
 const canvas = document.getElementById('scene-canvas');
+const IS_DARK = document.documentElement.getAttribute('data-theme') === 'dark';
+const RGB = { r:0xff453a, g:0x30d158, b:0x2f8cff, rSoft:0xff8a80, gSoft:0x7ee2a0, bSoft:0x7db4ff };
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -499,9 +622,9 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x041521);
+scene.background = new THREE.Color(IS_DARK ? 0x0b1c2c : 0xbfe0f7);
 /* Dense volumetric-style underwater/sea-cavern mist */
-scene.fog = new THREE.FogExp2(0x051c2c, 0.046);
+scene.fog = new THREE.FogExp2(IS_DARK ? 0x0b1c2c : 0xbfe0f7, IS_DARK ? 0.046 : 0.030);
 
 const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 120);
 function fitCameraForAspect(){
@@ -518,13 +641,13 @@ camera.position.set(0, 3.1, window.innerWidth < window.innerHeight ? 12.4 : 10.6
    MeshStandardMaterial puddles catch crisp sky/shaft/lantern reflections */
 function buildWetEnvMap(){
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x051d2e);
+  envScene.background = new THREE.Color(IS_DARK ? 0x0b1c2c : 0xbfe0f7);
   const topGlow = new THREE.Mesh(
     new THREE.SphereGeometry(28, 24, 16),
     new THREE.MeshBasicMaterial({ color: 0x0b3552, side: THREE.BackSide })
   );
   envScene.add(topGlow);
-  const stripColors = [0x7dd3fc, 0x38bdf8, 0x2dd4bf, 0xf59e0b, 0x60a5fa];
+  const stripColors = [RGB.bSoft, RGB.b, RGB.g, RGB.r, RGB.gSoft];
   stripColors.forEach((col, i) => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(10, 4),
@@ -728,8 +851,8 @@ function createPedestal(x, z, glowColor){
   return grp;
 }
 
-const davyPad = createPedestal(-3.2, -0.6, 0x38bdf8);
-const foePad  = createPedestal( 3.2, -0.6, 0x2dd4bf);
+const davyPad = createPedestal(-3.2, -0.6, RGB.g);
+const foePad  = createPedestal( 3.2, -0.6, RGB.b);
 
 /* Surrounding wet reef pillars & coral arches framing the sea cavern */
 const pillarMat = new THREE.MeshStandardMaterial({
@@ -750,8 +873,8 @@ for(let i = 0; i < 12; i++){
 /* =========================================================================
    4. FLICKERING POINT LIGHTS + MIST HALOS + VOLUMETRIC ADDITIVE LIGHT SHAFTS
    ========================================================================= */
-scene.add(new THREE.HemisphereLight(0x38bdf8, 0x051520, 0.55));
-const dirLight = new THREE.DirectionalLight(0x7dd3fc, 0.9);
+scene.add(new THREE.HemisphereLight(RGB.bSoft, IS_DARK ? 0x051520 : 0x8a6f3f, IS_DARK ? 0.55 : 0.85));
+const dirLight = new THREE.DirectionalLight(RGB.bSoft, IS_DARK ? 0.9 : 1.15);
 dirLight.position.set(5, 16, 6);
 dirLight.castShadow = true;
 dirLight.shadow.mapSize.set(1024, 1024);
@@ -776,13 +899,13 @@ function makeGlowTexture(hexColor){
 
 const flickeringLights = [];
 const lanternConfigs = [
-  { pos: [-7.2, 2.6, -4.5], color: 0xffa94d, base: 14, speed: 6.2 },
-  { pos: [ 7.2, 2.6, -4.5], color: 0x2dd4bf, base: 15, speed: 5.1 },
-  { pos: [-7.8, 2.2,  3.2], color: 0x38bdf8, base: 13, speed: 4.4 },
-  { pos: [ 7.8, 2.2,  3.2], color: 0xf472b6, base: 13, speed: 5.7 },
-  { pos: [ 0.0, 3.8, -7.8], color: 0xfacc15, base: 18, speed: 7.3 },
-  { pos: [-3.2, 1.5, -0.6], color: 0x38bdf8, base: 8,  speed: 3.6 },
-  { pos: [ 3.2, 1.5, -0.6], color: 0x2dd4bf, base: 8,  speed: 4.0 }
+  { pos: [-7.2, 2.6, -4.5], color: RGB.rSoft, base: 14, speed: 6.2 },
+  { pos: [ 7.2, 2.6, -4.5], color: RGB.g, base: 15, speed: 5.1 },
+  { pos: [-7.8, 2.2,  3.2], color: RGB.b, base: 13, speed: 4.4 },
+  { pos: [ 7.8, 2.2,  3.2], color: RGB.r, base: 13, speed: 5.7 },
+  { pos: [ 0.0, 3.8, -7.8], color: RGB.gSoft, base: 18, speed: 7.3 },
+  { pos: [-3.2, 1.5, -0.6], color: RGB.b, base: 8,  speed: 3.6 },
+  { pos: [ 3.2, 1.5, -0.6], color: RGB.g, base: 8,  speed: 4.0 }
 ];
 
 lanternConfigs.forEach((cfg, idx) => {
@@ -842,11 +965,11 @@ function makeShaftTexture(){
 const shaftTex = makeShaftTexture();
 const lightShafts = [];
 [
-  { x: -3.4, z: -1.0, rx: 0.14, rz: -0.18, r: 2.9, h: 16, color: 0x7dd3fc, op: 0.34 },
-  { x:  3.4, z: -1.0, rx: 0.12, rz:  0.16, r: 2.9, h: 16, color: 0x5eead4, op: 0.32 },
-  { x:  0.0, z: -5.2, rx: 0.22, rz:  0.04, r: 4.2, h: 18, color: 0xbae6fd, op: 0.28 },
-  { x: -6.8, z: -5.8, rx: 0.16, rz: -0.22, r: 2.4, h: 15, color: 0x38bdf8, op: 0.24 },
-  { x:  6.8, z: -5.8, rx: 0.16, rz:  0.22, r: 2.4, h: 15, color: 0x2dd4bf, op: 0.24 }
+  { x: -3.4, z: -1.0, rx: 0.14, rz: -0.18, r: 2.9, h: 16, color: RGB.bSoft, op: 0.34 },
+  { x:  3.4, z: -1.0, rx: 0.12, rz:  0.16, r: 2.9, h: 16, color: RGB.gSoft, op: 0.32 },
+  { x:  0.0, z: -5.2, rx: 0.22, rz:  0.04, r: 4.2, h: 18, color: 0xd6e9ff, op: 0.28 },
+  { x: -6.8, z: -5.8, rx: 0.16, rz: -0.22, r: 2.4, h: 15, color: RGB.b, op: 0.24 },
+  { x:  6.8, z: -5.8, rx: 0.16, rz:  0.22, r: 2.4, h: 15, color: RGB.g, op: 0.24 }
 ].forEach((s, i) => {
   const mat = new THREE.MeshBasicMaterial({
     map: shaftTex,
@@ -890,7 +1013,7 @@ const bubbleGeo = new THREE.BufferGeometry();
 bubbleGeo.setAttribute('position', new THREE.BufferAttribute(bubblePos, 3));
 const bubbles = new THREE.Points(bubbleGeo, new THREE.PointsMaterial({
   map: makeBubbleTexture(),
-  color: 0xbae6fd, size: 0.24, transparent: true, opacity: 0.65,
+  color: 0xd6e9ff, size: 0.24, transparent: true, opacity: 0.65,
   blending: THREE.AdditiveBlending, depthWrite: false
 }));
 scene.add(bubbles);
@@ -916,7 +1039,7 @@ function makeFallbackTex(label, color){
 
 /* Davy 3D fighter sprite (loads embedded WebP data URI so it works on file:// and http://) */
 const davyMat = new THREE.SpriteMaterial({
-  map: makeFallbackTex('DAVY', '#38bdf8'),
+  map: makeFallbackTex('DAVY', '#30d158'),
   transparent: true,
   depthWrite: false,
   alphaTest: 0.05
@@ -948,7 +1071,7 @@ function getCreatureTexture(cell){
       const cw = sheetImg.naturalWidth / 10, ch = sheetImg.naturalHeight / 10;
       ctx2.drawImage(sheetImg, (c % 10) * cw, Math.floor(c / 10) * ch, cw, ch, 0, 0, 160, 160);
     }else{
-      ctx2.fillStyle = '#2dd4bf';
+      ctx2.fillStyle = '#2f8cff';
       ctx2.beginPath(); ctx2.arc(80, 80, 58, 0, Math.PI * 2); ctx2.fill();
     }
     tex.needsUpdate = true;
@@ -1186,7 +1309,7 @@ function renderSetupModal(){
 
   modalEl.innerHTML = `
     <h1>Davy Battle 3D - Wet Sea Arena</h1>
-    <p>Walk the misty, rain-slicked sea cavern with <strong>WASD + Pointer Lock</strong> while <strong>${esc(davyInfo.label)}</strong> battles random sea creatures representing your next list items. Pick <strong>Yes</strong> to win them as your next choices, <strong>Maybe</strong> for a tie clash, or <strong>No</strong> to push back.</p>
+    <p>Walk the misty, rain-slicked sea cavern with <strong>WASD + Pointer Lock</strong> while <strong>${esc(davyInfo.label)}</strong> battles random sea creatures representing your next list items. Pick <strong>Yes</strong> to win them as your next choices and recruit each defeated creature to Davy's Battle Team, <strong>Maybe</strong> for a tie clash, or <strong>No</strong> to push back.</p>
     <p><strong>How much time do you have?</strong></p>
     <div class="chips" role="group" aria-label="Time filter">
       ${[['short','15 min'],['tonight','Tonight'],['any','Any']].map(([id,lbl]) =>
@@ -1221,6 +1344,8 @@ function startBattle(){
   state.stacks = { yes: [], maybe: [], no: [] };
   state.clash = null;
   state.outcome = null;
+  state.teamAwarded = false;
+  state.teamAwards = [];
   state.phase = 'playing';
   overlayEl.hidden = true;
   toastEl.textContent = `A wild ${state.pool[0].creature.name} swam up!`;
@@ -1236,15 +1361,15 @@ function choose(choice){
 
   if(choice === 'yes'){
     toastEl.textContent = `Davy wins! ${cur.creature.name} joins your Next Choices!`;
-    clashLight.color.setHex(0x4ade80);
+    clashLight.color.setHex(RGB.g);
     AudioEngine.sfx('yes');
   }else if(choice === 'maybe'){
     toastEl.textContent = `Tie clash with ${cur.creature.name}!`;
-    clashLight.color.setHex(0xfacc15);
+    clashLight.color.setHex(RGB.b);
     AudioEngine.sfx('maybe');
   }else{
     toastEl.textContent = `${cur.creature.name} pushes Davy back!`;
-    clashLight.color.setHex(0xf87171);
+    clashLight.color.setHex(RGB.r);
     savedPrefs.nextDownweighted = savedPrefs.nextDownweighted || {};
     savedPrefs.nextDownweighted[cur.key] = (Number(savedPrefs.nextDownweighted[cur.key]) || 0) + 1;
     savePrefsLS(savedPrefs);
@@ -1257,6 +1382,10 @@ function choose(choice){
 
 function finishBattle(){
   state.outcome = computeOutcome(state.stacks);
+  if(!state.teamAwarded){
+    state.teamAwarded = true;
+    state.teamAwards = awardBattleTeam(state.stacks, state.outcome);
+  }
   state.phase = 'done';
   hudBottom.hidden = true;
   overlayEl.hidden = false;
@@ -1287,9 +1416,11 @@ function finishBattle(){
     <h2>${esc(state.outcome.title)}</h2>
     <p>${esc(state.outcome.subtitle)}</p>
     <div class="pill" style="align-self:flex-start">Yes ${state.stacks.yes.length} · Maybe ${state.stacks.maybe.length} · No ${state.stacks.no.length}</div>
+    ${state.outcome.result === 'win' ? battleTeamAwardHtml(state.teamAwards || []) : ''}
     ${cardsHtml}
     <div class="modal-actions">
       <button class="btn btn-primary" type="button" id="btn-rematch">Rematch</button>
+      <a class="btn" href="index.html#battle-team">View Battle Team</a>
       <a class="btn" href="index.html">Back to Lists</a>
     </div>
   `;
@@ -1326,10 +1457,15 @@ document.addEventListener('keydown', ev => {
 });
 document.addEventListener('keyup', ev => keys.delete(ev.code));
 
-window.addEventListener('resize', () => {
+function resizeArena(){
+  const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
   fitCameraForAspect();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
+}
+window.addEventListener('resize', resizeArena);
+window.addEventListener('orientationchange', () => setTimeout(resizeArena, 60));
+if(window.visualViewport) window.visualViewport.addEventListener('resize', resizeArena);
 
 /* =========================================================================
    8. MAIN RENDER LOOP
