@@ -529,7 +529,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert(davy0.nextLevelTitle==='Baby Star Pup' && davy0.nextTitleLevel===3 && davy0.nextTitle==='Page',
     'next title milestone previewed (Page at Level 3), title stays until then');
   // Costume ladder every 3 levels from Baby at Level 0.
-  assert.deepEqual(Object.values(h.DAVY_VERSIONS).map(v=>v.unlockLevel),
+  assert.deepEqual(Object.values(h.DAVY_VERSIONS).filter(v=>typeof v.unlockLevel==='number').map(v=>v.unlockLevel),
     Array.from({length:40},(_,i)=>i*3),'all 40 costumes unlock every 3 levels, 0 to 117');
   assert.deepEqual([0,2,3,5,6,8,9,24].map(l=>h.davyStarterVersion(l)),
     ['baby','baby','page','page','squire','squire','knight','knight'],
@@ -550,6 +550,10 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert.equal(h.davyCostumeUnlocked('squire',6),true,'Squire unlocked at Level 6');
   assert.equal(h.davyCostumeUnlocked('knight',8),false,'Star Knight locked at Level 8');
   assert.equal(h.davyCostumeUnlocked('knight',9),true,'Star Knight unlocked at Level 9');
+  assert.equal(h.davyCostumeUnlocked('fizzman',117,{}),false,'Fizzman locked until Soda Alchemy cleared');
+  assert.equal(h.davyCostumeUnlocked('fizzman',0,{fizzAcademyCleared:true}),true,'Fizzman unlocked by clearing Soda Alchemy');
+  assert.equal(h.davyCostumeUnlocked('cosmos',117,{fizzAcademyCleared:true}),false,'Cosmos locked until bought');
+  assert.equal(h.davyCostumeUnlocked('cosmos',0,{shopOwnedCostumes:['cosmos']}),true,'Cosmos unlocked when owned');
   const davy4=h.davyCompanion({},4050,0);
   assert.deepEqual([davy4.level,davy4.xp,davy4.levelStartXp,davy4.levelXp,davy4.levelSpan,davy4.pct,davy4.toNext],
     [4,405,400,5,225,2.2,220],'Level 4 XP bar data: 5 of 225 XP in level, 405 total');
@@ -606,9 +610,9 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       'sheet costumes each name their own theme');
     // Every costume has a unique named theme and a unique melody.
     const allCostumes=Object.entries(h.DAVY_VERSIONS);
-    assert.equal(new Set(allCostumes.map(([,v])=>v.theme)).size,40,'40 unique costume theme names');
+    assert.equal(new Set(allCostumes.map(([,v])=>v.theme)).size,42,'42 unique costume theme names');
     const melodies=allCostumes.map(([id])=>JSON.stringify(h.davyThemeFor(id)));
-    assert.equal(new Set(melodies).size,40,'40 unique costume theme melodies');
+    assert.equal(new Set(melodies).size,42,'42 unique costume theme melodies');
     assert(allCostumes.every(([id])=>{const t=h.davyThemeFor(id);return t.notes.length>=6&&t.bass.length>=2&&t.beat>0&&t.wave}),
       'every costume theme has melody, bass, tempo, and timbre');
     assert.deepEqual(h.davySpritePos('astronaut'),{col:6,row:3,x:600/7,y:100},
@@ -636,8 +640,8 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       ['Legend of the Lists','Star Legend','Cosmic Legend','Eternal Legend','Grand Legend','Living Legend','Legend Beyond the Stars'],
       'title tiers extend past Legend of the Lists');
     const btns=h.davyCostumeButtonsHtml(0);
-    assert.equal((btns.match(/data-mascot-version=/g)||[]).length,40,
-      'costume picker shows starter 8 plus 32 sheet costumes');
+    assert.equal((btns.match(/data-mascot-version=/g)||[]).length,42,
+      'costume picker shows starter 8 plus 32 sheet costumes plus Fizzman/Cosmos');
     assert(btns.includes('Unlocks Level 117') && btns.includes('White Wizard'),
       'picker names White Wizard with unlock level');
     assert(html.includes("headerImg.src=DAVY_VERSIONS.knight.src"),
@@ -770,10 +774,10 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert(deepPool.every(c=>c.catalogId==='cat35'),'battle pool respects enabled catalogs');
   const bChar0=h.davyBattleCharacter({weight:16},0);
   const bChar20=h.davyBattleCharacter({weight:22},20);
-  assert.equal(bChar0.name,'Coral Fish','cell 0 maps to Coral Fish');
+  assert.equal(bChar0.name,'Sunny Coral Fish','cell 0 maps to Sunny Coral Fish');
   assert.equal(bChar0.stars,2,'star rank reflects candidate weight');
-  assert.deepEqual([bChar20.name,bChar20.stars,bChar20.row,bChar20.col],['Drift Jelly',3,2,0],
-    'cell 20 wraps species offset to Drift Jelly at row 2 col 0');
+  assert.deepEqual([bChar20.name,bChar20.stars,bChar20.row,bChar20.col],['Coral Jelly',3,2,0],
+    'cell 20 wraps species offset to Coral Jelly at row 2 col 0');
   assert(h.davyBattleSpriteHtml(bChar0).includes('davy-battle-sprite') &&
     h.davyBattleSpectatorsHtml([bChar0,bChar20]).includes('davy-battle-spectators') &&
     h.davyBattleSeaSvg(true).includes('<svg'),
@@ -2168,8 +2172,9 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   assert.equal(entrySublabel({title:'Attack on Titan Season 3'}), 'Season 3');
   // Data: Mandalorian seasons grouped, Rebels single entry.
   const swTv = JSON.parse(readFileSync(new URL('../data/star-wars/tv.json', import.meta.url), 'utf8'));
-  const mando = swTv.entries.filter(e => e.group === 'The Mandalorian');
-  assert.equal(mando.length, 3, 'three Mandalorian season entries grouped');
+  const mando = swTv.entries.filter(e => /^The Mandalorian Season \d+$/.test(e.title));
+  assert.equal(mando.length, 3, 'three Mandalorian season entries (Jared: branch Mandalorian changes as-is)');
+  assert(mando.every(e=>entryGroup(e)==='The Mandalorian'),'Mandalorian seasons still group by Season N pattern');
   assert.equal(swTv.entries.filter(e => e.title === 'Star Wars Rebels').length, 1, 'Rebels one entry');
 
   // Free Play Games: under Progression scores, gold bronze raised-star faint-P coin balance in section header, none on game card.
@@ -2337,7 +2342,10 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert.equal(h.fpSpendOnce(fp2,spend),null,'same spend id not double-counted');
     assert.equal(fp2.fpSpent,30,'spend tracked in fpSpent');
     const poor={fpCoins:10,fpSpent:5};assert.equal(h.fpSpendOnce(poor,{id:'s2',amount:50}).deducted,10,'spend floors at zero');assert.equal(poor.fpCoins,0);assert.equal(poor.fpSpent,15,'fpSpent only actual deducted');
-    assert(html.includes('progression-fp-pending-spends'),'pending spends queue drained');
+    const fpFizz={}; assert(!h.fpAwardWinOnce(fpFizz,{id:'wf1',level:9,gameLevel:9,round:3,stars:3},'2026-12-31').unlockedFizzman&&!fpFizz.fizzAcademyCleared,'Level 9 win alone does not unlock Fizzman');
+    assert.equal(h.fpAwardWinOnce(fpFizz,{id:'wf2',level:9,round:3,stars:3,allCleared:true},'2026-12-31').unlockedFizzman,true,'allCleared unlocks Fizzman');
+    assert(fpFizz.fizzAcademyCleared,'fizzAcademyCleared set');
+        assert(html.includes('progression-fp-pending-spends'),'pending spends queue drained');
   }
   {
     const fpStart2 = html.indexOf('var FP_DAILY_CAP'); const fpEnd2 = html.indexOf('function davyBattleSpriteHtml', fpStart2);
@@ -2420,7 +2428,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const fizz2 = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
     assert(fizz2.includes('progression-fp-pending-wins') && fizz2.includes('postMessage(winMsg'),
       'embedded game queues win and postMessages with shared id');
-    assert(fizz2.includes('function reportRoundWin') && fizz2.includes('reportRoundWin(levelTier(level) + 1, roundStars, level)') && fizz2.includes('round: roundNumber') && fizz2.includes('gameLevel: gameLevel'),
+    assert(fizz2.includes('function reportRoundWin') && fizz2.includes('reportRoundWin(levelTier(level) + 1, roundStars, level, allCleared)') && fizz2.includes('round: roundNumber') && fizz2.includes('gameLevel: gameLevel'),
       'game reports each round win for FP coins, not only level end');
   }
 }
