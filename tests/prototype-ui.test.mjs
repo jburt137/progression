@@ -2361,6 +2361,10 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert(h.playerInventoryHtml({fpCoins:0,shopPrizes:['paperStraw']}).includes('shop-section'),'inventory expandable lists');
     assert((shopList.match(/class="shop-icon"/g)||[]).length>=21&&shopList.includes('<svg viewBox="0 0 32 32"'),'shop toys and boosts have rounded square svg icons');
     assert(h.playerInventoryHtml({fpCoins:0,shopPrizes:['windupDavy'],shopBoosts:{doubleCoins:1}}).includes('class="shop-icon"'),'inventory toys and boosts have icons');
+    const invSub=h.playerInventoryHtml({fpCoins:0,shopPrizes:['windupDavy'],shopBoosts:{doubleCoins:1}});
+    assert(invSub.includes('inventory-group')&&invSub.includes('group-chev')&&invSub.includes('inventory-sublist')&&invSub.includes('inventory-subitem'),'inventory items nested sublist under headings with chevron');
+    assert(invSub.includes('Toys <span class="muted">')&&invSub.includes('1 item'),'inventory heading item count like grouped seasons');
+    assert(html.includes('ul.inventory-sublist{margin:2px 0 10px 1.6rem;border-left:3px solid var(--surface-2)')&&html.includes('.inventory-group[open]>summary .group-chev{transform:rotate(90deg)}'),'inventory sublist indent rail and chevron rotate css');
     assert(html.includes('.shop-icon{')&&html.includes('border-radius:10px'),'shop icon rounded square css');
     assert(h.coinShopHtml({fpCoins:500}).includes('Coin Shop')&&h.coinShopHtml({fpCoins:500}).includes('Pressure Freeze'),'shop html');
     // Coin titles auto-unlock by lifetime coins (balance + spent).
