@@ -2341,7 +2341,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   }
   {
     const fpStart2 = html.indexOf('var FP_DAILY_CAP'); const fpEnd2 = html.indexOf('function davyBattleSpriteHtml', fpStart2);
-    const h = new Function('DAVY_VERSIONS', html.slice(fpStart2, fpEnd2) + ';return {shopBuy,shopCostumePrice,mergeFpCoins,coinShopHtml,shopTitleLabel,playerInventoryHtml,COIN_TITLES,fpLifetimeCoins,coinTitleTier,coinTitleNext,titleUnlocked,fpAwardCoins};')({mega:{label:'Mega Knight Davy',unlockLevel:12},whitewizard:{label:'White Wizard Davy',unlockLevel:117}});
+    const h = new Function('DAVY_VERSIONS', html.slice(fpStart2, fpEnd2) + ';return {shopBuy,shopCostumePrice,mergeFpCoins,coinShopHtml,shopTitleLabel,playerInventoryHtml,COIN_TITLES,fpLifetimeCoins,coinTitleTier,coinTitleNext,titleUnlocked,fpAwardCoins,availableTitles,profileTitleHtml};')({mega:{label:'Mega Knight Davy',unlockLevel:12},whitewizard:{label:'White Wizard Davy',unlockLevel:117}});
     assert.equal(h.shopCostumePrice('mega'),150); assert.equal(h.shopCostumePrice('whitewizard'),600);
     const p={fpCoins:1000}; assert.equal(h.shopBuy(p,'costume','mega').ok,true); assert.equal(p.fpCoins,850);
     assert.equal(h.shopBuy(p,'costume','mega').reason,'owned');
@@ -2392,6 +2392,19 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert.equal(tm.equippedTitle,'supremeSip','sync merge keeps equipped tier title');
     assert(h.playerInventoryHtml({fpCoins:600,shopTitles:['fizzWizard'],equippedTitle:'sodaInventor'}).includes('Soda Inventor')&&h.playerInventoryHtml({fpCoins:600,shopTitles:['fizzWizard']}).includes('Fizz Wizard')&&h.playerInventoryHtml({fpCoins:600}).includes('Next coin title'),'inventory lists tier plus bought titles with next progress');
     assert(h.coinShopHtml({fpCoins:600}).includes('Coin titles')&&h.coinShopHtml({fpCoins:600}).includes('Lifetime coins: 600')&&h.coinShopHtml({fpCoins:600}).includes('Buy titles'),'shop coin titles progress plus bought titles');
+    // Profile summary title selector: dropdown only when multiple titles.
+    assert.deepEqual(h.availableTitles({fpCoins:0}).map(x=>x.id),['sipScout'],'only starting title at 0 lifetime');
+    assert(!h.profileTitleHtml({fpCoins:0,equippedTitle:'sipScout'}).includes('<select'),'single title stays plain text, no selector');
+    assert(h.profileTitleHtml({fpCoins:0,equippedTitle:'sipScout'}).includes('Sip Scout'),'single equipped title shown');
+    const multi={fpCoins:600,shopTitles:['fizzWizard'],equippedTitle:'sodaInventor'};
+    assert.deepEqual(h.availableTitles(multi).map(x=>x.id),['sipScout','fizzFinder','bubbleBandit','sodaInventor','fizzWizard'],'selector lists unlocked coin plus bought titles, deduped');
+    const selHtml=h.profileTitleHtml(multi);
+    assert(selHtml.includes('data-profile-title-select')&&selHtml.includes('aria-label="Choose your profile title"'),'profile title selector dropdown');
+    assert(selHtml.includes('<option value="sodaInventor" selected>Soda Inventor</option>'),'equipped title preselected');
+    assert(selHtml.includes('<option value="fizzWizard">Fizz Wizard</option>')&&selHtml.includes('>No title</option>'),'bought title and no-title options');
+    assert(!selHtml.includes('juniorBrewmaster'),'locked titles not in selector');
+    assert(h.profileTitleHtml({fpCoins:600}).includes('<option value="" selected>No title</option>'),'no equipped title selects No title');
+    assert(html.includes("closest('[data-profile-title-select]')")&&html.includes('titleUnlocked(prefs,_tid)'),'selector change equips instantly, locked rejected');
     const aw={fpCoins:90}; const ar=h.fpAwardCoins(aw,1,0,'2026-12-31'); assert(ar.newTitles.includes('Fizz Finder'),'award crossing tier reports new title');
   }
   assert(html.includes('prefs.fpCoins=0;prefs.fpEarned=[]') && html.includes('prefs.shopOwnedCostumes=[]') && html.includes('localStorage.removeItem(SHOP_BOOSTS_KEY)'), 'reset clears FP coins and shop');
