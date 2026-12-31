@@ -419,6 +419,19 @@ details.profile-subtile[open]>summary.profile-subtile-head{margin-bottom:8px}
 details.profile-subtile>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:inherit;transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
 details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 /* Onboarding tile: below Current Profile for users under 5% overall. */
+.free-play{margin:16px 0}
+.free-play-card{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.free-play-card img{width:112px;height:84px;object-fit:cover;border-radius:12px;flex:none}
+.free-play-main{flex:1;min-width:min(100%,220px)}
+.free-play-main h3{margin:0 0 4px}
+.free-play-main p{margin:4px 0}
+.fp-balance{font-weight:800}
+.fp-toast{min-height:1.4em;font-weight:700;color:var(--text)}
+#free-play-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
+#free-play-overlay[hidden]{display:none}
+.free-play-bar{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--border)}
+.free-play-bar strong{flex:1;min-width:0}
+#free-play-frame{flex:1;width:100%;border:0;background:#111}
 #onboarding-tile,#what-is-app-tile{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #onboarding-tile[hidden],#what-is-app-tile[hidden]{display:none}
 .what-is-app-body p{margin:6px 0}
@@ -1231,6 +1244,25 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="what-is-app-tile" hidden></div>
   <div id="profilecard"></div>
   <div id="onboarding-tile" hidden></div>
+
+  <details class="dim free-play" id="free-play" aria-label="Free Play" open>
+    <summary class="sechead"><h2><span class="ms" aria-hidden="true">sports_esports</span> Free Play</h2><span class="fp-balance" id="fp-balance">FP coins: 0</span><span class="secchev" aria-hidden="true">chevron_right</span></summary>
+    <p class="muted">Games anyone can play. No lists needed. Winning earns FP coins.</p>
+    <div class="free-play-card">
+      <img src="free-play/fizz-academy/assets/key-visual.webp" alt="Finnegan the Fizzman and teen Doctor Cosmos at the Soda Academy" loading="lazy">
+      <div class="free-play-main">
+        <h3>Fizz Academy: Bubble Rivals</h3>
+        <p>Finnegan the Fizzman vs teen Doctor Cosmos. Alchemy duel, escape room, and pipe puzzles in a manga story.</p>
+        <p class="muted">Win a level: 50 FP + 10 per star. Daily cap 300 FP.</p>
+        <p><button class="btn" type="button" data-free-play-open><span class="ms" aria-hidden="true">play_arrow</span> Play Fizz Academy</button></p>
+        <p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </details>
+  <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Fizz Academy game">
+    <div class="free-play-bar"><strong>Fizz Academy: Bubble Rivals</strong><span class="fp-balance" id="fp-balance-overlay">FP coins: 0</span><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span> Close</button></div>
+    <iframe id="free-play-frame" title="Fizz Academy: Bubble Rivals" allow="autoplay"></iframe>
+  </div>
 
   <details class="dim" aria-label="Community">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">public</span> Community</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
@@ -2374,6 +2406,48 @@ function battleTeamHtml(team){
       :'No teammates yet. Win a Davy Battle and every distinct creature Davy defeats joins the Battle Team.')
     +'</p><div class="davy-team-progress" role="progressbar" aria-label="Battle Team collected" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+collected+'"><i style="width:'+pct+'%"></i></div>'
     +'<div class="davy-team-grid">'+cards+'</div></div>';
+}
+
+/* ---- Free Play FP coins ----
+   Balance + earned log live in prefs (private-synced, per account).
+   Coins are for Free Play only; they never change progress or XP. */
+var FP_DAILY_CAP=300;
+function fpCoinsBalance(p){var n=p?Number(p.fpCoins):0;return isFinite(n)&&n>0?Math.floor(n):0}
+function fpNormalizeEarned(log){
+  if(!Array.isArray(log))return [];
+  return log.filter(function(e){return e&&typeof e==='object'&&typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number(e.coins)>0})
+    .map(function(e){return {date:e.date,game:String(e.game||'fizz-academy'),level:Math.max(1,Math.min(9,Math.floor(Number(e.level)||1))),stars:Math.max(0,Math.min(3,Math.floor(Number(e.stars)||0))),coins:Math.floor(Number(e.coins))}});
+}
+function fpAwardCoins(prefsObj,level,stars,dateStr){
+  prefsObj=prefsObj||{};
+  level=Math.max(1,Math.min(9,Math.floor(Number(level)||1)));
+  stars=Math.max(0,Math.min(3,Math.floor(Number(stars)||0)));
+  dateStr=/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr||''))?String(dateStr):new Date().toISOString().slice(0,10);
+  var log=fpNormalizeEarned(prefsObj.fpEarned);
+  var today=log.filter(function(e){return e.date===dateStr});
+  var earnedToday=today.reduce(function(a,e){return a+e.coins},0);
+  var repeat=today.some(function(e){return e.game==='fizz-academy'&&e.level===level});
+  var base=50+stars*10;
+  if(repeat)base=Math.floor(base/2);
+  var awarded=Math.max(0,Math.min(base,FP_DAILY_CAP-earnedToday));
+  prefsObj.fpCoins=fpCoinsBalance(prefsObj)+awarded;
+  if(awarded>0)log.push({date:dateStr,game:'fizz-academy',level:level,stars:stars,coins:awarded});
+  prefsObj.fpEarned=log.slice(-200);
+  return {awarded:awarded,balance:prefsObj.fpCoins,capped:awarded<base,repeat:repeat,earnedToday:earnedToday+awarded,dailyCap:FP_DAILY_CAP};
+}
+function mergeFpCoins(localPrefs,remotePrefs){
+  var local=localPrefs||{},remote=remotePrefs||{};
+  var seen={},log=[];
+  fpNormalizeEarned(local.fpEarned).concat(fpNormalizeEarned(remote.fpEarned)).forEach(function(e){
+    var k=e.date+'|'+e.game+'|'+e.level+'|'+e.stars+'|'+e.coins+'|'+log.filter(function(x){return x.date===e.date&&x.game===e.game&&x.level===e.level&&x.coins===e.coins}).length;
+    /* Union by entry identity; identical repeats on both sides collapse
+       to the larger count via the running index in the key. */
+    if(seen[k])return;seen[k]=1;log.push(e);
+  });
+  return {fpCoins:Math.max(fpCoinsBalance(local),fpCoinsBalance(remote)),fpEarned:log.slice(-200)};
+}
+function fpCoinsHtml(p){
+  return '<p class="fp-balance">FP coins: '+fpCoinsBalance(p).toLocaleString()+'</p>';
 }
 function davyBattleSpriteHtml(ch,cls,title){
   if(!ch)return '';
@@ -4996,6 +5070,7 @@ function renderProfileCard(st,badges){
     +'<div class="who">'+esc(whoName)+'</div>'
     +(where?'<div class="where">'+esc(where)+'</div>':'')
     +scoreBasisHtml()
+    +(viewingOther?'':fpCoinsHtml(typeof prefs!=='undefined'?prefs:null))
     +(viewingOther?'':'<p class="profile-edit-row"><button class="btn" type="button" data-edit-profile aria-controls="profile-recovery"><span class="ms" aria-hidden="true">edit</span> Edit profile</button></p>')
     +'</details>':'')
     +(subtileShown('davy')?davyHtml:'')
@@ -5029,6 +5104,53 @@ function renderProfileCard(st,badges){
   if(typeof window!=='undefined'&&window.applyMascotVersion)window.applyMascotVersion();
   if(typeof davyDropState!=='undefined'&&davyDropState&&typeof renderDavyDrop==='function')renderDavyDrop();
   if(typeof davyBattleState!=='undefined'&&davyBattleState&&typeof renderDavyBattle==='function')renderDavyBattle();
+  if(typeof renderFreePlay==='function')renderFreePlay();
+}
+
+function renderFreePlay(){
+  if(typeof document==='undefined'||!document.getElementById)return;
+  var bal='FP coins: '+fpCoinsBalance(typeof prefs!=='undefined'?prefs:null).toLocaleString();
+  ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=bal});
+}
+function freePlayOpen(){
+  var ov=document.getElementById('free-play-overlay'),fr=document.getElementById('free-play-frame');
+  if(!ov||!fr)return;
+  if(!fr.getAttribute('src'))fr.setAttribute('src','free-play/fizz-academy/index.html');
+  ov.hidden=false;renderFreePlay();
+  var c=ov.querySelector('[data-free-play-close]');if(c&&c.focus)c.focus();
+}
+function freePlayClose(){
+  var ov=document.getElementById('free-play-overlay');
+  if(ov)ov.hidden=true;
+  gameFocusReturn('[data-free-play-open]');
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(ev){
+    var t=ev.target;if(!t||!t.closest)return;
+    if(t.closest('[data-free-play-open]')){freePlayOpen();return}
+    if(t.closest('[data-free-play-close]')){freePlayClose();return}
+  });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key!=='Escape')return;
+    var ov=document.getElementById('free-play-overlay');
+    if(ov&&!ov.hidden)freePlayClose();
+  });
+  if(typeof window!=='undefined'&&window.addEventListener){
+    window.addEventListener('message',function(ev){
+      if(ev.origin!==window.location.origin)return;
+      var d=ev.data;
+      if(!d||d.type!=='fizz-academy-win')return;
+      if(typeof prefs==='undefined'||!prefs)return;
+      var today=new Date();var ds=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+      var res=fpAwardCoins(prefs,d.level,d.stars,ds);
+      if(typeof savePrefs==='function')savePrefs();
+      if(window.pushPrivate)window.pushPrivate();
+      renderFreePlay();
+      var toast=document.getElementById('fp-toast');
+      if(toast)toast.textContent=res.awarded>0?('+'+res.awarded+' FP coins! Balance: '+res.balance.toLocaleString()+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString());
+      if(typeof renderProfileCard==='function')renderProfileCard();
+    });
+  }
 }
 /* ---- Davy Drop game UI: near-fullscreen block matching ----
    The header names the current item and shows its color + shape chip;
@@ -7705,7 +7827,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
   fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:oldId})}).catch(function(){});
   if(isSignedIn())fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave-all'})}).then(function(){refreshGroups()}).catch(function(){});
   profile={name:'',city:'',region:'',storeInfo:false};
-  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};prefs.nextNearFuture=[];savePrefs();refreshAuth()}
+  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};prefs.nextNearFuture=[];prefs.fpCoins=0;prefs.fpEarned=[];savePrefs();refreshAuth()}
   try{localStorage.removeItem(DAVY_BATTLE_TEAM_PENDING_KEY)}catch(e){}
   profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'profile-'+Date.now();
   localStorage.setItem(PIDKEY,profileId);
@@ -8476,7 +8598,7 @@ var ORDER_VERSION=4;
    Anonymous explorer header; users can remove it in Settings. */
 var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],rgbR:33,rgbG:33,rgbB:34};
 var _storedPrefsRaw=null;try{_storedPrefsRaw=localStorage.getItem(PREFKEY)}catch(e){}
 try{Object.assign(prefs,JSON.parse(_storedPrefsRaw||'{}'))}catch(e){}
 /* Brand-new users start with NO lists until onboarding (or Settings/API/
@@ -9682,7 +9804,7 @@ document.getElementById('sync-now').addEventListener('click',function(){
   confirmDanger('Sync now?','This will update your private account data with '+checkedN+' checked entries and your current profile ('+(profile.name||'no name')+').','Sync',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
   fetch('/api/private').then(function(r){return r.json()}).then(function(res){
-    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});meta=mergeMetaMaps(meta,res.data.meta||{},progressKeyList(progress));if(res.data.prefs&&res.data.prefs.battleTeam){prefs.battleTeam=mergeBattleTeam(prefs.battleTeam,res.data.prefs.battleTeam);savePrefs()}if(res.data.profile){profile=mergeProfileFields(profile,res.data.profile);syncProfileInputs()}save();saveMeta();render()}
+    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});meta=mergeMetaMaps(meta,res.data.meta||{},progressKeyList(progress));if(res.data.prefs&&(res.data.prefs.battleTeam||res.data.prefs.fpCoins||res.data.prefs.fpEarned)){if(res.data.prefs.battleTeam)prefs.battleTeam=mergeBattleTeam(prefs.battleTeam,res.data.prefs.battleTeam);var _fp2=mergeFpCoins(prefs,res.data.prefs);prefs.fpCoins=_fp2.fpCoins;prefs.fpEarned=_fp2.fpEarned;savePrefs()}if(res.data.profile){profile=mergeProfileFields(profile,res.data.profile);syncProfileInputs()}save();saveMeta();render()}
     return fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
   .then(function(res){
@@ -9732,7 +9854,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
          A snapshot is existing data: its stored set (even empty) wins, and
          a legacy snapshot with no stored set keeps the old defaults. */
       var _keepShare={shareScope:prefs.shareScope,privateGroupsSharing:prefs.privateGroupsSharing};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:[],labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:[],labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
       prefs.enabledCatalogs=initialEnabledCatalogs(prefs.enabledCatalogs,!!_snap);
       if(!prefs.shareScope&&_keepShare.shareScope)prefs.shareScope=_keepShare.shareScope;
       if(prefs.privateGroupsSharing===undefined&&_keepShare.privateGroupsSharing!==undefined)prefs.privateGroupsSharing=_keepShare.privateGroupsSharing;
@@ -9788,7 +9910,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});meta=mergeMetaMaps(meta,d.meta||{},progressKeyList(progress))}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser,_localTeam=prefs.battleTeam;Object.assign(prefs,d.prefs);prefs.battleTeam=mergeBattleTeam(_localTeam,d.prefs.battleTeam);
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser,_localTeam=prefs.battleTeam,_localFp={fpCoins:prefs.fpCoins,fpEarned:prefs.fpEarned};Object.assign(prefs,d.prefs);prefs.battleTeam=mergeBattleTeam(_localTeam,d.prefs.battleTeam);var _fp=mergeFpCoins(_localFp,d.prefs);prefs.fpCoins=_fp.fpCoins;prefs.fpEarned=_fp.fpEarned;
           /* Stored set (even empty) wins. No stored set + real server data
              (progress/profile/custom lists) = legacy profile, keep defaults.
              An empty account row stays at zero lists for onboarding. */
