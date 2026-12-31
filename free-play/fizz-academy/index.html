@@ -1070,6 +1070,52 @@
     .pressure-track{height:21px}
   }
 
+  /* ---------- hotkey settings (pre-game + in-game) ---------- */
+  .hotkey-overlay{
+    position:fixed; inset:0; z-index:300; display:flex; padding:14px;
+    background:rgba(4,20,32,.72); backdrop-filter:blur(4px);
+    padding-bottom:max(14px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .hotkey-panel{
+    margin:auto; width:100%; max-width:680px; max-height:100%;
+    display:flex; flex-direction:column;
+    background:var(--panel); border:3.5px solid var(--edge); border-radius:18px;
+    box-shadow:var(--bevel), var(--shadow); padding:16px 18px 14px;
+    animation:panelIn .3s cubic-bezier(.16,1.5,.36,1) both;
+  }
+  .hotkey-head{display:flex; align-items:flex-start; gap:10px}
+  .hotkey-head>div{flex:1; min-width:0}
+  .hotkey-head h2{font-size:1.45rem; font-weight:800; flex:1}
+  .hotkey-sub{margin:2px 0 0; color:var(--muted); font-weight:700; font-size:.9rem}
+  .hotkey-status{min-height:1.4em; margin:8px 0 2px; font-weight:800; color:#ffe08a; font-size:.92rem}
+  .hotkey-list{overflow-y:auto; -webkit-overflow-scrolling:touch; padding-right:4px; margin-top:4px}
+  .hotkey-group{font-family:"Baloo 2"; font-weight:800; font-size:.82rem;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--teal-d); margin:14px 0 6px}
+  .hotkey-group:first-child{margin-top:2px}
+  .hotkey-grid{display:grid; grid-template-columns:1fr 1fr; gap:6px 14px}
+  @media(max-width:560px){ .hotkey-grid{grid-template-columns:1fr} .hotkey-panel{padding:14px 14px 12px} }
+  .hotkey-row{display:flex; align-items:center; gap:8px; min-width:0;
+    background:rgba(6,35,54,.35); border:2px solid rgba(6,35,54,.55);
+    border-radius:11px; padding:5px 6px 5px 10px}
+  .hotkey-dot{width:16px; height:16px; border-radius:50%; flex:none;
+    border:2px solid var(--edge); background:var(--dot,#8ff5ee)}
+  .hotkey-name{flex:1; min-width:0; font-weight:800; font-size:.92rem;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .hotkey-key{
+    flex:none; min-width:62px; min-height:36px; padding:4px 10px;
+    border:2.5px solid var(--edge); border-radius:9px; color:var(--teal-d);
+    font-family:"Baloo 2"; font-weight:800; font-size:.95rem; line-height:1;
+    background:linear-gradient(180deg,#15506e,#0c354e);
+    box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -3px 0 rgba(0,0,0,.35), 0 3px 0 var(--edge);
+  }
+  .hotkey-key:active{transform:translateY(2px); box-shadow:inset 0 2px 0 rgba(174,240,244,.28), 0 1px 0 var(--edge)}
+  .hotkey-key.unbound{color:var(--muted); opacity:.75}
+  .hotkey-key.listening{color:#fff; background:linear-gradient(180deg,#ff8ac2,#e0218a);
+    animation:slotPulse .6s ease-in-out infinite}
+  .hotkey-foot{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px}
+  .hotkey-foot .spacer{flex:1}
+  .hotkey-note{color:var(--muted); font-weight:700; font-size:.82rem; margin:10px 0 0}
+
 </style>
 <style>.embedded header.nav{display:none}</style>
 <script>
@@ -1107,6 +1153,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
         <div class="cta-row">
           <button type="button" class="btn play-icon" id="playBtn" aria-label="Play the game" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
           <button type="button" class="btn" id="startBtn">▶ Start the story</button>
+          <button type="button" class="btn" id="hotkeysBtnHome" aria-haspopup="dialog">⌨ Hotkeys</button>
         </div>
         <div class="howto">
           <span class="chip"><b>9 levels</b> · calm start, meltdown finale</span>
@@ -1181,6 +1228,27 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
 
   <footer>Soda Alchemy · an original teen-anime puzzle game · progress is kept for this visit</footer>
 </main>
+
+<!-- ============ HOTKEY SETTINGS (pre-game and in-game) ============ -->
+<div class="hotkey-overlay hidden" id="hotkeyOverlay">
+  <div class="hotkey-panel" role="dialog" aria-modal="true" aria-labelledby="hotkeyTitle">
+    <div class="hotkey-head">
+      <div>
+        <h2 id="hotkeyTitle">⌨ Hotkeys</h2>
+        <p class="hotkey-sub">Every flavor, every boost, hint and taunt. Tap a key, then press the new one.</p>
+      </div>
+      <button type="button" class="restart-btn" id="hotkeyCloseBtn" aria-label="Close hotkey settings" title="Close">✕</button>
+    </div>
+    <p class="hotkey-status" id="hotkeyStatus" aria-live="polite"></p>
+    <div class="hotkey-list" id="hotkeyList"></div>
+    <p class="hotkey-note">Picking a key that is already used swaps the two. Backspace unbinds, Esc cancels. Keys follow the flavor, even when the shelf scrambles. Kept for this visit.</p>
+    <div class="hotkey-foot">
+      <button type="button" class="btn small" id="hotkeyResetBtn">Reset defaults</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn primary" id="hotkeyDoneBtn">Done</button>
+    </div>
+  </div>
+</div>
 <script src="assets/three.min.js"></script>
 <script>
 "use strict";
@@ -1632,6 +1700,7 @@ function nextUnfinishedLevel() {
 /* ---------------- view switching ---------------- */
 const VIEWS = ["home", "story", "game"];
 function showView(name) {
+  if (hotkeysOpen) closeHotkeys();
   if (name !== "game") exitGame();
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
   $$("[data-nav]").forEach(b => {
@@ -1966,7 +2035,7 @@ const FLAVORS = [
    recipe now, and the long recipes below actually call for them. */
 const ADDINS = [
   { id: "lime",    name: "Lime",                color: "#7cb518", taps: 1, short: "Li" },
-  { id: "acv",     name: "Cider Vinegar", color: "#c77400", taps: 2, short: "ACV" },
+  { id: "acv",     name: "Apple Cider Vgr", color: "#c77400", taps: 2, short: "ACV" },
   { id: "coconut", name: "Coconut",             color: "#b08968", taps: 3, short: "Co" },
   { id: "cherry",  name: "Cherry",              color: "#c9184a", taps: 1, short: "Ch" },
   { id: "vanilla", name: "Vanilla",             color: "#e0aa3e", taps: 2, short: "V" },
@@ -1983,7 +2052,7 @@ const ADDINS = [
 const ALL_INGREDIENTS = FLAVORS.concat(ADDINS);
 const flavorById = id => ALL_INGREDIENTS.find(f => f.id === id);
 const isAddin = id => ADDINS.some(f => f.id === id);
-const SHELF_KEYS = "1234567890qweryuiopa"; // 20 shelf slots, keyboard order (t = taunt, h = hint)
+const SHELF_KEYS = "1234567890qweryuiopa"; // default hotkeys, one per ingredient in ALL_INGREDIENTS order (remappable, see HOTKEY_ACTIONS)
 const tapsFor = id => Math.min((flavorById(id) || {}).taps || 1,
   (l1 && l1.cfg) ? l1.cfg.maxTaps : 2);
 const tapPhrase = taps => taps === 1 ? "tap once" : "tap " + taps + " times";
@@ -2824,6 +2893,191 @@ const BOOSTS = [
   { id: "surge",  name: "Glove Surge", effect: "Auto-pour next",    cost: 25, cooldown: 10, key: "c" },
   { id: "shield", name: "Fizz Shield", effect: "Blocks 1 mistake",  cost: 20, cooldown: 0,  key: "v" },
 ];
+
+/* ----- hotkey mapping: every flavor, every boost, hint + taunt -----
+   One settings panel, opened from the home screen (pre-game) or the
+   ⌨ button in the recipe card (in-game, where it pauses pressure,
+   Cosmos and the combo clock). Keys bind to the FLAVOR, not the
+   shelf slot, so a scrambled shelf keeps your mapping. Defaults are
+   the original layout: shelf order 1-0 q w e r y u i o p a, boosts
+   Z X C V, hint H, taunt T. Kept in memory for this visit, like the
+   rest of the game's progress. */
+const BOOST_DOT = { vent: "#0e9594", stun: "#6d28c9", surge: "#e0218a", shield: "#ffc53d" };
+const HOTKEY_ACTIONS = ALL_INGREDIENTS.map((f, i) => ({
+    id: "ing-" + f.id, label: f.name, color: f.color, def: SHELF_KEYS[i],
+    group: isAddin(f.id) ? "Specialty flavors" : "Main flavors",
+  })).concat(
+  BOOSTS.map(b => ({ id: "boost-" + b.id, label: b.name, color: BOOST_DOT[b.id], def: b.key, group: "Game boosts" })),
+  [
+    { id: "hint",  label: "Hint (Finnegan)", color: "#1fd8d2", def: "h", group: "Actions" },
+    { id: "taunt", label: "Taunt Cosmos",    color: "#c9a7ff", def: "t", group: "Actions" },
+  ]);
+const hotkeyDefaults = () => {
+  const m = {};
+  HOTKEY_ACTIONS.forEach(a => { m[a.id] = a.def; });
+  return m;
+};
+let hotkeyMap = hotkeyDefaults();
+let hotkeysOpen = false, hotkeyListening = null;
+let hotkeyReturnFocus = null, hotkeysOpenedAt = 0;
+function hotkeyLabel(key) {
+  if (!key) return "—";
+  if (key === " ") return "Space";
+  const arrows = { ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" };
+  return arrows[key] || key.toUpperCase();
+}
+function normalizeHotkey(e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return null;
+  if (e.key && e.key.length === 1) return e.key.toLowerCase();
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return e.key;
+  return null;
+}
+function hotkeyActionFor(key) {
+  return HOTKEY_ACTIONS.find(a => hotkeyMap[a.id] === key) || null;
+}
+function renderHotkeyList() {
+  const list = $("#hotkeyList");
+  if (!list) return;
+  const scroll = list.scrollTop;
+  let html = "", group = "";
+  HOTKEY_ACTIONS.forEach(a => {
+    if (a.group !== group) {
+      if (group) html += "</div>";
+      group = a.group;
+      html += `<div class="hotkey-group">${group}</div><div class="hotkey-grid">`;
+    }
+    const key = hotkeyMap[a.id], listening = hotkeyListening === a.id;
+    html += `<div class="hotkey-row">
+      <span class="hotkey-dot" style="--dot:${a.color}" aria-hidden="true"></span>
+      <span class="hotkey-name">${a.label}</span>
+      <button type="button" class="hotkey-key${listening ? " listening" : key ? "" : " unbound"}"
+        data-hotkey="${a.id}"
+        aria-label="${a.label}: ${listening ? "press a key now, Esc to cancel" : key ? "key " + hotkeyLabel(key) : "no key bound"}, activate to remap">${listening ? "Press…" : hotkeyLabel(key)}</button>
+    </div>`;
+  });
+  html += "</div>";
+  list.innerHTML = html;
+  list.scrollTop = scroll;
+  $$("#hotkeyList [data-hotkey]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      hotkeyListening = btn.dataset.hotkey;
+      const a = HOTKEY_ACTIONS.find(x => x.id === hotkeyListening);
+      $("#hotkeyStatus").textContent = "Press a key for " + a.label + "… (Esc cancels, Backspace unbinds)";
+      sfx.pick();
+      renderHotkeyList();
+      const again = $(`#hotkeyList [data-hotkey="${hotkeyListening}"]`);
+      if (again) again.focus();
+    }));
+}
+/* Refresh everything that names a key: boost tray note + labels,
+   shelf button titles, face titles. */
+function applyHotkeyUi() {
+  const note = $("#boostKeysNote");
+  if (note) note.textContent = "pay with P coins · keys " +
+    BOOSTS.map(b => hotkeyLabel(hotkeyMap["boost-" + b.id])).join(" ");
+  if (l1 && !$("#view-game").classList.contains("hidden")) {
+    renderBoosts();
+    if (l1.recipe) renderShelf();
+    const finn = $("#face-finn"), cosmos = $("#face-cosmos");
+    if (finn) finn.title = "Tap for a hint" + (hotkeyMap.hint ? " (key " + hotkeyLabel(hotkeyMap.hint) + ")" : "");
+    if (cosmos) cosmos.title = "Tap to taunt" + (hotkeyMap.taunt ? " (key " + hotkeyLabel(hotkeyMap.taunt) + ")" : "");
+  }
+}
+function openHotkeys(opener) {
+  hotkeyReturnFocus = opener || document.activeElement;
+  hotkeysOpen = true;
+  hotkeyListening = null;
+  hotkeysOpenedAt = Date.now();
+  $("#hotkeyStatus").textContent =
+    (l1 && !$("#view-game").classList.contains("hidden") && !l1.roundDone)
+      ? "Game paused while you remap." : "";
+  renderHotkeyList();
+  $("#hotkeyOverlay").classList.remove("hidden");
+  sfx.pick();
+  $("#hotkeyDoneBtn").focus();
+}
+function closeHotkeys() {
+  if (!hotkeysOpen) return;
+  hotkeysOpen = false;
+  hotkeyListening = null;
+  $("#hotkeyOverlay").classList.add("hidden");
+  /* the duel clock froze in tickDuel; push wall-clock timers out by
+     the same amount so boosts don't recharge and banter doesn't
+     ambush the player the instant the panel closes */
+  if (l1 && hotkeysOpenedAt) {
+    const delta = Date.now() - hotkeysOpenedAt;
+    Object.keys(l1.boostReadyAt || {}).forEach(id => {
+      if (l1.boostReadyAt[id] > hotkeysOpenedAt) l1.boostReadyAt[id] += delta;
+    });
+    if (l1.banterAt > hotkeysOpenedAt) l1.banterAt += delta;
+  }
+  hotkeysOpenedAt = 0;
+  applyHotkeyUi();
+  sfx.pick();
+  if (hotkeyReturnFocus && document.contains(hotkeyReturnFocus)) hotkeyReturnFocus.focus();
+  hotkeyReturnFocus = null;
+}
+function assignHotkey(actionId, key) {
+  const action = HOTKEY_ACTIONS.find(a => a.id === actionId);
+  if (!action) return;
+  const holder = key ? hotkeyActionFor(key) : null;
+  if (holder && holder.id !== actionId) {
+    hotkeyMap[holder.id] = hotkeyMap[actionId] || "";
+    $("#hotkeyStatus").textContent = action.label + " → " + hotkeyLabel(key) +
+      " (swapped with " + holder.label + ")";
+  } else {
+    $("#hotkeyStatus").textContent = key
+      ? action.label + " → " + hotkeyLabel(key)
+      : action.label + " unbound";
+  }
+  hotkeyMap[actionId] = key || "";
+  hotkeyListening = null;
+  sfx.good();
+  renderHotkeyList();
+  const btn = $(`#hotkeyList [data-hotkey="${actionId}"]`);
+  if (btn) btn.focus();
+}
+document.addEventListener("keydown", e => {
+  if (!hotkeysOpen) return;
+  if (hotkeyListening) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "Escape") {
+      hotkeyListening = null;
+      $("#hotkeyStatus").textContent = "Cancelled.";
+      renderHotkeyList();
+    } else if (e.key === "Backspace" || e.key === "Delete") {
+      assignHotkey(hotkeyListening, "");
+    } else {
+      const key = normalizeHotkey(e);
+      if (key) assignHotkey(hotkeyListening, key);
+      else $("#hotkeyStatus").textContent = "That key can't be bound. Try a letter, number, symbol, Space or arrow.";
+    }
+    return;
+  }
+  if (e.key === "Escape") { e.preventDefault(); closeHotkeys(); return; }
+  if (e.key === "Tab") {
+    const focusables = $$("#hotkeyOverlay button").filter(b => !b.disabled);
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!focusables.includes(document.activeElement)) { e.preventDefault(); first.focus(); }
+  }
+}, true);
+$("#hotkeysBtnHome").addEventListener("click", e => openHotkeys(e.currentTarget));
+$("#hotkeyDoneBtn").addEventListener("click", closeHotkeys);
+$("#hotkeyCloseBtn").addEventListener("click", closeHotkeys);
+$("#hotkeyResetBtn").addEventListener("click", () => {
+  hotkeyMap = hotkeyDefaults();
+  hotkeyListening = null;
+  $("#hotkeyStatus").textContent = "Back to the default keys.";
+  sfx.good();
+  renderHotkeyList();
+});
+$("#hotkeyOverlay").addEventListener("click", e => {
+  if (e.target === e.currentTarget) closeHotkeys();
+});
 function resetBoosts() {
   if (!l1) return;
   l1.boostReadyAt = {};
@@ -2835,7 +3089,7 @@ function renderBoosts() {
   if (!grid) return;
   grid.innerHTML = BOOSTS.map(b => `
     <button type="button" class="boost-btn ${b.id}" data-boost="${b.id}"
-        aria-label="${b.name}: ${b.effect}, costs ${b.cost} coins, key ${b.key.toUpperCase()}">
+        aria-label="${b.name}: ${b.effect}, costs ${b.cost} coins${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}">
       <span class="boost-name">${b.name}</span>
       <span class="boost-effect">${b.effect}</span>
       <span class="boost-cost"><span class="mini-coin" aria-hidden="true">P</span>${b.cost}</span>
@@ -2877,7 +3131,7 @@ function updateBoosts() {
       ? "Fizz Shield is up: it will block your next wrong pick"
       : remainMs > 0
         ? `${b.name} recharging, ready in ${remainS} seconds`
-        : `${b.name}: ${b.effect}, costs ${b.cost} coins${l1.coins < b.cost ? ", not enough coins" : ""}, key ${b.key.toUpperCase()}`);
+        : `${b.name}: ${b.effect}, costs ${b.cost} coins${l1.coins < b.cost ? ", not enough coins" : ""}${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}`);
   });
 }
 /* Report a boost purchase the same way round wins are reported, so
@@ -2932,7 +3186,7 @@ function boostDenied(btn, line) {
   emote("finn", "shock", "…", "cool", line, "ah", 1500);
 }
 function useBoost(id, btn) {
-  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || !l1.recipe) return;
+  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || !l1.recipe || hotkeysOpen) return;
   const boost = BOOSTS.find(b => b.id === id);
   if (!boost) return;
   if (id === "shield" && l1.shield) return;
@@ -3035,7 +3289,7 @@ function tickDuel(dt, now) {
   const gameVisible = !$("#view-game").classList.contains("hidden");
   if (!gameVisible || currentLevel !== 1) { stopStage(); stopMusic(); return; }
   const r = levelCfg();
-  const active = !l1.roundDone && !l1.inputLock && !document.hidden;
+  const active = !l1.roundDone && !l1.inputLock && !document.hidden && !hotkeysOpen;
   if (active) {
     // a ? phase breathes a little slower so the clue can be read
     l1.pressure = Math.min(100, l1.pressure + r.rise * (l1.recipe && l1.recipe.mystery ? 0.65 : 1) * dt);
@@ -3194,13 +3448,14 @@ function initLevel1(gameLevel, carry) {
           <div class="recipe-name" id="recipeName">Brew!</div>
           <div class="recipe-sub" id="recipeSub"></div>
         </div>
+        <button type="button" class="restart-btn" id="hotkeysBtnGame" aria-haspopup="dialog" aria-label="Hotkey settings, pauses the game" title="Hotkeys (pauses the game)">⌨</button>
         <button type="button" class="restart-btn" id="restartRoundBtn" aria-label="Restart round" title="Restart round">↻</button>
       </div>
       <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
     </div>
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
     <div class="boost-tray" role="group" aria-label="Game boosts: pay P coins for special powers">
-      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note">pay with P coins · keys Z X C V</span></div>
+      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with P coins · keys Z X C V</span></div>
       <div class="boost-grid" id="boostGrid"></div>
     </div>
     <div class="special-list-wrap hidden" id="specialListWrap">
@@ -3209,7 +3464,8 @@ function initLevel1(gameLevel, carry) {
     </div>
     <p class="battle-help"><b>${cfg.title}</b> · First to <b>${cfg.target} brews</b>.<br>
       Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew." : ""}<br>
-      Boosts below the flavors cost <b>P coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.</p>`;
+      Boosts below the flavors cost <b>P coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.<br>
+      Keyboard: every flavor and boost has a key. Tap <b>⌨</b> above to remap them.</p>`;
   initStage($("#stageCanvas"));
   buildStageTanks(8);
   const finnFace = $("#face-finn"), cosmosFace = $("#face-cosmos");
@@ -3218,6 +3474,8 @@ function initLevel1(gameLevel, carry) {
   [finnFace, cosmosFace].forEach(el => el.addEventListener("keydown", e => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
   }));
+  $("#hotkeysBtnGame").addEventListener("click", e => openHotkeys(e.currentTarget));
+  applyHotkeyUi();
   $("#restartRoundBtn").addEventListener("click", () => {
     if (!l1) return;
     l1.score = l1.roundStartScore;
@@ -3366,9 +3624,11 @@ function renderShelf() {
     const usedUp = seq.slice(0, l1.stepIdx).includes(id) && !seq.slice(l1.stepIdx).includes(id);
     const neededAgain = seq.slice(0, l1.stepIdx).includes(id) && seq.slice(l1.stepIdx).includes(id);
     const done = id === current ? l1.tapsDone : (usedUp ? taps : 0);
+    const key = hotkeyMap["ing-" + id];
     return `<button type="button" class="ingredient ${usedUp ? "used" : ""}"
         data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
-        aria-label="${f.name}, ${tapPhrase(taps)}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
+        title="${f.name}${key ? " · key " + hotkeyLabel(key) : ""}"
+        aria-label="${f.name}, ${tapPhrase(taps)}${key ? ", key " + hotkeyLabel(key) : ""}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
       <span class="ing-name ${f.name.length > 9 ? "long-name" : ""}">${f.name}</span>
     </button>`;
   }).join("");
@@ -3409,7 +3669,7 @@ function updateSlots() {
   }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
 }
 function pickIngredient(id, btn) {
-  if (!l1 || l1.exited || l1.roundDone || l1.inputLock) return;
+  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen) return;
   const expected = l1.recipe.seq[l1.stepIdx];
   if (id !== expected) { wrongPick(id, btn); return; }
   const needed = tapsFor(expected);
@@ -3713,17 +3973,21 @@ function tauntCosmos() {
   }
 }
 document.addEventListener("keydown", e => {
+  if (hotkeysOpen) return;
   if (!l1 || $("#view-game").classList.contains("hidden") || currentLevel !== 1) return;
-  const shelfIdx = SHELF_KEYS.indexOf(e.key.toLowerCase());
-  if (shelfIdx >= 0) {
-    const id = l1.shelf[shelfIdx];
-    const btn = document.querySelector(`#ingredients [data-ing="${id}"]`);
-    if (id) pickIngredient(id, btn);
-  } else if (e.key === "t" || e.key === "T") tauntCosmos();
-  else if (e.key === "h" || e.key === "H") peekHint();
-  else {
-    const boost = BOOSTS.find(b => b.key === e.key.toLowerCase());
-    if (boost) useBoost(boost.id, document.querySelector(`#boostGrid [data-boost="${boost.id}"]`));
+  const key = normalizeHotkey(e);
+  if (!key) return;
+  const action = hotkeyActionFor(key);
+  if (!action) return;
+  e.preventDefault();
+  if (action.id.startsWith("ing-")) {
+    const id = action.id.slice(4);
+    pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`));
+  } else if (action.id === "taunt") tauntCosmos();
+  else if (action.id === "hint") peekHint();
+  else if (action.id.startsWith("boost-")) {
+    const id = action.id.slice(6);
+    useBoost(id, document.querySelector(`#boostGrid [data-boost="${id}"]`));
   }
 });
 
