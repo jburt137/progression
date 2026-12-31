@@ -2138,20 +2138,25 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     'subtile/section header text and icons match primary text, links stay blue');
 
   // Series branches (Mandalorian feedback): grouped season entries render
-  // under one series header with a parent checkbox + tap-to-expand name,
-  // default collapsed; parent is not an entry so counts are unchanged.
+  // under one series header with a parent checkbox; seasons nested and
+  // visible by default like every grouped show, tap name to collapse;
+  // parent is not an entry so counts are unchanged.
   assert(html.includes('function entryGroup(e)') && html.includes('function seriesGroupHeadHtml(u,dim,group,filtered)') &&
          html.includes('data-group-all=') && html.includes('data-group-toggle=') &&
          html.includes('aria-expanded=') && html.includes("data-indeterminate=\"1\""),
     'series branch header with parent checkbox, toggle, indeterminate');
   assert(html.includes("(grp&&!grpOpen?' hidden':'')") && html.includes("(grp2&&!grpOpen2?' hidden':'')") &&
-         html.includes('filtered.length<dim.entries.length'),
-    'seasons default collapsed, auto-expand when filtered');
+         html.includes('var open=!closedSeriesGroups[gk]') &&
+         html.includes('closedSeriesGroups[gk]=1'),
+    'seasons nested visible by default, tap name collapses');
+  assert(!html.includes('times-pill') && !html.includes('Times Complete') &&
+         !html.includes('data-field="times"') && !html.includes('subItemTimesPill'),
+    'no times-clicked count display anywhere (internal meta kept)');
   assert(html.includes("ev.target.closest('input[type=checkbox][data-group-all]')") &&
          html.includes('entryGroup(e)===gname') && html.includes('stampDone(k,was)'),
     'parent checkbox checks/unchecks all seasons with date stamping');
   // Grouping logic itself: explicit group field and Title Season N pattern.
-  const gStart = html.indexOf('var openSeriesGroups={};');
+  const gStart = html.indexOf('var closedSeriesGroups={};');
   const gEnd = html.indexOf('function renderDimContent');
   const { entryGroup, entrySublabel } = new Function(
     html.slice(gStart, gEnd) + '; return {entryGroup, entrySublabel};')();
