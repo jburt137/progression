@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Fizz Academy: Bubble Rivals — Teen Fizzman vs Doctor Cosmos</title>
+<title>Bubble Rivals &amp; Soda Alchemy — Teen Fizzman vs Doctor Cosmos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bangers&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&family=Patrick+Hand&display=swap" rel="stylesheet">
@@ -51,11 +51,12 @@
     backdrop-filter:blur(10px); border-bottom:2px solid var(--line);
   }
   .nav-in{max-width:1060px; margin:0 auto; padding:8px 16px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
-  .brand{display:flex; align-items:center; gap:8px; font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; margin-right:auto}
+  .brand{display:flex; align-items:center; gap:8px; font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; margin-right:auto; min-width:0; flex:1 1 auto}
+  .brand-name{min-width:0; overflow-wrap:break-word; line-height:1.15}
   .brand .orb{width:30px;height:30px;border-radius:50%;flex:none;
     background:radial-gradient(circle at 32% 28%, #fff 0 18%, #7ef0e6 30%, var(--teal) 62%, var(--purple) 115%);
     box-shadow:inset -4px -6px 10px rgba(0,0,0,.18), 0 3px 8px rgba(0,0,0,.2)}
-  .nav-btns{display:flex; gap:6px; flex-wrap:wrap}
+  .nav-btns{display:flex; gap:6px; flex-wrap:wrap; flex:none; margin-left:auto}
   .nav-btns button{
     border:2px solid var(--line); background:var(--card); color:var(--ink);
     border-radius:999px; padding:6px 14px; font-weight:800; font-size:.92rem;
@@ -106,13 +107,14 @@
     box-shadow:var(--shadow); display:flex; flex-direction:column;
   }
   .level-card .thumb{position:relative}
-  .level-card .thumb img{width:100%; aspect-ratio:16/10; object-fit:cover}
+  .level-card .thumb img{width:100%; aspect-ratio:16/10; object-fit:cover; object-position:center top}
   .level-card .thumb .ep{
-    position:absolute; top:10px; left:10px; background:var(--ink); color:#fff;
+    position:absolute; top:10px; left:10px; background:#171321; color:#fff;
+    border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.45);
     font-family:"Baloo 2"; font-weight:800; font-size:.8rem; padding:3px 10px; border-radius:999px;
   }
   .level-card .thumb .done-badge{
-    position:absolute; top:10px; right:10px; background:var(--good); color:#fff;
+    position:absolute; top:10px; right:10px; background:#147a3e; color:#fff; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.45);
     font-weight:800; font-size:.8rem; padding:3px 10px; border-radius:999px; display:none;
   }
   .level-card.is-done .done-badge{display:block}
@@ -245,7 +247,7 @@
 
   /* ---------- game shell ---------- */
   .game-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:20px 0 6px}
-  .game-head h2{font-size:clamp(1.5rem,5vw,2.2rem); font-weight:800; margin-right:auto}
+  .game-head h2{font-size:clamp(1.5rem,5vw,2.2rem); font-weight:800; margin-right:auto; min-width:0; flex:1 1 220px; overflow-wrap:break-word}
   .objective{
     background:var(--card); border:3px solid var(--ink); border-radius:16px; padding:12px 16px;
     font-weight:700; box-shadow:var(--shadow); margin:10px 0 16px;
@@ -591,7 +593,7 @@
     .emote-badge{width:34px; height:34px; font-size:1.05rem}
     .duel-stage{height:min(37vh,312px); min-height:262px; margin-bottom:10px}
     .face-cut{bottom:48px; width:clamp(80px,24%,104px)}
-    .game-head{flex-wrap:nowrap; margin:12px 0 8px}
+    .game-head{flex-wrap:wrap; margin:12px 0 8px}
     .game-head h2{font-size:1.18rem}
     .recipe-card{padding:8px 12px; gap:8px; margin-bottom:10px}
     .seq-slot{width:38px; height:38px}
@@ -638,7 +640,7 @@
 <body>
 <header class="nav">
   <div class="nav-in">
-    <div class="brand"><span class="orb" aria-hidden="true"></span>Fizz Academy</div>
+    <div class="brand"><span class="orb" aria-hidden="true"></span><span class="brand-name">Bubble Rivals &amp; Soda Alchemy</span></div>
     <nav class="nav-btns" aria-label="Sections">
       <button type="button" data-nav="home" aria-current="true">Play</button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
@@ -653,8 +655,8 @@
     <div class="hero">
       <img src="assets/key-visual.webp" alt="Anime key visual: teen Finnegan the Fizzman with teal hair, soda-can cap and goggles, back to back with teen Doctor Cosmos in a starry top hat and purple tailcoat, inside a soda-fountain planetarium with a giant bubble planet" />
       <div class="hero-cap">
-        <div class="kicker">Teen Fizzman vs Doctor Cosmos · Soda alchemy</div>
-        <h1>Fizz Academy: <span class="tealc">Bubble</span> <span class="pink">Rivals</span></h1>
+        <div class="kicker">Teen Fizzman vs Doctor Cosmos</div>
+        <h1><span class="tealc">Bubble Rivals</span> &amp; <span class="pink">Soda Alchemy</span></h1>
         <p>Festival day at the Soda Academy, and the Bubble Planet fountain is rattling toward meltdown — Doctor Cosmos triple-carbonated the core for drama and scrambled the only mixes that can shut it down. Sixteen-year-old Finnegan the Fizzman has carbonation in his gloves and a rival sweating beside him. Out-brew him recipe by recipe in a full-blown alchemy duel — and maybe, maybe, get Cosmos to share the spotlight.</p>
         <div class="cta-row">
           <button type="button" class="btn primary" id="startBtn">▶ Start the story</button>
@@ -669,7 +671,7 @@
 
     <section class="block" aria-labelledby="gameH">
       <div class="sec-head">
-        <h2 id="gameH">The game</h2>
+        <h2 id="gameH">Free Play Games</h2>
         <p>Read the opening manga, play the duel, then read the ending.</p>
       </div>
       <div class="levels" id="levelCards"></div>
@@ -708,7 +710,7 @@
   <div id="view-story" class="hidden">
     <div class="manga-page" style="margin-top:20px">
       <div class="manga-head">
-        <h2 id="storyTitle">Alchemy Battle</h2>
+        <h2 id="storyTitle">Bubble Rivals &amp; Soda Alchemy</h2>
         <span class="pg" id="storyPageLabel">Manga · page 1</span>
       </div>
       <div class="panels" id="storyPanels"></div>
@@ -733,7 +735,7 @@
     <div id="winMount"></div>
   </div>
 
-  <footer>Fizz Academy: Bubble Rivals · an original teen-anime puzzle game · progress is kept for this visit</footer>
+  <footer>Bubble Rivals &amp; Soda Alchemy · an original teen-anime puzzle game · progress is kept for this visit</footer>
 </main>
 <script src="assets/three.min.js"></script>
 <script>
@@ -949,12 +951,12 @@ const WHO = {
 
 const LEVELS = [
   {
-    id: 1, ep: "The game", title: "Alchemy Battle", genre: "Alchemy battle · recipe race vs Cosmos",
-    thumb: "assets/manga-fizman.webp",
-    thumbAlt: "Manga page of teen Fizzman popping a soda bubble",
+    id: 1, ep: "Free Play", title: "Bubble Rivals & Soda Alchemy", genre: "Soda alchemy · recipe race vs Cosmos",
+    thumb: "assets/manga-fizman-polished.webp",
+    thumbAlt: "Polished black-and-white manga art of teen Finnegan the Fizzman popping a soda bubble, with erupting soda bottles below",
     blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase pops surprise add-ins onto the shelf — deduce the clue and reveal a Dirty Soda. Chain combos, taunt him mid-duel — and don\u2019t let the pressure hit 100%. HA HA!",
     objective: "⚗️ <b>Alchemy duel:</b> tap each ingredient <b>×2</b> (thick pours <b>×3</b>) in recipe order and out-brew Cosmos. <b>? phases</b> pop surprise add-ins — lime, apple cider vinegar, pickle?! — onto the shelf: build the clue right to reveal a Dirty Soda. Wrong ingredient = explosion. Pressure never stops climbing!",
-    introTitle: "Alchemy Battle",
+    introTitle: "Bubble Rivals & Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat — it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
       { who: "fiz",    text: "COSMOS! The pressure gauges are in the red! What did you DO?!" },
@@ -1120,7 +1122,6 @@ function levelComplete(levelId, stars, headline, detail) {
   stopMusic();
   progress.done[levelId - 1] = true;
   progress.stars[levelId - 1] = Math.max(progress.stars[levelId - 1], stars);
-  sfx.win();
   /* Free Play in Progression: report the win for FP coins.
      Standalone play has no parent listener and is unaffected. */
   try {
@@ -1128,6 +1129,7 @@ function levelComplete(levelId, stars, headline, detail) {
       window.parent.postMessage({ type: "fizz-academy-win", game: "fizz-academy", level: levelId, stars: stars, score: stars * 100 }, window.location.origin);
     }
   } catch (e) {}
+  sfx.win();
   $("#winMount").innerHTML = `
     <div class="win-card" id="winCard">
       <div class="big-stars">${starRow(stars)}</div>
