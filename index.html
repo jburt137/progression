@@ -2410,24 +2410,27 @@ function fpCoinsBalance(p){var n=p?Number(p.fpCoins):0;return isFinite(n)&&n>0?M
 function fpNormalizeEarned(log){
   if(!Array.isArray(log))return [];
   return log.filter(function(e){return e&&typeof e==='object'&&typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number(e.coins)>0})
-    .map(function(e){return {date:e.date,game:String(e.game||'fizz-academy'),level:Math.max(1,Math.min(9,Math.floor(Number(e.level)||1))),stars:Math.max(0,Math.min(3,Math.floor(Number(e.stars)||0))),coins:Math.floor(Number(e.coins))}});
+    .map(function(e){return {date:e.date,game:String(e.game||'fizz-academy'),level:Math.max(1,Math.min(9,Math.floor(Number(e.level)||1))),round:Math.max(0,Math.min(9,Math.floor(Number(e.round)||0))),stars:Math.max(0,Math.min(3,Math.floor(Number(e.stars)||0))),coins:Math.floor(Number(e.coins))}});
 }
-function fpAwardCoins(prefsObj,level,stars,dateStr){
+function fpAwardCoins(prefsObj,round,stars,dateStr){
+  /* Per round win, not per level: base 40 / 50 / 60 by round
+     (30 + 10 per round) plus 5 per star earned that round.
+     Repeating the same round the same day pays half. Daily cap 300. */
   prefsObj=prefsObj||{};
-  level=Math.max(1,Math.min(9,Math.floor(Number(level)||1)));
+  round=Math.max(1,Math.min(9,Math.floor(Number(round)||1)));
   stars=Math.max(0,Math.min(3,Math.floor(Number(stars)||0)));
   dateStr=/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr||''))?String(dateStr):new Date().toISOString().slice(0,10);
   var log=fpNormalizeEarned(prefsObj.fpEarned);
   var today=log.filter(function(e){return e.date===dateStr});
   var earnedToday=today.reduce(function(a,e){return a+e.coins},0);
-  var repeat=today.some(function(e){return e.game==='fizz-academy'&&e.level===level});
-  var base=50+stars*10;
+  var repeat=today.some(function(e){return e.game==='fizz-academy'&&e.round===round});
+  var base=30+round*10+stars*5;
   if(repeat)base=Math.floor(base/2);
   var awarded=Math.max(0,Math.min(base,FP_DAILY_CAP-earnedToday));
   prefsObj.fpCoins=fpCoinsBalance(prefsObj)+awarded;
-  if(awarded>0)log.push({date:dateStr,game:'fizz-academy',level:level,stars:stars,coins:awarded});
+  if(awarded>0)log.push({date:dateStr,game:'fizz-academy',level:1,round:round,stars:stars,coins:awarded});
   prefsObj.fpEarned=log.slice(-200);
-  return {awarded:awarded,balance:prefsObj.fpCoins,capped:awarded<base,repeat:repeat,earnedToday:earnedToday+awarded,dailyCap:FP_DAILY_CAP};
+  return {awarded:awarded,balance:prefsObj.fpCoins,capped:awarded<base,repeat:repeat,round:round,stars:stars,earnedToday:earnedToday+awarded,dailyCap:FP_DAILY_CAP};
 }
 function fpAwardWinOnce(prefsObj,d,dateStr){
   /* One award per win event id: the game both postMessages (overlay)
@@ -2436,7 +2439,7 @@ function fpAwardWinOnce(prefsObj,d,dateStr){
   var seen=Array.isArray(prefsObj.fpSeenWins)?prefsObj.fpSeenWins:[];
   var id=typeof d.id==='string'&&d.id?d.id:'';
   if(id&&seen.indexOf(id)>=0)return null;
-  var res=fpAwardCoins(prefsObj,d.level,d.stars,dateStr);
+  var res=fpAwardCoins(prefsObj,d.round||3,d.stars,dateStr); /* legacy level-win queue counts as final round */
   if(id){seen.push(id);prefsObj.fpSeenWins=seen.slice(-200)}
   return res;
 }
@@ -2444,7 +2447,7 @@ function mergeFpCoins(localPrefs,remotePrefs){
   var local=localPrefs||{},remote=remotePrefs||{};
   var seen={},log=[];
   fpNormalizeEarned(local.fpEarned).concat(fpNormalizeEarned(remote.fpEarned)).forEach(function(e){
-    var k=e.date+'|'+e.game+'|'+e.level+'|'+e.stars+'|'+e.coins+'|'+log.filter(function(x){return x.date===e.date&&x.game===e.game&&x.level===e.level&&x.coins===e.coins}).length;
+    var k=e.date+'|'+e.game+'|'+e.level+'|'+e.round+'|'+e.stars+'|'+e.coins+'|'+log.filter(function(x){return x.date===e.date&&x.game===e.game&&x.level===e.level&&x.round===e.round&&x.coins===e.coins}).length;
     /* Union by entry identity; identical repeats on both sides collapse
        to the larger count via the running index in the key. */
     if(seen[k])return;seen[k]=1;log.push(e);
@@ -2470,7 +2473,7 @@ function gamesScoresHtml(p){
     +'<div class="free-play-card">'
     +'<img src="free-play/fizz-academy/assets/key-visual.webp" alt="Finnegan the Fizzman and teen Doctor Cosmos at the Soda Academy" loading="lazy">'
     +'<div class="free-play-main"><h3>Soda Alchemy</h3>'
-    +'<p class="muted">Win a level: 50 + 10 per star. Daily cap 300.</p>'
+    +'<p class="muted">Win a round: 40, 50, then 60, +5 per star. Repeats half. Daily cap 300.</p>'
     +'<p><button class="btn fp-play-bubble" type="button" data-free-play-open aria-label="Play Soda Alchemy"><span class="ms" aria-hidden="true">play_arrow</span></button></p>'
     +'<p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>'
     +'</div></div></details>';
