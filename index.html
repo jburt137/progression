@@ -544,7 +544,18 @@ button.score-card:focus-visible{outline:3px solid var(--score-color);outline-off
 .davy-companion{display:flex;align-items:center;gap:12px;min-width:0}
 .davy-xp-track{height:14px;margin-top:8px;border:1px solid var(--border);border-radius:999px;background:rgba(127,127,127,.28);overflow:hidden}
 .davy-xp-fill{display:block;height:100%;min-width:8px;border-radius:inherit;background:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)}
-.davy-costume-box{margin-top:12px;padding:10px;border:2px solid var(--border);border-radius:14px}
+.davy-costume-box{margin-top:12px;padding:0 10px 10px;border:2px solid var(--border);border-radius:14px}
+details.davy-section{margin-top:12px;border:2px solid var(--border);border-radius:14px;padding:0 10px 10px;background:color-mix(in srgb,var(--surface) 94%,var(--accent))}
+details.davy-section.davy-costume-box{background:transparent}
+details.davy-section>summary.davy-section-head{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;font-weight:800;min-width:0}
+details.davy-section>summary.davy-section-head::-webkit-details-marker{display:none}
+details.davy-section>summary.davy-section-head .ms{color:var(--steel);flex:none}
+.davy-section-title{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.davy-section-meta{color:var(--dim);font-size:13px;font-weight:600;text-align:right;overflow-wrap:anywhere}
+details.davy-section>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
+details.davy-section[open]>summary .secchev{transform:rotate(90deg)}
+details.davy-section:not([open]){padding-bottom:0}
+@media (max-width:430px){.davy-section-meta{font-size:12px}}
 .davy-companion-btn{width:84px;height:84px}
 .davy-companion-main{flex:1 1 auto;min-width:0}
 .davy-level{font-size:1.2rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
@@ -1495,6 +1506,7 @@ function davyNextPreviewVersion(level){
 }
 function davyImgSrc(){return DAVY_VERSIONS[davyVersion()].src}
 function davyImgLabel(){return DAVY_VERSIONS[davyVersion()].label}
+function davySectionIsOpen(p,id){return !!(p&&p.davySections&&p.davySections[id]===true)}
 function davyThemeName(id){var v=DAVY_VERSIONS[id]||DAVY_VERSIONS[davyVersion()];return v.theme}
 function davyCostumeButtonsHtml(level){
   var cur=davyVersion(level);
@@ -3425,6 +3437,16 @@ function computeBadges(st){
 function wireProfileScoreScroll(root){
   if(!root||!root.querySelector||!root.querySelectorAll)return;
   /* Collapsible subtiles: remember each one's open/closed state. */
+  root.querySelectorAll('details[data-davy-section]').forEach(function(d){
+    d.addEventListener('toggle',function(){
+      var sum=d.querySelector('summary');if(sum)sum.setAttribute('aria-expanded',d.open?'true':'false');
+      if(typeof prefs==='undefined'||!prefs)return;
+      prefs.davySections=prefs.davySections||{};
+      prefs.davySections[d.getAttribute('data-davy-section')]=!!d.open;
+      if(typeof savePrefs==='function')savePrefs();
+      if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+    });
+  });
   root.querySelectorAll('details[data-profile-subtile]').forEach(function(d){
     d.addEventListener('toggle',function(){
       if(typeof prefs==='undefined'||!prefs)return;
@@ -4433,6 +4455,16 @@ function renderProfileCard(st,badges){
   var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
   if(!viewingOther&&typeof absorbPendingBattleTeam==='function')absorbPendingBattleTeam();
   var battleTeamCount=(typeof prefs!=='undefined'&&prefs)?battleTeamCollectedCount(prefs.battleTeam):0;
+  function davySectionOpenAttr(id){
+    if(id==='games'&&((typeof davyDropState!=='undefined'&&davyDropState)||(typeof davyBattleState!=='undefined'&&davyBattleState)))return ' open';
+    return davySectionIsOpen(typeof prefs!=='undefined'?prefs:null,id)?' open':'';
+  }
+  function davySectionHead(id,icon,title,meta){
+    var open=davySectionOpenAttr(id)===' open';
+    return '<summary class="davy-section-head" aria-expanded="'+open+'"><span class="ms" aria-hidden="true">'+icon+'</span><span class="davy-section-title">'+title+'</span>'+(meta?'<span class="davy-section-meta">'+meta+'</span>':'')+'<span class="secchev" aria-hidden="true">chevron_right</span></summary>';
+  }
+  var davyCostumeMeta=esc((DAVY_VERSIONS[davyVersion(davy.level)]||{}).short||'');
+  var davyStatsMeta=davy.stats.map(function(s){return esc(s.name)+' '+s.level}).join(' \u00b7 ');
   var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('star','Davy companion')
     +'<section class="davy-current" aria-label="Current Davy"><div class="davy-section-label">Current Davy</div><div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="'+davyImgSrc()+'" alt="'+davyImgLabel()+'"></button>'
     +'<div class="davy-companion-main"><div class="davy-level">Level '+davy.level+' · '+esc(davy.title)+'</div>'
@@ -4448,11 +4480,12 @@ function renderProfileCard(st,badges){
       :(davy.nextUnlockId?' Next costume unlock: '+esc(davy.nextUnlockLabel)+' at Level '+davy.nextUnlockLevel+'.'
         :' All Davy costumes are unlocked.'))
     +' Tap preview Davy to try his animations.</div></div></section>'
-    +(viewingOther?'':'<section class="davy-costume-box" aria-label="Davy costumes"><div class="davy-section-label">Davy costumes</div><div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml(davy.level)+'</div><div class="mascot-theme-row"><button class="btn" type="button" data-davy-theme-play><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" data-davy-theme-name>'+esc(davyThemeName())+'</span></div></section>')
+    +(viewingOther?'':'<details class="davy-section davy-costume-box" data-davy-section="costumes" aria-label="Costumes"'+davySectionOpenAttr('costumes')+'>'+davySectionHead('costumes','checkroom','Costumes',davyCostumeMeta)+'<div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml(davy.level)+'</div><div class="mascot-theme-row"><button class="btn" type="button" data-davy-theme-play><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" data-davy-theme-name>'+esc(davyThemeName())+'</span></div></details>')
+    +'<details class="davy-section" data-davy-section="stats" aria-label="Davy Stats and Quests"'+davySectionOpenAttr('stats')+'>'+davySectionHead('stats','bar_chart','Davy Stats &amp; Quests',davyStatsMeta)
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
-    +nextPinHtml
-    +(viewingOther?'':'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button><button class="btn" type="button" data-davy-battle-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">swords</span> Play Davy Battle</button><a class="btn" href="davy-battle-3d.html"><span class="ms" aria-hidden="true">view_in_ar</span> Davy Battle 3D</a><button class="btn" type="button" data-battle-team-open aria-label="Open Battle Team collection, '+battleTeamCount+' of '+DAVY_BATTLE_SPECIES.length+' teammates collected"><span class="ms" aria-hidden="true">groups</span> Battle Team ('+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length+')</button></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div><div id="davy-battle"'+((typeof davyBattleState!=='undefined'&&davyBattleState)?'':' hidden')+'></div>')
+    +nextPinHtml+'</details>'
+    +(viewingOther?'':'<details class="davy-section" data-davy-section="games" aria-label="Davy Games"'+davySectionOpenAttr('games')+'>'+davySectionHead('games','sports_esports','Davy Games','Battle Team '+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length)+'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button><button class="btn" type="button" data-davy-battle-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">swords</span> Play Davy Battle</button><a class="btn" href="davy-battle-3d.html"><span class="ms" aria-hidden="true">view_in_ar</span> Davy Battle 3D</a><button class="btn" type="button" data-battle-team-open aria-label="Open Battle Team collection, '+battleTeamCount+' of '+DAVY_BATTLE_SPECIES.length+' teammates collected"><span class="ms" aria-hidden="true">groups</span> Battle Team ('+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length+')</button></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div><div id="davy-battle"'+((typeof davyBattleState!=='undefined'&&davyBattleState)?'':' hidden')+'></div></details>')
     +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><span class="profile-head">'+photoHtml
@@ -7624,7 +7657,7 @@ var ORDER_VERSION=4;
    Anonymous explorer header; users can remove it in Settings. */
 var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34};
 var _storedPrefsRaw=null;try{_storedPrefsRaw=localStorage.getItem(PREFKEY)}catch(e){}
 try{Object.assign(prefs,JSON.parse(_storedPrefsRaw||'{}'))}catch(e){}
 /* Brand-new users start with NO lists until onboarding (or Settings/API/
@@ -8875,7 +8908,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
          A snapshot is existing data: its stored set (even empty) wins, and
          a legacy snapshot with no stored set keeps the old defaults. */
       var _keepShare={shareScope:prefs.shareScope,privateGroupsSharing:prefs.privateGroupsSharing};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:[],labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:[],labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
       prefs.enabledCatalogs=initialEnabledCatalogs(prefs.enabledCatalogs,!!_snap);
       if(!prefs.shareScope&&_keepShare.shareScope)prefs.shareScope=_keepShare.shareScope;
       if(prefs.privateGroupsSharing===undefined&&_keepShare.privateGroupsSharing!==undefined)prefs.privateGroupsSharing=_keepShare.privateGroupsSharing;
