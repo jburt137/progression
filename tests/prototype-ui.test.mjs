@@ -334,7 +334,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,davyPlayableItemCount,davyGamesUnlocked,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,DAVY_VERSIONS,davyArtHtml,davySpritePos,davyCostumeButtonsHtml,davyTitle,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,davyPlayableItemCount,davyGamesUnlocked,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -579,8 +579,54 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert.deepEqual([davy22.level,davy22.unlockNextId,davy22.nextUnlockLevel], [22,'king',23],
     'Level 22 previews King unlock at 23');
   const davy23=h.davyCompanion({},121000,0);
-  assert.deepEqual([davy23.level,davy23.unlockNextId,davy23.nextUnlockId,davy23.allCostumesUnlocked],
-    [23,null,null,true],'Level 23 has every costume unlocked');
+  assert.deepEqual([davy23.level,davy23.unlockNextId,davy23.nextUnlockId,davy23.nextUnlockLevel,davy23.allCostumesUnlocked],
+    [23,'explorer','explorer',24,false],'Level 23 previews Renaissance Inventor unlocking at 24');
+  // Sheet costumes: 32, every 3 levels 24..117, logical story order,
+  // Jared's exact names, sprite cells all used once, shared animations.
+  {
+    const sheet=Object.entries(h.DAVY_VERSIONS).filter(([,v])=>typeof v.sheet==='number')
+      .sort((a,b)=>a[1].unlockLevel-b[1].unlockLevel);
+    assert.equal(sheet.length,32,'32 sheet costumes');
+    assert.deepEqual(sheet.map(([,v])=>v.unlockLevel),
+      Array.from({length:32},(_,i)=>24+i*3),'new costume every 3 levels, 24 to 117');
+    assert.deepEqual(sheet.map(([,v])=>v.sheet).sort((a,b)=>a-b),
+      Array.from({length:32},(_,i)=>i),'every sheet cell used exactly once');
+    assert.deepEqual(sheet.map(([,v])=>v.label.replace(/ Davy$/,'')),['Renaissance Inventor', 'Bard', 'Alchemist', 'Cowboy Sheriff', 'Druid', 'Gray Wizard', 'Elven Archer', 'Dwarven Blacksmith', 'Steampunk Engineer', 'Astronomer', 'Don Quixote', 'Court Jester', 'Green Wizard', 'Musketeer', 'Viking', 'Roman Centurion', 'Black Knight', 'Paladin', 'Blue Wizard', 'Pirate Captain', 'Sea Captain', 'Old Wise Man', 'Necromancer', 'Plague Doctor (Cute)', 'Red Wizard', 'Astronaut', 'Wise Middle Age King', 'Dragon Tamer', 'Sherlock Detective', 'Samurai', 'Egyptian Pharaoh', 'White Wizard'],
+      'logical order humble to heroic to royal/cosmic, White Wizard last, exact names');
+    assert(sheet.every(([,v])=>v.themeId==='knight'&&v.src==='davy-costumes-sheet.png'),
+      'sheet costumes share Star Knight theme, no per-costume themes');
+    assert.deepEqual(h.davySpritePos('astronaut'),{col:6,row:3,x:600/7,y:100},
+      'astronaut sprite position is row 4 col 7');
+    assert(h.davyArtHtml('astronaut','sk-img').includes('davy-sprite sk-img') &&
+      h.davyArtHtml('astronaut').includes('background-position:'+(600/7)+'% 100%') &&
+      h.davyArtHtml('baby').includes('<img'),
+      'sheet art renders as sprite span sharing sk-img animations, starter art stays img');
+    assert(html.includes('.anim-hop .sk-img,.anim-hop .davy-sprite') &&
+      html.includes('background-size:800% 400%'),
+      'same animation set applies to sprite costumes');
+    assert.equal(h.davyCostumeUnlocked('explorer',23),false,'Renaissance Inventor locked at 23');
+    assert.equal(h.davyCostumeUnlocked('explorer',24),true,'Renaissance Inventor unlocked at 24');
+    assert.equal(h.davyCostumeUnlocked('whitewizard',116),false,'White Wizard locked at 116');
+    assert.equal(h.davyCostumeUnlocked('whitewizard',117),true,'White Wizard unlocked at 117, final costume');
+    assert.equal(h.davyCostumeUnlocked('astronaut',99),true,'Astronaut unlocked at 108');
+    assert.equal(h.davyCostumeUnlocked('samurai',111),true,'Samurai top tier at 111');
+    assert.equal(h.davyCostumeUnlocked('pharaoh',114),true,'Egyptian Pharaoh second to last at 114');
+    const davy117=h.davyCompanion({},10*25*116*116,0);
+    assert.deepEqual([davy117.level,davy117.allCostumesUnlocked,davy117.title],
+      [117,true,'Legend Beyond the Stars'],'Level 117 reachable, all costumes unlocked');
+    assert.equal(h.davyCompanion({},121000,0).toNextCostumeXp,25*23*23-12100,
+      'XP to Renaissance Inventor from Level 23 XP');
+    assert.deepEqual([25,40,55,70,85,100,115].map(l=>h.davyTitle(l)),
+      ['Legend of the Lists','Star Legend','Cosmic Legend','Eternal Legend','Grand Legend','Living Legend','Legend Beyond the Stars'],
+      'title tiers extend past Legend of the Lists');
+    const btns=h.davyCostumeButtonsHtml(1);
+    assert.equal((btns.match(/data-mascot-version=/g)||[]).length,40,
+      'costume picker shows starter 8 plus 32 sheet costumes');
+    assert(btns.includes('Unlocks Level 117') && btns.includes('White Wizard'),
+      'picker names White Wizard with unlock level');
+    assert(html.includes("headerImg.src=DAVY_VERSIONS.knight.src"),
+      'header stays pinned to Level 19 Star Knight');
+  }
   assert.equal(h.davyCostumeUnlocked('music',20),false,'Music locked at 20');
   assert.equal(h.davyCostumeUnlocked('music',21),true,'Music unlocked at 21');
   assert.equal(h.davyCostumeUnlocked('pirate',21),false,'Pirate locked at 21');
@@ -963,6 +1009,17 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       enabled:simLists.map(u=>u.id),recent:[],random:stubRand});
     assert.equal(gd2Pool.length,18,'Glyph Drop 2 round is 18 blocks');
     assert.equal(new Set(gd2Pool.map(c=>c.key)).size,18,'Glyph Drop 2 pool has no repeats');
+    // Start regression: Start must reset all six columns (the old
+    // 3-column reset made the 6-column render throw, dead Start).
+    const gd2StartSrc=html.slice(html.indexOf('function glyphDrop2Start()'),
+      html.indexOf('function glyphDrop2ArmTimer()'));
+    assert(gd2StartSrc.includes('st.stacks=glyphDrop2EmptyCols();') &&
+      gd2StartSrc.includes('st.sorted=glyphDrop2EmptyCols();') &&
+      !gd2StartSrc.includes('notnow:[]') &&
+      html.includes("if(t.closest('[data-gd2-start]')){glyphDrop2Start();return}") &&
+      html.includes('st.phase=st.pool.length>=GLYPH_DROP2_ROUND?') &&
+      html.includes('Please add more list items to play games'),
+      'Start dropping resets six columns and starts; pool under 18 shows plain message');
     // Move clamps at the well walls.
     assert.equal(h.glyphDrop2MoveCol(1,-1),0,'move left');
     assert.equal(h.glyphDrop2MoveCol(0,-1),0,'move left clamps at Yes column');
