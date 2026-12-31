@@ -884,7 +884,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       html.includes("return '<span class=\"davy-drop-chipblock dd-c'+i+'\" aria-hidden=\"true\">'"),
       'stack minis, finalists and deco chips use the same dd-c tone+glyph class as header and board');
   }
-  // Glyph Drop 2: falling glyphs into Yes/Maybe/Not now columns.
+  // Glyph Drop 2: falling glyphs into six decision columns.
   {
     assert(card.includes('data-glyph-drop2-open') && card.includes('Glyph Drop 2') &&
       card.includes('id="glyph-drop2"') && html.includes('function glyphDrop2Start') &&
@@ -901,7 +901,11 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     // Move clamps at the well walls.
     assert.equal(h.glyphDrop2MoveCol(1,-1),0,'move left');
     assert.equal(h.glyphDrop2MoveCol(0,-1),0,'move left clamps at Yes column');
-    assert.equal(h.glyphDrop2MoveCol(2,1),2,'move right clamps at Not now column');
+    assert.equal(h.glyphDrop2MoveCol(5,1),5,'move right clamps at Not now column');
+    assert.equal(h.glyphDrop2MoveCol(2,1),3,'move right across six columns');
+    assert(html.includes("ev.key>='1'&&ev.key<='6'") && html.includes('Near future') &&
+      html.includes('Snooze a week') && html.includes('Distant future') &&
+      html.includes('repeat(6,minmax(0,1fr))'),'six columns, keys 1-6, phone-fit labels');
     // Speed rises by level; reduced motion is slower.
     assert(h.glyphDrop2FallMs(0,false)>h.glyphDrop2FallMs(6,false) &&
       h.glyphDrop2FallMs(6,false)>h.glyphDrop2FallMs(12,false),'fall speed increases each level');
@@ -936,7 +940,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     // Land, match clears both, combo multiplies, column full ends.
     const mk=(title,color,shape)=>({key:title,title,catalogId:'x',catalog:'X',dim:'D',_ddColor:color,_ddShape:shape});
     const gd2={pool:[mk('A',3,1),mk('B',3,1),mk('C',3,1),mk('D',3,1),mk('E',0,0)],
-      idx:0,stacks:{yes:[],maybe:[],notnow:[]},sorted:{yes:[],maybe:[],notnow:[]},
+      idx:0,stacks:{yes:[],near:[],maybe:[],snoozeweek:[],distant:[],notnow:[]},sorted:{yes:[],near:[],maybe:[],snoozeweek:[],distant:[],notnow:[]},
       score:0,matches:0,combo:0,bestCombo:0};
     let ev=h.glyphDrop2Land(gd2,'yes');
     assert(!ev.matched && gd2.stacks.yes.length===1 && ev.points===10,'first land stacks for 10');
@@ -951,7 +955,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     assert(ev.done && gd2.combo===0,'non-match resets combo; last block ends round');
     assert.equal(h.glyphDrop2Winner(gd2.sorted).title,'C','winner is the last Yes item');
     const full={pool:Array.from({length:6},(_,i)=>mk('F'+i,i%6,i%4)),idx:0,
-      stacks:{yes:[],maybe:[],notnow:[]},sorted:{yes:[],maybe:[],notnow:[]},
+      stacks:{yes:[],near:[],maybe:[],snoozeweek:[],distant:[],notnow:[]},sorted:{yes:[],near:[],maybe:[],snoozeweek:[],distant:[],notnow:[]},
       score:0,matches:0,combo:0,bestCombo:0};
     let lastEv=null;for(let i=0;i<6;i++)lastEv=h.glyphDrop2Land(full,'notnow');
     assert(lastEv.columnFull && lastEv.done,'column stacked 6 high ends the round');
@@ -964,9 +968,22 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     assert.equal(prefsGd2.nextSnoozed.M,now0+day,'Maybe snoozes one day');
     assert.equal(prefsGd2.nextDownweighted.M,1,'Maybe downweights mildly');
     h.glyphDrop2ApplyChoice(prefsGd2,{...mk('Y',3,1),key:'Y'},'notnow',now0);
-    assert.equal(prefsGd2.nextSnoozed.Y,now0+7*day,'Not now snoozes a week');
+    assert.equal(prefsGd2.nextSnoozed.Y,now0+14*day,'Not now snoozes two weeks');
     assert.equal(prefsGd2.nextDownweighted.Y,2,'Not now downweights stronger');
     assert(!prefsGd2.nextUp,'Not now clears a stale Next pin for that item');
+    // New options: Near future list, Snooze a week, Distant future.
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('N',1,1),'near',now0);
+    assert.equal(prefsGd2.nextNearFuture[0].title,'N','Near future saves upcoming list');
+    assert.equal(prefsGd2.nextSnoozed.N,now0+3*day,'Near future resurfaces in 3 days');
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('S',2,2),'snoozeweek',now0);
+    assert.equal(prefsGd2.nextSnoozed.S,now0+7*day,'Snooze a week snoozes 7 days');
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('D',4,3),'distant',now0);
+    assert.equal(prefsGd2.nextSnoozed.D,now0+30*day,'Distant future snoozes 30 days');
+    assert.equal(prefsGd2.nextDownweighted.D,2,'Distant future downweights');
+    h.glyphDrop2ApplyChoice(prefsGd2,mk('N',1,1),'yes',now0);
+    assert(!prefsGd2.nextNearFuture.some(x=>x.key==='N') && prefsGd2.nextUp.title==='N',
+      'Yes promotes a Near future item to Next and clears its snooze');
+    assert(!prefsGd2.nextSnoozed.N,'Yes clears snooze');
     // Tone+glyph consistency: falling and stacked blocks use dd-c only.
     assert(html.includes('gd2-falling dd-c'+String.fromCharCode(39)+'+cur._ddColor') &&
       html.includes('gd2-cell dd-c'+String.fromCharCode(39)+'+item._ddColor') &&
