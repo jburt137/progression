@@ -756,6 +756,22 @@ const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
 /* ---------------- sound (tiny synth, starts on first tap) ---------------- */
 let audioCtx = null, soundOn = true;
+/* Every oscillator / noise source registers here, so leaving the game
+   can silence notes that are already scheduled (the music pad alone
+   sustains about two seconds past the last scheduler tick). */
+const liveSources = new Set();
+function trackSource(src) {
+  liveSources.add(src);
+  src.onended = () => liveSources.delete(src);
+  return src;
+}
+function stopAllSounds() {
+  Array.from(liveSources).forEach(src => {
+    try { src.stop(); } catch (e) { /* already stopped */ }
+    try { src.disconnect(); } catch (e) { /* already disconnected */ }
+  });
+  liveSources.clear();
+}
 function beep(freq, dur, type, slideTo, delay) {
   if (!soundOn) return;
   try {
@@ -768,6 +784,7 @@ function beep(freq, dur, type, slideTo, delay) {
     g.gain.setValueAtTime(0.12, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g).connect(audioCtx.destination);
+    trackSource(o);
     o.start(t); o.stop(t + dur + 0.02);
   } catch (e) { /* sound is optional */ }
 }
@@ -796,6 +813,7 @@ function noiseBurst(dur, filterFreq, gainPeak, sweepTo) {
     g.gain.setValueAtTime(gainPeak, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
     src.connect(f).connect(g).connect(audioCtx.destination);
+    trackSource(src);
     src.start();
   } catch (e) { /* sound is optional */ }
 }
@@ -814,7 +832,7 @@ $("#soundBtn").addEventListener("click", () => {
   $("#soundBtn").textContent = soundOn ? "♪" : "✕";
   $("#soundBtn").style.opacity = soundOn ? "1" : "0.55";
   if (soundOn) { sfx.pick(); if (currentLevel === 1 && !$("#view-game").classList.contains("hidden")) startMusic(); }
-  else stopMusic();
+  else { stopMusic(); stopAllSounds(); }
 });
 
 /* ----- character voice emotes: tiny formant-ish synth laughs ----- */
@@ -858,6 +876,7 @@ function voiceEmote(who, kind) {
       g.gain.exponentialRampToValueAtTime(0.075, t + 0.025);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       o.connect(bp).connect(g).connect(ctx.destination);
+      trackSource(o);
       o.start(t); o.stop(t + dur + 0.03);
       t += dur + gap;
     });
@@ -886,6 +905,7 @@ function musicTone(freq, t, dur, type, gain, slideTo, filterFreq) {
     f.type = "lowpass"; f.frequency.value = filterFreq;
     o.connect(f).connect(g).connect(ctx.destination);
   } else o.connect(g).connect(ctx.destination);
+  trackSource(o);
   o.start(t); o.stop(t + dur + 0.03);
 }
 function musicNoise(t, dur, filterFreq, gain, type) {
@@ -900,6 +920,7 @@ function musicNoise(t, dur, filterFreq, gain, type) {
   g.gain.setValueAtTime(gain, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   src.connect(f).connect(g).connect(ctx.destination);
+  trackSource(src);
   src.start(t);
 }
 function scheduleMusicStep(step, t) {
@@ -995,6 +1016,7 @@ let currentLevel = 1;
 /* ---------------- view switching ---------------- */
 const VIEWS = ["home", "story", "game"];
 function showView(name) {
+  if (name !== "game") exitGame();
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
   $$("[data-nav]").forEach(b => {
     if (b.closest(".nav-btns")) b.setAttribute("aria-current", String(b.dataset.nav === "home"));
@@ -1116,7 +1138,7 @@ function launchLevel(levelId) {
   showView("game");
   initLevel1();
 }
-$("#exitLevelBtn").addEventListener("click", () => { sfx.pick(); stopMusic(); stopStage(); renderLevelCards(); showView("home"); });
+$("#exitLevelBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); sfx.pick(); });
 function setMsg(html) { $("#gameMsg").innerHTML = html; }
 function setHud(html) { $("#gameHud").innerHTML = html; }
 function hudButtons(hintFn, restartFn) {
@@ -1643,6 +1665,71 @@ function showBadge(who, badge, cls, holdMs) {
   clearTimeout(badgeTimers[who]);
   badgeTimers[who] = setTimeout(() => el.classList.remove("show"), holdMs || 1500);
 }
+/* ----- leaving / hiding the game stops it for real -----
+   exitGame: the player quit to another view. Music, scheduled notes,
+   the stage loop, pending timers and input all stop, and the session
+   bump kills any queued round callbacks.
+   pauseGame: the game was hidden without quitting (host overlay
+   closed over the iframe, tab or app switched, window blurred).
+   Everything stops the same way, so nothing plays or brews in the
+   background, and resumeGame only restarts it once it is visible
+   again. The host can also force this with postMessage types
+   "fizz-academy-close" and "fizz-academy-open". */
+let gamePaused = false, musicWasPlaying = false;
+function exitGame() {
+  gamePaused = false; musicWasPlaying = false;
+  stopMusic(); stopAllSounds(); stopStage();
+  if (l1) { l1.exited = true; l1.inputLock = true; l1.session++; }
+  Object.values(bubbleTimers).forEach(clearTimeout);
+  Object.values(badgeTimers).forEach(clearTimeout);
+}
+function pauseGame() {
+  if (gamePaused) return;
+  const inGame = !$("#view-game").classList.contains("hidden");
+  musicWasPlaying = MUSIC.playing;
+  stopMusic(); stopAllSounds(); stopStage();
+  if (audioCtx && audioCtx.state === "running") {
+    const p = audioCtx.suspend();
+    if (p && p.catch) p.catch(() => {});
+  }
+  if (inGame && l1 && !l1.exited) gamePaused = true;
+}
+function resumeGame() {
+  if (!gamePaused) return;
+  gamePaused = false;
+  if ($("#view-game").classList.contains("hidden") || !l1 || l1.exited) return;
+  if (soundOn) { try { ensureAudio(); } catch (e) { /* sound is optional */ } }
+  startStage();
+  if (musicWasPlaying) startMusic();
+  musicWasPlaying = false;
+  l1.banterAt = Math.max(l1.banterAt, Date.now() + 4000);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseGame(); else resumeGame();
+});
+window.addEventListener("pagehide", pauseGame);
+window.addEventListener("pageshow", resumeGame);
+window.addEventListener("blur", pauseGame);
+window.addEventListener("focus", resumeGame);
+document.addEventListener("pointerdown", e => {
+  if (e.target && e.target.closest && e.target.closest("#exitLevelBtn")) return;
+  resumeGame();
+}, true);
+if ("IntersectionObserver" in window) {
+  /* Catches a host overlay hiding the iframe without unloading it:
+     display:none or moved off-screen both report not intersecting. */
+  new IntersectionObserver(entries => {
+    if (entries.some(en => en.isIntersecting)) resumeGame();
+    else pauseGame();
+  }, { threshold: 0 }).observe(document.documentElement);
+}
+window.addEventListener("message", e => {
+  if (e.source !== window.parent || !e.data || typeof e.data !== "object") return;
+  const t = String(e.data.type || "");
+  if (/^(fizz-academy|free-play|game)[-_](close|exit|stop|pause|hide)$/.test(t) || t === "close" || t === "pause") pauseGame();
+  else if (/^(fizz-academy|free-play|game)[-_](open|resume|show)$/.test(t)) resumeGame();
+});
+
 /* One call = face animation + emote badge + speech bubble + voice laugh. */
 function emote(who, mood, badge, badgeCls, text, voice, holdMs) {
   setMood(who, mood, holdMs || 1600);
@@ -1705,8 +1792,11 @@ function explodeFX(kind, word, big) {
       : kind === "purple" ? ["#8b5cf6", "#c4b5fd", "#6d28c9", "#e0218a"]
       : l1 && l1.recipe ? l1.recipe.seq.map(id => flavorById(id).color)
       : ["#ffe93d", "#2dd4d2", "#ff4fa8", "#f2a007"];
+    const session = l1 ? l1.session : 0;
     STAGE.tanks.forEach((t, i) =>
-      setTimeout(() => eruptTank(i, colors[i % colors.length], big ? 1.55 : 1.1), i * 90));
+      setTimeout(() => {
+        if (l1 && l1.session === session && !l1.exited) eruptTank(i, colors[i % colors.length], big ? 1.55 : 1.1);
+      }, i * 90));
   }
   STAGE.zoomTarget = 1;
   setTimeout(() => { STAGE.zoomTarget = 0; }, big ? 950 : 650);
@@ -1746,7 +1836,7 @@ function renderSpecials() {
 function later(fn, ms) {
   const session = l1 ? l1.session : 0;
   setTimeout(() => {
-    if (!l1 || l1.session !== session) return;
+    if (!l1 || l1.session !== session || l1.exited) return;
     if ($("#view-game").classList.contains("hidden") || currentLevel !== 1) return;
     fn();
   }, ms);
@@ -1793,7 +1883,7 @@ const PRESSURE_LINES = [
   [88, "finn", "NO NO NO, brew faster or we paint the festival!", "no"],
 ];
 function tickDuel(dt, now) {
-  if (!l1) return;
+  if (!l1 || l1.exited) return;
   const gameVisible = !$("#view-game").classList.contains("hidden");
   if (!gameVisible || currentLevel !== 1) { stopStage(); stopMusic(); return; }
   const r = L1_ROUNDS[l1.round];
@@ -1878,6 +1968,7 @@ function tickDuel(dt, now) {
 
 /* ----- level flow ----- */
 function initLevel1() {
+  gamePaused = false; musicWasPlaying = false;
   l1 = {
     session: (l1 ? l1.session + 1 : 1), round: 0, score: 0, roundStartScore: 0,
     combo: 0, comboTimer: 0, bestCombo: 0, perfectBrews: 0, perfectStreak: 0,
@@ -2114,7 +2205,7 @@ function updateSlots() {
   }).join('<span aria-hidden="true" style="font-weight:800;color:var(--muted)">→</span>');
 }
 function pickIngredient(id, btn) {
-  if (!l1 || l1.roundDone || l1.inputLock) return;
+  if (!l1 || l1.exited || l1.roundDone || l1.inputLock) return;
   const expected = l1.recipe.seq[l1.stepIdx];
   if (id !== expected) { wrongPick(id, btn); return; }
   const needed = tapsFor(expected);
