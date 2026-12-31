@@ -906,6 +906,25 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     assert(h.glyphDrop2FallMs(0,false)>h.glyphDrop2FallMs(6,false) &&
       h.glyphDrop2FallMs(6,false)>h.glyphDrop2FallMs(12,false),'fall speed increases each level');
     assert(h.glyphDrop2FallMs(12,true)>h.glyphDrop2FallMs(0,false),'reduced motion falls slower');
+    // Speed choice: Slow/Medium/Fast scale the base, level still speeds up.
+    assert(h.glyphDrop2FallMs(0,false,'slow')>h.glyphDrop2FallMs(0,false,'medium') &&
+      h.glyphDrop2FallMs(0,false,'medium')>h.glyphDrop2FallMs(0,false,'fast'),
+      'Slow falls slower than Medium slower than Fast');
+    assert(h.glyphDrop2FallMs(0,false,'fast')>h.glyphDrop2FallMs(12,false,'fast') &&
+      h.glyphDrop2FallMs(0,false,'slow')>h.glyphDrop2FallMs(12,false,'slow'),
+      'level speed-up scales from the chosen base speed');
+    assert.equal(h.glyphDrop2FallMs(0,false),h.glyphDrop2FallMs(0,false,'medium'),
+      'Medium is the default speed');
+    assert.equal(h.glyphDrop2FallMs(0,true),h.glyphDrop2FallMs(0,false,'slow'),
+      'reduced motion defaults to Slow');
+    assert(html.includes('data-gd2-speed') && html.includes('glyphDrop2SpeedHtml(st)') &&
+      html.includes('prefs.glyphDrop2Speed=k') && html.includes("['slow','medium','fast']"),
+      'speed selector on start and pause screens, persisted as a pref');
+    // Taller well: most of the viewport, more fall rows.
+    assert(/\.gd2-well\{[^}]*height:62dvh/.test(html) &&
+      /\.gd2-well\{[^}]*min-height:55dvh/.test(html) &&
+      html.includes('height:58dvh') && html.includes('GLYPH_DROP2_ROWS=9'),
+      'falling well is at least 55-62% of viewport height with 9 fall rows');
     // Glyph bias: copies a stack top half the time, else random.
     const biasStacks={yes:[{_ddColor:3,_ddShape:1}],maybe:[],notnow:[]};
     let rolls=[0.1,0];const biasRand=()=>rolls.shift();
@@ -953,6 +972,32 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       html.includes('gd2-cell dd-c'+String.fromCharCode(39)+'+item._ddColor') &&
       !/\.gd2-(falling|cell)\{[^}]*color:/.test(html),
       'Glyph Drop 2 falling/stacked blocks share Davy Drop dd-c tone+glyph, no own color');
+    // Close buttons: the match confetti layer covers the whole panel,
+    // so it must never intercept taps (it killed Close after a match
+    // and on the summary screen). Close is handled before the state
+    // gate and Escape works even if state was cleared, for every game.
+    assert(/\.davy-confetti\{[^}]*pointer-events:none/.test(html),
+      'confetti layer is pointer-events none so close buttons stay tappable');
+    for(const [closeAttr,closeFn,stateVar] of [
+      ['data-gd2-close','glyphDrop2Close','glyphDrop2State'],
+      ['data-drop-close','davyDropClose','davyDropState'],
+      ['data-battle-close','davyBattleClose','davyBattleState'],
+      ['data-battle-team-close','battleTeamClose','davyBattleState']]){
+      const closeAt=html.indexOf("if(t.closest('["+closeAttr+"]')){"+closeFn+'();return}');
+      assert(closeAt>-1,closeAttr+' click is wired to '+closeFn);
+      const gateAt=html.indexOf('var st='+stateVar+';if(!st)return;',closeAt);
+      assert(gateAt>closeAt,closeAttr+' is handled before the '+stateVar+' gate');
+    }
+    assert(html.includes("ev.key==='Escape'&&(st||(glyphDrop2El()&&!glyphDrop2El().hidden))") &&
+      html.includes("ev.key==='Escape'&&(st||(davyDropEl()&&!davyDropEl().hidden))") &&
+      html.includes("ev.key==='Escape'&&(st||(davyBattleEl()&&!davyBattleEl().hidden))") &&
+      html.includes("ev.key==='Escape'&&teamEl&&!teamEl.hidden"),
+      'Escape closes the top game overlay even if its state was cleared');
+    assert(html.includes("gameFocusReturn('[data-glyph-drop2-open]')") &&
+      html.includes("gameFocusReturn('[data-davy-drop-open]')") &&
+      html.includes("gameFocusReturn('[data-davy-battle-open]')") &&
+      html.includes("gameFocusReturn('[data-battle-team-open]')"),
+      'closing a game returns focus to its open button');
   }
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
