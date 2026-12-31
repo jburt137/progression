@@ -170,7 +170,7 @@ assert(html.includes('Congrats! You reached Level ') && html.includes('id=\'davy
   html.includes('data-davy-level-up-close') && html.includes('function playDavyLevelUpDing') &&
   html.includes('window.playDavyLevelUpDing=playDavyLevelUpDing') &&
   html.includes('var davyLevelBefore=currentDavyLevel') &&
-  (html.match(/maybeCelebrateDavyLevelUp\(davyLevelBefore\)/g)||[]).length===4,
+  (html.match(/maybeCelebrateDavyLevelUp\(davyLevelBefore\)/g)||[]).length===5,
   'level-up ding + confetti + congrats, armed only by completion changes in the list');
 assert(['anim-hop','anim-swing','anim-spin','anim-wiggle','anim-boop'].every(a=>html.includes('data-mascot-anim="'+a+'"')&&html.includes('.'+a+' .sk-img')), 'all five Davy animations apply to whichever version is picked (shared sk-img classes)');
 assert((html.match(/data-mascot-sound-anim=/g)||[]).length===15 && html.includes('id="pref-mascot-sound-random"') && html.includes('Random rotation') && html.includes('mascotSounds') && html.includes('mascotSoundRandom') && html.includes('chooseSound'), 'three checkbox sounds per animation plus random rotation option');
@@ -2137,6 +2137,36 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
          html.includes('.sechead .ms,details.setsec>summary .ms{font-size:20px;color:inherit}') &&
          html.includes('a{color:var(--steel)}'),
     'subtile/section header text and icons match primary text, links stay blue');
+
+  // Series branches (Mandalorian feedback): grouped season entries render
+  // under one series header with a parent checkbox + tap-to-expand name,
+  // default collapsed; parent is not an entry so counts are unchanged.
+  assert(html.includes('function entryGroup(e)') && html.includes('function seriesGroupHeadHtml(u,dim,group,filtered)') &&
+         html.includes('data-group-all=') && html.includes('data-group-toggle=') &&
+         html.includes('aria-expanded=') && html.includes("data-indeterminate=\"1\""),
+    'series branch header with parent checkbox, toggle, indeterminate');
+  assert(html.includes("(grp&&!grpOpen?' hidden':'')") && html.includes("(grp2&&!grpOpen2?' hidden':'')") &&
+         html.includes('filtered.length<dim.entries.length'),
+    'seasons default collapsed, auto-expand when filtered');
+  assert(html.includes("ev.target.closest('input[type=checkbox][data-group-all]')") &&
+         html.includes('entryGroup(e)===gname') && html.includes('stampDone(k,was)'),
+    'parent checkbox checks/unchecks all seasons with date stamping');
+  // Grouping logic itself: explicit group field and Title Season N pattern.
+  const gStart = html.indexOf('var openSeriesGroups={};');
+  const gEnd = html.indexOf('function renderDimContent');
+  const { entryGroup, entrySublabel } = new Function(
+    html.slice(gStart, gEnd) + '; return {entryGroup, entrySublabel};')();
+  assert.equal(entryGroup({title:'The Mandalorian Season 2', group:'The Mandalorian'}), 'The Mandalorian');
+  assert.equal(entryGroup({title:'Attack on Titan Season 3'}), 'Attack on Titan', 'Season N pattern groups');
+  assert.equal(entryGroup({title:'Doctor Who Season 1 (2024)'}), 'Doctor Who', 'Season N with year groups');
+  assert.equal(entryGroup({title:'Star Wars Rebels'}), '', 'single-entry show ungrouped');
+  assert.equal(entrySublabel({title:'The Mandalorian Season 2', group:'The Mandalorian', sublabel:'Season 2'}), 'Season 2');
+  assert.equal(entrySublabel({title:'Attack on Titan Season 3'}), 'Season 3');
+  // Data: Mandalorian seasons grouped, Rebels single entry.
+  const swTv = JSON.parse(readFileSync(new URL('../data/star-wars/tv.json', import.meta.url), 'utf8'));
+  const mando = swTv.entries.filter(e => e.group === 'The Mandalorian');
+  assert.equal(mando.length, 3, 'three Mandalorian season entries grouped');
+  assert.equal(swTv.entries.filter(e => e.title === 'Star Wars Rebels').length, 1, 'Rebels one entry');
 
   // Free Play: visible with zero lists, no list requirement, FP coins.
   assert(html.includes('id="free-play"') && html.includes('> Free Play</h2>') &&
