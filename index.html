@@ -629,14 +629,17 @@ body.davy-drop-open{overflow:hidden}
 .davy-drop-head-title{font-size:1.45rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .davy-drop-head-meta{color:var(--dim);overflow-wrap:anywhere}
 .davy-drop-board{flex:1 0 auto;min-height:240px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(72px,1fr);gap:10px}
-.davy-block{border:0;border-radius:18px;cursor:pointer;color:#fff;font-size:clamp(2rem,9vw,3.2rem);line-height:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:transform .15s ease,opacity .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}
+.davy-block{border:0;border-radius:18px;cursor:pointer;font-size:clamp(2rem,9vw,3.2rem);line-height:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:transform .15s ease,opacity .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}
 .davy-block:active{transform:scale(.96)}
 .davy-block:focus-visible{outline:3px solid var(--text);outline-offset:2px}
 /* Flat tones, not gradients: the header chip and its grid twin use
    the same dd-c class, and a flat fill reads as the exact same tone
    at chip size and board size in both themes. Light tones carry a
    dark glyph, saturated tones a white glyph, everywhere the class
-   is used (header chip, board, stacks, finalists). */
+   is used (header chip, board, stacks, finalists). The block,
+   chipblock and mini rules must NOT set their own color: a later
+   color:#fff on chipblock/mini overrode the dark glyph on light
+   tones, so the header star was white while its twin was dark. */
 .dd-c0{background:var(--game-r-soft);color:#2b0605}
 .dd-c1{background:var(--game-r);color:#ffffff}
 .dd-c2{background:var(--game-g-soft);color:#04150a}
@@ -654,7 +657,7 @@ body.davy-drop-open{overflow:hidden}
 .davy-block.sorted,.davy-block.sorted:disabled{opacity:.38;filter:saturate(.55);cursor:default;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
 @keyframes davy-pop{0%{transform:scale(1)}45%{transform:scale(1.14) rotate(-2deg)}100%{transform:scale(1.05)}}
 @keyframes davy-wiggle{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}
-.davy-drop-chipblock{flex:none;width:74px;height:74px;border-radius:16px;color:#fff;font-size:2.4rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.davy-drop-chipblock{flex:none;width:74px;height:74px;border-radius:16px;font-size:2.4rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35)}
 .davy-drop-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .davy-drop-controls .btn{min-height:58px;font-size:1.05rem;font-weight:800;border-radius:16px;border:2px solid transparent;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .davy-drop-controls .btn:disabled{opacity:.35;cursor:default}
@@ -668,7 +671,7 @@ body.davy-drop-open{overflow:hidden}
 .davy-drop-stack.notnow{border-color:var(--game-r)}
 .davy-drop-stack h5{margin:0 0 5px;font-size:.92rem}
 .davy-drop-pile{display:flex;flex-wrap:wrap;gap:4px;min-height:26px;align-content:flex-start}
-.davy-drop-mini{width:26px;height:26px;border-radius:7px;color:#fff;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.2);animation:davy-pop .25s ease}
+.davy-drop-mini{width:26px;height:26px;border-radius:7px;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.2);animation:davy-pop .25s ease}
 .davy-drop-deco{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .davy-drop-deco .davy-drop-chipblock{width:58px;height:58px;font-size:1.9rem}
 .davy-drop-final{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:10px 0}
