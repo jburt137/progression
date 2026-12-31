@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Progression: Track progress, share with friends.</title>
 <meta property="og:title" content="Progression: Track progress, share with friends">
 <meta property="og:image" content="https://progressionapp.pages.dev/logo.png?v=starfish">
@@ -22,6 +22,9 @@ document.documentElement.setAttribute('data-theme',t)})();
 --bg:#f7f1e3;--surface:#fffaf0;--surface-2:#efe4cf;--text:#10325c;--dim:#3d628c;
 --border:#d8c8a8;--accent:#3b5b7c;--gold:#b97e04;--violet:#6b7280;--steel:#1c4e8a;
 --xyellow:#c99300;--green:#1d7a3a;--radius:10px;--dot:rgba(16,50,92,.06);
+--game-r:#ff453a;--game-r-deep:#d63a2a;--game-r-soft:#ff8a80;
+--game-g:#30d158;--game-g-deep:#157347;--game-g-soft:#7ee2a0;
+--game-b:#2f8cff;--game-b-deep:#1e6fd9;--game-b-soft:#7db4ff;--game-b-pale:#d6e9ff;
 --shadow:4px 4px 0 rgba(16,50,92,.12);color-scheme:light}
 /* Dark trial (dev): Material Design 3 tokens, neutral dark gray like
    muse.ai. Highlights stay in the red/green/blue family: blue
@@ -92,11 +95,29 @@ border-radius:9999px;font:inherit;font-size:14px;font-weight:500;letter-spacing:
 .bar>i{display:block;height:100%;background:var(--green);width:0}
 .big{font-size:1.9rem;font-weight:700}.muted{color:var(--dim)}
 .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.filterwrap{display:inline-flex;align-items:center;gap:6px}
+.filterwrap .ms{font-size:22px;color:var(--dim)}
+.filterwrap[data-active=true] .ms{color:var(--steel);font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.filterwrap[data-active=true] select{border-color:var(--steel)}
+.sortwrap{position:relative;display:inline-flex;flex:none}
+#tabs-sort{width:44px;height:44px;min-width:44px;min-height:44px}
+#tabs-sort[data-active=true]{border-color:var(--steel);color:var(--steel)}
+#tabs-sort[data-active=true] .ms{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24}
+.sortmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:176px;max-width:calc(100vw - 32px);background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:6px;box-shadow:var(--shadow)}
+.sortmenu[hidden]{display:none}
+.sortmenu button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;background:transparent;border:0;border-radius:10px;padding:0 12px;color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer;white-space:nowrap}
+.sortmenu button:hover,.sortmenu button:focus-visible{background:var(--surface-2);outline:none}
+.sortmenu button .ms{font-size:20px;visibility:hidden;color:var(--steel)}
+.sortmenu button[aria-checked=true]{font-weight:700}
+.sortmenu button[aria-checked=true] .ms{visibility:visible}
 #signin-chip{border:0;color:var(--dim);display:inline-flex;align-items:center;justify-content:center}.topactions .btn{background:transparent;border-color:transparent;box-shadow:none;padding:0;min-width:48px;min-height:48px;width:48px;height:48px;border-radius:9999px}.topactions .btn:hover{background:color-mix(in srgb,var(--text) 8%,transparent);border-color:transparent;box-shadow:none}.topactions{display:flex;gap:4px;align-items:center;justify-content:center;flex:none}
 header.topbar{align-items:center}
-.tabs{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:thin}
+.tabs{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;align-items:center;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:thin}
 .tabs.expanded{flex-wrap:wrap;overflow-x:visible;-webkit-mask-image:none;mask-image:none}
 .tabs button{flex:none}
+.tabs-empty{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1 1 auto;min-width:0;max-width:100%}
+.tabs-empty .muted{text-align:left}
+.tabs-empty button{align-self:flex-start;flex:none;width:auto;height:auto;min-height:44px}
 .iconbtn{width:40px;height:40px;min-width:40px;min-height:40px;border-radius:9999px;padding:0;font-size:1.1rem;line-height:1}
 .avatarbtn{width:40px;height:40px;border-radius:9999px;padding:0;font-size:1.15rem;background:var(--surface-2)}
 .drawer{margin:14px 0}
@@ -340,7 +361,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
    takes one channel, assigned in slider proportion (see
    renderProfileCard), and Overall uses a proportional R/G/B gradient.
    --rgb-*-share are set on :root by applyRgbTheme() from the sliders. */
-:root{--rgb-r:#ff3b30;--rgb-g:#34c759;--rgb-b:#0a84ff;--rgb-none:#8e8e93;
+:root{--rgb-r:#ff453a;--rgb-g:#30d158;--rgb-b:#2f8cff;--rgb-none:#8e8e93;
 --rgb-r-share:33%;--rgb-g-share:33%;--rgb-b-share:34%}
 details.dim[aria-label='Current Profile']{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 details.dim[aria-label='Current Profile']>summary.sechead{min-width:0}
@@ -523,7 +544,18 @@ button.score-card:focus-visible{outline:3px solid var(--score-color);outline-off
 .davy-companion{display:flex;align-items:center;gap:12px;min-width:0}
 .davy-xp-track{height:14px;margin-top:8px;border:1px solid var(--border);border-radius:999px;background:rgba(127,127,127,.28);overflow:hidden}
 .davy-xp-fill{display:block;height:100%;min-width:8px;border-radius:inherit;background:linear-gradient(90deg,var(--rgb-r) 0 30%,var(--rgb-g) 38% 62%,var(--rgb-b) 70% 100%)}
-.davy-costume-box{margin-top:12px;padding:10px;border:2px solid var(--border);border-radius:14px}
+.davy-costume-box{margin-top:12px;padding:0 10px 10px;border:2px solid var(--border);border-radius:14px}
+details.davy-section{margin-top:12px;border:2px solid var(--border);border-radius:14px;padding:0 10px 10px;background:color-mix(in srgb,var(--surface) 94%,var(--accent))}
+details.davy-section.davy-costume-box{background:transparent}
+details.davy-section>summary.davy-section-head{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;font-weight:800;min-width:0}
+details.davy-section>summary.davy-section-head::-webkit-details-marker{display:none}
+details.davy-section>summary.davy-section-head .ms{color:var(--steel);flex:none}
+.davy-section-title{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.davy-section-meta{color:var(--dim);font-size:13px;font-weight:600;text-align:right;overflow-wrap:anywhere}
+details.davy-section>summary .secchev{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;color:var(--dim);transition:transform .2s cubic-bezier(.2,0,0,1);font-size:24px;line-height:1;flex:none;display:inline-flex;align-items:center;justify-content:center}
+details.davy-section[open]>summary .secchev{transform:rotate(90deg)}
+details.davy-section:not([open]){padding-bottom:0}
+@media (max-width:430px){.davy-section-meta{font-size:12px}}
 .davy-companion-btn{width:84px;height:84px}
 .davy-companion-main{flex:1 1 auto;min-width:0}
 .davy-level{font-size:1.2rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
@@ -557,7 +589,7 @@ button.score-card:focus-visible{outline:3px solid var(--score-color);outline-off
    overlay does not block the page (only the card takes taps), so
    checking things off can continue underneath it. */
 #davy-level-up{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none;overflow:hidden}
-.davy-level-up-card{position:relative;z-index:2;pointer-events:auto;width:min(24rem,100%);box-sizing:border-box;text-align:center;border:3px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:22px;padding:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--surface) 88%,#ffd23f),var(--surface) 55%,color-mix(in srgb,var(--surface) 88%,#4fc3f7));color:var(--text);box-shadow:0 18px 50px rgba(0,0,0,.35);animation:davy-level-up-in .45s cubic-bezier(.2,1.4,.4,1)}
+.davy-level-up-card{position:relative;z-index:2;pointer-events:auto;width:min(24rem,100%);box-sizing:border-box;text-align:center;border:3px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:22px;padding:18px;background:var(--surface);background:linear-gradient(160deg,color-mix(in srgb,var(--surface) 88%,var(--game-g)),var(--surface) 55%,color-mix(in srgb,var(--surface) 88%,var(--game-b)));color:var(--text);box-shadow:0 18px 50px rgba(0,0,0,.35);animation:davy-level-up-in .45s cubic-bezier(.2,1.4,.4,1)}
 .davy-level-up-card img{width:112px;height:112px;object-fit:contain;animation:davy-level-up-bounce .8s ease}
 .davy-level-up-title{font-size:1.55rem;font-weight:900;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
 .davy-level-up-sub{color:var(--dim);margin-top:6px;line-height:1.45;overflow-wrap:anywhere}
@@ -575,8 +607,9 @@ button.score-card:focus-visible{outline:3px solid var(--score-color);outline-off
 .davy-next-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:9px 10px;border:2px solid color-mix(in srgb,var(--rgb-g) 55%,transparent);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 84%,var(--rgb-g)),var(--surface) 74%)}
 .davy-next-pin strong{overflow-wrap:anywhere}
 .davy-drop-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.davy-drop-actions .btn{min-height:44px}
 body.davy-drop-open{overflow:hidden}
-#davy-drop{position:fixed;inset:8px;z-index:80;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--border);border-radius:20px;padding:14px;background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 90%,#8b5cf6),var(--surface) 42%,color-mix(in srgb,var(--surface) 90%,#1c8fd6));box-shadow:0 0 0 100vmax rgba(0,0,0,.55),var(--shadow)}
+#davy-drop{position:fixed;inset:8px;z-index:80;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--border);border-radius:20px;padding:14px;background:var(--surface);background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 90%,var(--game-b)),var(--surface) 42%,color-mix(in srgb,var(--surface) 90%,var(--game-g)));box-shadow:0 0 0 100vmax rgba(0,0,0,.55),var(--shadow)}
 /* flex-shrink 0 (here and on the board) so a short screen scrolls the
    overlay instead of squeezing the board below its rows' minimum
    height, which spilled the last row over the Yes/Maybe/Not now row. */
@@ -584,52 +617,64 @@ body.davy-drop-open{overflow:hidden}
 .davy-drop-top{display:flex;align-items:center;gap:10px}
 .davy-drop-top h4{margin:0;font-size:1.15rem;flex:1;min-width:0}
 .davy-drop-progress{font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
-.davy-drop-quit{flex:none}
+.davy-drop-quit{flex:none;min-height:44px;min-width:44px}
 .davy-drop .muted{overflow-wrap:anywhere}
 .davy-drop-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .davy-drop-chip{min-height:48px;padding:0 22px;font-size:1rem}
 .davy-drop-chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .davy-drop-bigbtn{min-height:56px;padding:0 28px;font-size:1.05rem;font-weight:700;border-radius:9999px}
-.davy-drop-head{display:flex;gap:12px;align-items:center;border:2px solid var(--border);border-radius:16px;padding:12px;background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.davy-drop-head{display:flex;gap:12px;align-items:center;border:2px solid var(--border);border-radius:16px;padding:12px;background:var(--surface);background:color-mix(in srgb,var(--surface) 88%,transparent)}
 .davy-drop-head-text{flex:1;min-width:0}
 .davy-drop-head-kicker{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .davy-drop-head-title{font-size:1.45rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .davy-drop-head-meta{color:var(--dim);overflow-wrap:anywhere}
-.davy-drop-board{flex:1 0 auto;min-height:240px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(72px,1fr);gap:10px}
-.davy-block{border:0;border-radius:18px;cursor:pointer;color:#fff;font-size:clamp(2rem,9vw,3.2rem);line-height:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:transform .15s ease,opacity .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}
+.davy-drop-board{flex:1 0 auto;min-height:240px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(72px,1fr);gap:10px}
+.davy-block{border:0;border-radius:18px;cursor:pointer;font-size:clamp(2rem,9vw,3.2rem);line-height:1;display:flex;align-items:center;justify-content:center;min-height:72px;padding:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35);transition:transform .15s ease,opacity .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}
 .davy-block:active{transform:scale(.96)}
 .davy-block:focus-visible{outline:3px solid var(--text);outline-offset:2px}
-.dd-c0{background:linear-gradient(150deg,#ff7a5c,#e23e2e)}
-.dd-c1{background:linear-gradient(150deg,#ffb03a,#f07d18)}
-.dd-c2{background:linear-gradient(150deg,#ffd23f,#e8a400)}
-.dd-c3{background:linear-gradient(150deg,#5fd97a,#1f9d4d)}
-.dd-c4{background:linear-gradient(150deg,#4fc3f7,#1479c9)}
-.dd-c5{background:linear-gradient(150deg,#c39bff,#7c3aed)}
-.dd-c6{background:linear-gradient(150deg,#ff9ecb,#e5488c)}
+/* Flat tones, not gradients: the header chip and its grid twin use
+   the same dd-c class, and a flat fill reads as the exact same tone
+   at chip size and board size in both themes. Light tones carry a
+   dark glyph, saturated tones a white glyph, everywhere the class
+   is used (header chip, board, stacks, finalists). The block,
+   chipblock and mini rules must NOT set their own color: a later
+   color:#fff on chipblock/mini overrode the dark glyph on light
+   tones, so the header star was white while its twin was dark. */
+.dd-c0{background:var(--game-r-soft);color:#2b0605}
+.dd-c1{background:var(--game-r);color:#ffffff}
+.dd-c2{background:var(--game-g-soft);color:#04150a}
+.dd-c3{background:var(--game-g);color:#ffffff}
+.dd-c4{background:var(--game-b-soft);color:#04182e}
+.dd-c5{background:var(--game-b);color:#ffffff}
+.dd-c6{background:var(--game-b-pale);color:#04182e}
 .davy-block.matched{outline:4px solid var(--text);outline-offset:2px;animation:davy-pop .3s ease;z-index:1}
-.davy-block.sorted{opacity:.38;filter:saturate(.55);cursor:default;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
 .davy-block.wrong{animation:davy-wiggle .32s ease}
-.davy-block:disabled{cursor:default}
+/* Board blocks are disabled while matched (sorting), but the global
+   button:disabled fade must not wash the board pastel while the
+   header chip stays saturated: that made the matching twin look
+   like the wrong tone. Only already-sorted blocks fade. */
+.davy-block:disabled{opacity:1;filter:none;cursor:default;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25)}
+.davy-block.sorted,.davy-block.sorted:disabled{opacity:.38;filter:saturate(.55);cursor:default;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
 @keyframes davy-pop{0%{transform:scale(1)}45%{transform:scale(1.14) rotate(-2deg)}100%{transform:scale(1.05)}}
 @keyframes davy-wiggle{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}
-.davy-drop-chipblock{flex:none;width:74px;height:74px;border-radius:16px;color:#fff;font-size:2.4rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35)}
-.davy-drop-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.davy-drop-controls .btn{min-height:58px;font-size:1.05rem;font-weight:800;border-radius:16px;border:2px solid transparent;color:#fff}
+.davy-drop-chipblock{flex:none;width:74px;height:74px;border-radius:16px;font-size:2.4rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.davy-drop-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.davy-drop-controls .btn{min-height:58px;font-size:1.05rem;font-weight:800;border-radius:16px;border:2px solid transparent;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .davy-drop-controls .btn:disabled{opacity:.35;cursor:default}
-.davy-drop-controls [data-drop-choice=yes]{background:linear-gradient(150deg,#5fd97a,#1f9d4d)}
-.davy-drop-controls [data-drop-choice=maybe]{background:linear-gradient(150deg,#ffd23f,#e8a400);color:#4a3200}
-.davy-drop-controls [data-drop-choice=notnow]{background:linear-gradient(150deg,#ff7a5c,#d63a2a)}
-.davy-drop-stacks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.davy-drop-stack{min-width:0;border:2px solid var(--border);border-radius:14px;padding:7px 9px;background:color-mix(in srgb,var(--surface) 85%,transparent)}
-.davy-drop-stack.yes{border-color:color-mix(in srgb,#1f9d4d 65%,transparent)}
-.davy-drop-stack.maybe{border-color:color-mix(in srgb,#e8a400 70%,transparent)}
-.davy-drop-stack.notnow{border-color:color-mix(in srgb,#e23e2e 55%,transparent)}
+#davy-drop .davy-drop-controls [data-drop-choice=yes]{background:linear-gradient(150deg,var(--game-g),var(--game-g-deep));color:#ffffff}
+#davy-drop .davy-drop-controls [data-drop-choice=maybe]{background:linear-gradient(150deg,var(--game-b),var(--game-b-deep));color:#ffffff}
+#davy-drop .davy-drop-controls [data-drop-choice=notnow]{background:linear-gradient(150deg,var(--game-r),var(--game-r-deep));color:#ffffff}
+.davy-drop-stacks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.davy-drop-stack{min-width:0;border:2px solid var(--border);border-radius:14px;padding:7px 9px;background:var(--surface);background:color-mix(in srgb,var(--surface) 85%,transparent)}
+.davy-drop-stack.yes{border-color:var(--game-g)}
+.davy-drop-stack.maybe{border-color:var(--game-b)}
+.davy-drop-stack.notnow{border-color:var(--game-r)}
 .davy-drop-stack h5{margin:0 0 5px;font-size:.92rem}
 .davy-drop-pile{display:flex;flex-wrap:wrap;gap:4px;min-height:26px;align-content:flex-start}
-.davy-drop-mini{width:26px;height:26px;border-radius:7px;color:#fff;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.2);animation:davy-pop .25s ease}
+.davy-drop-mini{width:26px;height:26px;border-radius:7px;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.2);animation:davy-pop .25s ease}
 .davy-drop-deco{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .davy-drop-deco .davy-drop-chipblock{width:58px;height:58px;font-size:1.9rem}
-.davy-drop-final{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+.davy-drop-final{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:10px 0}
 .davy-drop-finalist{display:flex;flex-direction:column;gap:10px;align-items:stretch;background:none;border:0;padding:0;cursor:pointer;color:var(--text);font:inherit;text-align:left}
 .davy-drop-finalist .davy-block{min-height:150px;font-size:4rem}
 .davy-drop-finalist strong{font-size:1.15rem;overflow-wrap:anywhere}
@@ -641,9 +686,9 @@ body.davy-drop-open{overflow:hidden}
 /* Davy Battle: underwater sea-creature arena where Davy battles
    random sea creatures representing next items from your lists. */
 body.davy-battle-open{overflow:hidden}
-#davy-battle{position:fixed;inset:8px;z-index:81;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--border);border-radius:20px;padding:14px;background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 84%,#0284c7),var(--surface) 46%,color-mix(in srgb,var(--surface) 86%,#06b6d4));box-shadow:0 0 0 100vmax rgba(0,0,0,.58),var(--shadow)}
+#davy-battle{position:fixed;inset:8px;z-index:81;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--border);border-radius:20px;padding:14px;background:var(--surface);background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 84%,var(--game-b)),var(--surface) 46%,color-mix(in srgb,var(--surface) 86%,var(--game-g)));box-shadow:0 0 0 100vmax rgba(0,0,0,.58),var(--shadow)}
 .davy-battle{display:flex;flex-direction:column;flex:1 0 auto;gap:10px}
-.davy-battle-stage{position:relative;overflow:hidden;border:3px solid #0e4a6f;border-radius:18px;min-height:255px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#38bdf8 0%,#0ea5e9 34%,#0369a1 68%,#d4a359 68%,#b8843b 100%);box-shadow:inset 0 4px 0 rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.25)}
+.davy-battle-stage{position:relative;overflow:hidden;border:3px solid #0a3d91;border-radius:18px;min-height:255px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,var(--game-b) 0%,var(--game-b-deep) 34%,#0a3d91 68%,#d4a359 68%,#b8843b 100%);box-shadow:inset 0 4px 0 rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.25)}
 .davy-battle-bg{position:absolute;inset:0;pointer-events:none;z-index:0}
 .davy-battle-bg svg{width:100%;height:100%;display:block}
 .davy-battle-spectators{position:absolute;left:0;right:0;top:40px;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px;pointer-events:none}
@@ -655,15 +700,15 @@ body.davy-battle-open{overflow:hidden}
 @keyframes db-spec-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes db-spec-cheer{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.08)}}
 .davy-battle-sprite{display:inline-block;background-image:url('battle-creatures-sprites.png');background-size:1000% 1000%;background-repeat:no-repeat;flex:none}
-.davy-battle-hud{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px 0}
-.davy-battle-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(7,35,64,.74);color:#fff;font-size:.82rem;font-weight:800;border:2px solid rgba(186,230,253,.4)}
-.davy-battle-podium{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px;padding:24px 12px 10px;min-height:148px}
+.davy-battle-hud{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 8px;padding:8px 10px 0}
+.davy-battle-pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;max-width:100%;border-radius:999px;background:rgba(7,35,64,.74);color:#fff;font-size:.82rem;font-weight:800;border:2px solid rgba(186,230,253,.4)}
+.davy-battle-podium{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;padding:24px 12px 10px;min-height:148px}
 .davy-battle-fighter{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative}
-.davy-battle-pad{width:98px;height:22px;border-radius:50%;background:linear-gradient(180deg,#f5d08a,#c99546);border:3px solid #38bdf8;box-shadow:0 4px 0 #7c5620,0 0 12px rgba(56,189,248,.35);margin-top:-10px;position:relative;z-index:0}
-.davy-battle-pad.foe{border-color:#2f8cff}
-.davy-battle-pad.foe::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:10px;border-radius:999px;background:radial-gradient(circle,#7db8ff,#1e6fd9 70%,transparent);opacity:.9}
-.davy-battle-davy-img{width:88px;height:88px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 4px 5px rgba(0,30,60,.4));transition:transform .2s ease}
-.davy-battle-foe-sprite{width:96px;height:96px;position:relative;z-index:1;filter:drop-shadow(0 4px 5px rgba(0,30,60,.4));transition:transform .2s ease}
+.davy-battle-pad{width:min(98px,92%);height:22px;border-radius:50%;background:linear-gradient(180deg,var(--game-g-soft),var(--game-g-deep));border:3px solid var(--game-g);box-shadow:0 4px 0 #0d4d2a,0 0 12px rgba(48,209,88,.35);margin-top:-10px;position:relative;z-index:0}
+.davy-battle-pad.foe{background:linear-gradient(180deg,var(--game-b-soft),var(--game-b-deep));border-color:var(--game-b);box-shadow:0 4px 0 #0a3d91,0 0 12px rgba(47,140,255,.35)}
+.davy-battle-pad.foe::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:10px;border-radius:999px;background:radial-gradient(circle,var(--game-b-soft),var(--game-b-deep) 70%,transparent);opacity:.9}
+.davy-battle-davy-img{width:88px;height:88px;max-width:100%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 4px 5px rgba(0,30,60,.4));transition:transform .2s ease}
+.davy-battle-foe-sprite{width:96px;height:96px;max-width:100%;position:relative;z-index:1;filter:drop-shadow(0 4px 5px rgba(0,30,60,.4));transition:transform .2s ease}
 .davy-battle-stage.clash-yes .davy-battle-davy-img{animation:db-lunge-right .45s ease}
 .davy-battle-stage.clash-yes .davy-battle-foe-sprite{animation:db-foe-cheer .45s ease}
 .davy-battle-stage.clash-maybe .davy-battle-davy-img{animation:db-bump-right .45s ease}
@@ -679,34 +724,100 @@ body.davy-battle-open{overflow:hidden}
 @keyframes db-foe-cheer{0%{transform:none}45%{transform:translateY(-16px) scale(1.1) rotate(6deg)}100%{transform:scale(.92)}}
 @keyframes db-davy-hit{0%{transform:none}30%{transform:translateX(-14px) rotate(-12deg)}65%{transform:translateX(6px) rotate(5deg)}100%{transform:none}}
 .davy-battle-status{position:relative;z-index:2;text-align:center;min-height:1.35rem;padding:0 10px;font-weight:800;font-size:.9rem;color:#fff;text-shadow:0 2px 3px rgba(0,25,50,.75)}
-.davy-battle-banner{position:relative;z-index:2;margin:6px 10px 10px;padding:9px 12px;border-radius:12px;background:linear-gradient(180deg,#0c3559,#07223b);border:3px solid #38bdf8;box-shadow:inset 0 1px 0 rgba(186,230,253,.45),0 3px 8px rgba(0,0,0,.35);color:#fff;text-align:center}
+.davy-battle-banner{position:relative;z-index:2;margin:6px 10px 10px;padding:9px 12px;border-radius:12px;background:linear-gradient(180deg,#0c3559,#07223b);border:3px solid var(--game-b);box-shadow:inset 0 1px 0 rgba(214,233,255,.45),0 3px 8px rgba(0,0,0,.35);color:#fff;text-align:center}
 .davy-battle-banner-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .davy-battle-stars{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:linear-gradient(180deg,#f1f5f9,#cbd5e1);color:#0f172a;font-size:.82rem;font-weight:900;letter-spacing:1px;border:2px solid #64748b}
-.davy-battle-charname{font-size:1.25rem;font-weight:900;letter-spacing:.01em;color:#fff}
-.davy-battle-bio{margin-top:4px;padding-top:4px;border-top:1px solid rgba(125,211,252,.35);font-size:.85rem;color:#bae6fd}
-.davy-battle-itemcard{border:2px solid var(--border);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--surface) 90%,transparent);display:flex;flex-direction:column;gap:2px}
+.davy-battle-charname{font-size:1.25rem;font-weight:900;letter-spacing:.01em;color:#fff;overflow-wrap:anywhere;min-width:0}
+.davy-battle-bio{margin-top:4px;padding-top:4px;border-top:1px solid rgba(125,180,255,.35);font-size:.85rem;color:var(--game-b-pale);overflow-wrap:anywhere}
+.davy-battle-itemcard{border:2px solid var(--border);border-radius:14px;padding:10px 12px;background:var(--surface);background:color-mix(in srgb,var(--surface) 90%,transparent);display:flex;flex-direction:column;gap:2px}
 .davy-battle-item-kicker{font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .davy-battle-item-title{font-size:1.3rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .davy-battle-item-meta{font-size:.9rem;color:var(--dim);overflow-wrap:anywhere}
-.davy-battle-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.davy-battle-controls .btn{min-height:58px;font-size:1.05rem;font-weight:800;border-radius:16px;border:2px solid transparent;color:#fff;flex-direction:column;gap:2px;padding:6px 8px;line-height:1.15}
+.davy-battle-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.davy-battle-controls .btn{min-height:58px;font-size:1.05rem;font-weight:800;border-radius:16px;border:2px solid transparent;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex-direction:column;gap:2px;padding:6px 8px;line-height:1.15}
 .davy-battle-controls .btn small{font-size:.72rem;font-weight:600;opacity:.92}
 .davy-battle-controls .btn:disabled{opacity:.45;cursor:default}
-.davy-battle-controls [data-battle-choice=yes]{background:linear-gradient(150deg,#5fd97a,#1f9d4d)}
-.davy-battle-controls [data-battle-choice=maybe]{background:linear-gradient(150deg,#ffd23f,#e8a400);color:#4a3200}
-.davy-battle-controls [data-battle-choice=no]{background:linear-gradient(150deg,#ff7a5c,#d63a2a)}
+#davy-battle .davy-battle-controls [data-battle-choice=yes]{background:linear-gradient(150deg,var(--game-g),var(--game-g-deep));color:#ffffff}
+#davy-battle .davy-battle-controls [data-battle-choice=maybe]{background:linear-gradient(150deg,var(--game-b),var(--game-b-deep));color:#ffffff}
+#davy-battle .davy-battle-controls [data-battle-choice=no]{background:linear-gradient(150deg,var(--game-r),var(--game-r-deep));color:#ffffff}
 .davy-battle-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:10px;margin:6px 0}
-.davy-battle-choicecard{display:flex;flex-direction:column;gap:8px;border:2px solid var(--border);border-radius:16px;padding:10px;background:color-mix(in srgb,var(--surface) 92%,transparent)}
+.davy-battle-choicecard{display:flex;flex-direction:column;gap:8px;border:2px solid var(--border);border-radius:16px;padding:10px;background:var(--surface);background:color-mix(in srgb,var(--surface) 92%,transparent)}
 .davy-battle-choicehead{display:flex;align-items:center;gap:10px}
 .davy-battle-choice-sprite{width:56px;height:56px}
 .davy-battle-choiceinfo{min-width:0;flex:1}
 .davy-battle-choiceinfo strong{display:block;font-size:1rem;overflow-wrap:anywhere}
 .davy-battle-choiceinfo .muted{font-size:.82rem;overflow-wrap:anywhere}
 .davy-battle-choicebtns{display:flex;flex-wrap:wrap;gap:6px}
-.davy-battle-choicebtns .btn{min-height:40px;padding:0 14px;font-size:.88rem;font-weight:700}
+.davy-battle-choicebtns .btn{min-height:44px;padding:0 14px;font-size:.88rem;font-weight:700;flex:1 1 auto}
 .davy-battle-mini-sprite{width:30px;height:30px;vertical-align:middle}
+/* Battle Team collection: creatures Davy recruits by winning battles. */
+body.davy-battle-team-open{overflow:hidden}
+#davy-battle-team{position:fixed;inset:8px;z-index:82;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--border);border-radius:20px;padding:14px;background:var(--surface);background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 86%,var(--game-b)),var(--surface) 46%,color-mix(in srgb,var(--surface) 88%,var(--game-g)));box-shadow:0 0 0 100vmax rgba(0,0,0,.58),var(--shadow);top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));max-width:calc(100% - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#davy-battle-team[hidden]{display:none}
+.davy-team{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:100%}
+.davy-team-progress{height:14px;border-radius:999px;border:2px solid var(--border);overflow:hidden;background:var(--surface-2,var(--surface))}
+.davy-team-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--game-r) 0 30%,var(--game-g) 38% 62%,var(--game-b) 70% 100%)}
+.davy-team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:10px}
+.davy-team-card{position:relative;border:2px solid var(--border);border-radius:16px;padding:12px 8px 10px;background:var(--surface);background:color-mix(in srgb,var(--surface) 92%,transparent);text-align:center;min-width:0}
+.davy-team-card.collected{border-color:var(--game-g)}
+.davy-team-card.locked{opacity:.82}
+.davy-team-sprite{width:76px;height:76px;max-width:100%}
+.davy-team-card.locked .davy-team-sprite{filter:brightness(0);opacity:.32}
+.davy-team-q{position:absolute;top:8px;right:10px;font-size:1.35rem;font-weight:900;color:var(--dim)}
+.davy-team-name{font-weight:900;overflow-wrap:anywhere;margin-top:4px}
+.davy-team-meta{font-size:.82rem;color:var(--dim);overflow-wrap:anywhere}
+.davy-team-award{border:3px solid var(--game-g);border-radius:16px;padding:12px;background:color-mix(in srgb,var(--surface) 88%,var(--game-g));text-align:center}
+.davy-team-award h5{margin:0 0 8px;font-size:1.25rem}
+.davy-team-award-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.davy-team-award-item{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:92px}
+.davy-team-award-sprite{width:72px;height:72px}
+@media (max-width:430px){#davy-battle-team{padding:10px;border-radius:16px}.davy-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.davy-team-sprite{width:64px;height:64px}}
+@media (prefers-reduced-motion:reduce){.davy-team-card{transition:none;animation:none}}
 @media (min-width:700px){#davy-battle{inset:16px;padding:22px}.davy-battle-stage{min-height:280px}.davy-battle-davy-img{width:104px;height:104px}.davy-battle-foe-sprite{width:112px;height:112px}.davy-battle-spec{width:46px;height:46px}.davy-battle-spec:nth-child(2){width:40px;height:40px}}
 @media (prefers-reduced-motion:reduce){.davy-battle-davy-img,.davy-battle-foe-sprite,.davy-battle-spec{transition:none;animation:none !important}}
+/* Davy games phone fit: safe areas (iPhone notch/home bar), dynamic
+   viewport height with vh fallback, no horizontal overflow at
+   320-430px, 44px touch targets. Overlays scroll internally on
+   short screens instead of clipping controls. */
+#davy-drop,#davy-battle{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));max-width:calc(100% - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.davy-drop,.davy-battle{min-width:0;max-width:100%}
+.davy-drop-top h4,.davy-battle-item-title,.davy-drop-head-title{overflow-wrap:anywhere}
+@media (max-width:430px){
+#davy-drop,#davy-battle{padding:10px;border-radius:16px}
+.davy-drop-head{gap:9px;padding:9px}.davy-drop-head .davy-drop-chipblock{width:56px;height:56px;font-size:1.9rem}
+.davy-drop-head-title{font-size:1.2rem}.davy-drop-board{min-height:204px;gap:8px;grid-auto-rows:minmax(64px,1fr)}
+.davy-block{min-height:64px;border-radius:14px}
+.davy-drop-controls,.davy-battle-controls{gap:8px}
+.davy-drop-controls .btn,.davy-battle-controls .btn{min-height:54px;font-size:.98rem;padding:6px 4px}
+.davy-drop-stacks{gap:6px}.davy-drop-stack{padding:6px 7px}
+.davy-drop-final{gap:8px}.davy-drop-finalist .davy-block{min-height:118px;font-size:3rem}
+.davy-drop-hero .davy-drop-chipblock{width:96px;height:96px;font-size:3.2rem}
+.davy-drop-deco .davy-drop-chipblock{width:48px;height:48px;font-size:1.6rem}
+.davy-battle-stage{min-height:232px}.davy-battle-spectators{top:36px;padding:0 6px}
+.davy-battle-spec{width:32px;height:32px}.davy-battle-spec:nth-child(2){width:28px;height:28px}.davy-battle-spec:nth-child(3){width:30px;height:30px}
+.davy-battle-podium{min-height:128px;padding:18px 8px 8px}
+.davy-battle-davy-img{width:72px;height:72px}.davy-battle-foe-sprite{width:80px;height:80px}
+.davy-battle-banner{margin:6px 8px 8px;padding:8px 9px}.davy-battle-charname{font-size:1.1rem}
+.davy-battle-item-title{font-size:1.15rem}.davy-battle-roster{grid-template-columns:minmax(0,1fr)}
+.davy-battle-pill{font-size:.76rem;padding:3px 8px}
+}
+@media (max-width:360px){
+.davy-drop-board{min-height:186px;grid-auto-rows:minmax(58px,1fr)}.davy-block{min-height:58px}
+.davy-drop-controls .btn,.davy-battle-controls .btn{font-size:.92rem}
+.davy-drop-stack h5{font-size:.82rem}.davy-battle-davy-img{width:64px;height:64px}
+.davy-battle-foe-sprite{width:72px;height:72px}.davy-battle-spec{width:28px;height:28px}
+.davy-battle-spec:nth-child(2){width:24px;height:24px}.davy-battle-spec:nth-child(3){width:26px;height:26px}
+.davy-drop-top h4{font-size:1.02rem}.davy-drop-progress{font-size:.85rem}
+}
+@media (max-height:500px){
+#davy-drop,#davy-battle{padding:10px}
+.davy-drop-board{min-height:168px;grid-auto-rows:minmax(54px,1fr)}.davy-block{min-height:54px}
+.davy-drop-finalist .davy-block{min-height:96px}
+.davy-battle-stage{min-height:196px}.davy-battle-podium{min-height:104px;padding-top:10px}
+.davy-battle-davy-img{width:60px;height:60px}.davy-battle-foe-sprite{width:68px;height:68px}
+.davy-battle-spectators{top:30px}.davy-battle-spec{width:26px;height:26px}
+.davy-battle-spec:nth-child(2),.davy-battle-spec:nth-child(3){width:22px;height:22px}
+}
 .profile-subtile .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;margin-right:0}
 :root[data-theme='dark'] .profile-subtile{border:1px solid var(--md-outline-variant);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 :root[data-theme='dark'] .rgb-r{--score-ink:#ff6961}
@@ -753,19 +864,6 @@ body.davy-battle-open{overflow:hidden}
 :root[data-theme='dark'] .davy-level-up-card{border-color:var(--md-success);background:linear-gradient(160deg,#0a2e18,var(--md-surface-container-high) 55%,var(--md-secondary-container));color:var(--md-on-surface)}
 :root[data-theme='dark'] #davy-drop{border-color:var(--md-outline-variant);background:linear-gradient(165deg,var(--md-secondary-container),var(--md-surface-container-low) 45%,var(--md-primary-container));box-shadow:0 0 0 100vmax rgba(0,0,0,.80),var(--shadow)}
 :root[data-theme='dark'] .davy-drop-head,:root[data-theme='dark'] .davy-drop-stack{background:var(--md-surface-container);border-color:var(--md-outline-variant)}
-:root[data-theme='dark'] .dd-c0{background:linear-gradient(150deg,#ff8a80,#d63a2a);color:#2b0605}
-:root[data-theme='dark'] .dd-c1{background:linear-gradient(150deg,#ff453a,#8f1d14);color:#ffffff}
-:root[data-theme='dark'] .dd-c2{background:linear-gradient(150deg,#7ee2a0,#1f9d4d);color:#04150a}
-:root[data-theme='dark'] .dd-c3{background:linear-gradient(150deg,#30d158,#146c2e);color:#ffffff}
-:root[data-theme='dark'] .dd-c4{background:linear-gradient(150deg,#7db4ff,#1e6fd9);color:#04182e}
-:root[data-theme='dark'] .dd-c5{background:linear-gradient(150deg,#2f8cff,#0a3d91);color:#ffffff}
-:root[data-theme='dark'] .dd-c6{background:linear-gradient(150deg,#d6e9ff,#7db4ff);color:#04182e}
-:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=yes]{background:#157347;color:#ffffff}
-:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=maybe]{background:var(--md-primary);color:var(--md-on-primary)}
-:root[data-theme='dark'] .davy-drop-controls [data-drop-choice=notnow]{background:#d63a2a;color:#ffffff}
-:root[data-theme='dark'] .davy-drop-stack.yes{border-color:var(--md-success)}
-:root[data-theme='dark'] .davy-drop-stack.maybe{border-color:var(--md-primary)}
-:root[data-theme='dark'] .davy-drop-stack.notnow{border-color:var(--rgb-r)}
 :root[data-theme='dark'] #viewing-banner{background:var(--md-tertiary-container)!important;border-color:var(--md-tertiary)!important;color:var(--md-on-tertiary-container)}
 :root[data-theme='dark'] #confirm-yes{background:var(--md-error-container)!important;border-color:var(--md-error)!important;color:var(--md-on-error-container)!important}
 :root[data-theme='dark'] label:has(#rgb-r)>span{background:#ff453a!important}
@@ -814,7 +912,7 @@ body.davy-battle-open{overflow:hidden}
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.14 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.15 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -921,7 +1019,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
       <details class="setsec" id="settings-appearance">
         <summary><span class="sum-title"><span class="ms" aria-hidden="true">contrast</span> Appearance</span></summary>
         <p><button class="btn" id="theme-toggle" type="button" aria-pressed="false"><span class="ms" aria-hidden="true">dark_mode</span> Dark mode</button></p>
-<p><label class="chk"><input type="checkbox" id="pref-freeze-header"> Freeze table headers</label><div aria-label="RGB theme"><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff3b30"></span> Red <input id="rgb-r" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#ff3b30"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#34c759"></span> Green <input id="rgb-g" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#34c759"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0a84ff"></span> Blue <input id="rgb-b" type="range" min="0" max="100" value="34" style="flex:1;accent-color:#0a84ff"></label></div></p>
+<p><label class="chk"><input type="checkbox" id="pref-freeze-header"> Freeze table headers</label><div aria-label="RGB theme"><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff453a"></span> Red <input id="rgb-r" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#ff453a"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#30d158"></span> Green <input id="rgb-g" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#30d158"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#2f8cff"></span> Blue <input id="rgb-b" type="range" min="0" max="100" value="34" style="flex:1;accent-color:#2f8cff"></label></div></p>
         <div class="mascot-box" id="mascot-controls">
           <div class="mascot-head">
             <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Baby Davy" title="Tap Davy to preview"><img class="sk-img" src="baby_davy.png" alt="Baby Davy"></button>
@@ -1108,12 +1206,12 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <div class="my-catalogs-body" id="my-catalogs-body">
     <section class="catalog-subtile" aria-label="Choose a catalog">
   <nav class="tabs" id="tabs" aria-label="Topic catalog"></nav>
-  <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" style="font-size:12px;padding:0 12px;min-height:40px;border-radius:9999px;white-space:nowrap" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show All</button><select id="tabs-sort" aria-label="Sort lists" style="border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="default">Sort</option><option value="az">A-Z</option><option value="za">Z-A</option><option value="most">High to Low</option><option value="least">Low to High</option></select><select id="domains-btn" aria-label="Domains" style="max-width:110px;border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="all">Catalogs</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
+  <div class="muted" style="margin:4px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn" id="tabs-expand" type="button" style="font-size:12px;padding:0 12px;min-height:40px;border-radius:9999px;white-space:nowrap" aria-expanded="false"><span class="ms" aria-hidden="true">expand_more</span> Show All</button><span class="sortwrap"><button class="btn iconbtn" id="tabs-sort" type="button" data-active="false" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-sort-menu" aria-label="Sort lists" title="Sort lists"><span class="ms" aria-hidden="true">sort</span></button><span class="sortmenu" id="tabs-sort-menu" role="menu" aria-label="Sort lists" hidden><button type="button" role="menuitemradio" aria-checked="true" data-sort="default"><span class="ms" aria-hidden="true">check</span>Default</button><button type="button" role="menuitemradio" aria-checked="false" data-sort="az"><span class="ms" aria-hidden="true">check</span>A-Z</button><button type="button" role="menuitemradio" aria-checked="false" data-sort="za"><span class="ms" aria-hidden="true">check</span>Z-A</button><button type="button" role="menuitemradio" aria-checked="false" data-sort="most"><span class="ms" aria-hidden="true">check</span>High to Low</button><button type="button" role="menuitemradio" aria-checked="false" data-sort="least"><span class="ms" aria-hidden="true">check</span>Low to High</button></span></span><select id="domains-btn" aria-label="Domains" style="max-width:110px;border-radius:9999px;min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap;font-weight:500"><option value="all">Catalogs</option></select><span><span id="tabs-position"></span> Add more lists in Settings</span></div>
     </section>
     <section class="catalog-subtile" aria-label="Selected catalog">
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true"><span class="ms" aria-hidden="true">checklist</span> Items</button>
-    <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false"><span class="ms" aria-hidden="true">bar_chart</span> Stats</button>
+    <button class="btn iconbtn" id="mode-stats" type="button" role="tab" aria-selected="false" aria-label="Stats" title="Stats"><span class="ms" aria-hidden="true">bar_chart</span></button>
     <button class="btn iconbtn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel" aria-label="Share" title="Share"><span class="ms" aria-hidden="true">share</span></button>
     <button class="btn iconbtn" id="more-open" type="button" aria-label="More options" title="More"><span class="ms" aria-hidden="true">more_vert</span></button>
   </div>
@@ -1121,11 +1219,11 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </section>
     <section class="catalog-subtile" aria-label="Find items">
   <div class="controls" id="controls">
-    <select id="filter" aria-label="Filter items">
+    <span class="filterwrap" id="filter-wrap" data-active="false" title="Filter"><span class="ms" aria-hidden="true">filter_alt</span><select id="filter" aria-label="Filter items" title="Filter">
       <option value="all">All</option>
       <option value="todo">Todo</option>
       <option value="done">Done</option>
-    </select>
+    </select></span>
     <input type="search" id="search" placeholder="Search…" aria-label="Search titles">
     <span class="seg" role="group" aria-label="List view"><button class="btn" id="view-simple" type="button" aria-pressed="true">Basic</button><button class="btn" id="view-advanced" type="button" aria-pressed="false">Advanced</button></span>
     <button class="btn" id="details-toggle" type="button" aria-pressed="false" title="Toggle Date 1st Complete, Date Last Complete, and Times Complete">Dates</button>
@@ -1248,7 +1346,7 @@ try{var _cl=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]'
 try{if((location.hash||'').indexOf('#add-list=')===0){var _u=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(10)))));var _l=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');if(!_l.some(function(x){return x.id===_u.id})){_l.push(_u);localStorage.setItem('progression-custom-lists-v1',JSON.stringify(_l));applyCustomList(_u)}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
 var universes=DATA.universes||[];
 var currentDomain='all';
-var current=universes.some(function(u){return u.id==='star-wars'})?'star-wars':(universes.length?universes[0].id:null); /* new users start on Star Wars */
+var current=null; /* no catalog selected until the user has lists; render picks the first visible one */
 function domainName(id){var d=domains.filter(function(x){return x.id===id})[0];return d?d.name:id}
 function inDomain(u){return currentDomain==='all'||(u.domains||[]).indexOf(currentDomain)!==-1}
 function visibleUniverses(){return universes.filter(function(u){return inDomain(u)&&(typeof prefs==='undefined'||!prefs.enabledCatalogs||prefs.enabledCatalogs.indexOf(u.id)!==-1)&&(showEmptyLists()||catalogEntryCount(u)>0)})}
@@ -1420,6 +1518,7 @@ function davyNextPreviewVersion(level){
 }
 function davyImgSrc(){return DAVY_VERSIONS[davyVersion()].src}
 function davyImgLabel(){return DAVY_VERSIONS[davyVersion()].label}
+function davySectionIsOpen(p,id){return !!(p&&p.davySections&&p.davySections[id]===true)}
 function davyThemeName(id){var v=DAVY_VERSIONS[id]||DAVY_VERSIONS[davyVersion()];return v.theme}
 function davyCostumeButtonsHtml(level){
   var cur=davyVersion(level);
@@ -1534,7 +1633,7 @@ function celebrateDavyLevelUp(info){
   wrap.id='davy-level-up';
   var confetti='';
   if(animationsOn&&!reducedMotion){
-    var colors=(typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark')?['#ff453a','#30d158','#2f8cff','#ff6961','#4ade80','#4d9fff']:['#e23e2e','#f07d18','#e8a400','#1f9d4d','#1479c9','#7c3aed','#e5488c'];
+    var colors=['#ff453a','#30d158','#2f8cff','#ff8a80','#7ee2a0','#7db4ff'];
     for(var i=0;i<90;i++){
       confetti+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--c:'+colors[i%colors.length]
         +';--delay:'+(Math.random()*0.7).toFixed(2)+'s;--dur:'+(2.4+Math.random()*1.6).toFixed(2)
@@ -1608,7 +1707,8 @@ function davyDropPool(opts){
         if(time.cats&&time.cats.indexOf(cat)===-1)return;
         if(Number(snoozed[next.k])>now)return;
         var stat=davyStatForCategory(cat);
-        var weight=10+(done>0?6:0)+(opts.weakestStat&&stat===opts.weakestStat?7:0)
+        var weight=opts.battle?10+(done>0?2:0)-depthIdx-Math.min(6,(Number(down[next.k])||0)*2)
+          :10+(done>0?6:0)+(opts.weakestStat&&stat===opts.weakestStat?7:0)
           +Math.round(done/entries.length*4)-Math.min(8,(Number(down[next.k])||0)*3)-depthIdx*2;
         var cand={key:next.k,catalogId:u.id,catalog:u.name,dimId:next.e._dimId||dim.id,dim:dim.name,
           title:next.e.title,year:next.e.year||'',category:cat,stat:stat,weight:Math.max(1,weight),
@@ -1620,7 +1720,7 @@ function davyDropPool(opts){
   });
   /* A few wildcards keep it surprising; started lists do the deciding. */
   var pool=started.slice();
-  var wildTake=Math.min(wild.length,Math.max(1,Math.ceil(limit/4)));
+  var wildTake=Math.min(wild.length,Math.max(1,Math.ceil(limit/(opts.battle?2:4))));
   var wildCopy=wild.slice();
   for(var w=0;w<wildTake&&wildCopy.length;w++){
     pool.push(wildCopy.splice(Math.floor(rand()*wildCopy.length),1)[0]);
@@ -1701,17 +1801,239 @@ function davyBattleOutcome(stacks){
 /* Draw one battle's challengers: shuffle the wider candidate pool,
    prefer items that were not in the previous battle, and only reuse
    previous items when the pool is too small to fill the roster. */
+var DAVY_BATTLE_RECENT_KEY='progression-davy-battle-recent-v1';
+var DAVY_BATTLE_RECENT_MAX=100;
+function davyBattleRecentKeys(){
+  try{var v=JSON.parse(localStorage.getItem(DAVY_BATTLE_RECENT_KEY)||'[]');
+    return Array.isArray(v)?v.filter(function(k){return typeof k==='string'}).slice(-DAVY_BATTLE_RECENT_MAX):[]}
+  catch(e){return[]}
+}
+function davyBattleRememberKeys(keys){
+  var merged=davyBattleRecentKeys().concat(keys||[]);
+  var seen={},out=[];
+  for(var i=merged.length-1;i>=0;i--){if(!seen[merged[i]]){seen[merged[i]]=1;out.unshift(merged[i])}}
+  out=out.slice(-DAVY_BATTLE_RECENT_MAX);
+  try{localStorage.setItem(DAVY_BATTLE_RECENT_KEY,JSON.stringify(out))}catch(e){}
+  return out;
+}
 var lastDavyBattleKeys=[];
+/* Battle selection: near-uniform across ALL unchecked items in enabled
+   catalogs (not just the next few per dimension, which made the same
+   small slice cycle). Stratified by catalog: catalogs are shuffled and
+   dealt round-robin, one random item per catalog per round, so a huge
+   catalog cannot dominate and one battle spans many lists. The last
+   ~100 battle items (persisted, shared with 3D) are excluded first;
+   repeats only fill in, oldest-seen first, when fresh items run out.
+   No started/weakest/depth weighting. Davy Drop keeps its own pool. */
+function davyBattlePool(opts){
+  opts=opts||{};
+  var lists=opts.universes||[],prog=opts.progress||{},enabled=opts.enabled||null;
+  var hidden=opts.hiddenDimensions||{},snoozed=opts.snoozed||{};
+  var now=Number(opts.now)||Date.now(),limit=Math.max(1,Number(opts.limit)||8);
+  var rand=typeof opts.random==='function'?opts.random:Math.random;
+  var time=DAVY_DROP_TIME[opts.timeFilter]||DAVY_DROP_TIME.any;
+  var recentRank={};(opts.recent||[]).forEach(function(k,i){recentRank[k]=i+1});
+  var byCatalog={},catalogOrder=[],seenKey={};
+  lists.forEach(function(u){
+    if(enabled&&enabled.indexOf(u.id)===-1)return;
+    (u.dimensions||[]).forEach(function(dim){
+      if(hidden[u.id+'/'+dim.id])return;
+      var entries=(dim.entries||[]).slice().sort(function(a,b){return (a.order||0)-(b.order||0)});
+      var done=0,nextKey=null;
+      entries.forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k])done++;else if(!nextKey)nextKey=k;
+      });
+      entries.forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k]||seenKey[k])return;
+        var cat=scoreCategory(dim,e);
+        if(time.cats&&time.cats.indexOf(cat)===-1)return;
+        if(Number(snoozed[k])>now)return;
+        seenKey[k]=1;
+        if(!byCatalog[u.id]){byCatalog[u.id]=[];catalogOrder.push(u.id)}
+        byCatalog[u.id].push({key:k,catalogId:u.id,catalog:u.name,dimId:e._dimId||dim.id,dim:dim.name,
+          title:e.title,year:e.year||'',category:cat,stat:davyStatForCategory(cat),
+          weight:k===nextKey?14:10,wildcard:done===0,
+          reason:(k===nextKey?'Next in ':'From ')+u.name+' - '+dim.name});
+      });
+    });
+  });
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(rand()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  var freshByCat={},repeats=[];
+  catalogOrder.forEach(function(id){
+    freshByCat[id]=shuffle(byCatalog[id].filter(function(c){return !recentRank[c.key]}));
+    byCatalog[id].forEach(function(c){if(recentRank[c.key])repeats.push(c)});
+  });
+  repeats.sort(function(a,b){return recentRank[a.key]-recentRank[b.key]});
+  var out=[],round=0;
+  while(out.length<limit){
+    var cats=shuffle(catalogOrder.filter(function(id){return freshByCat[id].length>round}));
+    if(!cats.length)break;
+    for(var i=0;i<cats.length&&out.length<limit;i++)out.push(freshByCat[cats[i]][round]);
+    round++;
+  }
+  for(var r=0;out.length<limit&&r<repeats.length;r++)out.push(repeats[r]);
+  return shuffle(out);
+}
 function davyBattleDraw(candidates,limit,prevKeys,rand){
   var r=typeof rand==='function'?rand:Math.random;
-  var prev={};(prevKeys||[]).forEach(function(k){prev[k]=1});
+  var prev={};(prevKeys||[]).forEach(function(k,i){prev[k]=i+1});
   var shuffled=(candidates||[]).slice();
   for(var i=shuffled.length-1;i>0;i--){
     var j=Math.floor(r()*(i+1)),tmp=shuffled[i];shuffled[i]=shuffled[j];shuffled[j]=tmp;
   }
   var fresh=shuffled.filter(function(c){return !prev[c.key]});
-  var repeats=shuffled.filter(function(c){return prev[c.key]});
+  /* Repeats only when fresh run out, oldest-seen first. */
+  var repeats=shuffled.filter(function(c){return prev[c.key]})
+    .sort(function(a,b){return prev[a.key]-prev[b.key]});
   return fresh.concat(repeats).slice(0,Math.max(1,Number(limit)||8));
+}
+/* ---- Battle Team: win a battle, recruit the defeated creatures ----
+   Collection lives in prefs.battleTeam (private-synced, per account):
+   {speciesId:{count,firstWonAt,lastWonAt,cell}}. Each distinct species
+   defeated in a winning battle is recruited once; winning it again
+   levels that teammate up (count = level). Davy Battle 3D is a separate
+   page, so it writes increments to a pending localStorage key and the
+   main app absorbs them into prefs on next render. */
+var DAVY_BATTLE_TEAM_PENDING_KEY='progression-davy-battle-team-pending-v1';
+function normalizeBattleTeam(raw){
+  var out={};
+  if(!raw||typeof raw!=='object')return out;
+  DAVY_BATTLE_SPECIES.forEach(function(sp){
+    var e=raw[sp.id];if(!e||typeof e!=='object')return;
+    var count=Math.max(0,Math.floor(Number(e.count)||0));
+    if(!count)return;
+    out[sp.id]={count:count,
+      firstWonAt:typeof e.firstWonAt==='string'?e.firstWonAt:'',
+      lastWonAt:typeof e.lastWonAt==='string'?e.lastWonAt:'',
+      cell:Math.max(0,Math.min(99,Math.floor(Number(e.cell)||0)))};
+  });
+  return out;
+}
+function mergeBattleTeam(a,b){
+  /* Sync merge: union of species, max count, earliest first win,
+     latest last win. Never loses a teammate to a stale device. */
+  var left=normalizeBattleTeam(a),right=normalizeBattleTeam(b),out={};
+  DAVY_BATTLE_SPECIES.forEach(function(sp){
+    var x=left[sp.id],y=right[sp.id];
+    if(!x&&!y)return;
+    if(!x){out[sp.id]=y;return}
+    if(!y){out[sp.id]=x;return}
+    var first=[x.firstWonAt,y.firstWonAt].filter(Boolean).sort()[0]||'';
+    var last=[x.lastWonAt,y.lastWonAt].filter(Boolean).sort().slice(-1)[0]||'';
+    out[sp.id]={count:Math.max(x.count,y.count),firstWonAt:first,lastWonAt:last,
+      cell:(y.lastWonAt>x.lastWonAt?y:x).cell};
+  });
+  return out;
+}
+function battleTeamCollectedCount(team){return Object.keys(normalizeBattleTeam(team)).length}
+function battleTeamSpeciesCell(speciesIdx){
+  for(var cell=0;cell<100;cell++){
+    if((cell+Math.floor(cell/20)*3)%20===speciesIdx)return cell;
+  }
+  return 0;
+}
+function davyBattleTeamAwards(team,outcome,stacks,nowIso){
+  /* Only a win recruits, and only the Yes (defeated) challengers.
+     Tie/defeat recruit nobody. Returns {team,awards} without mutating
+     the input team. */
+  var next=normalizeBattleTeam(team),awards=[];
+  if(!outcome||outcome.result!=='win')return {team:next,awards:awards};
+  var now=nowIso||new Date().toISOString(),seen={};
+  ((stacks&&stacks.yes)||[]).forEach(function(c){
+    var ch=c&&c.character;if(!ch||!ch.species||seen[ch.species])return;
+    var sp=DAVY_BATTLE_SPECIES.filter(function(x){return x.id===ch.species})[0];
+    if(!sp)return;
+    seen[ch.species]=1;
+    var prev=next[sp.id];
+    var entry={count:(prev?prev.count:0)+1,
+      firstWonAt:(prev&&prev.firstWonAt)||now,lastWonAt:now,
+      cell:typeof ch.cell==='number'?ch.cell:(prev?prev.cell:battleTeamSpeciesCell(DAVY_BATTLE_SPECIES.indexOf(sp)))};
+    next[sp.id]=entry;
+    awards.push({species:sp.id,name:sp.name,cell:entry.cell,count:entry.count,isNew:!prev});
+  });
+  return {team:next,awards:awards};
+}
+function absorbPendingBattleTeam(){
+  /* 3D page pending increments -> prefs.battleTeam (additive, then the
+     pending key is cleared so a reload cannot double-count). */
+  if(typeof prefs==='undefined'||!prefs)return false;
+  var pending=null;
+  try{
+    if(typeof localStorage==='undefined'||!localStorage.getItem)return false;
+    pending=JSON.parse(localStorage.getItem(DAVY_BATTLE_TEAM_PENDING_KEY)||'null');
+  }catch(e){return false}
+  if(!pending||typeof pending!=='object'||!Object.keys(pending).length)return false;
+  var team=normalizeBattleTeam(prefs.battleTeam),changed=false;
+  DAVY_BATTLE_SPECIES.forEach(function(sp){
+    var e=pending[sp.id];if(!e||typeof e!=='object')return;
+    var add=Math.max(0,Math.floor(Number(e.count)||0));if(!add)return;
+    var prev=team[sp.id];
+    team[sp.id]={count:(prev?prev.count:0)+add,
+      firstWonAt:[prev&&prev.firstWonAt,e.firstWonAt].filter(function(x){return typeof x==='string'&&x}).sort()[0]||'',
+      lastWonAt:[prev&&prev.lastWonAt,e.lastWonAt].filter(function(x){return typeof x==='string'&&x}).sort().slice(-1)[0]||'',
+      cell:Math.max(0,Math.min(99,Math.floor(Number(e.cell)||0)))};
+    changed=true;
+  });
+  try{localStorage.removeItem(DAVY_BATTLE_TEAM_PENDING_KEY)}catch(e){}
+  if(!changed)return false;
+  prefs.battleTeam=team;
+  if(typeof savePrefs==='function')savePrefs();
+  if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+  return true;
+}
+function battleTeamDateLabel(iso){
+  if(!iso)return '';
+  var d=new Date(iso);
+  if(isNaN(d.getTime()))return '';
+  try{return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}
+  catch(e){return String(iso).slice(0,10)}
+}
+function battleTeamAwardHtml(awards){
+  if(!awards||!awards.length)return '';
+  var anyNew=awards.some(function(a){return a.isNew});
+  var title=anyNew?(awards.filter(function(a){return a.isNew}).length>1?'New teammates won!':'New teammate won!')
+    :(awards.length>1?'Teammates leveled up!':'Teammate leveled up!');
+  return '<section class="davy-team-award" aria-label="'+esc(title)+'"><h5>'+esc(title)+'</h5>'
+    +'<div class="davy-team-award-row">'+awards.map(function(a){
+      var ch={cell:a.cell,col:a.cell%10,row:Math.floor(a.cell/10),name:a.name};
+      return '<div class="davy-team-award-item">'+davyBattleSpriteHtml(ch,'davy-team-award-sprite',a.name)
+        +'<strong>'+esc(a.name)+'</strong><span class="muted">'
+        +(a.isNew?'Joined the Battle Team!':'Teammate leveled up!')
+        +' Level '+a.count+' \u00b7 won x'+a.count+'</span></div>';
+    }).join('')+'</div>'
+    +'<p class="muted">See them in Davy companion &gt; Battle Team.</p></section>';
+}
+function battleTeamHtml(team){
+  var norm=normalizeBattleTeam(team);
+  var collected=battleTeamCollectedCount(norm),total=DAVY_BATTLE_SPECIES.length;
+  var pct=total?Math.round(collected/total*100):0;
+  var cards=DAVY_BATTLE_SPECIES.map(function(sp,i){
+    var e=norm[sp.id];
+    if(e){
+      var ch={cell:e.cell,col:e.cell%10,row:Math.floor(e.cell/10),name:sp.name};
+      var first=battleTeamDateLabel(e.firstWonAt);
+      return '<article class="davy-team-card collected" aria-label="'+esc(sp.name)+', Battle Team teammate, Level '+e.count+'">'
+        +davyBattleSpriteHtml(ch,'davy-team-sprite',sp.name)
+        +'<div class="davy-team-name">'+esc(sp.name)+'</div>'
+        +'<div class="davy-team-meta">Level '+e.count+' \u00b7 won x'+e.count
+        +(first?'<br>First won '+esc(first):'')+'<br>'+esc(sp.bio)+'</div></article>';
+    }
+    var cell=battleTeamSpeciesCell(i);
+    var locked={cell:cell,col:cell%10,row:Math.floor(cell/10),name:'Unknown teammate'};
+    return '<article class="davy-team-card locked" aria-label="Unknown Battle Team teammate, not recruited yet">'
+      +'<span class="davy-team-q" aria-hidden="true">?</span>'
+      +davyBattleSpriteHtml(locked,'davy-team-sprite','Unknown teammate')
+      +'<div class="davy-team-name">???</div>'
+      +'<div class="davy-team-meta">Not recruited yet<br>Win a battle against this creature to recruit it.</div></article>';
+  }).join('');
+  return '<div class="davy-team">'
+    +'<p><strong>Battle Team '+collected+'/'+total+'</strong> \u00b7 '
+    +(collected?'Davy recruits every distinct creature he defeats in a winning battle. Win one again to level that teammate up.'
+      :'No teammates yet. Win a Davy Battle and every distinct creature Davy defeats joins the Battle Team.')
+    +'</p><div class="davy-team-progress" role="progressbar" aria-label="Battle Team collected" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+collected+'"><i style="width:'+pct+'%"></i></div>'
+    +'<div class="davy-team-grid">'+cards+'</div></div>';
 }
 function davyBattleSpriteHtml(ch,cls,title){
   if(!ch)return '';
@@ -1736,18 +2058,18 @@ function davyBattleSeaSvg(confettiOn){
     +'<polygon points="280,0 345,0 375,165 305,165" fill="#e0f2fe"/>'
     +'</g>'
     /* Water surface ripples at top */
-    +'<path d="M0 14 Q25 6 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 L400 0 L0 0 Z" fill="#7dd3fc" opacity=".55"/>'
+    +'<path d="M0 14 Q25 6 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 L400 0 L0 0 Z" fill="#7db4ff" opacity=".55"/>'
     /* Distant underwater reef hills */
     +'<path d="M0 150 Q65 112 135 142 T275 136 T400 148 L400 165 L0 165 Z" fill="#0c4a6e" opacity=".55"/>'
     /* Swaying kelp & coral */
-    +'<path d="M22 158 Q12 128 24 102 Q34 82 22 64" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>'
-    +'<path d="M40 160 Q50 134 38 110 Q28 92 40 76" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>'
-    +'<path d="M362 158 Q372 128 360 100 Q350 82 362 66" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>'
-    +'<path d="M380 160 Q370 134 382 112" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>'
+    +'<path d="M22 158 Q12 128 24 102 Q34 82 22 64" fill="none" stroke="#30d158" stroke-width="7" stroke-linecap="round"/>'
+    +'<path d="M40 160 Q50 134 38 110 Q28 92 40 76" fill="none" stroke="#7ee2a0" stroke-width="6" stroke-linecap="round"/>'
+    +'<path d="M362 158 Q372 128 360 100 Q350 82 362 66" fill="none" stroke="#30d158" stroke-width="7" stroke-linecap="round"/>'
+    +'<path d="M380 160 Q370 134 382 112" fill="none" stroke="#7ee2a0" stroke-width="6" stroke-linecap="round"/>'
     /* Coral clusters */
-    +'<path d="M74 156 L74 128 M74 142 L64 132 M74 138 L84 128" stroke="#fb7185" stroke-width="7" stroke-linecap="round"/>'
-    +'<path d="M322 156 L322 126 M322 140 L311 130 M322 136 L333 128" stroke="#f472b6" stroke-width="7" stroke-linecap="round"/>'
-    +'<circle cx="195" cy="154" r="10" fill="#fb923c" opacity=".85"/><circle cx="208" cy="156" r="7" fill="#facc15" opacity=".85"/>'
+    +'<path d="M74 156 L74 128 M74 142 L64 132 M74 138 L84 128" stroke="#ff8a80" stroke-width="7" stroke-linecap="round"/>'
+    +'<path d="M322 156 L322 126 M322 140 L311 130 M322 136 L333 128" stroke="#ff453a" stroke-width="7" stroke-linecap="round"/>'
+    +'<circle cx="195" cy="154" r="10" fill="#ff8a80" opacity=".85"/><circle cx="208" cy="156" r="7" fill="#d6e9ff" opacity=".85"/>'
     /* Sandy seabed wave */
     +'<path d="M0 152 Q100 142 200 152 T400 150 L400 220 L0 220 Z" fill="#d4a359"/>'
     +'<path d="M0 160 Q110 152 210 162 T400 158 L400 220 L0 220 Z" fill="#c28e42" opacity=".7"/>'
@@ -1757,7 +2079,7 @@ function davyBattleSeaSvg(confettiOn){
     +'<circle cx="268" cy="44" r="5"/><circle cx="280" cy="28" r="3"/><circle cx="342" cy="52" r="4"/>'
     +'</g>'
     /* Celebratory sea confetti & extra bubbles on win */
-    +(confettiOn?'<g opacity=".92"><rect x="44" y="18" width="9" height="9" fill="#f43f5e" transform="rotate(20 48 22)"/><rect x="122" y="26" width="8" height="8" fill="#facc15" transform="rotate(-15 126 30)"/><rect x="210" y="14" width="9" height="9" fill="#4ade80" transform="rotate(35 214 18)"/><rect x="292" y="24" width="8" height="8" fill="#f472b6" transform="rotate(15 296 28)"/><rect x="352" y="18" width="9" height="9" fill="#a855f7" transform="rotate(-25 356 22)"/><circle cx="172" cy="38" r="5" fill="#e0f2fe"/><circle cx="246" cy="42" r="4" fill="#e0f2fe"/></g>':'')
+    +(confettiOn?'<g opacity=".92"><rect x="44" y="18" width="9" height="9" fill="#ff453a" transform="rotate(20 48 22)"/><rect x="122" y="26" width="8" height="8" fill="#2f8cff" transform="rotate(-15 126 30)"/><rect x="210" y="14" width="9" height="9" fill="#30d158" transform="rotate(35 214 18)"/><rect x="292" y="24" width="8" height="8" fill="#ff8a80" transform="rotate(15 296 28)"/><rect x="352" y="18" width="9" height="9" fill="#7db4ff" transform="rotate(-25 356 22)"/><circle cx="172" cy="38" r="5" fill="#e0f2fe"/><circle cx="246" cy="42" r="4" fill="#e0f2fe"/></g>':'')
     +'</svg>';
 }
 function shortScoreListName(name,catName){
@@ -1967,7 +2289,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v7'; /* v7: drop not-founds cached before plain albums got an Apple Music fallback (Armstrong Greatest Hits stuck on Could not load); v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
-var MB_USER_AGENT='Progression/0.1.14 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.15 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=60*60*1000; /* constituent-only fallback retries within the hour, not next day */
@@ -3186,6 +3508,16 @@ function computeBadges(st){
 function wireProfileScoreScroll(root){
   if(!root||!root.querySelector||!root.querySelectorAll)return;
   /* Collapsible subtiles: remember each one's open/closed state. */
+  root.querySelectorAll('details[data-davy-section]').forEach(function(d){
+    d.addEventListener('toggle',function(){
+      var sum=d.querySelector('summary');if(sum)sum.setAttribute('aria-expanded',d.open?'true':'false');
+      if(typeof prefs==='undefined'||!prefs)return;
+      prefs.davySections=prefs.davySections||{};
+      prefs.davySections[d.getAttribute('data-davy-section')]=!!d.open;
+      if(typeof savePrefs==='function')savePrefs();
+      if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+    });
+  });
   root.querySelectorAll('details[data-profile-subtile]').forEach(function(d){
     d.addEventListener('toggle',function(){
       if(typeof prefs==='undefined'||!prefs)return;
@@ -4192,6 +4524,18 @@ function renderProfileCard(st,badges){
   }).join('');
   var nextUp=(!viewingOther&&typeof prefs!=='undefined'&&prefs&&prefs.nextUp&&prefs.nextUp.key&&!(typeof progress!=='undefined'&&progress&&progress[prefs.nextUp.key]))?prefs.nextUp:null;
   var nextPinHtml=nextUp?'<div class="davy-next-pin" data-next-pin><span>Next: <strong>'+esc(nextUp.title)+'</strong> <span class="muted">('+esc(nextUp.catalog||'')+')</span></span><button class="btn" type="button" data-next-start>Start this</button><button class="btn" type="button" data-next-clear>Clear</button></div>':'';
+  if(!viewingOther&&typeof absorbPendingBattleTeam==='function')absorbPendingBattleTeam();
+  var battleTeamCount=(typeof prefs!=='undefined'&&prefs)?battleTeamCollectedCount(prefs.battleTeam):0;
+  function davySectionOpenAttr(id){
+    if(id==='games'&&((typeof davyDropState!=='undefined'&&davyDropState)||(typeof davyBattleState!=='undefined'&&davyBattleState)))return ' open';
+    return davySectionIsOpen(typeof prefs!=='undefined'?prefs:null,id)?' open':'';
+  }
+  function davySectionHead(id,icon,title,meta){
+    var open=davySectionOpenAttr(id)===' open';
+    return '<summary class="davy-section-head" aria-expanded="'+open+'"><span class="ms" aria-hidden="true">'+icon+'</span><span class="davy-section-title">'+title+'</span>'+(meta?'<span class="davy-section-meta">'+meta+'</span>':'')+'<span class="secchev" aria-hidden="true">chevron_right</span></summary>';
+  }
+  var davyCostumeMeta=esc((DAVY_VERSIONS[davyVersion(davy.level)]||{}).short||'');
+  var davyStatsMeta=davy.stats.map(function(s){return esc(s.name)+' '+s.level}).join(' \u00b7 ');
   var davyHtml='<details class="profile-subtile" data-profile-subtile="davy" aria-label="Davy companion"'+subtileOpen('davy')+'>'+subtileHead('star','Davy companion')
     +'<section class="davy-current" aria-label="Current Davy"><div class="davy-section-label">Current Davy</div><div class="davy-companion"><button class="sk-btn davy-companion-btn'+davyFloat+'" type="button" data-davy-companion aria-label="Tap Davy" title="Tap Davy"><img class="sk-img" src="'+davyImgSrc()+'" alt="'+davyImgLabel()+'"></button>'
     +'<div class="davy-companion-main"><div class="davy-level">Level '+davy.level+' · '+esc(davy.title)+'</div>'
@@ -4207,11 +4551,12 @@ function renderProfileCard(st,badges){
       :(davy.nextUnlockId?' Next costume unlock: '+esc(davy.nextUnlockLabel)+' at Level '+davy.nextUnlockLevel+'.'
         :' All Davy costumes are unlocked.'))
     +' Tap preview Davy to try his animations.</div></div></section>'
-    +(viewingOther?'':'<section class="davy-costume-box" aria-label="Davy costumes"><div class="davy-section-label">Davy costumes</div><div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml(davy.level)+'</div><div class="mascot-theme-row"><button class="btn" type="button" data-davy-theme-play><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" data-davy-theme-name>'+esc(davyThemeName())+'</span></div></section>')
+    +(viewingOther?'':'<details class="davy-section davy-costume-box" data-davy-section="costumes" aria-label="Costumes"'+davySectionOpenAttr('costumes')+'>'+davySectionHead('costumes','checkroom','Costumes',davyCostumeMeta)+'<div class="davy-costumes" role="group" aria-label="Davy costume">'+davyCostumeButtonsHtml(davy.level)+'</div><div class="mascot-theme-row"><button class="btn" type="button" data-davy-theme-play><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" data-davy-theme-name>'+esc(davyThemeName())+'</span></div></details>')
+    +'<details class="davy-section" data-davy-section="stats" aria-label="Davy Stats and Quests"'+davySectionOpenAttr('stats')+'>'+davySectionHead('stats','bar_chart','Davy Stats &amp; Quests',davyStatsMeta)
     +'<div class="davy-stat-grid" aria-label="Davy stats">'+davyStatsHtml+'</div>'
     +'<p class="davy-quest">'+esc(davy.quest)+'</p>'
-    +nextPinHtml
-    +(viewingOther?'':'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button><button class="btn" type="button" data-davy-battle-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">swords</span> Play Davy Battle</button><a class="btn" href="davy-battle-3d.html"><span class="ms" aria-hidden="true">view_in_ar</span> Davy Battle 3D</a></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div><div id="davy-battle"'+((typeof davyBattleState!=='undefined'&&davyBattleState)?'':' hidden')+'></div>')
+    +nextPinHtml+'</details>'
+    +(viewingOther?'':'<details class="davy-section" data-davy-section="games" aria-label="Davy Games"'+davySectionOpenAttr('games')+'>'+davySectionHead('games','sports_esports','Davy Games','Battle Team '+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length)+'<div class="davy-drop-actions"><button class="btn" type="button" data-davy-drop-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">sports_esports</span> What\'s next? Play Davy Drop</button><button class="btn" type="button" data-davy-battle-open data-weakest="'+esc(davy.weakest||'')+'"><span class="ms" aria-hidden="true">swords</span> Play Davy Battle</button><a class="btn" href="davy-battle-3d.html"><span class="ms" aria-hidden="true">view_in_ar</span> Davy Battle 3D</a><button class="btn" type="button" data-battle-team-open aria-label="Open Battle Team collection, '+battleTeamCount+' of '+DAVY_BATTLE_SPECIES.length+' teammates collected"><span class="ms" aria-hidden="true">groups</span> Battle Team ('+battleTeamCount+'/'+DAVY_BATTLE_SPECIES.length+')</button></div><div id="davy-drop"'+((typeof davyDropState!=='undefined'&&davyDropState)?'':' hidden')+'></div><div id="davy-battle"'+((typeof davyBattleState!=='undefined'&&davyBattleState)?'':' hidden')+'></div></details>')
     +'<p class="muted davy-note">Books feed Mind, movies &amp; TV feed Heart, albums feed Rhythm. Episodes, songs, and chapters add bonus XP. Tap Davy.</p></details>';
   el.innerHTML='<details class="dim" aria-label="Current Profile"'+(wasOpen?' open':'')+'>'
     +'<summary class="sechead"><span class="profile-head">'+photoHtml
@@ -4263,9 +4608,8 @@ function renderProfileCard(st,badges){
    the board is text-free colored blocks. Tap the matching block, then
    sort it Yes / Maybe / Not now. No falling, no timer. */
 var davyDropState=null;
-var DAVY_BLOCK_COLORS=['red','orange','amber','green','blue','purple','pink'];
-var DAVY_BLOCK_COLORS_DARK=['light red','red','light green','green','light blue','blue','pale blue'];
-function davyBlockColorName(i){var dark=typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark';return (dark?DAVY_BLOCK_COLORS_DARK:DAVY_BLOCK_COLORS)[i]||'color'}
+var DAVY_BLOCK_COLORS=['light red','red','light green','green','light blue','blue','pale blue'];
+function davyBlockColorName(i){return DAVY_BLOCK_COLORS[i]||'color'}
 var DAVY_BLOCK_SHAPES=[{glyph:'\u2605',name:'star'},{glyph:'\u2665',name:'heart'},
   {glyph:'\u25CF',name:'circle'},{glyph:'\u25B2',name:'triangle'}];
 function davyDropBlockStyle(i){
@@ -4544,6 +4888,38 @@ function davyBattleClose(){
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.remove('davy-battle-open');
 }
+function battleTeamEl(){
+  if(typeof document==='undefined'||!document.getElementById)return null;
+  var el=document.getElementById('davy-battle-team');
+  if(!el&&document.createElement&&document.body&&document.body.appendChild){
+    el=document.createElement('div');el.id='davy-battle-team';el.hidden=true;
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function battleTeamClose(){
+  var el=battleTeamEl();if(el){el.hidden=true;el.innerHTML=''}
+  if(typeof document!=='undefined'&&document.body&&document.body.classList)
+    document.body.classList.remove('davy-battle-team-open');
+}
+function battleTeamOpen(){
+  absorbPendingBattleTeam();
+  var el=battleTeamEl();if(!el)return;
+  var team=(typeof prefs!=='undefined'&&prefs)?prefs.battleTeam:{};
+  var collected=battleTeamCollectedCount(team);
+  el.hidden=false;
+  if(typeof document!=='undefined'&&document.body&&document.body.classList)
+    document.body.classList.add('davy-battle-team-open');
+  el.innerHTML='<div class="davy-team" role="dialog" aria-modal="true" aria-label="Battle Team collection">'
+    +'<div class="davy-drop-top"><h4>Battle Team</h4>'
+    +'<span class="davy-drop-progress">'+collected+'/'+DAVY_BATTLE_SPECIES.length+' collected</span>'
+    +'<button class="btn davy-drop-quit" type="button" data-battle-team-close aria-label="Close Battle Team">'
+    +'<span class="ms" aria-hidden="true">close</span></button></div>'
+    +battleTeamHtml(team)
+    +'<div class="davy-drop-actions"><button class="btn davy-drop-bigbtn" type="button" data-battle-team-close>Close</button></div></div>';
+  var closeBtn=el.querySelector?el.querySelector('[data-battle-team-close]'):null;
+  if(closeBtn&&closeBtn.focus)closeBtn.focus();
+}
 function davyBattleOpen(weakest){
   if(davyDropState)davyDropClose();
   var el=davyBattleEl();if(!el)return;
@@ -4558,11 +4934,11 @@ function davyBattleOpen(weakest){
 function davyBattleStart(){
   var st=davyBattleState;if(!st)return;
   if(st.timer){clearTimeout(st.timer);st.timer=null}
-  var candidates=davyDropPool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
-    hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,downweighted:prefs.nextDownweighted,
-    weakestStat:st.weakest,timeFilter:st.timeFilter,limit:24,depth:3});
-  var raw=davyBattleDraw(candidates,8,lastDavyBattleKeys);
+  var raw=davyBattlePool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
+    hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,
+    timeFilter:st.timeFilter,limit:8,recent:davyBattleRecentKeys()});
   lastDavyBattleKeys=raw.map(function(c){return c.key});
+  davyBattleRememberKeys(lastDavyBattleKeys);
   /* Shuffle all 100 sea-creature cells so challengers & spectators are all distinct. */
   var order=[];for(var n=0;n<100;n++)order.push(n);
   for(var i=order.length-1;i>0;i--){
@@ -4641,7 +5017,7 @@ function renderDavyBattle(){
       +'</div>'
       +'<p class="muted">Davy battles random sea creatures - each one represents a real next item from your lists. '
       +'Pick <strong>Yes</strong> for Davy to win them over as your next choices, <strong>Maybe</strong> for a tie clash, or <strong>No</strong> to push back. '
-      +'All Nos = Davy is defeated; only Maybes = a tie; any Yes = Davy wins!</p>'
+      +'All Nos = Davy is defeated; only Maybes = a tie; any Yes = Davy wins and recruits each defeated creature to his Battle Team!</p>'
       +'<p><strong>How much time do you have?</strong></p>'
       +'<div class="davy-drop-chips" role="group" aria-label="How much time do you have">'
       +['short','tonight','any'].map(function(t){return '<button class="btn davy-drop-chip" type="button" data-battle-time="'+t+'" aria-pressed="'+(st.timeFilter===t)+'">'+DAVY_DROP_TIME[t].label+'</button>'}).join('')
@@ -4709,6 +5085,7 @@ function renderDavyBattle(){
       +'<div class="davy-battle-banner-top"><span class="davy-battle-charname">'+esc(out.title)+'</span></div>'
       +'<div class="davy-battle-bio">'+esc(out.subtitle)+'</div>'
       +'</div></div>'
+      +(out.result==='win'?battleTeamAwardHtml(st.teamAwards||[]):'')
       +(out.result==='win'?'<p><strong>Your Next Choices</strong> - tap any sea creature Davy won over to jump straight to it:</p>'+davyBattleChoiceCardsHtml(out.choices,'yes')
         :(out.result==='tie'?'<p><strong>Tie Bench</strong> - still tempted by one of your Maybes? Pick one or rematch:</p>'+davyBattleChoiceCardsHtml(out.choices,'maybe')
           :'<p class="muted">Davy will rest up and bring different sea challengers for the rematch.</p>'))
@@ -4745,6 +5122,16 @@ function davyBattleChoose(choice){
     st.timer=null;st.clash='';st.statusText='';st.idx++;
     if(st.idx>=st.pool.length){
       st.outcome=davyBattleOutcome(st.stacks);
+      if(!st.teamAwarded){
+        st.teamAwarded=true;
+        var teamResult=davyBattleTeamAwards(
+          (typeof prefs!=='undefined'&&prefs)?prefs.battleTeam:{},st.outcome,st.stacks);
+        st.teamAwards=teamResult.awards;
+        if(teamResult.awards.length&&typeof prefs!=='undefined'&&prefs){
+          prefs.battleTeam=teamResult.team;
+          davyDropSavePrefs();
+        }
+      }
       st.phase='done';
       if(typeof window!=='undefined'&&window.stopDavyBattleMusic)window.stopDavyBattleMusic();
       if(!st.musicMuted&&typeof window!=='undefined'&&window.playDavyBattleEndJingle)
@@ -4763,6 +5150,8 @@ if(typeof document!=='undefined'&&document.addEventListener){
     var t=ev.target;if(!t||!t.closest)return;
     var open=t.closest('[data-davy-battle-open]');
     if(open){davyBattleOpen(open.dataset.weakest);return}
+    if(t.closest('[data-battle-team-open]')){battleTeamOpen();return}
+    if(t.closest('[data-battle-team-close]')){battleTeamClose();return}
     var st=davyBattleState;if(!st)return;
     var timeBtn=t.closest('[data-battle-time]');
     if(timeBtn){st.timeFilter=timeBtn.dataset.battleTime;renderDavyBattle();return}
@@ -4809,6 +5198,8 @@ if(typeof document!=='undefined'&&document.addEventListener){
     }
   });
   document.addEventListener('keydown',function(ev){
+    var teamEl=document.getElementById?document.getElementById('davy-battle-team'):null;
+    if(ev.key==='Escape'&&teamEl&&!teamEl.hidden){battleTeamClose();return}
     var st=davyBattleState;if(!st)return;
     if(ev.key==='Escape'){davyBattleClose();return}
     if(st.phase!=='playing'||st.clash)return;
@@ -4816,6 +5207,9 @@ if(typeof document!=='undefined'&&document.addEventListener){
     else if(ev.key==='m'||ev.key==='M')davyBattleChoose('maybe');
     else if(ev.key==='n'||ev.key==='N')davyBattleChoose('no');
   });
+}
+if(typeof location!=='undefined'&&location.hash==='#battle-team'){
+  setTimeout(function(){battleTeamOpen()},350);
 }
 function renderBadges(badges){
   function card(b){return '<tr class="'+(b.earned?'earned':'locked')+'"><td class="bstate">'+(b.earned?'earned':'locked')+'</td><td class="bname">'+dimIcon(b.icon)+esc(b.name)+'</td><td class="bdesc">'+esc(b.desc)+'</td></tr>'}
@@ -6034,7 +6428,7 @@ function renderTabs(st){
   document.getElementById('tabs').innerHTML=vis.length?vis.map(function(u){
     var lbl=(typeof prefs!=='undefined'&&prefs.labelMode==='abbr'&&ABBR[u.id])?ABBR[u.id]:((typeof prefs!=='undefined'&&prefs.labelMode==='both'&&ABBR[u.id]&&ABBR[u.id]!==u.name)?u.name+' ('+ABBR[u.id]+')':u.name);
     return '<button data-u="'+esc(u.id)+'" aria-selected="'+(u.id===current)+'" title="'+esc(u.name)+' - Source: '+esc(u.category||u.domain||'Catalog')+'">'+esc(lbl)+' <small class="muted">'+esc(u.category||'')+'</small></button>';
-  }).join('')+'<button data-add-more="1" aria-selected="false" title="Add more lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button>':'<span class="muted">None selected, see Settings</span>';
+  }).join('')+'<button data-add-more="1" aria-selected="false" title="Add more lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button>':'<div class="tabs-empty"><span class="muted">Your catalog has no lists yet. Tap Add more to add some lists.</span><button data-add-more="1" aria-selected="false" title="Add lists in Settings" style="border-style:dashed"><span class="ms" aria-hidden="true">add</span> Add more</button></div>';
 }
 function entryMatches(e,q){
   if(!q)return true;
@@ -6045,6 +6439,10 @@ function entryMatches(e,q){
     if(vals.indexOf(q)!==-1)return true;
   }
   return false;
+}
+function displayFormat(e){
+  var f=String((e&&e.format)||'').trim();
+  return f.toLowerCase().replace(/[_\s]+/g,'-')==='story-arc'?'':f;
 }
 function dimColKeys(dim){
   var seen={}, keys=[];
@@ -6133,7 +6531,7 @@ function renderDimContent(u,dim,filtered){
         +'</div>'):'';
       return groupHtml+'<li class="'+(isDone?'done ':'')+(e.group?'subitem':'')+'"><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'">'
         +'<div class="item-main"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)
-        +(e.contentRating?' <span class="tag" title="Content rating">'+esc(e.contentRating)+'</span>':'')+(e.format?' <span class="tag">'+esc(e.format)+'</span>':'')
+        +(e.contentRating?' <span class="tag" title="Content rating">'+esc(e.contentRating)+'</span>':'')+(displayFormat(e)?' <span class="tag">'+esc(displayFormat(e))+'</span>':'')
         +(times>1?' <span class="times-pill">×'+times+'</span>':'')
         +(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')
         +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'+metaHtml+entrySublistHtml(u,dim,e)+'</div>'
@@ -6142,7 +6540,7 @@ function renderDimContent(u,dim,filtered){
     return head+'<ul>'+rows+'</ul>';
   }
   var colKeys=dimColKeys(dim);
-  var hasFormat=dim.entries.some(function(e){return !!e.format});
+  var hasFormat=dim.entries.some(function(e){return !!displayFormat(e)});
   function thCell(col,label){
     return '<th data-sort-dim="'+esc(dk)+'" data-sort-col="'+esc(col)+'" title="Sort by '+esc(label)+'">'+esc(label)+sortMark(col)+'</th>';
   }
@@ -6165,7 +6563,7 @@ function renderDimContent(u,dim,filtered){
       +'<td class="titlecell'+(e.group?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(e.sublabel||e.title)+(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')+(e.contentRating?' <span class="tag">'+esc(e.contentRating)+'</span>':'')+'</label>'+entrySublistHtml(u,dim,e)
       +(times>1?' <span class="times-pill">×'+times+'</span>':'')+'</td>'
       +'<td class="numcell">'+(e.year||'')+'</td>'
-      +(hasFormat?'<td>'+(e.format?'<span class="tag">'+esc(e.format)+'</span>':'')+'</td>':'');
+      +(hasFormat?'<td>'+(displayFormat(e)?'<span class="tag">'+esc(displayFormat(e))+'</span>':'')+'</td>':'');
     colKeys.forEach(function(ck){
       var v=(e.cols&&e.cols[ck]!=null)?String(e.cols[ck]):'';
       if(ck==='Read link'&&v){
@@ -6275,6 +6673,7 @@ function render(){
   renderDomains(sst);
   var vis=visibleUniverses();
   if(vis.length&&!vis.some(function(u){return u.id===current}))current=vis[0].id;
+  if(!vis.length)current=null;
   renderTabs(sst);
   renderProfileCard(st,badges);
   /* A new-user tile must never kill the rest of render. */
@@ -6284,6 +6683,8 @@ function render(){
   renderBadges(badges);
   var u=universes.filter(function(x){return x.id===current})[0];
   var filter=document.getElementById('filter').value;
+  var filterWrap=document.getElementById('filter-wrap');
+  if(filterWrap&&filterWrap.dataset)filterWrap.dataset.active=String(filter!=='all');
   var q=document.getElementById('search').value.trim().toLowerCase();
   var isStats=(viewMode==='stats');
   document.getElementById('controls').hidden=isStats;
@@ -6291,9 +6692,9 @@ function render(){
   document.getElementById('stats-view').hidden=!isStats;
   document.getElementById('mode-items').setAttribute('aria-selected',String(!isStats));
   document.getElementById('mode-stats').setAttribute('aria-selected',String(isStats));
-  if(!u||!inDomain(u)){
-    document.getElementById('summary').innerHTML='';
-    document.getElementById('dims').innerHTML='<p class="empty">None selected, see Settings This front door is open: propose the first catalog for it in a pull request (see CONTRIBUTING.md).</p>';
+  if(!u||!inDomain(u)||!vis.length){
+    document.getElementById('summary').innerHTML='<p class="muted">Your catalog has no lists yet.</p>';
+    document.getElementById('dims').innerHTML='<p class="empty">Tap Add more above to add some lists, or add lists in Settings (Your Lists, Add via API, or Upload a list).</p>';
     document.getElementById('stats-view').innerHTML='';
     return;
   }
@@ -6549,13 +6950,14 @@ function profileChanged(ev){
 [pName,pCity,pRegion].forEach(function(el){el.addEventListener('input',profileChanged)});
 if(pStoreInfo)pStoreInfo.addEventListener('change',profileChanged);
 document.getElementById('p-clear').addEventListener('click',function(){
-  confirmDanger('Reset profile?','Reset name, city, sharing, and Profile ID in this browser, and leave all groups? Checked progress is zeroed out (enabled catalogs stay checked). Current state is saved as local backup first.','Reset profile',function(){
+  confirmDanger('Reset profile?','Reset name, city, sharing, and Profile ID in this browser, and leave all groups? Checked progress is zeroed out and the Battle Team is cleared (enabled catalogs stay checked). Current state is saved as local backup first.','Reset profile',function(){
   try{localStorage.setItem('progression-backup-before-profile-switch',JSON.stringify({at:new Date().toISOString(),profileId:profileId,profile:profile,progress:progress,meta:meta}))}catch(e){}
   var oldId=profileId;
   fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:oldId})}).catch(function(){});
   if(isSignedIn())fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave-all'})}).then(function(){refreshGroups()}).catch(function(){});
   profile={name:'',city:'',region:'',storeInfo:false};
-  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;savePrefs();refreshAuth()}
+  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};savePrefs();refreshAuth()}
+  try{localStorage.removeItem(DAVY_BATTLE_TEAM_PENDING_KEY)}catch(e){}
   profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'profile-'+Date.now();
   localStorage.setItem(PIDKEY,profileId);
   progress={};meta={};save();saveMeta();
@@ -7325,8 +7727,25 @@ var ORDER_VERSION=4;
    Anonymous explorer header; users can remove it in Settings. */
 var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34};
-try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY)||'{}'))}catch(e){}
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34};
+var _storedPrefsRaw=null;try{_storedPrefsRaw=localStorage.getItem(PREFKEY)}catch(e){}
+try{Object.assign(prefs,JSON.parse(_storedPrefsRaw||'{}'))}catch(e){}
+/* Brand-new users start with NO lists until onboarding (or Settings/API/
+   upload) selects their first ones. DEFAULT_CATALOGS is now only the
+   Davy's-favorites source for onboarding and the legacy fallback for a
+   pre-existing profile that never stored a list set. A stored array -
+   including an empty one - is always the user's chosen set. */
+function initialEnabledCatalogs(saved,hasExistingData){
+  if(Array.isArray(saved))return saved.slice();
+  return hasExistingData?DEFAULT_CATALOGS.slice():[];
+}
+function hasExistingLocalData(){
+  if(_storedPrefsRaw&&_storedPrefsRaw!=='{}')return true;
+  if(typeof progress!=='undefined'&&progress&&Object.keys(progress).some(function(k){return progress[k]}))return true;
+  if(typeof profile!=='undefined'&&profile&&(profile.name||profile.city||profile.region))return true;
+  try{var cl=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]');if(Array.isArray(cl)&&cl.length)return true}catch(e){}
+  return false;
+}
 function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs))}catch(e){}}
 function applyCatalogOrder(){
   var order=prefs.catalogOrder||[];
@@ -7338,9 +7757,10 @@ function applyCatalogOrder(){
 }
 function initCatalogPrefs(){
   if(prefs.orderVersion!==ORDER_VERSION){
-    /* defaults only for new users; never clobber a chosen order/list set */
+    /* Order is just ordering; selection starts empty for new users.
+       Legacy profiles with data but no stored list set keep defaults. */
     if(!Array.isArray(prefs.catalogOrder)||!prefs.catalogOrder.length)prefs.catalogOrder=DEFAULT_ORDER.slice();
-    if(!Array.isArray(prefs.enabledCatalogs))prefs.enabledCatalogs=DEFAULT_CATALOGS.slice();
+    prefs.enabledCatalogs=initialEnabledCatalogs(prefs.enabledCatalogs,hasExistingLocalData());
     if(!prefs.labelMode)prefs.labelMode='full';
     prefs.orderVersion=ORDER_VERSION;
   }
@@ -7357,7 +7777,7 @@ function initCatalogPrefs(){
   });
   applyCatalogOrder();
   prefs.enabledCatalogs=(prefs.enabledCatalogs||[]).filter(function(id){return universes.some(function(u){return u.id===id})});
-  if(!Array.isArray(prefs.enabledCatalogs))prefs.enabledCatalogs=DEFAULT_CATALOGS.slice(); /* a chosen set of <5 (even 0) stays chosen */
+  if(!Array.isArray(prefs.enabledCatalogs))prefs.enabledCatalogs=[]; /* a chosen set of <5 (even 0) stays chosen */
   migrateHiddenDimensions();
   applyListVersions();
   savePrefs();
@@ -7556,7 +7976,6 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
   var id=ev.target.dataset.enable;if(!id)return;
   if(ev.target.checked){if(prefs.enabledCatalogs.indexOf(id)===-1)prefs.enabledCatalogs.push(id)}
   else prefs.enabledCatalogs=prefs.enabledCatalogs.filter(function(x){return x!==id});
-  if(!prefs.enabledCatalogs.length)prefs.enabledCatalogs=[id];
   savePrefs();renderCatalogEnabled();render();
 });
 (function(){
@@ -7568,7 +7987,6 @@ document.getElementById('catalog-enabled').addEventListener('change',function(ev
     }else{
       var drop={};match.forEach(function(u){drop[u.id]=1});
       prefs.enabledCatalogs=prefs.enabledCatalogs.filter(function(id){return !drop[id]});
-      if(!prefs.enabledCatalogs.length&&match.length)prefs.enabledCatalogs=[match[0].id];
     }
     savePrefs();if(window.pushPrivate)pushPrivate();renderCatalogEnabled();render();
   });
@@ -8211,15 +8629,61 @@ var _db=document.getElementById('domains-btn');domains.forEach(function(d){var o
   this.setAttribute('aria-expanded',String(open));
   this.innerHTML=open?'<span class="ms" aria-hidden="true">expand_less</span> Show fewer lists':'<span class="ms" aria-hidden="true">expand_more</span> Show All';
 });
-var _ts=document.getElementById('tabs-sort');
-if(_ts){
-  _ts.value=prefs.listSort||'default';
-  _ts.addEventListener('change',function(){
-    prefs.listSort=this.value||'default';
+var _ts=document.getElementById('tabs-sort'),_tsMenu=document.getElementById('tabs-sort-menu');
+function syncSortMenu(){
+  if(!_ts||!_tsMenu||!_tsMenu.querySelectorAll)return;
+  var value=prefs.listSort||'default',label='Default';
+  Array.prototype.forEach.call(_tsMenu.querySelectorAll('[data-sort]'),function(item){
+    var selected=item.dataset.sort===value;
+    item.setAttribute('aria-checked',String(selected));
+    if(selected)label=item.textContent.trim();
+  });
+  if(_ts.dataset)_ts.dataset.active=String(value!=='default');
+  _ts.setAttribute('aria-label','Sort lists, current: '+label);
+  _ts.title='Sort lists: '+label;
+}
+window.syncSortMenu=syncSortMenu;
+if(_ts&&_tsMenu&&_ts.addEventListener&&_tsMenu.addEventListener){
+  syncSortMenu();
+  var closeSortMenu=function(focusButton){
+    _tsMenu.hidden=true;
+    _ts.setAttribute('aria-expanded','false');
+    if(focusButton)_ts.focus();
+  };
+  _ts.addEventListener('click',function(){
+    var open=_tsMenu.hidden;
+    _tsMenu.hidden=!open;
+    _ts.setAttribute('aria-expanded',String(open));
+    if(open){
+      var selected=_tsMenu.querySelector('[aria-checked="true"]')||_tsMenu.querySelector('[data-sort]');
+      if(selected)selected.focus();
+    }
+  });
+  _tsMenu.addEventListener('click',function(ev){
+    var item=ev.target.closest('[data-sort]');if(!item)return;
+    prefs.listSort=item.dataset.sort||'default';
     savePrefs();
     if(window.pushPrivate)pushPrivate();
+    syncSortMenu();
+    closeSortMenu(true);
     var tabs=document.getElementById('tabs');if(tabs)tabs.scrollLeft=0;
     render();
+  });
+  _tsMenu.addEventListener('keydown',function(ev){
+    var items=Array.prototype.slice.call(_tsMenu.querySelectorAll('[data-sort]'));
+    var index=items.indexOf(document.activeElement);
+    if(ev.key==='Escape'){ev.preventDefault();closeSortMenu(true)}
+    else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
+      ev.preventDefault();
+      var next=ev.key==='ArrowDown'?(index+1)%items.length:(index-1+items.length)%items.length;
+      items[next].focus();
+    }
+    else if(ev.key==='Home'){ev.preventDefault();items[0].focus()}
+    else if(ev.key==='End'){ev.preventDefault();items[items.length-1].focus()}
+    else if(ev.key==='Tab'){closeSortMenu(false)}
+  });
+  if(document.addEventListener)document.addEventListener('click',function(ev){
+    if(!_tsMenu.hidden&&ev.target.closest&&!ev.target.closest('.sortwrap'))closeSortMenu(false);
   });
 }
 
@@ -8310,7 +8774,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.14-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.15-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
@@ -8322,7 +8786,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
 }
 document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
 function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
-function rgbColors(){var dark=typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme')==='dark';return [{key:'rgbR',id:'rgb-r',color:dark?'#ff453a':'#ff3b30',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:dark?'#30d158':'#34c759',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:dark?'#2f8cff':'#0a84ff',weight:rgbWeight(prefs.rgbB,34)}];}
+function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff453a',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#30d158',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#2f8cff',weight:rgbWeight(prefs.rgbB,34)}];}
 function rgbSegs(prop){var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);if(!t)return '#94a3b8 0 100%';var st=0;return c.filter(function(x){return x.weight>0;}).map(function(x){var en=st+x.weight/t*100,seg=x[prop]+' '+st+'% '+en+'%';st=en;return seg;}).join(',');}
 function rgbRing(){return 'conic-gradient(from 210deg,'+rgbSegs('color')+')';}
 /* Publish slider proportions as CSS vars so Current Profile subtiles,
@@ -8464,7 +8928,7 @@ document.getElementById('sync-now').addEventListener('click',function(){
   confirmDanger('Sync now?','This will update your private account data with '+checkedN+' checked entries and your current profile ('+(profile.name||'no name')+').','Sync',function(){
   var m=document.getElementById('auth-msg');m.textContent='Syncing…';
   fetch('/api/private').then(function(r){return r.json()}).then(function(res){
-    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});Object.assign(meta,res.data.meta||{});if(res.data.profile){profile=mergeProfileFields(profile,res.data.profile);syncProfileInputs()}save();saveMeta();render()}
+    if(res&&res.data&&res.data.progress){Object.keys(res.data.progress).forEach(function(k){if(res.data.progress[k])progress[k]=true});Object.assign(meta,res.data.meta||{});if(res.data.prefs&&res.data.prefs.battleTeam){prefs.battleTeam=mergeBattleTeam(prefs.battleTeam,res.data.prefs.battleTeam);savePrefs()}if(res.data.profile){profile=mergeProfileFields(profile,res.data.profile);syncProfileInputs()}save();saveMeta();render()}
     return fetch('/api/private',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(privatePayload())})})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
   .then(function(res){
@@ -8509,16 +8973,19 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
       if(_prevId&&_prevId!==_prevKey&&_prevId!==_acct&&_prevSnap&&!_localBelongsToOther)writeAccountSnapshot(_prevId,_prevSnap);
       var _snap=null;try{_snap=JSON.parse(localStorage.getItem('progression-acct-data:'+_acct)||(_curEmail?localStorage.getItem('progression-acct-data:'+_curEmail):null)||'null')}catch(e){}
       progress=_snap?_snap.progress||{}:{};meta=_snap?_snap.meta||{}:{};profile=_snap?_snap.profile||{name:'',city:'',region:'',storeInfo:false}:{name:'',city:'',region:'',storeInfo:false};
-      /* new account = fresh defaults (Star Wars first, default lists, anonymous, zero)
-         unless this account has its own snapshot; server prefs override below */
+      /* New account with no snapshot = no lists selected (anonymous, zero)
+         until onboarding picks the first ones; server prefs override below.
+         A snapshot is existing data: its stored set (even empty) wins, and
+         a legacy snapshot with no stored set keeps the old defaults. */
       var _keepShare={shareScope:prefs.shareScope,privateGroupsSharing:prefs.privateGroupsSharing};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:DEFAULT_CATALOGS.slice(),labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:[],labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs.enabledCatalogs=initialEnabledCatalogs(prefs.enabledCatalogs,!!_snap);
       if(!prefs.shareScope&&_keepShare.shareScope)prefs.shareScope=_keepShare.shareScope;
       if(prefs.privateGroupsSharing===undefined&&_keepShare.privateGroupsSharing!==undefined)prefs.privateGroupsSharing=_keepShare.privateGroupsSharing;
       /* Identity in prefs is the new account's from here on, including across
          the reload below: never carry the previous account's name/photo. */
       prefs.accountId=me.accountId||'';prefs.googleUser=me.email||me.name||'';prefs.picture=me.picture||'';prefs.demoUser=me.name||me.email||'';
-      current='star-wars';applyCatalogOrder();savePrefs();
+      current=(prefs.enabledCatalogs&&prefs.enabledCatalogs[0])||null;applyCatalogOrder();savePrefs();
       try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify((_snap&&_snap.customLists)||[]))}catch(e){}
       /* A new account gets its own Profile ID. Keeping the previous
          account's ID made the empty account assume that profile's state. */
@@ -8567,7 +9034,12 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
         if(_resetAt&&(!d.resetAt||d.resetAt<_resetAt)){/* reset locally after last private sync: do not resurrect */render();refreshGroups();return}
         if(d.profileId&&/^[A-Za-z0-9_-]{8,80}$/.test(d.profileId)){profileId=d.profileId;try{localStorage.setItem(PIDKEY,profileId)}catch(e){}}
         if(window._acctSwitched){progress=d.progress||{};meta=d.meta||{}}else{Object.keys(d.progress||{}).forEach(function(k){if(d.progress[k])progress[k]=true});Object.assign(meta,d.meta||{})}save();saveMeta();
-        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser;Object.assign(prefs,d.prefs);prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;var _tsEl=document.getElementById('tabs-sort');if(_tsEl)_tsEl.value=prefs.listSort||'default';migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();if(typeof syncOnboardingOption==='function')syncOnboardingOption();applyMyCatalogsPref();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
+        if(d.prefs){var _aid=prefs.accountId,_gu=prefs.googleUser,_pic=prefs.picture,_du=prefs.demoUser,_localTeam=prefs.battleTeam;Object.assign(prefs,d.prefs);prefs.battleTeam=mergeBattleTeam(_localTeam,d.prefs.battleTeam);
+          /* Stored set (even empty) wins. No stored set + real server data
+             (progress/profile/custom lists) = legacy profile, keep defaults.
+             An empty account row stays at zero lists for onboarding. */
+          prefs.enabledCatalogs=initialEnabledCatalogs(prefs.enabledCatalogs,
+            Object.keys(d.progress||{}).some(function(k){return d.progress[k]})||!!(d.profile&&d.profile.name)||(Array.isArray(d.customLists)&&d.customLists.length>0));prefs.accountId=_aid;prefs.googleUser=_gu;prefs.picture=_pic;prefs.demoUser=_du;if(window.syncSortMenu)window.syncSortMenu();migrateHiddenDimensions();applyListVersions();savePrefs();refreshAuth();syncProfileTileOptions();if(typeof syncOnboardingOption==='function')syncOnboardingOption();applyMyCatalogsPref();render();if(window.applyMascotVersion)window.applyMascotVersion();if(window.placeTiles)window.placeTiles();if(typeof renderCatalogEnabled==='function')renderCatalogEnabled();if(typeof renderOverallScoreControls==='function')renderOverallScoreControls()}
         {var _localCustom=[];try{_localCustom=JSON.parse(localStorage.getItem('progression-custom-lists-v1')||'[]')}catch(e){}
          var _mergedCustom=mergeCustomLists(_localCustom,Array.isArray(d.customLists)?d.customLists:[]);
          try{localStorage.setItem('progression-custom-lists-v1',JSON.stringify(_mergedCustom))}catch(e){}
@@ -8860,8 +9332,8 @@ var _mp=document.getElementById('menu-privacy');if(_mp)_mp.addEventListener('cli
       arrowL.style.display=(!expanded&&maxScroll>4&&!atLeft)?'flex':'none';
       var pos=document.getElementById('tabs-position');
       if(pos){
-        var btns=Array.prototype.slice.call(tabs.children),total=btns.length;
-        if(expanded||maxScroll<=4){pos.textContent=total+' lists · '}
+        var btns=Array.prototype.slice.call(tabs.querySelectorAll('button[data-u]')),total=btns.length;
+        if(expanded||maxScroll<=4||!total){pos.textContent=total+(total===1?' list · ':' lists · ')}
         else{
           var first=1,last=total;
           btns.forEach(function(b,i){
