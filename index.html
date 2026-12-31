@@ -1629,7 +1629,9 @@ var DAVY_VERSIONS={
   detective:{src:'davy-costumes-sheet.png',sheet:25,label:'Sherlock Detective Davy',short:'Sherlock Detective',theme:'Sherlock Detective\'s Magnifying Minuet',unlockLevel:108},
   samurai:{src:'davy-costumes-sheet.png',sheet:20,label:'Samurai Davy',short:'Samurai',theme:'Samurai\'s Cherry Blossom Stance',unlockLevel:111},
   pharaoh:{src:'davy-costumes-sheet.png',sheet:23,label:'Egyptian Pharaoh Davy',short:'Egyptian Pharaoh',theme:'Egyptian Pharaoh\'s Golden Nile Procession',unlockLevel:114},
-  whitewizard:{src:'davy-costumes-sheet.png',sheet:5,label:'White Wizard Davy',short:'White Wizard',theme:'White Wizard\'s First Light',unlockLevel:117}
+  whitewizard:{src:'davy-costumes-sheet.png',sheet:5,label:'White Wizard Davy',short:'White Wizard',theme:'White Wizard\'s First Light',unlockLevel:117},
+  fizzman:{src:'fizzman_davy.png',label:'Finnegan Fizzman Davy',short:'Fizzman',theme:'Fizzman Bubble Pop',unlockMode:'fizz-clear',unlockDesc:'Beat all 9 levels of Soda Alchemy'},
+  cosmos:{src:'cosmos_davy.png',label:'Dr. Cosmos Davy',short:'Dr. Cosmos',theme:'Dr. Cosmos Star Waltz',unlockMode:'fizz-shop',shopPrice:2500,unlockDesc:'Beat Soda Alchemy, then buy in Coin Shop (2,500 coins)'}
 };
 /* Theme songs are tiny original WebAudio melodies, no audio files.
    notes/bass are [frequencyHz, startBeat, lengthBeats]; beat is
@@ -1642,7 +1644,9 @@ var DAVY_THEMES={
   pirate:{beat:.17,wave:'square',notes:[[587,0,.75],[659,.75,.75],[784,1.5,.75],[659,2.25,.75],[587,3,1],[494,4,1],[587,5,2],[880,7,1],[784,8,2]],bass:[[147,0,2],[147,2,2],[196,4,2],[147,6,4]]},
   king:{beat:.24,wave:'triangle',notes:[[392,0,1],[523,1,1],[659,2,2],[587,4,1],[659,5,1],[784,6,3],[659,9,1],[784,10,3]],bass:[[98,0,3],[131,3,3],[98,6,3],[131,9,4]]},
   music:{beat:.16,wave:'sawtooth',notes:[[440,0,.5],[523,.5,.5],[659,1,.5],[523,1.5,.5],[587,2,.5],[659,2.5,.5],[784,3,1],[659,4,.5],[587,4.5,.5],[523,5,1.5]],bass:[[110,0,.5],[110,1,.5],[131,2,.5],[98,3,.5],[110,4,.5],[147,5,1.5]]},
-  mega:{beat:.21,wave:'triangle',notes:[[392,0,1],[523,1,1],[659,2,1],[784,3,2],[659,5,1],[784,6,1],[1047,7,3],[784,10,1],[1047,11,4]],bass:[[98,0,3],[131,3,3],[98,6,4],[131,10,5]]}
+  mega:{beat:.21,wave:'triangle',notes:[[392,0,1],[523,1,1],[659,2,1],[784,3,2],[659,5,1],[784,6,1],[1047,7,3],[784,10,1],[1047,11,4]],bass:[[98,0,3],[131,3,3],[98,6,4],[131,10,5]]},
+  fizzman:{beat:.15,wave:'square',notes:[[523,0,.5],[659,.5,.5],[784,1,.5],[1047,1.5,.75],[880,2.5,.5],[1047,3,.5],[1175,3.5,1],[1047,4.5,.5],[784,5,.5],[880,5.5,.5],[1047,6,1.5]],bass:[[131,0,1],[196,1,1],[175,2,1.5],[196,3.5,1.5],[131,5,2.5]]},
+  cosmos:{beat:.22,wave:'sine',notes:[[523,0,1],[659,1,1],[988,2,1],[880,3,2],[784,5,1],[659,6,1],[784,7,1],[1047,8,3]],bass:[[131,0,3],[165,3,3],[196,6,2],[262,8,3]]}
 };
 
 /* Sheet-costume themes: one original melody per costume, generated
@@ -1694,10 +1698,14 @@ function davyThemeFor(id){
 }
 Object.keys(DAVY_THEME_FAMILIES).forEach(function(id){davyThemeFor(id)});
 var currentDavyLevel=0;
-function davyCostumeUnlocked(id,level){
+function davyCostumeUnlocked(id,level,p){
   var v=DAVY_VERSIONS[id];if(!v)return false;
+  var pr=p||((typeof prefs!=='undefined'&&prefs)?prefs:null);
+  var owned=!!(pr&&Array.isArray(pr.shopOwnedCostumes)&&pr.shopOwnedCostumes.indexOf(id)>=0);
+  if(v.unlockMode==='fizz-clear')return !!(pr&&pr.fizzAcademyCleared)||owned;
+  if(v.unlockMode==='fizz-shop')return owned;
   var lv=Number(level);if(!isFinite(lv))lv=currentDavyLevel;
-  return typeof v.unlockLevel!=='number'||lv>=v.unlockLevel||(typeof prefs!=='undefined'&&prefs&&Array.isArray(prefs.shopOwnedCostumes)&&prefs.shopOwnedCostumes.indexOf(id)>=0);
+  return typeof v.unlockLevel!=='number'||lv>=v.unlockLevel||owned;
 }
 function davyUnlockAtLevel(level){
   var ids=Object.keys(DAVY_VERSIONS);
@@ -1743,10 +1751,24 @@ function davySectionIsOpen(p,id){return !!(p&&p.davySections&&p.davySections[id]
 function davyThemeName(id){var v=DAVY_VERSIONS[id]||DAVY_VERSIONS[davyVersion()];return v.theme}
 function davyCostumeButtonsHtml(level,full){
   var cur=davyVersion(level);
+  var pr=(typeof prefs!=='undefined'&&prefs)?prefs:null;
   return Object.keys(DAVY_VERSIONS).map(function(id){
-    var v=DAVY_VERSIONS[id],locked=!davyCostumeUnlocked(id,level);
-    var small=locked?'Unlocks Level '+v.unlockLevel:'Level '+v.unlockLevel+' \u00b7 '+v.theme;
-    return '<button class="btn mascot-version'+(locked?' locked':'')+'" type="button" data-mascot-version="'+id+'" aria-pressed="'+(id===cur)+'" aria-label="'+(locked?v.label+' unlocks at Level '+v.unlockLevel+'. Tap to preview.':'Wear '+v.label+' costume')+'" title="'+(locked?'Unlocks at Level '+v.unlockLevel:v.label)+'">'+davyArtHtml(id)+'<strong>'+(full?v.label:v.short)+'</strong><small>'+small+'</small></button>';
+    var v=DAVY_VERSIONS[id],locked=!davyCostumeUnlocked(id,level,pr);
+    var lockText,unlockedPrefix;
+    if(v.unlockMode==='fizz-clear'){
+      lockText='Beat Soda Alchemy';
+      unlockedPrefix='Soda Alchemy';
+    }else if(v.unlockMode==='fizz-shop'){
+      var pStr=(Number(v.shopPrice)||2500).toLocaleString();
+      lockText=(pr&&pr.fizzAcademyCleared)?('Coin Shop ('+pStr+')'):'Beat Soda Alchemy \u2192 Shop';
+      unlockedPrefix='Coin Shop';
+    }else{
+      lockText='Unlocks Level '+v.unlockLevel;
+      unlockedPrefix='Level '+v.unlockLevel;
+    }
+    var small=locked?lockText:(unlockedPrefix+' \u00b7 '+v.theme);
+    var aria=locked?(v.label+': '+lockText+'. Tap to preview.'):('Wear '+v.label+' costume');
+    return '<button class="btn mascot-version'+(locked?' locked':'')+'" type="button" data-mascot-version="'+id+'" aria-pressed="'+(id===cur)+'" aria-label="'+aria+'" title="'+(locked?lockText:v.label)+'">'+davyArtHtml(id)+'<strong>'+(full?v.label:v.short)+'</strong><small>'+small+'</small></button>';
   }).join('');
 }
 var DAVY_STATS=[
@@ -1995,35 +2017,162 @@ function davyDropFinalists(stacks){
    underwater spectators. Yes = Davy wins & adds to Next Choices;
    Maybe = tie clash; No = challenger hits Davy & downweights item. */
 var DAVY_BATTLE_SPECIES=[
-  {id:'clownfish',name:'Coral Fish',bio:'Swims in neat little loops'},
-  {id:'pufferfish',name:'Sunny Puffer',bio:'Puffs up when excited for snacks'},
-  {id:'octopus',name:'Bubble Octopus',bio:'Juggles eight lists at once'},
-  {id:'jellyfish',name:'Drift Jelly',bio:'Floats wherever the vibe goes'},
-  {id:'crab',name:'Snappy Crab',bio:'Clicks its claws to the beat'},
-  {id:'starfish',name:'Twinkle Star',bio:'Davy\'s distant reef cousin'},
-  {id:'whale',name:'Splash Whale',bio:'Sings ballads you can hear for miles'},
-  {id:'turtle',name:'Pebble Turtle',bio:'Never rushes a good story'},
-  {id:'seahorse',name:'Royal Seahorse',bio:'Keeps impeccable posture'},
-  {id:'shark',name:'Chompy Shark',bio:'Looks fierce, actually loves naps'},
-  {id:'stingray',name:'Glide Ray',bio:'Skims the seabed like a pancake'},
-  {id:'snail',name:'Swirl Snail',bio:'Carries a cozy library on its back'},
-  {id:'shrimp',name:'Zippy Shrimp',bio:'Always first in line for plot twists'},
-  {id:'otter',name:'Cozy Otter',bio:'Holds hands so nobody drifts away'},
-  {id:'squid',name:'Inky Squid',bio:'Writes glowing reviews in sea ink'},
-  {id:'clam',name:'Pearl Clam',bio:'Hides a shiny surprise inside'},
-  {id:'urchin',name:'Spiky Urchin',bio:'Prickly outside, marshmallow inside'},
-  {id:'narwhal',name:'Sparkle Narwhal',bio:'The unicorn of the deep blue'},
-  {id:'angelfish',name:'Stripe Tang',bio:'Always dressed for the premiere'},
-  {id:'axolotl',name:'Wiggle Axolotl',bio:'Smiles through every single boss fight'}
+  {id:'clownfish',name:'Coral Fish',bio:'Swims in neat little loops',bios:[
+    'Swims in neat little loops',
+    'Never skips the opening credits',
+    'Collects shiny seashells by release year',
+    'Brings popcorn to every reef premiere',
+    'Knows every trivia question by heart']},
+  {id:'pufferfish',name:'Puffer',bio:'Puffs up when excited for snacks',bios:[
+    'Puffs up when excited for snacks',
+    'Bounces off coral like a beach ball',
+    'Gasps dramatically at every plot twist',
+    'Hides tiny bookmarks in its spikes',
+    'Swears it is just big-boned']},
+  {id:'octopus',name:'Octopus',bio:'Juggles eight lists at once',bios:[
+    'Juggles eight lists at once',
+    'High-fives the whole arena in one go',
+    'Reads three chapters while making tea',
+    'Keeps a different playlist per tentacle',
+    'Never drops a single collectible']},
+  {id:'jellyfish',name:'Jelly',bio:'Floats wherever the vibe goes',bios:[
+    'Floats wherever the vibe goes',
+    'Glows brighter during boss battles',
+    'Hums lo-fi beats under the waves',
+    'Drifts smoothly through huge backlogs',
+    'Always fashionably late to the party']},
+  {id:'crab',name:'Crab',bio:'Clicks its claws to the beat',bios:[
+    'Clicks its claws to the beat',
+    'Walks sideways straight to the finale',
+    'Guards the snack table with honor',
+    'Rates everything five out of five claws',
+    'Does a tiny victory pinch dance']},
+  {id:'starfish',name:'Starfish',bio:'Davy\'s distant reef cousin',bios:[
+    'Davy\'s distant reef cousin',
+    'Cartwheels across the sandy seabed',
+    'Wishes on every falling sea bubble',
+    'Practices heroic poses in the mirror',
+    'Brings extra gold stars for everyone']},
+  {id:'whale',name:'Whale',bio:'Sings ballads you can hear for miles',bios:[
+    'Sings ballads you can hear for miles',
+    'Loves three-hour director\'s cuts',
+    'Makes a splashy entrance every round',
+    'Remembers every lyric from 1974',
+    'Gentle giant of the deep backlog']},
+  {id:'turtle',name:'Turtle',bio:'Never rushes a good story',bios:[
+    'Never rushes a good story',
+    'Steady pace, 100% completion rate',
+    'Naps inside a cozy kelp blanket',
+    'Keeps vintage classics in its shell',
+    'Always finishes what it starts']},
+  {id:'seahorse',name:'Seahorse',bio:'Keeps impeccable posture',bios:[
+    'Keeps impeccable posture',
+    'Gallops proudly through saga timelines',
+    'Wears an invisible tiny monocle',
+    'Polite rival with a dramatic bow',
+    'Curates only the finest soundtracks']},
+  {id:'shark',name:'Shark',bio:'Looks fierce, actually loves naps',bios:[
+    'Looks fierce, actually loves naps',
+    'Grooves to every end-credits song',
+    'Ranks sequels in a waterproof notebook',
+    'Chomps through trilogies in one weekend',
+    'Secretly cries at happy endings']},
+  {id:'stingray',name:'Ray',bio:'Skims the seabed like a pancake',bios:[
+    'Skims the seabed like a pancake',
+    'Glides effortlessly between genres',
+    'Flaps its wings to cheer on Davy',
+    'Leaves a trail of sparkly sand',
+    'Smoothest dancer in the tide pool']},
+  {id:'snail',name:'Snail',bio:'Carries a cozy library on its back',bios:[
+    'Carries a cozy library on its back',
+    'Savors every single bonus episode',
+    'Leaves a glittery trail of notes',
+    'Takes the scenic route to 100%',
+    'Never loses its place in a chapter']},
+  {id:'shrimp',name:'Shrimp',bio:'Always first in line for plot twists',bios:[
+    'Always first in line for plot twists',
+    'Zips across the reef at turbo speed',
+    'Small in size, huge in enthusiasm',
+    'Finishes short stories before breakfast',
+    'Throws confetti out of nowhere']},
+  {id:'otter',name:'Otter',bio:'Holds hands so nobody drifts away',bios:[
+    'Holds hands so nobody drifts away',
+    'Balances a favorite pebble on its nose',
+    'Hosts cozy weekend watch parties',
+    'Claps enthusiastically after every song',
+    'Brings warm cocoa to the sea arena']},
+  {id:'squid',name:'Squid',bio:'Writes glowing reviews in sea ink',bios:[
+    'Writes glowing reviews in sea ink',
+    'Zooms backward when surprised',
+    'Sketches fan art on cave walls',
+    'Tracks lore theories across ten tabs',
+    'Master of dramatic smoke-screen exits']},
+  {id:'clam',name:'Clam',bio:'Hides a shiny surprise inside',bios:[
+    'Hides a shiny surprise inside',
+    'Opens up once you get to know it',
+    'Polishes its favorite pearl all day',
+    'Whispers spoiler-free hints to Davy',
+    'Snaps shut when it hears a bad pun']},
+  {id:'urchin',name:'Urchin',bio:'Prickly outside, marshmallow inside',bios:[
+    'Prickly outside, marshmallow inside',
+    'Rocks the spikiest hairdo in the sea',
+    'Rolls into battle like a bowling ball',
+    'Collects indie albums and rare vinyl',
+    'Gives surprisingly gentle high-fives']},
+  {id:'narwhal',name:'Narwhal',bio:'The unicorn of the deep blue',bios:[
+    'The unicorn of the deep blue',
+    'Uses its horn as a tiny conductor baton',
+    'Sparkles under every volumetric beam',
+    'Spears the exact next item on your list',
+    'Believes every saga deserves a sequel']},
+  {id:'angelfish',name:'Tang',bio:'Always dressed for the premiere',bios:[
+    'Always dressed for the premiere',
+    'Twirls through the coral spotlight',
+    'Knows every actor\'s filmography',
+    'Matches its stripes to the arena lights',
+    'Never forgets a classic soundtrack']},
+  {id:'axolotl',name:'Axolotl',bio:'Smiles through every single boss fight',bios:[
+    'Smiles through every single boss fight',
+    'Wiggles its frills when a song slaps',
+    'Zero stress, maximum sea-arena vibes',
+    'Befriends every rival after the match',
+    'Cheering loudest even when losing']}
 ];
+var DAVY_BATTLE_TITLES=[
+  ['Sunny','Captain','Breezy','Tidal','Lucky'],
+  ['Neon','Fizzy','Turbo','Coral','Zesty'],
+  ['Professor','Velvet','Mystic','Starlight','Bubble'],
+  ['Disco','Pocket','Biscuit','Gilded','Jazzy'],
+  ['Admiral','Cosmic','Noodle','Royal','Pixel']
+];
+function davyBattleCellFor(speciesIdx,variant){
+  var s=((speciesIdx%20)+20)%20,v=((variant%5)+5)%5;
+  return v*20+(((s-v*3)%20+20)%20);
+}
+function davyBattlePickCells(count,rand){
+  var r=typeof rand==='function'?rand:Math.random;
+  var sp=[];for(var i=0;i<20;i++)sp.push(i);
+  for(var i2=sp.length-1;i2>0;i2--){
+    var j=Math.floor(r()*(i2+1)),tmp=sp[i2];sp[i2]=sp[j];sp[j]=tmp;
+  }
+  var out=[];
+  for(var k=0;k<count;k++){
+    out.push(davyBattleCellFor(sp[k%20],Math.floor(r()*5)));
+  }
+  return out;
+}
 function davyBattleCharacter(item,cellIdx,rand){
   var r=typeof rand==='function'?rand:Math.random;
   var cell=typeof cellIdx==='number'&&cellIdx>=0?Math.floor(cellIdx)%100:Math.floor(r()*100);
-  var speciesIdx=(cell+Math.floor(cell/20)*3)%20;
+  var variant=Math.floor(cell/20);
+  var speciesIdx=(cell+variant*3)%20;
   var base=DAVY_BATTLE_SPECIES[speciesIdx];
+  var prefix=DAVY_BATTLE_TITLES[variant][speciesIdx%5];
+  var bio=(base.bios&&base.bios[variant%base.bios.length])||base.bio;
   var w=item&&Number(item.weight)||10;
   var stars=w>=20?3:(w>=14?2:1);
-  return {id:base.id+'-'+cell,species:base.id,name:base.name,bio:base.bio,stars:stars,
+  return {id:base.id+'-'+cell,species:base.id,variant:variant,
+    name:prefix+' '+base.name,bio:bio,stars:stars,
     cell:cell,col:cell%10,row:Math.floor(cell/10)};
 }
 function davyBattleOutcome(stacks){
@@ -2535,6 +2684,12 @@ function fpAwardWinOnce(prefsObj,d,dateStr){
   var id=typeof d.id==='string'&&d.id?d.id:'';
   if(id&&seen.indexOf(id)>=0)return null;
   var res=fpAwardCoins(prefsObj,d.round||3,d.stars,dateStr,!!d.doubleCoins); /* legacy level-win queue counts as final round */
+  var clearedAll=!!(d.allCleared||Number(d.gameLevel)>=9);
+  if(clearedAll){
+    var wasCleared=!!prefsObj.fizzAcademyCleared;
+    prefsObj.fizzAcademyCleared=true;
+    if(!wasCleared)res.unlockedFizzman=true;
+  }
   if(id){seen.push(id);prefsObj.fpSeenWins=seen.slice(-200)}
   return res;
 }
@@ -2568,7 +2723,7 @@ function mergeFpCoins(localPrefs,remotePrefs){
   function union(a,b){var o=a.slice();b.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return o}
   var boosts={};Object.keys(SHOP_BOOSTS).forEach(function(k){boosts[k]=Math.max(_l.shopBoosts[k]||0,_r.shopBoosts[k]||0)});
   var titles=union(_l.shopTitles,_r.shopTitles);
-  return {fpCoins:bal,fpSpent:spent,fpSeenSpends:union(Array.isArray(local.fpSeenSpends)?local.fpSeenSpends:[],Array.isArray(remote.fpSeenSpends)?remote.fpSeenSpends:[]).slice(-200),fpEarned:log.slice(-200),shopOwnedCostumes:union(_l.shopOwnedCostumes,_r.shopOwnedCostumes),shopTitles:titles,shopPrizes:union(_l.shopPrizes,_r.shopPrizes),shopBoosts:boosts,equippedTitle:(function(){var cand={fpCoins:bal,fpSpent:spent,shopTitles:titles};return titleUnlocked(cand,_l.equippedTitle)?_l.equippedTitle:(titleUnlocked(cand,_r.equippedTitle)?_r.equippedTitle:'')})()};
+  return {fpCoins:bal,fpSpent:spent,fpSeenSpends:union(Array.isArray(local.fpSeenSpends)?local.fpSeenSpends:[],Array.isArray(remote.fpSeenSpends)?remote.fpSeenSpends:[]).slice(-200),fpEarned:log.slice(-200),fizzAcademyCleared:!!(local.fizzAcademyCleared||remote.fizzAcademyCleared),shopOwnedCostumes:union(_l.shopOwnedCostumes,_r.shopOwnedCostumes),shopTitles:titles,shopPrizes:union(_l.shopPrizes,_r.shopPrizes),shopBoosts:boosts,equippedTitle:(function(){var cand={fpCoins:bal,fpSpent:spent,shopTitles:titles};return titleUnlocked(cand,_l.equippedTitle)?_l.equippedTitle:(titleUnlocked(cand,_r.equippedTitle)?_r.equippedTitle:'')})()};
 }
 function fpCoinIconHtml(){
   return '<span class="fp-coin" aria-hidden="true"></span>';
@@ -2633,10 +2788,11 @@ cosmosSlow:['#3730a3','<circle cx="16" cy="17" r="10" fill="#e0e7ff"/><path d="M
 doubleCoins:['#854d0e','<circle cx="12" cy="18" r="8" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><circle cx="21" cy="12" r="8" fill="#fde047" stroke="#ca8a04" stroke-width="2"/><text x="21" y="16" text-anchor="middle" font-size="10" font-weight="800" fill="#854d0e">2</text>']};
 function shopIconHtml(id){var x=SHOP_ICONS[id];if(!x)return '';return '<span class="shop-icon" style="--shop-icon-bg:'+x[0]+'" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">'+x[1]+'</svg></span>'}
 
-function shopCostumePrice(id){var v=(typeof DAVY_VERSIONS!=='undefined')?DAVY_VERSIONS[id]:null;if(!v)return 0;var lv=Number(v.unlockLevel)||0;return Math.min(600,Math.max(150,150+Math.round(Math.max(0,lv-12)/105*450/10)*10))}
-function shopNormalize(p){p=p||{};if(!Array.isArray(p.shopOwnedCostumes))p.shopOwnedCostumes=[];if(!Array.isArray(p.shopTitles))p.shopTitles=[];if(!Array.isArray(p.shopPrizes))p.shopPrizes=[];if(!p.shopBoosts||typeof p.shopBoosts!=='object')p.shopBoosts={};Object.keys(SHOP_BOOSTS).forEach(function(k){p.shopBoosts[k]=Math.max(0,Math.floor(Number(p.shopBoosts[k])||0))});if(typeof p.equippedTitle!=='string'||!titleUnlocked(p,p.equippedTitle))p.equippedTitle='';p.fpSpent=Math.max(0,Math.floor(Number(p.fpSpent)||0));return p}
-function shopItem(kind,id){if(kind==='boost')return SHOP_BOOSTS[id];if(kind==='title')return coinTitleById(id)?null:SHOP_TITLES[id];if(kind==='prize')return SHOP_PRIZES[id];if(kind==='costume'&&typeof DAVY_VERSIONS!=='undefined'&&DAVY_VERSIONS[id])return{label:DAVY_VERSIONS[id].label,price:shopCostumePrice(id)};return null}
-function shopBuy(p,kind,id){p=shopNormalize(p||{});var it=shopItem(kind,id);if(!it)return{ok:false,reason:'unknown'};if(kind==='costume'&&p.shopOwnedCostumes.indexOf(id)>=0)return{ok:false,reason:'owned'};if(kind==='title'&&p.shopTitles.indexOf(id)>=0)return{ok:false,reason:'owned'};if(kind==='prize'&&p.shopPrizes.indexOf(id)>=0)return{ok:false,reason:'owned'};if(fpCoinsBalance(p)<it.price)return{ok:false,reason:'insufficient',price:it.price,balance:fpCoinsBalance(p)};p.fpCoins=fpCoinsBalance(p)-it.price;p.fpSpent+=it.price;if(kind==='costume')p.shopOwnedCostumes.push(id);else if(kind==='title'){p.shopTitles.push(id);if(!p.equippedTitle)p.equippedTitle=id}else if(kind==='prize')p.shopPrizes.push(id);else if(kind==='boost')p.shopBoosts[id]++;return{ok:true,price:it.price,balance:p.fpCoins,label:it.label}}
+function shopCostumePrice(id){var v=(typeof DAVY_VERSIONS!=='undefined')?DAVY_VERSIONS[id]:null;if(!v)return 0;if(typeof v.shopPrice==='number')return v.shopPrice;var lv=Number(v.unlockLevel)||0;return Math.min(600,Math.max(150,150+Math.round(Math.max(0,lv-12)/105*450/10)*10))}
+function shopCostumeAvailable(p,id){var v=(typeof DAVY_VERSIONS!=='undefined')?DAVY_VERSIONS[id]:null;if(!v)return false;if(v.unlockMode==='fizz-clear')return false;if(v.unlockMode==='fizz-shop')return !!(p&&p.fizzAcademyCleared);return typeof v.unlockLevel==='number'&&v.unlockLevel>0}
+function shopNormalize(p){p=p||{};if(!Array.isArray(p.shopOwnedCostumes))p.shopOwnedCostumes=[];if(!Array.isArray(p.shopTitles))p.shopTitles=[];if(!Array.isArray(p.shopPrizes))p.shopPrizes=[];if(!p.shopBoosts||typeof p.shopBoosts!=='object')p.shopBoosts={};Object.keys(SHOP_BOOSTS).forEach(function(k){p.shopBoosts[k]=Math.max(0,Math.floor(Number(p.shopBoosts[k])||0))});if(typeof p.equippedTitle!=='string'||!titleUnlocked(p,p.equippedTitle))p.equippedTitle='';p.fpSpent=Math.max(0,Math.floor(Number(p.fpSpent)||0));p.fizzAcademyCleared=!!p.fizzAcademyCleared;return p}
+function shopItem(kind,id,p){if(kind==='boost')return SHOP_BOOSTS[id];if(kind==='title')return coinTitleById(id)?null:SHOP_TITLES[id];if(kind==='prize')return SHOP_PRIZES[id];if(kind==='costume'&&typeof DAVY_VERSIONS!=='undefined'&&DAVY_VERSIONS[id]){var v=DAVY_VERSIONS[id];if(v.unlockMode==='fizz-clear')return null;if(v.unlockMode==='fizz-shop'&&!(p&&p.fizzAcademyCleared))return null;return{label:v.label,price:shopCostumePrice(id)}}return null}
+function shopBuy(p,kind,id){p=shopNormalize(p||{});var it=shopItem(kind,id,p);if(!it)return{ok:false,reason:'unknown'};if(kind==='costume'&&p.shopOwnedCostumes.indexOf(id)>=0)return{ok:false,reason:'owned'};if(kind==='title'&&p.shopTitles.indexOf(id)>=0)return{ok:false,reason:'owned'};if(kind==='prize'&&p.shopPrizes.indexOf(id)>=0)return{ok:false,reason:'owned'};if(fpCoinsBalance(p)<it.price)return{ok:false,reason:'insufficient',price:it.price,balance:fpCoinsBalance(p)};p.fpCoins=fpCoinsBalance(p)-it.price;p.fpSpent+=it.price;if(kind==='costume')p.shopOwnedCostumes.push(id);else if(kind==='title'){p.shopTitles.push(id);if(!p.equippedTitle)p.equippedTitle=id}else if(kind==='prize')p.shopPrizes.push(id);else if(kind==='boost')p.shopBoosts[id]++;return{ok:true,price:it.price,balance:p.fpCoins,label:it.label}}
 function shopWriteBoosts(p){try{localStorage.setItem(SHOP_BOOSTS_KEY,JSON.stringify(shopNormalize(p||{}).shopBoosts))}catch(e){}}
 function shopReadBoosts(p){p=shopNormalize(p||{});try{var raw=localStorage.getItem(SHOP_BOOSTS_KEY);if(raw){var b=JSON.parse(raw)||{};Object.keys(SHOP_BOOSTS).forEach(function(k){if(typeof b[k]!=='undefined')p.shopBoosts[k]=Math.max(0,Math.floor(Number(b[k])||0))})}}catch(e){}return p.shopBoosts}
 function shopTitleLabel(p){p=shopNormalize(p||{});return p.equippedTitle?titleLabelById(p.equippedTitle):''}
@@ -2644,7 +2800,7 @@ function availableTitles(p){p=shopNormalize(p||{});var seen={},rows=[];coinTitle
 function profileTitleHtml(p){p=shopNormalize(p||{});var rows=availableTitles(p);if(rows.length>1){return '<div class="profile-title-row"><label for="profile-title-select">Title</label><select class="profile-title-select" id="profile-title-select" data-profile-title-select aria-label="Choose your profile title"><option value=""'+(!p.equippedTitle?' selected':'')+'>No title</option>'+rows.map(function(r){return '<option value="'+r.id+'"'+(p.equippedTitle===r.id?' selected':'')+'>'+r.label+'</option>'}).join('')+'</select></div>'}return p.equippedTitle?'<div class="profile-title">'+titleLabelById(p.equippedTitle)+'</div>':''}
 function coinShopHtml(p){p=shopNormalize(p||{});var bal=fpCoinsBalance(p);
  function btn(kind,id,price,owned,label){return owned?'<button class="btn" type="button" disabled>'+(label||'Owned')+'</button>':'<button class="btn" type="button" data-shop-buy="'+kind+':'+id+'"'+(bal<price?' disabled title="Not enough coins"':'')+'>Buy '+price+'</button>'}
- var costumes=(typeof DAVY_VERSIONS!=='undefined'?Object.keys(DAVY_VERSIONS):[]).filter(function(id){return DAVY_VERSIONS[id].unlockLevel>0}).map(function(id){var v=DAVY_VERSIONS[id],owned=p.shopOwnedCostumes.indexOf(id)>=0,price=shopCostumePrice(id);return '<li class="shop-row"><div class="shop-main"><h4>'+String(v.label)+'</h4><p class="muted">Level '+v.unlockLevel+' or buy early</p>'+(owned?'<button class="btn" type="button" data-shop-wear="'+id+'">Wear</button>':btn('costume',id,price,false))+'</div></li>'}).join('');
+ var costumes=(typeof DAVY_VERSIONS!=='undefined'?Object.keys(DAVY_VERSIONS):[]).filter(function(id){return shopCostumeAvailable(p,id)}).map(function(id){var v=DAVY_VERSIONS[id],owned=p.shopOwnedCostumes.indexOf(id)>=0,price=shopCostumePrice(id),sub=v.unlockMode==='fizz-shop'?'Soda Alchemy Champion exclusive':('Level '+v.unlockLevel+' or buy early');return '<li class="shop-row"><div class="shop-main"><h4>'+String(v.label)+'</h4><p class="muted">'+sub+'</p>'+(owned?'<button class="btn" type="button" data-shop-wear="'+id+'">Wear</button>':btn('costume',id,price,false))+'</div></li>'}).join('');
  var boosts=Object.keys(SHOP_BOOSTS).map(function(id){var it=SHOP_BOOSTS[id];return '<li class="shop-row">'+shopIconHtml(id)+'<div class="shop-main"><h4>'+it.label+'</h4><p class="muted">'+it.desc+' Owned: '+(p.shopBoosts[id]||0)+'</p>'+btn('boost',id,it.price,false)+'</div></li>'}).join('');
  var titles=Object.keys(SHOP_TITLES).filter(function(id){return id!=='supremeSip'}).map(function(id){var it=SHOP_TITLES[id],owned=p.shopTitles.indexOf(id)>=0;return '<li class="shop-row"><div class="shop-main"><h4>'+it.label+'</h4><p class="muted">Profile title</p>'+(owned?'<button class="btn" type="button" data-shop-equip-title="'+id+'"'+(p.equippedTitle===id?' disabled':'')+'>'+(p.equippedTitle===id?'Equipped':'Equip')+'</button>':btn('title',id,it.price,false))+'</div></li>'}).join('');
  var life=fpLifetimeCoins(p),nextT=coinTitleNext(p);
@@ -5373,7 +5529,7 @@ function fpAwardWinUi(d){
   if(typeof renderProfileCard==='function')renderProfileCard();
   renderFreePlay();
   var toast=document.getElementById('fp-toast');
-  if(toast)toast.textContent=res.awarded>0?('+'+res.awarded+' FP! Balance: '+res.balance.toLocaleString()+(res.newTitles&&res.newTitles.length?' New title: '+res.newTitles.join(', ')+'!':'')+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString());
+  if(toast)toast.textContent=(res.awarded>0?('+'+res.awarded+' FP! Balance: '+res.balance.toLocaleString()+(res.newTitles&&res.newTitles.length?' New title: '+res.newTitles.join(', ')+'!':'')+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString()))+(res.unlockedFizzman?' Finnegan Fizzman Davy unlocked! Dr. Cosmos Davy is now in the Coin Shop!':'');
   return res;
 }
 function fpSpendUi(d){
@@ -6149,17 +6305,14 @@ function davyBattleStart(){
     timeFilter:st.timeFilter,limit:8,recent:davyBattleRecentKeys()});
   lastDavyBattleKeys=raw.map(function(c){return c.key});
   davyBattleRememberKeys(lastDavyBattleKeys);
-  /* Shuffle all 100 sea-creature cells so challengers & spectators are all distinct. */
-  var order=[];for(var n=0;n<100;n++)order.push(n);
-  for(var i=order.length-1;i>0;i--){
-    var j=Math.floor(Math.random()*(i+1)),tmp=order[i];order[i]=order[j];order[j]=tmp;
-  }
+  /* Guarantee distinct species across all challengers & spectators in a battle. */
+  var pickedCells=davyBattlePickCells(raw.length+6);
   st.pool=raw.map(function(item,k){
     var copy=Object.assign({},item);
-    copy.character=davyBattleCharacter(item,order[k]);
+    copy.character=davyBattleCharacter(item,pickedCells[k]);
     return copy;
   });
-  st.spectators=order.slice(st.pool.length,st.pool.length+6).map(function(cell){
+  st.spectators=pickedCells.slice(st.pool.length,st.pool.length+6).map(function(cell){
     return davyBattleCharacter(null,cell);
   });
   st.idx=0;st.clash='';st.statusText='';st.outcome=null;
@@ -6714,25 +6867,6 @@ function renderAllGroupViews(){
 function renderGroups(){renderAllGroupViews()}
 
 function slugify(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'list'}
-var CATMAP={'saga':'saga-progress','scripture':'scripture-progress','topic':'topic-progress','place':'place-progress','music':'music-rock','music - rock':'music-rock','music - pop & soul':'music-pop','music - jazz & blues':'music-jazz','music - country':'music-country','music - classical':'music-classical','board games':'board-games-progress','tv / streaming':'tv-progress','tv':'tv-progress'};
-function parseUpload(text){
-  text=String(text||'').trim();if(!text)throw new Error('Nothing to add: choose a file or paste a list.');
-  var name='',cat='saga-progress',desc='',dims={};
-  function addItem(dim,title,year){dim=dim||'Items';title=String(title||'').trim();if(!title)return;(dims[dim]=dims[dim]||[]).push({id:slugify(title)+'-'+(dims[dim].length+1),title:title,year:year?parseInt(year,10)||null:null,type:'item',order:dims[dim].length+1})}
-  if(text[0]==='{'){var j=JSON.parse(text);name=j.name;desc=j.description||'';
-    cat=CATMAP[String(j.category||'Saga').toLowerCase()]||null;if(!cat)throw new Error('category must be Saga, Scripture, Topic, Place, Music, Board Games, or TV / Streaming.');
-    (j.dimensions||[]).forEach(function(d){(d.items||d.entries||[]).forEach(function(it){addItem(d.name,it.title,it.year);var arr=dims[d.name||'Items'];var made=arr[arr.length-1];['tracks','chapters','episodes','subitems'].forEach(function(k){if(Array.isArray(it[k]))made[k]=it[k].map(function(c,i){return{id:c.id||slugify(c.title||k)+'-'+(i+1),title:c.title||String(c),year:c.year||null}})})})});
-    if(!Object.keys(dims).length&&(j.items||j.entries)){(j.items||j.entries).forEach(function(it){addItem('Items',it.title,it.year)})}
-  }else if(/^list_name\s*,/i.test(text)){var lines=text.split(/\r?\n/).slice(1);
-    lines.forEach(function(ln){if(!ln.trim())return;var p=ln.split(',').map(function(x){return x.trim()});
-      if(p.length<4)throw new Error('CSV rows need: list_name,category,dimension,title,year');
-      name=name||p[0];cat=CATMAP[(p[1]||'Saga').toLowerCase()]||cat;addItem(p[2],p.slice(3,p.length-(p.length>4?1:0)).join(','),p.length>4?p[p.length-1]:null)});
-  }else{var dim='Items';text.split(/\r?\n/).forEach(function(ln){ln=ln.trim();if(!ln)return;
-    if(ln.indexOf('##')===0){dim=ln.slice(2).trim()||'Items'}
-    else if(ln[0]==='#'){name=name||ln.slice(1).trim()}
-    else if(/^category:/i.test(ln)){var c=CATMAP[ln.slice(9).trim().toLowerCase()];if(!c)throw new Error('Unknown category: '+ln.slice(9).trim());cat=c}
-    else{var m=ln.replace(/^[-*]\s*/,'').match(/^(.*?)(?:\s*\((\d{3,4})\))?$/);addItem(dim,m[1],m[2])}})}
-  if(!name&&Object.keys(dims).length)name='My Custom List'; /* no template: one item per line */
   if(!name)throw new Error('List needs a name (JSON "name", CSV list_name, or "# Name" first line).');
   var dimArr=Object.keys(dims).map(function(k){return{id:slugify(k),name:k,entries:dims[k]}});
   if(!dimArr.length||!dimArr[0].entries.length)throw new Error('No items found. Check the format.');
@@ -8234,7 +8368,7 @@ document.getElementById('p-clear').addEventListener('click',function(){
   fetch('/api/reset-profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:oldId})}).catch(function(){});
   if(isSignedIn())fetch('/api/groups',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'leave-all'})}).then(function(){refreshGroups()}).catch(function(){});
   profile={name:'',city:'',region:'',storeInfo:false};
-  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};prefs.nextNearFuture=[];prefs.fpCoins=0;prefs.fpEarned=[];prefs.fpSeenWins=[];prefs.fpSeenSpends=[];prefs.fpSpent=0;prefs.shopOwnedCostumes=[];prefs.shopBoosts={};prefs.shopTitles=[];prefs.shopPrizes=[];prefs.equippedTitle='';try{localStorage.removeItem(SHOP_BOOSTS_KEY)}catch(e){}savePrefs();refreshAuth()}
+  if(typeof prefs!=='undefined'){prefs.shareScope='private';prefs.publicSummary=false;prefs.battleTeam={};prefs.nextNearFuture=[];prefs.fpCoins=0;prefs.fpEarned=[];prefs.fpSeenWins=[];prefs.fpSeenSpends=[];prefs.fpSpent=0;prefs.fizzAcademyCleared=false;prefs.shopOwnedCostumes=[];prefs.shopBoosts={};prefs.shopTitles=[];prefs.shopPrizes=[];prefs.equippedTitle='';try{localStorage.removeItem(SHOP_BOOSTS_KEY)}catch(e){}savePrefs();refreshAuth()}
   try{localStorage.removeItem(DAVY_BATTLE_TEAM_PENDING_KEY)}catch(e){}
   profileId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'profile-'+Date.now();
   localStorage.setItem(PIDKEY,profileId);
@@ -9005,7 +9139,7 @@ var ORDER_VERSION=4;
    Anonymous explorer header; users can remove it in Settings. */
 var DEFAULT_MAIN_TILES=['current-profile'];
 var ABBR={marvel:'Marvel','star-wars':'SW','lord-of-the-rings':'LOTR',bible:'Bible','harry-potter':'HP',blizzard:'Blizz','lds-scripture':'LDS',dc:'DC','star-trek':'ST','doctor-who':'DW','james-bond':'007',disney:'Disney',pixar:'Pixar','studio-ghibli':'Ghibli',nintendo:'Nintendo','final-fantasy':'FF','kingdom-hearts':'KH','anime-sagas':'Anime',dune:'Dune',narnia:'Narnia','percy-jackson':'PJ','stephen-king':'King',shakespeare:'Shakespeare','sherlock-holmes':'Holmes','classic-authors':'Classics','national-parks':'Nat Parks',radiohead:'Radiohead',u2:'U2',beatles:'Beatles'};
-var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],fpSeenWins:[],fpSeenSpends:[],fpSpent:0,shopOwnedCostumes:[],shopBoosts:{},shopTitles:[],shopPrizes:[],equippedTitle:'',rgbR:33,rgbG:33,rgbB:34};
+var prefs={catalogOrder:[],enabledCatalogs:null,labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],fpSeenWins:[],fpSeenSpends:[],fpSpent:0,fizzAcademyCleared:false,shopOwnedCostumes:[],shopBoosts:{},shopTitles:[],shopPrizes:[],equippedTitle:'',rgbR:33,rgbG:33,rgbB:34};
 var _storedPrefsRaw=null;try{_storedPrefsRaw=localStorage.getItem(PREFKEY)}catch(e){}
 try{Object.assign(prefs,JSON.parse(_storedPrefsRaw||'{}'))}catch(e){}
 /* Brand-new users start with NO lists until onboarding (or Settings/API/
@@ -10261,7 +10395,7 @@ if(window.fetch&&location.protocol.indexOf('http')===0){
          A snapshot is existing data: its stored set (even empty) wins, and
          a legacy snapshot with no stored set keeps the old defaults. */
       var _keepShare={shareScope:prefs.shareScope,privateGroupsSharing:prefs.privateGroupsSharing};
-      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:[],labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],fpSeenWins:[],fpSeenSpends:[],fpSpent:0,shopOwnedCostumes:[],shopBoosts:{},shopTitles:[],shopPrizes:[],equippedTitle:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
+      prefs=(_snap&&_snap.prefs)?Object.assign({},_snap.prefs):{catalogOrder:DEFAULT_ORDER.slice(),enabledCatalogs:[],labelMode:'full',mainTiles:DEFAULT_MAIN_TILES.slice(),tilePositions:{'current-profile':'top'},tilePosition:'top',shareScope:'private',publicSummary:false,dataSharing:false,demoUser:'',freezeHeader:false,hiddenDimensions:{},joinedLists:{},listVersions:{},showEmptyLists:false,albumsBySong:false,booksByChapter:false,tvByEpisode:false,scoreExcludedCategories:{},scoreListOverrides:{},profileSubtiles:{},davySections:{},profileSubtileVisible:{categories:false,totals:false},profileScoreAutoScroll:false,profileScoreAutoDir:1,profilePhoto:'',onboardingOff:false,onboardingDone:false,myCatalogsOpen:true,fpCoins:0,fpEarned:[],fpSeenWins:[],fpSeenSpends:[],fpSpent:0,fizzAcademyCleared:false,shopOwnedCostumes:[],shopBoosts:{},shopTitles:[],shopPrizes:[],equippedTitle:'',rgbR:33,rgbG:33,rgbB:34,orderVersion:ORDER_VERSION};
       prefs.enabledCatalogs=initialEnabledCatalogs(prefs.enabledCatalogs,!!_snap);
       if(!prefs.shareScope&&_keepShare.shareScope)prefs.shareScope=_keepShare.shareScope;
       if(prefs.privateGroupsSharing===undefined&&_keepShare.privateGroupsSharing!==undefined)prefs.privateGroupsSharing=_keepShare.privateGroupsSharing;

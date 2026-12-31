@@ -1763,11 +1763,12 @@ function awardCoins(amount) {
    This hook lives in the game source so every sync carries it;
    do not add a second copy when embedding. Standalone play has
    no same-origin parent listener and is unaffected. */
-function reportRoundWin(roundNumber, stars, gameLevel) {
+function reportRoundWin(roundNumber, stars, gameLevel, allCleared) {
   try {
     var winMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10),
       type: "fizz-academy-win", game: "fizz-academy", level: 1,
       round: roundNumber, gameLevel: gameLevel || roundNumber, stars: stars,
+      allCleared: !!allCleared,
       score: (typeof l1 !== "undefined" && l1) ? l1.score : 0 };
     try {
       var q = JSON.parse(localStorage.getItem("progression-fp-pending-wins") || "[]");
@@ -3239,7 +3240,8 @@ function roundWon() {
   progress.cleared[level - 1] = true;
   progress.levelStars[level - 1] = Math.max(progress.levelStars[level - 1], roundStars);
   progress.unlocked = Math.max(progress.unlocked, Math.min(GAME_LEVELS.length, level + 1));
-  reportRoundWin(levelTier(level) + 1, roundStars, level);
+  const allCleared = progress.cleared.every(Boolean);
+  reportRoundWin(levelTier(level) + 1, roundStars, level, allCleared);
   const coinsEarned = roundCoinReward(levelTier(level), roundStars);
   awardCoins(coinsEarned);
   const bonus = 150 + Math.round(100 - l1.pressure);
@@ -3285,7 +3287,7 @@ function roundWon() {
       const stars = l1.meltdowns === 0 && l1.mistakes <= 3 ? 3
         : l1.meltdowns <= 1 && l1.mistakes <= 8 ? 2 : 1;
       levelComplete(1, stars, "Alchemy champion! Core saved!",
-        `You cleared all 9 levels, out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe, and Cosmos is taking his bow beside you.`);
+        `You cleared all 9 levels, out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe, and Cosmos is taking his bow beside you. Finnegan Fizzman Davy is now unlocked, and Dr. Cosmos Davy has arrived in the Coin Shop!`);
     }, 1300);
   }
 }
