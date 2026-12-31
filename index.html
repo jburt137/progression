@@ -5157,12 +5157,42 @@ function renderFreePlay(){
   ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=bal});
 }
 var freePlayLoadTimer=null;
+function freePlayEnsureFrame(ov){
+  var fr=document.getElementById('free-play-frame');
+  if(fr)return fr;
+  fr=document.createElement('iframe');
+  fr.id='free-play-frame';
+  fr.title='Bubble Rivals & Soda Alchemy';
+  fr.setAttribute('allow','autoplay');
+  ov.appendChild(fr);
+  return fr;
+}
+function freePlayStopFrame(){
+  var fr=document.getElementById('free-play-frame');
+  if(!fr)return;
+  /* Stop sound first, then unload and remove the frame entirely so
+     timers, music and gameplay cannot keep running behind the page. */
+  try{
+    var doc=fr.contentDocument;
+    if(doc&&doc.querySelectorAll){
+      var media=doc.querySelectorAll('audio,video');
+      for(var i=0;i<media.length;i++){try{media[i].pause()}catch(e){}}
+    }
+  }catch(e){}
+  fr.onload=null;
+  try{fr.src='about:blank'}catch(e){}
+  try{fr.removeAttribute('src')}catch(e){}
+  if(fr.remove)fr.remove();
+  else if(fr.parentNode)fr.parentNode.removeChild(fr);
+}
 function freePlayOpen(){
-  var ov=document.getElementById('free-play-overlay'),fr=document.getElementById('free-play-frame');
-  if(!ov||!fr)return;
+  var ov=document.getElementById('free-play-overlay');
+  if(!ov)return;
+  var fr=freePlayEnsureFrame(ov);
   var fb=document.getElementById('fp-frame-fallback');if(fb)fb.hidden=true;
   fr.onload=function(){if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);freePlayLoadTimer=null;var f=document.getElementById('fp-frame-fallback');if(f)f.hidden=true};
-  if(!fr.getAttribute('src'))fr.setAttribute('src','free-play/fizz-academy/index.html');
+  /* Fresh load every open: the frame was removed on close. */
+  fr.setAttribute('src','free-play/fizz-academy/index.html');
   ov.hidden=false;renderFreePlay();
   if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);
   freePlayLoadTimer=setTimeout(function(){
@@ -5173,8 +5203,10 @@ function freePlayOpen(){
 }
 function freePlayClose(){
   if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);freePlayLoadTimer=null;
+  freePlayStopFrame();
   var ov=document.getElementById('free-play-overlay');
   if(ov)ov.hidden=true;
+  var fb=document.getElementById('fp-frame-fallback');if(fb)fb.hidden=true;
   gameFocusReturn('[data-free-play-open]');
 }
 if(typeof document!=='undefined'&&document.addEventListener){
