@@ -743,7 +743,8 @@
   .ingredients{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; max-width:640px; margin:0 auto}
   @media(max-width:640px){ .ingredients{gap:5px} .seq-slots.many .seq-slot{font-size:.78rem} .seq-slots.xmany .seq-slot{font-size:.7rem} }
   /* ingredient buttons: small flat tiles filled with the ingredient
-     color, name only. No orb, key, badge, dots or bright highlight;
+     color, name plus its hotkey in parens on desktop (see .hotkey-tag).
+     No orb, badge, dots or bright highlight;
      --ing / --ing-ink are set per ingredient in renderShelf(). */
   .ingredient{
     position:relative; border:2px solid var(--edge); border-radius:10px;
@@ -761,6 +762,16 @@
   .ingredient.wrong{animation:ingWrong .45s ease; border-color:#d90429; background:#ffe3e3}
   @keyframes ingWrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
   .ingredient.flash-next{outline:4px solid var(--gold); outline-offset:2px; animation:slotPulse .5s ease-in-out 3}
+  /* hotkey next to the name, e.g. Strawberry (1) / Bubble Vent (Z).
+     Only where a keyboard makes sense: a fine pointer that can hover
+     (desktop/laptop). Phones and touch tablets (coarse pointer, no
+     hover) hide the tags, the boost key list, the keyboard help and
+     the Hotkeys buttons (home screen and in-game). */
+  .hotkey-tag{opacity:.78; font-size:.92em; white-space:nowrap}
+  @media (hover:none), (pointer:coarse){
+    .hotkey-tag,.keys-note,.keyboard-help,
+    #hotkeysBtnHome,#hotkeysBtnGame{display:none}
+  }
   .battle-help{text-align:center; color:var(--muted); font-weight:700; font-size:.9rem; margin:12px 0 0}
   @media(max-width:560px){
     .speech{top:50px; max-width:46%}
@@ -1967,11 +1978,12 @@ function awardCoins(amount) {
    This hook lives in the game source so every sync carries it;
    do not add a second copy when embedding. Standalone play has
    no same-origin parent listener and is unaffected. */
-function reportRoundWin(roundNumber, stars, gameLevel) {
+function reportRoundWin(roundNumber, stars, gameLevel, allCleared) {
   try {
     var winMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10),
       type: "fizz-academy-win", game: "fizz-academy", level: 1,
       round: roundNumber, gameLevel: gameLevel || roundNumber, stars: stars,
+      allCleared: !!allCleared,
       score: (typeof l1 !== "undefined" && l1) ? l1.score : 0 };
     try {
       var q = JSON.parse(localStorage.getItem("progression-fp-pending-wins") || "[]");
@@ -2926,6 +2938,11 @@ function hotkeyLabel(key) {
   const arrows = { ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" };
   return arrows[key] || key.toUpperCase();
 }
+/* label safe to drop into markup/attributes (a bound "<" or '"' key) */
+function hotkeyLabelHtml(key) {
+  return hotkeyLabel(key).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
 function normalizeHotkey(e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return null;
   if (e.key && e.key.length === 1) return e.key.toLowerCase();
@@ -2973,14 +2990,25 @@ function renderHotkeyList() {
    shelf button titles, face titles. */
 function applyHotkeyUi() {
   const note = $("#boostKeysNote");
-  if (note) note.textContent = "pay with P coins · keys " +
-    BOOSTS.map(b => hotkeyLabel(hotkeyMap["boost-" + b.id])).join(" ");
+  if (note) note.innerHTML = 'pay with P coins<span class="keys-note"> · keys ' +
+    BOOSTS.map(b => hotkeyLabelHtml(hotkeyMap["boost-" + b.id])).join(" ") + "</span>";
   if (l1 && !$("#view-game").classList.contains("hidden")) {
     renderBoosts();
     if (l1.recipe) renderShelf();
     const finn = $("#face-finn"), cosmos = $("#face-cosmos");
-    if (finn) finn.title = "Tap for a hint" + (hotkeyMap.hint ? " (key " + hotkeyLabel(hotkeyMap.hint) + ")" : "");
-    if (cosmos) cosmos.title = "Tap to taunt" + (hotkeyMap.taunt ? " (key " + hotkeyLabel(hotkeyMap.taunt) + ")" : "");
+    if (finn) {
+      finn.title = "Tap for a hint" + (hotkeyMap.hint ? " (key " + hotkeyLabel(hotkeyMap.hint) + ")" : "");
+      finn.setAttribute("aria-label", "Tap Finnegan for a hint: he flashes the next ingredient" +
+        (hotkeyMap.hint ? ", key " + hotkeyLabel(hotkeyMap.hint) : ""));
+    }
+    if (cosmos) {
+      cosmos.title = "Tap to taunt" + (hotkeyMap.taunt ? " (key " + hotkeyLabel(hotkeyMap.taunt) + ")" : "");
+      cosmos.setAttribute("aria-label", "Tap Cosmos to taunt him" +
+        (hotkeyMap.taunt ? ", key " + hotkeyLabel(hotkeyMap.taunt) : ""));
+    }
+    const hintTag = $("#hintKeyTag"), tauntTag = $("#tauntKeyTag");
+    if (hintTag) hintTag.textContent = hotkeyMap.hint ? "(" + hotkeyLabel(hotkeyMap.hint) + ")" : "";
+    if (tauntTag) tauntTag.textContent = hotkeyMap.taunt ? "(" + hotkeyLabel(hotkeyMap.taunt) + ")" : "";
   }
 }
 function openHotkeys(opener) {
@@ -3090,7 +3118,7 @@ function renderBoosts() {
   grid.innerHTML = BOOSTS.map(b => `
     <button type="button" class="boost-btn ${b.id}" data-boost="${b.id}"
         aria-label="${b.name}: ${b.effect}, costs ${b.cost} coins${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}">
-      <span class="boost-name">${b.name}</span>
+      <span class="boost-name">${b.name}${hotkeyMap["boost-" + b.id] ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(hotkeyMap["boost-" + b.id])})</span>` : ""}</span>
       <span class="boost-effect">${b.effect}</span>
       <span class="boost-cost"><span class="mini-coin" aria-hidden="true">P</span>${b.cost}</span>
     </button>`).join("");
@@ -3427,13 +3455,13 @@ function initLevel1(gameLevel, carry) {
            aria-label="Tap Finnegan for a hint: he flashes the next ingredient">
         <img src="${ART.fiz}" alt="Finnegan the Fizzman's face, goggles up, determined" />
         <span class="sweat"></span><span class="emote-badge" id="emote-finn"></span>
-        <div class="face-name">FINNEGAN THE FIZZMAN · tap = hint</div>
+        <div class="face-name">FINNEGAN THE FIZZMAN · tap = hint <span class="hotkey-tag" id="hintKeyTag" aria-hidden="true">${hotkeyMap.hint ? "(" + hotkeyLabelHtml(hotkeyMap.hint) + ")" : ""}</span></div>
       </div>
       <div class="face-cut cosmos" id="face-cosmos" role="button" tabindex="0"
            aria-label="Tap Cosmos to taunt him">
         <img src="${ART.cosmos}" alt="Doctor Cosmos's face, top hat and smug grin" />
         <span class="sweat"></span><span class="emote-badge" id="emote-cosmos"></span>
-        <div class="face-name">DOCTOR COSMOS · tap = taunt</div>
+        <div class="face-name">DOCTOR COSMOS · tap = taunt <span class="hotkey-tag" id="tauntKeyTag" aria-hidden="true">${hotkeyMap.taunt ? "(" + hotkeyLabelHtml(hotkeyMap.taunt) + ")" : ""}</span></div>
       </div>
       <div class="impact-word" id="impactWord" aria-hidden="true"></div>
       <div class="duel-overlay hidden" id="duelOverlay"></div>
@@ -3455,7 +3483,7 @@ function initLevel1(gameLevel, carry) {
     </div>
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
     <div class="boost-tray" role="group" aria-label="Game boosts: pay P coins for special powers">
-      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with P coins · keys Z X C V</span></div>
+      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with P coins<span class="keys-note"> · keys Z X C V</span></span></div>
       <div class="boost-grid" id="boostGrid"></div>
     </div>
     <div class="special-list-wrap hidden" id="specialListWrap">
@@ -3464,8 +3492,8 @@ function initLevel1(gameLevel, carry) {
     </div>
     <p class="battle-help"><b>${cfg.title}</b> · First to <b>${cfg.target} brews</b>.<br>
       Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew." : ""}<br>
-      Boosts below the flavors cost <b>P coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.<br>
-      Keyboard: every flavor and boost has a key. Tap <b>⌨</b> above to remap them.</p>`;
+      Boosts below the flavors cost <b>P coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.<span class="keyboard-help"><br>
+      Keyboard: every flavor, boost, hint and taunt has a key, shown next to its name. Tap <b>⌨</b> above to remap them.</span></p>`;
   initStage($("#stageCanvas"));
   buildStageTanks(8);
   const finnFace = $("#face-finn"), cosmosFace = $("#face-cosmos");
@@ -3629,7 +3657,7 @@ function renderShelf() {
         data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
         title="${f.name}${key ? " · key " + hotkeyLabel(key) : ""}"
         aria-label="${f.name}, ${tapPhrase(taps)}${key ? ", key " + hotkeyLabel(key) : ""}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
-      <span class="ing-name ${f.name.length > 9 ? "long-name" : ""}">${f.name}</span>
+      <span class="ing-name ${f.name.length > 8 ? "long-name" : ""}">${f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
     </button>`;
   }).join("");
   $$("#ingredients [data-ing]").forEach(b =>
@@ -3855,7 +3883,8 @@ function roundWon() {
   progress.cleared[level - 1] = true;
   progress.levelStars[level - 1] = Math.max(progress.levelStars[level - 1], roundStars);
   progress.unlocked = Math.max(progress.unlocked, Math.min(GAME_LEVELS.length, level + 1));
-  reportRoundWin(levelTier(level) + 1, roundStars, level);
+  const allCleared = progress.cleared.every(Boolean);
+  reportRoundWin(levelTier(level) + 1, roundStars, level, allCleared);
   const coinsEarned = roundCoinReward(levelTier(level), roundStars);
   awardCoins(coinsEarned);
   const bonus = 150 + Math.round(100 - l1.pressure);
@@ -3901,7 +3930,7 @@ function roundWon() {
       const stars = l1.meltdowns === 0 && l1.mistakes <= 3 ? 3
         : l1.meltdowns <= 1 && l1.mistakes <= 8 ? 2 : 1;
       levelComplete(1, stars, "Alchemy champion! Core saved!",
-        `You cleared all 9 levels, out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe, and Cosmos is taking his bow beside you.`);
+        `You cleared all 9 levels, out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe, and Cosmos is taking his bow beside you. Finnegan Fizzman Davy is now unlocked, and Dr. Cosmos Davy has arrived in the Coin Shop!`);
     }, 1300);
   }
 }
