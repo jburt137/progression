@@ -834,6 +834,41 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     html.includes('.davy-drop-board{flex:1 0 auto;') &&
     html.includes('grid-auto-rows:minmax(72px,1fr)'),
     'Davy Drop board never shrinks below its rows, so blocks cannot overlap the sort buttons');
+  // Matching tone: header chip and grid twin share one flat dd-c
+  // tone (no gradient reading differently at chip vs board size),
+  // and the matched/disabled state must not fade the board while
+  // the header stays saturated. Only sorted blocks fade.
+  {
+    const tones=[
+      ['light red','.dd-c0{background:var(--game-r-soft);color:#2b0605}'],
+      ['red','.dd-c1{background:var(--game-r);color:#ffffff}'],
+      ['light green','.dd-c2{background:var(--game-g-soft);color:#04150a}'],
+      ['green','.dd-c3{background:var(--game-g);color:#ffffff}'],
+      ['light blue','.dd-c4{background:var(--game-b-soft);color:#04182e}'],
+      ['blue','.dd-c5{background:var(--game-b);color:#ffffff}'],
+      ['pale blue','.dd-c6{background:var(--game-b-pale);color:#04182e}'],
+    ];
+    assert(html.includes("var DAVY_BLOCK_COLORS=['"+tones.map(t=>t[0]).join("','")+"']"),
+      'Davy Drop tone names match palette order');
+    for(const [name,rule] of tones){
+      assert(html.includes(rule),`Davy Drop ${name} is one flat tone with fixed glyph color`);
+    }
+    assert(!/\.dd-c\d\{background:linear-gradient/.test(html),
+      'Davy Drop tones are flat, not gradients that shift with block size');
+    assert(html.includes("return '<span class=\"davy-drop-chipblock dd-c'+c._ddColor") &&
+      html.includes("var cls='davy-block dd-c'+b._ddColor"),
+      'header chip and grid twin use the same dd-c tone class');
+    const globalDisabled=html.indexOf('button:disabled,.btn:disabled{opacity:.38');
+    const blockDisabled=html.indexOf('.davy-block:disabled{opacity:1;filter:none');
+    const sortedFade=html.indexOf('.davy-block.sorted,.davy-block.sorted:disabled{opacity:.38');
+    assert(globalDisabled!==-1 && blockDisabled>globalDisabled && sortedFade>blockDisabled,
+      'matched board blocks stay full tone; only sorted blocks fade');
+    assert(html.includes('.davy-block.matched{outline:4px solid var(--text);outline-offset:2px;animation:davy-pop .3s ease;z-index:1}'),
+      'matched outline does not recolor the twin');
+    assert(!html.includes(":root[data-theme='dark'] .dd-c") &&
+      (html.match(/--game-g-soft:#7ee2a0/g)||[]).length===1,
+      'Davy Drop tones are identical in light and dark themes');
+  }
   assert(card.includes('id="profile-score-auto"') && card.includes('Auto-scroll') &&
     card.includes('data-profile-auto-dir="-1"') && card.includes('data-profile-auto-dir="1"') &&
     card.includes('aria-label="Auto-scroll left"') && card.includes('aria-label="Auto-scroll right"') &&
