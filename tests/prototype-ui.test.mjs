@@ -2367,6 +2367,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert(html.includes('ul.inventory-sublist{margin:2px 0 10px 1.6rem;border-left:3px solid var(--surface-2)')&&html.includes('.inventory-group[open]>summary .group-chev{transform:rotate(90deg)}'),'inventory sublist indent rail and chevron rotate css');
     assert(h.playerInventoryHtml({fpCoins:0,shopPrizes:['windupDavy']}).includes('data-toy-play="windupDavy"'),'owned toy tap plays animation');
     assert(html.includes('TOY_ANIMS')&&html.includes('motion-waddle')&&html.includes('davyArtHtml(davyVersion())')&&html.includes('toy-stage'),'toy animation overlay uses current costume');
+    assert(html.includes('toy-particle')&&html.includes('toy-burst-word')&&html.includes('toy-ring')&&html.includes('toy-card-shake')&&html.includes("'BOOGIE!'")&&html.includes("'POOF!'")&&html.includes('p-bubble')&&html.includes('p-confetti'),'all toys have explosive particle reactions');
     assert(html.includes('.shop-icon{')&&html.includes('border-radius:8px')&&html.includes('.shop-icon{flex:0 0 26px;width:26px;height:26px'),'shop icon smaller rounded square css');
     assert(h.coinShopHtml({fpCoins:500}).includes('Coin Shop')&&h.coinShopHtml({fpCoins:500}).includes('Pressure Freeze'),'shop html');
     // Coin titles auto-unlock by lifetime coins (balance + spent).
