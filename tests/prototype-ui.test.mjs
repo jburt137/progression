@@ -1069,14 +1069,70 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       /\.gd2-well\{[^}]*min-height:55dvh/.test(html) &&
       html.includes('height:58dvh') && html.includes('GLYPH_DROP2_ROWS=9'),
       'falling well is at least 55-62% of viewport height with 9 fall rows');
-    // Glyph bias: copies a stack top half the time, else random.
+    // Glyph bias: copies a stack top about a quarter of the time, else
+    // a fresh glyph across all 7 tones x 4 shapes, never chaining one
+    // glyph across the whole round (Jared's all-blue-hearts screenshot).
     const biasStacks={yes:[{_ddColor:3,_ddShape:1}],maybe:[],notnow:[]};
     let rolls=[0.1,0];const biasRand=()=>rolls.shift();
-    assert.deepEqual(h.glyphDrop2Glyph(biasStacks,biasRand),{color:3,shape:1},
+    assert.deepEqual(h.glyphDrop2Glyph(biasStacks,biasRand,[]),{color:3,shape:1},
       'glyph generation biases toward a stack top so matches are possible');
-    rolls=[0.9,0.5,0.25];
-    assert.deepEqual(h.glyphDrop2Glyph(biasStacks,biasRand),{color:3,shape:1},
-      'unbiased glyph is random color+shape');
+    rolls=[0.9,0.5,0.5];
+    assert.deepEqual(h.glyphDrop2Glyph(biasStacks,biasRand,[]),{color:3,shape:2},
+      'unbiased glyph is random across 7 tones x 4 shapes');
+    rolls=[0.99,0.99];
+    assert.deepEqual(h.glyphDrop2Glyph({},biasRand,[]),{color:6,shape:3},
+      'pale blue tone is reachable');
+    // A third identical block in a row is never dealt, even by copying.
+    const chainStacks={yes:[{_ddColor:4,_ddShape:1}],near:[{_ddColor:4,_ddShape:1}],
+      maybe:[{_ddColor:4,_ddShape:1}],snoozeweek:[],distant:[],notnow:[]};
+    rolls=[0,0,0];
+    const afterChain=h.glyphDrop2Glyph(chainStacks,biasRand,
+      [{color:4,shape:1},{color:4,shape:1}]);
+    assert(!(afterChain.color===4&&afterChain.shape===1),
+      'no third identical glyph in a row');
+    // Tone cap: a tone already at 7 of 18 cannot be copied or dealt.
+    rolls=[0,0,0];
+    const capped=h.glyphDrop2Glyph(chainStacks,biasRand,
+      Array.from({length:7},(_,i)=>({color:4,shape:i%4})));
+    assert(capped.color!==4,'no single tone dominates the round');
+    assert(html.includes('st.glyphHistory.push(g)') &&
+      html.includes('glyphDrop2Glyph(st.stacks,Math.random,st.glyphHistory)'),
+      'spawn tracks round glyph history');
+    // Regression simulation: 100 rounds, land each block in the
+    // shortest column; glyphs stay varied and matches stay possible.
+    let seed=123456789;
+    const simRand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+    let matchable=0,spawns=0;
+    for(let round=0;round<100;round++){
+      const stacks={yes:[],near:[],maybe:[],snoozeweek:[],distant:[],notnow:[]};
+      const sorted={yes:[],near:[],maybe:[],snoozeweek:[],distant:[],notnow:[]};
+      const pool=Array.from({length:18},(_,i)=>({key:'r'+round+'-'+i,title:'T'+i}));
+      const sim={pool,idx:0,stacks,sorted,score:0,matches:0,combo:0,bestCombo:0};
+      const history=[];
+      for(let i=0;i<18;i++){
+        const g=h.glyphDrop2Glyph(stacks,simRand,history);
+        history.push(g);spawns++;
+        const tops=Object.values(stacks).map(a=>a[a.length-1]).filter(Boolean);
+        if(tops.some(t=>t._ddColor===g.color&&t._ddShape===g.shape))matchable++;
+        pool[i]._ddColor=g.color;pool[i]._ddShape=g.shape;
+        const col=Object.keys(stacks).sort((a,b)=>stacks[a].length-stacks[b].length)[0];
+        h.glyphDrop2Land(sim,col);
+      }
+      let run=1,maxRun=1;const toneCount={},pairs=new Set();
+      history.forEach((g,i)=>{
+        toneCount[g.color]=(toneCount[g.color]||0)+1;
+        pairs.add(g.color+'/'+g.shape);
+        if(i&&g.color===history[i-1].color&&g.shape===history[i-1].shape){run++;maxRun=Math.max(maxRun,run)}else run=1;
+      });
+      assert(maxRun<=2,'round '+round+': no run over 2 identical glyphs');
+      assert(Math.max(...Object.values(toneCount))<=7,
+        'round '+round+': no tone over ~40% of the round');
+      assert(Object.keys(toneCount).length>=5 && pairs.size>=7,
+        'round '+round+': glyphs varied across tones and shapes');
+    }
+    assert(matchable/spawns>0.15 && matchable/spawns<0.5,
+      'matchable stack tops offered sometimes, not constantly ('+
+      Math.round(100*matchable/spawns)+'%)');
     // Land, match clears both, combo multiplies, column full ends.
     const mk=(title,color,shape)=>({key:title,title,catalogId:'x',catalog:'X',dim:'D',_ddColor:color,_ddShape:shape});
     const gd2={pool:[mk('A',3,1),mk('B',3,1),mk('C',3,1),mk('D',3,1),mk('E',0,0)],
@@ -1580,7 +1636,14 @@ assert(!html.includes('the rest of the default profile, outside Most popular'),
     mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',unlockLevel:12},
     music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',unlockLevel:15},
     pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',unlockLevel:18},
-    king:{src:'king_davy.png',label:'King Davy',short:'King',unlockLevel:21}};
+    king:{src:'king_davy.png',label:'King Davy',short:'King',unlockLevel:21},
+    bard:{src:'davy-costumes-sheet.png',sheet:16,label:'Bard Davy',short:'Bard',unlockLevel:27},
+    graywizard:{src:'davy-costumes-sheet.png',sheet:1,label:'Gray Wizard Davy',short:'Gray Wizard',unlockLevel:39},
+    paladin:{src:'davy-costumes-sheet.png',sheet:10,label:'Paladin Davy',short:'Paladin',unlockLevel:75},
+    dragontamer:{src:'davy-costumes-sheet.png',sheet:19,label:'Dragon Tamer Davy',short:'Dragon Tamer',unlockLevel:105},
+    samurai:{src:'davy-costumes-sheet.png',sheet:20,label:'Samurai Davy',short:'Samurai',unlockLevel:111},
+    pharaoh:{src:'davy-costumes-sheet.png',sheet:23,label:'Egyptian Pharaoh Davy',short:'Egyptian Pharaoh',unlockLevel:114},
+    whitewizard:{src:'davy-costumes-sheet.png',sheet:5,label:'White Wizard Davy',short:'White Wizard',unlockLevel:117}};
   const escStub = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const defaultsMatch = html.match(/var DEFAULT_CATALOGS=(\[[^\]]*\]);/);
   assert(defaultsMatch, 'default profile catalogs found');
@@ -1666,25 +1729,37 @@ assert(!html.includes('the rest of the default profile, outside Most popular'),
   assert(davyHtml.indexOf('baby_davy.png') < davyHtml.indexOf('page_davy.png')
     && davyHtml.indexOf('page_davy.png') < davyHtml.indexOf('king_davy.png'),
     'onboarding Davy starts as Baby and grows through the levels in order');
-  assert(davyHtml.includes('--davy-scale:0.48') && davyHtml.includes('--davy-scale:1.04'),
+  assert(davyHtml.includes('--davy-scale:0.48') && davyHtml.includes('--davy-scale:1.08'),
     'onboarding Davy starts small and grows to full size');
-  assert(davyHtml.includes('animation-delay:0.000s') && davyHtml.includes('animation-delay:1.500s')
-    && davyHtml.includes('animation-delay:10.500s'), 'each Davy form gets its own slot in the loop');
-  for (const label of ['Levels 0 to 2', 'Levels 3 to 5', 'Levels 6 to 8', 'Level 9', 'Level 21'])
+  assert(davyHtml.includes('--davy-cycle:18s')
+    && davyHtml.includes('animation-delay:0.000s') && davyHtml.includes('animation-delay:1.200s')
+    && davyHtml.includes('animation-delay:16.800s'), 'each Davy form gets its own readable slot in the loop');
+  for (const label of ['Level 0<br>Baby', 'Level 3<br>Page', 'Level 6<br>Squire', 'Level 9<br>Star Knight',
+                       'Level 12<br>Mega Knight', 'Level 15<br>Music', 'Level 18<br>Pirate', 'Level 21<br>King',
+                       'Level 27<br>Bard', 'Level 39<br>Gray Wizard', 'Level 75<br>Paladin',
+                       'Level 105<br>Dragon Tamer', 'Level 111<br>Samurai', 'Level 114<br>Egyptian Pharaoh',
+                       'Level 117<br>White Wizard'])
     assert(davyHtml.includes(label), `onboarding Davy label shows ${label}`);
+  assert(davyHtml.indexOf('Level 21<br>King') < davyHtml.indexOf('Level 27<br>Bard')
+    && davyHtml.indexOf('Level 114<br>Egyptian Pharaoh') < davyHtml.indexOf('Level 117<br>White Wizard'),
+    'onboarding Davy ladder ends Pharaoh then White Wizard final');
+  assert.equal((davyHtml.match(/class="davy-sprite"/g) || []).length, 7,
+    'sheet costumes in onboarding use the sprite sheet');
+  assert(davyHtml.includes('White Wizard at Level 117'), 'onboarding aria label names the final costume');
   // Stage text wraps under Davy on two lines instead of spilling
   // sideways into the onboarding text beside him.
-  assert(davyHtml.includes('Levels 6 to 8<br>Squire'),
-    'onboarding Davy stage label breaks between stage and name');
-  assert(!davyHtml.includes('Levels 6 to 8 \u00b7 Squire'),
+  assert(davyHtml.includes('Level 6<br>Squire'),
+    'onboarding Davy stage label breaks between level and name');
+  assert(!davyHtml.includes('Level 6 \u00b7 Squire'),
     'onboarding Davy stage label is not one long line');
   // Re-renders keep the phase instead of restarting at Baby.
-  assert(ob.onboardingDavyHtml(2500, true).includes('animation-delay:-1.500s'),
+  assert(ob.onboardingDavyHtml(2200, true).includes('animation-delay:-1.200s'),
     'onboarding Davy animation phase survives re-renders');
   // Animations off / reduced motion: one static Davy, no cycle.
   const staticHtml = ob.onboardingDavyHtml(1000, false);
-  assert(staticHtml.includes('is-static') && !staticHtml.includes('king_davy.png'),
-    'onboarding Davy is static when animations are off');
+  assert(staticHtml.includes('is-static') && staticHtml.includes('baby_davy.png')
+    && staticHtml.includes('Level 0<br>Baby') && !staticHtml.includes('king_davy.png'),
+    'onboarding Davy is static Baby when animations are off or reduced motion');
 }
 assert(html.includes('@keyframes onboarding-davy-grow') && html.includes('@keyframes onboarding-davy-label'),
   'onboarding Davy level-change animation CSS present');
