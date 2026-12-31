@@ -2172,7 +2172,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   assert.equal(mando.length, 3, 'three Mandalorian season entries grouped');
   assert.equal(swTv.entries.filter(e => e.title === 'Star Wars Rebels').length, 1, 'Rebels one entry');
 
-  // Free Play Games tile: under Progression scores, no coins on tile.
+  // Free Play Games: under Progression scores, gold coin balance in section header, none on game card.
   assert(html.includes('function gamesScoresHtml') &&
          html.includes('Free Play Games') && !html.includes('Games &amp; Scores') &&
          html.includes('No lists needed. Winning earns FP coins.') &&
@@ -2181,8 +2181,9 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
          html.includes("free-play/fizz-academy/index.html") &&
          !html.includes('<p>Soda alchemy</p>') &&
          html.includes('Win a level: 50 FP + 10 per star. Daily cap 300 FP.') &&
-         !html.includes('id="fp-balance"'),
-    'Free Play Games tile, Bubble Rivals title, no FP coins on tile');
+         html.includes('fpBalanceHtml(p,\'fp-balance-head\')') &&
+         html.includes('.fp-coin{') && html.includes('#f2c14e'),
+    'Free Play Games header gold coin balance, Bubble Rivals title');
   assert(html.includes('text-overflow:ellipsis') && html.includes('.btn-label{display:none}'),
     'overlay header truncates title, icon-only buttons on phone');
   assert(!/coming soon|future ideas|more games|future games/i.test(html),
@@ -2215,7 +2216,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const fpStart = html.indexOf('var FP_DAILY_CAP');
     const fpEnd = html.indexOf('function davyBattleSpriteHtml', fpStart);
     assert(fpStart > 0 && fpEnd > fpStart, 'FP coin helpers found');
-    const h = new Function(html.slice(fpStart, fpEnd) + ';return {fpCoinsBalance,fpAwardCoins,fpAwardWinOnce,mergeFpCoins,fpCoinsHtml};')();
+    const h = new Function(html.slice(fpStart, fpEnd) + ';return {fpCoinsBalance,fpAwardCoins,fpAwardWinOnce,mergeFpCoins,fpCoinsHtml,fpBalanceHtml,gamesScoresHtml};')();
     const fp = {};
     let r = h.fpAwardCoins(fp, 1, 3, '2026-12-31');
     assert.equal(r.awarded, 80, 'level win 50 + 3 stars x10');
@@ -2237,7 +2238,16 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert.equal(merged.fpCoins, 350, 'sync merge keeps max balance, never lowers');
     assert(merged.fpEarned.length >= fp.fpEarned.length, 'sync merge unions earned log');
     assert.equal(h.fpCoinsBalance({fpCoins:-5}), 0, 'bad balance floors at zero');
-    assert(h.fpCoinsHtml({fpCoins:1234}).includes('FP coins: 1,234'), 'profile FP balance line');
+    assert(h.fpCoinsHtml({fpCoins:1234}).includes('fp-coin') && h.fpCoinsHtml({fpCoins:1234}).includes('FP coins: 1,234'), 'profile summary gold coin FP balance');
+    {
+      const gs = h.gamesScoresHtml({fpCoins: 80});
+      const head = gs.slice(0, gs.indexOf('</summary>'));
+      const card = gs.slice(gs.indexOf('free-play-card'));
+      assert(head.includes('fp-coin') && head.includes('FP coins: 80'), 'Free Play Games header shows gold coin balance');
+      assert(!card.includes('fp-coin') && !card.includes('FP coins:'), 'game card tile shows no coins');
+    }
+    assert(html.includes('id="fp-balance-overlay"') && html.slice(html.indexOf('free-play-bar'), html.indexOf('fp-balance-overlay')).includes('fp-coin'),
+      'overlay bar gold coin icon beside FP balance');
     // Win-event dedupe: postMessage + localStorage queue share one id.
     const fp2 = {};
     const win = {id:'w1', type:'fizz-academy-win', level:1, stars:3};
