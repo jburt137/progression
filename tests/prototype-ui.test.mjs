@@ -334,7 +334,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -705,6 +705,60 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     'selecting Maybes with no Yeses results in a tie');
   assert.equal(h.davyBattleOutcome({yes:[],maybe:[],no:[{title:'C'},{title:'E'}]}).result,'defeat',
     'selecting all Nos defeats Davy');
+  // Battle Team: winning recruits each distinct defeated species,
+  // duplicates level up, tie/defeat recruit nobody.
+  {
+    const yesStacks={yes:[
+      {title:'A',character:h.davyBattleCharacter(null,0)},
+      {title:'B',character:h.davyBattleCharacter(null,1)},
+      {title:'C',character:h.davyBattleCharacter(null,0)}],maybe:[],no:[]};
+    const win1=h.davyBattleTeamAwards({},h.davyBattleOutcome(yesStacks),yesStacks,'2026-12-30T12:00:00.000Z');
+    assert.equal(win1.awards.length,2,'win recruits each distinct defeated species once');
+    assert(win1.awards.every(a=>a.isNew&&a.count===1),'first wins are new Level 1 teammates');
+    assert.equal(h.battleTeamCollectedCount(win1.team),2,'collection count after first win');
+    assert.equal(win1.team[win1.awards[0].species].firstWonAt,'2026-12-30T12:00:00.000Z','first won date stored');
+    const win2=h.davyBattleTeamAwards(win1.team,{result:'win'},yesStacks,'2027-01-02T12:00:00.000Z');
+    assert(win2.awards.every(a=>!a.isNew&&a.count===2),'duplicate win levels teammate up to Level 2 / x2');
+    assert.equal(h.battleTeamCollectedCount(win2.team),2,'duplicate does not add a second card');
+    assert.equal(win2.team[win1.awards[0].species].firstWonAt,'2026-12-30T12:00:00.000Z','first won date kept on level up');
+    const loss=h.davyBattleTeamAwards(win2.team,{result:'defeat'},{yes:[],maybe:[],no:yesStacks.yes});
+    assert.equal(loss.awards.length,0,'defeat recruits nobody');
+    assert.deepEqual(loss.team,win2.team,'defeat leaves collection unchanged');
+    const tie=h.davyBattleTeamAwards(win2.team,{result:'tie'},{yes:[],maybe:yesStacks.yes,no:[]});
+    assert.equal(tie.awards.length,0,'tie recruits nobody');
+    const merged=h.mergeBattleTeam(
+      {clownfish:{count:3,firstWonAt:'2026-12-30T00:00:00.000Z',lastWonAt:'2027-01-01T00:00:00.000Z',cell:0}},
+      {clownfish:{count:1,firstWonAt:'2026-12-29T00:00:00.000Z',lastWonAt:'2027-01-03T00:00:00.000Z',cell:20},
+       crab:{count:1,firstWonAt:'2027-01-03T00:00:00.000Z',lastWonAt:'2027-01-03T00:00:00.000Z',cell:4}});
+    assert.equal(merged.clownfish.count,3,'sync merge keeps max count');
+    assert.equal(merged.clownfish.firstWonAt,'2026-12-29T00:00:00.000Z','sync merge keeps earliest first win');
+    assert.equal(h.battleTeamCollectedCount(merged),2,'sync merge unions species');
+    const teamHtml=h.battleTeamHtml(win2.team);
+    assert(teamHtml.includes('Battle Team 2/20') && teamHtml.includes('Level 2') &&
+      teamHtml.includes('won x2') && teamHtml.includes('First won') &&
+      teamHtml.includes('davy-team-card collected') && teamHtml.includes('davy-team-card locked') &&
+      teamHtml.includes('???') && teamHtml.includes('Not recruited yet'),
+      'collection renders collected cards, locked silhouettes, and 2/20 progress');
+    const emptyHtml=h.battleTeamHtml({});
+    assert(emptyHtml.includes('Battle Team 0/20') && emptyHtml.includes('No teammates yet') &&
+      emptyHtml.includes('Win a Davy Battle'),
+      'empty collection explains how to recruit');
+    assert(h.battleTeamAwardHtml(win1.awards).includes('New teammates won!'),'victory banner lists new teammates');
+    assert(h.battleTeamAwardHtml(win2.awards).includes('Teammates leveled up!'),'duplicate victory banner says leveled up');
+    assert(card.includes('data-battle-team-open') && card.includes('Battle Team (0/20)'),
+      'Davy companion has Battle Team button with count');
+    assert(html.includes('progression-davy-battle-team-pending-v1') &&
+      html.includes('function absorbPendingBattleTeam()') &&
+      html.includes('prefs.battleTeam=mergeBattleTeam(_localTeam,d.prefs.battleTeam)'),
+      'main app absorbs 3D pending awards and sync-merges collection');
+    assert(battle3d.includes('progression-davy-battle-team-pending-v1') &&
+      battle3d.includes('function awardBattleTeam(stacks, outcome)') &&
+      battle3d.includes("outcome.result !== 'win'") &&
+      battle3d.includes('species: sp.id') &&
+      battle3d.includes('New teammate won!') &&
+      battle3d.includes('index.html#battle-team'),
+      '3D win writes same pending key, banner shows, links to collection');
+  }
   assert(card.includes('data-davy-battle-open') && card.includes('Play Davy Battle') &&
     card.includes('id="davy-battle"') && html.includes('battle-creatures-sprites.png') &&
     html.includes('function davyBattleChoose') &&
