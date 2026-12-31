@@ -100,8 +100,7 @@
   .sec-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:14px}
   .sec-head h2{font-size:clamp(1.45rem,4vw,2rem); font-weight:800}
   .sec-head p{margin:0; color:var(--muted); font-weight:600}
-  .levels{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
-  @media(max-width:820px){ .levels{grid-template-columns:1fr} }
+  .levels{display:grid; grid-template-columns:minmax(0,560px); justify-content:center; gap:16px}
   .level-card{
     background:var(--card); border:3px solid var(--ink); border-radius:20px; overflow:hidden;
     box-shadow:var(--shadow); display:flex; flex-direction:column;
@@ -606,60 +605,6 @@
     .battle-help{font-size:.82rem; margin-top:8px}
   }
 
-  /* ---------- level 2 ---------- */
-  .room{position:relative; border:3.5px solid var(--ink); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); background:#241a52}
-  .room svg{display:block; width:100%; height:auto}
-  .hotspot{
-    position:absolute; transform:translate(-50%,-50%); z-index:3;
-    border:2.5px solid #171321; background:rgba(255,253,246,.94); color:#171321;
-    border-radius:999px; font-weight:800; font-size:.82rem; padding:6px 12px; min-height:38px;
-    box-shadow:0 3px 0 #171321; white-space:nowrap;
-  }
-  .hotspot:active{transform:translate(-50%,-42%)}
-  .hotspot.done{background:#b9f2cd}
-  .hotspot.pulse{animation:pulse 1s ease infinite}
-  @keyframes pulse{0%,100%{box-shadow:0 3px 0 #171321, 0 0 0 0 rgba(224,33,138,.55)} 50%{box-shadow:0 3px 0 #171321, 0 0 0 12px rgba(224,33,138,0)}}
-  @media(max-width:560px){ .hotspot{font-size:.74rem; padding:5px 9px} }
-  .inventory{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:14px}
-  .inventory .inv-label{font-family:"Baloo 2"; font-weight:800}
-  .inv-item{border:2.5px solid var(--ink); background:var(--gold); color:#3a2400; border-radius:12px; padding:6px 12px; font-weight:800}
-  .inv-empty{color:var(--muted); font-weight:700}
-  .keypad{background:var(--card); border:3px solid var(--ink); border-radius:18px; padding:16px; margin-top:14px; box-shadow:var(--shadow)}
-  .keypad .display-code{font-family:"Baloo 2"; font-size:2rem; font-weight:800; letter-spacing:.5em; text-align:center;
-    border:2.5px solid var(--line); border-radius:12px; padding:4px 0 4px .5em; background:var(--card2); min-height:1.5em}
-  .keys{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:300px; margin:12px auto 0}
-  .keys button{border:2.5px solid var(--ink); background:var(--card); color:var(--ink); border-radius:12px;
-    font-family:"Baloo 2"; font-weight:800; font-size:1.2rem; padding:10px 0; box-shadow:0 3px 0 var(--ink)}
-  .keys button:active{transform:translateY(2px); box-shadow:0 1px 0 var(--ink)}
-
-  /* ---------- level 3 ---------- */
-  .pipe-wrap{display:flex; gap:14px; align-items:stretch; justify-content:center}
-  .pipe-side{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-weight:800; font-size:.82rem; text-align:center; width:74px; flex:none}
-  .pipe-side .tank-icon{width:56px;height:76px;border:3px solid var(--ink);border-radius:12px;position:relative;overflow:hidden;background:var(--card)}
-  .pipe-side .tank-icon .fill{position:absolute;left:0;right:0;bottom:0;height:72%;
-    background:linear-gradient(180deg,#5eead4,var(--teal) 60%,#0a6e6d)}
-  .pipe-side .planet{width:62px;height:62px;border-radius:50%;border:3px solid var(--ink);position:relative;
-    background:radial-gradient(circle at 34% 30%, #fff 0 14%, #c4b5fd 34%, var(--purple) 78%)}
-  .pipe-side .planet::after{content:"";position:absolute;left:-14px;right:-14px;top:52%;height:12px;border:3px solid var(--gold);border-radius:50%;transform:rotate(-14deg)}
-  .pipe-side.lit .planet{box-shadow:0 0 26px 6px rgba(167,139,250,.75)}
-  .pipe-grid{display:grid; gap:5px; flex:1; max-width:520px}
-  .pipe-tile{
-    aspect-ratio:1; border:2.5px solid var(--ink); border-radius:12px; padding:0; position:relative;
-    background:linear-gradient(160deg,var(--card),var(--card2)); overflow:hidden;
-  }
-  .pipe-tile svg{width:100%;height:100%;display:block}
-  .pipe-tile .rotor{transform-origin:50% 50%; transition:transform .28s cubic-bezier(.34,1.4,.64,1)}
-  .pipe-tile .pipe-line{stroke:#8d84b8; stroke-width:17; stroke-linecap:round; fill:none}
-  .pipe-tile .pipe-core{stroke:#e9e4ff; stroke-width:7; stroke-linecap:round; fill:none}
-  .pipe-tile.flow{background:linear-gradient(160deg,#0a4f52,#0e9594)}
-  .pipe-tile.flow .pipe-line{stroke:#5eead4}
-  .pipe-tile.flow .pipe-core{stroke:#ffffff}
-  .pipe-tile.hint-pulse{animation:pulse 1s ease infinite; z-index:2}
-  .pipe-tile .hub{fill:var(--gold); stroke:var(--ink); stroke-width:2.5}
-  @media(max-width:620px){ .pipe-side{width:52px; font-size:.72rem} .pipe-side .tank-icon{width:42px;height:58px} .pipe-side .planet{width:46px;height:46px} }
-  .pressure{height:16px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card);margin-top:14px}
-  .pressure .fill{height:100%;width:0%;background:repeating-linear-gradient(45deg,var(--teal) 0 10px,#5eead4 10px 20px);transition:width .4s}
-
   /* ---------- win / overlay ---------- */
   .win-card{
     margin-top:18px; text-align:center; background:var(--card); border:3.5px solid var(--ink);
@@ -673,7 +618,7 @@
     border:1.5px solid rgba(255,255,255,.7); animation:rise 2.6s ease-out forwards}
   @keyframes rise{from{transform:translateY(30px) scale(.6); opacity:0} 18%{opacity:1} to{transform:translateY(-190px) scale(1.15); opacity:0}}
 
-  /* ---------- art & doc ---------- */
+  /* ---------- rivals ---------- */
   .duo{display:grid; grid-template-columns:1fr 1fr; gap:16px}
   @media(max-width:720px){ .duo{grid-template-columns:1fr} }
   .char-card{background:var(--card); border:3px solid var(--ink); border-radius:20px; overflow:hidden; box-shadow:var(--shadow)}
@@ -682,33 +627,6 @@
   .char-card h3{font-size:1.3rem; font-weight:800}
   .char-card .role{font-weight:800; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase}
   .char-card p{margin:8px 0 0; color:var(--muted); font-weight:600}
-  .char-card ul{margin:10px 0 0; padding-left:1.15em; color:var(--muted); font-weight:600}
-  .manga-duo{display:grid; grid-template-columns:1fr 1fr; gap:16px}
-  @media(max-width:720px){ .manga-duo{grid-template-columns:1fr} }
-  .manga-fig{margin:0; background:var(--paper); border:3px solid #171321; border-radius:6px; padding:10px; box-shadow:var(--shadow)}
-  .manga-fig img{width:100%; border:2px solid #171321}
-  .manga-fig figcaption{color:#171321; font-weight:700; padding:10px 4px 2px; font-size:.94rem}
-  .swatches{display:flex; gap:10px; flex-wrap:wrap}
-  .swatch{width:86px; text-align:center; font-weight:800; font-size:.8rem}
-  .swatch .box{height:52px; border:2.5px solid var(--ink); border-radius:12px; margin-bottom:5px}
-  details.doc{
-    background:var(--card); border:2.5px solid var(--line); border-radius:16px; margin-bottom:10px; overflow:hidden;
-  }
-  details.doc summary{
-    cursor:pointer; font-family:"Baloo 2"; font-weight:800; font-size:1.12rem;
-    padding:14px 18px; list-style:none; display:flex; justify-content:space-between; gap:10px; align-items:center;
-  }
-  details.doc summary::-webkit-details-marker{display:none}
-  details.doc summary::after{content:"+"; font-size:1.4rem; color:var(--magenta); flex:none}
-  details.doc[open ] summary::after{content:"–"}
-  details.doc .doc-body{padding:0 18px 16px; color:var(--muted); font-weight:600}
-  details.doc .doc-body p{margin:0 0 10px}
-  details.doc .doc-body ul{margin:0 0 10px; padding-left:1.2em}
-  details.doc .doc-body li{margin-bottom:5px}
-  details.doc .doc-body b{color:var(--ink)}
-  .doc-hero{background:var(--card); border:3px solid var(--ink); border-radius:20px; padding:20px; box-shadow:var(--shadow); margin-bottom:16px}
-  .doc-hero h2{font-size:clamp(1.6rem,5vw,2.3rem); font-weight:800}
-  .doc-hero p{color:var(--muted); font-weight:600; margin:8px 0 0}
   .hidden{display:none !important}
   footer{margin-top:44px; text-align:center; color:var(--muted); font-weight:700; font-size:.9rem}
   @media (prefers-reduced-motion: reduce){
@@ -723,8 +641,6 @@
     <div class="brand"><span class="orb" aria-hidden="true"></span>Fizz Academy</div>
     <nav class="nav-btns" aria-label="Sections">
       <button type="button" data-nav="home" aria-current="true">Play</button>
-      <button type="button" data-nav="art" aria-current="false">Manga &amp; Art</button>
-      <button type="button" data-nav="doc" aria-current="false">Design Doc</button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
     </nav>
   </div>
@@ -737,30 +653,29 @@
     <div class="hero">
       <img src="assets/key-visual.webp" alt="Anime key visual: teen Finnegan the Fizzman with teal hair, soda-can cap and goggles, back to back with teen Doctor Cosmos in a starry top hat and purple tailcoat, inside a soda-fountain planetarium with a giant bubble planet" />
       <div class="hero-cap">
-        <div class="kicker">Teen Fizzman vs Doctor Cosmos · A puzzle anime in 3 episodes</div>
+        <div class="kicker">Teen Fizzman vs Doctor Cosmos · Soda alchemy</div>
         <h1>Fizz Academy: <span class="tealc">Bubble</span> <span class="pink">Rivals</span></h1>
         <p>Festival day at the Soda Academy, and the Bubble Planet fountain is rattling toward meltdown — Doctor Cosmos triple-carbonated the core for drama and scrambled the only mixes that can shut it down. Sixteen-year-old Finnegan the Fizzman has carbonation in his gloves and a rival sweating beside him. Out-brew him recipe by recipe in a full-blown alchemy duel — and maybe, maybe, get Cosmos to share the spotlight.</p>
         <div class="cta-row">
-          <button type="button" class="btn primary" id="startBtn">▶ Start Episode 1</button>
-          <button type="button" class="btn" data-nav="doc">Read the design doc</button>
+          <button type="button" class="btn primary" id="startBtn">▶ Start the story</button>
         </div>
         <div class="howto">
           <span class="chip"><b>Easy to learn</b> · tap ×2, deduce the ? mixes</span>
           <span class="chip"><b>Explosive</b> · combos, specials, meltdowns</span>
-          <span class="chip"><b>Manga story</b> · before &amp; after every level</span>
+          <span class="chip"><b>Manga story</b> · before &amp; after the game</span>
         </div>
       </div>
     </div>
 
-    <section class="block" aria-labelledby="episodesH">
+    <section class="block" aria-labelledby="gameH">
       <div class="sec-head">
-        <h2 id="episodesH">Episodes</h2>
-        <p>Play in order for the story — or jump into any puzzle.</p>
+        <h2 id="gameH">The game</h2>
+        <p>Read the opening manga, play the duel, then read the ending.</p>
       </div>
       <div class="levels" id="levelCards"></div>
       <div class="progress-line">
-        <span id="progressLabel">Festival fizz restored: 0 of 3 episodes</span>
-        <div class="progress-track" role="progressbar" aria-label="Episodes completed" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="progressBar">
+        <span id="progressLabel">Festival fizz restored: 0 of 1 game</span>
+        <div class="progress-track" role="progressbar" aria-label="Game completed" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" id="progressBar">
           <div class="progress-fill" id="progressFill"></div>
         </div>
       </div>
@@ -793,7 +708,7 @@
   <div id="view-story" class="hidden">
     <div class="manga-page" style="margin-top:20px">
       <div class="manga-head">
-        <h2 id="storyTitle">Episode 1</h2>
+        <h2 id="storyTitle">Alchemy Battle</h2>
         <span class="pg" id="storyPageLabel">Manga · page 1</span>
       </div>
       <div class="panels" id="storyPanels"></div>
@@ -809,7 +724,7 @@
   <div id="view-game" class="hidden">
     <div class="game-head">
       <h2 id="gameTitle">Level 1</h2>
-      <button type="button" class="btn small" id="exitLevelBtn">← Episodes</button>
+      <button type="button" class="btn small" id="exitLevelBtn">← Home</button>
     </div>
     <div class="objective" id="gameObjective"></div>
     <div class="hud" id="gameHud"></div>
@@ -818,74 +733,7 @@
     <div id="winMount"></div>
   </div>
 
-  <!-- ============ ART ============ -->
-  <div id="view-art" class="hidden">
-    <section class="block" style="margin-top:22px">
-      <div class="sec-head"><h2>Manga pages</h2><p>Black-and-white draft pages: screentone, speed lines, blank bubbles ready for lettering.</p></div>
-      <div class="manga-duo">
-        <figure class="manga-fig">
-          <img src="assets/manga-fizman.webp" alt="Black-and-white manga page of teen Fizzman popping a giant soda bubble, with screentone shading, speed lines, blank speech bubbles, a winking close-up, and fizzing soda bottles" />
-          <figcaption><b>Draft page — Finnegan.</b> Big action panel up top, reaction close-up and a fizzing-bottles beat below. Bubbles left blank in the draft so dialogue can be re-lettered per episode.</figcaption>
-        </figure>
-        <figure class="manga-fig">
-          <img src="assets/manga-cosmos.webp" alt="Black-and-white manga page of teen Doctor Cosmos raising a glowing elixir flask before a planetarium audience, with screentone shading, speed lines, blank speech bubbles, and a giant bubble planet" />
-          <figcaption><b>Draft page — Cosmos.</b> The grand-entrance panel, the smug close-up, and the Bubble Planet over the planetarium seats. His panels always get the dramatic angle. He insists.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="sec-head"><h2>Character art direction</h2><p>Color anime for gameplay and key visuals; ink-and-tone for story pages.</p></div>
-      <div class="duo">
-        <article class="char-card">
-          <img src="assets/teen-fizman.webp" alt="Teen Fizzman color portrait" />
-          <div class="body">
-            <div class="role" style="color:var(--teal-d)">Finnegan the Fizzman</div>
-            <h3>Teal + magenta, round shapes</h3>
-            <ul>
-              <li>Spiky teal hair, soda-can-top cap with pull tab, bendy straw that falls out at the worst moments.</li>
-              <li>Amber goggles up on the forehead; bubble emblem, no letters, so it reads at any size.</li>
-              <li>Silhouette test: cap + straw + scarf. Bubbles always orbit his hands when powers are “on.”</li>
-            </ul>
-          </div>
-        </article>
-        <article class="char-card">
-          <img src="assets/teen-cosmos.webp" alt="Teen Doctor Cosmos color portrait" />
-          <div class="body">
-            <div class="role" style="color:var(--purple)">Doctor Cosmos</div>
-            <h3>Violet + gold, sharp shapes</h3>
-            <ul>
-              <li>Swept violet hair, starry top hat with a planet ring, tailcoat lined with constellations.</li>
-              <li>Grape-elixir flask as his signature prop; stars and purple bubbles instead of plain fizz.</li>
-              <li>Silhouette test: hat ring + coat tails. Never scary — smug, theatrical, secretly lonely.</li>
-            </ul>
-          </div>
-        </article>
-      </div>
-      <div class="sec-head" style="margin-top:26px"><h2>Palette</h2><p>Soda-shop brights on planetarium navy.</p></div>
-      <div class="swatches">
-        <div class="swatch"><div class="box" style="background:#0e9594"></div>Fizz Teal</div>
-        <div class="swatch"><div class="box" style="background:#e0218a"></div>Pop Magenta</div>
-        <div class="swatch"><div class="box" style="background:#6d28c9"></div>Cosmos Violet</div>
-        <div class="swatch"><div class="box" style="background:#f2a007"></div>Brass Gold</div>
-        <div class="swatch"><div class="box" style="background:#191040"></div>Planetarium</div>
-        <div class="swatch"><div class="box" style="background:#fff6e5"></div>Manga Paper</div>
-      </div>
-      <p style="color:var(--muted);font-weight:600;max-width:720px">Story scenes are drawn as manga pages — panel borders, halftone screentone, speed lines, hand-lettered speech bubbles with tails aimed at the speaker and double-ring shout bubbles — while the puzzles themselves are in full color, so “reading” and “playing” feel like two halves of the same show. Draft pages above are the current art-direction targets.</p>
-    </section>
-  </div>
-
-  <!-- ============ DESIGN DOC ============ -->
-  <div id="view-doc" class="hidden">
-    <div class="doc-hero" style="margin-top:22px">
-      <div class="kicker" style="font-weight:800;letter-spacing:.14em;font-size:.72rem;text-transform:uppercase;color:var(--magenta)">Game design document · Draft v0.1</div>
-      <h2>Fizz Academy: Bubble Rivals</h2>
-      <p><b>Premise.</b> A gentle teen-anime puzzle game. At the Soda Academy’s festival, the Bubble Planet fountain has gone flat, and rival prodigy Doctor Cosmos has turned the fix into a three-act challenge. Finnegan the Fizzman fights an alchemy recipe duel against a meltdown gauge, escapes a locked lab, and reroutes the fountain pipes — and wins Cosmos over instead of beating him down. Fast and explosive, but no game over and no real anime IP: an original story with teen counterparts of Fizzman and Cosmos.</p>
-    </div>
-    <div id="docSections"></div>
-  </div>
-
-  <footer>Fizz Academy: Bubble Rivals · an original teen-anime puzzle draft · progress is kept for this visit</footer>
+  <footer>Fizz Academy: Bubble Rivals · an original teen-anime puzzle game · progress is kept for this visit</footer>
 </main>
 <script src="assets/three.min.js"></script>
 <script>
@@ -1101,12 +949,12 @@ const WHO = {
 
 const LEVELS = [
   {
-    id: 1, ep: "Episode 1", title: "Alchemy Battle", genre: "Alchemy battle · recipe race vs Cosmos",
+    id: 1, ep: "The game", title: "Alchemy Battle", genre: "Alchemy battle · recipe race vs Cosmos",
     thumb: "assets/manga-fizman.webp",
     thumbAlt: "Manga page of teen Fizzman popping a soda bubble",
     blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase pops surprise add-ins onto the shelf — deduce the clue and reveal a Dirty Soda. Chain combos, taunt him mid-duel — and don\u2019t let the pressure hit 100%. HA HA!",
     objective: "⚗️ <b>Alchemy duel:</b> tap each ingredient <b>×2</b> (thick pours <b>×3</b>) in recipe order and out-brew Cosmos. <b>? phases</b> pop surprise add-ins — lime, apple cider vinegar, pickle?! — onto the shelf: build the clue right to reveal a Dirty Soda. Wrong ingredient = explosion. Pressure never stops climbing!",
-    introTitle: "Episode 1 · Alchemy Battle",
+    introTitle: "Alchemy Battle",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat — it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
       { who: "fiz",    text: "COSMOS! The pressure gauges are in the red! What did you DO?!" },
@@ -1120,67 +968,23 @@ const LEVELS = [
       { who: "fiz",    text: "FINAL RECIPE PERFECT! HA HA! Pressure dropping… dropping… WE'RE SAFE!" },
       { who: "cosmos", text: "NO NO… out-brewed under meltdown conditions. My hands are shaking and I am furious that I'm impressed." },
       { who: "fiz",    text: "You okay? You look like you saw your whole dramatic life flash by." },
-      { who: "cosmos", text: "I am fine. I shall now lock this laboratory to recover my mystique. From the inside. …That was a mistake." },
-      { who: "narr",   text: "Click. The lab door seals shut with both rivals inside — and the festival crowd is already cheering. Episode 2: the escape begins…" },
-    ],
-  },
-  {
-    id: 2, ep: "Episode 2", title: "Escape the Soda Academy", genre: "Escape room · point & tap",
-    thumb: "assets/manga-cosmos.webp",
-    thumbAlt: "Manga page of teen Doctor Cosmos in the planetarium",
-    blurb: "Cosmos locked the lab for a grand entrance and lost the key to his own showmanship. Search the room, chain the clues together, and get both rivals out.",
-    objective: "Escape the locked lab. <b>Tap places to search them</b>, collect items, and use what you find — the game auto-uses the right item, so just explore. The door needs its <b>brass key</b>.",
-    introTitle: "Episode 2 · Escape the Soda Academy",
-    intro: [
-      { who: "cosmos", text: "Behold! My laboratory, sealed for maximum mystique! The door opens only for the worthy!" },
-      { who: "fiz",    text: "You locked us in, didn't you. And the key is… where, exactly?" },
-      { who: "cosmos", text: "Hidden, of course! A true Doctor never simply carries a key. It ruins the silhouette." },
-      { who: "fiz",    text: "Okay, escape-room rules: search everything, touch everything, apologize to nothing. Starting with your desk." },
-      { who: "cosmos", text: "Mind the poster. I counted those moons myself. Three times. For no reason." },
-    ],
-    outro: [
-      { who: "fiz",    text: "Door's open! Fresh air! Festival noise! Freedom tastes like grape soda." },
-      { who: "cosmos", text: "You escaped my lab in record time. I shall tell everyone it was all part of the show." },
-      { who: "fiz",    text: "Deal. Now — the fountain pipes are still routed to your elixir tank. Help me fix them?" },
-      { who: "cosmos", text: "Hmph. Very well. But I turn the final valve. A Doctor must have his moment." },
-      { who: "narr",   text: "Below the planetarium, a maze of brass pipes waits. Episode 3: route the bubbles home." },
-    ],
-  },
-  {
-    id: 3, ep: "Episode 3", title: "Bubble Route", genre: "Routing puzzle · rotate the pipes",
-    thumb: "assets/key-visual.webp",
-    thumbAlt: "Color key visual of Fizzman and Cosmos in the soda planetarium",
-    blurb: "The fountain pipes point everywhere except the Bubble Planet. Rotate each pipe tile to carry the fizz from the soda tank to the planet — two boards, one grand finale.",
-    objective: "Tap a pipe to <b>rotate it</b>. Connect the <b>soda tank</b> on the left to the <b>Bubble Planet</b> on the right. Glowing pipes are already carrying fizz. Two boards to clear!",
-    introTitle: "Episode 3 · Bubble Route",
-    intro: [
-      { who: "narr",   text: "Under the planetarium dome, brass pipes twist like a dropped bowl of noodles. The Bubble Planet waits, dim and thirsty." },
-      { who: "cosmos", text: "I rerouted these myself. Every pipe a plot twist! Every valve a cliffhanger!" },
-      { who: "fiz",    text: "And now nobody gets soda. Come on, Cosmos — rotate with me. Tank to planet, that's the route." },
-      { who: "cosmos", text: "Fine. But when the fizz flows, I take the bow. …And perhaps you may take a small one beside me." },
-      { who: "fiz",    text: "Deal! Hands on pipes, the Fizzman's orders!" },
-    ],
-    outro: [
-      { who: "narr",   text: "Fizz races through the brass, up the fountain, and into the Bubble Planet — which blooms with light and a thousand rising bubbles." },
-      { who: "fiz",    text: "IT FIZZES! Cosmos, look! Your pipes, my pressure — it actually worked!" },
-      { who: "cosmos", text: "Our pipes, Finnegan. …Say it again at the festival. Slowly. Into the microphone." },
-      { who: "fiz",    text: "Ladies and gentlemen — Doctor Cosmos, co-hero of the festival!" },
-      { who: "cosmos", text: "Co-hero. Hmm. I could get used to sharing the spotlight. It makes the shadows so much more dramatic." },
-      { who: "narr",   text: "The fountain fizzes, the festival cheers, and somewhere a bendy straw falls out of a cap. The end — for now. ★" },
+      { who: "cosmos", text: "I am fine. And I shall graciously allow the crowd to believe this was all part of my grand finale." },
+      { who: "fiz",    text: "Deal. Ladies and gentlemen — Doctor Cosmos, co-hero of the festival!" },
+      { who: "narr",   text: "The fountain settles into a happy fizz, the crowd cheers for both rivals, and somewhere a bendy straw falls out of a cap. The end. ★" },
     ],
   },
 ];
 
 /* ---------------- state ---------------- */
-const progress = { done: [false, false, false], stars: [0, 0, 0] };
+const progress = { done: [false], stars: [0] };
 let currentLevel = 1;
 
 /* ---------------- view switching ---------------- */
-const VIEWS = ["home", "story", "game", "art", "doc"];
+const VIEWS = ["home", "story", "game"];
 function showView(name) {
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
   $$("[data-nav]").forEach(b => {
-    if (b.closest(".nav-btns")) b.setAttribute("aria-current", String(b.dataset.nav === name || (name !== "art" && name !== "doc" && b.dataset.nav === "home")));
+    if (b.closest(".nav-btns")) b.setAttribute("aria-current", String(b.dataset.nav === "home"));
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1205,25 +1009,21 @@ function renderLevelCards() {
         <h3>${lv.title}</h3>
         <p>${lv.blurb}</p>
         <div class="stars" aria-label="${progress.stars[i]} of 3 stars">${progress.done[i] ? starRow(progress.stars[i]) : '<span class="off">★ ★ ★</span>'}</div>
-        <button type="button" class="btn ${i === 0 ? "primary" : i === 1 ? "teal" : "gold"}" data-play="${lv.id}">
-          ${progress.done[i] ? "↻ Play again" : "▶ Play " + lv.ep}
+        <button type="button" class="btn primary" data-play="${lv.id}">
+          ${progress.done[i] ? "↻ Play again" : "▶ Read &amp; play"}
         </button>
       </div>
     </article>`).join("");
   $$("[data-play]").forEach(b => b.addEventListener("click", () => startEpisode(Number(b.dataset.play))));
   const doneCount = progress.done.filter(Boolean).length;
-  $("#progressLabel").textContent = doneCount === 3
-    ? "Festival fizz fully restored — all 3 episodes cleared! ★"
-    : `Festival fizz restored: ${doneCount} of 3 episodes`;
-  $("#progressFill").style.width = (doneCount / 3 * 100) + "%";
+  $("#progressLabel").textContent = doneCount === 1
+    ? "Festival fizz fully restored — game cleared! ★"
+    : "Festival fizz restored: 0 of 1 game";
+  $("#progressFill").style.width = (doneCount * 100) + "%";
   $("#progressBar").setAttribute("aria-valuenow", String(doneCount));
-  $("#startBtn").textContent = doneCount === 0 ? "▶ Start Episode 1"
-    : doneCount === 3 ? "↻ Replay Episode 1" : "▶ Continue the story";
+  $("#startBtn").textContent = doneCount === 0 ? "▶ Start the story" : "↻ Replay the story & game";
 }
-$("#startBtn").addEventListener("click", () => {
-  const next = progress.done.findIndex(d => !d);
-  startEpisode(next === -1 ? 1 : next + 1);
-});
+$("#startBtn").addEventListener("click", () => startEpisode(1));
 
 /* ---------------- manga story reader ---------------- */
 let story = null; // {level, phase:'intro'|'outro', idx, onDone}
@@ -1262,7 +1062,7 @@ function renderStoryPanel() {
   $("#storyDots").innerHTML = lines.map((_, i) => `<span class="${i <= story.idx ? "on" : ""}"></span>`).join("");
   const last = story.idx >= lines.length - 1;
   $("#storyNext").textContent = last
-    ? (story.phase === "intro" ? "▶ Start the puzzle!" : "★ Finish episode")
+    ? (story.phase === "intro" ? "▶ Start the game!" : "★ Finish")
     : "Next panel →";
   $("#storySkip").textContent = story.phase === "intro" ? "Skip story" : "Skip to finish";
 }
@@ -1286,17 +1086,14 @@ function startEpisode(levelId) {
 function launchLevel(levelId) {
   currentLevel = levelId;
   const lv = LEVELS[levelId - 1];
-  $("#gameTitle").textContent = `${lv.ep} · ${lv.title}`;
+  $("#gameTitle").textContent = lv.title;
   $("#gameObjective").innerHTML = "" + lv.objective;
   $("#winMount").innerHTML = "";
   $("#gameHud").classList.remove("hidden");
   $("#gameMsg").classList.remove("hidden");
   $("#gameObjective").classList.remove("hidden");
-  if (levelId !== 1) stopMusic();
   showView("game");
-  if (levelId === 1) initLevel1();
-  else if (levelId === 2) initLevel2();
-  else initLevel3();
+  initLevel1();
 }
 $("#exitLevelBtn").addEventListener("click", () => { sfx.pick(); stopMusic(); stopStage(); renderLevelCards(); showView("home"); });
 function setMsg(html) { $("#gameMsg").innerHTML = html; }
@@ -1331,7 +1128,6 @@ function levelComplete(levelId, stars, headline, detail) {
       window.parent.postMessage({ type: "fizz-academy-win", game: "fizz-academy", level: levelId, stars: stars, score: stars * 100 }, window.location.origin);
     }
   } catch (e) {}
-  const next = levelId < 3 ? levelId + 1 : null;
   $("#winMount").innerHTML = `
     <div class="win-card" id="winCard">
       <div class="big-stars">${starRow(stars)}</div>
@@ -1340,7 +1136,7 @@ function levelComplete(levelId, stars, headline, detail) {
       <div class="cta-row" style="justify-content:center">
         <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga</button>
         <button type="button" class="btn" id="winReplayBtn">↻ Replay level</button>
-        <button type="button" class="btn" id="winHomeBtn">Episodes</button>
+        <button type="button" class="btn" id="winHomeBtn">Home</button>
       </div>
     </div>`;
   celebrate($("#winCard"));
@@ -1348,7 +1144,7 @@ function levelComplete(levelId, stars, headline, detail) {
   $("#winStoryBtn").addEventListener("click", () => {
     playStory(levelId, "outro", () => {
       renderLevelCards();
-      if (next) startEpisode(next); else showView("home");
+      showView("home");
     });
   });
   $("#winReplayBtn").addEventListener("click", () => launchLevel(levelId));
@@ -2467,7 +2263,7 @@ function roundWon() {
       const stars = l1.meltdowns === 0 && l1.mistakes <= 3 ? 3
         : l1.meltdowns <= 1 && l1.mistakes <= 8 ? 2 : 1;
       levelComplete(1, stars, "Alchemy champion! Core saved!",
-        `You out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe — but Cosmos just locked the lab door…`);
+        `You out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe, and Cosmos is taking his bow beside you.`);
     }, 1300);
   }
 }
@@ -2544,448 +2340,8 @@ document.addEventListener("keydown", e => {
 });
 
 
-/* ============================================================
-   LEVEL 2 · ESCAPE THE SODA ACADEMY
-   Point-and-tap escape room with a gentle item chain.
-   ============================================================ */
-let l2 = null;
-const L2_STEPS = [
-  "Find a tool somewhere in the lab.",
-  "Free the coin stuck in the vending machine.",
-  "Buy a Star Soda — check the can for a clue.",
-  "Open the locker with the poster's code.",
-  "Unlock the lab door with the brass key!",
-];
-function initLevel2() {
-  l2 = { straw: false, coin: false, soda: false, key: false, escaped: false, hints: 0, keypadOpen: false, code: "" };
-  renderL2();
-  setMsg("<b>Finnegan:</b> “Locked in with a showman and his props. Search the room — tap the labels. Desk first, maybe?”");
-}
-function l2Step() {
-  if (!l2.straw) return 0;
-  if (!l2.coin) return 1;
-  if (!l2.soda) return 2;
-  if (!l2.key) return 3;
-  return 4;
-}
-function renderL2() {
-  const step = l2Step();
-  setHud(`
-    <span class="stat">Escape step ${Math.min(step + 1, 5)} of 5</span>
-    <span class="stat">${l2.escaped ? "✓ Escaped!" : L2_STEPS[step]}</span>
-    <span class="spacer"></span>
-    <button type="button" class="btn small gold" id="hudHint">💡 Hint</button>
-    <button type="button" class="btn small" id="hudRestart">↻ Restart</button>`);
-  hudButtons(l2Hint, () => { sfx.flat(); initLevel2(); setMsg("Back at the start. <b>Cosmos:</b> “Rehearsing the escape again? Admirable showmanship.”"); });
-
-  const inv = [];
-  if (l2.straw) inv.push("Bent Straw");
-  if (l2.coin) inv.push("Academy Coin");
-  if (l2.soda) inv.push("★ Star Soda (tab: “poster code!”)");
-  if (l2.key) inv.push("Brass Door Key");
-
-  $("#levelMount").innerHTML = `
-    <div class="room" role="group" aria-label="Cosmos's locked laboratory">
-      <svg viewBox="0 0 800 500" aria-hidden="true">
-        <defs>
-          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#2b1c66"/><stop offset="1" stop-color="#1a1145"/>
-          </linearGradient>
-          <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#4a3486"/><stop offset="1" stop-color="#2a1c58"/>
-          </linearGradient>
-        </defs>
-        <rect width="800" height="380" fill="url(#wall)"/>
-        <rect y="380" width="800" height="120" fill="url(#floor)"/>
-        ${Array.from({length: 40}, (_, i) => `<circle cx="${(i * 197) % 800}" cy="${(i * 89) % 300 + 14}" r="${1.4 + (i % 3)}" fill="#ffe9a8" opacity=".8"/>`).join("")}
-        <!-- dome window -->
-        <path d="M300 150 A110 110 0 0 1 520 150 Z" fill="#120c33" stroke="#f2a007" stroke-width="6"/>
-        <circle cx="410" cy="105" r="34" fill="#7c5cd6" opacity=".9"/>
-        <ellipse cx="410" cy="112" rx="58" ry="12" fill="none" stroke="#f2a007" stroke-width="5" transform="rotate(-14 410 112)"/>
-        <!-- vending machine -->
-        <rect x="36" y="150" width="130" height="250" rx="14" fill="#0e9594" stroke="#171321" stroke-width="5"/>
-        <rect x="54" y="172" width="70" height="150" rx="8" fill="#bff3ee" stroke="#171321" stroke-width="4"/>
-        ${[0,1,2].map(r => [0,1].map(c => `<rect x="${64 + c * 32}" y="${186 + r * 46}" width="20" height="34" rx="6" fill="${["#ef2b5c","#f7c948","#7c3aed","#22b573","#e0218a","#f3e3c2"][(r * 2 + c) % 6]}" stroke="#171321" stroke-width="3"/>`).join("")).join("")}
-        <circle cx="144" cy="196" r="10" fill="#f2a007" stroke="#171321" stroke-width="3"/>
-        <rect x="132" y="226" width="24" height="6" rx="3" fill="#171321"/>
-        <rect x="54" y="338" width="94" height="42" rx="8" fill="#0a6e6d" stroke="#171321" stroke-width="4"/>
-        <!-- poster: 3 moons, 1 ring, 4 stars -->
-        <rect x="238" y="86" width="118" height="150" rx="6" fill="#fff6e5" stroke="#171321" stroke-width="5"/>
-        <text x="297" y="112" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#6d28c9">COSMOS</text>
-        <text x="297" y="132" text-anchor="middle" font-family="Baloo 2" font-weight="700" font-size="12" fill="#171321">LIVE TONIGHT</text>
-        ${[262, 297, 332].map(x => `<path d="M${x} 150 a13 13 0 1 0 8 22 a10 10 0 1 1 -8 -22" fill="#f2a007" stroke="#171321" stroke-width="2.5"/>`).join("")}
-        <ellipse cx="297" cy="196" rx="26" ry="9" fill="none" stroke="#6d28c9" stroke-width="5"/>
-        ${[256, 282, 312, 338].map(x => `<path d="M${x} 212 l3.5 8 8 1 -6 5.5 1.8 8 -7.3 -4.2 -7.3 4.2 1.8 -8 -6 -5.5 8 -1 Z" fill="#e0218a" stroke="#171321" stroke-width="2"/>`).join("")}
-        <!-- clock stopped at 7:02 -->
-        <circle cx="452" cy="252" r="42" fill="#fff6e5" stroke="#171321" stroke-width="6"/>
-        <line x1="452" y1="252" x2="452" y2="222" stroke="#171321" stroke-width="6" stroke-linecap="round"/>
-        <line x1="452" y1="252" x2="474" y2="264" stroke="#e0218a" stroke-width="6" stroke-linecap="round"/>
-        <circle cx="452" cy="252" r="6" fill="#171321"/>
-        <!-- desk -->
-        <rect x="216" y="356" width="210" height="20" rx="6" fill="#8a4b2a" stroke="#171321" stroke-width="4"/>
-        <rect x="232" y="376" width="26" height="64" fill="#6e3a20" stroke="#171321" stroke-width="4"/>
-        <rect x="384" y="376" width="26" height="64" fill="#6e3a20" stroke="#171321" stroke-width="4"/>
-        <rect x="286" y="376" width="86" height="40" rx="6" fill="#a05c33" stroke="#171321" stroke-width="4"/>
-        <circle cx="329" cy="396" r="6" fill="#f2a007" stroke="#171321" stroke-width="3"/>
-        <rect x="252" y="322" width="34" height="36" rx="5" fill="#7c3aed" stroke="#171321" stroke-width="3.5"/>
-        <rect x="352" y="330" width="52" height="26" rx="4" fill="#fff6e5" stroke="#171321" stroke-width="3.5" transform="rotate(-6 378 343)"/>
-        <!-- locker -->
-        <rect x="520" y="196" width="104" height="224" rx="12" fill="#5b3ea8" stroke="#171321" stroke-width="5"/>
-        ${[0,1,2].map(i => `<rect x="540" y="${222 + i * 20}" width="64" height="9" rx="4.5" fill="#3b2878"/>`).join("")}
-        <rect x="586" y="306" width="26" height="40" rx="6" fill="#f2a007" stroke="#171321" stroke-width="4"/>
-        <circle cx="599" cy="320" r="5" fill="#171321"/>
-        <!-- door -->
-        <rect x="664" y="140" width="112" height="300" rx="10" fill="${l2.escaped ? "#0e9594" : "#7a2d63"}" stroke="#171321" stroke-width="6"/>
-        <rect x="684" y="166" width="72" height="96" rx="8" fill="#bff3ee" stroke="#171321" stroke-width="4"/>
-        <circle cx="720" cy="206" r="20" fill="#fff6e5" opacity=".85"/>
-        <circle cx="688" cy="306" r="11" fill="#f2a007" stroke="#171321" stroke-width="4"/>
-        <rect x="700" y="392" width="40" height="22" rx="5" fill="#171321"/>
-        <text x="720" y="408" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#ffe9a8">${l2.escaped ? "OPEN!" : "EXIT"}</text>
-        <!-- rug bubbles -->
-        ${[180, 470, 620].map((x, i) => `<circle cx="${x}" cy="${452 + i * 8}" r="${16 - i * 3}" fill="rgba(126,240,230,.25)" stroke="rgba(255,255,255,.5)" stroke-width="2"/>`).join("")}
-      </svg>
-      <button type="button" class="hotspot ${l2.soda ? "done" : ""}" style="left:16%;top:47%" data-spot="vending">Vending</button>
-      <button type="button" class="hotspot" style="left:37%;top:21%" data-spot="poster">Poster</button>
-      <button type="button" class="hotspot" style="left:55%;top:45%" data-spot="clock">Clock</button>
-      <button type="button" class="hotspot ${l2.straw ? "done" : ""}" style="left:39%;top:83%" data-spot="desk">Desk</button>
-      <button type="button" class="hotspot ${l2.key ? "done" : ""}" style="left:71%;top:57%" data-spot="locker">Locker</button>
-      <button type="button" class="hotspot ${l2.escaped ? "done" : ""}" style="left:88%;top:66%" data-spot="door">Door</button>
-    </div>
-    <div class="inventory">
-      <span class="inv-label">Backpack:</span>
-      ${inv.length ? inv.map(i => `<span class="inv-item">${i}</span>`).join("") : '<span class="inv-empty">empty — search the room!</span>'}
-    </div>
-    ${l2.keypadOpen && !l2.key ? `
-    <div class="keypad" id="keypad">
-      <div style="text-align:center;font-weight:800">Locker keypad — enter the 3-digit code</div>
-      <div class="display-code" aria-live="polite">${l2.code.padEnd(3, "·")}</div>
-      <div class="keys">
-        ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" data-key="${n}">${n}</button>`).join("")}
-        <button type="button" data-key="clear" aria-label="Clear code">⌫</button>
-        <button type="button" data-key="0">0</button>
-        <button type="button" data-key="enter" aria-label="Enter code">✓</button>
-      </div>
-    </div>` : ""}`;
-
-  $$("[data-spot]").forEach(b => b.addEventListener("click", () => l2Spot(b.dataset.spot)));
-  $$("[data-key]").forEach(b => b.addEventListener("click", () => l2Key(b.dataset.key)));
-}
-function l2Spot(spot) {
-  if (l2.escaped) return;
-  if (spot === "desk") {
-    if (!l2.straw) {
-      l2.straw = true; sfx.good(); renderL2();
-      setMsg("In the desk drawer: a <b>Bent Straw</b>, three spare bowties, and a note — <i>“Rehearsal 7:02 sharp. Do not be late, me.”</i><br><b>Finnegan:</b> “A straw! Every escape needs a straw. Probably.”");
-    } else setMsg("<b>Cosmos:</b> “Mind the bowties. They're sorted by drama level.”");
-  } else if (spot === "poster") {
-    sfx.pick();
-    setMsg("The poster shows <b>3 moons</b>, <b>1 planet ring</b>, and <b>4 stars</b> under the words COSMOS LIVE TONIGHT.<br><b>Cosmos:</b> “I counted them myself. Three times. For no reason.”");
-  } else if (spot === "clock") {
-    sfx.pick();
-    setMsg("The clock stopped at <b>7:02</b> — rehearsal time. <b>Finnegan:</b> “A clue, or just Cosmos being Cosmos? Both, probably.”");
-  } else if (spot === "vending") {
-    if (!l2.coin && !l2.straw) {
-      sfx.flat();
-      setMsg("A coin is stuck in the vending machine's slot, just out of finger reach.<br><b>Finnegan:</b> “If only I had something long, bendy, and straw-shaped…”");
-    } else if (!l2.coin && l2.straw) {
-      l2.coin = true; sfx.good(); renderL2();
-      setMsg("You fish with the Bent Straw… <i>clink!</i> Got the <b>Academy Coin</b>!<br><b>Cosmos:</b> “My emergency soda coin! …Fine. It is an emergency.”");
-    } else if (!l2.soda) {
-      l2.soda = true; sfx.win(); renderL2();
-      setMsg("<i>Ka-chunk!</i> A <b>Star Soda</b> drops. Engraved on the tab: <i>“Locker code? Count the poster. — C.”</i><br><b>Finnegan:</b> “Moons, ring, stars… that's a code!”");
-    } else setMsg("<b>Cosmos:</b> “The grape one is mine. The machine knows. The machine always knows.”");
-  } else if (spot === "locker") {
-    if (l2.key) { setMsg("Empty except for a spare top hat. <b>Cosmos:</b> “For emergencies. Fashion emergencies.”"); return; }
-    l2.keypadOpen = true; l2.code = ""; sfx.pick(); renderL2();
-    setMsg("A 3-digit keypad. <b>Finnegan:</b> “Count the poster: moons, then ring, then stars…”");
-    const kp = $("#keypad"); if (kp) kp.scrollIntoView({ behavior: "smooth", block: "center" });
-  } else if (spot === "door") {
-    if (!l2.key) {
-      sfx.flat();
-      setMsg("Locked tight, with a brass keyhole. <b>Cosmos:</b> “The worthy shall find the key. The unworthy shall find… the vending machine.”");
-    } else {
-      l2.escaped = true; sfx.win(); renderL2();
-      setMsg("<i>Click… POP!</i> The brass key turns and the door swings open to festival noise and fresh air!<br><b>Finnegan:</b> “FREEDOM!” <b>Cosmos:</b> “As planned. Obviously.”");
-      const stars = l2.hints === 0 ? 3 : l2.hints <= 2 ? 2 : 1;
-      levelComplete(2, stars, "You escaped the Soda Academy!",
-        "Straw, coin, soda, poster code, brass key — a perfect escape-room chain, and Cosmos only took credit twice.");
-    }
-  }
-}
-function l2Key(k) {
-  if (k === "clear") { l2.code = ""; sfx.flat(); }
-  else if (k === "enter") {
-    if (l2.code === "314") {
-      l2.key = true; l2.keypadOpen = false; sfx.win(); renderL2();
-      setMsg("<b>3-1-4!</b> Three moons, one ring, four stars. The locker pops open — inside is the <b>Brass Door Key</b>!<br><b>Cosmos:</b> “You counted my poster. Nobody ever counts my poster.”");
-      return;
-    }
-    sfx.flat();
-    setMsg(`<i>Bzzzt.</i> “${l2.code || "···"}” isn't it. <b>Finnegan:</b> “Moons first, then the ring, then stars. Count again!”`);
-    l2.code = "";
-  } else if (l2.code.length < 3) { l2.code += k; sfx.pick(); }
-  renderL2();
-}
-function l2Hint() {
-  if (l2.escaped) return;
-  l2.hints++;
-  const step = l2Step();
-  const hints = [
-    "💡 <b>Hint:</b> Search the <b>desk</b> — Cosmos keeps useful junk in the drawer.",
-    "💡 <b>Hint:</b> Use the <b>Bent Straw</b> on the <b>vending machine</b> to fish out the stuck coin.",
-    "💡 <b>Hint:</b> Tap the <b>vending machine</b> again to spend the coin on a Star Soda.",
-    "💡 <b>Hint:</b> Count the poster top to bottom: <b>3 moons, 1 ring, 4 stars</b> — so the locker code starts with 3…",
-    "💡 <b>Hint:</b> You have the <b>Brass Door Key</b>. Tap the <b>lab door</b>!",
-  ];
-  const spots = ["desk", "vending", "vending", "locker", "door"];
-  setMsg(hints[step]);
-  const el = $(`[data-spot="${spots[step]}"]`);
-  if (el) { el.classList.add("pulse"); setTimeout(() => el.classList.remove("pulse"), 2600); }
-  sfx.pick();
-}
-
-/* ============================================================
-   LEVEL 3 · BUBBLE ROUTE
-   Rotate pipe tiles to carry fizz from tank to Bubble Planet.
-   ============================================================ */
-const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // N E S W
-const PIPE_BASE = { straight: [3, 1], elbow: [0, 1], tee: [0, 1, 3], cross: [0, 1, 2, 3] };
-const T = (type, sol, start, path) => ({ type, sol, start, path: !!path });
-const L3_BOARDS = [
-  {
-    title: "Board 1 · The Fountain Feed", cols: 5, sourceRow: 2, targetRow: 0,
-    intro: "<b>Finnegan:</b> “Tank on the left, Bubble Planet on the right. Tap pipes to rotate them — glowing pipes already carry fizz!”",
-    tiles: [
-      T("elbow", 0, 90),        T("elbow", 90, 180, 1),  T("straight", 0, 90, 1), T("tee", 180, 270, 1),   T("straight", 0, 90, 1),
-      T("tee", 0, 180),         T("straight", 90, 0, 1), T("elbow", 0, 270),      T("straight", 0, 90),    T("elbow", 90, 0),
-      T("straight", 0, 90, 1),  T("elbow", 270, 90, 1),  T("tee", 90, 0),         T("elbow", 180, 90),     T("straight", 90, 0),
-      T("straight", 90, 0),     T("tee", 270, 90),       T("elbow", 0, 180),      T("cross", 0, 0),        T("tee", 180, 270),
-      T("elbow", 90, 270),      T("straight", 0, 90),    T("tee", 0, 90),         T("elbow", 270, 180),    T("straight", 90, 0),
-    ],
-  },
-  {
-    title: "Board 2 · The Planetarium Main", cols: 6, sourceRow: 4, targetRow: 0,
-    intro: "<b>Cosmos:</b> “The main line, Finnegan. Longer, twistier, more… me. Rotate wisely.”",
-    tiles: [
-      T("tee", 0, 90),          T("elbow", 0, 180),      T("straight", 0, 90),    T("tee", 90, 270),       T("elbow", 90, 270, 1),  T("straight", 0, 90, 1),
-      T("straight", 90, 0),     T("tee", 180, 0),        T("elbow", 90, 0),       T("straight", 0, 90),    T("straight", 90, 0, 1), T("elbow", 180, 90),
-      T("elbow", 90, 0),        T("elbow", 90, 180, 1),  T("straight", 0, 90, 1), T("tee", 0, 90, 1),      T("elbow", 270, 90, 1),  T("tee", 270, 180),
-      T("tee", 90, 0),          T("straight", 90, 0, 1), T("cross", 0, 0),        T("elbow", 0, 90),       T("straight", 90, 0),    T("elbow", 90, 270),
-      T("straight", 0, 90, 1),  T("elbow", 270, 180, 1), T("tee", 180, 90),       T("straight", 0, 90),    T("tee", 0, 180),        T("elbow", 0, 270),
-    ],
-  },
-];
-let l3 = null;
-function pipeOpenings(tile, rot) {
-  return PIPE_BASE[tile.type].map(d => (d + rot / 90) % 4);
-}
-function initLevel3() {
-  l3 = { board: 0, moves: 0, hints: 0, totalMoves: 0 };
-  startL3Board(0, true);
-}
-function startL3Board(idx, first) {
-  const b = L3_BOARDS[idx];
-  l3.board = idx;
-  l3.rots = b.tiles.map(t => t.start);
-  l3.moves = 0;
-  l3.done = false;
-  l3.par = b.tiles.reduce((sum, t) => {
-    if (!t.path) return sum;
-    let need = ((t.sol - t.start) % 360 + 360) % 360 / 90;
-    if (t.type === "straight") need = Math.min(need, Math.abs(need - 2));
-    return sum + need;
-  }, 0);
-  renderL3();
-  setMsg(b.intro);
-}
-function l3Flow() {
-  const b = L3_BOARDS[l3.board];
-  const rows = b.tiles.length / b.cols;
-  const seen = new Set();
-  const startIdx = b.sourceRow * b.cols;
-  const queue = [];
-  if (pipeOpenings(b.tiles[startIdx], l3.rots[startIdx]).includes(3)) {
-    seen.add(startIdx); queue.push(startIdx);
-  }
-  while (queue.length) {
-    const idx = queue.shift();
-    const r = Math.floor(idx / b.cols), c = idx % b.cols;
-    for (const d of pipeOpenings(b.tiles[idx], l3.rots[idx])) {
-      const nr = r + DIRS[d][0], nc = c + DIRS[d][1];
-      if (nr < 0 || nc < 0 || nr >= rows || nc >= b.cols) continue;
-      const nIdx = nr * b.cols + nc;
-      if (seen.has(nIdx)) continue;
-      if (pipeOpenings(b.tiles[nIdx], l3.rots[nIdx]).includes((d + 2) % 4)) {
-        seen.add(nIdx); queue.push(nIdx);
-      }
-    }
-  }
-  const targetIdx = b.targetRow * b.cols + (b.cols - 1);
-  const won = seen.has(targetIdx) && pipeOpenings(b.tiles[targetIdx], l3.rots[targetIdx]).includes(1);
-  return { seen, won };
-}
-function pipeSvg(tile, rot) {
-  const pts = { 0: [50, 0], 1: [100, 50], 2: [50, 100], 3: [0, 50] };
-  const lines = PIPE_BASE[tile.type].map(d =>
-    `<line class="pipe-line" x1="50" y1="50" x2="${pts[d][0]}" y2="${pts[d][1]}"/>
-     <line class="pipe-core" x1="50" y1="50" x2="${pts[d][0]}" y2="${pts[d][1]}"/>`).join("");
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <g class="rotor" style="transform:rotate(${rot}deg)">${lines}</g>
-    <circle class="hub" cx="50" cy="50" r="10"/>
-  </svg>`;
-}
-function renderL3() {
-  const b = L3_BOARDS[l3.board];
-  const { seen, won } = l3Flow();
-  const pathLen = b.tiles.filter(t => t.path).length;
-  const pressure = won ? 100 : Math.min(92, Math.round(seen.size / pathLen * 100));
-  setHud(`
-    <div class="round-dots" aria-label="Board ${l3.board + 1} of 2">
-      ${L3_BOARDS.map((_, i) => `<span class="${i < l3.board ? "done" : i === l3.board ? "on" : ""}">${i < l3.board ? "✓" : i + 1}</span>`).join("")}
-      <span style="border:none;width:auto;height:auto;background:none">${b.title}</span>
-    </div>
-    <span class="stat">↻ Rotations: ${l3.moves} (par ${l3.par})</span>
-    <span class="spacer"></span>
-    <button type="button" class="btn small gold" id="hudHint">💡 Hint</button>
-    <button type="button" class="btn small" id="hudRestart">↻ Restart board</button>`);
-  hudButtons(l3Hint, () => { sfx.flat(); startL3Board(l3.board); setMsg("Pipes reset. <b>Cosmos:</b> “From the top, Finnegan. Like a good overture.”"); });
-
-  $("#levelMount").innerHTML = `
-    <div class="pipe-wrap">
-      <div class="pipe-side">
-        <div class="tank-icon"><div class="fill"></div></div>
-        <span>Soda tank<br>→ fizz in</span>
-      </div>
-      <div class="pipe-grid" style="grid-template-columns:repeat(${b.cols},1fr)" role="group" aria-label="Pipe grid">
-        ${b.tiles.map((t, i) => `
-          <button type="button" class="pipe-tile ${seen.has(i) ? "flow" : ""}" data-pipe="${i}"
-            aria-label="Pipe row ${Math.floor(i / b.cols) + 1} column ${i % b.cols + 1}, ${t.type}, rotated ${l3.rots[i]} degrees. Tap to rotate.">
-            ${pipeSvg(t, l3.rots[i])}
-          </button>`).join("")}
-      </div>
-      <div class="pipe-side ${won ? "lit" : ""}">
-        <div class="planet"></div>
-        <span>Bubble Planet<br>fizz out →</span>
-      </div>
-    </div>
-    <div class="pressure" role="progressbar" aria-label="Fizz pressure" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pressure}">
-      <div class="fill" style="width:${pressure}%"></div>
-    </div>
-    <div style="text-align:center;font-weight:800;margin-top:6px">Fizz pressure: ${pressure}%${won ? " — FULL FIZZ! 🎉" : ""}</div>`;
-
-  $$("[data-pipe]").forEach(btn => btn.addEventListener("click", () => {
-    if (l3.done) return;
-    const i = Number(btn.dataset.pipe);
-    l3.rots[i] = (l3.rots[i] + 90) % 360;
-    l3.moves++; l3.totalMoves++;
-    sfx.turn();
-    renderL3();
-    const after = l3Flow();
-    if (after.won) l3BoardWon();
-    else if (after.seen.size > seen.size) setMsg("<b>Finnegan:</b> “Fizz is flowing further! Keep routing it toward the planet!”");
-  }));
-}
-function l3BoardWon() {
-  l3.done = true;
-  sfx.win();
-  if (l3.board < L3_BOARDS.length - 1) {
-    setMsg(`🎉 <b>Board 1 connected in ${l3.moves} rotations!</b> The fountain sputters, coughs, and fizzes a little.<br>
-      <b>Cosmos:</b> “A promising first act. The main line awaits.”
-      <div class="center-row"><button type="button" class="btn primary" id="nextBoardBtn">Board 2 →</button></div>`);
-    $("#nextBoardBtn").addEventListener("click", () => { sfx.pick(); startL3Board(l3.board + 1); });
-  } else {
-    setMsg(`🎉 <b>The Bubble Planet blooms with fizz!</b> Total rotations across both boards: <b>${l3.totalMoves}</b>.`);
-    const stars = l3.hints === 0 && l3.totalMoves <= 26 ? 3 : l3.hints <= 2 ? 2 : 1;
-    levelComplete(3, stars, "The fountain fizzes again!",
-      "Tank to planet, every pipe singing. Finnegan and Cosmos turned the final valve together — and the festival is saved.");
-  }
-}
-function l3Hint() {
-  if (l3.done) return;
-  const b = L3_BOARDS[l3.board];
-  const wrong = b.tiles.findIndex((t, i) => {
-    if (!t.path) return false;
-    const cur = pipeOpenings(t, l3.rots[i]).slice().sort().join(",");
-    const sol = pipeOpenings(t, t.sol).slice().sort().join(",");
-    return cur !== sol;
-  });
-  if (wrong === -1) {
-    setMsg("<b>Cosmos:</b> “Every pipe on the true route is already turned correctly, Finnegan.”");
-    return;
-  }
-  l3.hints++;
-  const r = Math.floor(wrong / b.cols) + 1, c = wrong % b.cols + 1;
-  setMsg(`💡 <b>Hint:</b> The pipe at <b>row ${r}, column ${c}</b> (flashing) belongs on the route but points the wrong way. Tap it to rotate.`);
-  const el = $(`[data-pipe="${wrong}"]`);
-  if (el) { el.classList.add("hint-pulse"); setTimeout(() => el.classList.remove("hint-pulse"), 2800); }
-  sfx.pick();
-}
-
-/* ============================================================
-   DESIGN DOC
-   ============================================================ */
-const DOC = [
-  ["1 · Title & premise", `
-    <p><b>Fizz Academy: Bubble Rivals</b> — a gentle teen-anime puzzle game in three episodes, starring original teen counterparts of Finnegan the Fizzman and Doctor Cosmos. No existing anime IP; the look is shonen-inspired but the story, names, and designs are new.</p>
-    <p>At the Soda Academy's festival, rival prodigy Doctor Cosmos (17) over-pressurizes the Bubble Planet fountain core for a grand finale and the only safety release is brewing his alchemy recipes in exact order. Finnegan the Fizzman (16) of the Soda Club challenges him to a recipe-race duel under meltdown pressure, then escape Cosmos's lab and reroute the pipes. The player fights an alchemy recipe duel, escapes a locked lab, and reroutes the fountain pipes — and the win condition is friendship, not a boss fight.</p>
-    <p><b>Why it works:</b> soda/carbonation is a perfect puzzle verb — mixing, pressure, routing, popping — and a school festival gives every puzzle a friendly reason to exist.</p>`],
-  ["2 · Characters", `
-    <ul>
-      <li><b>Finnegan the Fizzman, 16.</b> Earnest, gee-whiz, over-carbonated. Teal hair, soda-can-top cap with pull tab, bendy straw that falls out, amber goggles, magenta scarf and gloves. Powers: pressurizing soda by hand — bubble shields, fizz jets, accidental geysers. Flaw: solves first, thinks second.</li>
-      <li><b>Cosmo Vale, a.k.a. Doctor Cosmos, 17.</b> Theatrical elixir prodigy and self-declared Doctor. Violet hair, starry top hat with a planet ring, constellation tailcoat, grape-elixir flask. Believes still drinks are superior; rigs challenges to prove it. Flaw: would rather be dramatic than helped. Secretly lonely.</li>
-    </ul>`],
-  ["3 · Core loop", `
-    <p><b>Read a manga page → solve one friendly puzzle → read the payoff page → unlock the next episode.</b> Each level is a different puzzle genre, so the loop never repeats mechanically, but the rhythm — story, puzzle, story, stars — stays constant and readable.</p>
-    <ul>
-      <li><b>Forgiving by design:</b> no lives and no game over. Level 1 is fast and explosive, but a meltdown only costs points and resets the current recipe; losing a round to Cosmos just offers an instant rematch.</li>
-      <li><b>Feedback is always kind:</b> Cosmos teases, Finnegan encourages, and every wrong move teaches something (a crossed-off flavor, a longer glowing pipe).</li>
-      <li><b>Session length:</b> 3–6 minutes per episode; the whole draft arc in about 15.</li>
-    </ul>`],
-  ["4 · The three levels", `
-    <ul>
-      <li><b>Level 1 · Alchemy Battle (flagship).</b> A recipe race in a foggy Three.js lab — volumetric light cones, erupting brew tanks, and big manga face cut-ins of Finnegan and Cosmos with speech bubbles, emote badges, and synthesized voice laughs (HA HA!, AH AH!, NO NO NO!, YA YA YA!). Every ingredient takes more than one tap — squeezes and splashes ×2, thick pours (cola, cream, coconut, pickle) ×3 — with dose pips on each button, a ×N badge on each recipe slot, and the brew tank filling a splash at a time. Tap them in recipe order before Cosmos's brew bar fills and before the pressure gauge hits 100%. Every third brew is a <b>? phase</b>: surprise add-ins (lime, apple cider vinegar, coconut, cherry, vanilla, pickle, ice) pop randomly onto a 9-option shelf, the recipe becomes ??? with a flavor clue ("dark cola bubbles → a creamy tropical swirl → a green citrus wedge"), and building it right with the certain flavors reveals the drink — Dirty Soda, Strawberry Shrub, Pickle Pop and friends — for +200 and its special effect. Correct ingredients chain a decaying combo (×2 at 10, Fizz Frenzy explosion every 8); special recipes (Festival Sunrise vents, Cosmic Eclipse stuns Cosmos, Berry Blackout spills his brew, Rainbow Meltdown does everything) are tracked as unlock chips. Wrong taps explode, cost the current ingredient's taps (not the whole brew, so ?-phase deduction can retry), and earn a Cosmos laugh. Speech bubbles linger and drift away slowly so every HA HA / NO NO NO can be read. Round 2 scrambles the ingredient shelf after every brew; round 3 fades the recipe after a few seconds to test memory. Tap Finnegan for a hint, tap Cosmos to taunt (stuns him if your combo is hot). A minor-key suspense loop speeds up and thickens as pressure climbs.</li>
-      <li><b>Level 2 · Escape the Soda Academy.</b> Point-and-tap escape room. Chain: bent straw (desk) → stuck coin (vending machine) → Star Soda with a tab clue → poster-count code 3-1-4 → brass key (locker) → door. Items auto-use, so the puzzle is observation and ordering, not inventory fiddling. The clock (7:02) is a red herring with a joke attached.</li>
-      <li><b>Level 3 · Bubble Route.</b> Rotate pipe tiles (straight/elbow/tee/cross) to connect the soda tank to the Bubble Planet. Live flow highlighting and a pressure meter give constant progress feedback. Two boards: 5×5 tutorial route, then a 6×5 main line. Par rotations and hints feed the star rating.</li>
-    </ul>`],
-  ["5 · Controls", `
-    <ul>
-      <li><b>Tap / click first.</b> No dragging — works one-handed on a phone. Level 1's skill is speed: reading the recipe and tapping ingredients in order under pressure.</li>
-      <li>Level 1: tap each ingredient ×2 (thick pours ×3) in recipe order; in a ? phase, deduce the clue flavors among the popped-up add-ins (desktop: 1–9 by shelf position, H for Finnegan's hint, T to taunt Cosmos); tap the characters themselves for hint/taunt. Level 2: tap labeled hotspots; tap keypad digits. Level 3: tap a pipe to rotate it 90°.</li>
-      <li>Every level has <b>Hint</b> and <b>Restart</b> in the same place, plus an Episodes exit. Story pages advance with one big Next button and can be skipped.</li>
-      <li>Sound is a tiny synth — pops, explosions, character voice emotes, and a suspense music loop in Level 1 that accelerates with the pressure gauge — with a mute toggle; it starts only after the first tap.</li>
-    </ul>`],
-  ["6 · Story arc", `
-    <ul>
-      <li><b>Episode 1:</b> Cosmos triple-carbonated the core “for science and drama”; Finnegan challenges him to an alchemy recipe duel against a climbing meltdown gauge, laughing and screaming the whole way. Cosmos locks the lab from inside.</li>
-      <li><b>Episode 2:</b> Escape-room chain; Finnegan learns Cosmos counts his own poster moons and rehearses alone at 7:02. Cosmos agrees to help — if he turns the final valve.</li>
-      <li><b>Episode 3:</b> Pipe-routing finale; they turn the valve together. Finnegan introduces Cosmos as co-hero; Cosmos discovers sharing the spotlight makes better shadows.</li>
-      <li><b>Tone:</b> campy, warm, Saturday-morning. Cosmos is a rival, never a villain; nobody is humiliated, and every episode ends with the relationship one notch closer.</li>
-    </ul>`],
-  ["7 · Art direction — manga & anime", `
-    <ul>
-      <li><b>Two looks, one show:</b> story scenes are black-and-white manga pages (panel borders, halftone screentone, speed lines, hand-lettered oval speech bubbles with speaker tails, shout bubbles, double-ruled caption boxes); gameplay and key visuals are full-color anime. Reading vs playing is visible at a glance.</li>
-      <li><b>Characters:</b> Finnegan = teal + magenta, round shapes, cap/straw/scarf silhouette, bubbles orbiting his hands. Cosmos = violet + gold, sharp shapes, hat-ring/coat-tail silhouette, stars instead of plain fizz.</li>
-      <li><b>Palette:</b> Fizz Teal, Pop Magenta, Cosmos Violet, Brass Gold on Planetarium navy and Manga Paper cream.</li>
-      <li><b>Draft assets in this build:</b> one color key visual, two color portraits, two B&W manga draft pages with blank bubbles for re-lettering. In-game manga panels reuse the portraits in grayscale with CSS screentone and speed-line overlays, so dialogue stays crisp and editable.</li>
-    </ul>`],
-  ["8 · Progression & rewards", `
-    <ul>
-      <li>Episodes are playable in any order (story order recommended); clearing one marks it with a check and 1–3 stars.</li>
-      <li>Stars reward clean play: in the Alchemy Battle, fewer mistakes and no meltdowns; in Bubble Route, fewer rotations and hints. Replays keep the best star count.</li>
-      <li>A festival-fizz progress bar fills across the three episodes. In this draft, progress is kept for the visit only.</li>
-    </ul>`],
-];
-function renderDoc() {
-  $("#docSections").innerHTML = DOC.map(([title, body], i) => `
-    <details class="doc" ${i === 0 ? "open" : ""}>
-      <summary>${title}</summary>
-      <div class="doc-body">${body}</div>
-    </details>`).join("");
-}
-
 /* ---------------- init ---------------- */
 renderLevelCards();
-renderDoc();
 showView("home");
 </script>
 </body>
