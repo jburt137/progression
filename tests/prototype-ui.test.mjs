@@ -334,7 +334,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,DAVY_VERSIONS,DAVY_THEMES,davyThemeFor,davyArtHtml,davySpritePos,davyCostumeButtonsHtml,davyTitle,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,davyPlayableItemCount,davyGamesUnlocked,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,DAVY_VERSIONS,DAVY_THEMES,davyThemeFor,davyArtHtml,davySpritePos,davyCostumeButtonsHtml,davyTitle,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,davyPlayableItemCount,davyGamesUnlocked,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,fpCoinsBalance,fpAwardCoins,mergeFpCoins,fpCoinsHtml,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -2137,4 +2137,50 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
          html.includes('.sechead .ms,details.setsec>summary .ms{font-size:20px;color:inherit}') &&
          html.includes('a{color:var(--steel)}'),
     'subtile/section header text and icons match primary text, links stay blue');
+
+  // Free Play: visible with zero lists, no list requirement, FP coins.
+  assert(html.includes('id="free-play"') && html.includes('> Free Play</h2>') &&
+         html.includes('No lists needed. Winning earns FP coins.') &&
+         html.includes('data-free-play-open') && html.includes('Play Fizz Academy') &&
+         html.includes("free-play/fizz-academy/index.html") &&
+         html.includes('Finnegan the Fizzman vs teen Doctor Cosmos'),
+    'Free Play section with Fizz Academy card, no lists needed');
+  assert(html.indexOf('id="free-play"') < html.indexOf('id="my-catalogs-card"'),
+    'Free Play sits above My Catalogs, visible before any lists');
+  assert(!/id="free-play"[^>]*hidden/.test(html), 'Free Play not hidden for new/zero-list users');
+  assert(html.includes("ev.origin!==window.location.origin") &&
+         html.includes("d.type!=='fizz-academy-win'"),
+    'win postMessage accepted same-origin only');
+  assert(html.includes('data-free-play-close') && html.includes("ov.hidden=true"),
+    'Free Play overlay close button');
+  {
+    const fpStart = html.indexOf('var FP_DAILY_CAP');
+    const fpEnd = html.indexOf('function davyBattleSpriteHtml', fpStart);
+    assert(fpStart > 0 && fpEnd > fpStart, 'FP coin helpers found');
+    const h = new Function(html.slice(fpStart, fpEnd) + ';return {fpCoinsBalance,fpAwardCoins,mergeFpCoins,fpCoinsHtml};')();
+    const fp = {};
+    let r = h.fpAwardCoins(fp, 1, 3, '2026-12-31');
+    assert.equal(r.awarded, 80, 'level win 50 + 3 stars x10');
+    assert.equal(fp.fpCoins, 80, 'balance stored in prefs');
+    r = h.fpAwardCoins(fp, 1, 3, '2026-12-31');
+    assert.equal(r.awarded, 40, 'same level same day repeat pays half');
+    assert.equal(r.repeat, true, 'repeat flagged');
+    r = h.fpAwardCoins(fp, 2, 3, '2026-12-31');
+    assert.equal(r.awarded, 80, 'different level pays full');
+    r = h.fpAwardCoins(fp, 3, 3, '2026-12-31');
+    assert.equal(r.awarded, 80, 'third level pays full');
+    r = h.fpAwardCoins(fp, 3, 3, '2026-12-31');
+    assert.equal(r.awarded, 20, 'daily cap 300 trims award');
+    assert.equal(r.capped, true, 'capped flagged');
+    assert.equal(fp.fpCoins, 300, 'balance at daily cap total');
+    r = h.fpAwardCoins(fp, 1, 0, '2027-01-01');
+    assert.equal(r.awarded, 50, 'new day pays again');
+    const merged = h.mergeFpCoins(fp, {fpCoins: 120, fpEarned: [{date:'2026-12-31',game:'fizz-academy',level:1,stars:3,coins:80}]});
+    assert.equal(merged.fpCoins, 350, 'sync merge keeps max balance, never lowers');
+    assert(merged.fpEarned.length >= fp.fpEarned.length, 'sync merge unions earned log');
+    assert.equal(h.fpCoinsBalance({fpCoins:-5}), 0, 'bad balance floors at zero');
+    assert(h.fpCoinsHtml({fpCoins:1234}).includes('FP coins: 1,234'), 'profile FP balance line');
+  }
+  assert(html.includes('prefs.fpCoins=0;prefs.fpEarned=[]'), 'reset clears FP coins');
+  assert(html.includes('mergeFpCoins(_localFp,d.prefs)'), 'private sync merges FP coins');
 }
