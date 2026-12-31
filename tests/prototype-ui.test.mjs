@@ -2359,6 +2359,9 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert.equal(h.shopBuy({fpCoins:10},'boost','bubbleHint').ok,true,'10 coin boost buyable');
     assert.equal(h.shopBuy({fpCoins:15},'title','sodaHelper').ok,true,'15 coin title buyable');
     assert(h.playerInventoryHtml({fpCoins:0,shopPrizes:['paperStraw']}).includes('shop-section'),'inventory expandable lists');
+    assert((shopList.match(/class="shop-icon"/g)||[]).length>=21&&shopList.includes('<svg viewBox="0 0 32 32"'),'shop toys and boosts have rounded square svg icons');
+    assert(h.playerInventoryHtml({fpCoins:0,shopPrizes:['windupDavy'],shopBoosts:{doubleCoins:1}}).includes('class="shop-icon"'),'inventory toys and boosts have icons');
+    assert(html.includes('.shop-icon{')&&html.includes('border-radius:10px'),'shop icon rounded square css');
     assert(h.coinShopHtml({fpCoins:500}).includes('Coin Shop')&&h.coinShopHtml({fpCoins:500}).includes('Pressure Freeze'),'shop html');
     // Coin titles auto-unlock by lifetime coins (balance + spent).
     assert.equal(h.COIN_TITLES[0].label,'Sip Scout'); assert.equal(h.COIN_TITLES[0].coins,0);
