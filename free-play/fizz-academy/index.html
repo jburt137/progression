@@ -1,0 +1,3011 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Fizz Academy: Bubble Rivals — Teen Fizzman vs Doctor Cosmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bangers&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdf3e3; --bg2:#ffe9f4; --card:#fffdf8; --card2:#fff4e0;
+    --ink:#221a3d; --muted:#5d5578; --line:#e8d9c3;
+    --teal:#0e9594; --teal-d:#0a6e6d; --magenta:#e0218a; --purple:#6d28c9;
+    --gold:#f2a007; --good:#1d9e57; --warn:#e07b00; --bad:#c9c2b8;
+    --paper:#fffdf6; --shadow:0 10px 30px rgba(80,40,120,.14);
+    --navbg:rgba(255,250,240,.92);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#120e2a; --bg2:#1d1440; --card:#1e1845; --card2:#271e57;
+      --ink:#f4f0ff; --muted:#b9b0dd; --line:#3a2f73;
+      --teal:#2dd4d2; --teal-d:#5eead4; --magenta:#ff4fa8; --purple:#a78bfa;
+      --gold:#fbbf24; --good:#4ade80; --warn:#fbbf24; --bad:#5b5480;
+      --paper:#fffdf6; --shadow:0 10px 30px rgba(0,0,0,.45);
+      --navbg:rgba(18,14,42,.92);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Nunito",system-ui,sans-serif; font-size:16px; line-height:1.5;
+    background:
+      radial-gradient(700px 420px at 85% -60px, var(--bg2), transparent 70%),
+      radial-gradient(600px 500px at -10% 30%, var(--bg2), transparent 65%),
+      var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:"Baloo 2","Nunito",sans-serif; line-height:1.12; margin:0}
+  button{font-family:inherit; cursor:pointer; min-height:2.25rem}
+  img{max-width:100%; display:block}
+  .wrap{max-width:1060px; margin:0 auto; padding:0 16px 64px}
+
+  /* ---------- nav ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50; background:var(--navbg);
+    backdrop-filter:blur(10px); border-bottom:2px solid var(--line);
+  }
+  .nav-in{max-width:1060px; margin:0 auto; padding:8px 16px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:8px; font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; margin-right:auto}
+  .brand .orb{width:30px;height:30px;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 32% 28%, #fff 0 18%, #7ef0e6 30%, var(--teal) 62%, var(--purple) 115%);
+    box-shadow:inset -4px -6px 10px rgba(0,0,0,.18), 0 3px 8px rgba(0,0,0,.2)}
+  .nav-btns{display:flex; gap:6px; flex-wrap:wrap}
+  .nav-btns button{
+    border:2px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:6px 14px; font-weight:800; font-size:.92rem;
+  }
+  .nav-btns button[aria-current="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+  .icon-btn{border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; width:40px; height:40px; font-size:1rem; padding:0}
+  @media(max-width:560px){
+    .nav-btns button{padding:6px 10px; font-size:.86rem}
+    .nav-btns .icon-btn{width:36px; height:36px; padding:0}
+    .brand{font-size:.98rem}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{margin-top:18px; border-radius:24px; overflow:hidden; box-shadow:var(--shadow); border:3px solid var(--ink); background:#1b1440}
+  .hero img{width:100%; aspect-ratio:16/9; object-fit:cover; object-position:center 22%}
+  @media(max-width:640px){ .hero img{aspect-ratio:4/3.4} }
+  .hero-cap{padding:18px 20px 20px; background:linear-gradient(120deg,#191040,#3b1470 60%,#0a5e63); color:#fff}
+  .hero-cap .kicker{font-weight:800; letter-spacing:.14em; font-size:.72rem; text-transform:uppercase; color:#7ef0e6}
+  .hero-cap h1{font-size:clamp(1.9rem,6vw,3.1rem); font-weight:800; margin:4px 0 6px}
+  .hero-cap h1 .pink{color:#ff7ac0} .hero-cap h1 .tealc{color:#5eead4}
+  .hero-cap p{margin:0 0 14px; max-width:640px; color:#e6e0ff}
+  .cta-row{display:flex; gap:10px; flex-wrap:wrap}
+  .btn{
+    border:3px solid var(--ink); border-radius:999px; padding:10px 20px;
+    font-family:"Baloo 2"; font-weight:800; font-size:1rem;
+    background:var(--card); color:var(--ink); box-shadow:0 4px 0 var(--ink);
+    transition:transform .08s, box-shadow .08s; text-decoration:none; display:inline-block;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink)}
+  .btn.primary{background:var(--magenta); color:#fff}
+  .btn.teal{background:var(--teal); color:#fff}
+  .btn.gold{background:var(--gold); color:#3a2400}
+  .btn.small{padding:6px 14px; font-size:.92rem; border-width:2px; box-shadow:0 3px 0 var(--ink)}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+  .howto{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+  .chip{border:2px solid var(--line); background:var(--card); border-radius:999px; padding:5px 12px; font-weight:700; font-size:.88rem}
+  .chip{color:var(--ink)}
+  .chip b{color:var(--magenta)}
+
+  /* ---------- sections / cards ---------- */
+  section.block{margin-top:34px}
+  .sec-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:14px}
+  .sec-head h2{font-size:clamp(1.45rem,4vw,2rem); font-weight:800}
+  .sec-head p{margin:0; color:var(--muted); font-weight:600}
+  .levels{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  @media(max-width:820px){ .levels{grid-template-columns:1fr} }
+  .level-card{
+    background:var(--card); border:3px solid var(--ink); border-radius:20px; overflow:hidden;
+    box-shadow:var(--shadow); display:flex; flex-direction:column;
+  }
+  .level-card .thumb{position:relative}
+  .level-card .thumb img{width:100%; aspect-ratio:16/10; object-fit:cover}
+  .level-card .thumb .ep{
+    position:absolute; top:10px; left:10px; background:var(--ink); color:#fff;
+    font-family:"Baloo 2"; font-weight:800; font-size:.8rem; padding:3px 10px; border-radius:999px;
+  }
+  .level-card .thumb .done-badge{
+    position:absolute; top:10px; right:10px; background:var(--good); color:#fff;
+    font-weight:800; font-size:.8rem; padding:3px 10px; border-radius:999px; display:none;
+  }
+  .level-card.is-done .done-badge{display:block}
+  .level-card .body{padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1}
+  .level-card h3{font-size:1.25rem; font-weight:800}
+  .level-card .genre{font-weight:800; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; color:var(--purple)}
+  .level-card p{margin:0; color:var(--muted); font-weight:600; font-size:.95rem; flex:1}
+  .stars{color:var(--gold); font-size:1.05rem; letter-spacing:2px; min-height:1.4em}
+  .stars .off{color:var(--bad)}
+  .progress-line{display:flex; align-items:center; gap:10px; font-weight:800; margin-top:14px; flex-wrap:wrap}
+  .progress-track{flex:1; min-width:140px; height:14px; border:2px solid var(--ink); border-radius:999px; overflow:hidden; background:var(--card)}
+  .progress-fill{height:100%; width:0%; background:repeating-linear-gradient(45deg,var(--teal) 0 12px,var(--magenta) 12px 24px); transition:width .5s}
+
+  /* ---------- manga reader ---------- */
+  .manga-page{
+    background:var(--paper); color:#171321; border:3px solid #171321; border-radius:6px;
+    padding:14px; box-shadow:var(--shadow);
+    background-image:radial-gradient(rgba(23,19,33,.07) 1px, transparent 1.4px);
+    background-size:9px 9px;
+  }
+  .manga-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+  .manga-head h2{font-size:clamp(1.3rem,4.5vw,1.8rem); font-weight:800}
+  .manga-head .pg{font-weight:800; font-size:.85rem; letter-spacing:.08em; text-transform:uppercase}
+  .panels{display:grid; gap:12px}
+  .panel{
+    position:relative; border:3px solid #171321; background:#fff; overflow:hidden;
+    display:grid; grid-template-columns:42% 58%; min-height:190px;
+    animation:panelIn .35s ease both;
+  }
+  .panel.flip{grid-template-columns:58% 42%}
+  .panel.flip .panel-art{order:2}
+  .panel.wide{grid-template-columns:1fr; min-height:0}
+  @keyframes panelIn{from{opacity:0; transform:translateY(10px) rotate(-.4deg)} to{opacity:1; transform:none}}
+  .panel-art{position:relative; overflow:hidden; background:#ddd}
+  .panel-art img{width:100%; height:100%; object-fit:cover; object-position:center 18%; filter:grayscale(1) contrast(1.12)}
+  .panel-art::after{ /* screentone dots */
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:radial-gradient(rgba(0,0,0,.28) 1px, transparent 1.5px);
+    background-size:6px 6px; mix-blend-mode:multiply; opacity:.35;
+  }
+  .panel-art .speed{ /* speed lines */
+    position:absolute; inset:-40%; pointer-events:none; opacity:.16;
+    background:repeating-conic-gradient(from 0deg at 50% 50%, #000 0deg 1.2deg, transparent 1.2deg 7deg);
+  }
+  .panel-talk{padding:22px 24px; display:flex; flex-direction:column; justify-content:center; gap:8px;
+    background-image:radial-gradient(rgba(23,19,33,.10) 1px, transparent 1.4px); background-size:7px 7px}
+  /* hand-lettered manga bubble: organic oval, tail points at the speaker's art */
+  .bubble{
+    position:relative; align-self:center; width:100%; max-width:540px;
+    background:#fff; color:#171321; border:3px solid #171321;
+    border-radius:49% 51% 52% 48%/46% 48% 52% 54%;
+    padding:24px 34px; text-align:center;
+    font-family:"Patrick Hand","Comic Sans MS","Nunito",sans-serif;
+    font-size:1.18rem; line-height:1.38; letter-spacing:.015em;
+    filter:drop-shadow(3px 5px 0 rgba(23,19,33,.16));
+    animation:bubbleIn .38s cubic-bezier(.16,1.55,.36,1) both; transform-origin:0 50%;
+  }
+  .panel.flip .bubble{transform-origin:100% 50%}
+  @keyframes bubbleIn{from{opacity:0; transform:scale(.72) rotate(-1.6deg)} to{opacity:1; transform:scale(1) rotate(var(--tilt,0deg))}}
+  .bubble.shape-1{border-radius:52% 48% 47% 53%/54% 46% 55% 45%; --tilt:.7deg}
+  .bubble.shape-2{border-radius:47% 53% 54% 46%/43% 55% 45% 57%; --tilt:-.7deg}
+  .bubble.fiz{background:
+    radial-gradient(circle at 88% 16%, rgba(14,149,148,.20) 0 5px, transparent 6px),
+    radial-gradient(circle at 93% 30%, rgba(14,149,148,.16) 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 84% 84%, rgba(224,33,138,.14) 0 4px, transparent 5px),
+    #f4fffc}
+  .bubble.cosmos{background:
+    radial-gradient(circle at 12% 16%, rgba(109,40,201,.20) 0 4px, transparent 5px),
+    radial-gradient(circle at 8% 32%, rgba(242,160,7,.28) 0 3px, transparent 4px),
+    radial-gradient(circle at 90% 84%, rgba(109,40,201,.16) 0 5px, transparent 6px),
+    #faf6ff}
+  /* curved tail: ink layer behind a fill layer, aimed at the portrait */
+  .bubble::before,.bubble::after{
+    content:""; position:absolute; top:50%; width:26px; height:34px; pointer-events:none;
+    clip-path:polygon(100% 2%, 34% 40%, 0 92%, 44% 70%, 100% 98%);
+  }
+  .bubble::before{background:#171321; left:-24px; transform:translateY(-50%) scale(1.22,1.14)}
+  .bubble::after{background:#fff; left:-19px; transform:translateY(-50%)}
+  .bubble.fiz::after{background:#f4fffc}
+  .bubble.cosmos::after{background:#faf6ff}
+  .panel.flip .bubble::before{left:auto; right:-24px; transform:translateY(-50%) scale(-1.22,1.14)}
+  .panel.flip .bubble::after{left:auto; right:-19px; transform:translateY(-50%) scaleX(-1)}
+  /* speaker name plate riding the top edge of the bubble */
+  .who-tag{
+    position:absolute; top:-14px; left:34px; z-index:2; transform:rotate(-2.5deg);
+    font-family:"Baloo 2"; font-weight:800; font-size:.72rem; letter-spacing:.09em; text-transform:uppercase;
+    color:#fff; background:#0a6e6d; border:2.5px solid #171321; border-radius:999px;
+    padding:2px 12px 3px; box-shadow:2px 2px 0 #171321; white-space:nowrap;
+  }
+  .panel.flip .who-tag{left:auto; right:34px; transform:rotate(2.5deg)}
+  .who-tag.cosmos{background:#6d28c9}
+  .who-tag.narr{background:#171321; color:#ffd23d}
+  /* shouted lines get the double-ring impact bubble */
+  .bubble.shout{
+    border-width:3.5px; font-size:1.3rem; padding:26px 36px;
+    box-shadow:0 0 0 4px #fff, 0 0 0 7px #171321;
+  }
+  .bubble .shout-word{
+    font-family:"Bangers","Patrick Hand",sans-serif; font-size:1.24em; letter-spacing:.04em;
+    color:#171321; padding:0 .04em;
+  }
+  .caption-box .shout-word{font-family:"Bangers","Patrick Hand",sans-serif; font-size:1.25em; letter-spacing:.045em; font-style:normal}
+  .bubble.fiz .shout-word{color:#0a6e6d}
+  .bubble.cosmos .shout-word{color:#6d28c9}
+  /* narration: double-ruled caption box, like a manga text box */
+  .caption-box{
+    position:relative; align-self:center; width:100%; max-width:540px;
+    background:#fff8e6; color:#171321; border:3px solid #171321; border-radius:3px;
+    box-shadow:inset 0 0 0 2px #fff8e6, inset 0 0 0 4px #171321, 3px 5px 0 rgba(23,19,33,.16);
+    padding:20px 24px 16px; text-align:center;
+    font-family:"Patrick Hand","Comic Sans MS","Nunito",sans-serif;
+    font-size:1.12rem; line-height:1.42; font-style:italic;
+    animation:bubbleIn .38s cubic-bezier(.16,1.55,.36,1) both;
+  }
+  .manga-controls{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; align-items:center}
+  .dots{display:flex; gap:6px; margin-right:auto}
+  .dots span{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink); background:transparent}
+  .dots span.on{background:var(--magenta)}
+  @media(max-width:560px){
+    .panel{grid-template-columns:34% 66%; min-height:170px}
+    .panel.flip{grid-template-columns:66% 34%; min-height:170px}
+    .panel-talk{padding:20px 16px 18px 22px}
+    .panel.flip .panel-talk{padding:20px 22px 18px 16px}
+    .bubble{font-size:1.05rem; padding:20px 22px}
+    .bubble.shout{font-size:1.14rem; padding:21px 23px}
+    .caption-box{font-size:1.02rem; padding:18px 18px 14px}
+    .who-tag{left:14px; font-size:.6rem; letter-spacing:.05em; padding:1px 8px 2px}
+    .panel.flip .who-tag{left:auto; right:14px}
+  }
+
+  /* ---------- game shell ---------- */
+  .game-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:20px 0 6px}
+  .game-head h2{font-size:clamp(1.5rem,5vw,2.2rem); font-weight:800; margin-right:auto}
+  .objective{
+    background:var(--card); border:3px solid var(--ink); border-radius:16px; padding:12px 16px;
+    font-weight:700; box-shadow:var(--shadow); margin:10px 0 16px;
+  }
+  .objective b{color:var(--magenta)}
+  .hud{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px}
+  .hud .stat{border:2px solid var(--line); background:var(--card); border-radius:12px; padding:5px 12px; font-weight:800; font-size:.92rem}
+  .hud .spacer{flex:1}
+  .msg{
+    min-height:3.2em; background:var(--card2); border:2px dashed var(--purple); border-radius:14px;
+    padding:10px 14px; font-weight:700; margin:14px 0;
+  }
+  .msg b{color:var(--purple)}
+  .round-dots{display:flex; gap:6px; align-items:center; font-weight:800; font-size:.9rem}
+  .round-dots span{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink); display:grid; place-items:center; background:var(--card); font-size:.82rem}
+  .round-dots span.on{background:var(--teal); color:#fff}
+  .round-dots span.done{background:var(--good); color:#fff}
+
+  /* ---------- level 1 ---------- */
+  .clues{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px}
+  @media(max-width:620px){ .clues{grid-template-columns:1fr} }
+  .clue{background:var(--paper); color:#171321; border:2.5px solid #171321; border-radius:4px; padding:10px 14px; font-weight:700;
+    background-image:radial-gradient(rgba(23,19,33,.09) 1px, transparent 1.4px); background-size:7px 7px}
+  .clue .tag{font-family:"Baloo 2"; font-weight:800; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:#6d28c9; display:block}
+  .tanks{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:8px 0 6px}
+  .tank{width:104px; text-align:center; background:none; border:none; color:var(--ink); padding:0}
+  .tank .glass{
+    display:block;
+    height:128px; border:3.5px solid var(--ink); border-top-width:7px; border-radius:10px 10px 22px 22px;
+    position:relative; overflow:hidden; background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.08));
+    transition:transform .12s;
+  }
+  .tank .liquid{position:absolute; left:0; right:0; bottom:0; height:0%; transition:height .35s ease, background .2s}
+  .tank .liquid::before{content:""; position:absolute; inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.85) 2.2px, transparent 3px), radial-gradient(rgba(255,255,255,.6) 1.6px, transparent 2.4px);
+    background-size:26px 34px, 18px 26px; background-position:4px 10px, 12px 2px;
+    animation:fizzUp 1.6s linear infinite}
+  @keyframes fizzUp{from{background-position:4px 34px,12px 26px} to{background-position:4px 0,12px -8px}}
+  .tank .tlabel{display:block; font-family:"Baloo 2"; font-weight:800; margin-top:6px; font-size:.95rem}
+  .tank .tsub{display:block; font-size:.8rem; font-weight:700; color:var(--muted); min-height:1.2em}
+  .tank.selected .glass{transform:translateY(-6px) scale(1.04); outline:3px dashed var(--magenta); outline-offset:3px}
+  .tank.locked .glass{outline:3px solid var(--gold); outline-offset:2px}
+  @media(max-width:480px){ .tank{width:76px} .tank .glass{height:104px} }
+  .flavors{display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin:14px 0}
+  .flavor{
+    display:flex; align-items:center; gap:8px; border:3px solid var(--ink); border-radius:999px;
+    background:var(--card); color:var(--ink); padding:8px 16px 8px 10px; font-weight:800; font-size:.98rem;
+    box-shadow:0 3px 0 var(--ink);
+  }
+  .flavor .dot{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--ink); flex:none;
+    background-image:radial-gradient(circle at 34% 30%, rgba(255,255,255,.95) 0 22%, transparent 40%)}
+  .flavor:disabled{opacity:.35; box-shadow:none}
+  .legend{display:flex; gap:6px 14px; flex-wrap:wrap; justify-content:center; text-align:center; font-weight:700; font-size:.9rem; color:var(--muted); padding:0 4px}
+  .history{margin-top:16px; display:grid; gap:8px}
+  .hist-row{display:flex; gap:8px; align-items:center; background:var(--card); border:2px solid var(--line); border-radius:14px; padding:8px 12px; flex-wrap:wrap}
+  .hist-row .n{font-family:"Baloo 2"; font-weight:800; color:var(--muted); width:2em}
+  .hist-cell{display:flex; align-items:center; gap:6px; font-weight:800; font-size:.9rem; border:2px solid var(--line); border-radius:999px; padding:3px 10px 3px 5px}
+  .hist-cell .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}
+  .hist-cell.exact{border-color:var(--good); background:rgba(29,158,87,.14)}
+  .hist-cell.present{border-color:var(--warn); background:rgba(224,123,0,.14)}
+  .hist-cell.absent{opacity:.55}
+  .center-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px}
+
+  /* ---------- level 1 · pressure duel stage ---------- */
+  .duel-stage{
+    position:relative; border:3.5px solid var(--ink); border-radius:18px; overflow:hidden;
+    background:#0d0824; box-shadow:var(--shadow); height:min(58vh,460px); min-height:340px;
+    margin-bottom:12px; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  }
+  .duel-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+  .duel-vignette{position:absolute; inset:0; pointer-events:none; z-index:4;
+    background:radial-gradient(ellipse at center, transparent 52%, rgba(5,2,18,.55) 100%)}
+  .duel-alarm{position:absolute; inset:0; pointer-events:none; z-index:5; opacity:0;
+    background:radial-gradient(ellipse at center, transparent 46%, rgba(255,30,40,.5) 100%)}
+  .duel-speed{position:absolute; inset:-45%; pointer-events:none; z-index:3; opacity:0; transition:opacity .25s;
+    background:repeating-conic-gradient(from 0deg at 50% 46%, rgba(255,255,255,.85) 0deg 1deg, transparent 1deg 6deg)}
+  .duel-speed.on{opacity:.22}
+  .face-cut{
+    position:absolute; bottom:44px; z-index:6; width:clamp(104px,24%,168px); aspect-ratio:4/5;
+    border:3.5px solid #171321; background:#241a52; overflow:hidden; pointer-events:none;
+    box-shadow:0 8px 22px rgba(0,0,0,.5);
+  }
+  .face-cut img{width:100%; height:100%; object-fit:cover}
+  .face-cut.finn{left:10px; clip-path:polygon(0 0,100% 6%,94% 100%,0 94%); transform:rotate(-2deg)}
+  .face-cut.finn img{object-position:center 8%}
+  .face-cut.cosmos{right:10px; clip-path:polygon(0 6%,100% 0,100% 94%,6% 100%); transform:rotate(2deg)}
+  .face-cut.cosmos img{object-position:center 6%}
+  .face-cut .face-name{
+    position:absolute; left:0; right:0; bottom:0; padding:14px 8px 5px; text-align:center;
+    font-family:"Baloo 2"; font-weight:800; font-size:.78rem; letter-spacing:.06em; color:#fff;
+    background:linear-gradient(transparent, rgba(10,6,30,.88) 55%);
+  }
+  .face-cut.finn .face-name{font-size:.66rem; letter-spacing:.03em; line-height:1.25}
+  .face-cut .sweat{position:absolute; top:12%; width:9px; height:14px; border-radius:50% 50% 60% 60%/70% 70% 40% 40%;
+    background:#9be8ff; border:1.5px solid #171321; opacity:0}
+  .face-cut.finn .sweat{right:14%} .face-cut.cosmos .sweat{left:14%}
+  @keyframes faceBob{0%,100%{margin-bottom:0}50%{margin-bottom:6px}}
+  @keyframes faceShock{0%{transform:rotate(-2deg) scale(1)}25%{transform:rotate(2deg) scale(1.13) translateY(-8px)}
+    55%{transform:rotate(-3deg) scale(1.08)}100%{transform:rotate(-2deg) scale(1.04)}}
+  @keyframes facePanic{0%,100%{transform:translate(0,0) rotate(-2deg)}25%{transform:translate(-3px,2px) rotate(1deg)}
+    50%{transform:translate(3px,-2px) rotate(-3deg)}75%{transform:translate(-2px,-3px) rotate(2deg)}}
+  @keyframes faceWin{0%{transform:translateY(0) rotate(-2deg) scale(1)}40%{transform:translateY(-16px) rotate(2deg) scale(1.1)}
+    70%{transform:translateY(0) rotate(-1deg)}100%{transform:translateY(-6px) rotate(-2deg) scale(1.05)}}
+  .face-cut{animation:faceBob 2.6s ease-in-out infinite}
+  .face-cut.cosmos{animation-delay:1.3s}
+  .face-cut.mood-shock{animation:faceShock .55s ease both; z-index:7}
+  .face-cut.mood-panic{animation:facePanic .28s linear infinite; outline:3px solid #ff2e3e; outline-offset:-3px}
+  .face-cut.mood-panic .sweat{opacity:1}
+  .face-cut.mood-win{animation:faceWin .8s ease both; z-index:7}
+  .face-cut.mood-smug img{filter:saturate(1.25) contrast(1.06)}
+  .face-cut.mood-flat img{filter:grayscale(.55) brightness(.82)}
+  .impact-word{
+    position:absolute; left:50%; top:34%; z-index:8; transform:translate(-50%,-50%) rotate(-7deg) scale(0);
+    font-family:"Baloo 2"; font-weight:800; font-size:clamp(2.6rem,11vw,5.2rem); line-height:1;
+    color:#ffe93d; -webkit-text-stroke:3px #171321; paint-order:stroke fill;
+    text-shadow:5px 6px 0 #171321; pointer-events:none; white-space:nowrap;
+  }
+  .impact-word.pop{animation:impactPop 1.15s cubic-bezier(.16,1.6,.36,1) both}
+  .impact-word.bad{color:#b8b2cc} .impact-word.boom{color:#ff4b3e}
+  .impact-word.mystery{color:#ff8ad4}
+  .impact-word.long{font-size:clamp(1.7rem,7.5vw,3.4rem)}
+  @keyframes impactPop{
+    0%{transform:translate(-50%,-50%) rotate(-14deg) scale(0); opacity:0}
+    18%{transform:translate(-50%,-50%) rotate(-5deg) scale(1.18); opacity:1}
+    30%{transform:translate(-50%,-50%) rotate(-7deg) scale(1)}
+    78%{opacity:1} 100%{transform:translate(-50%,-62%) rotate(-7deg) scale(1.04); opacity:0}
+  }
+  .score-pop{position:absolute; z-index:8; font-family:"Baloo 2"; font-weight:800; font-size:1.25rem;
+    color:#7ef0e6; text-shadow:2px 2px 0 #171321; pointer-events:none; animation:scoreRise 1.2s ease-out both}
+  @keyframes scoreRise{from{transform:translateY(8px) scale(.7); opacity:0}22%{opacity:1; transform:translateY(0) scale(1.12)}
+    to{transform:translateY(-52px) scale(1); opacity:0}}
+  .duel-top{
+    position:absolute; top:0; left:0; right:0; z-index:6; padding:10px 12px 0;
+    display:flex; gap:10px; align-items:flex-start; pointer-events:none;
+  }
+  .duel-meter{flex:1; min-width:0}
+  .duel-meter .m-label{font-family:"Baloo 2"; font-weight:800; font-size:.72rem; letter-spacing:.1em;
+    text-transform:uppercase; color:#fff; text-shadow:1px 1px 0 #171321; display:flex; justify-content:space-between}
+  .duel-meter .m-track{height:13px; border:2.5px solid #171321; border-radius:999px; background:rgba(10,6,30,.72); overflow:hidden; margin-top:3px}
+  .duel-meter .m-fill{height:100%; width:50%; transition:width .35s ease}
+  .m-fill.composure{background:repeating-linear-gradient(45deg,#a78bfa 0 9px,#7c3aed 9px 18px)}
+  .m-fill.nerve{background:repeating-linear-gradient(45deg,#2dd4d2 0 9px,#0e9594 9px 18px)}
+  .pressure-wrap{
+    position:absolute; left:0; right:0; bottom:0; z-index:6; padding:8px 12px 10px;
+    background:linear-gradient(transparent, rgba(8,4,26,.9) 42%); pointer-events:none;
+  }
+  .pressure-label{display:flex; justify-content:space-between; align-items:baseline; color:#fff;
+    font-family:"Baloo 2"; font-weight:800; font-size:.8rem; letter-spacing:.09em; text-transform:uppercase;
+    text-shadow:1px 1px 0 #171321}
+  .pressure-label .p-num{font-size:1.3rem; font-variant-numeric:tabular-nums}
+  .pressure-track{position:relative; height:18px; border:3px solid #171321; border-radius:999px;
+    background:linear-gradient(90deg,#173b2a,#5c4a08 55%,#6e1420 82%); overflow:hidden; margin-top:3px}
+  .pressure-fill{height:100%; width:20%;
+    background:repeating-linear-gradient(45deg,#ffd23d 0 10px,#ff8a00 10px 20px); transition:width .18s linear}
+  .pressure-fill.hot{background:repeating-linear-gradient(45deg,#ff5a3d 0 10px,#d90429 10px 20px)}
+  .duel-line{
+    display:flex; gap:10px; align-items:center; background:#171321; color:#fff; border:3px solid var(--ink);
+    border-radius:14px; padding:9px 14px 9px 9px; margin-bottom:12px; min-height:64px; box-shadow:var(--shadow);
+  }
+  .duel-line img{width:46px; height:46px; border-radius:50%; object-fit:cover; object-position:center 10%;
+    border:2.5px solid #fff; flex:none}
+  .duel-line .who-line{font-family:"Baloo 2"; font-weight:800; font-size:.74rem; letter-spacing:.1em; text-transform:uppercase}
+  .duel-line .who-line.finn{color:#5eead4} .duel-line .who-line.cosmos{color:#c4b5fd} .duel-line .who-line.sys{color:#ffd23d}
+  .duel-line p{margin:0; font-weight:700; line-height:1.35}
+  .vent-row{display:flex; gap:12px; align-items:center; margin:4px 0 12px; flex-wrap:wrap}
+  .vent-gauge{flex:1; min-width:180px}
+  .vent-gauge .g-label{font-weight:800; font-size:.82rem; color:var(--muted)}
+  .vent-track{position:relative; height:22px; border:3px solid var(--ink); border-radius:999px; overflow:hidden;
+    background:linear-gradient(90deg,#d90429 0 30%,#ffd23d 30% 42%,#22b573 42% 58%,#ffd23d 58% 70%,#d90429 70% 100%)}
+  .vent-needle{position:absolute; top:-2px; bottom:-2px; width:6px; margin-left:-3px; background:#171321;
+    border:1.5px solid #fff; border-radius:3px; left:50%}
+  .vent-btn{background:#d90429; color:#fff; font-size:1.08rem; padding:12px 26px}
+  .vent-btn:disabled{opacity:.45}
+  @media(max-width:560px){
+    .duel-stage{height:min(52vh,400px); min-height:318px}
+    .face-cut{bottom:52px; width:clamp(92px,27%,128px)}
+    .face-cut .face-name{font-size:.66rem}
+    .face-cut.finn .face-name{font-size:.56rem}
+    .duel-meter .m-label{font-size:.62rem}
+  }
+
+  /* ---------- level 1 · alchemy battle (simple UI) ---------- */
+  .combo-display{
+    position:absolute; top:54px; left:50%; transform:translateX(-50%); z-index:7;
+    text-align:center; pointer-events:none; opacity:0; transition:opacity .2s;
+  }
+  .combo-display.on{opacity:1}
+  .combo-display .combo-num{
+    font-family:"Baloo 2"; font-weight:800; font-size:clamp(1.5rem,5vw,2.2rem); line-height:1;
+    color:#ffe93d; -webkit-text-stroke:2px #171321; paint-order:stroke fill; text-shadow:3px 3px 0 #171321;
+  }
+  .combo-display .combo-num.pop{animation:comboPop .28s cubic-bezier(.16,1.8,.36,1)}
+  @keyframes comboPop{0%{transform:scale(1.55) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}
+  .combo-meter{width:118px; height:7px; margin:4px auto 0; border:2px solid #171321; border-radius:999px;
+    background:rgba(10,6,30,.75); overflow:hidden}
+  .combo-meter .combo-fill{height:100%; width:100%; background:linear-gradient(90deg,#ff8a00,#ffe93d)}
+  .speech{
+    position:absolute; top:56px; z-index:8; max-width:43%; pointer-events:none;
+    background:#fff; color:#171321; border:3px solid #171321; border-radius:18px;
+    padding:7px 12px; font-family:"Baloo 2"; font-weight:800; font-size:clamp(.82rem,2.6vw,1.02rem);
+    line-height:1.2; text-align:center; opacity:0; transform:scale(.6) rotate(-3deg);
+    /* pops in fast, drifts away slowly so lines stay readable */
+    transition:opacity .65s ease, transform .65s ease;
+    box-shadow:0 5px 14px rgba(0,0,0,.4);
+  }
+  .speech.finn{left:10px; background:#e6fffb}
+  .speech.cosmos{right:10px; background:#f1e9ff; transform:scale(.6) rotate(3deg)}
+  .speech.show{opacity:1; transform:scale(1) rotate(-2deg);
+    transition:opacity .16s, transform .18s cubic-bezier(.16,1.6,.36,1)}
+  .speech.cosmos.show{transform:scale(1) rotate(2deg)}
+  .speech::after{content:""; position:absolute; bottom:-11px; width:15px; height:15px;
+    background:inherit; border-right:3px solid #171321; border-bottom:3px solid #171321}
+  .speech.finn::after{left:26px; transform:rotate(48deg) skew(16deg)}
+  .speech.cosmos::after{right:26px; transform:rotate(48deg) skew(16deg)}
+  .face-cut{pointer-events:auto; cursor:pointer}
+  .face-cut:focus-visible{outline:3px solid #ffe93d; outline-offset:2px}
+  .emote-badge{
+    position:absolute; top:-13px; z-index:3; width:40px; height:40px; border-radius:50%;
+    background:#fff; color:#171321; border:3px solid #171321; display:grid; place-items:center;
+    font-family:"Baloo 2"; font-weight:800; font-size:1.25rem; line-height:1;
+    opacity:0; transform:scale(0) rotate(-24deg); pointer-events:none;
+    box-shadow:0 4px 10px rgba(0,0,0,.4);
+  }
+  .face-cut.finn .emote-badge{right:-9px}
+  .face-cut.cosmos .emote-badge{left:-9px}
+  .emote-badge.show{opacity:1; transform:scale(1) rotate(8deg); transition:transform .22s cubic-bezier(.16,1.9,.36,1), opacity .15s}
+  .emote-badge.hot{background:#ffe93d} .emote-badge.love{background:#ffd6ec; color:#c2185b}
+  .emote-badge.rage{background:#ffd9d4; color:#b71c1c} .emote-badge.cool{background:#d9f6ff; color:#0a6e6d}
+  @keyframes faceLaugh{0%,100%{transform:rotate(-3deg) translateY(0)}30%{transform:rotate(2deg) translateY(-9px)}
+    55%{transform:rotate(-4deg) translateY(1px)}80%{transform:rotate(1deg) translateY(-7px)}}
+  @keyframes faceHurt{0%,100%{transform:translate(0,0) rotate(-2deg)}20%{transform:translate(-7px,2px) rotate(-6deg)}
+    45%{transform:translate(6px,-2px) rotate(3deg)}70%{transform:translate(-4px,1px) rotate(-4deg)}}
+  @keyframes faceDizzy{0%,100%{transform:rotate(-7deg) translateY(2px)}50%{transform:rotate(6deg) translateY(-3px)}}
+  @keyframes faceTaunt{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(2deg) scale(1.07) translateY(-5px)}}
+  .face-cut.mood-laugh{animation:faceLaugh .42s ease-in-out 3; z-index:7}
+  .face-cut.mood-hurt{animation:faceHurt .45s ease both; z-index:7}
+  .face-cut.mood-hurt img{filter:saturate(1.7) hue-rotate(-18deg) contrast(1.08)}
+  .face-cut.mood-dizzy{animation:faceDizzy .8s ease-in-out infinite; z-index:7}
+  .face-cut.mood-dizzy img{filter:grayscale(.35) brightness(.9)}
+  .face-cut.mood-taunt{animation:faceTaunt .5s ease-in-out 2; z-index:7}
+  .duel-flash{position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0; background:#fff}
+  .duel-flash.go{animation:flashFade .5s ease-out}
+  .duel-flash.bad{background:#ff2e3e} .duel-flash.purple{background:#8b5cf6} .duel-flash.gold{background:#ffe93d}
+  @keyframes flashFade{0%{opacity:.75}100%{opacity:0}}
+  .shockwave{
+    position:absolute; left:50%; top:46%; z-index:6; width:60px; height:60px; margin:-30px;
+    border:7px solid rgba(255,255,255,.95); border-radius:50%; pointer-events:none;
+    animation:shockExpand .75s ease-out both;
+  }
+  .shockwave.bad{border-color:rgba(255,90,61,.95)} .shockwave.purple{border-color:rgba(196,181,253,.95)}
+  .shockwave.gold{border-color:rgba(255,233,61,.95)}
+  @keyframes shockExpand{from{transform:scale(.4); opacity:1}to{transform:scale(9); opacity:0}}
+  @keyframes stageShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,3px) rotate(-.5deg)}
+    45%{transform:translate(6px,-4px) rotate(.5deg)}70%{transform:translate(-4px,-2px)}}
+  @keyframes stageShakeBig{0%,100%{transform:translate(0,0)}15%{transform:translate(-13px,6px) rotate(-1deg)}
+    35%{transform:translate(11px,-8px) rotate(1deg)}55%{transform:translate(-9px,-5px) rotate(-.6deg)}
+    75%{transform:translate(7px,4px) rotate(.5deg)}}
+  .duel-stage.shake{animation:stageShake .45s ease}
+  .duel-stage.shake-big{animation:stageShakeBig .8s ease}
+  .duel-overlay{
+    position:absolute; inset:0; z-index:9; display:grid; place-items:center; padding:16px;
+    background:rgba(8,4,26,.52);
+  }
+  .duel-overlay .panel-card{
+    background:var(--card); color:var(--ink); border:3.5px solid var(--ink); border-radius:20px;
+    padding:20px 22px; text-align:center; max-width:440px; width:100%; box-shadow:var(--shadow);
+    animation:panelIn .35s cubic-bezier(.16,1.5,.36,1) both;
+  }
+  .duel-overlay h3{font-size:clamp(1.5rem,5vw,2.1rem); font-weight:800}
+  .duel-overlay p{margin:8px 0 16px; color:var(--muted); font-weight:700}
+  .recipe-card{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--card); border:3px solid var(--ink); border-radius:18px;
+    padding:12px 16px; box-shadow:var(--shadow); margin-bottom:12px;
+  }
+  .recipe-card .recipe-name{font-family:"Baloo 2"; font-weight:800; font-size:clamp(1.15rem,4vw,1.5rem); line-height:1.1}
+  .recipe-card .recipe-sub{font-size:.82rem; font-weight:800; color:var(--muted)}
+  .recipe-card .recipe-sub .special-tag{color:var(--magenta)}
+  .recipe-card.mystery{border-color:var(--magenta);
+    background:linear-gradient(135deg,rgba(224,33,138,.16),rgba(124,58,237,.16)),var(--card)}
+  .recipe-card .recipe-sub{line-height:1.45}
+  .recipe-card .recipe-sub .mystery-clue{color:var(--ink); font-size:.92rem}
+  .seq-slots{display:flex; gap:8px; align-items:center; margin-left:auto}
+  .seq-slot{
+    width:48px; height:48px; border-radius:50%; border:3px solid var(--ink);
+    display:grid; place-items:center; font-family:"Baloo 2"; font-weight:800; font-size:1.05rem;
+    background:var(--card2); color:var(--muted); transition:transform .15s, background .15s;
+  }
+  .seq-slot{position:relative}
+  .seq-slot.next{outline:3px dashed var(--magenta); outline-offset:3px; animation:slotPulse .7s ease-in-out infinite}
+  .seq-slot .slot-taps{position:absolute; bottom:-5px; right:-5px; z-index:2;
+    background:#171321; color:#ffe93d; border:2px solid #fff; border-radius:999px;
+    font-size:.62rem; font-weight:800; line-height:1.35; padding:0 5px; text-shadow:none}
+  .seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08)}
+  .seq-slot.hidden-slot{background:#3a2f73; color:#c4b5fd}
+  @keyframes slotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+  .recipe-side{display:flex; align-items:center; gap:10px}
+  .score-chip{font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; white-space:nowrap}
+  .special-chips{display:flex; gap:6px; flex-wrap:wrap; margin:-4px 0 12px}
+  .special-chips .chip{font-size:.8rem; padding:3px 10px; border-color:var(--gold); background:rgba(242,160,7,.16)}
+  .ingredients{display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); gap:10px}
+  @media(max-width:640px){ .ingredients{grid-template-columns:repeat(3,1fr)} .seq-slot{width:42px;height:42px} }
+  .ingredient{
+    position:relative; border:3px solid var(--ink); border-radius:18px; background:var(--card); color:var(--ink);
+    padding:12px 4px 10px; box-shadow:0 4px 0 var(--ink); font-weight:800;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    transition:transform .08s, box-shadow .08s, opacity .15s; touch-action:manipulation;
+  }
+  .ingredient:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink)}
+  .ingredient .orb{
+    width:46px; height:46px; border-radius:50%; border:3px solid var(--ink);
+    display:grid; place-items:center; color:#fff; font-family:"Baloo 2"; font-weight:800; font-size:1.1rem;
+    text-shadow:1px 1px 0 rgba(0,0,0,.45);
+    background-image:radial-gradient(circle at 32% 26%, rgba(255,255,255,.95) 0 18%, transparent 42%);
+  }
+  .ingredient .ing-name{font-size:.88rem; line-height:1.1}
+  .ingredient .ing-name.long-name{font-size:.76rem; line-height:1.05}
+  .ingredient .tap-badge{position:absolute; top:5px; left:8px; font-size:.72rem; font-weight:800;
+    color:var(--magenta)}
+  .ingredient .dose-pips{display:flex; gap:4px; height:10px; align-items:center}
+  .ingredient .dose-pips .pip{width:10px; height:10px; border-radius:50%;
+    border:2px solid var(--ink); background:transparent; transition:background .12s, transform .12s}
+  .ingredient .dose-pips .pip.on{background:var(--magenta); transform:scale(1.18)}
+  .ingredient.addin{border-style:dashed;
+    background:linear-gradient(160deg,rgba(224,33,138,.14),rgba(255,233,61,.14)),var(--card);
+    animation:addinPop .5s cubic-bezier(.16,1.8,.36,1) both}
+  @keyframes addinPop{0%{transform:scale(.4) rotate(-7deg); opacity:0}
+    60%{transform:scale(1.14) rotate(3deg); opacity:1}100%{transform:scale(1) rotate(0)}}
+  .ingredient .new-tag{position:absolute; top:-10px; left:50%; transform:translateX(-50%) rotate(-4deg);
+    z-index:2; background:var(--magenta); color:#fff; border:2px solid #171321; border-radius:999px;
+    font-size:.62rem; font-weight:800; line-height:1.4; padding:0 7px; white-space:nowrap}
+  .ingredient .ing-key{position:absolute; top:5px; right:8px; font-size:.72rem; color:var(--muted); font-weight:800}
+  .ingredient.used{opacity:.32; filter:grayscale(.6); box-shadow:none}
+  .ingredient.pop{animation:ingPop .3s cubic-bezier(.16,1.8,.36,1)}
+  @keyframes ingPop{0%{transform:scale(1.18) rotate(-3deg)}100%{transform:scale(1)}}
+  .ingredient.wrong{animation:ingWrong .45s ease; border-color:#d90429; background:#ffe3e3}
+  @keyframes ingWrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+  .ingredient.flash-next{outline:4px solid var(--gold); outline-offset:2px; animation:slotPulse .5s ease-in-out 3}
+  .battle-help{text-align:center; color:var(--muted); font-weight:700; font-size:.9rem; margin:12px 0 0}
+  @media(max-width:560px){
+    .speech{top:50px; max-width:46%}
+    .combo-display{top:48px}
+    .emote-badge{width:34px; height:34px; font-size:1.05rem}
+    .duel-stage{height:min(37vh,312px); min-height:262px; margin-bottom:10px}
+    .face-cut{bottom:48px; width:clamp(80px,24%,104px)}
+    .game-head{flex-wrap:nowrap; margin:12px 0 8px}
+    .game-head h2{font-size:1.18rem}
+    .recipe-card{padding:8px 12px; gap:8px; margin-bottom:10px}
+    .seq-slot{width:38px; height:38px}
+    .ingredients{gap:8px}
+    .ingredient{padding:6px 4px 5px; gap:3px}
+    .ingredient .orb{width:33px; height:33px; font-size:.92rem}
+    .ingredient .ing-name{font-size:.79rem}
+    .ingredient .ing-name.long-name{font-size:.7rem}
+    .ingredient .dose-pips{height:8px}
+    .ingredient .dose-pips .pip{width:8px; height:8px}
+    .battle-help{font-size:.82rem; margin-top:8px}
+  }
+
+  /* ---------- level 2 ---------- */
+  .room{position:relative; border:3.5px solid var(--ink); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); background:#241a52}
+  .room svg{display:block; width:100%; height:auto}
+  .hotspot{
+    position:absolute; transform:translate(-50%,-50%); z-index:3;
+    border:2.5px solid #171321; background:rgba(255,253,246,.94); color:#171321;
+    border-radius:999px; font-weight:800; font-size:.82rem; padding:6px 12px; min-height:38px;
+    box-shadow:0 3px 0 #171321; white-space:nowrap;
+  }
+  .hotspot:active{transform:translate(-50%,-42%)}
+  .hotspot.done{background:#b9f2cd}
+  .hotspot.pulse{animation:pulse 1s ease infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 3px 0 #171321, 0 0 0 0 rgba(224,33,138,.55)} 50%{box-shadow:0 3px 0 #171321, 0 0 0 12px rgba(224,33,138,0)}}
+  @media(max-width:560px){ .hotspot{font-size:.74rem; padding:5px 9px} }
+  .inventory{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:14px}
+  .inventory .inv-label{font-family:"Baloo 2"; font-weight:800}
+  .inv-item{border:2.5px solid var(--ink); background:var(--gold); color:#3a2400; border-radius:12px; padding:6px 12px; font-weight:800}
+  .inv-empty{color:var(--muted); font-weight:700}
+  .keypad{background:var(--card); border:3px solid var(--ink); border-radius:18px; padding:16px; margin-top:14px; box-shadow:var(--shadow)}
+  .keypad .display-code{font-family:"Baloo 2"; font-size:2rem; font-weight:800; letter-spacing:.5em; text-align:center;
+    border:2.5px solid var(--line); border-radius:12px; padding:4px 0 4px .5em; background:var(--card2); min-height:1.5em}
+  .keys{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:300px; margin:12px auto 0}
+  .keys button{border:2.5px solid var(--ink); background:var(--card); color:var(--ink); border-radius:12px;
+    font-family:"Baloo 2"; font-weight:800; font-size:1.2rem; padding:10px 0; box-shadow:0 3px 0 var(--ink)}
+  .keys button:active{transform:translateY(2px); box-shadow:0 1px 0 var(--ink)}
+
+  /* ---------- level 3 ---------- */
+  .pipe-wrap{display:flex; gap:14px; align-items:stretch; justify-content:center}
+  .pipe-side{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-weight:800; font-size:.82rem; text-align:center; width:74px; flex:none}
+  .pipe-side .tank-icon{width:56px;height:76px;border:3px solid var(--ink);border-radius:12px;position:relative;overflow:hidden;background:var(--card)}
+  .pipe-side .tank-icon .fill{position:absolute;left:0;right:0;bottom:0;height:72%;
+    background:linear-gradient(180deg,#5eead4,var(--teal) 60%,#0a6e6d)}
+  .pipe-side .planet{width:62px;height:62px;border-radius:50%;border:3px solid var(--ink);position:relative;
+    background:radial-gradient(circle at 34% 30%, #fff 0 14%, #c4b5fd 34%, var(--purple) 78%)}
+  .pipe-side .planet::after{content:"";position:absolute;left:-14px;right:-14px;top:52%;height:12px;border:3px solid var(--gold);border-radius:50%;transform:rotate(-14deg)}
+  .pipe-side.lit .planet{box-shadow:0 0 26px 6px rgba(167,139,250,.75)}
+  .pipe-grid{display:grid; gap:5px; flex:1; max-width:520px}
+  .pipe-tile{
+    aspect-ratio:1; border:2.5px solid var(--ink); border-radius:12px; padding:0; position:relative;
+    background:linear-gradient(160deg,var(--card),var(--card2)); overflow:hidden;
+  }
+  .pipe-tile svg{width:100%;height:100%;display:block}
+  .pipe-tile .rotor{transform-origin:50% 50%; transition:transform .28s cubic-bezier(.34,1.4,.64,1)}
+  .pipe-tile .pipe-line{stroke:#8d84b8; stroke-width:17; stroke-linecap:round; fill:none}
+  .pipe-tile .pipe-core{stroke:#e9e4ff; stroke-width:7; stroke-linecap:round; fill:none}
+  .pipe-tile.flow{background:linear-gradient(160deg,#0a4f52,#0e9594)}
+  .pipe-tile.flow .pipe-line{stroke:#5eead4}
+  .pipe-tile.flow .pipe-core{stroke:#ffffff}
+  .pipe-tile.hint-pulse{animation:pulse 1s ease infinite; z-index:2}
+  .pipe-tile .hub{fill:var(--gold); stroke:var(--ink); stroke-width:2.5}
+  @media(max-width:620px){ .pipe-side{width:52px; font-size:.72rem} .pipe-side .tank-icon{width:42px;height:58px} .pipe-side .planet{width:46px;height:46px} }
+  .pressure{height:16px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card);margin-top:14px}
+  .pressure .fill{height:100%;width:0%;background:repeating-linear-gradient(45deg,var(--teal) 0 10px,#5eead4 10px 20px);transition:width .4s}
+
+  /* ---------- win / overlay ---------- */
+  .win-card{
+    margin-top:18px; text-align:center; background:var(--card); border:3.5px solid var(--ink);
+    border-radius:22px; padding:24px 20px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .win-card h3{font-size:clamp(1.6rem,5vw,2.2rem); font-weight:800}
+  .win-card .big-stars{font-size:2.4rem; color:var(--gold); letter-spacing:8px; text-shadow:0 2px 0 var(--ink)}
+  .win-card .big-stars .off{color:var(--bad); text-shadow:none}
+  .bubble-pop{position:absolute; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 20%, rgba(126,240,230,.35) 55%, rgba(224,33,138,.25));
+    border:1.5px solid rgba(255,255,255,.7); animation:rise 2.6s ease-out forwards}
+  @keyframes rise{from{transform:translateY(30px) scale(.6); opacity:0} 18%{opacity:1} to{transform:translateY(-190px) scale(1.15); opacity:0}}
+
+  /* ---------- art & doc ---------- */
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media(max-width:720px){ .duo{grid-template-columns:1fr} }
+  .char-card{background:var(--card); border:3px solid var(--ink); border-radius:20px; overflow:hidden; box-shadow:var(--shadow)}
+  .char-card img{width:100%; aspect-ratio:4/3.1; object-fit:cover; object-position:center 14%}
+  .char-card .body{padding:14px 16px 16px}
+  .char-card h3{font-size:1.3rem; font-weight:800}
+  .char-card .role{font-weight:800; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase}
+  .char-card p{margin:8px 0 0; color:var(--muted); font-weight:600}
+  .char-card ul{margin:10px 0 0; padding-left:1.15em; color:var(--muted); font-weight:600}
+  .manga-duo{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media(max-width:720px){ .manga-duo{grid-template-columns:1fr} }
+  .manga-fig{margin:0; background:var(--paper); border:3px solid #171321; border-radius:6px; padding:10px; box-shadow:var(--shadow)}
+  .manga-fig img{width:100%; border:2px solid #171321}
+  .manga-fig figcaption{color:#171321; font-weight:700; padding:10px 4px 2px; font-size:.94rem}
+  .swatches{display:flex; gap:10px; flex-wrap:wrap}
+  .swatch{width:86px; text-align:center; font-weight:800; font-size:.8rem}
+  .swatch .box{height:52px; border:2.5px solid var(--ink); border-radius:12px; margin-bottom:5px}
+  details.doc{
+    background:var(--card); border:2.5px solid var(--line); border-radius:16px; margin-bottom:10px; overflow:hidden;
+  }
+  details.doc summary{
+    cursor:pointer; font-family:"Baloo 2"; font-weight:800; font-size:1.12rem;
+    padding:14px 18px; list-style:none; display:flex; justify-content:space-between; gap:10px; align-items:center;
+  }
+  details.doc summary::-webkit-details-marker{display:none}
+  details.doc summary::after{content:"+"; font-size:1.4rem; color:var(--magenta); flex:none}
+  details.doc[open ] summary::after{content:"–"}
+  details.doc .doc-body{padding:0 18px 16px; color:var(--muted); font-weight:600}
+  details.doc .doc-body p{margin:0 0 10px}
+  details.doc .doc-body ul{margin:0 0 10px; padding-left:1.2em}
+  details.doc .doc-body li{margin-bottom:5px}
+  details.doc .doc-body b{color:var(--ink)}
+  .doc-hero{background:var(--card); border:3px solid var(--ink); border-radius:20px; padding:20px; box-shadow:var(--shadow); margin-bottom:16px}
+  .doc-hero h2{font-size:clamp(1.6rem,5vw,2.3rem); font-weight:800}
+  .doc-hero p{color:var(--muted); font-weight:600; margin:8px 0 0}
+  .hidden{display:none !important}
+  footer{margin-top:44px; text-align:center; color:var(--muted); font-weight:700; font-size:.9rem}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001s !important; transition-duration:.001s !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand"><span class="orb" aria-hidden="true"></span>Fizz Academy</div>
+    <nav class="nav-btns" aria-label="Sections">
+      <button type="button" data-nav="home" aria-current="true">Play</button>
+      <button type="button" data-nav="art" aria-current="false">Manga &amp; Art</button>
+      <button type="button" data-nav="doc" aria-current="false">Design Doc</button>
+      <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ HOME / LEVEL SELECT ============ -->
+  <div id="view-home">
+    <div class="hero">
+      <img src="assets/key-visual.webp" alt="Anime key visual: teen Finnegan the Fizzman with teal hair, soda-can cap and goggles, back to back with teen Doctor Cosmos in a starry top hat and purple tailcoat, inside a soda-fountain planetarium with a giant bubble planet" />
+      <div class="hero-cap">
+        <div class="kicker">Teen Fizzman vs Doctor Cosmos · A puzzle anime in 3 episodes</div>
+        <h1>Fizz Academy: <span class="tealc">Bubble</span> <span class="pink">Rivals</span></h1>
+        <p>Festival day at the Soda Academy, and the Bubble Planet fountain is rattling toward meltdown — Doctor Cosmos triple-carbonated the core for drama and scrambled the only mixes that can shut it down. Sixteen-year-old Finnegan the Fizzman has carbonation in his gloves and a rival sweating beside him. Out-brew him recipe by recipe in a full-blown alchemy duel — and maybe, maybe, get Cosmos to share the spotlight.</p>
+        <div class="cta-row">
+          <button type="button" class="btn primary" id="startBtn">▶ Start Episode 1</button>
+          <button type="button" class="btn" data-nav="doc">Read the design doc</button>
+        </div>
+        <div class="howto">
+          <span class="chip"><b>Easy to learn</b> · tap ×2, deduce the ? mixes</span>
+          <span class="chip"><b>Explosive</b> · combos, specials, meltdowns</span>
+          <span class="chip"><b>Manga story</b> · before &amp; after every level</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="block" aria-labelledby="episodesH">
+      <div class="sec-head">
+        <h2 id="episodesH">Episodes</h2>
+        <p>Play in order for the story — or jump into any puzzle.</p>
+      </div>
+      <div class="levels" id="levelCards"></div>
+      <div class="progress-line">
+        <span id="progressLabel">Festival fizz restored: 0 of 3 episodes</span>
+        <div class="progress-track" role="progressbar" aria-label="Episodes completed" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="rivalsH">
+      <div class="sec-head"><h2 id="rivalsH">The rivals</h2><p>Same soda, opposite philosophies.</p></div>
+      <div class="duo">
+        <article class="char-card">
+          <img src="assets/teen-fizman.webp" alt="Color anime portrait of teen Finnegan the Fizzman: teal spiky hair, soda-can cap with bendy straw, amber goggles, magenta scarf and gloves, bubbles fizzing from his hand" />
+          <div class="body">
+            <div class="role" style="color:var(--teal-d)">Hero · Age 16 · Soda Club star</div>
+            <h3>Finnegan the Fizzman</h3>
+            <p>Earnest, gee-whiz, and permanently over-carbonated. Finnegan can pressurize soda with a shake of his gloves — bubble shields, fizz jets, the occasional accidental geyser. He believes a problem shared is a problem popped.</p>
+          </div>
+        </article>
+        <article class="char-card">
+          <img src="assets/teen-cosmos.webp" alt="Color anime portrait of teen Doctor Cosmos: violet hair, starry top hat with a planet ring, purple tailcoat and cosmic bowtie, holding a glowing grape-soda elixir flask" />
+          <div class="body">
+            <div class="role" style="color:var(--purple)">Rival · Age 17 · Self-declared Doctor</div>
+            <h3>Cosmo Vale, a.k.a. Doctor Cosmos</h3>
+            <p>A theatrical elixir prodigy who treats every hallway like a stage entrance. Cosmos insists his still, starry Cosmic Elixir is superior to fizzy soda — and he has rigged the whole festival to prove it. Gently.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ MANGA STORY READER ============ -->
+  <div id="view-story" class="hidden">
+    <div class="manga-page" style="margin-top:20px">
+      <div class="manga-head">
+        <h2 id="storyTitle">Episode 1</h2>
+        <span class="pg" id="storyPageLabel">Manga · page 1</span>
+      </div>
+      <div class="panels" id="storyPanels"></div>
+    </div>
+    <div class="manga-controls">
+      <div class="dots" id="storyDots" aria-hidden="true"></div>
+      <button type="button" class="btn small" id="storySkip">Skip story</button>
+      <button type="button" class="btn primary" id="storyNext">Next panel →</button>
+    </div>
+  </div>
+
+  <!-- ============ GAME ============ -->
+  <div id="view-game" class="hidden">
+    <div class="game-head">
+      <h2 id="gameTitle">Level 1</h2>
+      <button type="button" class="btn small" id="exitLevelBtn">← Episodes</button>
+    </div>
+    <div class="objective" id="gameObjective"></div>
+    <div class="hud" id="gameHud"></div>
+    <div id="levelMount"></div>
+    <div class="msg" id="gameMsg" aria-live="polite"></div>
+    <div id="winMount"></div>
+  </div>
+
+  <!-- ============ ART ============ -->
+  <div id="view-art" class="hidden">
+    <section class="block" style="margin-top:22px">
+      <div class="sec-head"><h2>Manga pages</h2><p>Black-and-white draft pages: screentone, speed lines, blank bubbles ready for lettering.</p></div>
+      <div class="manga-duo">
+        <figure class="manga-fig">
+          <img src="assets/manga-fizman.webp" alt="Black-and-white manga page of teen Fizzman popping a giant soda bubble, with screentone shading, speed lines, blank speech bubbles, a winking close-up, and fizzing soda bottles" />
+          <figcaption><b>Draft page — Finnegan.</b> Big action panel up top, reaction close-up and a fizzing-bottles beat below. Bubbles left blank in the draft so dialogue can be re-lettered per episode.</figcaption>
+        </figure>
+        <figure class="manga-fig">
+          <img src="assets/manga-cosmos.webp" alt="Black-and-white manga page of teen Doctor Cosmos raising a glowing elixir flask before a planetarium audience, with screentone shading, speed lines, blank speech bubbles, and a giant bubble planet" />
+          <figcaption><b>Draft page — Cosmos.</b> The grand-entrance panel, the smug close-up, and the Bubble Planet over the planetarium seats. His panels always get the dramatic angle. He insists.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sec-head"><h2>Character art direction</h2><p>Color anime for gameplay and key visuals; ink-and-tone for story pages.</p></div>
+      <div class="duo">
+        <article class="char-card">
+          <img src="assets/teen-fizman.webp" alt="Teen Fizzman color portrait" />
+          <div class="body">
+            <div class="role" style="color:var(--teal-d)">Finnegan the Fizzman</div>
+            <h3>Teal + magenta, round shapes</h3>
+            <ul>
+              <li>Spiky teal hair, soda-can-top cap with pull tab, bendy straw that falls out at the worst moments.</li>
+              <li>Amber goggles up on the forehead; bubble emblem, no letters, so it reads at any size.</li>
+              <li>Silhouette test: cap + straw + scarf. Bubbles always orbit his hands when powers are “on.”</li>
+            </ul>
+          </div>
+        </article>
+        <article class="char-card">
+          <img src="assets/teen-cosmos.webp" alt="Teen Doctor Cosmos color portrait" />
+          <div class="body">
+            <div class="role" style="color:var(--purple)">Doctor Cosmos</div>
+            <h3>Violet + gold, sharp shapes</h3>
+            <ul>
+              <li>Swept violet hair, starry top hat with a planet ring, tailcoat lined with constellations.</li>
+              <li>Grape-elixir flask as his signature prop; stars and purple bubbles instead of plain fizz.</li>
+              <li>Silhouette test: hat ring + coat tails. Never scary — smug, theatrical, secretly lonely.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+      <div class="sec-head" style="margin-top:26px"><h2>Palette</h2><p>Soda-shop brights on planetarium navy.</p></div>
+      <div class="swatches">
+        <div class="swatch"><div class="box" style="background:#0e9594"></div>Fizz Teal</div>
+        <div class="swatch"><div class="box" style="background:#e0218a"></div>Pop Magenta</div>
+        <div class="swatch"><div class="box" style="background:#6d28c9"></div>Cosmos Violet</div>
+        <div class="swatch"><div class="box" style="background:#f2a007"></div>Brass Gold</div>
+        <div class="swatch"><div class="box" style="background:#191040"></div>Planetarium</div>
+        <div class="swatch"><div class="box" style="background:#fff6e5"></div>Manga Paper</div>
+      </div>
+      <p style="color:var(--muted);font-weight:600;max-width:720px">Story scenes are drawn as manga pages — panel borders, halftone screentone, speed lines, hand-lettered speech bubbles with tails aimed at the speaker and double-ring shout bubbles — while the puzzles themselves are in full color, so “reading” and “playing” feel like two halves of the same show. Draft pages above are the current art-direction targets.</p>
+    </section>
+  </div>
+
+  <!-- ============ DESIGN DOC ============ -->
+  <div id="view-doc" class="hidden">
+    <div class="doc-hero" style="margin-top:22px">
+      <div class="kicker" style="font-weight:800;letter-spacing:.14em;font-size:.72rem;text-transform:uppercase;color:var(--magenta)">Game design document · Draft v0.1</div>
+      <h2>Fizz Academy: Bubble Rivals</h2>
+      <p><b>Premise.</b> A gentle teen-anime puzzle game. At the Soda Academy’s festival, the Bubble Planet fountain has gone flat, and rival prodigy Doctor Cosmos has turned the fix into a three-act challenge. Finnegan the Fizzman fights an alchemy recipe duel against a meltdown gauge, escapes a locked lab, and reroutes the fountain pipes — and wins Cosmos over instead of beating him down. Fast and explosive, but no game over and no real anime IP: an original story with teen counterparts of Fizzman and Cosmos.</p>
+    </div>
+    <div id="docSections"></div>
+  </div>
+
+  <footer>Fizz Academy: Bubble Rivals · an original teen-anime puzzle draft · progress is kept for this visit</footer>
+</main>
+<script src="assets/three.min.js"></script>
+<script>
+"use strict";
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+/* ---------------- sound (tiny synth, starts on first tap) ---------------- */
+let audioCtx = null, soundOn = true;
+function beep(freq, dur, type, slideTo, delay) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t = audioCtx.currentTime + (delay || 0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) { /* sound is optional */ }
+}
+const sfx = {
+  pop:  () => beep(620, 0.14, "sine", 180),
+  pick: () => beep(880, 0.09, "triangle", 1180),
+  good: () => { beep(659, 0.14, "triangle"); beep(880, 0.18, "triangle", null, 0.1); },
+  win:  () => [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.22, "triangle", null, i * 0.11)),
+  flat: () => beep(220, 0.2, "sine", 160),
+  turn: () => beep(440, 0.08, "square", 560),
+};
+function noiseBurst(dur, filterFreq, gainPeak, sweepTo) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const n = Math.floor(audioCtx.sampleRate * dur);
+    const buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const f = audioCtx.createBiquadFilter(); f.type = "lowpass";
+    f.frequency.setValueAtTime(filterFreq, audioCtx.currentTime);
+    if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, audioCtx.currentTime + dur);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(gainPeak, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    src.connect(f).connect(g).connect(audioCtx.destination);
+    src.start();
+  } catch (e) { /* sound is optional */ }
+}
+Object.assign(sfx, {
+  erupt:  () => { noiseBurst(0.9, 900, 0.32, 140); beep(90, 0.7, "sine", 42); },
+  hiss:   () => noiseBurst(0.45, 5200, 0.14, 2400),
+  ventOk: () => { noiseBurst(0.5, 3600, 0.16, 900); beep(523, 0.16, "triangle", 784, 0.05); },
+  heart:  () => { beep(58, 0.13, "sine", 40); beep(52, 0.11, "sine", 38, 0.16); },
+  klaxon: () => { beep(466, 0.22, "square"); beep(349, 0.22, "square", null, 0.24); },
+  shake:  () => noiseBurst(0.3, 1400, 0.12, 500),
+  splash: step => { beep(460 + step * 170, 0.13, "sine", 880 + step * 220);
+    noiseBurst(0.16, 4200, 0.07, 1800); },
+});
+$("#soundBtn").addEventListener("click", () => {
+  soundOn = !soundOn;
+  $("#soundBtn").textContent = soundOn ? "♪" : "—";
+  $("#soundBtn").style.opacity = soundOn ? "1" : "0.55";
+  if (soundOn) { sfx.pick(); if (currentLevel === 1 && !$("#view-game").classList.contains("hidden")) startMusic(); }
+  else stopMusic();
+});
+
+/* ----- character voice emotes: tiny formant-ish synth laughs ----- */
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+const voiceLast = {};
+function voiceEmote(who, kind) {
+  if (!soundOn || !kind) return;
+  const now = Date.now();
+  if (now - (voiceLast[who] || 0) < 650) return;
+  voiceLast[who] = now;
+  try {
+    const ctx = ensureAudio();
+    const base = who === "cosmos" ? 285 : 470;
+    // each syllable: [pitchStart, pitchEnd, dur, gapAfter] as multiples of base
+    const PATTERNS = {
+      laugh:  [[1.18,.82,.11,.045],[1.1,.78,.11,.045],[1.02,.7,.15,0]],
+      giggle: [[1.3,1.05,.07,.03],[1.34,1.08,.07,.03],[1.3,1.02,.07,.03],[1.22,.92,.1,0]],
+      ya:     [[.92,1.22,.1,.04],[.98,1.3,.1,.04],[1.05,1.42,.16,0]],
+      no:     [[1.08,.86,.12,.04],[1.02,.8,.12,.04],[.96,.68,.18,0]],
+      ah:     [[.95,1.45,.13,.05],[1.0,1.5,.13,0]],
+      heh:    [[.9,.72,.14,0]],
+      wah:    [[1.25,.55,.34,0]],
+      cheer:  [[.95,1.35,.14,.05],[1.1,1.55,.22,0]],
+      ooh:    [[.85,1.1,.2,0]],
+    };
+    const syl = PATTERNS[kind] || PATTERNS.heh;
+    let t = ctx.currentTime + 0.01;
+    syl.forEach(([f0, f1, dur, gap]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), bp = ctx.createBiquadFilter();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(base * f0, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(60, base * f1), t + dur);
+      bp.type = "bandpass";
+      bp.frequency.value = who === "cosmos" ? 780 : 1050;
+      bp.Q.value = 1.1;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.075, t + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(bp).connect(g).connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+      t += dur + gap;
+    });
+  } catch (e) { /* voices are optional */ }
+}
+
+/* ----- suspense music: minor-key pulse that speeds up with pressure ----- */
+const MUSIC = { playing: false, step: 0, nextTime: 0, timer: null, intensity: 0.25 };
+const MUSIC_CHORDS = [ // Am · F · Dm · E(dominant) — classic suspense loop
+  { root: 110.0,  tones: [220.0, 261.63, 329.63] },
+  { root: 87.31,  tones: [174.61, 220.0, 261.63] },
+  { root: 73.42,  tones: [146.83, 174.61, 220.0] },
+  { root: 82.41,  tones: [164.81, 207.65, 246.94] },
+];
+function musicTone(freq, t, dur, type, gain, slideTo, filterFreq) {
+  const ctx = audioCtx;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  if (filterFreq) {
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = filterFreq;
+    o.connect(f).connect(g).connect(ctx.destination);
+  } else o.connect(g).connect(ctx.destination);
+  o.start(t); o.stop(t + dur + 0.03);
+}
+function musicNoise(t, dur, filterFreq, gain, type) {
+  const ctx = audioCtx;
+  const n = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const f = ctx.createBiquadFilter(); f.type = type || "highpass"; f.frequency.value = filterFreq;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f).connect(g).connect(ctx.destination);
+  src.start(t);
+}
+function scheduleMusicStep(step, t) {
+  const bar = Math.floor(step / 16) % 4, s = step % 16;
+  const chord = MUSIC_CHORDS[bar];
+  const inten = MUSIC.intensity;
+  const stepDur = 60 / (104 + inten * 54) / 4;
+  // heartbeat kick + driving bass pulse
+  if (s === 0 || s === 8 || (inten > 0.68 && s === 10)) musicTone(120, t, 0.16, "sine", 0.16, 44);
+  if (s % 4 === 0) musicTone(chord.root, t, stepDur * 3.4, "triangle", 0.11);
+  if (s === 14) musicTone(chord.root * 1.5, t, stepDur * 1.8, "triangle", 0.07);
+  if (inten > 0.45 && s % 2 === 0 && s % 4 !== 0) musicTone(chord.root * 2, t, stepDur * 1.4, "triangle", 0.035);
+  // ticking hats + snare as it heats up
+  if (inten > 0.3 && s % 2 === 1) musicNoise(t, 0.04, 6500, 0.018 + inten * 0.03);
+  if (inten > 0.55 && (s === 4 || s === 12)) musicNoise(t, 0.11, 1800, 0.05, "bandpass");
+  // creeping arpeggio
+  if (inten > 0.22) {
+    const arpIdx = [0, 1, 2, 1, 2, 1, 0, 1][s % 8];
+    musicTone(chord.tones[arpIdx] * 2, t, stepDur * 1.7, "triangle", 0.016 + inten * 0.02);
+  }
+  // dark pad at bar start
+  if (s === 0) chord.tones.forEach(f => musicTone(f, t, stepDur * 16, "sawtooth", 0.011, null, 640));
+  // dissonant stab when the gauge screams
+  if (inten > 0.84 && (s === 7 || s === 15)) {
+    musicTone(chord.root * 4, t, 0.14, "square", 0.02, null, 2400);
+    musicTone(chord.root * 4.24, t, 0.14, "square", 0.02, null, 2400);
+  }
+}
+function musicTick() {
+  if (!MUSIC.playing || !audioCtx) return;
+  while (MUSIC.nextTime < audioCtx.currentTime + 0.14) {
+    const bpm = 104 + MUSIC.intensity * 54;
+    scheduleMusicStep(MUSIC.step, MUSIC.nextTime);
+    MUSIC.nextTime += 60 / bpm / 4;
+    MUSIC.step++;
+  }
+}
+function startMusic() {
+  if (!soundOn || MUSIC.playing) return;
+  try {
+    ensureAudio();
+    MUSIC.playing = true;
+    MUSIC.step = 0;
+    MUSIC.nextTime = audioCtx.currentTime + 0.07;
+    MUSIC.timer = setInterval(musicTick, 27);
+  } catch (e) { /* music is optional */ }
+}
+function stopMusic() {
+  MUSIC.playing = false;
+  if (MUSIC.timer) { clearInterval(MUSIC.timer); MUSIC.timer = null; }
+}
+
+/* ---------------- data ---------------- */
+const ART = { fiz: "assets/teen-fizman.webp", cosmos: "assets/teen-cosmos.webp", key: "assets/key-visual.webp" };
+const WHO = {
+  fiz:    { name: "Finnegan the Fizzman", cls: "fiz",    art: ART.fiz,    alt: "Teen Fizzman manga panel" },
+  cosmos: { name: "Doctor Cosmos",         cls: "cosmos", art: ART.cosmos, alt: "Teen Doctor Cosmos manga panel" },
+  narr:   { name: "Narration",             cls: "narr",   art: ART.key,    alt: "Soda Academy planetarium manga panel" },
+};
+
+const LEVELS = [
+  {
+    id: 1, ep: "Episode 1", title: "Alchemy Battle", genre: "Alchemy battle · recipe race vs Cosmos",
+    thumb: "assets/manga-fizman.webp",
+    thumbAlt: "Manga page of teen Fizzman popping a soda bubble",
+    blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase pops surprise add-ins onto the shelf — deduce the clue and reveal a Dirty Soda. Chain combos, taunt him mid-duel — and don\u2019t let the pressure hit 100%. HA HA!",
+    objective: "⚗️ <b>Alchemy duel:</b> tap each ingredient <b>×2</b> (thick pours <b>×3</b>) in recipe order and out-brew Cosmos. <b>? phases</b> pop surprise add-ins — lime, apple cider vinegar, pickle?! — onto the shelf: build the clue right to reveal a Dirty Soda. Wrong ingredient = explosion. Pressure never stops climbing!",
+    introTitle: "Episode 1 · Alchemy Battle",
+    intro: [
+      { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat — it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
+      { who: "fiz",    text: "COSMOS! The pressure gauges are in the red! What did you DO?!" },
+      { who: "cosmos", text: "I improved the formula. Triple carbonation. For the grand finale. I may have… improved it three times." },
+      { who: "fiz",    text: "The core's going to erupt all over the festival! Shut it down!" },
+      { who: "cosmos", text: "HA HA! The safety lock only releases when my recipes are brewed in exact order — by a true alchemist. Which is me. Obviously." },
+      { who: "fiz",    text: "Then it's an alchemy duel! Same recipes, both of us brewing — first to finish saves the core. YA YA, goggles DOWN!" },
+      { who: "narr",   text: "Three rounds. One climbing pressure gauge. Two rivals laughing, screaming, and brewing for their lives…" },
+    ],
+    outro: [
+      { who: "fiz",    text: "FINAL RECIPE PERFECT! HA HA! Pressure dropping… dropping… WE'RE SAFE!" },
+      { who: "cosmos", text: "NO NO… out-brewed under meltdown conditions. My hands are shaking and I am furious that I'm impressed." },
+      { who: "fiz",    text: "You okay? You look like you saw your whole dramatic life flash by." },
+      { who: "cosmos", text: "I am fine. I shall now lock this laboratory to recover my mystique. From the inside. …That was a mistake." },
+      { who: "narr",   text: "Click. The lab door seals shut with both rivals inside — and the festival crowd is already cheering. Episode 2: the escape begins…" },
+    ],
+  },
+  {
+    id: 2, ep: "Episode 2", title: "Escape the Soda Academy", genre: "Escape room · point & tap",
+    thumb: "assets/manga-cosmos.webp",
+    thumbAlt: "Manga page of teen Doctor Cosmos in the planetarium",
+    blurb: "Cosmos locked the lab for a grand entrance and lost the key to his own showmanship. Search the room, chain the clues together, and get both rivals out.",
+    objective: "Escape the locked lab. <b>Tap places to search them</b>, collect items, and use what you find — the game auto-uses the right item, so just explore. The door needs its <b>brass key</b>.",
+    introTitle: "Episode 2 · Escape the Soda Academy",
+    intro: [
+      { who: "cosmos", text: "Behold! My laboratory, sealed for maximum mystique! The door opens only for the worthy!" },
+      { who: "fiz",    text: "You locked us in, didn't you. And the key is… where, exactly?" },
+      { who: "cosmos", text: "Hidden, of course! A true Doctor never simply carries a key. It ruins the silhouette." },
+      { who: "fiz",    text: "Okay, escape-room rules: search everything, touch everything, apologize to nothing. Starting with your desk." },
+      { who: "cosmos", text: "Mind the poster. I counted those moons myself. Three times. For no reason." },
+    ],
+    outro: [
+      { who: "fiz",    text: "Door's open! Fresh air! Festival noise! Freedom tastes like grape soda." },
+      { who: "cosmos", text: "You escaped my lab in record time. I shall tell everyone it was all part of the show." },
+      { who: "fiz",    text: "Deal. Now — the fountain pipes are still routed to your elixir tank. Help me fix them?" },
+      { who: "cosmos", text: "Hmph. Very well. But I turn the final valve. A Doctor must have his moment." },
+      { who: "narr",   text: "Below the planetarium, a maze of brass pipes waits. Episode 3: route the bubbles home." },
+    ],
+  },
+  {
+    id: 3, ep: "Episode 3", title: "Bubble Route", genre: "Routing puzzle · rotate the pipes",
+    thumb: "assets/key-visual.webp",
+    thumbAlt: "Color key visual of Fizzman and Cosmos in the soda planetarium",
+    blurb: "The fountain pipes point everywhere except the Bubble Planet. Rotate each pipe tile to carry the fizz from the soda tank to the planet — two boards, one grand finale.",
+    objective: "Tap a pipe to <b>rotate it</b>. Connect the <b>soda tank</b> on the left to the <b>Bubble Planet</b> on the right. Glowing pipes are already carrying fizz. Two boards to clear!",
+    introTitle: "Episode 3 · Bubble Route",
+    intro: [
+      { who: "narr",   text: "Under the planetarium dome, brass pipes twist like a dropped bowl of noodles. The Bubble Planet waits, dim and thirsty." },
+      { who: "cosmos", text: "I rerouted these myself. Every pipe a plot twist! Every valve a cliffhanger!" },
+      { who: "fiz",    text: "And now nobody gets soda. Come on, Cosmos — rotate with me. Tank to planet, that's the route." },
+      { who: "cosmos", text: "Fine. But when the fizz flows, I take the bow. …And perhaps you may take a small one beside me." },
+      { who: "fiz",    text: "Deal! Hands on pipes, the Fizzman's orders!" },
+    ],
+    outro: [
+      { who: "narr",   text: "Fizz races through the brass, up the fountain, and into the Bubble Planet — which blooms with light and a thousand rising bubbles." },
+      { who: "fiz",    text: "IT FIZZES! Cosmos, look! Your pipes, my pressure — it actually worked!" },
+      { who: "cosmos", text: "Our pipes, Finnegan. …Say it again at the festival. Slowly. Into the microphone." },
+      { who: "fiz",    text: "Ladies and gentlemen — Doctor Cosmos, co-hero of the festival!" },
+      { who: "cosmos", text: "Co-hero. Hmm. I could get used to sharing the spotlight. It makes the shadows so much more dramatic." },
+      { who: "narr",   text: "The fountain fizzes, the festival cheers, and somewhere a bendy straw falls out of a cap. The end — for now. ★" },
+    ],
+  },
+];
+
+/* ---------------- state ---------------- */
+const progress = { done: [false, false, false], stars: [0, 0, 0] };
+let currentLevel = 1;
+
+/* ---------------- view switching ---------------- */
+const VIEWS = ["home", "story", "game", "art", "doc"];
+function showView(name) {
+  VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
+  $$("[data-nav]").forEach(b => {
+    if (b.closest(".nav-btns")) b.setAttribute("aria-current", String(b.dataset.nav === name || (name !== "art" && name !== "doc" && b.dataset.nav === "home")));
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$$("[data-nav]").forEach(b => b.addEventListener("click", () => { sfx.pick(); stopMusic(); showView(b.dataset.nav); }));
+
+/* ---------------- level select ---------------- */
+function starRow(n) {
+  let s = "";
+  for (let i = 1; i <= 3; i++) s += i <= n ? "★" : '<span class="off">★</span>';
+  return s;
+}
+function renderLevelCards() {
+  $("#levelCards").innerHTML = LEVELS.map((lv, i) => `
+    <article class="level-card ${progress.done[i] ? "is-done" : ""}">
+      <div class="thumb">
+        <img src="${lv.thumb}" alt="${lv.thumbAlt}" loading="lazy" />
+        <span class="ep">${lv.ep}</span>
+        <span class="done-badge">✓ Cleared</span>
+      </div>
+      <div class="body">
+        <div class="genre">${lv.genre}</div>
+        <h3>${lv.title}</h3>
+        <p>${lv.blurb}</p>
+        <div class="stars" aria-label="${progress.stars[i]} of 3 stars">${progress.done[i] ? starRow(progress.stars[i]) : '<span class="off">★ ★ ★</span>'}</div>
+        <button type="button" class="btn ${i === 0 ? "primary" : i === 1 ? "teal" : "gold"}" data-play="${lv.id}">
+          ${progress.done[i] ? "↻ Play again" : "▶ Play " + lv.ep}
+        </button>
+      </div>
+    </article>`).join("");
+  $$("[data-play]").forEach(b => b.addEventListener("click", () => startEpisode(Number(b.dataset.play))));
+  const doneCount = progress.done.filter(Boolean).length;
+  $("#progressLabel").textContent = doneCount === 3
+    ? "Festival fizz fully restored — all 3 episodes cleared! ★"
+    : `Festival fizz restored: ${doneCount} of 3 episodes`;
+  $("#progressFill").style.width = (doneCount / 3 * 100) + "%";
+  $("#progressBar").setAttribute("aria-valuenow", String(doneCount));
+  $("#startBtn").textContent = doneCount === 0 ? "▶ Start Episode 1"
+    : doneCount === 3 ? "↻ Replay Episode 1" : "▶ Continue the story";
+}
+$("#startBtn").addEventListener("click", () => {
+  const next = progress.done.findIndex(d => !d);
+  startEpisode(next === -1 ? 1 : next + 1);
+});
+
+/* ---------------- manga story reader ---------------- */
+let story = null; // {level, phase:'intro'|'outro', idx, onDone}
+function playStory(levelId, phase, onDone) {
+  const lv = LEVELS[levelId - 1];
+  story = { level: lv, phase, idx: 0, onDone };
+  $("#storyTitle").textContent = lv.introTitle;
+  $("#storyPageLabel").textContent = phase === "intro" ? "Manga · opening page" : "Manga · closing page";
+  $("#storyPanels").innerHTML = "";
+  showView("story");
+  renderStoryPanel();
+}
+function renderStoryPanel() {
+  const lines = story.phase === "intro" ? story.level.intro : story.level.outro;
+  const line = lines[story.idx];
+  const who = WHO[line.who];
+  const flip = story.idx % 2 === 1;
+  const panel = document.createElement("div");
+  panel.className = "panel" + (flip ? " flip" : "");
+  /* manga lettering: ALL-CAPS runs get display type; a caps outburst
+     earns the double-ring shout bubble */
+  const lettered = line.text.replace(/\b(?:[A-Z]{2,})(?:\s+[A-Z]{2,})*\b/g,
+    m => `<span class="shout-word">${m}</span>`);
+  const isShout = line.who !== "narr" &&
+    (/\b[A-Z]{3,}\b/.test(line.text) || /\b(?:HA|NO|YA)(?:\s+(?:HA|NO|YA))+\b/.test(line.text));
+  const bubbleCls = `bubble ${who.cls} shape-${story.idx % 3}${isShout ? " shout" : ""}`;
+  panel.innerHTML = `
+    <div class="panel-art"><img src="${who.art}" alt="${who.alt}" /><span class="speed"></span></div>
+    <div class="panel-talk">
+      ${line.who === "narr"
+        ? `<div class="caption-box"><span class="who-tag narr">${who.name}</span>${lettered}</div>`
+        : `<div class="${bubbleCls}"><span class="who-tag ${who.cls}">${who.name}</span>${lettered}</div>`}
+    </div>`;
+  $("#storyPanels").appendChild(panel);
+  panel.scrollIntoView({ behavior: "smooth", block: "center" });
+  $("#storyDots").innerHTML = lines.map((_, i) => `<span class="${i <= story.idx ? "on" : ""}"></span>`).join("");
+  const last = story.idx >= lines.length - 1;
+  $("#storyNext").textContent = last
+    ? (story.phase === "intro" ? "▶ Start the puzzle!" : "★ Finish episode")
+    : "Next panel →";
+  $("#storySkip").textContent = story.phase === "intro" ? "Skip story" : "Skip to finish";
+}
+$("#storyNext").addEventListener("click", () => {
+  if (!story) return;
+  sfx.pop();
+  const lines = story.phase === "intro" ? story.level.intro : story.level.outro;
+  if (story.idx < lines.length - 1) { story.idx++; renderStoryPanel(); }
+  else { const cb = story.onDone; story = null; cb(); }
+});
+$("#storySkip").addEventListener("click", () => {
+  if (!story) return;
+  const cb = story.onDone; story = null; cb();
+});
+
+/* ---------------- game shell ---------------- */
+function startEpisode(levelId) {
+  currentLevel = levelId;
+  playStory(levelId, "intro", () => launchLevel(levelId));
+}
+function launchLevel(levelId) {
+  currentLevel = levelId;
+  const lv = LEVELS[levelId - 1];
+  $("#gameTitle").textContent = `${lv.ep} · ${lv.title}`;
+  $("#gameObjective").innerHTML = "" + lv.objective;
+  $("#winMount").innerHTML = "";
+  $("#gameHud").classList.remove("hidden");
+  $("#gameMsg").classList.remove("hidden");
+  $("#gameObjective").classList.remove("hidden");
+  if (levelId !== 1) stopMusic();
+  showView("game");
+  if (levelId === 1) initLevel1();
+  else if (levelId === 2) initLevel2();
+  else initLevel3();
+}
+$("#exitLevelBtn").addEventListener("click", () => { sfx.pick(); stopMusic(); stopStage(); renderLevelCards(); showView("home"); });
+function setMsg(html) { $("#gameMsg").innerHTML = html; }
+function setHud(html) { $("#gameHud").innerHTML = html; }
+function hudButtons(hintFn, restartFn) {
+  const hint = $("#hudHint"), restart = $("#hudRestart");
+  if (hint) hint.addEventListener("click", hintFn);
+  if (restart) restart.addEventListener("click", restartFn);
+}
+function celebrate(container) {
+  for (let i = 0; i < 26; i++) {
+    const b = document.createElement("span");
+    b.className = "bubble-pop";
+    const size = 12 + Math.random() * 34;
+    b.style.width = b.style.height = size + "px";
+    b.style.left = Math.random() * 96 + "%";
+    b.style.bottom = "-10px";
+    b.style.animationDelay = (Math.random() * 0.9) + "s";
+    container.appendChild(b);
+    setTimeout(() => b.remove(), 3800);
+  }
+}
+function levelComplete(levelId, stars, headline, detail) {
+  stopMusic();
+  progress.done[levelId - 1] = true;
+  progress.stars[levelId - 1] = Math.max(progress.stars[levelId - 1], stars);
+  sfx.win();
+  /* Free Play in Progression: report the win for FP coins.
+     Standalone play has no parent listener and is unaffected. */
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "fizz-academy-win", game: "fizz-academy", level: levelId, stars: stars, score: stars * 100 }, window.location.origin);
+    }
+  } catch (e) {}
+  const next = levelId < 3 ? levelId + 1 : null;
+  $("#winMount").innerHTML = `
+    <div class="win-card" id="winCard">
+      <div class="big-stars">${starRow(stars)}</div>
+      <h3>${headline}</h3>
+      <p style="color:var(--muted);font-weight:700;margin:8px auto 16px;max-width:520px">${detail}</p>
+      <div class="cta-row" style="justify-content:center">
+        <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga</button>
+        <button type="button" class="btn" id="winReplayBtn">↻ Replay level</button>
+        <button type="button" class="btn" id="winHomeBtn">Episodes</button>
+      </div>
+    </div>`;
+  celebrate($("#winCard"));
+  $("#winCard").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("#winStoryBtn").addEventListener("click", () => {
+    playStory(levelId, "outro", () => {
+      renderLevelCards();
+      if (next) startEpisode(next); else showView("home");
+    });
+  });
+  $("#winReplayBtn").addEventListener("click", () => launchLevel(levelId));
+  $("#winHomeBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); });
+}
+
+/* ============================================================
+   LEVEL 1 · ALCHEMY BATTLE (the polished flagship level)
+   Tap each recipe's ingredients in order, faster than Cosmos brews.
+   ============================================================ */
+/* Every ingredient takes more than one tap: squeezes/splashes ×2,
+   thick pours (cola, cream, coconut, pickle) ×3. Pips on each button
+   and a ×N badge on each recipe slot show the count. */
+const FLAVORS = [
+  { id: "strawberry", name: "Strawberry", color: "#ef2b5c", taps: 2 },
+  { id: "lemon",      name: "Lemon",      color: "#f7c948", taps: 2 },
+  { id: "grape",      name: "Grape",      color: "#7c3aed", taps: 2 },
+  { id: "mint",       name: "Mint",       color: "#22b573", taps: 2 },
+  { id: "cola",       name: "Cola",       color: "#8a4b2a", taps: 3 },
+  { id: "cream",      name: "Cream Soda", color: "#f3e3c2", taps: 3, short: "Cr" },
+];
+/* Surprise add-ins: they only pop onto the shelf during a ? phase,
+   the ones the mystery mix needs plus random decoys. */
+const ADDINS = [
+  { id: "lime",    name: "Lime",                color: "#7cb518", taps: 2, short: "Li" },
+  { id: "acv",     name: "Apple Cider Vinegar", color: "#c77400", taps: 2, short: "ACV" },
+  { id: "coconut", name: "Coconut",             color: "#b08968", taps: 3, short: "Co" },
+  { id: "cherry",  name: "Cherry",              color: "#c9184a", taps: 2, short: "Ch" },
+  { id: "vanilla", name: "Vanilla",             color: "#e0aa3e", taps: 2, short: "V" },
+  { id: "pickle",  name: "Pickle",              color: "#558b2f", taps: 3, short: "Pi" },
+  { id: "ice",     name: "Ice",                 color: "#38a3c8", taps: 2, short: "Ice" },
+];
+const ALL_INGREDIENTS = FLAVORS.concat(ADDINS);
+const flavorById = id => ALL_INGREDIENTS.find(f => f.id === id);
+const isAddin = id => ADDINS.some(f => f.id === id);
+const tapsFor = id => (flavorById(id) || {}).taps || 2;
+/* ? phase mixes: the clue describes each flavor in order — build it
+   right with the certain flavors and the drink is revealed. */
+const MYSTERY_RECIPES = [
+  { name: "Dirty Soda", seq: ["cola", "coconut", "lime"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "dark cola bubbles → a creamy tropical swirl → a green citrus wedge",
+    reveal: "YA YA YA! DIRTY SODA! HA HA, that's the one!",
+    cosmosLine: "NO NO… wait. That actually looks delicious." },
+  { name: "Strawberry Shrub", seq: ["acv", "strawberry", "lemon"], effect: "vent", effectText: "vents extra pressure",
+    clue: "a tangy apple-vinegar splash → sweet red berries → a yellow citrus squeeze",
+    reveal: "HA HA! Strawberry Shrub! Tangy YA YA!",
+    cosmosLine: "AH AH! Vinegar?! …Why is it working?!" },
+  { name: "Cherry Cola Float", seq: ["cola", "cherry", "cream"], effect: "points", effectText: "+150 points",
+    clue: "dark cola bubbles → a red stone fruit → a creamy float top",
+    reveal: "YA YA! Cherry Cola Float! Classic!",
+    cosmosLine: "NO NO NO! A float?! At MY meltdown?!" },
+  { name: "Lime Rickey", seq: ["lime", "mint", "lemon"], effect: "stun", effectText: "stuns Cosmos",
+    clue: "a green citrus wedge → cool green leaves → a yellow citrus squeeze",
+    reveal: "HA HA! Lime Rickey! So fresh, YA!",
+    cosmosLine: "AH AH! The freshness! It burns!" },
+  { name: "Coconut Lime Fizz", seq: ["coconut", "lime", "mint"], effect: "steal", effectText: "spills Cosmos's brew",
+    clue: "a creamy tropical swirl → a green citrus wedge → cool green leaves",
+    reveal: "YA YA! Coconut Lime Fizz! Beach day!",
+    cosmosLine: "NO NO… I spilled. The drama is ruined." },
+  { name: "Vanilla Berry Cream", seq: ["cream", "vanilla", "strawberry"], effect: "points", effectText: "+150 points",
+    clue: "a creamy soda base → a warm vanilla bean → sweet red berries",
+    reveal: "HA HA HA! Vanilla Berry Cream! YA!",
+    cosmosLine: "AH AH… that one is just unfairly pretty." },
+  { name: "Pickle Pop", seq: ["pickle", "lemon", "ice"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "a briny green crunch → a yellow citrus squeeze → frozen cubes",
+    reveal: "YA YA?! PICKLE POP! HA HA HA, it works!",
+    cosmosLine: "NO NO NO! PICKLE?! I respect it. I hate that." },
+  { name: "ACV Citrus Sparkler", seq: ["acv", "lime", "lemon", "mint"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "a tangy apple-vinegar splash → a green citrus wedge → a yellow citrus squeeze → cool green leaves",
+    reveal: "HA HA! ACV Citrus Sparkler! YA YA YA!",
+    cosmosLine: "AH AH AH! So tangy! So dramatic!" },
+];
+const RECIPE = (name, seq, effect, effectText) => ({ name, seq, effect: effect || null, effectText: effectText || "" });
+const L1_ROUNDS = [
+  {
+    title: "Round 1 · First Brew", target: 4, startPressure: 28, rise: 1.55,
+    cosmosInterval: 15, shuffleShelf: false, hideAfter: 0,
+    intro: "HA HA! An alchemy duel, Finnegan! Every ingredient takes TWO taps — thick pours take THREE. Brew in order!",
+    recipes: [
+      RECIPE("Festival Sunrise", ["strawberry", "lemon", "mint"], "vent", "vents extra pressure"),
+      RECIPE("Berry Pop", ["strawberry", "grape", "cream"]),
+      RECIPE("Minty Comet", ["mint", "lemon", "cream"], "points", "+150 points"),
+      RECIPE("Grape Fizz", ["grape", "lemon", "strawberry"]),
+      RECIPE("Cola Cloud", ["cola", "cream", "strawberry"]),
+      RECIPE("Citrus Spark", ["lemon", "mint", "grape"]),
+    ],
+  },
+  {
+    title: "Round 2 · Shelf Scramble", target: 5, startPressure: 34, rise: 1.95,
+    cosmosInterval: 13.5, shuffleShelf: true, hideAfter: 0,
+    intro: "HEH HEH! Now I scramble your ingredient shelf after every brew. NO NO, don't look so worried!",
+    recipes: [
+      RECIPE("Cosmic Eclipse", ["grape", "cream", "cola"], "stun", "stuns Cosmos"),
+      RECIPE("Berry Blackout", ["strawberry", "grape", "cola"], "steal", "spills Cosmos's brew"),
+      RECIPE("Sunset Fizz", ["strawberry", "lemon", "cola"]),
+      RECIPE("Minty Comet", ["mint", "lemon", "cream"], "points", "+150 points"),
+      RECIPE("Festival Sunrise", ["strawberry", "lemon", "mint"], "vent", "vents extra pressure"),
+      RECIPE("Nebula Nectar", ["grape", "mint", "cream", "lemon"]),
+      RECIPE("Solar Flare", ["lemon", "strawberry", "mint", "cola"]),
+    ],
+  },
+  {
+    title: "Round 3 · THE MELTDOWN DUEL", target: 6, startPressure: 40, rise: 2.35,
+    cosmosInterval: 11.5, shuffleShelf: true, hideAfter: 6,
+    intro: "FINAL DUEL! The recipe fades after a few seconds — memorize it, Finnegan! HA HA HA!",
+    recipes: [
+      RECIPE("Rainbow Meltdown", ["lemon", "grape", "mint", "strawberry"], "mega", "big vent + stuns Cosmos"),
+      RECIPE("Eclipse Prime", ["grape", "cream", "cola", "mint"], "stun", "stuns Cosmos"),
+      RECIPE("Berry Blackout Deluxe", ["strawberry", "grape", "cola", "cream"], "steal", "spills Cosmos's brew"),
+      RECIPE("Minty Comet Rush", ["mint", "lemon", "cream", "strawberry"], "points", "+150 points"),
+      RECIPE("Festival Sunrise Supreme", ["strawberry", "lemon", "mint", "grape"], "vent", "vents extra pressure"),
+      RECIPE("Nebula Nectar", ["grape", "mint", "cream", "lemon"]),
+      RECIPE("Solar Flare", ["lemon", "strawberry", "mint", "cola"]),
+    ],
+  },
+];
+let l1 = null;
+const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ----- Three.js duel stage: fog, volumetric cones, erupting tanks ----- */
+const STAGE = { ready: false, active: false, tanks: [], shake: 0, zoom: 0, flash: 0, t: 0 };
+function softSprite() {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.45, "rgba(255,255,255,.55)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+function initStage(mount) {
+  if (typeof THREE === "undefined") { mount.style.background = "radial-gradient(600px 300px at 50% 0%, #3b1470, #0d0824 70%)"; return; }
+  if (STAGE.ready) { mount.appendChild(STAGE.renderer.domElement); resizeStage(); return; }
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  if ("outputColorSpace" in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+  mount.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d0824);
+  scene.fog = new THREE.FogExp2(0x140b33, 0.038);
+  const camera = new THREE.PerspectiveCamera(46, 1.6, 0.1, 80);
+  camera.position.set(0, 2.6, 11.5);
+
+  scene.add(new THREE.AmbientLight(0x4455aa, 0.85));
+  const keyLight = new THREE.SpotLight(0x7ef0e6, 260, 40, 0.62, 0.55, 1.6);
+  keyLight.position.set(-6, 9, 5); scene.add(keyLight);
+  const rimLight = new THREE.SpotLight(0xff4fa8, 220, 40, 0.6, 0.6, 1.6);
+  rimLight.position.set(6.5, 8.5, 3.5); scene.add(rimLight);
+  const topLight = new THREE.SpotLight(0xa78bfa, 180, 40, 0.7, 0.7, 1.6);
+  topLight.position.set(0, 10, -2); scene.add(topLight);
+  const alarmLight = new THREE.PointLight(0xff2233, 0, 30, 1.4);
+  alarmLight.position.set(0, 4.5, 3); scene.add(alarmLight);
+  const flashLight = new THREE.PointLight(0xffe9a8, 0, 26, 1.5);
+  flashLight.position.set(0, 3, 2.5); scene.add(flashLight);
+
+  // floor + glowing rings fading into fog
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(17, 48),
+    new THREE.MeshStandardMaterial({ color: 0x1a1145, roughness: 0.35, metalness: 0.55 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.55; scene.add(floor);
+  [3.4, 5.6, 8.4].forEach((r, i) => {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(r - 0.07, r + 0.07, 72),
+      new THREE.MeshBasicMaterial({ color: i % 2 ? 0xe0218a : 0x2dd4d2, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = -1.53; scene.add(ring);
+  });
+
+  // Bubble Planet looming in the fog
+  const planet = new THREE.Group();
+  const planetBall = new THREE.Mesh(
+    new THREE.SphereGeometry(2.7, 40, 28),
+    new THREE.MeshStandardMaterial({ color: 0x5b3ea8, roughness: 0.32, metalness: 0.15, emissive: 0x2a1470, emissiveIntensity: 0.85 }));
+  planet.add(planetBall);
+  const planetRing = new THREE.Mesh(
+    new THREE.TorusGeometry(4.1, 0.13, 12, 90),
+    new THREE.MeshStandardMaterial({ color: 0xf2a007, roughness: 0.3, metalness: 0.85, emissive: 0x6e4200, emissiveIntensity: 0.5 }));
+  planetRing.rotation.x = Math.PI / 2.25; planetRing.rotation.y = 0.35; planet.add(planetRing);
+  planet.position.set(0, 4.9, -8.5); scene.add(planet);
+
+  // starfield
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = new Float32Array(420 * 3);
+  for (let i = 0; i < 420; i++) {
+    starPos[i * 3] = (Math.random() - 0.5) * 44;
+    starPos[i * 3 + 1] = Math.random() * 15 - 1;
+    starPos[i * 3 + 2] = -6 - Math.random() * 16;
+  }
+  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({
+    color: 0xffe9a8, size: 0.09, map: softSprite(), transparent: true, opacity: 0.85, depthWrite: false })));
+
+  // volumetric light cones (additive fresnel-fade shader)
+  const coneMat = color => new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uIntensity: { value: 0.5 } },
+    vertexShader: "varying vec2 vUv; varying vec3 vNormal; varying vec3 vView;" +
+      "void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0);" +
+      " vNormal = normalize(normalMatrix * normal); vView = normalize(-mv.xyz);" +
+      " gl_Position = projectionMatrix * mv; }",
+    fragmentShader: "uniform vec3 uColor; uniform float uIntensity;" +
+      "varying vec2 vUv; varying vec3 vNormal; varying vec3 vView;" +
+      "void main(){ float rim = abs(dot(normalize(vNormal), normalize(vView)));" +
+      " float body = pow(rim, 1.6); float fade = smoothstep(0.0, 0.85, vUv.y);" +
+      " float a = body * fade * uIntensity; gl_FragColor = vec4(uColor, a); }",
+  });
+  const cones = [];
+  [[-5.6, 0x2dd4d2, 0.34], [5.6, 0xff4fa8, 0.34], [0, 0x8b5cf6, 0.26]].forEach(([x, color, tilt]) => {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(3.1, 10.5, 40, 1, true), coneMat(color));
+    cone.position.set(x * 0.72, 4.4, -0.6);
+    cone.rotation.z = x === 0 ? 0 : (x < 0 ? -tilt : tilt);
+    cone.renderOrder = 5;
+    scene.add(cone); cones.push(cone);
+  });
+
+  // ambient rising bubbles
+  const bubCount = 240;
+  const bubGeo = new THREE.BufferGeometry();
+  const bubPos = new Float32Array(bubCount * 3);
+  for (let i = 0; i < bubCount; i++) {
+    bubPos[i * 3] = (Math.random() - 0.5) * 15;
+    bubPos[i * 3 + 1] = Math.random() * 8 - 1.5;
+    bubPos[i * 3 + 2] = (Math.random() - 0.5) * 6;
+  }
+  bubGeo.setAttribute("position", new THREE.BufferAttribute(bubPos, 3));
+  const bubbles = new THREE.Points(bubGeo, new THREE.PointsMaterial({
+    color: 0x9be8ff, size: 0.17, map: softSprite(), transparent: true, opacity: 0.55,
+    depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(bubbles);
+
+  // eruption particle pool
+  const pool = 1100;
+  const pGeo = new THREE.BufferGeometry();
+  const pPos = new Float32Array(pool * 3), pCol = new Float32Array(pool * 3);
+  pPos.fill(999);
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+  pGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3));
+  const points = new THREE.Points(pGeo, new THREE.PointsMaterial({
+    size: 0.21, map: softSprite(), transparent: true, opacity: 0.95, depthWrite: false,
+    vertexColors: true, blending: THREE.AdditiveBlending }));
+  points.frustumCulled = false; scene.add(points);
+
+  Object.assign(STAGE, {
+    ready: true, renderer, scene, camera, planet, cones, bubbles, alarmLight, flashLight,
+    tankGroup: new THREE.Group(), pool, pPos, pCol, points,
+    pVel: new Float32Array(pool * 3), pLife: new Float32Array(pool), pCursor: 0,
+  });
+  scene.add(STAGE.tankGroup);
+  window.addEventListener("resize", resizeStage);
+  resizeStage();
+}
+function resizeStage() {
+  if (!STAGE.ready) return;
+  const el = STAGE.renderer.domElement.parentElement;
+  if (!el) return;
+  const w = el.clientWidth || 800, h = el.clientHeight || 420;
+  STAGE.renderer.setSize(w, h, false);
+  STAGE.camera.aspect = w / h;
+  const n = 4;
+  const base = 12.6;
+  STAGE.camZ = Math.min(19, base / Math.max(0.55, Math.min(1.15, STAGE.camera.aspect / 1.35)));
+  STAGE.camera.updateProjectionMatrix();
+}
+function buildStageTanks(count) {
+  if (!STAGE.ready) return;
+  while (STAGE.tankGroup.children.length) STAGE.tankGroup.remove(STAGE.tankGroup.children[0]);
+  STAGE.tanks = [];
+  const brass = new THREE.MeshStandardMaterial({ color: 0xc98a1b, roughness: 0.32, metalness: 0.9 });
+  for (let i = 0; i < count; i++) {
+    const g = new THREE.Group();
+    g.position.x = (i - (count - 1) / 2) * 2.45;
+    g.position.y = -1.5;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.14, 0.34, 30), brass);
+    base.position.y = 0.17; g.add(base);
+    const liquidGeo = new THREE.CylinderGeometry(0.74, 0.8, 2.35, 26);
+    liquidGeo.translate(0, 1.175, 0);
+    const liquid = new THREE.Mesh(liquidGeo, new THREE.MeshStandardMaterial({
+      color: 0x334155, roughness: 0.15, metalness: 0.05, emissive: 0x000000, emissiveIntensity: 0.55,
+      transparent: true, opacity: 0.94 }));
+    liquid.position.y = 0.36; liquid.scale.y = 0.03; g.add(liquid);
+    const glass = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.88, 0.94, 2.75, 30, 1, true),
+      new THREE.MeshPhysicalMaterial({ color: 0xcfefff, roughness: 0.08, metalness: 0, transparent: true,
+        opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
+    glass.position.y = 1.72; glass.renderOrder = 3; g.add(glass);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.11, 12, 36), brass);
+    collar.rotation.x = Math.PI / 2; collar.position.y = 3.1; g.add(collar);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 14), brass);
+    knob.position.y = 3.32; g.add(knob);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(1.28, 0.055, 10, 48),
+      new THREE.MeshBasicMaterial({ color: 0xe0218a, transparent: true, opacity: 0.95 }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; ring.visible = false; g.add(ring);
+    STAGE.tankGroup.add(g);
+    STAGE.tanks.push({ group: g, liquid, ring, fill: 0.03, targetFill: 0.03, wobble: 0, baseY: -1.5 });
+  }
+  resizeStage();
+}
+function syncStageTanks() {
+  if (!STAGE.ready || !l1 || !l1.recipe) return;
+  STAGE.tanks.forEach((t, i) => {
+    const id = l1.recipe.seq[i];
+    if (id && i < l1.stepIdx) {
+      const c = new THREE.Color(flavorById(id).color);
+      t.liquid.material.color.copy(c);
+      t.liquid.material.emissive.copy(c).multiplyScalar(0.55);
+      t.targetFill = 0.86;
+    } else if (id && i === l1.stepIdx && l1.tapsDone > 0) {
+      // half-poured: the tank fills a splash at a time (purple in a ? phase,
+      // so the color doesn't give the mystery flavor away)
+      const c = new THREE.Color(l1.recipe.mystery ? "#7c3aed" : flavorById(id).color);
+      t.liquid.material.color.copy(c);
+      t.liquid.material.emissive.copy(c).multiplyScalar(0.55);
+      t.targetFill = 0.12 + 0.62 * (l1.tapsDone / tapsFor(id));
+    } else {
+      t.liquid.material.color.set(0x334155);
+      t.liquid.material.emissive.set(0x000000);
+      t.targetFill = id ? 0.12 : 0.03;
+    }
+    t.ring.visible = i === l1.stepIdx && !l1.roundDone && !!id;
+    t.ring.material.color.set(0xe0218a);
+  });
+}
+function spawnBurst(x, y, z, colorHex, count, speed, up) {
+  if (!STAGE.ready) return;
+  const c = new THREE.Color(colorHex);
+  for (let k = 0; k < count; k++) {
+    const i = STAGE.pCursor; STAGE.pCursor = (STAGE.pCursor + 1) % STAGE.pool;
+    STAGE.pPos[i * 3] = x + (Math.random() - 0.5) * 0.7;
+    STAGE.pPos[i * 3 + 1] = y;
+    STAGE.pPos[i * 3 + 2] = z + (Math.random() - 0.5) * 0.7;
+    const ang = Math.random() * Math.PI * 2, rad = Math.random() * speed;
+    STAGE.pVel[i * 3] = Math.cos(ang) * rad;
+    STAGE.pVel[i * 3 + 1] = up * (0.55 + Math.random() * 0.9);
+    STAGE.pVel[i * 3 + 2] = Math.sin(ang) * rad;
+    const mix = 0.65 + Math.random() * 0.35;
+    STAGE.pCol[i * 3] = c.r * mix + 0.25; STAGE.pCol[i * 3 + 1] = c.g * mix + 0.25; STAGE.pCol[i * 3 + 2] = c.b * mix + 0.25;
+    STAGE.pLife[i] = 0.9 + Math.random() * 0.9;
+  }
+}
+function eruptTank(i, colorHex, power) {
+  if (!STAGE.ready || !STAGE.tanks[i]) return;
+  const p = STAGE.tanks[i].group.position;
+  spawnBurst(p.x, p.y + 3.35, p.z, colorHex, Math.round(70 * power), 1.5 * power, 5.2 * power);
+  STAGE.flash = Math.min(1, STAGE.flash + 0.55 * power);
+  if (!REDUCED_MOTION) STAGE.shake = Math.min(0.55, STAGE.shake + 0.22 * power);
+}
+function stageLoop(now) {
+  if (!STAGE.active) return;
+  requestAnimationFrame(stageLoop);
+  const dt = Math.min(0.05, (now - (STAGE.last || now)) / 1000 || 0.016);
+  STAGE.last = now;
+  STAGE.t += dt;
+  const t = STAGE.t;
+  try { tickDuel(dt, now); } catch (e) { /* keep the stage alive */ }
+  if (!STAGE.ready) return;
+  const pressure = l1 ? l1.pressure : 20;
+  STAGE.planet.rotation.y += dt * 0.07;
+  STAGE.planet.position.y = 4.9 + Math.sin(t * 0.5) * 0.16;
+  STAGE.cones.forEach((cone, i) => {
+    cone.material.uniforms.uIntensity.value =
+      0.42 + Math.sin(t * 1.7 + i * 2.1) * 0.1 + (pressure > 75 ? 0.16 * Math.sin(t * 9) : 0);
+  });
+  STAGE.alarmLight.intensity = pressure > 68 ? (pressure - 68) * 2.6 * (0.6 + 0.4 * Math.sin(t * 7)) : 0;
+  STAGE.flash = Math.max(0, STAGE.flash - dt * 2.6);
+  STAGE.flashLight.intensity = STAGE.flash * 320;
+  STAGE.scene.fog.color.setHSL(0.72 - Math.max(0, pressure - 60) / 40 * 0.16, 0.72, 0.1 + pressure / 100 * 0.03);
+  // bubbles rise faster as pressure climbs
+  const bp = STAGE.bubbles.geometry.attributes.position;
+  const rise = dt * (0.55 + pressure / 55);
+  for (let i = 0; i < bp.count; i++) {
+    let y = bp.getY(i) + rise * (0.6 + (i % 5) / 6);
+    if (y > 7) y = -1.5;
+    bp.setY(i, y);
+    bp.setX(i, bp.getX(i) + Math.sin(t * 2 + i) * dt * 0.12);
+  }
+  bp.needsUpdate = true;
+  // eruption particles
+  let anyAlive = false;
+  for (let i = 0; i < STAGE.pool; i++) {
+    if (STAGE.pLife[i] <= 0) continue;
+    anyAlive = true;
+    STAGE.pLife[i] -= dt;
+    STAGE.pVel[i * 3 + 1] -= 7.5 * dt;
+    STAGE.pPos[i * 3] += STAGE.pVel[i * 3] * dt;
+    STAGE.pPos[i * 3 + 1] += STAGE.pVel[i * 3 + 1] * dt;
+    STAGE.pPos[i * 3 + 2] += STAGE.pVel[i * 3 + 2] * dt;
+    if (STAGE.pLife[i] <= 0) STAGE.pPos[i * 3 + 1] = 999;
+  }
+  if (anyAlive) {
+    STAGE.points.geometry.attributes.position.needsUpdate = true;
+    STAGE.points.geometry.attributes.color.needsUpdate = true;
+  }
+  // tanks: fill, wobble, selected lift, pressure shudder
+  STAGE.tanks.forEach((tank, i) => {
+    tank.fill += (tank.targetFill - tank.fill) * Math.min(1, dt * 7);
+    tank.liquid.scale.y = Math.max(0.03, tank.fill);
+    const shudder = pressure > 72 && !REDUCED_MOTION ? (pressure - 72) / 28 * 0.035 : 0;
+    tank.group.position.x = (i - (STAGE.tanks.length - 1) / 2) * 2.45 +
+      (Math.random() - 0.5) * shudder + (tank.wobble > 0 ? Math.sin(t * 34 + i) * 0.07 * tank.wobble : 0);
+    tank.wobble = Math.max(0, tank.wobble - dt * 1.6);
+    const lift = l1 && l1.selected === i && !l1.roundDone ? 0.22 : 0;
+    tank.group.position.y += ((tank.baseY + lift) - tank.group.position.y) * Math.min(1, dt * 8);
+    if (tank.ring.visible) { const s = 1 + Math.sin(t * 5) * 0.07; tank.ring.scale.set(s, s, 1); }
+    tank.liquid.material.emissiveIntensity = 0.5 + pressure / 130 + Math.sin(t * 6 + i * 1.7) * 0.12;
+  });
+  // camera: slow sway, punch zoom, shake
+  STAGE.shake = Math.max(0, STAGE.shake - dt * 1.5);
+  STAGE.zoom += ((STAGE.zoomTarget || 0) - STAGE.zoom) * Math.min(1, dt * 6);
+  const sway = REDUCED_MOTION ? 0 : Math.sin(t * 0.45) * 0.35;
+  STAGE.camera.position.set(
+    sway + (Math.random() - 0.5) * STAGE.shake,
+    2.25 + Math.sin(t * 0.6) * 0.12 + (Math.random() - 0.5) * STAGE.shake,
+    (STAGE.camZ || 11.5) - STAGE.zoom * 2.4);
+  STAGE.camera.fov = 46 - STAGE.zoom * 7;
+  STAGE.camera.updateProjectionMatrix();
+  STAGE.camera.lookAt(0, 0.72, 0);
+  STAGE.renderer.render(STAGE.scene, STAGE.camera);
+}
+function startStage() {
+  if (STAGE.active) return;
+  STAGE.active = true; STAGE.last = 0;
+  requestAnimationFrame(stageLoop);
+}
+function stopStage() { STAGE.active = false; STAGE.zoomTarget = 0; }
+
+/* ----- duel presentation: emotes, speech bubbles, explosions ----- */
+const MOODS = ["shock", "panic", "win", "smug", "flat", "laugh", "hurt", "dizzy", "taunt"];
+function setMood(who, mood, holdMs) {
+  const el = $("#face-" + who);
+  if (!el) return;
+  MOODS.forEach(m => el.classList.remove("mood-" + m));
+  if (mood) el.classList.add("mood-" + mood);
+  el.dataset.moodUntil = String(Date.now() + (holdMs || 1400));
+}
+const bubbleTimers = {}, badgeTimers = {};
+function showBubble(who, text, holdMs) {
+  const el = $("#speech-" + who);
+  if (!el || !text) return;
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(bubbleTimers[who]);
+  bubbleTimers[who] = setTimeout(() => el.classList.remove("show"), holdMs || 3600);
+}
+function showBadge(who, badge, cls, holdMs) {
+  const el = $("#emote-" + who);
+  if (!el || !badge) return;
+  el.textContent = badge;
+  el.className = "emote-badge show" + (cls ? " " + cls : "");
+  clearTimeout(badgeTimers[who]);
+  badgeTimers[who] = setTimeout(() => el.classList.remove("show"), holdMs || 1500);
+}
+/* One call = face animation + emote badge + speech bubble + voice laugh. */
+function emote(who, mood, badge, badgeCls, text, voice, holdMs) {
+  setMood(who, mood, holdMs || 1600);
+  showBadge(who, badge, badgeCls, holdMs || 1500);
+  if (text) showBubble(who, text, Math.max(3200, (holdMs || 0) + 1100));
+  if (voice) voiceEmote(who, voice);
+  if (l1) l1.banterAt = Date.now() + 8000;
+}
+function setDuelLine(who, text) { // kept for compatibility; now a speech bubble
+  if (who === "finn" || who === "cosmos") showBubble(who, text, 4200);
+}
+function impactWord(word, cls) {
+  const el = $("#impactWord");
+  if (!el) return;
+  el.textContent = word;
+  el.className = "impact-word" + (cls ? " " + cls : "") + (word.length > 12 ? " long" : "");
+  void el.offsetWidth;
+  el.classList.add("pop");
+  const speed = $("#duelSpeed");
+  if (speed) { speed.classList.add("on"); setTimeout(() => speed.classList.remove("on"), 650); }
+}
+function scorePop(text, xPct, color) {
+  const stage = $("#duelStage");
+  if (!stage) return;
+  const el = document.createElement("span");
+  el.className = "score-pop";
+  el.textContent = text;
+  el.style.left = xPct + "%";
+  el.style.top = "30%";
+  if (color) el.style.color = color;
+  stage.appendChild(el);
+  setTimeout(() => el.remove(), 1250);
+}
+function addScore(n) {
+  l1.score = Math.max(0, l1.score + n);
+  const el = $("#scoreVal");
+  if (el) el.textContent = "★ " + l1.score;
+}
+function explodeFX(kind, word, big) {
+  const stage = $("#duelStage"), flash = $("#duelFlash");
+  if (flash) {
+    flash.className = "duel-flash" + (kind ? " " + kind : "");
+    void flash.offsetWidth;
+    flash.classList.add("go");
+  }
+  if (stage) {
+    const wave = document.createElement("span");
+    wave.className = "shockwave" + (kind ? " " + kind : "");
+    stage.appendChild(wave);
+    setTimeout(() => wave.remove(), 800);
+    if (!REDUCED_MOTION) {
+      stage.classList.remove("shake", "shake-big");
+      void stage.offsetWidth;
+      stage.classList.add(big ? "shake-big" : "shake");
+    }
+  }
+  if (word) impactWord(word, kind === "bad" ? "boom" : kind === "purple" ? "bad" : "");
+  if (STAGE.ready) {
+    const colors = kind === "bad" ? ["#ff2e3e", "#ff8a00", "#8d84b8", "#ff2e3e"]
+      : kind === "purple" ? ["#8b5cf6", "#c4b5fd", "#6d28c9", "#e0218a"]
+      : l1 && l1.recipe ? l1.recipe.seq.map(id => flavorById(id).color)
+      : ["#ffe93d", "#2dd4d2", "#ff4fa8", "#f2a007"];
+    STAGE.tanks.forEach((t, i) =>
+      setTimeout(() => eruptTank(i, colors[i % colors.length], big ? 1.55 : 1.1), i * 90));
+  }
+  STAGE.zoomTarget = 1;
+  setTimeout(() => { STAGE.zoomTarget = 0; }, big ? 950 : 650);
+  if (big) { sfx.erupt(); } else { sfx.shake(); sfx.pop(); }
+}
+function comboMult() { return 1 + Math.floor((l1 ? l1.combo : 0) / 10); }
+function updateCombo(pop) {
+  const box = $("#comboDisplay"), num = $("#comboNum");
+  if (!box || !num || !l1) return;
+  box.classList.toggle("on", l1.combo >= 2);
+  num.textContent = "COMBO " + l1.combo + (comboMult() > 1 ? " · ×" + comboMult() : "");
+  if (pop && l1.combo >= 2) {
+    num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop");
+  }
+}
+function updateRace() {
+  if (!l1) return;
+  const r = L1_ROUNDS[l1.round];
+  const f = $("#finnBrewFill"), c = $("#cosmosBrewFill");
+  if (f) f.style.width = Math.min(100, l1.brews / r.target * 100) + "%";
+  if (c) c.style.width = Math.min(100, (l1.cosmosBrews + l1.cosmosProgress) / r.target * 100) + "%";
+  const fn = $("#finnBrewNum"), cn = $("#cosmosBrewNum");
+  if (fn) fn.textContent = l1.brews + " / " + r.target + " brews";
+  if (cn) cn.textContent = l1.cosmosBrews + " / " + r.target + " brews" + (l1.stun > 0 ? " · STUNNED" : "");
+}
+function addSpecial(name) {
+  if (!l1.specials.includes(name)) l1.specials.push(name);
+  renderSpecials();
+}
+function renderSpecials() {
+  const el = $("#specialChips");
+  if (!el || !l1) return;
+  el.innerHTML = l1.specials.map(s => `<span class="chip">✦ ${s}</span>`).join("");
+  el.classList.toggle("hidden", l1.specials.length === 0);
+}
+/* setTimeout that dies if the level/round was restarted or left */
+function later(fn, ms) {
+  const session = l1 ? l1.session : 0;
+  setTimeout(() => {
+    if (!l1 || l1.session !== session) return;
+    if ($("#view-game").classList.contains("hidden") || currentLevel !== 1) return;
+    fn();
+  }, ms);
+}
+
+/* ----- pressure & meltdown ----- */
+function addPressure(delta) {
+  if (!l1) return;
+  l1.pressure = Math.max(0, Math.min(100, l1.pressure + delta));
+}
+function meltdown() {
+  if (!l1 || l1.roundDone || l1.inputLock) return;
+  l1.inputLock = true;
+  l1.meltdowns++;
+  l1.combo = 0; l1.perfectStreak = 0;
+  addScore(-75);
+  updateCombo(false);
+  explodeFX("bad", "MELTDOWN!", true);
+  sfx.klaxon();
+  emote("finn", "panic", "!", "rage", "AH AH AH! NO NO NO!", "ah", 2200);
+  later(() => emote("cosmos", "panic", "!", "rage", "NO NO NO! MY CORE! MY HAIR!", "no", 2200), 350);
+  later(() => {
+    l1.pressure = 55;
+    l1.stepIdx = 0;
+    l1.tapsDone = 0;
+    l1.recipePerfect = false;
+    l1.inputLock = false;
+    l1.warned = {};
+    renderShelf(); updateSlots(); syncStageTanks();
+    emote("finn", "win", "★", "hot", "Still standing! YA YA — brew again!", "ya", 1800);
+  }, 1700);
+}
+
+/* ----- banter: the rivals never shut up ----- */
+const BANTER = [
+  [["finn", "YA YA YA! Feel that fizz?", "ya"], ["cosmos", "HEH HEH. Feel that pressure?", "heh"]],
+  [["cosmos", "HA HA! Tick, tock, Finnegan…", "laugh"], ["finn", "AH AH! Mixing, mixing!", "ah"]],
+  [["finn", "Taste the fizz, Cosmos!", "cheer"], ["cosmos", "NO NO. Taste the COSMOS.", "no"]],
+  [["cosmos", "My elixir sparkles with destiny.", "ooh"], ["finn", "My soda sparkles with SODA!", "giggle"]],
+  [["finn", "Goggles down, combo up!", "ya"], ["cosmos", "Hat on. Drama up. HA!", "laugh"]],
+];
+const PRESSURE_LINES = [
+  [70, "cosmos", "AH AH… the pipes are singing. I am calm. THIS IS MY CALM FACE.", "ah"],
+  [88, "finn", "NO NO NO — brew faster or we paint the festival!", "no"],
+];
+function tickDuel(dt, now) {
+  if (!l1) return;
+  const gameVisible = !$("#view-game").classList.contains("hidden");
+  if (!gameVisible || currentLevel !== 1) { stopStage(); stopMusic(); return; }
+  const r = L1_ROUNDS[l1.round];
+  const active = !l1.roundDone && !l1.inputLock && !document.hidden;
+  if (active) {
+    // a ? phase breathes a little slower so the clue can be read
+    l1.pressure = Math.min(100, l1.pressure + r.rise * (l1.recipe && l1.recipe.mystery ? 0.72 : 1) * dt);
+    if (l1.pressure >= 100) meltdown();
+    PRESSURE_LINES.forEach(([mark, who, text, voice]) => {
+      if (l1.pressure >= mark && !l1.warned[mark]) {
+        l1.warned[mark] = true;
+        emote(who, "panic", "!", "rage", text, voice, 2000);
+        if (mark >= 88) sfx.klaxon();
+      }
+      if (l1.pressure < mark - 16) l1.warned[mark] = false;
+    });
+    if (l1.pressure > 62 && now - (l1.lastHeart || 0) > 1150 - (l1.pressure - 62) * 13) {
+      l1.lastHeart = now; sfx.heart();
+    }
+    if (l1.pressure > 86 && now - (l1.lastKlaxon || 0) > 3400) {
+      l1.lastKlaxon = now; sfx.klaxon();
+    }
+    // Cosmos brews on his own clock — unless stunned
+    if (l1.stun > 0) {
+      l1.stun = Math.max(0, l1.stun - dt);
+      if (l1.stun === 0 && l1.wasStunned) {
+        l1.wasStunned = false;
+        emote("cosmos", "shock", "?", "cool", "AH AH! Where was I? My brew!", "ah", 1500);
+      }
+    } else {
+      l1.cosmosProgress += dt / r.cosmosInterval;
+      if (l1.cosmosProgress >= 1) cosmosBrew();
+    }
+    // combo decays if you dawdle
+    if (l1.combo > 0) {
+      l1.comboTimer -= dt;
+      if (l1.comboTimer <= 0) {
+        if (l1.combo >= 6) emote("finn", "shock", "…", "cool", "AH… combo gone. YA YA, rebuild it!", "ah", 1500);
+        l1.combo = 0;
+        updateCombo(false);
+      }
+    }
+    // round 3: the recipe fades — memorize it!
+    if (r.hideAfter && !l1.recipeHidden) {
+      l1.hideTimer -= dt;
+      if (l1.hideTimer <= 0) {
+        l1.recipeHidden = true;
+        updateSlots();
+        emote("cosmos", "laugh", "★", "hot", "HA HA! Recipe scrambled!", "laugh", 1700);
+        later(() => emote("finn", "shock", "!", "rage", "AH AH! I memorized it. Probably!", "ah", 1500), 500);
+      }
+    }
+    // idle banter
+    if (now > l1.banterAt && l1.pressure < 80) {
+      l1.banterAt = now + 10000 + Math.random() * 4000;
+      const pair = BANTER[Math.floor(Math.random() * BANTER.length)];
+      const [a, b] = pair;
+      emote(a[0], a[0] === "finn" ? "taunt" : "smug", a[0] === "finn" ? "♪" : "✦", "cool", a[1], a[2], 1600);
+      later(() => emote(b[0], b[0] === "finn" ? "taunt" : "smug", b[0] === "finn" ? "♪" : "✦", "cool", b[1], b[2], 1600), 1750);
+      l1.banterAt = now + 12000 + Math.random() * 4000;
+    }
+  }
+  if (l1.roundDone) l1.pressure += (8 - l1.pressure) * Math.min(1, dt * 1.4);
+  MUSIC.intensity = Math.max(0.12, Math.min(1, l1.pressure / 100));
+  const fill = $("#pressureFill"), num = $("#pressureNum"), alarm = $("#duelAlarm");
+  if (fill) {
+    fill.style.width = l1.pressure + "%";
+    fill.classList.toggle("hot", l1.pressure > 68);
+  }
+  if (num) num.textContent = Math.round(l1.pressure) + "%";
+  if (alarm) alarm.style.opacity = l1.pressure > 68 && !REDUCED_MOTION
+    ? String(Math.min(0.9, (l1.pressure - 68) / 32) * (0.55 + 0.45 * Math.sin(now / 160))) : "0";
+  const cf = $("#comboFill");
+  if (cf) cf.style.width = Math.max(0, Math.min(100, l1.comboTimer / 6.5 * 100)) + "%";
+  ["finn", "cosmos"].forEach(who => {
+    const el = $("#face-" + who);
+    if (!el || Date.now() < Number(el.dataset.moodUntil || 0)) return;
+    el.classList.toggle("mood-panic", l1.pressure >= 84 && !l1.roundDone);
+  });
+  updateRace();
+}
+
+/* ----- level flow ----- */
+function initLevel1() {
+  l1 = {
+    session: (l1 ? l1.session + 1 : 1), round: 0, score: 0, roundStartScore: 0,
+    combo: 0, comboTimer: 0, bestCombo: 0, perfectBrews: 0, perfectStreak: 0,
+    specials: [], meltdowns: 0, mistakes: 0, totalBrews: 0,
+    brews: 0, cosmosBrews: 0, cosmosProgress: 0, stun: 0, wasStunned: false,
+    pressure: 28, recipe: null, stepIdx: 0, tapsDone: 0,
+    brewsSinceMystery: 0, mysteryCount: 0, lastMysteryName: "", taughtMultiTap: false,
+    shelf: FLAVORS.map(f => f.id),
+    roundDone: false, inputLock: false, warned: {}, banterAt: Date.now() + 9000,
+  };
+  $("#gameHud").classList.add("hidden");
+  $("#gameMsg").classList.add("hidden");
+  $("#gameObjective").classList.add("hidden");
+  $("#levelMount").innerHTML = `
+    <div class="duel-stage" id="duelStage" aria-label="Alchemy battle stage: Finnegan and Cosmos face off over glowing brew tanks">
+      <div id="stageCanvas" style="position:absolute;inset:0"></div>
+      <div class="duel-speed" id="duelSpeed"></div>
+      <div class="duel-vignette"></div>
+      <div class="duel-alarm" id="duelAlarm"></div>
+      <div class="duel-flash" id="duelFlash"></div>
+      <div class="duel-top">
+        <div class="duel-meter">
+          <div class="m-label"><span>★ Finnegan</span><span id="finnBrewNum">0 brews</span></div>
+          <div class="m-track"><div class="m-fill nerve" id="finnBrewFill" style="width:0%"></div></div>
+        </div>
+        <div class="duel-meter">
+          <div class="m-label"><span>Cosmos ✦</span><span id="cosmosBrewNum">0 brews</span></div>
+          <div class="m-track"><div class="m-fill composure" id="cosmosBrewFill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="combo-display" id="comboDisplay" aria-live="polite">
+        <div class="combo-num" id="comboNum">COMBO 0</div>
+        <div class="combo-meter"><div class="combo-fill" id="comboFill"></div></div>
+      </div>
+      <div class="speech finn" id="speech-finn" aria-live="polite"></div>
+      <div class="speech cosmos" id="speech-cosmos" aria-live="polite"></div>
+      <div class="face-cut finn" id="face-finn" role="button" tabindex="0"
+           aria-label="Tap Finnegan for a hint: he flashes the next ingredient">
+        <img src="${ART.fiz}" alt="Finnegan the Fizzman's face, goggles up, determined" />
+        <span class="sweat"></span><span class="emote-badge" id="emote-finn"></span>
+        <div class="face-name">FINNEGAN THE FIZZMAN · tap = hint</div>
+      </div>
+      <div class="face-cut cosmos" id="face-cosmos" role="button" tabindex="0"
+           aria-label="Tap Cosmos to taunt him">
+        <img src="${ART.cosmos}" alt="Doctor Cosmos's face, top hat and smug grin" />
+        <span class="sweat"></span><span class="emote-badge" id="emote-cosmos"></span>
+        <div class="face-name">DOCTOR COSMOS · tap = taunt</div>
+      </div>
+      <div class="impact-word" id="impactWord" aria-hidden="true"></div>
+      <div class="duel-overlay hidden" id="duelOverlay"></div>
+      <div class="pressure-wrap">
+        <div class="pressure-label"><span>⚠ Core pressure</span><span class="p-num" id="pressureNum">28%</span></div>
+        <div class="pressure-track"><div class="pressure-fill" id="pressureFill"></div></div>
+      </div>
+    </div>
+    <div class="recipe-card" id="recipeCard">
+      <div>
+        <div class="recipe-name" id="recipeName">Brew!</div>
+        <div class="recipe-sub" id="recipeSub"></div>
+      </div>
+      <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
+      <div class="recipe-side">
+        <span class="score-chip" id="scoreVal">★ 0</span>
+        <button type="button" class="btn small" id="restartRoundBtn" aria-label="Restart round">↻</button>
+      </div>
+    </div>
+    <div class="special-chips hidden" id="specialChips" aria-label="Special combos unlocked"></div>
+    <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients — tap in recipe order"></div>
+    <p class="battle-help">Tap each ingredient <b>×2</b> in recipe order (thick pours <b>×3</b> — watch the pips), fast — pressure never stops.
+      Every few brews a <b>❓ ? PHASE</b> pops surprise add-ins onto the shelf: read the clue, build it right, reveal a Dirty Soda… or stranger.
+      Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Keys 1–9 work too.</p>`;
+  initStage($("#stageCanvas"));
+  buildStageTanks(4);
+  const finnFace = $("#face-finn"), cosmosFace = $("#face-cosmos");
+  finnFace.addEventListener("click", peekHint);
+  cosmosFace.addEventListener("click", tauntCosmos);
+  [finnFace, cosmosFace].forEach(el => el.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+  }));
+  $("#restartRoundBtn").addEventListener("click", () => {
+    if (!l1) return;
+    l1.score = l1.roundStartScore;
+    sfx.flat();
+    startL1Round(l1.round);
+  });
+  startStage();
+  startMusic();
+  startL1Round(0);
+}
+function shuffled(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function startL1Round(roundIdx) {
+  const r = L1_ROUNDS[roundIdx];
+  l1.session++;
+  l1.round = roundIdx;
+  l1.roundStartScore = l1.score;
+  l1.brews = 0; l1.cosmosBrews = 0; l1.cosmosProgress = 0;
+  l1.stun = 0; l1.wasStunned = false;
+  l1.combo = 0; l1.comboTimer = 0; l1.perfectStreak = 0;
+  l1.tapsDone = 0; l1.brewsSinceMystery = 0;
+  l1.pressure = r.startPressure;
+  l1.roundDone = false; l1.inputLock = false;
+  l1.warned = {};
+  l1.queue = shuffled(r.recipes);
+  l1.banterAt = Date.now() + 10000;
+  $("#duelOverlay").classList.add("hidden");
+  addScore(0);
+  updateCombo(false);
+  renderSpecials();
+  nextRecipe(true);
+  updateRace();
+  impactWord(roundIdx === 2 ? "FINAL DUEL!" : "ROUND " + (roundIdx + 1) + "!");
+  sfx.shake();
+  emote("cosmos", "laugh", "★", "hot", r.intro, "laugh", 2400);
+  later(() => emote("finn", "taunt", "♥", "love", "YA YA YA! You're on, Cosmos!", "ya", 1800), 1900);
+}
+function nextRecipe(first) {
+  const r = L1_ROUNDS[l1.round];
+  // every third brew is a ? phase: a mystery mix built from a clue,
+  // with surprise add-ins popped onto the shelf
+  const wantMystery = !first && l1.brewsSinceMystery >= 2;
+  if (wantMystery) {
+    let pool = MYSTERY_RECIPES.filter(m => l1.round >= 2 || m.seq.length <= 3);
+    if (pool.length > 1) pool = pool.filter(m => m.name !== l1.lastMysteryName);
+    const m = pool[Math.floor(Math.random() * pool.length)];
+    l1.recipe = Object.assign({}, m, { mystery: true, revealed: false });
+    l1.lastMysteryName = m.name;
+    l1.brewsSinceMystery = 0;
+    l1.mysteryCount++;
+  } else {
+    if (!l1.queue.length) l1.queue = shuffled(r.recipes);
+    l1.recipe = l1.queue.pop();
+  }
+  l1.stepIdx = 0;
+  l1.tapsDone = 0;
+  l1.recipePerfect = true;
+  l1.taunted = false;
+  l1.recipeStart = Date.now();
+  l1.recipeHidden = false;
+  l1.hideTimer = r.hideAfter || 0;
+  if (l1.recipe.mystery) {
+    // base shelf + the add-ins the mix needs + random decoy add-ins, 9 options
+    const needed = l1.recipe.seq.filter(isAddin);
+    const decoys = shuffled(ADDINS.map(f => f.id).filter(id => !needed.includes(id)));
+    const extras = needed.concat(decoys).slice(0, 3);
+    l1.shelf = shuffled(FLAVORS.map(f => f.id).concat(extras));
+  } else if (r.shuffleShelf) l1.shelf = shuffled(FLAVORS.map(f => f.id));
+  else l1.shelf = FLAVORS.map(f => f.id); // add-ins pop back off after a ? phase
+  renderRecipe();
+  renderShelf();
+  updateSlots();
+  syncStageTanks();
+  if (l1.recipe.mystery) {
+    later(() => {
+      impactWord("? PHASE!", "mystery");
+      sfx.hiss();
+      emote("cosmos", "shock", "?", "cool", "AH AH! A ? PHASE! Read the clue, build it right!", "ah", 2400);
+      later(() => emote("finn", "taunt", "★", "hot", "Could be a Dirty Soda… YA YA, deduce it!", "ya", 2000), 1700);
+    }, 650);
+  } else if (!first && r.shuffleShelf && Math.random() < 0.55) {
+    emote("cosmos", "smug", "✦", "cool", "HEH HEH! Shelf scrambled!", "heh", 1400);
+  }
+}
+function renderRecipe() {
+  const r = L1_ROUNDS[l1.round], rec = l1.recipe;
+  $("#recipeCard").classList.toggle("mystery", !!rec.mystery);
+  if (rec.mystery && !rec.revealed) {
+    $("#recipeName").textContent = "❓ ??? Mystery Mix";
+    $("#recipeSub").innerHTML =
+      `<span class="mystery-clue">Clue: ${rec.clue}</span><br>` +
+      r.title + " · first to " + r.target + " brews · build it right to reveal it!";
+    return;
+  }
+  $("#recipeName").textContent = (rec.mystery ? "❓ " : "🧪 ") + rec.name + (rec.mystery ? " — revealed!" : "");
+  $("#recipeSub").innerHTML = r.title + " · first to " + r.target + " brews" +
+    (rec.effect ? ` · <span class="special-tag">✦ SPECIAL: ${rec.effectText}</span>` : "");
+}
+function renderShelf() {
+  const used = l1.recipe.seq.slice(0, l1.stepIdx);
+  const current = l1.recipe.seq[l1.stepIdx];
+  $("#ingredients").innerHTML = l1.shelf.map((id, i) => {
+    const f = flavorById(id);
+    const letter = f.short || f.name[0];
+    const taps = tapsFor(id);
+    const done = used.includes(id) ? taps : (id === current ? l1.tapsDone : 0);
+    const pips = Array.from({ length: taps }, (_, k) =>
+      `<span class="pip ${k < done ? "on" : ""}"></span>`).join("");
+    return `<button type="button" class="ingredient ${used.includes(id) ? "used" : ""} ${isAddin(id) ? "addin" : ""}"
+        data-ing="${id}" ${isAddin(id) ? `style="animation-delay:${(i % 5) * 70}ms"` : ""}
+        aria-label="${f.name}, tap ${taps} times${isAddin(id) ? ", surprise add-in" : ""}${used.includes(id) ? ", already added" : done ? `, ${done} of ${taps} taps done` : ""}">
+      ${isAddin(id) ? `<span class="new-tag">✦ NEW!</span>` : ""}
+      <span class="tap-badge" aria-hidden="true">×${taps}</span>
+      <span class="ing-key">${i + 1}</span>
+      <span class="orb" style="background-color:${f.color}">${letter}</span>
+      <span class="ing-name ${f.name.length > 12 ? "long-name" : ""}">${f.name}</span>
+      <span class="dose-pips" aria-hidden="true">${pips}</span>
+    </button>`;
+  }).join("");
+  $$("#ingredients [data-ing]").forEach(b =>
+    b.addEventListener("click", () => pickIngredient(b.dataset.ing, b)));
+}
+function updateSlots() {
+  const rec = l1.recipe;
+  $("#seqSlots").innerHTML = rec.seq.map((id, i) => {
+    const f = flavorById(id);
+    const letter = f.short || f.name[0];
+    const taps = tapsFor(id);
+    if (i < l1.stepIdx)
+      return `<span class="seq-slot filled" style="background:${f.color}" title="${f.name}">${letter}<span class="slot-taps">✓</span></span>`;
+    const badge = `<span class="slot-taps">×${taps}</span>`;
+    if (rec.mystery || l1.recipeHidden) {
+      // mystery slots stay "?" until that flavor is fully tapped in;
+      // a partial pour fills purple so the color doesn't leak the answer
+      const partial = i === l1.stepIdx && l1.tapsDone > 0;
+      const pct = Math.round(l1.tapsDone / taps * 100);
+      return `<span class="seq-slot hidden-slot ${i === l1.stepIdx ? "next" : ""}"
+        ${partial ? `style="background:linear-gradient(to top,#7c3aed ${pct}%,#3a2f73 ${pct}%);color:#fff"` : ""}
+        title="${rec.mystery ? "Mystery ingredient" : "Memorized ingredient"}, tap ${taps} times">?${badge}</span>`;
+    }
+    if (i === l1.stepIdx && l1.tapsDone > 0) {
+      const pct = Math.round(l1.tapsDone / taps * 100);
+      return `<span class="seq-slot next"
+        style="border-color:${f.color};color:var(--ink);background:linear-gradient(to top,${f.color} ${pct}%,var(--card2) ${pct}%)"
+        title="${f.name}, ${l1.tapsDone} of ${taps} taps">${letter}${badge}</span>`;
+    }
+    return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}"
+      style="border-color:${f.color};color:${f.color}" title="${f.name}, tap ${taps} times">${letter}${badge}</span>`;
+  }).join('<span aria-hidden="true" style="font-weight:800;color:var(--muted)">→</span>');
+}
+function pickIngredient(id, btn) {
+  if (!l1 || l1.roundDone || l1.inputLock) return;
+  const expected = l1.recipe.seq[l1.stepIdx];
+  if (id !== expected) { wrongPick(id, btn); return; }
+  const needed = tapsFor(expected);
+  l1.tapsDone++;
+  l1.comboTimer = 6.5;
+  if (l1.tapsDone < needed) {
+    // splash! one more tap (or two) to finish this ingredient
+    addPressure(-0.3);
+    addScore(5);
+    sfx.splash(l1.tapsDone);
+    if (btn) {
+      btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
+      btn.querySelectorAll(".dose-pips .pip").forEach((pip, k) =>
+        pip.classList.toggle("on", k < l1.tapsDone));
+      btn.setAttribute("aria-label",
+        `${flavorById(id).name}, ${l1.tapsDone} of ${needed} taps done — tap again`);
+    }
+    scorePop(l1.tapsDone + "/" + needed + " SPLASH!", 46, "#7ef0e6");
+    updateSlots();
+    syncStageTanks();
+    if (STAGE.ready && STAGE.tanks[l1.stepIdx]) {
+      const p = STAGE.tanks[l1.stepIdx].group.position;
+      spawnBurst(p.x, 2.2, 0, l1.recipe.mystery ? "#a78bfa" : flavorById(id).color, 16, 0.55, 2.4);
+    }
+    if (!l1.taughtMultiTap) {
+      l1.taughtMultiTap = true;
+      emote("finn", "taunt", "♪", "cool", "YA! Again — tap it ×" + needed + "!", "ya", 1600);
+    }
+    return;
+  }
+  // ingredient fully tapped in!
+  l1.tapsDone = 0;
+  l1.stepIdx++;
+  l1.combo++;
+  l1.bestCombo = Math.max(l1.bestCombo, l1.combo);
+  l1.comboTimer = 6.5;
+  addPressure(-0.6);
+  const pts = 10 * comboMult();
+  addScore(pts);
+  updateCombo(true);
+  if (btn) {
+    btn.classList.add("used", "pop");
+    btn.querySelectorAll(".dose-pips .pip").forEach(pip => pip.classList.add("on"));
+  }
+  updateSlots();
+  syncStageTanks();
+  sfx.pop();
+  if (STAGE.ready && STAGE.tanks[l1.stepIdx - 1]) {
+    const p = STAGE.tanks[l1.stepIdx - 1].group.position;
+    spawnBurst(p.x, 2.2, 0, flavorById(id).color, 30, 0.7, 3.0);
+  }
+  if (l1.combo > 0 && l1.combo % 8 === 0) fizzFrenzy();
+  else if (l1.combo === 5 || l1.combo === 12 || l1.combo === 20) {
+    emote("cosmos", "shock", "!", "rage", "AH AH! NO NO! That combo—!", "ah", 1500);
+  } else if (Math.random() < 0.3) {
+    emote("finn", "taunt", "♪", "cool", ["YA!", "YA YA!", "HA! Got it!", "Fizz-tastic!"][Math.floor(Math.random() * 4)], "ya", 1100);
+  }
+  if (l1.stepIdx >= l1.recipe.seq.length) completeRecipe();
+}
+function fizzFrenzy() {
+  addSpecial("Fizz Frenzy");
+  addScore(75);
+  addPressure(-9);
+  l1.stun = Math.max(l1.stun, 2.5);
+  l1.wasStunned = true;
+  explodeFX("gold", "FIZZ FRENZY!", false);
+  scorePop("+75", 44, "#ffe93d");
+  emote("finn", "laugh", "★", "hot", "HA HA HA! FIZZ FRENZY!", "laugh", 1900);
+  later(() => emote("cosmos", "dizzy", "@", "cool", "NO NO NO… so many bubbles…", "no", 1900), 450);
+}
+function wrongPick(id, btn) {
+  l1.inputLock = true;
+  l1.mistakes++;
+  l1.recipePerfect = false;
+  l1.perfectStreak = 0;
+  const lostCombo = l1.combo;
+  l1.combo = 0;
+  updateCombo(false);
+  addPressure(8);
+  addScore(-25);
+  if (btn) btn.classList.add("wrong");
+  explodeFX("bad", "WRONG!", false);
+  scorePop("−25", 46, "#ff8a7a");
+  emote("finn", "hurt", "!", "rage", "AH AH! NO NO NO!", "no", 1700);
+  later(() => emote("cosmos", "laugh", "★", "hot",
+    lostCombo >= 6 ? "HA HA HA! Combo CRUSHED!" : l1.recipe.mystery ? "HA HA! Not that flavor, Finnegan!" : "HA HA! Wrong ingredient, Finnegan!", "laugh", 1900), 420);
+  later(() => {
+    // forgiving: the explosion costs the current ingredient's taps,
+    // not the flavors already brewed in (so ?-phase deduction can retry)
+    l1.tapsDone = 0;
+    l1.inputLock = false;
+    renderShelf(); updateSlots(); syncStageTanks();
+  }, 750);
+}
+function completeRecipe() {
+  const rec = l1.recipe;
+  l1.inputLock = true;
+  l1.brews++;
+  l1.totalBrews++;
+  const elapsed = (Date.now() - l1.recipeStart) / 1000;
+  const speedBonus = Math.max(0, Math.round(70 - elapsed * 4.5));
+  let pts = (100 + speedBonus) * comboMult();
+  const isMystery = !!rec.mystery;
+  if (isMystery) { rec.revealed = true; renderRecipe(); pts += 200; }
+  else l1.brewsSinceMystery++;
+  const perfect = l1.recipePerfect;
+  if (perfect) {
+    l1.perfectBrews++;
+    l1.perfectStreak++;
+    pts += 50;
+    if (l1.perfectStreak >= 2) addSpecial("Perfect Streak");
+  } else l1.perfectStreak = 0;
+  addPressure(-11);
+  // special recipe effects
+  let effectNote = "";
+  if (rec.effect === "vent") { addPressure(-8); effectNote = "Extra vented!"; }
+  if (rec.effect === "stun") { l1.stun = Math.max(l1.stun, 4); l1.wasStunned = true; effectNote = "Cosmos stunned!"; }
+  if (rec.effect === "mega") { addPressure(-15); l1.stun = Math.max(l1.stun, 4); l1.wasStunned = true; effectNote = "MEGA vent + stun!"; }
+  if (rec.effect === "points") { pts += 150; effectNote = "+150 bonus!"; }
+  if (rec.effect === "steal") { l1.cosmosProgress = Math.max(0, l1.cosmosProgress - 0.55); effectNote = "Cosmos spilled his brew!"; }
+  if (rec.effect || isMystery) addSpecial(rec.name);
+  addScore(pts);
+  scorePop("+" + pts, 42, "#ffe93d");
+  explodeFX(rec.effect || isMystery ? "gold" : "",
+    isMystery ? rec.name.toUpperCase() + "!" : perfect ? "PERFECT BREW!" : rec.effect ? "SPECIAL!" : "BREWED!",
+    !!rec.effect || isMystery);
+  sfx.ventOk();
+  if (isMystery) sfx.win();
+  emote("finn", "laugh", "♥", "love",
+    isMystery ? rec.reveal : perfect ? "HA HA! YA YA YA! Perfect!" : "YA YA! Brewed it!",
+    perfect || isMystery ? "laugh" : "cheer", isMystery ? 2400 : 1900);
+  later(() => emote("cosmos", rec.effect ? "dizzy" : "hurt", rec.effect ? "@" : "!", "rage",
+    isMystery ? rec.cosmosLine : effectNote ? "NO NO NO! " + effectNote : "AH AH! He brewed it?!", "no", 1900), 480);
+  updateRace();
+  const r = L1_ROUNDS[l1.round];
+  later(() => {
+    l1.inputLock = false;
+    if (l1.brews >= r.target) roundWon();
+    else nextRecipe(false);
+  }, isMystery ? 1700 : 900);
+}
+function cosmosBrew() {
+  if (!l1 || l1.roundDone || l1.inputLock) return;
+  l1.inputLock = true;
+  l1.cosmosBrews++;
+  l1.cosmosProgress = 0;
+  addPressure(7);
+  explodeFX("purple", "COSMOS BREWS!", false);
+  emote("cosmos", "laugh", "★", "hot", "HA HA HA! YA YA, elixir triumphs!", "laugh", 2000);
+  later(() => emote("finn", "hurt", "!", "rage", "NO NO NO! Faster, faster!", "no", 1700), 450);
+  updateRace();
+  const r = L1_ROUNDS[l1.round];
+  later(() => {
+    l1.inputLock = false;
+    if (l1.cosmosBrews >= r.target) roundLost();
+  }, 850);
+}
+function showOverlay(html) {
+  const ov = $("#duelOverlay");
+  ov.innerHTML = `<div class="panel-card">${html}</div>`;
+  ov.classList.remove("hidden");
+}
+function roundWon() {
+  l1.roundDone = true;
+  const bonus = 150 + Math.round(100 - l1.pressure);
+  addScore(bonus);
+  explodeFX("gold", l1.round === 2 ? "CORE SAVED!" : "ROUND WON!", true);
+  sfx.win();
+  emote("finn", "win", "♥", "love", "HA HA HA! YA YA YA! WE WIN!", "cheer", 2400);
+  later(() => emote("cosmos", "dizzy", "@", "cool", "NO NO… out-brewed… the drama…", "wah", 2400), 550);
+  updateRace();
+  if (l1.round < L1_ROUNDS.length - 1) {
+    later(() => {
+      showOverlay(`
+        <h3>★ Round ${l1.round + 1} won!</h3>
+        <p>+${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
+        ${l1.specials.length ? "<br>Specials: " + l1.specials.join(" · ") : ""}<br>
+        Cosmos is already shaking the next core…</p>
+        <button type="button" class="btn primary" id="nextRoundBtn">Next round — faster! →</button>`);
+      $("#nextRoundBtn").addEventListener("click", () => { sfx.pick(); startL1Round(l1.round + 1); });
+    }, 1100);
+  } else {
+    later(() => {
+      $("#gameMsg").classList.remove("hidden");
+      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> Final score <b>${l1.score}</b> · ` +
+        `best combo <b>${l1.bestCombo}</b> · ${l1.perfectBrews} perfect brews` +
+        (l1.specials.length ? ` · specials: <b>${l1.specials.join(", ")}</b>` : "") +
+        (l1.meltdowns ? ` · survived ${l1.meltdowns} meltdown${l1.meltdowns === 1 ? "" : "s"}` : " · zero meltdowns") + ".");
+      const stars = l1.meltdowns === 0 && l1.mistakes <= 3 ? 3
+        : l1.meltdowns <= 1 && l1.mistakes <= 8 ? 2 : 1;
+      levelComplete(1, stars, "Alchemy champion! Core saved!",
+        `You out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe — but Cosmos just locked the lab door…`);
+    }, 1300);
+  }
+}
+function roundLost() {
+  l1.roundDone = true;
+  explodeFX("bad", "COSMOS WINS!", true);
+  sfx.klaxon();
+  emote("cosmos", "laugh", "★", "hot", "HA HA HA! The Doctor reigns! YA YA!", "laugh", 2400);
+  later(() => emote("finn", "dizzy", "@", "cool", "AH AH… no no… encore, Cosmos. ENCORE!", "wah", 2200), 550);
+  later(() => {
+    showOverlay(`
+      <h3>Cosmos takes the round!</h3>
+      <p>He brewed ${L1_ROUNDS[l1.round].target} first. The core is rattling, the crowd is gasping — run it back, Finnegan.</p>
+      <button type="button" class="btn primary" id="retryRoundBtn">↻ Rematch this round</button>`);
+    $("#retryRoundBtn").addEventListener("click", () => {
+      l1.score = l1.roundStartScore;
+      sfx.pick();
+      startL1Round(l1.round);
+    });
+  }, 1200);
+}
+function peekHint() {
+  if (!l1 || l1.roundDone || l1.inputLock || !l1.recipe) return;
+  l1.recipePerfect = false;
+  addScore(-15);
+  l1.comboTimer = Math.max(l1.comboTimer, 3.5);
+  if (l1.recipeHidden) {
+    l1.recipeHidden = false;
+    l1.hideTimer = 2.5;
+    updateSlots();
+    emote("finn", "taunt", "★", "hot", "YA! Look quick — memorize it!", "ya", 1500);
+  } else {
+    const nextId = l1.recipe.seq[l1.stepIdx];
+    const btn = document.querySelector(`#ingredients [data-ing="${nextId}"]`);
+    if (btn) {
+      btn.classList.add("flash-next");
+      setTimeout(() => btn.classList.remove("flash-next"), 1600);
+    }
+    emote("finn", "taunt", "♪", "cool",
+      l1.tapsDone > 0 ? "Again! YA YA, tap it ×" + tapsFor(nextId) + "!" : "That one! YA YA, tap it ×" + tapsFor(nextId) + "!", "ya", 1400);
+  }
+  sfx.good();
+}
+function tauntCosmos() {
+  if (!l1 || l1.roundDone || l1.inputLock) return;
+  if (l1.taunted) {
+    emote("cosmos", "smug", "✦", "cool", "HEH. Once per recipe, Finnegan.", "heh", 1400);
+    return;
+  }
+  l1.taunted = true;
+  if (l1.combo >= 4) {
+    l1.stun = Math.max(l1.stun, 2.2);
+    l1.wasStunned = true;
+    addScore(25);
+    impactWord("TAUNTED!");
+    scorePop("+25", 62, "#c4b5fd");
+    emote("finn", "laugh", "★", "hot", "HA HA! Nice hat, Cosmos!", "laugh", 1700);
+    later(() => emote("cosmos", "dizzy", "@", "cool", "AH AH! NO NO! My hat is PERFECT—", "ah", 1900), 420);
+    updateRace();
+  } else {
+    addPressure(3);
+    emote("cosmos", "laugh", "★", "hot", "HA! Is that all? Brew first, taunt later!", "laugh", 1800);
+    later(() => emote("finn", "shock", "!", "rage", "AH AH! Okay okay, brewing!", "ah", 1400), 450);
+  }
+}
+document.addEventListener("keydown", e => {
+  if (!l1 || $("#view-game").classList.contains("hidden") || currentLevel !== 1) return;
+  if (/^[1-9]$/.test(e.key)) {
+    const id = l1.shelf[Number(e.key) - 1];
+    const btn = document.querySelector(`#ingredients [data-ing="${id}"]`);
+    if (id) pickIngredient(id, btn);
+  } else if (e.key === "t" || e.key === "T") tauntCosmos();
+  else if (e.key === "h" || e.key === "H") peekHint();
+});
+
+
+/* ============================================================
+   LEVEL 2 · ESCAPE THE SODA ACADEMY
+   Point-and-tap escape room with a gentle item chain.
+   ============================================================ */
+let l2 = null;
+const L2_STEPS = [
+  "Find a tool somewhere in the lab.",
+  "Free the coin stuck in the vending machine.",
+  "Buy a Star Soda — check the can for a clue.",
+  "Open the locker with the poster's code.",
+  "Unlock the lab door with the brass key!",
+];
+function initLevel2() {
+  l2 = { straw: false, coin: false, soda: false, key: false, escaped: false, hints: 0, keypadOpen: false, code: "" };
+  renderL2();
+  setMsg("<b>Finnegan:</b> “Locked in with a showman and his props. Search the room — tap the labels. Desk first, maybe?”");
+}
+function l2Step() {
+  if (!l2.straw) return 0;
+  if (!l2.coin) return 1;
+  if (!l2.soda) return 2;
+  if (!l2.key) return 3;
+  return 4;
+}
+function renderL2() {
+  const step = l2Step();
+  setHud(`
+    <span class="stat">Escape step ${Math.min(step + 1, 5)} of 5</span>
+    <span class="stat">${l2.escaped ? "✓ Escaped!" : L2_STEPS[step]}</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn small gold" id="hudHint">💡 Hint</button>
+    <button type="button" class="btn small" id="hudRestart">↻ Restart</button>`);
+  hudButtons(l2Hint, () => { sfx.flat(); initLevel2(); setMsg("Back at the start. <b>Cosmos:</b> “Rehearsing the escape again? Admirable showmanship.”"); });
+
+  const inv = [];
+  if (l2.straw) inv.push("Bent Straw");
+  if (l2.coin) inv.push("Academy Coin");
+  if (l2.soda) inv.push("★ Star Soda (tab: “poster code!”)");
+  if (l2.key) inv.push("Brass Door Key");
+
+  $("#levelMount").innerHTML = `
+    <div class="room" role="group" aria-label="Cosmos's locked laboratory">
+      <svg viewBox="0 0 800 500" aria-hidden="true">
+        <defs>
+          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2b1c66"/><stop offset="1" stop-color="#1a1145"/>
+          </linearGradient>
+          <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4a3486"/><stop offset="1" stop-color="#2a1c58"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="380" fill="url(#wall)"/>
+        <rect y="380" width="800" height="120" fill="url(#floor)"/>
+        ${Array.from({length: 40}, (_, i) => `<circle cx="${(i * 197) % 800}" cy="${(i * 89) % 300 + 14}" r="${1.4 + (i % 3)}" fill="#ffe9a8" opacity=".8"/>`).join("")}
+        <!-- dome window -->
+        <path d="M300 150 A110 110 0 0 1 520 150 Z" fill="#120c33" stroke="#f2a007" stroke-width="6"/>
+        <circle cx="410" cy="105" r="34" fill="#7c5cd6" opacity=".9"/>
+        <ellipse cx="410" cy="112" rx="58" ry="12" fill="none" stroke="#f2a007" stroke-width="5" transform="rotate(-14 410 112)"/>
+        <!-- vending machine -->
+        <rect x="36" y="150" width="130" height="250" rx="14" fill="#0e9594" stroke="#171321" stroke-width="5"/>
+        <rect x="54" y="172" width="70" height="150" rx="8" fill="#bff3ee" stroke="#171321" stroke-width="4"/>
+        ${[0,1,2].map(r => [0,1].map(c => `<rect x="${64 + c * 32}" y="${186 + r * 46}" width="20" height="34" rx="6" fill="${["#ef2b5c","#f7c948","#7c3aed","#22b573","#e0218a","#f3e3c2"][(r * 2 + c) % 6]}" stroke="#171321" stroke-width="3"/>`).join("")).join("")}
+        <circle cx="144" cy="196" r="10" fill="#f2a007" stroke="#171321" stroke-width="3"/>
+        <rect x="132" y="226" width="24" height="6" rx="3" fill="#171321"/>
+        <rect x="54" y="338" width="94" height="42" rx="8" fill="#0a6e6d" stroke="#171321" stroke-width="4"/>
+        <!-- poster: 3 moons, 1 ring, 4 stars -->
+        <rect x="238" y="86" width="118" height="150" rx="6" fill="#fff6e5" stroke="#171321" stroke-width="5"/>
+        <text x="297" y="112" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#6d28c9">COSMOS</text>
+        <text x="297" y="132" text-anchor="middle" font-family="Baloo 2" font-weight="700" font-size="12" fill="#171321">LIVE TONIGHT</text>
+        ${[262, 297, 332].map(x => `<path d="M${x} 150 a13 13 0 1 0 8 22 a10 10 0 1 1 -8 -22" fill="#f2a007" stroke="#171321" stroke-width="2.5"/>`).join("")}
+        <ellipse cx="297" cy="196" rx="26" ry="9" fill="none" stroke="#6d28c9" stroke-width="5"/>
+        ${[256, 282, 312, 338].map(x => `<path d="M${x} 212 l3.5 8 8 1 -6 5.5 1.8 8 -7.3 -4.2 -7.3 4.2 1.8 -8 -6 -5.5 8 -1 Z" fill="#e0218a" stroke="#171321" stroke-width="2"/>`).join("")}
+        <!-- clock stopped at 7:02 -->
+        <circle cx="452" cy="252" r="42" fill="#fff6e5" stroke="#171321" stroke-width="6"/>
+        <line x1="452" y1="252" x2="452" y2="222" stroke="#171321" stroke-width="6" stroke-linecap="round"/>
+        <line x1="452" y1="252" x2="474" y2="264" stroke="#e0218a" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="452" cy="252" r="6" fill="#171321"/>
+        <!-- desk -->
+        <rect x="216" y="356" width="210" height="20" rx="6" fill="#8a4b2a" stroke="#171321" stroke-width="4"/>
+        <rect x="232" y="376" width="26" height="64" fill="#6e3a20" stroke="#171321" stroke-width="4"/>
+        <rect x="384" y="376" width="26" height="64" fill="#6e3a20" stroke="#171321" stroke-width="4"/>
+        <rect x="286" y="376" width="86" height="40" rx="6" fill="#a05c33" stroke="#171321" stroke-width="4"/>
+        <circle cx="329" cy="396" r="6" fill="#f2a007" stroke="#171321" stroke-width="3"/>
+        <rect x="252" y="322" width="34" height="36" rx="5" fill="#7c3aed" stroke="#171321" stroke-width="3.5"/>
+        <rect x="352" y="330" width="52" height="26" rx="4" fill="#fff6e5" stroke="#171321" stroke-width="3.5" transform="rotate(-6 378 343)"/>
+        <!-- locker -->
+        <rect x="520" y="196" width="104" height="224" rx="12" fill="#5b3ea8" stroke="#171321" stroke-width="5"/>
+        ${[0,1,2].map(i => `<rect x="540" y="${222 + i * 20}" width="64" height="9" rx="4.5" fill="#3b2878"/>`).join("")}
+        <rect x="586" y="306" width="26" height="40" rx="6" fill="#f2a007" stroke="#171321" stroke-width="4"/>
+        <circle cx="599" cy="320" r="5" fill="#171321"/>
+        <!-- door -->
+        <rect x="664" y="140" width="112" height="300" rx="10" fill="${l2.escaped ? "#0e9594" : "#7a2d63"}" stroke="#171321" stroke-width="6"/>
+        <rect x="684" y="166" width="72" height="96" rx="8" fill="#bff3ee" stroke="#171321" stroke-width="4"/>
+        <circle cx="720" cy="206" r="20" fill="#fff6e5" opacity=".85"/>
+        <circle cx="688" cy="306" r="11" fill="#f2a007" stroke="#171321" stroke-width="4"/>
+        <rect x="700" y="392" width="40" height="22" rx="5" fill="#171321"/>
+        <text x="720" y="408" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#ffe9a8">${l2.escaped ? "OPEN!" : "EXIT"}</text>
+        <!-- rug bubbles -->
+        ${[180, 470, 620].map((x, i) => `<circle cx="${x}" cy="${452 + i * 8}" r="${16 - i * 3}" fill="rgba(126,240,230,.25)" stroke="rgba(255,255,255,.5)" stroke-width="2"/>`).join("")}
+      </svg>
+      <button type="button" class="hotspot ${l2.soda ? "done" : ""}" style="left:16%;top:47%" data-spot="vending">Vending</button>
+      <button type="button" class="hotspot" style="left:37%;top:21%" data-spot="poster">Poster</button>
+      <button type="button" class="hotspot" style="left:55%;top:45%" data-spot="clock">Clock</button>
+      <button type="button" class="hotspot ${l2.straw ? "done" : ""}" style="left:39%;top:83%" data-spot="desk">Desk</button>
+      <button type="button" class="hotspot ${l2.key ? "done" : ""}" style="left:71%;top:57%" data-spot="locker">Locker</button>
+      <button type="button" class="hotspot ${l2.escaped ? "done" : ""}" style="left:88%;top:66%" data-spot="door">Door</button>
+    </div>
+    <div class="inventory">
+      <span class="inv-label">Backpack:</span>
+      ${inv.length ? inv.map(i => `<span class="inv-item">${i}</span>`).join("") : '<span class="inv-empty">empty — search the room!</span>'}
+    </div>
+    ${l2.keypadOpen && !l2.key ? `
+    <div class="keypad" id="keypad">
+      <div style="text-align:center;font-weight:800">Locker keypad — enter the 3-digit code</div>
+      <div class="display-code" aria-live="polite">${l2.code.padEnd(3, "·")}</div>
+      <div class="keys">
+        ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" data-key="${n}">${n}</button>`).join("")}
+        <button type="button" data-key="clear" aria-label="Clear code">⌫</button>
+        <button type="button" data-key="0">0</button>
+        <button type="button" data-key="enter" aria-label="Enter code">✓</button>
+      </div>
+    </div>` : ""}`;
+
+  $$("[data-spot]").forEach(b => b.addEventListener("click", () => l2Spot(b.dataset.spot)));
+  $$("[data-key]").forEach(b => b.addEventListener("click", () => l2Key(b.dataset.key)));
+}
+function l2Spot(spot) {
+  if (l2.escaped) return;
+  if (spot === "desk") {
+    if (!l2.straw) {
+      l2.straw = true; sfx.good(); renderL2();
+      setMsg("In the desk drawer: a <b>Bent Straw</b>, three spare bowties, and a note — <i>“Rehearsal 7:02 sharp. Do not be late, me.”</i><br><b>Finnegan:</b> “A straw! Every escape needs a straw. Probably.”");
+    } else setMsg("<b>Cosmos:</b> “Mind the bowties. They're sorted by drama level.”");
+  } else if (spot === "poster") {
+    sfx.pick();
+    setMsg("The poster shows <b>3 moons</b>, <b>1 planet ring</b>, and <b>4 stars</b> under the words COSMOS LIVE TONIGHT.<br><b>Cosmos:</b> “I counted them myself. Three times. For no reason.”");
+  } else if (spot === "clock") {
+    sfx.pick();
+    setMsg("The clock stopped at <b>7:02</b> — rehearsal time. <b>Finnegan:</b> “A clue, or just Cosmos being Cosmos? Both, probably.”");
+  } else if (spot === "vending") {
+    if (!l2.coin && !l2.straw) {
+      sfx.flat();
+      setMsg("A coin is stuck in the vending machine's slot, just out of finger reach.<br><b>Finnegan:</b> “If only I had something long, bendy, and straw-shaped…”");
+    } else if (!l2.coin && l2.straw) {
+      l2.coin = true; sfx.good(); renderL2();
+      setMsg("You fish with the Bent Straw… <i>clink!</i> Got the <b>Academy Coin</b>!<br><b>Cosmos:</b> “My emergency soda coin! …Fine. It is an emergency.”");
+    } else if (!l2.soda) {
+      l2.soda = true; sfx.win(); renderL2();
+      setMsg("<i>Ka-chunk!</i> A <b>Star Soda</b> drops. Engraved on the tab: <i>“Locker code? Count the poster. — C.”</i><br><b>Finnegan:</b> “Moons, ring, stars… that's a code!”");
+    } else setMsg("<b>Cosmos:</b> “The grape one is mine. The machine knows. The machine always knows.”");
+  } else if (spot === "locker") {
+    if (l2.key) { setMsg("Empty except for a spare top hat. <b>Cosmos:</b> “For emergencies. Fashion emergencies.”"); return; }
+    l2.keypadOpen = true; l2.code = ""; sfx.pick(); renderL2();
+    setMsg("A 3-digit keypad. <b>Finnegan:</b> “Count the poster: moons, then ring, then stars…”");
+    const kp = $("#keypad"); if (kp) kp.scrollIntoView({ behavior: "smooth", block: "center" });
+  } else if (spot === "door") {
+    if (!l2.key) {
+      sfx.flat();
+      setMsg("Locked tight, with a brass keyhole. <b>Cosmos:</b> “The worthy shall find the key. The unworthy shall find… the vending machine.”");
+    } else {
+      l2.escaped = true; sfx.win(); renderL2();
+      setMsg("<i>Click… POP!</i> The brass key turns and the door swings open to festival noise and fresh air!<br><b>Finnegan:</b> “FREEDOM!” <b>Cosmos:</b> “As planned. Obviously.”");
+      const stars = l2.hints === 0 ? 3 : l2.hints <= 2 ? 2 : 1;
+      levelComplete(2, stars, "You escaped the Soda Academy!",
+        "Straw, coin, soda, poster code, brass key — a perfect escape-room chain, and Cosmos only took credit twice.");
+    }
+  }
+}
+function l2Key(k) {
+  if (k === "clear") { l2.code = ""; sfx.flat(); }
+  else if (k === "enter") {
+    if (l2.code === "314") {
+      l2.key = true; l2.keypadOpen = false; sfx.win(); renderL2();
+      setMsg("<b>3-1-4!</b> Three moons, one ring, four stars. The locker pops open — inside is the <b>Brass Door Key</b>!<br><b>Cosmos:</b> “You counted my poster. Nobody ever counts my poster.”");
+      return;
+    }
+    sfx.flat();
+    setMsg(`<i>Bzzzt.</i> “${l2.code || "···"}” isn't it. <b>Finnegan:</b> “Moons first, then the ring, then stars. Count again!”`);
+    l2.code = "";
+  } else if (l2.code.length < 3) { l2.code += k; sfx.pick(); }
+  renderL2();
+}
+function l2Hint() {
+  if (l2.escaped) return;
+  l2.hints++;
+  const step = l2Step();
+  const hints = [
+    "💡 <b>Hint:</b> Search the <b>desk</b> — Cosmos keeps useful junk in the drawer.",
+    "💡 <b>Hint:</b> Use the <b>Bent Straw</b> on the <b>vending machine</b> to fish out the stuck coin.",
+    "💡 <b>Hint:</b> Tap the <b>vending machine</b> again to spend the coin on a Star Soda.",
+    "💡 <b>Hint:</b> Count the poster top to bottom: <b>3 moons, 1 ring, 4 stars</b> — so the locker code starts with 3…",
+    "💡 <b>Hint:</b> You have the <b>Brass Door Key</b>. Tap the <b>lab door</b>!",
+  ];
+  const spots = ["desk", "vending", "vending", "locker", "door"];
+  setMsg(hints[step]);
+  const el = $(`[data-spot="${spots[step]}"]`);
+  if (el) { el.classList.add("pulse"); setTimeout(() => el.classList.remove("pulse"), 2600); }
+  sfx.pick();
+}
+
+/* ============================================================
+   LEVEL 3 · BUBBLE ROUTE
+   Rotate pipe tiles to carry fizz from tank to Bubble Planet.
+   ============================================================ */
+const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // N E S W
+const PIPE_BASE = { straight: [3, 1], elbow: [0, 1], tee: [0, 1, 3], cross: [0, 1, 2, 3] };
+const T = (type, sol, start, path) => ({ type, sol, start, path: !!path });
+const L3_BOARDS = [
+  {
+    title: "Board 1 · The Fountain Feed", cols: 5, sourceRow: 2, targetRow: 0,
+    intro: "<b>Finnegan:</b> “Tank on the left, Bubble Planet on the right. Tap pipes to rotate them — glowing pipes already carry fizz!”",
+    tiles: [
+      T("elbow", 0, 90),        T("elbow", 90, 180, 1),  T("straight", 0, 90, 1), T("tee", 180, 270, 1),   T("straight", 0, 90, 1),
+      T("tee", 0, 180),         T("straight", 90, 0, 1), T("elbow", 0, 270),      T("straight", 0, 90),    T("elbow", 90, 0),
+      T("straight", 0, 90, 1),  T("elbow", 270, 90, 1),  T("tee", 90, 0),         T("elbow", 180, 90),     T("straight", 90, 0),
+      T("straight", 90, 0),     T("tee", 270, 90),       T("elbow", 0, 180),      T("cross", 0, 0),        T("tee", 180, 270),
+      T("elbow", 90, 270),      T("straight", 0, 90),    T("tee", 0, 90),         T("elbow", 270, 180),    T("straight", 90, 0),
+    ],
+  },
+  {
+    title: "Board 2 · The Planetarium Main", cols: 6, sourceRow: 4, targetRow: 0,
+    intro: "<b>Cosmos:</b> “The main line, Finnegan. Longer, twistier, more… me. Rotate wisely.”",
+    tiles: [
+      T("tee", 0, 90),          T("elbow", 0, 180),      T("straight", 0, 90),    T("tee", 90, 270),       T("elbow", 90, 270, 1),  T("straight", 0, 90, 1),
+      T("straight", 90, 0),     T("tee", 180, 0),        T("elbow", 90, 0),       T("straight", 0, 90),    T("straight", 90, 0, 1), T("elbow", 180, 90),
+      T("elbow", 90, 0),        T("elbow", 90, 180, 1),  T("straight", 0, 90, 1), T("tee", 0, 90, 1),      T("elbow", 270, 90, 1),  T("tee", 270, 180),
+      T("tee", 90, 0),          T("straight", 90, 0, 1), T("cross", 0, 0),        T("elbow", 0, 90),       T("straight", 90, 0),    T("elbow", 90, 270),
+      T("straight", 0, 90, 1),  T("elbow", 270, 180, 1), T("tee", 180, 90),       T("straight", 0, 90),    T("tee", 0, 180),        T("elbow", 0, 270),
+    ],
+  },
+];
+let l3 = null;
+function pipeOpenings(tile, rot) {
+  return PIPE_BASE[tile.type].map(d => (d + rot / 90) % 4);
+}
+function initLevel3() {
+  l3 = { board: 0, moves: 0, hints: 0, totalMoves: 0 };
+  startL3Board(0, true);
+}
+function startL3Board(idx, first) {
+  const b = L3_BOARDS[idx];
+  l3.board = idx;
+  l3.rots = b.tiles.map(t => t.start);
+  l3.moves = 0;
+  l3.done = false;
+  l3.par = b.tiles.reduce((sum, t) => {
+    if (!t.path) return sum;
+    let need = ((t.sol - t.start) % 360 + 360) % 360 / 90;
+    if (t.type === "straight") need = Math.min(need, Math.abs(need - 2));
+    return sum + need;
+  }, 0);
+  renderL3();
+  setMsg(b.intro);
+}
+function l3Flow() {
+  const b = L3_BOARDS[l3.board];
+  const rows = b.tiles.length / b.cols;
+  const seen = new Set();
+  const startIdx = b.sourceRow * b.cols;
+  const queue = [];
+  if (pipeOpenings(b.tiles[startIdx], l3.rots[startIdx]).includes(3)) {
+    seen.add(startIdx); queue.push(startIdx);
+  }
+  while (queue.length) {
+    const idx = queue.shift();
+    const r = Math.floor(idx / b.cols), c = idx % b.cols;
+    for (const d of pipeOpenings(b.tiles[idx], l3.rots[idx])) {
+      const nr = r + DIRS[d][0], nc = c + DIRS[d][1];
+      if (nr < 0 || nc < 0 || nr >= rows || nc >= b.cols) continue;
+      const nIdx = nr * b.cols + nc;
+      if (seen.has(nIdx)) continue;
+      if (pipeOpenings(b.tiles[nIdx], l3.rots[nIdx]).includes((d + 2) % 4)) {
+        seen.add(nIdx); queue.push(nIdx);
+      }
+    }
+  }
+  const targetIdx = b.targetRow * b.cols + (b.cols - 1);
+  const won = seen.has(targetIdx) && pipeOpenings(b.tiles[targetIdx], l3.rots[targetIdx]).includes(1);
+  return { seen, won };
+}
+function pipeSvg(tile, rot) {
+  const pts = { 0: [50, 0], 1: [100, 50], 2: [50, 100], 3: [0, 50] };
+  const lines = PIPE_BASE[tile.type].map(d =>
+    `<line class="pipe-line" x1="50" y1="50" x2="${pts[d][0]}" y2="${pts[d][1]}"/>
+     <line class="pipe-core" x1="50" y1="50" x2="${pts[d][0]}" y2="${pts[d][1]}"/>`).join("");
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <g class="rotor" style="transform:rotate(${rot}deg)">${lines}</g>
+    <circle class="hub" cx="50" cy="50" r="10"/>
+  </svg>`;
+}
+function renderL3() {
+  const b = L3_BOARDS[l3.board];
+  const { seen, won } = l3Flow();
+  const pathLen = b.tiles.filter(t => t.path).length;
+  const pressure = won ? 100 : Math.min(92, Math.round(seen.size / pathLen * 100));
+  setHud(`
+    <div class="round-dots" aria-label="Board ${l3.board + 1} of 2">
+      ${L3_BOARDS.map((_, i) => `<span class="${i < l3.board ? "done" : i === l3.board ? "on" : ""}">${i < l3.board ? "✓" : i + 1}</span>`).join("")}
+      <span style="border:none;width:auto;height:auto;background:none">${b.title}</span>
+    </div>
+    <span class="stat">↻ Rotations: ${l3.moves} (par ${l3.par})</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn small gold" id="hudHint">💡 Hint</button>
+    <button type="button" class="btn small" id="hudRestart">↻ Restart board</button>`);
+  hudButtons(l3Hint, () => { sfx.flat(); startL3Board(l3.board); setMsg("Pipes reset. <b>Cosmos:</b> “From the top, Finnegan. Like a good overture.”"); });
+
+  $("#levelMount").innerHTML = `
+    <div class="pipe-wrap">
+      <div class="pipe-side">
+        <div class="tank-icon"><div class="fill"></div></div>
+        <span>Soda tank<br>→ fizz in</span>
+      </div>
+      <div class="pipe-grid" style="grid-template-columns:repeat(${b.cols},1fr)" role="group" aria-label="Pipe grid">
+        ${b.tiles.map((t, i) => `
+          <button type="button" class="pipe-tile ${seen.has(i) ? "flow" : ""}" data-pipe="${i}"
+            aria-label="Pipe row ${Math.floor(i / b.cols) + 1} column ${i % b.cols + 1}, ${t.type}, rotated ${l3.rots[i]} degrees. Tap to rotate.">
+            ${pipeSvg(t, l3.rots[i])}
+          </button>`).join("")}
+      </div>
+      <div class="pipe-side ${won ? "lit" : ""}">
+        <div class="planet"></div>
+        <span>Bubble Planet<br>fizz out →</span>
+      </div>
+    </div>
+    <div class="pressure" role="progressbar" aria-label="Fizz pressure" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pressure}">
+      <div class="fill" style="width:${pressure}%"></div>
+    </div>
+    <div style="text-align:center;font-weight:800;margin-top:6px">Fizz pressure: ${pressure}%${won ? " — FULL FIZZ! 🎉" : ""}</div>`;
+
+  $$("[data-pipe]").forEach(btn => btn.addEventListener("click", () => {
+    if (l3.done) return;
+    const i = Number(btn.dataset.pipe);
+    l3.rots[i] = (l3.rots[i] + 90) % 360;
+    l3.moves++; l3.totalMoves++;
+    sfx.turn();
+    renderL3();
+    const after = l3Flow();
+    if (after.won) l3BoardWon();
+    else if (after.seen.size > seen.size) setMsg("<b>Finnegan:</b> “Fizz is flowing further! Keep routing it toward the planet!”");
+  }));
+}
+function l3BoardWon() {
+  l3.done = true;
+  sfx.win();
+  if (l3.board < L3_BOARDS.length - 1) {
+    setMsg(`🎉 <b>Board 1 connected in ${l3.moves} rotations!</b> The fountain sputters, coughs, and fizzes a little.<br>
+      <b>Cosmos:</b> “A promising first act. The main line awaits.”
+      <div class="center-row"><button type="button" class="btn primary" id="nextBoardBtn">Board 2 →</button></div>`);
+    $("#nextBoardBtn").addEventListener("click", () => { sfx.pick(); startL3Board(l3.board + 1); });
+  } else {
+    setMsg(`🎉 <b>The Bubble Planet blooms with fizz!</b> Total rotations across both boards: <b>${l3.totalMoves}</b>.`);
+    const stars = l3.hints === 0 && l3.totalMoves <= 26 ? 3 : l3.hints <= 2 ? 2 : 1;
+    levelComplete(3, stars, "The fountain fizzes again!",
+      "Tank to planet, every pipe singing. Finnegan and Cosmos turned the final valve together — and the festival is saved.");
+  }
+}
+function l3Hint() {
+  if (l3.done) return;
+  const b = L3_BOARDS[l3.board];
+  const wrong = b.tiles.findIndex((t, i) => {
+    if (!t.path) return false;
+    const cur = pipeOpenings(t, l3.rots[i]).slice().sort().join(",");
+    const sol = pipeOpenings(t, t.sol).slice().sort().join(",");
+    return cur !== sol;
+  });
+  if (wrong === -1) {
+    setMsg("<b>Cosmos:</b> “Every pipe on the true route is already turned correctly, Finnegan.”");
+    return;
+  }
+  l3.hints++;
+  const r = Math.floor(wrong / b.cols) + 1, c = wrong % b.cols + 1;
+  setMsg(`💡 <b>Hint:</b> The pipe at <b>row ${r}, column ${c}</b> (flashing) belongs on the route but points the wrong way. Tap it to rotate.`);
+  const el = $(`[data-pipe="${wrong}"]`);
+  if (el) { el.classList.add("hint-pulse"); setTimeout(() => el.classList.remove("hint-pulse"), 2800); }
+  sfx.pick();
+}
+
+/* ============================================================
+   DESIGN DOC
+   ============================================================ */
+const DOC = [
+  ["1 · Title & premise", `
+    <p><b>Fizz Academy: Bubble Rivals</b> — a gentle teen-anime puzzle game in three episodes, starring original teen counterparts of Finnegan the Fizzman and Doctor Cosmos. No existing anime IP; the look is shonen-inspired but the story, names, and designs are new.</p>
+    <p>At the Soda Academy's festival, rival prodigy Doctor Cosmos (17) over-pressurizes the Bubble Planet fountain core for a grand finale and the only safety release is brewing his alchemy recipes in exact order. Finnegan the Fizzman (16) of the Soda Club challenges him to a recipe-race duel under meltdown pressure, then escape Cosmos's lab and reroute the pipes. The player fights an alchemy recipe duel, escapes a locked lab, and reroutes the fountain pipes — and the win condition is friendship, not a boss fight.</p>
+    <p><b>Why it works:</b> soda/carbonation is a perfect puzzle verb — mixing, pressure, routing, popping — and a school festival gives every puzzle a friendly reason to exist.</p>`],
+  ["2 · Characters", `
+    <ul>
+      <li><b>Finnegan the Fizzman, 16.</b> Earnest, gee-whiz, over-carbonated. Teal hair, soda-can-top cap with pull tab, bendy straw that falls out, amber goggles, magenta scarf and gloves. Powers: pressurizing soda by hand — bubble shields, fizz jets, accidental geysers. Flaw: solves first, thinks second.</li>
+      <li><b>Cosmo Vale, a.k.a. Doctor Cosmos, 17.</b> Theatrical elixir prodigy and self-declared Doctor. Violet hair, starry top hat with a planet ring, constellation tailcoat, grape-elixir flask. Believes still drinks are superior; rigs challenges to prove it. Flaw: would rather be dramatic than helped. Secretly lonely.</li>
+      <li><b>Supporting cast (future):</b> the Soda Club (a dry-witted root-beer kid, a sassy cream-soda inventor, a vaudeville club-soda emcee) and Cosmos's stage crew, the Cozmaniaks, reimagined as drama-club stagehands.</li>
+    </ul>`],
+  ["3 · Core loop", `
+    <p><b>Read a manga page → solve one friendly puzzle → read the payoff page → unlock the next episode.</b> Each level is a different puzzle genre, so the loop never repeats mechanically, but the rhythm — story, puzzle, story, stars — stays constant and readable.</p>
+    <ul>
+      <li><b>Forgiving by design:</b> no lives and no game over. Level 1 is fast and explosive, but a meltdown only costs points and resets the current recipe; losing a round to Cosmos just offers an instant rematch.</li>
+      <li><b>Feedback is always kind:</b> Cosmos teases, Finnegan encourages, and every wrong move teaches something (a crossed-off flavor, a longer glowing pipe).</li>
+      <li><b>Session length:</b> 3–6 minutes per episode; the whole draft arc in about 15.</li>
+    </ul>`],
+  ["4 · The three levels", `
+    <ul>
+      <li><b>Level 1 · Alchemy Battle (flagship).</b> A recipe race in a foggy Three.js lab — volumetric light cones, erupting brew tanks, and big manga face cut-ins of Finnegan and Cosmos with speech bubbles, emote badges, and synthesized voice laughs (HA HA!, AH AH!, NO NO NO!, YA YA YA!). Every ingredient takes more than one tap — squeezes and splashes ×2, thick pours (cola, cream, coconut, pickle) ×3 — with dose pips on each button, a ×N badge on each recipe slot, and the brew tank filling a splash at a time. Tap them in recipe order before Cosmos's brew bar fills and before the pressure gauge hits 100%. Every third brew is a <b>? phase</b>: surprise add-ins (lime, apple cider vinegar, coconut, cherry, vanilla, pickle, ice) pop randomly onto a 9-option shelf, the recipe becomes ??? with a flavor clue ("dark cola bubbles → a creamy tropical swirl → a green citrus wedge"), and building it right with the certain flavors reveals the drink — Dirty Soda, Strawberry Shrub, Pickle Pop and friends — for +200 and its special effect. Correct ingredients chain a decaying combo (×2 at 10, Fizz Frenzy explosion every 8); special recipes (Festival Sunrise vents, Cosmic Eclipse stuns Cosmos, Berry Blackout spills his brew, Rainbow Meltdown does everything) are tracked as unlock chips. Wrong taps explode, cost the current ingredient's taps (not the whole brew, so ?-phase deduction can retry), and earn a Cosmos laugh. Speech bubbles linger and drift away slowly so every HA HA / NO NO NO can be read. Round 2 scrambles the ingredient shelf after every brew; round 3 fades the recipe after a few seconds to test memory. Tap Finnegan for a hint, tap Cosmos to taunt (stuns him if your combo is hot). A minor-key suspense loop speeds up and thickens as pressure climbs.</li>
+      <li><b>Level 2 · Escape the Soda Academy.</b> Point-and-tap escape room. Chain: bent straw (desk) → stuck coin (vending machine) → Star Soda with a tab clue → poster-count code 3-1-4 → brass key (locker) → door. Items auto-use, so the puzzle is observation and ordering, not inventory fiddling. The clock (7:02) is a red herring with a joke attached.</li>
+      <li><b>Level 3 · Bubble Route.</b> Rotate pipe tiles (straight/elbow/tee/cross) to connect the soda tank to the Bubble Planet. Live flow highlighting and a pressure meter give constant progress feedback. Two boards: 5×5 tutorial route, then a 6×5 main line. Par rotations and hints feed the star rating.</li>
+    </ul>`],
+  ["5 · Controls", `
+    <ul>
+      <li><b>Tap / click first.</b> No dragging — works one-handed on a phone. Level 1's skill is speed: reading the recipe and tapping ingredients in order under pressure.</li>
+      <li>Level 1: tap each ingredient ×2 (thick pours ×3) in recipe order; in a ? phase, deduce the clue flavors among the popped-up add-ins (desktop: 1–9 by shelf position, H for Finnegan's hint, T to taunt Cosmos); tap the characters themselves for hint/taunt. Level 2: tap labeled hotspots; tap keypad digits. Level 3: tap a pipe to rotate it 90°.</li>
+      <li>Every level has <b>Hint</b> and <b>Restart</b> in the same place, plus an Episodes exit. Story pages advance with one big Next button and can be skipped.</li>
+      <li>Sound is a tiny synth — pops, explosions, character voice emotes, and a suspense music loop in Level 1 that accelerates with the pressure gauge — with a mute toggle; it starts only after the first tap.</li>
+    </ul>`],
+  ["6 · Story arc", `
+    <ul>
+      <li><b>Episode 1:</b> Cosmos triple-carbonated the core “for science and drama”; Finnegan challenges him to an alchemy recipe duel against a climbing meltdown gauge, laughing and screaming the whole way. Cosmos locks the lab from inside.</li>
+      <li><b>Episode 2:</b> Escape-room chain; Finnegan learns Cosmos counts his own poster moons and rehearses alone at 7:02. Cosmos agrees to help — if he turns the final valve.</li>
+      <li><b>Episode 3:</b> Pipe-routing finale; they turn the valve together. Finnegan introduces Cosmos as co-hero; Cosmos discovers sharing the spotlight makes better shadows.</li>
+      <li><b>Tone:</b> campy, warm, Saturday-morning. Cosmos is a rival, never a villain; nobody is humiliated, and every episode ends with the relationship one notch closer.</li>
+    </ul>`],
+  ["7 · Art direction — manga & anime", `
+    <ul>
+      <li><b>Two looks, one show:</b> story scenes are black-and-white manga pages (panel borders, halftone screentone, speed lines, hand-lettered oval speech bubbles with speaker tails, shout bubbles, double-ruled caption boxes); gameplay and key visuals are full-color anime. Reading vs playing is visible at a glance.</li>
+      <li><b>Characters:</b> Finnegan = teal + magenta, round shapes, cap/straw/scarf silhouette, bubbles orbiting his hands. Cosmos = violet + gold, sharp shapes, hat-ring/coat-tail silhouette, stars instead of plain fizz.</li>
+      <li><b>Palette:</b> Fizz Teal, Pop Magenta, Cosmos Violet, Brass Gold on Planetarium navy and Manga Paper cream.</li>
+      <li><b>Draft assets in this build:</b> one color key visual, two color portraits, two B&W manga draft pages with blank bubbles for re-lettering. In-game manga panels reuse the portraits in grayscale with CSS screentone and speed-line overlays, so dialogue stays crisp and editable.</li>
+    </ul>`],
+  ["8 · Progression & rewards", `
+    <ul>
+      <li>Episodes are playable in any order (story order recommended); clearing one marks it with a check and 1–3 stars.</li>
+      <li>Stars reward clean play: in the Alchemy Battle, fewer mistakes and no meltdowns; in Bubble Route, fewer rotations and hints. Replays keep the best star count.</li>
+      <li>A festival-fizz progress bar fills across the three episodes. In this draft, progress is kept for the visit only.</li>
+      <li>Future: costume unlocks for Finnegan and Cosmos (festival outfits, planetarium formal wear), a manga gallery of cleared pages, and Soda Club support characters who grant a free hint per level.</li>
+    </ul>`],
+  ["9 · Future levels & pitch ideas", `
+    <ul>
+      <li><b>Pressure Panic (match-3):</b> swap flavor bubbles to charge Finnegan's Fizz Meter; Cosmos periodically “flattens” a column. The natural arcade mode.</li>
+      <li><b>Constellation Bottles (logic grid):</b> a deduction variant of the Alchemy Battle — 5 tanks, negative clues, and Cosmos lying exactly once (he warns you first).</li>
+      <li><b>Backstage Escape:</b> a two-room escape with the Cozmaniak stage crew, a costume rack, and a spotlight-aiming puzzle.</li>
+      <li><b>Valve Duet (co-op routing):</b> two pipe networks, teal and violet, that must both reach the planet without crossing — Finnegan and Cosmos literally routing together.</li>
+      <li><b>Rhythm Fizz:</b> tap bubbles on the beat of a festival song; each character gets a musical theme.</li>
+    </ul>`],
+  ["10 · Open questions", `
+    <ul>
+      <li>Should episodes lock until the previous one is cleared, or stay open for dipping in? (Draft: open, story order recommended.)</li>
+      <li>How hard should Alchemy Battle round 3 be — is the fading 4-ingredient recipe the ceiling, or does a 5-ingredient “master recipe” belong in a later episode?</li>
+      <li>Does Cosmos get a playable episode (routing his elixir, escaping his own trap) to deepen the rivalry?</li>
+      <li>Voice acting, or keep the manga-lettering feel with sound effects only?</li>
+      <li>What do stars buy — costumes, gallery pages, or alternate dialogue?</li>
+      <li>Title check: <i>Fizz Academy: Bubble Rivals</i> vs <i>Finnegan the Fizzman: Bubble Rivals</i> vs <i>Doctor Cosmos Is Dramatic</i> (Cosmos's suggestion).</li>
+    </ul>`],
+];
+function renderDoc() {
+  $("#docSections").innerHTML = DOC.map(([title, body], i) => `
+    <details class="doc" ${i === 0 ? "open" : ""}>
+      <summary>${title}</summary>
+      <div class="doc-body">${body}</div>
+    </details>`).join("");
+}
+
+/* ---------------- init ---------------- */
+renderLevelCards();
+renderDoc();
+showView("home");
+</script>
+</body>
+</html>
