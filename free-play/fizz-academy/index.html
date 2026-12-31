@@ -5,13 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Bubble Rivals &amp; Soda Alchemy: Teen Fizzman vs Doctor Cosmos</title>
+<title>Soda Alchemy: Teen Fizzman vs Doctor Cosmos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bangers&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&family=Patrick+Hand&display=swap" rel="stylesheet">
-<script>if(window.self!==window.top)document.documentElement.classList.add("embedded")</script>
 <style>
-  .embedded header.nav{display:none}
   :root{
     --bg:#fdf3e3; --bg2:#ffe9f4; --card:#fffdf8; --card2:#fff4e0;
     --ink:#221a3d; --muted:#5d5578; --line:#e8d9c3;
@@ -52,19 +50,42 @@
     position:sticky; top:0; z-index:50; background:var(--navbg);
     backdrop-filter:blur(10px); border-bottom:2px solid var(--line);
   }
-  .nav-in{max-width:1060px; margin:0 auto; padding:8px 16px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .nav-in{max-width:1060px; margin:0 auto; padding:8px 16px; display:flex; align-items:center; gap:10px; flex-wrap:nowrap}
   .brand{display:flex; align-items:center; gap:8px; font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; margin-right:auto; min-width:0; flex:1 1 auto}
-  .brand-name{min-width:0; overflow-wrap:break-word; line-height:1.15}
+  .brand-name{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15}
   .brand .orb{width:30px;height:30px;border-radius:50%;flex:none;
     background:radial-gradient(circle at 32% 28%, #fff 0 18%, #7ef0e6 30%, var(--teal) 62%, var(--purple) 115%);
     box-shadow:inset -4px -6px 10px rgba(0,0,0,.18), 0 3px 8px rgba(0,0,0,.2)}
-  .nav-btns{display:flex; gap:6px; flex-wrap:wrap; flex:none; margin-left:auto}
+  .nav-btns{display:flex; gap:6px; flex-wrap:nowrap; flex:none; margin-left:auto}
+  /* play buttons are triangle-icon only */
+  /* play = clear triangle inside a glossy pink bubble, no outline */
+  .play-icon{
+    display:inline-grid; place-items:center; line-height:1; flex:none;
+    border-radius:50%; color:#fff; border:none; outline:none;
+    background:
+      radial-gradient(circle at 31% 24%, rgba(255,255,255,.95) 0 13%, rgba(255,255,255,.38) 27%, transparent 44%),
+      radial-gradient(circle at 50% 58%, #ff9fd0 0%, #ff4fa8 52%, #e0218a 100%);
+    box-shadow:inset -5px -8px 14px rgba(140,10,80,.35), inset 4px 6px 10px rgba(255,255,255,.35), 0 4px 12px rgba(224,33,138,.35);
+  }
+  .nav-btns .play-icon{width:36px; height:36px; padding:0}
+  .nav-btns button.play-icon[aria-current="true"]{color:#fff; border:none; outline:none;
+    background:
+      radial-gradient(circle at 31% 24%, rgba(255,255,255,.95) 0 13%, rgba(255,255,255,.38) 27%, transparent 44%),
+      radial-gradient(circle at 50% 58%, #ff9fd0 0%, #ff4fa8 52%, #e0218a 100%)}
+  .btn.play-icon{width:48px; height:48px; min-width:48px; min-height:48px; padding:0}
+  .level-card .btn.play-icon{align-self:flex-start}
+  .play-icon svg{display:block; width:16px; height:16px; margin-left:3px;
+    filter:drop-shadow(1px 2px 0 rgba(140,10,80,.45))}
+  .nav-btns .play-icon svg{width:15px; height:15px}
+  .btn.play-icon svg{width:21px; height:21px}
   .nav-btns button{
     border:2px solid var(--line); background:var(--card); color:var(--ink);
     border-radius:999px; padding:6px 14px; font-weight:800; font-size:.92rem;
   }
   .nav-btns button[aria-current="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
   .icon-btn{border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; width:40px; height:40px; font-size:1rem; padding:0}
+  .nav-btns .icon-btn{padding:0; display:inline-grid; place-items:center; flex:none}
+  .home-icon svg{display:block; width:19px; height:19px}
   @media(max-width:560px){
     .nav-btns button{padding:6px 10px; font-size:.86rem}
     .nav-btns .icon-btn{width:36px; height:36px; padding:0}
@@ -80,7 +101,7 @@
   .hero-cap h1{font-size:clamp(1.9rem,6vw,3.1rem); font-weight:800; margin:4px 0 6px}
   .hero-cap h1 .pink{color:#ff7ac0} .hero-cap h1 .tealc{color:#5eead4}
   .hero-cap p{margin:0 0 14px; max-width:640px; color:#e6e0ff}
-  .cta-row{display:flex; gap:10px; flex-wrap:wrap}
+  .cta-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
   .btn{
     border:3px solid var(--ink); border-radius:999px; padding:10px 20px;
     font-family:"Baloo 2"; font-weight:800; font-size:1rem;
@@ -93,6 +114,26 @@
   .btn.gold{background:var(--gold); color:#3a2400}
   .btn.small{padding:6px 14px; font-size:.92rem; border-width:2px; box-shadow:0 3px 0 var(--ink)}
   .btn:disabled{opacity:.45; cursor:not-allowed}
+  /* play icons always win over .btn / .btn.primary / nav button styling:
+     a white triangle inside a glossy pink bubble, no outline */
+  button.play-icon,
+  .btn.play-icon,
+  .btn.primary.play-icon,
+  .nav-btns button.play-icon,
+  .nav-btns button.play-icon[aria-current="true"],
+  .nav-btns button.play-icon[aria-current="false"]{
+    display:inline-grid; place-items:center; padding:0; line-height:1; flex:none;
+    border-radius:50%; color:#fff; border:none; outline:none;
+    background:
+      radial-gradient(circle at 31% 24%, rgba(255,255,255,.95) 0 13%, rgba(255,255,255,.38) 27%, transparent 44%),
+      radial-gradient(circle at 50% 58%, #ff9fd0 0%, #ff4fa8 52%, #e0218a 100%);
+    box-shadow:inset -5px -8px 14px rgba(140,10,80,.35), inset 4px 6px 10px rgba(255,255,255,.35), 0 4px 12px rgba(224,33,138,.35);
+  }
+  .nav-btns button.play-icon{width:36px; height:36px}
+  .btn.play-icon{width:48px; height:48px; min-width:48px; min-height:48px}
+  button.play-icon:focus-visible{outline:3px solid var(--magenta); outline-offset:3px}
+  button.play-icon:active{transform:translateY(3px);
+    box-shadow:inset -5px -8px 14px rgba(140,10,80,.35), inset 4px 6px 10px rgba(255,255,255,.35), 0 2px 6px rgba(224,33,138,.35)}
   .howto{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
   .chip{border:2px solid var(--line); background:var(--card); border-radius:999px; padding:5px 12px; font-weight:700; font-size:.88rem}
   .chip{color:var(--ink)}
@@ -248,11 +289,9 @@
   }
 
   /* ---------- game shell ---------- */
-  .game-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:20px 0 6px}
-  .game-head h2{font-size:clamp(1.5rem,5vw,2.2rem); font-weight:800; margin-right:auto; min-width:0; flex:1 1 220px; overflow-wrap:break-word}
   .objective{
     background:var(--card); border:3px solid var(--ink); border-radius:16px; padding:12px 16px;
-    font-weight:700; box-shadow:var(--shadow); margin:10px 0 16px;
+    font-weight:700; box-shadow:var(--shadow); margin:20px 0 16px;
   }
   .objective b{color:var(--magenta)}
   .hud{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px}
@@ -605,8 +644,6 @@
     .duel-overlay p{font-size:.92rem; line-height:1.35; margin:6px 0 10px}
     .duel-overlay .btn{padding:8px 16px; font-size:.95rem}
     .face-cut{bottom:48px; width:clamp(80px,24%,104px)}
-    .game-head{flex-wrap:wrap; margin:12px 0 8px}
-    .game-head h2{font-size:1.18rem}
     .recipe-card{padding:8px 12px; gap:8px; margin-bottom:10px}
     .seq-slot{width:38px; height:38px}
     .ingredients{gap:8px}
@@ -648,13 +685,21 @@
     html{scroll-behavior:auto}
   }
 </style>
+<style>.embedded header.nav{display:none}</style>
+<script>
+/* Embedded-copy addition (Progression sync): when framed in the
+   Progression overlay, hide this game's own header so only the
+   parent bar shows (single bar). New-tab/standalone keeps it. */
+if (window.self!==window.top) document.documentElement.classList.add("embedded");
+</script>
 </head>
 <body>
 <header class="nav">
   <div class="nav-in">
-    <div class="brand"><span class="orb" aria-hidden="true"></span><span class="brand-name">Bubble Rivals &amp; Soda Alchemy</span></div>
+    <div class="brand"><span class="orb" aria-hidden="true"></span><span class="brand-name">Soda Alchemy</span></div>
     <nav class="nav-btns" aria-label="Sections">
-      <button type="button" id="navPlayBtn" data-nav="home" aria-current="true">▶ Play</button>
+      <button type="button" class="icon-btn home-icon" id="exitLevelBtn" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z" fill="currentColor"/></svg></button>
+      <button type="button" class="play-icon" id="navPlayBtn" data-nav="home" aria-current="true" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
     </nav>
   </div>
@@ -668,10 +713,10 @@
       <img src="assets/key-visual.webp" alt="Anime key visual: teen Finnegan the Fizzman with teal hair, soda-can cap and goggles, back to back with teen Doctor Cosmos in a starry top hat and purple tailcoat, inside a soda-fountain planetarium with a giant bubble planet" />
       <div class="hero-cap">
         <div class="kicker">Teen Fizzman vs Doctor Cosmos</div>
-        <h1><span class="tealc">Bubble Rivals</span> &amp; <span class="pink">Soda Alchemy</span></h1>
+        <h1><span class="tealc">Soda</span> <span class="pink">Alchemy</span></h1>
         <p>Festival day at the Soda Academy, and the Bubble Planet fountain is rattling toward meltdown. Doctor Cosmos triple-carbonated the core for drama and scrambled the only mixes that can shut it down. Sixteen-year-old Finnegan the Fizzman has carbonation in his gloves and a rival sweating beside him. Out-brew him recipe by recipe in a full-blown alchemy duel, and maybe, maybe, get Cosmos to share the spotlight.</p>
         <div class="cta-row">
-          <button type="button" class="btn primary" id="playBtn">▶ Play the game</button>
+          <button type="button" class="btn play-icon" id="playBtn" aria-label="Play the game" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
           <button type="button" class="btn" id="startBtn">▶ Start the story</button>
         </div>
         <div class="howto">
@@ -723,7 +768,7 @@
   <div id="view-story" class="hidden">
     <div class="manga-page" style="margin-top:20px">
       <div class="manga-head">
-        <h2 id="storyTitle">Bubble Rivals &amp; Soda Alchemy</h2>
+        <h2 id="storyTitle">Soda Alchemy</h2>
         <span class="pg" id="storyPageLabel">Manga · page 1</span>
       </div>
       <div class="panels" id="storyPanels"></div>
@@ -737,10 +782,6 @@
 
   <!-- ============ GAME ============ -->
   <div id="view-game" class="hidden">
-    <div class="game-head">
-      <h2 id="gameTitle">Level 1</h2>
-      <button type="button" class="btn small" id="exitLevelBtn">← Home</button>
-    </div>
     <div class="objective" id="gameObjective"></div>
     <div class="hud" id="gameHud"></div>
     <div id="levelMount"></div>
@@ -748,7 +789,7 @@
     <div id="winMount"></div>
   </div>
 
-  <footer>Bubble Rivals &amp; Soda Alchemy · an original teen-anime puzzle game · progress is kept for this visit</footer>
+  <footer>Soda Alchemy · an original teen-anime puzzle game · progress is kept for this visit</footer>
 </main>
 <script src="assets/three.min.js"></script>
 <script>
@@ -985,12 +1026,12 @@ const WHO = {
 
 const LEVELS = [
   {
-    id: 1, ep: "Free Play", title: "Bubble Rivals & Soda Alchemy", genre: "Recipe race vs Cosmos",
+    id: 1, ep: "Free Play", title: "Soda Alchemy", genre: "Recipe race vs Cosmos",
     thumb: "assets/manga-finnegan-arms-crossed.webp",
     thumbAlt: "Black-and-white manga art of teen Finnegan the Fizzman with his arms crossed, a soda bubble floating beside him and soda bottles erupting below",
     blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase pops surprise add-ins onto the shelf, deduce the clue and reveal a Dirty Soda. Chain combos, taunt him mid-duel, and don\u2019t let the pressure hit 100%. HA HA!",
     objective: "⚗️ <b>Alchemy duel:</b> tap each ingredient <b>×2</b> (thick pours <b>×3</b>) in recipe order and out-brew Cosmos. <b>? phases</b> pop surprise add-ins (lime, apple cider vinegar, pickle?!) onto the shelf: build the clue right to reveal a Dirty Soda. Wrong ingredient = explosion. Pressure never stops climbing!",
-    introTitle: "Bubble Rivals & Soda Alchemy",
+    introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
       { who: "fiz",    text: "COSMOS! The pressure gauges are in the red! What did you DO?!" },
@@ -1052,9 +1093,7 @@ function renderLevelCards() {
         <h3>${lv.title}</h3>
         <p>${lv.blurb}</p>
         <div class="stars" aria-label="${progress.stars[i]} of 3 stars">${progress.done[i] ? starRow(progress.stars[i]) : '<span class="off">★ ★ ★</span>'}</div>
-        <button type="button" class="btn primary" data-play="${lv.id}">
-          ${progress.done[i] ? "↻ Play again" : "▶ Read &amp; play"}
-        </button>
+        <button type="button" class="btn play-icon" data-play="${lv.id}" aria-label="${progress.done[i] ? "Play again" : "Read and play"}" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       </div>
     </article>`).join("");
   $$("[data-play]").forEach(b => b.addEventListener("click", () => startEpisode(Number(b.dataset.play))));
@@ -1131,7 +1170,6 @@ function launchLevel(levelId) {
   currentLevel = levelId;
   winReported = false;
   const lv = LEVELS[levelId - 1];
-  $("#gameTitle").textContent = lv.title;
   $("#gameObjective").innerHTML = "" + lv.objective;
   $("#winMount").innerHTML = "";
   $("#gameHud").classList.remove("hidden");
@@ -1175,6 +1213,7 @@ function levelComplete(levelId, stars, headline, detail) {
   if (!winReported) {
     winReported = true;
     try {
+      if (window.parent && window.parent !== window) {
       /* Embedded-copy addition (Progression sync): one win message with
          a unique id, queued same-origin for new-tab play AND sent once
          via postMessage for overlay play; parent dedupes by id, so the
@@ -1188,7 +1227,6 @@ function levelComplete(levelId, stars, headline, detail) {
         q.push(winMsg);
         localStorage.setItem("progression-fp-pending-wins", JSON.stringify(q.slice(-20)));
       } catch (e) {}
-      if (window.parent && window.parent !== window) {
         window.parent.postMessage(winMsg, window.location.origin);
       }
     } catch (e) { /* coin reporting is best-effort */ }
@@ -1198,8 +1236,7 @@ function levelComplete(levelId, stars, headline, detail) {
     <div class="win-card" id="winCard">
       <div class="big-stars">${starRow(stars)}</div>
       <h3>${headline}</h3>
-      <p style="color:var(--muted);font-weight:700;margin:8px auto 8px;max-width:520px">${detail}</p>
-      <p style="font-weight:800;margin:0 auto 16px;max-width:520px">🪙 In Free Play this win is counted for FP coins: 50 + 10 per star (repeat wins today earn half, daily cap applies).</p>
+      <p style="color:var(--muted);font-weight:700;margin:8px auto 16px;max-width:520px">${detail}</p>
       <div class="cta-row" style="justify-content:center">
         <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga</button>
         <button type="button" class="btn" id="winReplayBtn">↻ Replay level</button>
