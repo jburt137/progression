@@ -2212,6 +2212,61 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     'win postMessage accepted same-origin only');
   assert(html.includes('data-free-play-close') && html.includes("ov.hidden=true"),
     'Free Play Games overlay close button');
+  // Exiting the game must stop it: close unloads + removes the iframe,
+  // reopen creates a fresh frame. Hiding alone left music/game running.
+  assert(html.includes('function freePlayStopFrame') &&
+         html.includes("fr.src='about:blank'") &&
+         html.includes('fr.remove()') &&
+         html.includes("doc.querySelectorAll('audio,video')") &&
+         html.includes('media[i].pause()') &&
+         html.includes("document.createElement('iframe')"),
+    'close pauses media, blanks src, removes iframe; open recreates it');
+  {
+    const segStart = html.indexOf('var freePlayLoadTimer');
+    const segEnd = html.indexOf("if(typeof document!=='undefined'&&document.addEventListener)", segStart);
+    assert(segStart > 0 && segEnd > segStart, 'free play open/close segment found');
+    let frame = null, paused = 0, focusSel = '';
+    const closeBtn = { focus() {} };
+    const overlay = { hidden: true, querySelector: () => closeBtn,
+      appendChild(el) { frame = el; el.parentNode = overlay; } };
+    const fallback = { hidden: true };
+    function makeFrame() {
+      return { id: '', title: '', attrs: {}, parentNode: null, onload: null,
+        contentDocument: { querySelectorAll: () => [{ pause() { paused++; } }] },
+        setAttribute(k, v) { this.attrs[k] = v; if (k === 'src') this.src = v; },
+        getAttribute(k) { return this.attrs[k] || null; },
+        removeAttribute(k) { delete this.attrs[k]; },
+        remove() { if (frame === this) frame = null; this.parentNode = null; } };
+    }
+    frame = makeFrame(); frame.parentNode = overlay;
+    const fakeDoc = {
+      getElementById(id) {
+        if (id === 'free-play-overlay') return overlay;
+        if (id === 'free-play-frame') return frame;
+        if (id === 'fp-frame-fallback') return fallback;
+        return null;
+      },
+      createElement(tag) { assert.equal(tag, 'iframe'); return makeFrame(); }
+    };
+    const h = new Function('document', 'renderFreePlay', 'gameFocusReturn', 'setTimeout', 'clearTimeout',
+      html.slice(segStart, segEnd) + ';return {freePlayOpen, freePlayClose};')(
+      fakeDoc, () => {}, sel => { focusSel = sel; }, () => 1, () => {});
+    const firstFrame = frame;
+    h.freePlayOpen();
+    assert.equal(overlay.hidden, false, 'overlay opens');
+    assert.equal(frame.attrs.src, 'free-play/fizz-academy/index.html', 'game loads on open');
+    h.freePlayClose();
+    assert.equal(overlay.hidden, true, 'overlay hides on close');
+    assert.equal(paused, 1, 'game media paused on close');
+    assert.equal(firstFrame.src, 'about:blank', 'iframe src blanked on close');
+    assert.equal(frame, null, 'iframe node removed on close, game stopped');
+    assert.equal(focusSel, '[data-free-play-open]', 'focus returns to Play');
+    h.freePlayOpen();
+    assert(frame && frame !== firstFrame, 'reopen creates a fresh iframe');
+    assert.equal(frame.attrs.src, 'free-play/fizz-academy/index.html', 'reopen loads game fresh');
+    h.freePlayClose();
+    assert.equal(frame, null, 'second close removes frame again');
+  }
   {
     const fpStart = html.indexOf('var FP_DAILY_CAP');
     const fpEnd = html.indexOf('function davyBattleSpriteHtml', fpStart);
