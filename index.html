@@ -1660,7 +1660,8 @@ function davyDropPool(opts){
         if(time.cats&&time.cats.indexOf(cat)===-1)return;
         if(Number(snoozed[next.k])>now)return;
         var stat=davyStatForCategory(cat);
-        var weight=10+(done>0?6:0)+(opts.weakestStat&&stat===opts.weakestStat?7:0)
+        var weight=opts.battle?10+(done>0?2:0)-depthIdx-Math.min(6,(Number(down[next.k])||0)*2)
+          :10+(done>0?6:0)+(opts.weakestStat&&stat===opts.weakestStat?7:0)
           +Math.round(done/entries.length*4)-Math.min(8,(Number(down[next.k])||0)*3)-depthIdx*2;
         var cand={key:next.k,catalogId:u.id,catalog:u.name,dimId:next.e._dimId||dim.id,dim:dim.name,
           title:next.e.title,year:next.e.year||'',category:cat,stat:stat,weight:Math.max(1,weight),
@@ -1672,7 +1673,7 @@ function davyDropPool(opts){
   });
   /* A few wildcards keep it surprising; started lists do the deciding. */
   var pool=started.slice();
-  var wildTake=Math.min(wild.length,Math.max(1,Math.ceil(limit/4)));
+  var wildTake=Math.min(wild.length,Math.max(1,Math.ceil(limit/(opts.battle?2:4))));
   var wildCopy=wild.slice();
   for(var w=0;w<wildTake&&wildCopy.length;w++){
     pool.push(wildCopy.splice(Math.floor(rand()*wildCopy.length),1)[0]);
@@ -1753,16 +1754,33 @@ function davyBattleOutcome(stacks){
 /* Draw one battle's challengers: shuffle the wider candidate pool,
    prefer items that were not in the previous battle, and only reuse
    previous items when the pool is too small to fill the roster. */
+var DAVY_BATTLE_RECENT_KEY='progression-davy-battle-recent-v1';
+var DAVY_BATTLE_RECENT_MAX=40;
+function davyBattleRecentKeys(){
+  try{var v=JSON.parse(localStorage.getItem(DAVY_BATTLE_RECENT_KEY)||'[]');
+    return Array.isArray(v)?v.filter(function(k){return typeof k==='string'}).slice(-DAVY_BATTLE_RECENT_MAX):[]}
+  catch(e){return[]}
+}
+function davyBattleRememberKeys(keys){
+  var merged=davyBattleRecentKeys().concat(keys||[]);
+  var seen={},out=[];
+  for(var i=merged.length-1;i>=0;i--){if(!seen[merged[i]]){seen[merged[i]]=1;out.unshift(merged[i])}}
+  out=out.slice(-DAVY_BATTLE_RECENT_MAX);
+  try{localStorage.setItem(DAVY_BATTLE_RECENT_KEY,JSON.stringify(out))}catch(e){}
+  return out;
+}
 var lastDavyBattleKeys=[];
 function davyBattleDraw(candidates,limit,prevKeys,rand){
   var r=typeof rand==='function'?rand:Math.random;
-  var prev={};(prevKeys||[]).forEach(function(k){prev[k]=1});
+  var prev={};(prevKeys||[]).forEach(function(k,i){prev[k]=i+1});
   var shuffled=(candidates||[]).slice();
   for(var i=shuffled.length-1;i>0;i--){
     var j=Math.floor(r()*(i+1)),tmp=shuffled[i];shuffled[i]=shuffled[j];shuffled[j]=tmp;
   }
   var fresh=shuffled.filter(function(c){return !prev[c.key]});
-  var repeats=shuffled.filter(function(c){return prev[c.key]});
+  /* Repeats only when fresh run out, oldest-seen first. */
+  var repeats=shuffled.filter(function(c){return prev[c.key]})
+    .sort(function(a,b){return prev[a.key]-prev[b.key]});
   return fresh.concat(repeats).slice(0,Math.max(1,Number(limit)||8));
 }
 function davyBattleSpriteHtml(ch,cls,title){
@@ -4611,9 +4629,10 @@ function davyBattleStart(){
   if(st.timer){clearTimeout(st.timer);st.timer=null}
   var candidates=davyDropPool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
     hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,downweighted:prefs.nextDownweighted,
-    weakestStat:st.weakest,timeFilter:st.timeFilter,limit:24,depth:3});
-  var raw=davyBattleDraw(candidates,8,lastDavyBattleKeys);
+    weakestStat:st.weakest,timeFilter:st.timeFilter,limit:96,depth:6,battle:true});
+  var raw=davyBattleDraw(candidates,8,davyBattleRecentKeys());
   lastDavyBattleKeys=raw.map(function(c){return c.key});
+  davyBattleRememberKeys(lastDavyBattleKeys);
   /* Shuffle all 100 sea-creature cells so challengers & spectators are all distinct. */
   var order=[];for(var n=0;n<100;n++)order.push(n);
   for(var i=order.length-1;i>0;i--){

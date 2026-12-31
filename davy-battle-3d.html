@@ -272,11 +272,37 @@ function creatureForCell(cell, weight = 14){
   };
 }
 
-let lastBattleKeys3d = [];
+const BATTLE_RECENT_KEY = 'progression-davy-battle-recent-v1';
+function battleRecentKeys(){
+  const v = readLS(BATTLE_RECENT_KEY, []);
+  return Array.isArray(v) ? v.filter(k => typeof k === 'string').slice(-40) : [];
+}
+function battleRememberKeys(keys){
+  const merged = battleRecentKeys().concat(keys || []);
+  const seen = new Set(), out = [];
+  for(let i = merged.length - 1; i >= 0; i--){
+    if(!seen.has(merged[i])){ seen.add(merged[i]); out.unshift(merged[i]); }
+  }
+  try{ localStorage.setItem(BATTLE_RECENT_KEY, JSON.stringify(out.slice(-40))); }catch(e){}
+}
+function drawFallback(limit){
+  const items = FALLBACK_ITEMS.slice();
+  for(let i = items.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  const recent = battleRecentKeys();
+  const rank = {}; recent.forEach((k, i) => { rank[k] = i + 1; });
+  const drawn = items.filter(c => !rank[c.key])
+    .concat(items.filter(c => rank[c.key]).sort((a, b) => rank[a.key] - rank[b.key]))
+    .slice(0, limit);
+  battleRememberKeys(drawn.map(c => c.key));
+  return drawn;
+}
 function buildItemPool(timeFilter = 'any', limit = 8){
   const data = window.DATA;
   if(!data || !Array.isArray(data.universes) || !data.universes.length){
-    return FALLBACK_ITEMS.slice(0, limit);
+    return drawFallback(limit);
   }
   const enabled = Array.isArray(savedPrefs.enabledCatalogs) ? savedPrefs.enabledCatalogs : null;
   const hidden = savedPrefs.hiddenDimensions || {};
@@ -297,7 +323,7 @@ function buildItemPool(timeFilter = 'any', limit = 8){
       entries.forEach(e => {
         const k = u.id + '/' + (e._dimId || dim.id) + '/' + e.id;
         if(savedProgress[k]) done++;
-        else if(upcoming.length < 3) upcoming.push({e, k});
+        else if(upcoming.length < 6) upcoming.push({e, k});
       });
       if(!upcoming.length) return;
       upcoming.forEach((next, depthIdx) => {
@@ -310,7 +336,7 @@ function buildItemPool(timeFilter = 'any', limit = 8){
         : dId.includes('play') ? 'plays' : 'books';
       if(timeCats && timeCats.indexOf(cat) === -1) return;
       if(Number(snoozed[next.k]) > now) return;
-      const weight = Math.max(1, 10 + (done > 0 ? 7 : 0) + Math.round(done / entries.length * 5) - Math.min(8, (Number(down[next.k]) || 0) * 3) - depthIdx * 2);
+      const weight = Math.max(1, 10 + (done > 0 ? 2 : 0) - Math.min(6, (Number(down[next.k]) || 0) * 2) - depthIdx);
       const cand = {
         key: next.k, catalogId: u.id, catalog: u.name, dim: dim.name,
         title: next.e.title, year: next.e.year || '', weight, cat, wildcard: done === 0
@@ -322,7 +348,7 @@ function buildItemPool(timeFilter = 'any', limit = 8){
 
   const pool = started.slice();
   const wildCopy = wild.slice();
-  const wildTake = Math.min(wildCopy.length, Math.max(2, Math.ceil(limit / 3)));
+  const wildTake = Math.min(wildCopy.length, Math.max(2, Math.ceil(64 / 2)));
   for(let w = 0; w < wildTake && wildCopy.length; w++){
     pool.push(wildCopy.splice(Math.floor(Math.random() * wildCopy.length), 1)[0]);
   }
@@ -330,7 +356,7 @@ function buildItemPool(timeFilter = 'any', limit = 8){
     pool.push(wildCopy.splice(Math.floor(Math.random() * wildCopy.length), 1)[0]);
   }
   const out = [], perCat = {};
-  while(out.length < Math.max(limit, 24) && pool.length){
+  while(out.length < Math.max(limit, 64) && pool.length){
     const total = pool.reduce((a,c) => a + c.weight, 0);
     let roll = Math.random() * total, pick = 0;
     for(let i = 0; i < pool.length; i++){ roll -= pool[i].weight; if(roll <= 0){ pick = i; break; } }
@@ -339,14 +365,17 @@ function buildItemPool(timeFilter = 'any', limit = 8){
     perCat[item.catalogId] = (perCat[item.catalogId] || 0) + 1;
     out.push(item);
   }
-  if(!out.length) return FALLBACK_ITEMS.slice(0, limit);
+  if(!out.length) return drawFallback(limit);
   for(let i = out.length - 1; i > 0; i--){
     const j = Math.floor(Math.random() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
   }
-  const prev = new Set(lastBattleKeys3d);
-  const drawn = out.filter(c => !prev.has(c.key)).concat(out.filter(c => prev.has(c.key))).slice(0, limit);
-  lastBattleKeys3d = drawn.map(c => c.key);
+  const recent = battleRecentKeys();
+  const rank = {}; recent.forEach((k, i) => { rank[k] = i + 1; });
+  const fresh = out.filter(c => !rank[c.key]);
+  const repeats = out.filter(c => rank[c.key]).sort((a, b) => rank[a.key] - rank[b.key]);
+  const drawn = fresh.concat(repeats).slice(0, limit);
+  battleRememberKeys(drawn.map(c => c.key));
   return drawn;
 }
 
