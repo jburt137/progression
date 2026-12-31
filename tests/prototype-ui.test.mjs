@@ -2186,7 +2186,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     'Free Play Games header gold coin balance, Soda Alchemy title');
   assert(html.includes('<strong>Soda Alchemy</strong>') && !html.includes('btn-label') && html.includes('aria-label="Open game in new tab"'),
     'single overlay bar Soda Alchemy, icon-only open/close');
-  assert(html.includes('btn fp-play-bubble') && html.includes('.fp-play-bubble{') && html.includes('aria-label="Play Soda Alchemy"') && !html.includes('play_arrow</span> Play'), 'card Play triangle icon only');
+  assert(html.includes('btn fp-play-bubble') && html.includes('.fp-play-bubble{') && html.includes('#ff4fa3') && html.includes('.fp-play-bubble{width:40px;height:40px;') && html.includes('border:none;outline:none') && !html.includes('#18c8c0') && html.includes('aria-label="Play Soda Alchemy"') && !html.includes('play_arrow</span> Play'), 'card Play smaller pink bubble, no outline, triangle icon only');
   assert(!/coming soon|future ideas|more games|future games/i.test(html),
     'no references to games not made yet in UI copy');
   {
