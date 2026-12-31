@@ -198,7 +198,6 @@ table.advtable td.subcell{padding-left:2rem}
 .item-meta input[type=date]{width:11.5rem;max-width:100%;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
 .item-meta input[type=number]{width:5.5rem;min-height:2.5rem;padding:5px 8px;font-size:16px;border-radius:6px;box-sizing:border-box}
 .item-meta input[type=number]{width:4.4rem}
-.times-pill{font-size:11px;font-weight:700;color:var(--steel);border:1px solid var(--steel);border-radius:999px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .viewswitch{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
 .viewswitch button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme='dark'] .viewswitch button[aria-selected=true]{background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
@@ -920,8 +919,7 @@ body.davy-battle-team-open{overflow:hidden}
 :root[data-theme='dark'] .score-track,:root[data-theme='dark'] .davy-xp-track{background:var(--md-surface-container-highest);border-color:var(--md-outline-variant)}
 :root[data-theme='dark'] .chip .dicon,:root[data-theme='dark'] tr.earned .bstate{color:var(--md-success)}
 :root[data-theme='dark'] .demotag{color:var(--md-on-primary-container);border-color:var(--md-primary);background:var(--md-primary-container)}
-:root[data-theme='dark'] .times-pill{color:var(--md-on-secondary-container);border-color:var(--md-secondary);background:var(--md-secondary-container)}
-:root[data-theme='dark'] .onboarding-interest,:root[data-theme='dark'] .onboarding-favorites{background:var(--md-surface-container);border:1px solid var(--md-outline-variant)}
+:root[data-theme='dark'] :root[data-theme='dark'] .onboarding-interest,:root[data-theme='dark'] .onboarding-favorites{background:var(--md-surface-container);border:1px solid var(--md-outline-variant)}
 :root[data-theme='dark'] .onboarding-interest:has(input:checked),:root[data-theme='dark'] .onboarding-favorites:has(input:checked){background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-primary-container)}
 :root[data-theme='dark'] .onboarding-interest:has(input:checked) small,:root[data-theme='dark'] .onboarding-favorites:has(input:checked) small{color:var(--md-on-primary-container)}
 :root[data-theme='dark'] .davy-next-pin{border-color:var(--md-primary);background:var(--md-primary-container);color:var(--md-on-primary-container)}
@@ -1296,7 +1294,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </select></span>
     <input type="search" id="search" placeholder="Search…" aria-label="Search titles">
     <span class="seg" role="group" aria-label="List view"><button class="btn" id="view-simple" type="button" aria-pressed="true">Basic</button><button class="btn" id="view-advanced" type="button" aria-pressed="false">Advanced</button></span>
-    <button class="btn" id="details-toggle" type="button" aria-pressed="false" title="Toggle Date 1st Complete, Date Last Complete, and Times Complete">Dates</button>
+    <button class="btn" id="details-toggle" type="button" aria-pressed="false" title="Toggle Date 1st Complete and Date Last Complete">Dates</button>
   </div>
     </section>
     <section class="catalog-subtile catalog-items-subtile" aria-label="Catalog items">
@@ -3525,23 +3523,18 @@ function mbTrackLength(ms){
   return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 }
 /* Completion dates at the sub-item level (song / episode / chapter /
-   movement / contributed sub-item): same First / Last / Times meta as
+   movement / contributed sub-item): same First / Last meta as
    items, keyed by the stable sub-item progress key
    (catalog/dimension/entry/sub-id) in the shared meta store, so
    private sync, account snapshots, export/import, and reset already
    carry it. Controls show in Dates mode only, like item dates. */
 function subItemMetaHtml(k){
   if(typeof detailsMode==='undefined'||!detailsMode)return '';
-  var im=(typeof meta!=='undefined'&&meta[k])||{},times=Number(im.times)||0,isDone=!!(typeof progress!=='undefined'&&progress[k]);
+  var im=(typeof meta!=='undefined'&&meta[k])||{};
   return '<div class="item-meta subitem-meta">'
     +'<label>First Completion <input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></label>'
     +'<label>Last Completion <input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></label>'
-    +'<label>Times Complete <input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></label>'
     +'</div>';
-}
-function subItemTimesPill(k){
-  var im=(typeof meta!=='undefined'&&meta[k])||{},times=Number(im.times)||0;
-  return times>1?' <span class="times-pill">\u00d7'+times+'</span>':'';
 }
 function mbSongsBodyHtml(base,cached,kind){
   if(!cached||!cached.tracks||!cached.tracks.length)
@@ -3550,7 +3543,7 @@ function mbSongsBodyHtml(base,cached,kind){
   var list='<ul>'+cached.tracks.map(function(c){
       var k=base+'/'+c.id;
       var num=(multiDisc?c.disc+'-':'')+(c.position||'')+'. ';
-      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+(c.title||c.id))+subItemTimesPill(k)+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+esc(mbTrackLength(c.lengthMs))+'</span></li>';
+      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+(c.title||c.id))+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+esc(mbTrackLength(c.lengthMs))+'</span></li>';
     }).join('')+'</ul>';
   var sourceName=cached.source||'MusicBrainz';
   var credit='<p class="muted" style="margin:4px 0 0">Songs: '+
@@ -3721,7 +3714,7 @@ function tvEpisodesBodyHtml(base,cached){
     return '<div data-season-group>'+head+'<ul>'+eps.map(function(c){
       var k=base+'/'+c.id;
       var num=c.special?'Special':('S'+c.season+' E'+c.number);
-      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+' \u00b7 '+(c.title||c.id))+subItemTimesPill(k)+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+esc(c.airdate||'')+'</span></li>';
+      return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(num+' \u00b7 '+(c.title||c.id))+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+esc(c.airdate||'')+'</span></li>';
     }).join('')+'</ul></div>';
   }).join('');
   return html+'<p class="muted" style="margin:4px 0 0">Episodes: '+
@@ -3806,7 +3799,7 @@ function entrySublistHtml(u,dim,e){
   }else{
     body=sub.items.length?'<ul>'+sub.items.map(function(c){
         var k=base+'/'+c.id;
-        return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(c.title||c.id)+subItemTimesPill(k)+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+(c.year||'')+'</span></li>';
+        return '<li class="'+(progress[k]?'done ':'')+'subitem"><input type="checkbox" data-k="'+esc(k)+'" '+(progress[k]?'checked':'')+' id="cb-'+esc(k)+'"><div class="item-main"><label for="cb-'+esc(k)+'">'+esc(c.title||c.id)+'</label>'+subItemMetaHtml(k)+'</div><span class="year">'+(c.year||'')+'</span></li>';
       }).join('')+'</ul>'
       :'<p class="empty">No '+sub.label.toLowerCase()+' added yet; this sublist is waiting for its first contribution.</p>';
   }
@@ -7350,7 +7343,7 @@ function sortEntries(list,uId,dimId){
   var dk=uId+'/'+dimId;
   if(sortState.dim!==dk||!sortState.col)return list;
   var col=sortState.col, dir=sortState.dir;
-  return list.slice().sort(function(a,b){
+  var sorted=list.slice().sort(function(a,b){
     var va=colSortVal(a,uId,dimId,col), vb=colSortVal(b,uId,dimId,col);
     var ea=(va===''||va===null||va===undefined), eb=(vb===''||vb===null||vb===undefined);
     if(ea&&eb)return 0;
@@ -7361,6 +7354,17 @@ function sortEntries(list,uId,dimId){
     if(!isNaN(na)&&!isNaN(nb)&&String(va).trim()!==''&&String(vb).trim()!=='')return (na-nb)*dir;
     return String(va).localeCompare(String(vb),undefined,{numeric:true,sensitivity:'base'})*dir;
   });
+  /* Keep each series' seasons nested together under its header even
+     when sorting would interleave them with other entries. */
+  var grouped=[],seenGroups={};
+  sorted.forEach(function(e){
+    var g=entryGroup(e);
+    if(!g){grouped.push(e);return}
+    if(seenGroups[g])return;
+    seenGroups[g]=1;
+    sorted.forEach(function(x){if(entryGroup(x)===g)grouped.push(x)});
+  });
+  return grouped;
 }
 function syncTableScrollbars(){
   document.querySelectorAll('.table-scroll-top').forEach(function(topEl){
@@ -7389,7 +7393,7 @@ function selectAllHtml(u,dim){
    show (e.g. Rebels). Tap the series name to branch out its seasons;
    the parent checkbox checks/unchecks every season. The parent is not
    an entry, so progress counts seasons exactly as before. */
-var openSeriesGroups={};
+var closedSeriesGroups={};
 function entryGroup(e){
   if(e.group)return e.group;
   var m=/^(.+?)\s+Season\s+\d+(?:\s*\(\d{4}\))?$/.exec(e.title||'');
@@ -7406,9 +7410,10 @@ function seriesGroupInfo(u,dim,group,filtered){
   var entries=dim.entries.filter(function(x){return entryGroup(x)===group});
   var done=entries.filter(function(x){return progress[key(u.id,x._dimId||dim.id,x.id)]}).length;
   var gk=seriesGroupKey(u,dim,group);
-  /* Default collapsed so a multi-season show reads as one line; a
-     search/filter that narrows the list auto-expands matching seasons. */
-  var open=!!openSeriesGroups[gk]||filtered.length<dim.entries.length;
+  /* Seasons are there but nested: expanded under the series header by
+     default, same for every grouped show; tap the name to collapse.
+     A search/filter auto-expands matching seasons. */
+  var open=!closedSeriesGroups[gk]||filtered.length<dim.entries.length;
   return {entries:entries,done:done,open:open,gk:gk};
 }
 function seriesGroupHeadHtml(u,dim,group,filtered){
@@ -7439,16 +7444,13 @@ function renderDimContent(u,dim,filtered){
         if(grp!==lastGroup){lastGroup=grp;groupHtml='<li class="grouphead">'+seriesGroupHeadHtml(u,dim,grp,filtered)+'</li>'}
       }else lastGroup=null;
       var k=key(u.id,e._dimId||dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
-      var times=Number(im.times)||0;
       var metaHtml=detailsMode?('<div class="item-meta">'
         +'<label>First Completion <input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></label>'
         +'<label>Last Completion <input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></label>'
-        +'<label>Times Complete <input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></label>'
-        +'</div>'):'';
+            +'</div>'):'';
       return groupHtml+'<li class="'+(isDone?'done ':'')+(grp?'subitem':'')+'"'+(grp&&!grpOpen?' hidden':'')+' data-series-group="'+esc(grp)+'"><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'">'
         +'<div class="item-main"><label for="cb-'+esc(k)+'">'+esc(entrySublabel(e))
         +(e.contentRating?' <span class="tag" title="Content rating">'+esc(e.contentRating)+'</span>':'')+(displayFormat(e)?' <span class="tag">'+esc(displayFormat(e))+'</span>':'')
-        +(times>1?' <span class="times-pill">×'+times+'</span>':'')
         +(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')
         +(e.notes?'<span class="notes">'+esc(e.notes)+'</span>':'')+'</label>'+metaHtml+entrySublistHtml(u,dim,e)+'</div>'
         +'<span class="year">'+(e.year||'')+'</span></li>';
@@ -7463,7 +7465,7 @@ function renderDimContent(u,dim,filtered){
   var th=thCell('__done','✓')+'<th>'+selectAllHtml(u,dim)+' <span data-sort-dim="'+esc(dk)+'" data-sort-col="__title" title="Sort by Title">Title'+sortMark('__title')+'</span></th>'+thCell('__year','Year')
     +(hasFormat?thCell('__format','Format'):'')
     +colKeys.map(function(ck){return thCell(ck,ck)}).join('')
-    +(detailsMode?(thCell('__firstDate','First Completion')+thCell('__lastDate','Last Completion')+thCell('__times','Times Complete')):'');
+    +(detailsMode?(thCell('__firstDate','First Completion')+thCell('__lastDate','Last Completion')):'');
   var lastGroupAdv=null;
   var body=sorted.map(function(e){
     var groupRow='', grp2=entryGroup(e), grpOpen2=true;
@@ -7472,10 +7474,9 @@ function renderDimContent(u,dim,filtered){
       if(grp2!==lastGroupAdv){lastGroupAdv=grp2;groupRow='<tr class="grouprow"><td colspan="99"><span style="display:flex;align-items:center;gap:9px">'+seriesGroupHeadHtml(u,dim,grp2,filtered)+'</span></td></tr>'}
     }else lastGroupAdv=null;
     var k=key(u.id,e._dimId||dim.id,e.id),isDone=!!progress[k],im=meta[k]||{};
-    var times=Number(im.times)||0;
     var cells='<td><input type="checkbox" data-k="'+esc(k)+'" '+(isDone?'checked':'')+' id="cb-'+esc(k)+'" aria-label="'+esc(e.title)+'"></td>'
       +'<td class="titlecell'+(grp2?' subcell':'')+'"><label for="cb-'+esc(k)+'">'+esc(entrySublabel(e))+(e._dimName?' <span class="tag">'+esc(e._dimName)+'</span>':'')+(e.contentRating?' <span class="tag">'+esc(e.contentRating)+'</span>':'')+'</label>'+entrySublistHtml(u,dim,e)
-      +(times>1?' <span class="times-pill">×'+times+'</span>':'')+'</td>'
++'</td>'
       +'<td class="numcell">'+(e.year||'')+'</td>'
       +(hasFormat?'<td>'+(displayFormat(e)?'<span class="tag">'+esc(displayFormat(e))+'</span>':'')+'</td>':'');
     colKeys.forEach(function(ck){
@@ -7488,8 +7489,7 @@ function renderDimContent(u,dim,filtered){
     });
     if(detailsMode){
       cells+='<td class="datecell"><input type="date" data-k="'+esc(k)+'" data-field="firstDate" value="'+esc(im.firstDate||'')+'"></td>'
-        +'<td class="datecell"><input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></td>'
-        +'<td class="timescell"><input type="number" min="0" step="1" data-k="'+esc(k)+'" data-field="times" value="'+(times||(isDone?1:0))+'"></td>';
+        +'<td class="datecell"><input type="date" data-k="'+esc(k)+'" data-field="lastDate" value="'+esc(im.lastDate||'')+'"></td>';
     }
     return groupRow+'<tr class="'+(isDone?'done':'')+'"'+(grp2&&!grpOpen2?' hidden':'')+' data-series-group="'+esc(grp2)+'">'+cells+'</tr>';
   }).join('');
@@ -7717,7 +7717,7 @@ document.getElementById('dims').addEventListener('click',function(ev){
   var gt=ev.target.closest('[data-group-toggle]');
   if(!gt)return;
   var gk=gt.dataset.groupToggle;
-  if(openSeriesGroups[gk])delete openSeriesGroups[gk];else openSeriesGroups[gk]=1;
+  if(closedSeriesGroups[gk])delete closedSeriesGroups[gk];else closedSeriesGroups[gk]=1;
   render();
 });
 document.getElementById('dims').addEventListener('change',function(ev){
