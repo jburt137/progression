@@ -2168,21 +2168,35 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   assert.equal(mando.length, 3, 'three Mandalorian season entries grouped');
   assert.equal(swTv.entries.filter(e => e.title === 'Star Wars Rebels').length, 1, 'Rebels one entry');
 
-  // Free Play: visible with zero lists, no list requirement, FP coins.
-  assert(html.includes('id="free-play"') && html.includes('> Free Play</h2>') &&
+  // Games & Scores: under Progression scores in profile, zero lists OK.
+  assert(html.includes('function gamesScoresHtml') &&
+         html.includes('Games &amp; Scores') &&
          html.includes('No lists needed. Winning earns FP coins.') &&
          html.includes('data-free-play-open') && html.includes('Play Fizz Academy') &&
          html.includes("free-play/fizz-academy/index.html") &&
-         html.includes('Finnegan the Fizzman vs teen Doctor Cosmos'),
-    'Free Play section with Fizz Academy card, no lists needed');
-  assert(html.indexOf('id="free-play"') < html.indexOf('id="my-catalogs-card"'),
-    'Free Play sits above My Catalogs, visible before any lists');
-  assert(!/id="free-play"[^>]*hidden/.test(html), 'Free Play not hidden for new/zero-list users');
+         html.includes('<p>Soda alchemy</p>'),
+    'Games & Scores section with Fizz Academy card, Soda alchemy description');
+  assert(!html.includes('> Free Play<') && !html.includes('aria-label="Free Play"'),
+    'Free Play label renamed to Games & Scores everywhere in UI');
+  assert(html.indexOf("data-profile-subtile=\"scores\"") > 0 &&
+         html.indexOf('gamesScoresHtml(typeof prefs') > html.indexOf("data-profile-subtile=\"scores\"") &&
+         html.indexOf('gamesScoresHtml(typeof prefs') < html.indexOf("subtileShown('categories')"),
+    'Games & Scores sits under Progression scores, before Category subscores');
+  assert(html.includes('Open in new tab') && html.includes('fp-frame-fallback'),
+    'game overlay has open-in-new-tab fallback if iframe fails');
+  {
+    const mw = readFileSync(new URL('../functions/_middleware.js', import.meta.url), 'utf8');
+    assert(mw.includes("url.pathname.startsWith('/free-play/') ? 'SAMEORIGIN' : 'DENY'"),
+      'middleware frames /free-play/ same-origin, DENY elsewhere');
+    const hdrs = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
+    assert(hdrs.includes('/free-play/*') && hdrs.includes('X-Frame-Options: SAMEORIGIN'),
+      '_headers same-origin exception for /free-play/*');
+  }
   assert(html.includes("ev.origin!==window.location.origin") &&
          html.includes("d.type!=='fizz-academy-win'"),
     'win postMessage accepted same-origin only');
   assert(html.includes('data-free-play-close') && html.includes("ov.hidden=true"),
-    'Free Play overlay close button');
+    'Games & Scores overlay close button');
   {
     const fpStart = html.indexOf('var FP_DAILY_CAP');
     const fpEnd = html.indexOf('function davyBattleSpriteHtml', fpStart);
