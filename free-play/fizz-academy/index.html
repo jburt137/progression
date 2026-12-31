@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Soda Alchemy: Teen Fizzman vs Doctor Cosmos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,22 +11,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bangers&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#fdf3e3; --bg2:#ffe9f4; --card:#fffdf8; --card2:#fff4e0;
-    --ink:#221a3d; --muted:#5d5578; --line:#e8d9c3;
-    --teal:#0e9594; --teal-d:#0a6e6d; --magenta:#e0218a; --purple:#6d28c9;
-    --gold:#f2a007; --good:#1d9e57; --warn:#e07b00; --bad:#c9c2b8;
-    --paper:#fffdf6; --shadow:0 10px 30px rgba(80,40,120,.14);
-    --navbg:rgba(255,250,240,.92);
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#120e2a; --bg2:#1d1440; --card:#1e1845; --card2:#271e57;
-      --ink:#f4f0ff; --muted:#b9b0dd; --line:#3a2f73;
-      --teal:#2dd4d2; --teal-d:#5eead4; --magenta:#ff4fa8; --purple:#a78bfa;
-      --gold:#fbbf24; --good:#4ade80; --warn:#fbbf24; --bad:#5b5480;
-      --paper:#fffdf6; --shadow:0 10px 30px rgba(0,0,0,.45);
-      --navbg:rgba(18,14,42,.92);
-    }
+    color-scheme:dark;
+    --bg:#0a2e44; --bg2:#0f4258; --card:#22617f; --card2:#0d3a52;
+    --ink:#eefbfd; --muted:#b7dde8; --line:#07263a; --edge:#062336;
+    --teal:#1fd8d2; --teal-d:#8ff5ee; --magenta:#ff4fa8; --purple:#c9a7ff;
+    --gold:#ffc53d; --good:#2ee6a8; --warn:#ffb03d; --bad:#5d7f92;
+    --paper:#fffdf6; --shadow:0 6px 0 rgba(3,18,28,.5), 0 16px 30px rgba(0,0,0,.35);
+    --navbg:rgba(8,38,56,.94);
+    --panel:linear-gradient(180deg,#2f7ca3 0%,#22617f 55%,#1a4f6c 100%);
+    --inset:#0c354e;
+    --bevel:inset 0 2px 0 rgba(174,240,244,.35), inset 0 -6px 0 rgba(4,26,40,.35);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -82,7 +76,7 @@
     border:2px solid var(--line); background:var(--card); color:var(--ink);
     border-radius:999px; padding:6px 14px; font-weight:800; font-size:.92rem;
   }
-  .nav-btns button[aria-current="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+  .nav-btns button[aria-current="true"]{background:var(--ink); color:var(--bg); border-color:var(--edge)}
   .icon-btn{border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; width:40px; height:40px; font-size:1rem; padding:0}
   .nav-btns .icon-btn{padding:0; display:inline-grid; place-items:center; flex:none}
   .home-icon svg{display:block; width:19px; height:19px}
@@ -93,7 +87,7 @@
   }
 
   /* ---------- hero ---------- */
-  .hero{margin-top:18px; border-radius:24px; overflow:hidden; box-shadow:var(--shadow); border:3px solid var(--ink); background:#1b1440}
+  .hero{margin-top:18px; border-radius:24px; overflow:hidden; box-shadow:var(--shadow); border:3px solid var(--edge); background:#1b1440}
   .hero img{width:100%; aspect-ratio:16/9; object-fit:cover; object-position:center 22%}
   @media(max-width:640px){ .hero img{aspect-ratio:4/3.4} }
   .hero-cap{padding:18px 20px 20px; background:linear-gradient(120deg,#191040,#3b1470 60%,#0a5e63); color:#fff}
@@ -103,16 +97,16 @@
   .hero-cap p{margin:0 0 14px; max-width:640px; color:#e6e0ff}
   .cta-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
   .btn{
-    border:3px solid var(--ink); border-radius:999px; padding:10px 20px;
+    border:3px solid var(--edge); border-radius:999px; padding:10px 20px;
     font-family:"Baloo 2"; font-weight:800; font-size:1rem;
-    background:var(--card); color:var(--ink); box-shadow:0 4px 0 var(--ink);
+    background:var(--card); color:var(--ink); box-shadow:0 4px 0 var(--edge);
     transition:transform .08s, box-shadow .08s; text-decoration:none; display:inline-block;
   }
-  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink)}
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--edge)}
   .btn.primary{background:var(--magenta); color:#fff}
   .btn.teal{background:var(--teal); color:#fff}
   .btn.gold{background:var(--gold); color:#3a2400}
-  .btn.small{padding:6px 14px; font-size:.92rem; border-width:2px; box-shadow:0 3px 0 var(--ink)}
+  .btn.small{padding:6px 14px; font-size:.92rem; border-width:2px; box-shadow:0 3px 0 var(--edge)}
   .btn:disabled{opacity:.45; cursor:not-allowed}
   /* play icons always win over .btn / .btn.primary / nav button styling:
      a white triangle inside a glossy pink bubble, no outline */
@@ -146,18 +140,18 @@
   .sec-head p{margin:0; color:var(--muted); font-weight:600}
   .levels{display:grid; grid-template-columns:minmax(0,560px); justify-content:center; gap:16px}
   .level-card{
-    background:var(--card); border:3px solid var(--ink); border-radius:20px; overflow:hidden;
+    background:var(--card); border:3px solid var(--edge); border-radius:20px; overflow:hidden;
     box-shadow:var(--shadow); display:flex; flex-direction:column;
   }
   .level-card .thumb{position:relative; cursor:pointer}
   .level-card .thumb img{width:100%; aspect-ratio:16/10; object-fit:cover; object-position:center top}
   .level-card .thumb .ep{
     position:absolute; top:10px; left:10px; background:#171321; color:#fff;
-    border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.45);
+    border:2.5px solid var(--edge); box-shadow:0 2px 8px rgba(0,0,0,.45);
     font-family:"Baloo 2"; font-weight:800; font-size:.8rem; padding:3px 10px; border-radius:999px;
   }
   .level-card .thumb .done-badge{
-    position:absolute; top:10px; right:10px; background:#147a3e; color:#fff; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.45);
+    position:absolute; top:10px; right:10px; background:#147a3e; color:#fff; border:2.5px solid var(--edge); box-shadow:0 2px 8px rgba(0,0,0,.45);
     font-weight:800; font-size:.8rem; padding:3px 10px; border-radius:999px; display:none;
   }
   .level-card.is-done .done-badge{display:block}
@@ -168,7 +162,7 @@
   .stars{color:var(--gold); font-size:1.05rem; letter-spacing:2px; min-height:1.4em}
   .stars .off{color:var(--bad)}
   .progress-line{display:flex; align-items:center; gap:10px; font-weight:800; margin-top:14px; flex-wrap:wrap}
-  .progress-track{flex:1; min-width:140px; height:14px; border:2px solid var(--ink); border-radius:999px; overflow:hidden; background:var(--card)}
+  .progress-track{flex:1; min-width:140px; height:14px; border:2px solid var(--edge); border-radius:999px; overflow:hidden; background:var(--card)}
   .progress-fill{height:100%; width:0%; background:repeating-linear-gradient(45deg,var(--teal) 0 12px,var(--magenta) 12px 24px); transition:width .5s}
 
   /* ---------- manga reader ---------- */
@@ -253,7 +247,7 @@
   /* shouted lines get the double-ring impact bubble */
   .bubble.shout{
     border-width:3.5px; font-size:1.3rem; padding:26px 36px;
-    box-shadow:0 0 0 4px #fff, 0 0 0 7px #171321;
+    box-shadow:0 0 0 4px #fdf6e3, 0 0 0 7px #171321;
   }
   .bubble .shout-word{
     font-family:"Bangers","Patrick Hand",sans-serif; font-size:1.24em; letter-spacing:.04em;
@@ -274,7 +268,7 @@
   }
   .manga-controls{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; align-items:center}
   .dots{display:flex; gap:6px; margin-right:auto}
-  .dots span{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink); background:transparent}
+  .dots span{width:11px;height:11px;border-radius:50%;border:2px solid var(--edge); background:transparent}
   .dots span.on{background:var(--magenta)}
   @media(max-width:560px){
     .panel{grid-template-columns:34% 66%; min-height:170px}
@@ -290,7 +284,7 @@
 
   /* ---------- game shell ---------- */
   .objective{
-    background:var(--card); border:3px solid var(--ink); border-radius:16px; padding:12px 16px;
+    background:var(--card); border:3px solid var(--edge); border-radius:16px; padding:12px 16px;
     font-weight:700; box-shadow:var(--shadow); margin:20px 0 16px;
   }
   .objective b{color:var(--magenta)}
@@ -303,7 +297,7 @@
   }
   .msg b{color:var(--purple)}
   .round-dots{display:flex; gap:6px; align-items:center; font-weight:800; font-size:.9rem}
-  .round-dots span{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink); display:grid; place-items:center; background:var(--card); font-size:.82rem}
+  .round-dots span{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--edge); display:grid; place-items:center; background:var(--card); font-size:.82rem}
   .round-dots span.on{background:var(--teal); color:#fff}
   .round-dots span.done{background:var(--good); color:#fff}
 
@@ -317,7 +311,7 @@
   .tank{width:104px; text-align:center; background:none; border:none; color:var(--ink); padding:0}
   .tank .glass{
     display:block;
-    height:128px; border:3.5px solid var(--ink); border-top-width:7px; border-radius:10px 10px 22px 22px;
+    height:128px; border:3.5px solid var(--edge); border-top-width:7px; border-radius:10px 10px 22px 22px;
     position:relative; overflow:hidden; background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.08));
     transition:transform .12s;
   }
@@ -334,11 +328,11 @@
   @media(max-width:480px){ .tank{width:76px} .tank .glass{height:104px} }
   .flavors{display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin:14px 0}
   .flavor{
-    display:flex; align-items:center; gap:8px; border:3px solid var(--ink); border-radius:999px;
+    display:flex; align-items:center; gap:8px; border:3px solid var(--edge); border-radius:999px;
     background:var(--card); color:var(--ink); padding:8px 16px 8px 10px; font-weight:800; font-size:.98rem;
-    box-shadow:0 3px 0 var(--ink);
+    box-shadow:0 3px 0 var(--edge);
   }
-  .flavor .dot{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--ink); flex:none;
+  .flavor .dot{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--edge); flex:none;
     background-image:radial-gradient(circle at 34% 30%, rgba(255,255,255,.95) 0 22%, transparent 40%)}
   .flavor:disabled{opacity:.35; box-shadow:none}
   .legend{display:flex; gap:6px 14px; flex-wrap:wrap; justify-content:center; text-align:center; font-weight:700; font-size:.9rem; color:var(--muted); padding:0 4px}
@@ -346,7 +340,7 @@
   .hist-row{display:flex; gap:8px; align-items:center; background:var(--card); border:2px solid var(--line); border-radius:14px; padding:8px 12px; flex-wrap:wrap}
   .hist-row .n{font-family:"Baloo 2"; font-weight:800; color:var(--muted); width:2em}
   .hist-cell{display:flex; align-items:center; gap:6px; font-weight:800; font-size:.9rem; border:2px solid var(--line); border-radius:999px; padding:3px 10px 3px 5px}
-  .hist-cell .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}
+  .hist-cell .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--edge)}
   .hist-cell.exact{border-color:var(--good); background:rgba(29,158,87,.14)}
   .hist-cell.present{border-color:var(--warn); background:rgba(224,123,0,.14)}
   .hist-cell.absent{opacity:.55}
@@ -354,7 +348,7 @@
 
   /* ---------- level 1 · pressure duel stage ---------- */
   .duel-stage{
-    position:relative; border:3.5px solid var(--ink); border-radius:18px; overflow:hidden;
+    position:relative; border:3.5px solid var(--edge); border-radius:18px; overflow:hidden;
     background:#0d0824; box-shadow:var(--shadow); height:min(58vh,460px); min-height:340px;
     margin-bottom:12px; touch-action:manipulation; user-select:none; -webkit-user-select:none;
   }
@@ -445,21 +439,21 @@
     background:repeating-linear-gradient(45deg,#ffd23d 0 10px,#ff8a00 10px 20px); transition:width .18s linear}
   .pressure-fill.hot{background:repeating-linear-gradient(45deg,#ff5a3d 0 10px,#d90429 10px 20px)}
   .duel-line{
-    display:flex; gap:10px; align-items:center; background:#171321; color:#fff; border:3px solid var(--ink);
+    display:flex; gap:10px; align-items:center; background:#171321; color:#fff; border:3px solid var(--edge);
     border-radius:14px; padding:9px 14px 9px 9px; margin-bottom:12px; min-height:64px; box-shadow:var(--shadow);
   }
   .duel-line img{width:46px; height:46px; border-radius:50%; object-fit:cover; object-position:center 10%;
-    border:2.5px solid #fff; flex:none}
+    border:2.5px solid var(--magenta); flex:none}
   .duel-line .who-line{font-family:"Baloo 2"; font-weight:800; font-size:.74rem; letter-spacing:.1em; text-transform:uppercase}
   .duel-line .who-line.finn{color:#5eead4} .duel-line .who-line.cosmos{color:#c4b5fd} .duel-line .who-line.sys{color:#ffd23d}
   .duel-line p{margin:0; font-weight:700; line-height:1.35}
   .vent-row{display:flex; gap:12px; align-items:center; margin:4px 0 12px; flex-wrap:wrap}
   .vent-gauge{flex:1; min-width:180px}
   .vent-gauge .g-label{font-weight:800; font-size:.82rem; color:var(--muted)}
-  .vent-track{position:relative; height:22px; border:3px solid var(--ink); border-radius:999px; overflow:hidden;
+  .vent-track{position:relative; height:22px; border:3px solid var(--edge); border-radius:999px; overflow:hidden;
     background:linear-gradient(90deg,#d90429 0 30%,#ffd23d 30% 42%,#22b573 42% 58%,#ffd23d 58% 70%,#d90429 70% 100%)}
   .vent-needle{position:absolute; top:-2px; bottom:-2px; width:6px; margin-left:-3px; background:#171321;
-    border:1.5px solid #fff; border-radius:3px; left:50%}
+    border:1.5px solid var(--edge); border-radius:3px; left:50%}
   .vent-btn{background:#d90429; color:#fff; font-size:1.08rem; padding:12px 26px}
   .vent-btn:disabled{opacity:.45}
   @media(max-width:560px){
@@ -507,7 +501,7 @@
   .face-cut:focus-visible{outline:3px solid #ffe93d; outline-offset:2px}
   .emote-badge{
     position:absolute; top:-13px; z-index:3; width:40px; height:40px; border-radius:50%;
-    background:#fff; color:#171321; border:3px solid #171321; display:grid; place-items:center;
+    background:#eafcff; color:#171321; border:3px solid #171321; display:grid; place-items:center;
     font-family:"Baloo 2"; font-weight:800; font-size:1.25rem; line-height:1;
     opacity:0; transform:scale(0) rotate(-24deg); pointer-events:none;
     box-shadow:0 4px 10px rgba(0,0,0,.4);
@@ -529,13 +523,13 @@
   .face-cut.mood-dizzy{animation:faceDizzy .8s ease-in-out infinite; z-index:7}
   .face-cut.mood-dizzy img{filter:grayscale(.35) brightness(.9)}
   .face-cut.mood-taunt{animation:faceTaunt .5s ease-in-out 2; z-index:7}
-  .duel-flash{position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0; background:#fff}
+  .duel-flash{position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0; background:#bff7f2}
   .duel-flash.go{animation:flashFade .5s ease-out}
   .duel-flash.bad{background:#ff2e3e} .duel-flash.purple{background:#8b5cf6} .duel-flash.gold{background:#ffe93d}
   @keyframes flashFade{0%{opacity:.75}100%{opacity:0}}
   .shockwave{
     position:absolute; left:50%; top:46%; z-index:6; width:60px; height:60px; margin:-30px;
-    border:7px solid rgba(255,255,255,.95); border-radius:50%; pointer-events:none;
+    border:7px solid rgba(94,234,212,.95); border-radius:50%; pointer-events:none;
     animation:shockExpand .75s ease-out both;
   }
   .shockwave.bad{border-color:rgba(255,90,61,.95)} .shockwave.purple{border-color:rgba(196,181,253,.95)}
@@ -557,7 +551,7 @@
     /* margin:auto centers when it fits and lets the overlay scroll
        when it doesn't, so the button is never clipped by the stage */
     margin:auto;
-    background:var(--card); color:var(--ink); border:3.5px solid var(--ink); border-radius:20px;
+    background:var(--card); color:var(--ink); border:3.5px solid var(--edge); border-radius:20px;
     padding:18px 20px; text-align:center; max-width:440px; width:100%; box-shadow:var(--shadow);
     animation:panelIn .35s cubic-bezier(.16,1.5,.36,1) both;
   }
@@ -566,7 +560,7 @@
   .duel-overlay p{margin:8px 0 16px; color:var(--muted); font-weight:700}
   .recipe-card{
     display:flex; align-items:center; gap:14px; flex-wrap:wrap;
-    background:var(--card); border:3px solid var(--ink); border-radius:18px;
+    background:var(--card); border:3px solid var(--edge); border-radius:18px;
     padding:12px 16px; box-shadow:var(--shadow); margin-bottom:12px;
   }
   .recipe-card .recipe-name{font-family:"Baloo 2"; font-weight:800; font-size:clamp(1.15rem,4vw,1.5rem); line-height:1.1}
@@ -578,33 +572,69 @@
   .recipe-card .recipe-sub .mystery-clue{color:var(--ink); font-size:.92rem}
   .seq-slots{display:flex; gap:8px; align-items:center; margin-left:auto}
   .seq-slot{
-    width:48px; height:48px; border-radius:50%; border:3px solid var(--ink);
+    width:48px; height:48px; border-radius:50%; border:3px solid var(--edge);
     display:grid; place-items:center; font-family:"Baloo 2"; font-weight:800; font-size:1.05rem;
     background:var(--card2); color:var(--muted); transition:transform .15s, background .15s;
   }
   .seq-slot{position:relative}
   .seq-slot.next{outline:3px dashed var(--magenta); outline-offset:3px; animation:slotPulse .7s ease-in-out infinite}
   .seq-slot .slot-taps{position:absolute; bottom:-5px; right:-5px; z-index:2;
-    background:#171321; color:#ffe93d; border:2px solid #fff; border-radius:999px;
+    background:#171321; color:#ffe93d; border:2.5px solid var(--edge); border-radius:999px;
     font-size:.62rem; font-weight:800; line-height:1.35; padding:0 5px; text-shadow:none}
   .seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08)}
   .seq-slot.hidden-slot{background:#3a2f73; color:#c4b5fd}
   @keyframes slotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
   .recipe-side{display:flex; align-items:center; gap:10px}
   .score-chip{font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; white-space:nowrap}
+  .coin-counter{
+    display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+    font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; color:#ffe08a;
+    background:var(--inset); border:2.5px solid var(--edge); border-radius:999px;
+    padding:2px 12px 2px 4px; text-shadow:0 2px 0 var(--edge);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.45), inset 0 -2px 0 rgba(255,197,61,.35);
+  }
+  .coin-disc{
+    width:23px; height:23px; border-radius:50%; flex:none;
+    display:grid; place-items:center; color:#8a5a00; font-size:.74rem; line-height:1;
+    border:2.5px solid var(--edge);
+    background:radial-gradient(circle at 32% 28%, #fff3c4 0 22%, #ffd23d 48%, #f09c00 100%);
+    box-shadow:inset -2px -3px 5px rgba(122,74,0,.45), 0 2px 5px rgba(0,0,0,.35);
+  }
+  .coin-counter.pop{animation:coinCounterPop .45s cubic-bezier(.16,1.8,.36,1)}
+  @keyframes coinCounterPop{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-2deg)}100%{transform:scale(1)}}
+  .coin-fly{
+    position:fixed; z-index:200; width:27px; height:27px; margin:-13px 0 0 -13px;
+    border-radius:50%; display:grid; place-items:center; pointer-events:none;
+    color:#8a5a00; font-size:.82rem; font-weight:800; line-height:1;
+    border:2.5px solid var(--edge);
+    background:radial-gradient(circle at 32% 28%, #fff3c4 0 22%, #ffd23d 48%, #f09c00 100%);
+    box-shadow:inset -2px -3px 5px rgba(122,74,0,.45), 0 4px 10px rgba(0,0,0,.45);
+  }
+  .coin-plus{
+    position:fixed; z-index:201; pointer-events:none; white-space:nowrap;
+    font-family:"Baloo 2"; font-weight:800; font-size:1.3rem; color:#ffd23d;
+    text-shadow:2px 2px 0 var(--edge), 0 0 14px rgba(255,197,61,.55);
+    animation:coinPlusRise 1.35s ease-out both;
+  }
+  @keyframes coinPlusRise{
+    0%{transform:translate(-50%,0) scale(.6) rotate(-4deg); opacity:0}
+    18%{transform:translate(-50%,-14px) scale(1.18) rotate(2deg); opacity:1}
+    32%{transform:translate(-50%,-22px) scale(1)}
+    100%{transform:translate(-50%,-58px) scale(1.02); opacity:0}
+  }
   .special-chips{display:flex; gap:6px; flex-wrap:wrap; margin:-4px 0 12px}
   .special-chips .chip{font-size:.8rem; padding:3px 10px; border-color:var(--gold); background:rgba(242,160,7,.16)}
   .ingredients{display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); gap:10px}
   @media(max-width:640px){ .ingredients{grid-template-columns:repeat(3,1fr)} .seq-slot{width:42px;height:42px} }
   .ingredient{
-    position:relative; border:3px solid var(--ink); border-radius:18px; background:var(--card); color:var(--ink);
-    padding:12px 4px 10px; box-shadow:0 4px 0 var(--ink); font-weight:800;
+    position:relative; border:3px solid var(--edge); border-radius:18px; background:var(--card); color:var(--ink);
+    padding:12px 4px 10px; box-shadow:0 4px 0 var(--edge); font-weight:800;
     display:flex; flex-direction:column; align-items:center; gap:6px;
     transition:transform .08s, box-shadow .08s, opacity .15s; touch-action:manipulation;
   }
-  .ingredient:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink)}
+  .ingredient:active{transform:translateY(3px); box-shadow:0 1px 0 var(--edge)}
   .ingredient .orb{
-    width:46px; height:46px; border-radius:50%; border:3px solid var(--ink);
+    width:46px; height:46px; border-radius:50%; border:3px solid var(--edge);
     display:grid; place-items:center; color:#fff; font-family:"Baloo 2"; font-weight:800; font-size:1.1rem;
     text-shadow:1px 1px 0 rgba(0,0,0,.45);
     background-image:radial-gradient(circle at 32% 26%, rgba(255,255,255,.95) 0 18%, transparent 42%);
@@ -615,7 +645,7 @@
     color:var(--magenta)}
   .ingredient .dose-pips{display:flex; gap:4px; height:10px; align-items:center}
   .ingredient .dose-pips .pip{width:10px; height:10px; border-radius:50%;
-    border:2px solid var(--ink); background:transparent; transition:background .12s, transform .12s}
+    border:2px solid var(--edge); background:transparent; transition:background .12s, transform .12s}
   .ingredient .dose-pips .pip.on{background:var(--magenta); transform:scale(1.18)}
   .ingredient.addin{border-style:dashed;
     background:linear-gradient(160deg,rgba(224,33,138,.14),rgba(255,233,61,.14)),var(--card);
@@ -658,11 +688,11 @@
 
   /* ---------- win / overlay ---------- */
   .win-card{
-    margin-top:18px; text-align:center; background:var(--card); border:3.5px solid var(--ink);
+    margin-top:18px; text-align:center; background:var(--card); border:3.5px solid var(--edge);
     border-radius:22px; padding:24px 20px; box-shadow:var(--shadow); position:relative; overflow:hidden;
   }
   .win-card h3{font-size:clamp(1.6rem,5vw,2.2rem); font-weight:800}
-  .win-card .big-stars{font-size:2.4rem; color:var(--gold); letter-spacing:8px; text-shadow:0 2px 0 var(--ink)}
+  .win-card .big-stars{font-size:2.4rem; color:var(--gold); letter-spacing:8px; text-shadow:0 2px 0 var(--edge)}
   .win-card .big-stars .off{color:var(--bad); text-shadow:none}
   .bubble-pop{position:absolute; border-radius:50%; pointer-events:none;
     background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 20%, rgba(126,240,230,.35) 55%, rgba(224,33,138,.25));
@@ -672,7 +702,7 @@
   /* ---------- rivals ---------- */
   .duo{display:grid; grid-template-columns:1fr 1fr; gap:16px}
   @media(max-width:720px){ .duo{grid-template-columns:1fr} }
-  .char-card{background:var(--card); border:3px solid var(--ink); border-radius:20px; overflow:hidden; box-shadow:var(--shadow)}
+  .char-card{background:var(--card); border:3px solid var(--edge); border-radius:20px; overflow:hidden; box-shadow:var(--shadow)}
   .char-card img{width:100%; aspect-ratio:4/3.1; object-fit:cover; object-position:center 14%}
   .char-card .body{padding:14px 16px 16px}
   .char-card h3{font-size:1.3rem; font-weight:800}
@@ -684,12 +714,185 @@
     *{animation-duration:.001s !important; transition-duration:.001s !important}
     html{scroll-behavior:auto}
   }
+
+  /* ===== game-kit UI: beveled slate-teal panels, pink + turquoise ===== */
+  body{
+    background:
+      radial-gradient(760px 460px at 88% -80px, rgba(255,79,168,.20), transparent 70%),
+      radial-gradient(680px 520px at -12% 26%, rgba(31,216,210,.18), transparent 65%),
+      linear-gradient(180deg,#11425e 0%,#0a2e44 46%,#072336 100%);
+  }
+  ::selection{background:var(--magenta); color:#fff}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--teal); outline-offset:2px}
+
+  header.nav{
+    background:linear-gradient(180deg,#1d5a7c,#123f57);
+    border-bottom:3px solid var(--edge);
+    box-shadow:inset 0 2px 0 rgba(174,240,244,.3), inset 0 -3px 0 rgba(255,79,168,.55), 0 8px 20px rgba(0,0,0,.35);
+  }
+  .brand-name{color:var(--teal-d); text-shadow:0 2px 0 var(--edge); letter-spacing:.02em}
+  .icon-btn,.nav-btns button{
+    border:3px solid var(--edge); border-radius:12px; color:var(--teal-d);
+    background:linear-gradient(180deg,#15506e,#0c354e);
+    box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -4px 0 rgba(0,0,0,.35), 0 3px 0 var(--edge);
+  }
+  .icon-btn:active{transform:translateY(2px); box-shadow:inset 0 2px 0 rgba(174,240,244,.28), 0 1px 0 var(--edge)}
+  .nav-btns button[aria-current="true"]{background:linear-gradient(180deg,#ff8ac2,#f43d96 60%,#d81b78); color:#fff; border-color:var(--edge)}
+
+  .hero{border:3.5px solid var(--edge); border-radius:18px; background:#0c354e;
+    box-shadow:var(--bevel), var(--shadow)}
+  .hero-cap{background:linear-gradient(120deg,#123f57,#1a5a7c 58%,#0e6e6a); color:var(--ink);
+    box-shadow:inset 0 3px 0 rgba(31,216,210,.5)}
+  .hero-cap .kicker{color:var(--teal)}
+  .hero-cap h1{text-shadow:0 3px 0 var(--edge)}
+  .hero-cap h1 .pink{color:#ff7ac0} .hero-cap h1 .tealc{color:#5ff2e4}
+  .hero-cap p{color:#d8f2f7}
+
+  .btn{
+    border:3px solid var(--edge); border-radius:14px; color:#eafcff;
+    text-transform:uppercase; letter-spacing:.04em; text-shadow:0 2px 0 rgba(4,26,40,.6);
+    background:linear-gradient(180deg,#4a9dbd 0%,#2f7ca3 52%,#22617f 100%);
+    box-shadow:inset 0 2px 0 rgba(210,250,252,.55), inset 0 -5px 0 rgba(4,26,40,.4), 0 5px 0 var(--edge), 0 10px 18px rgba(0,0,0,.3);
+  }
+  .btn:active{transform:translateY(3px);
+    box-shadow:inset 0 2px 0 rgba(210,250,252,.55), inset 0 -3px 0 rgba(4,26,40,.4), 0 2px 0 var(--edge)}
+  .btn.primary{background:linear-gradient(180deg,#ff9fd0 0%,#ff4fa8 52%,#e0218a 100%); color:#fff;
+    text-shadow:0 2px 0 rgba(120,0,60,.55)}
+  .btn.teal{background:linear-gradient(180deg,#7ff5ea 0%,#1fd8d2 55%,#0ea8a4 100%); color:#04323a;
+    text-shadow:0 1px 0 rgba(220,255,252,.7)}
+  .btn.gold{background:linear-gradient(180deg,#ffe08a,#ffc53d 55%,#f09c00); color:#4a2c00; text-shadow:0 1px 0 rgba(255,240,200,.8)}
+  .btn.small{border-width:2.5px; border-radius:11px}
+  .vent-btn{background:linear-gradient(180deg,#ff8a7a,#e83a4e 55%,#c2183a); color:#fff}
+
+  .chip{
+    border:2.5px solid var(--edge); border-radius:11px; color:#d8f2f7; background:var(--inset);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.45), inset 0 -2px 0 rgba(174,240,244,.18);
+  }
+  .chip b{color:#ff8ac2}
+  .special-chips .chip{border-color:var(--edge); background:#123f57; color:#ffe08a}
+
+  .sec-head h2{color:var(--teal-d); text-shadow:0 3px 0 var(--edge); position:relative; padding-bottom:8px}
+  .sec-head h2::after{content:""; position:absolute; left:2px; bottom:0; width:58px; height:5px;
+    border-radius:3px; background:linear-gradient(90deg,var(--magenta),var(--teal));
+    box-shadow:0 2px 0 var(--edge)}
+  .sec-head p{color:var(--muted)}
+
+  .level-card,.char-card,.objective,.recipe-card,.win-card,.duel-overlay .panel-card{
+    background:var(--panel); border:3.5px solid var(--edge); border-radius:16px;
+    box-shadow:var(--bevel), var(--shadow); position:relative;
+  }
+  .level-card::after,.char-card::after{
+    content:""; position:absolute; top:0; right:0; width:44px; height:30px; pointer-events:none; z-index:2;
+    background:linear-gradient(135deg,transparent 49%,#ff4fa8 50%,#d81b78 100%);
+    clip-path:polygon(100% 0,0 0,100% 100%);
+  }
+  .level-card .thumb .ep,.level-card .thumb .done-badge{
+    background:#0a2f45; border:3px solid var(--magenta); color:var(--teal);
+    border-radius:10px; letter-spacing:.08em; text-transform:uppercase;
+    box-shadow:inset 0 2px 0 rgba(174,240,244,.25), 0 4px 0 var(--edge);
+  }
+  .level-card .thumb .done-badge{border-color:var(--teal); color:#7ff5ea}
+  .level-card .genre{color:#ff8ac2}
+  .level-card p,.char-card p{color:#cfeaf2}
+  .stars{color:var(--gold); text-shadow:0 2px 0 var(--edge)}
+  .progress-track{height:18px; border:3px solid var(--edge); border-radius:9px; background:var(--inset);
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.55)}
+  .progress-fill{
+    background:
+      repeating-linear-gradient(90deg,transparent 0 17px,rgba(6,35,54,.85) 17px 20px),
+      linear-gradient(90deg,#1fd8d2,#5ff2e4 55%,#ff4fa8);
+  }
+
+  .manga-page{border:3.5px solid var(--edge); border-radius:14px;
+    box-shadow:var(--bevel), var(--shadow)}
+  .dots span{border-color:var(--edge); background:var(--inset)}
+  .dots span.on{background:var(--magenta)}
+
+  .objective b{color:#ff8ac2}
+  .hud .stat{
+    border:2.5px solid var(--edge); border-radius:11px; background:var(--inset); color:#d8f2f7;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.45), inset 0 -2px 0 rgba(174,240,244,.18);
+  }
+  .msg{background:var(--inset); border:2.5px dashed var(--teal); color:#d8f2f7;
+    box-shadow:inset 0 3px 8px rgba(0,0,0,.5)}
+  .msg b{color:#ff8ac2}
+  .round-dots span{border-color:var(--edge); background:var(--inset); color:var(--muted)}
+  .round-dots span.on{background:linear-gradient(180deg,#7ff5ea,#14b8b4); color:#04323a}
+  .round-dots span.done{background:linear-gradient(180deg,#ff8ac2,#e0218a); color:#fff}
+
+  .clue{border-color:var(--edge); border-radius:12px; box-shadow:0 4px 0 var(--edge)}
+  .tank .glass{border-color:var(--edge);
+    background:linear-gradient(180deg,rgba(174,240,244,.28),rgba(12,53,78,.55));
+    box-shadow:inset 0 3px 8px rgba(0,0,0,.4)}
+  .tank.selected .glass{outline-color:var(--magenta)}
+  .flavor{
+    border:3px solid var(--edge); border-radius:14px; color:#eafcff; background:var(--panel);
+    box-shadow:inset 0 2px 0 rgba(210,250,252,.45), inset 0 -4px 0 rgba(4,26,40,.4), 0 4px 0 var(--edge);
+  }
+  .flavor .dot{border-color:var(--edge)}
+  .hist-row{background:var(--inset); border:2.5px solid var(--edge); border-radius:12px;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.45)}
+  .hist-cell{border-color:var(--edge); background:#15506e; color:#eafcff}
+  .hist-cell .dot{border-color:var(--edge)}
+  .hist-cell.exact{border-color:var(--teal); background:rgba(31,216,210,.22)}
+  .hist-cell.present{border-color:var(--magenta); background:rgba(255,79,168,.22)}
+
+  .duel-stage{border:3.5px solid var(--edge); border-radius:16px;
+    box-shadow:var(--bevel), var(--shadow)}
+  .duel-meter .m-track,.pressure-track,.combo-meter{border-color:var(--edge); background:rgba(6,35,54,.85);
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+  .m-fill.composure{background:repeating-linear-gradient(90deg,#ff4fa8 0 15px,#8a1450 15px 18px)}
+  .m-fill.nerve{background:repeating-linear-gradient(90deg,#2ee6df 0 15px,#0a5e63 15px 18px)}
+  .pressure-fill{background:repeating-linear-gradient(90deg,#ffc53d 0 15px,#8a5a00 15px 18px)}
+  .pressure-fill.hot{background:repeating-linear-gradient(90deg,#ff5a7a 0 15px,#8a1030 15px 18px)}
+  .combo-fill{background:repeating-linear-gradient(90deg,#ff4fa8 0 11px,#8a1450 11px 13px)}
+  .duel-line{background:var(--inset); border:3px solid var(--edge); border-radius:14px;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.5), 0 5px 0 var(--edge)}
+  .vent-track{border-color:var(--edge)}
+  .speech{border-color:var(--edge)}
+  .speech::after{border-right-color:var(--edge); border-bottom-color:var(--edge)}
+  .emote-badge{border-color:var(--edge)}
+
+  .recipe-card .recipe-name{color:var(--teal-d); text-shadow:0 2px 0 var(--edge)}
+  .recipe-card .recipe-sub{color:#b7dde8}
+  .recipe-card .recipe-sub .special-tag{color:#ff8ac2}
+  .recipe-card.mystery{border-color:var(--edge);
+    background:linear-gradient(135deg,rgba(255,79,168,.35),rgba(31,216,210,.28)),var(--panel)}
+  .seq-slot{border-color:var(--edge); background:var(--inset); color:var(--muted);
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.55)}
+  .seq-slot.hidden-slot{background:#123f57; color:var(--teal)}
+  .seq-slot .slot-taps{background:var(--magenta); color:#fff}
+  .score-chip{color:#ffe08a; text-shadow:0 2px 0 var(--edge)}
+
+  .ingredient{
+    border:3px solid var(--edge); border-radius:16px; color:#eafcff; background:var(--panel);
+    box-shadow:inset 0 2px 0 rgba(210,250,252,.5), inset 0 -6px 0 rgba(4,26,40,.4), 0 5px 0 var(--edge), 0 10px 16px rgba(0,0,0,.28);
+  }
+  .ingredient:active{box-shadow:inset 0 2px 0 rgba(210,250,252,.5), inset 0 -3px 0 rgba(4,26,40,.4), 0 2px 0 var(--edge)}
+  .ingredient .orb{border-color:var(--edge); box-shadow:inset 0 -5px 8px rgba(0,0,0,.3), 0 3px 0 var(--edge)}
+  .ingredient .ing-name{color:#aef3ef; text-transform:uppercase; letter-spacing:.03em; text-shadow:0 2px 0 var(--edge)}
+  .ingredient .ing-key{color:#8fd8e2}
+  .ingredient .tap-badge{color:#ff8ac2}
+  .ingredient .dose-pips .pip{border-color:var(--edge); background:rgba(6,35,54,.6)}
+  .ingredient .dose-pips .pip.on{background:var(--magenta)}
+  .ingredient.addin{border-color:var(--magenta);
+    background:linear-gradient(160deg,rgba(255,79,168,.4),rgba(31,216,210,.3)),var(--panel)}
+  .ingredient .new-tag{border-color:var(--edge)}
+  .ingredient.wrong{border-color:#ff5a7a; background:linear-gradient(180deg,#7c2440,#5c1f2e)}
+  .ingredient.flash-next{outline-color:var(--gold)}
+  .battle-help{color:var(--muted)}
+  .duel-overlay p{color:#cfeaf2}
+  .win-card .big-stars{text-shadow:0 3px 0 var(--edge)}
+  footer{color:#8fb8c8}
+
 </style>
 <style>.embedded header.nav{display:none}</style>
 <script>
 /* Embedded-copy addition (Progression sync): when framed in the
    Progression overlay, hide this game's own header so only the
-   parent bar shows (single bar). New-tab/standalone keeps it. */
+   parent bar shows (single bar). New-tab/standalone keeps it.
+   The FP round-win queue+postMessage hook lives in the game
+   source (reportRoundWin); do not add a second copy here. */
 if (window.self!==window.top) document.documentElement.classList.add("embedded");
 </script>
 </head>
@@ -885,6 +1088,8 @@ function ensureAudio() {
   return audioCtx;
 }
 const voiceLast = {};
+const voiceDrift = { finn: 0, cosmos: 0 }; // slow random-walk pitch drift per character
+const voicePrevShape = {};                 // avoid repeating the same laugh shape twice
 function voiceEmote(who, kind) {
   if (!soundOn || !kind) return;
   const now = Date.now();
@@ -892,31 +1097,117 @@ function voiceEmote(who, kind) {
   voiceLast[who] = now;
   try {
     const ctx = ensureAudio();
-    const base = who === "cosmos" ? 285 : 470;
-    // each syllable: [pitchStart, pitchEnd, dur, gapAfter] as multiples of base
-    const PATTERNS = {
-      laugh:  [[1.18,.82,.11,.045],[1.1,.78,.11,.045],[1.02,.7,.15,0]],
-      giggle: [[1.3,1.05,.07,.03],[1.34,1.08,.07,.03],[1.3,1.02,.07,.03],[1.22,.92,.1,0]],
-      ya:     [[.92,1.22,.1,.04],[.98,1.3,.1,.04],[1.05,1.42,.16,0]],
-      no:     [[1.08,.86,.12,.04],[1.02,.8,.12,.04],[.96,.68,.18,0]],
-      ah:     [[.95,1.45,.13,.05],[1.0,1.5,.13,0]],
-      heh:    [[.9,.72,.14,0]],
-      wah:    [[1.25,.55,.34,0]],
-      cheer:  [[.95,1.35,.14,.05],[1.1,1.55,.22,0]],
-      ooh:    [[.85,1.1,.2,0]],
-    };
-    const syl = PATTERNS[kind] || PATTERNS.heh;
-    let t = ctx.currentTime + 0.01;
-    syl.forEach(([f0, f1, dur, gap]) => {
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const irnd = (a, b) => Math.floor(rnd(a, b + 1));
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+    /* Base pitch wanders: per-call jitter of up to ~2 semitones plus a
+       slow drift, so a character never sits at exactly the same pitch. */
+    voiceDrift[who] = Math.max(-1.6, Math.min(1.6, voiceDrift[who] + rnd(-0.7, 0.7)));
+    const semis = voiceDrift[who] + rnd(-1.4, 1.4);
+    const base = (who === "cosmos" ? 285 : 470) * Math.pow(2, semis / 12);
+    const tempo = rnd(0.78, 1.32);              // whole utterance speeds up / slows down
+    const vowels = who === "cosmos" ? [780, 640, 920, 560, 860] : [1050, 900, 1280, 760, 1150];
+
+    /* Syllables are generated, not replayed: count, contour, length and
+       gaps all vary, and the same overall shape never repeats back to back.
+       Each syllable: [pitchStart, pitchEnd, dur, gapAfter] x base. */
+    function buildSyllables() {
+      const syl = [];
+      const run = (n, start, step, dropLo, dropHi, durLo, durHi, gapLo, gapHi) => {
+        let f = start;
+        for (let i = 0; i < n; i++) {
+          const last = i === n - 1;
+          syl.push([f * rnd(0.96, 1.05), f * rnd(dropLo, dropHi),
+                    rnd(durLo, durHi) * (last ? rnd(1.15, 1.6) : 1),
+                    last ? 0 : rnd(gapLo, gapHi)]);
+          f *= step * rnd(0.97, 1.03);
+        }
+      };
+      switch (kind) {
+        case "laugh": { // 2-5 descending ha's, sometimes a squeak or a double-time burst
+          const shape = irnd(0, 3);
+          if (shape === 0) run(irnd(2, 3), rnd(1.1, 1.32), rnd(0.9, 0.96), 0.66, 0.84, 0.09, 0.14, 0.02, 0.07);
+          else if (shape === 1) run(irnd(4, 5), rnd(1.05, 1.22), rnd(0.93, 0.98), 0.7, 0.86, 0.07, 0.1, 0.015, 0.045);
+          else if (shape === 2) { run(2, rnd(1.15, 1.35), 0.94, 0.68, 0.82, 0.09, 0.12, 0.1, 0.2);
+                                  run(irnd(2, 3), rnd(1.0, 1.18), 0.92, 0.66, 0.8, 0.08, 0.12, 0.02, 0.06); }
+          else { run(irnd(3, 4), rnd(1.02, 1.2), rnd(0.95, 1.02), 0.72, 0.88, 0.08, 0.12, 0.02, 0.06);
+                 syl.push([rnd(1.35, 1.6), rnd(0.9, 1.1), rnd(0.07, 0.11), 0]); } // squeak finish
+          return { syl, shape };
+        }
+        case "giggle":
+          run(irnd(3, 6), rnd(1.22, 1.42), rnd(0.96, 1.03), 0.78, 0.95, 0.05, 0.085, 0.015, 0.05);
+          return { syl, shape: syl.length };
+        case "ya":
+          run(irnd(2, 4), rnd(0.88, 1.0), rnd(1.04, 1.12), 1.18, 1.45, 0.08, 0.13, 0.02, 0.07);
+          return { syl, shape: syl.length };
+        case "no":
+          run(irnd(2, 4), rnd(1.02, 1.16), rnd(0.92, 0.98), 0.68, 0.86, 0.1, 0.16, 0.02, 0.08);
+          return { syl, shape: syl.length };
+        case "ah":
+          run(irnd(1, 3), rnd(0.9, 1.05), rnd(1.0, 1.08), 1.3, 1.6, 0.1, 0.17, 0.03, 0.09);
+          return { syl, shape: syl.length };
+        case "cheer":
+          run(irnd(2, 3), rnd(0.92, 1.05), rnd(1.08, 1.16), 1.25, 1.55, 0.11, 0.18, 0.02, 0.07);
+          return { syl, shape: syl.length };
+        case "wah":
+          syl.push([rnd(1.15, 1.38), rnd(0.48, 0.62), rnd(0.28, 0.45), 0]);
+          if (Math.random() < 0.35) syl.push([rnd(0.62, 0.78), rnd(0.5, 0.62), rnd(0.14, 0.22), 0]);
+          return { syl, shape: syl.length };
+        case "ooh":
+          run(irnd(1, 2), rnd(0.8, 0.92), rnd(1.02, 1.1), 1.05, 1.28, 0.16, 0.28, 0.04, 0.1);
+          return { syl, shape: syl.length };
+        default: // heh: one or two dry chuckles
+          run(irnd(1, 2), rnd(0.85, 1.0), 0.94, 0.66, 0.82, 0.1, 0.17, 0.03, 0.08);
+          return { syl, shape: syl.length };
+      }
+    }
+    let built = buildSyllables();
+    const shapeKey = who + ":" + kind;
+    if (built.shape === voicePrevShape[shapeKey]) built = buildSyllables(); // reroll repeats
+    voicePrevShape[shapeKey] = built.shape;
+
+    let t = ctx.currentTime + rnd(0.005, 0.05);
+    /* Occasional breath / snort before a laugh. */
+    if ((kind === "laugh" || kind === "giggle") && Math.random() < 0.3) {
+      const n = Math.floor(ctx.sampleRate * rnd(0.05, 0.11));
+      const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass";
+      bp.frequency.value = pick(vowels) * rnd(0.8, 1.3); bp.Q.value = rnd(0.8, 2.2);
+      const g = ctx.createGain(); g.gain.value = rnd(0.02, 0.05);
+      src.connect(bp).connect(g).connect(ctx.destination);
+      trackSource(src); src.start(t);
+      t += n / ctx.sampleRate + rnd(0.01, 0.05);
+    }
+    built.syl.forEach(([f0, f1, dur0, gap0], i) => {
+      const dur = dur0 / tempo, gap = gap0 / tempo;
       const o = ctx.createOscillator(), g = ctx.createGain(), bp = ctx.createBiquadFilter();
-      o.type = "sawtooth";
-      o.frequency.setValueAtTime(base * f0, t);
-      o.frequency.exponentialRampToValueAtTime(Math.max(60, base * f1), t + dur);
-      bp.type = "bandpass";
-      bp.frequency.value = who === "cosmos" ? 780 : 1050;
-      bp.Q.value = 1.1;
+      o.type = kind === "ooh" ? "triangle" : (Math.random() < 0.18 ? "square" : "sawtooth");
+      o.detune.value = rnd(-35, 35);
+      const p0 = Math.max(60, base * f0), p1 = Math.max(60, base * f1);
+      o.frequency.setValueAtTime(p0 * rnd(0.92, 1.0), t);           // scoop into the syllable
+      o.frequency.exponentialRampToValueAtTime(p0, t + Math.min(0.035, dur * 0.35));
+      if (Math.random() < 0.3)                                       // overshoot, then settle
+        o.frequency.exponentialRampToValueAtTime(p1 * rnd(0.88, 1.12), t + dur * rnd(0.55, 0.8));
+      o.frequency.exponentialRampToValueAtTime(p1, t + dur);
+      if (dur > 0.16) {                                              // vibrato on held notes
+        const lfo = ctx.createOscillator(), lg = ctx.createGain();
+        lfo.frequency.value = rnd(4.5, 7.5);
+        lg.gain.setValueAtTime(0, t);
+        lg.gain.linearRampToValueAtTime(p0 * rnd(0.015, 0.04), t + dur * 0.6);
+        lfo.connect(lg).connect(o.frequency);
+        trackSource(lfo); lfo.start(t); lfo.stop(t + dur + 0.03);
+      }
+      bp.type = "bandpass";                                          // vowel colour shifts per syllable
+      bp.frequency.setValueAtTime(pick(vowels) * rnd(0.85, 1.2), t);
+      bp.frequency.exponentialRampToValueAtTime(pick(vowels) * rnd(0.85, 1.2), t + dur);
+      bp.Q.value = rnd(0.7, 1.9);
+      const peak = rnd(0.05, 0.09) * (i === 0 ? rnd(0.9, 1.15) : 1);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.075, t + 0.025);
+      g.gain.exponentialRampToValueAtTime(peak, t + rnd(0.012, 0.04));
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       o.connect(bp).connect(g).connect(ctx.destination);
       trackSource(o);
@@ -1168,7 +1459,6 @@ function startEpisode(levelId) {
 }
 function launchLevel(levelId) {
   currentLevel = levelId;
-  winReported = false;
   const lv = LEVELS[levelId - 1];
   $("#gameObjective").innerHTML = "" + lv.objective;
   $("#winMount").innerHTML = "";
@@ -1199,38 +1489,105 @@ function celebrate(container) {
     setTimeout(() => b.remove(), 3800);
   }
 }
-let winReported = false;
+/* Coin purse shown in the HUD: you start each game with a purse of
+   START_COINS, and winning a round pays ROUND_COINS[round] + 5 per
+   star (the same amounts Progression awards as FP coins). */
+const START_COINS = 100;
+const ROUND_COINS = [40, 50, 60];
+function roundCoinReward(roundIdx, stars) {
+  return (ROUND_COINS[roundIdx] || 40) + 5 * (stars || 0);
+}
+/* Coins burst from the stage, fly into the counter, and the counter
+   counts up to the new purse total with a +N pop. */
+function awardCoins(amount) {
+  const counter = $("#coinCounter"), val = $("#coinVal");
+  if (!counter || !val || !l1 || amount <= 0) return;
+  const from = l1.coins;
+  l1.coins += amount;
+  const to = l1.coins;
+  const cRect = counter.getBoundingClientRect();
+  const plus = document.createElement("span");
+  plus.className = "coin-plus";
+  plus.textContent = "+" + amount + " coins";
+  plus.style.left = (cRect.left + cRect.width / 2) + "px";
+  plus.style.top = (cRect.top - 6) + "px";
+  document.body.appendChild(plus);
+  setTimeout(() => plus.remove(), 1450);
+  const finish = () => {
+    if (!val.isConnected) return;
+    val.textContent = to;
+    counter.setAttribute("aria-label", "Coins: " + to);
+    counter.classList.remove("pop");
+    void counter.offsetWidth;
+    counter.classList.add("pop");
+  };
+  if (REDUCED_MOTION || !document.body.animate) { finish(); return; }
+  const stage = $("#duelStage");
+  const sRect = stage ? stage.getBoundingClientRect() : cRect;
+  const ox = sRect.left + sRect.width / 2, oy = sRect.top + sRect.height * 0.42;
+  const tx = cRect.left + 16, ty = cRect.top + cRect.height / 2;
+  const count = Math.min(12, Math.max(7, Math.round(amount / 5)));
+  for (let i = 0; i < count; i++) {
+    const coin = document.createElement("span");
+    coin.className = "coin-fly";
+    coin.textContent = "★";
+    coin.setAttribute("aria-hidden", "true");
+    coin.style.left = ox + "px";
+    coin.style.top = oy + "px";
+    document.body.appendChild(coin);
+    const burstX = (Math.random() - 0.5) * 190;
+    const burstY = -40 - Math.random() * 110;
+    const anim = coin.animate([
+      { transform: "translate(0,0) scale(.4) rotate(0deg)", opacity: 0 },
+      { transform: `translate(${burstX}px,${burstY}px) scale(1.15) rotate(${(Math.random() - 0.5) * 260}deg)`, opacity: 1, offset: 0.38 },
+      { transform: `translate(${tx - ox}px,${ty - oy}px) scale(.5) rotate(360deg)`, opacity: 0.95 },
+    ], { duration: 780, delay: i * 55, easing: "cubic-bezier(.22,.9,.32,1)", fill: "forwards" });
+    anim.onfinish = () => coin.remove();
+    setTimeout(() => coin.remove(), 2200);
+  }
+  [988, 1175, 1319, 1568].forEach((f, i) => beep(f, 0.1, "triangle", null, 0.45 + i * 0.13));
+  /* count up as the coins land */
+  const startAt = performance.now() + 480, dur = 680;
+  const tick = now => {
+    if (!val.isConnected) return;
+    const p = Math.min(1, Math.max(0, (now - startAt) / dur));
+    const eased = 1 - Math.pow(1 - p, 3);
+    val.textContent = Math.round(from + (to - from) * eased);
+    if (p < 1) requestAnimationFrame(tick);
+    else finish();
+  };
+  requestAnimationFrame(tick);
+}
+/* Free Play in Progression: report each ROUND win so FP coins are
+   counted per round (40 / 50 / 60 base + 5 per star, repeats today half, daily cap,
+   all applied by the parent), not only at level end. One message
+   with a unique id per round win, queued same-origin for new-tab
+   play AND sent once via postMessage for overlay play; parent
+   dedupes by id, so each round counts exactly once either way.
+   This hook lives in the game source so every sync carries it;
+   do not add a second copy when embedding. Standalone play has
+   no same-origin parent listener and is unaffected. */
+function reportRoundWin(roundNumber, stars) {
+  try {
+    var winMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10),
+      type: "fizz-academy-win", game: "fizz-academy", level: 1,
+      round: roundNumber, stars: stars,
+      score: (typeof l1 !== "undefined" && l1) ? l1.score : 0 };
+    try {
+      var q = JSON.parse(localStorage.getItem("progression-fp-pending-wins") || "[]");
+      if (!Array.isArray(q)) q = [];
+      q.push(winMsg);
+      localStorage.setItem("progression-fp-pending-wins", JSON.stringify(q.slice(-20)));
+    } catch (e) {}
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(winMsg, window.location.origin);
+    }
+  } catch (e) { /* coin reporting is best-effort */ }
+}
 function levelComplete(levelId, stars, headline, detail) {
   stopMusic();
   progress.done[levelId - 1] = true;
   progress.stars[levelId - 1] = Math.max(progress.stars[levelId - 1], stars);
-  /* Free Play in Progression: report the win so FP coins are counted
-     (50 + 10 per star, repeat wins today half, daily cap, all applied
-     by the parent). This hook lives in the game source so every sync
-     carries it; do not add a second copy when embedding. Standalone
-     play has no same-origin parent listener and is unaffected.
-     winReported guards against double-counting one win. */
-  if (!winReported) {
-    winReported = true;
-    try {
-      if (window.parent && window.parent !== window) {
-      /* Embedded-copy addition (Progression sync): one win message with
-         a unique id, queued same-origin for new-tab play AND sent once
-         via postMessage for overlay play; parent dedupes by id, so the
-         win counts exactly once either way. */
-      var winMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10),
-        type: "fizz-academy-win", game: "fizz-academy", level: levelId,
-        stars: stars, score: (typeof l1 !== "undefined" && l1) ? l1.score : stars * 100 };
-      try {
-        var q = JSON.parse(localStorage.getItem("progression-fp-pending-wins") || "[]");
-        if (!Array.isArray(q)) q = [];
-        q.push(winMsg);
-        localStorage.setItem("progression-fp-pending-wins", JSON.stringify(q.slice(-20)));
-      } catch (e) {}
-        window.parent.postMessage(winMsg, window.location.origin);
-      }
-    } catch (e) { /* coin reporting is best-effort */ }
-  }
   sfx.win();
   $("#winMount").innerHTML = `
     <div class="win-card" id="winCard">
@@ -1889,7 +2246,7 @@ function addPressure(delta) {
 function meltdown() {
   if (!l1 || l1.roundDone || l1.inputLock) return;
   l1.inputLock = true;
-  l1.meltdowns++;
+  l1.meltdowns++; l1.roundMeltdowns++;
   l1.combo = 0; l1.perfectStreak = 0;
   addScore(-75);
   updateCombo(false);
@@ -2009,9 +2366,9 @@ function tickDuel(dt, now) {
 function initLevel1() {
   gamePaused = false; musicWasPlaying = false;
   l1 = {
-    session: (l1 ? l1.session + 1 : 1), round: 0, score: 0, roundStartScore: 0,
+    session: (l1 ? l1.session + 1 : 1), round: 0, score: 0, roundStartScore: 0, coins: START_COINS,
     combo: 0, comboTimer: 0, bestCombo: 0, perfectBrews: 0, perfectStreak: 0,
-    specials: [], meltdowns: 0, mistakes: 0, totalBrews: 0,
+    specials: [], meltdowns: 0, mistakes: 0, roundMeltdowns: 0, roundMistakes: 0, totalBrews: 0,
     brews: 0, cosmosBrews: 0, cosmosProgress: 0, stun: 0, wasStunned: false,
     pressure: 28, recipe: null, stepIdx: 0, tapsDone: 0,
     brewsSinceMystery: 0, mysteryCount: 0, lastMysteryName: "", taughtMultiTap: false,
@@ -2070,6 +2427,7 @@ function initLevel1() {
       </div>
       <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
       <div class="recipe-side">
+        <span class="coin-counter" id="coinCounter" role="status" aria-label="Coins: 100"><span class="coin-disc" aria-hidden="true">★</span><span id="coinVal">100</span></span>
         <span class="score-chip" id="scoreVal">★ 0</span>
         <button type="button" class="btn small" id="restartRoundBtn" aria-label="Restart round">↻</button>
       </div>
@@ -2078,7 +2436,8 @@ function initLevel1() {
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
     <p class="battle-help">Tap each ingredient <b>×2</b> in recipe order (thick pours <b>×3</b>, watch the pips), fast, pressure never stops.
       Every few brews a <b>❓ ? PHASE</b> pops surprise add-ins onto the shelf: read the clue, build it right, reveal a Dirty Soda… or stranger.
-      Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Keys 1 to 9 work too.</p>`;
+      Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Keys 1 to 9 work too.
+      <b>Win a round to earn coins</b> into your purse.</p>`;
   initStage($("#stageCanvas"));
   buildStageTanks(4);
   const finnFace = $("#face-finn"), cosmosFace = $("#face-cosmos");
@@ -2116,6 +2475,7 @@ function startL1Round(roundIdx) {
   l1.tapsDone = 0; l1.brewsSinceMystery = 0;
   l1.pressure = r.startPressure;
   l1.roundDone = false; l1.inputLock = false;
+  l1.roundMeltdowns = 0; l1.roundMistakes = 0;
   l1.warned = {};
   l1.queue = shuffled(r.recipes);
   l1.banterAt = Date.now() + 10000;
@@ -2317,7 +2677,7 @@ function fizzFrenzy() {
 }
 function wrongPick(id, btn) {
   l1.inputLock = true;
-  l1.mistakes++;
+  l1.mistakes++; l1.roundMistakes++;
   l1.recipePerfect = false;
   l1.perfectStreak = 0;
   const lostCombo = l1.combo;
@@ -2409,6 +2769,11 @@ function showOverlay(html) {
 }
 function roundWon() {
   l1.roundDone = true;
+  const roundStars = l1.roundMeltdowns === 0 && l1.roundMistakes <= 1 ? 3
+    : l1.roundMeltdowns <= 1 && l1.roundMistakes <= 3 ? 2 : 1;
+  reportRoundWin(l1.round + 1, roundStars);
+  const coinsEarned = roundCoinReward(l1.round, roundStars);
+  awardCoins(coinsEarned);
   const bonus = 150 + Math.round(100 - l1.pressure);
   addScore(bonus);
   explodeFX("gold", l1.round === 2 ? "CORE SAVED!" : "ROUND WON!", true);
@@ -2419,8 +2784,8 @@ function roundWon() {
   if (l1.round < L1_ROUNDS.length - 1) {
     later(() => {
       showOverlay(`
-        <h3>★ Round ${l1.round + 1} won!</h3>
-        <p>+${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
+        <h3>★ Round ${l1.round + 1} won! ${"★".repeat(roundStars)}${"☆".repeat(3 - roundStars)}</h3>
+        <p>+${coinsEarned} coins · +${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
         ${l1.specials.length ? "<br>Specials: " + l1.specials.join(" · ") : ""}<br>
         Cosmos is already shaking the next core…</p>
         <button type="button" class="btn primary" id="nextRoundBtn">Next round, faster! →</button>`);
@@ -2429,7 +2794,7 @@ function roundWon() {
   } else {
     later(() => {
       $("#gameMsg").classList.remove("hidden");
-      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> Final score <b>${l1.score}</b> · ` +
+      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> +${coinsEarned} coins (purse <b>${l1.coins}</b>) · Final score <b>${l1.score}</b> · ` +
         `best combo <b>${l1.bestCombo}</b> · ${l1.perfectBrews} perfect brews` +
         (l1.specials.length ? ` · specials: <b>${l1.specials.join(", ")}</b>` : "") +
         (l1.meltdowns ? ` · survived ${l1.meltdowns} meltdown${l1.meltdowns === 1 ? "" : "s"}` : " · zero meltdowns") + ".");
