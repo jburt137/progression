@@ -170,7 +170,7 @@ assert(html.includes('Congrats! You reached Level ') && html.includes('id=\'davy
   html.includes('data-davy-level-up-close') && html.includes('function playDavyLevelUpDing') &&
   html.includes('window.playDavyLevelUpDing=playDavyLevelUpDing') &&
   html.includes('var davyLevelBefore=currentDavyLevel') &&
-  (html.match(/maybeCelebrateDavyLevelUp\(davyLevelBefore\)/g)||[]).length===4,
+  (html.match(/maybeCelebrateDavyLevelUp\(davyLevelBefore\)/g)||[]).length===5,
   'level-up ding + confetti + congrats, armed only by completion changes in the list');
 assert(['anim-hop','anim-swing','anim-spin','anim-wiggle','anim-boop'].every(a=>html.includes('data-mascot-anim="'+a+'"')&&html.includes('.'+a+' .sk-img')), 'all five Davy animations apply to whichever version is picked (shared sk-img classes)');
 assert((html.match(/data-mascot-sound-anim=/g)||[]).length===15 && html.includes('id="pref-mascot-sound-random"') && html.includes('Random rotation') && html.includes('mascotSounds') && html.includes('mascotSoundRandom') && html.includes('chooseSound'), 'three checkbox sounds per animation plus random rotation option');
@@ -334,7 +334,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
       html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
-      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,DAVY_VERSIONS,DAVY_THEMES,davyThemeFor,davyArtHtml,davySpritePos,davyCostumeButtonsHtml,davyTitle,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,davyPlayableItemCount,davyGamesUnlocked,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
+      ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,DAVY_VERSIONS,DAVY_THEMES,davyThemeFor,davyArtHtml,davySpritePos,davyCostumeButtonsHtml,davyTitle,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,davyPlayableItemCount,davyGamesUnlocked,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,fpCoinsBalance,fpAwardCoins,mergeFpCoins,fpCoinsHtml,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
     h.els = els;
@@ -1577,8 +1577,7 @@ for (const label of ['What is this app?', 'function whatIsAppAtTop(pctValue,view
     body.includes('<summary class="sechead">') && body.includes('What is this app?</h2>'),
     'what-is-app description expands on click (details/summary)');
   for (const phrase of ['What counts as a completion?', 'Watched it, read it, listened to it, played it, visited it, finished it',
-                        'Future ideas:', 'memorized it, learned to play it (and on which instrument)',
-                        'other completion types proposed by the user community', 'No account needed'])
+                        'No account needed'])
     assert(body.includes(phrase), `what-is-app summary covers: ${phrase}`);
   assert(!body.includes('<ul>') && body.length < 1200,
     'what-is-app summary stays short (no verbose bullet list)');
@@ -2129,4 +2128,197 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   assert(html.includes('payload={v:2,progress:progress,meta:meta') &&
          html.includes("meta=(obj.meta&&typeof obj.meta==='object'"),
     'export/import carry the shared meta store including sub-items');
+  // Profile/Davy/section headers use primary text color (white in
+  // dark, dark in light), never link blue; links keep steel.
+  assert(html.includes('.profile-subtile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-width:0;color:var(--text)}') &&
+         html.includes('.profile-subtile-head h3 .ms{color:inherit}') &&
+         html.includes('details.davy-section>summary.davy-section-head{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;font-weight:800;min-width:0;color:var(--text)}') &&
+         html.includes('.sechead .ms,details.setsec>summary .ms{font-size:20px;color:inherit}') &&
+         html.includes('a{color:var(--steel)}'),
+    'subtile/section header text and icons match primary text, links stay blue');
+
+  // Series branches (Mandalorian feedback): grouped season entries render
+  // under one series header with a parent checkbox; seasons nested and
+  // visible by default like every grouped show, tap name to collapse;
+  // parent is not an entry so counts are unchanged.
+  assert(html.includes('function entryGroup(e)') && html.includes('function seriesGroupHeadHtml(u,dim,group,filtered)') &&
+         html.includes('data-group-all=') && html.includes('data-group-toggle=') &&
+         html.includes('aria-expanded=') && html.includes("data-indeterminate=\"1\""),
+    'series branch header with parent checkbox, toggle, indeterminate');
+  assert(html.includes("(grp&&!grpOpen?' hidden':'')") && html.includes("(grp2&&!grpOpen2?' hidden':'')") &&
+         html.includes('var open=!closedSeriesGroups[gk]') &&
+         html.includes('closedSeriesGroups[gk]=1'),
+    'seasons nested visible by default, tap name collapses');
+  assert(!html.includes('times-pill') && !html.includes('Times Complete') &&
+         !html.includes('data-field="times"') && !html.includes('subItemTimesPill'),
+    'no times-clicked count display anywhere (internal meta kept)');
+  assert(html.includes("ev.target.closest('input[type=checkbox][data-group-all]')") &&
+         html.includes('entryGroup(e)===gname') && html.includes('stampDone(k,was)'),
+    'parent checkbox checks/unchecks all seasons with date stamping');
+  // Grouping logic itself: explicit group field and Title Season N pattern.
+  const gStart = html.indexOf('var closedSeriesGroups={};');
+  const gEnd = html.indexOf('function renderDimContent');
+  const { entryGroup, entrySublabel } = new Function(
+    html.slice(gStart, gEnd) + '; return {entryGroup, entrySublabel};')();
+  assert.equal(entryGroup({title:'The Mandalorian Season 2', group:'The Mandalorian'}), 'The Mandalorian');
+  assert.equal(entryGroup({title:'Attack on Titan Season 3'}), 'Attack on Titan', 'Season N pattern groups');
+  assert.equal(entryGroup({title:'Doctor Who Season 1 (2024)'}), 'Doctor Who', 'Season N with year groups');
+  assert.equal(entryGroup({title:'Star Wars Rebels'}), '', 'single-entry show ungrouped');
+  assert.equal(entrySublabel({title:'The Mandalorian Season 2', group:'The Mandalorian', sublabel:'Season 2'}), 'Season 2');
+  assert.equal(entrySublabel({title:'Attack on Titan Season 3'}), 'Season 3');
+  // Data: Mandalorian seasons grouped, Rebels single entry.
+  const swTv = JSON.parse(readFileSync(new URL('../data/star-wars/tv.json', import.meta.url), 'utf8'));
+  const mando = swTv.entries.filter(e => e.group === 'The Mandalorian');
+  assert.equal(mando.length, 3, 'three Mandalorian season entries grouped');
+  assert.equal(swTv.entries.filter(e => e.title === 'Star Wars Rebels').length, 1, 'Rebels one entry');
+
+  // Free Play Games: under Progression scores, gold coin balance in section header, none on game card.
+  assert(html.includes('function gamesScoresHtml') &&
+         html.includes('Free Play Games') && !html.includes('Games &amp; Scores') &&
+         html.includes('No lists needed. Winning earns FP coins.') &&
+         html.includes('data-free-play-open') &&
+         html.includes('Bubble Rivals &amp; Soda Alchemy') &&
+         html.includes("free-play/fizz-academy/index.html") &&
+         !html.includes('<p>Soda alchemy</p>') &&
+         html.includes('Win a level: 50 FP + 10 per star. Daily cap 300 FP.') &&
+         html.includes('fpBalanceHtml(p,\'fp-balance-head\')') &&
+         html.includes('.fp-coin{') && html.includes('#f2c14e'),
+    'Free Play Games header gold coin balance, Bubble Rivals title');
+  assert(html.includes('text-overflow:ellipsis') && html.includes('.btn-label{display:none}'),
+    'overlay header truncates title, icon-only buttons on phone');
+  assert(!/coming soon|future ideas|more games|future games/i.test(html),
+    'no references to games not made yet in UI copy');
+  {
+    const fizz = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
+    assert(!/future levels|pressure panic|constellation bottles|backstage escape|valve duet|rhythm fizz|supporting cast \(future\)|costume unlocks/i.test(fizz),
+      'embedded Fizz Academy has no unmade-game references');
+  }
+  assert(html.indexOf("data-profile-subtile=\"scores\"") > 0 &&
+         html.indexOf('gamesScoresHtml(typeof prefs') > html.indexOf("data-profile-subtile=\"scores\"") &&
+         html.indexOf('gamesScoresHtml(typeof prefs') < html.indexOf("subtileShown('categories')"),
+    'Free Play Games sits under Progression scores, before Category subscores');
+  assert(html.includes('Open in new tab') && html.includes('fp-frame-fallback'),
+    'game overlay has open-in-new-tab fallback if iframe fails');
+  {
+    const mw = readFileSync(new URL('../functions/_middleware.js', import.meta.url), 'utf8');
+    assert(mw.includes("url.pathname.startsWith('/free-play/') ? 'SAMEORIGIN' : 'DENY'"),
+      'middleware frames /free-play/ same-origin, DENY elsewhere');
+    const hdrs = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
+    assert(hdrs.includes('/free-play/*') && hdrs.includes('X-Frame-Options: SAMEORIGIN'),
+      '_headers same-origin exception for /free-play/*');
+  }
+  assert(html.includes("ev.origin!==window.location.origin") &&
+         html.includes("d.type!=='fizz-academy-win'"),
+    'win postMessage accepted same-origin only');
+  assert(html.includes('data-free-play-close') && html.includes("ov.hidden=true"),
+    'Free Play Games overlay close button');
+  // Exiting the game must stop it: close unloads + removes the iframe,
+  // reopen creates a fresh frame. Hiding alone left music/game running.
+  assert(html.includes('function freePlayStopFrame') &&
+         html.includes("fr.src='about:blank'") &&
+         html.includes('fr.remove()') &&
+         html.includes("doc.querySelectorAll('audio,video')") &&
+         html.includes('media[i].pause()') &&
+         html.includes("document.createElement('iframe')"),
+    'close pauses media, blanks src, removes iframe; open recreates it');
+  {
+    const segStart = html.indexOf('var freePlayLoadTimer');
+    const segEnd = html.indexOf("if(typeof document!=='undefined'&&document.addEventListener)", segStart);
+    assert(segStart > 0 && segEnd > segStart, 'free play open/close segment found');
+    let frame = null, paused = 0, focusSel = '';
+    const closeBtn = { focus() {} };
+    const overlay = { hidden: true, querySelector: () => closeBtn,
+      appendChild(el) { frame = el; el.parentNode = overlay; } };
+    const fallback = { hidden: true };
+    function makeFrame() {
+      return { id: '', title: '', attrs: {}, parentNode: null, onload: null,
+        contentDocument: { querySelectorAll: () => [{ pause() { paused++; } }] },
+        setAttribute(k, v) { this.attrs[k] = v; if (k === 'src') this.src = v; },
+        getAttribute(k) { return this.attrs[k] || null; },
+        removeAttribute(k) { delete this.attrs[k]; },
+        remove() { if (frame === this) frame = null; this.parentNode = null; } };
+    }
+    frame = makeFrame(); frame.parentNode = overlay;
+    const fakeDoc = {
+      getElementById(id) {
+        if (id === 'free-play-overlay') return overlay;
+        if (id === 'free-play-frame') return frame;
+        if (id === 'fp-frame-fallback') return fallback;
+        return null;
+      },
+      createElement(tag) { assert.equal(tag, 'iframe'); return makeFrame(); }
+    };
+    const h = new Function('document', 'renderFreePlay', 'gameFocusReturn', 'setTimeout', 'clearTimeout',
+      html.slice(segStart, segEnd) + ';return {freePlayOpen, freePlayClose};')(
+      fakeDoc, () => {}, sel => { focusSel = sel; }, () => 1, () => {});
+    const firstFrame = frame;
+    h.freePlayOpen();
+    assert.equal(overlay.hidden, false, 'overlay opens');
+    assert.equal(frame.attrs.src, 'free-play/fizz-academy/index.html', 'game loads on open');
+    h.freePlayClose();
+    assert.equal(overlay.hidden, true, 'overlay hides on close');
+    assert.equal(paused, 1, 'game media paused on close');
+    assert.equal(firstFrame.src, 'about:blank', 'iframe src blanked on close');
+    assert.equal(frame, null, 'iframe node removed on close, game stopped');
+    assert.equal(focusSel, '[data-free-play-open]', 'focus returns to Play');
+    h.freePlayOpen();
+    assert(frame && frame !== firstFrame, 'reopen creates a fresh iframe');
+    assert.equal(frame.attrs.src, 'free-play/fizz-academy/index.html', 'reopen loads game fresh');
+    h.freePlayClose();
+    assert.equal(frame, null, 'second close removes frame again');
+  }
+  {
+    const fpStart = html.indexOf('var FP_DAILY_CAP');
+    const fpEnd = html.indexOf('function davyBattleSpriteHtml', fpStart);
+    assert(fpStart > 0 && fpEnd > fpStart, 'FP coin helpers found');
+    const h = new Function(html.slice(fpStart, fpEnd) + ';return {fpCoinsBalance,fpAwardCoins,fpAwardWinOnce,mergeFpCoins,fpCoinsHtml,fpBalanceHtml,gamesScoresHtml};')();
+    const fp = {};
+    let r = h.fpAwardCoins(fp, 1, 3, '2026-12-31');
+    assert.equal(r.awarded, 80, 'level win 50 + 3 stars x10');
+    assert.equal(fp.fpCoins, 80, 'balance stored in prefs');
+    r = h.fpAwardCoins(fp, 1, 3, '2026-12-31');
+    assert.equal(r.awarded, 40, 'same level same day repeat pays half');
+    assert.equal(r.repeat, true, 'repeat flagged');
+    r = h.fpAwardCoins(fp, 2, 3, '2026-12-31');
+    assert.equal(r.awarded, 80, 'different level pays full');
+    r = h.fpAwardCoins(fp, 3, 3, '2026-12-31');
+    assert.equal(r.awarded, 80, 'third level pays full');
+    r = h.fpAwardCoins(fp, 3, 3, '2026-12-31');
+    assert.equal(r.awarded, 20, 'daily cap 300 trims award');
+    assert.equal(r.capped, true, 'capped flagged');
+    assert.equal(fp.fpCoins, 300, 'balance at daily cap total');
+    r = h.fpAwardCoins(fp, 1, 0, '2027-01-01');
+    assert.equal(r.awarded, 50, 'new day pays again');
+    const merged = h.mergeFpCoins(fp, {fpCoins: 120, fpEarned: [{date:'2026-12-31',game:'fizz-academy',level:1,stars:3,coins:80}]});
+    assert.equal(merged.fpCoins, 350, 'sync merge keeps max balance, never lowers');
+    assert(merged.fpEarned.length >= fp.fpEarned.length, 'sync merge unions earned log');
+    assert.equal(h.fpCoinsBalance({fpCoins:-5}), 0, 'bad balance floors at zero');
+    assert(h.fpCoinsHtml({fpCoins:1234}).includes('fp-coin') && h.fpCoinsHtml({fpCoins:1234}).includes('FP coins: 1,234'), 'profile summary gold coin FP balance');
+    {
+      const gs = h.gamesScoresHtml({fpCoins: 80});
+      const head = gs.slice(0, gs.indexOf('</summary>'));
+      const card = gs.slice(gs.indexOf('free-play-card'));
+      assert(head.includes('fp-coin') && head.includes('FP coins: 80'), 'Free Play Games header shows gold coin balance');
+      assert(!card.includes('fp-coin') && !card.includes('FP coins:'), 'game card tile shows no coins');
+    }
+    assert(html.includes('id="fp-balance-overlay"') && html.slice(html.indexOf('free-play-bar'), html.indexOf('fp-balance-overlay')).includes('fp-coin'),
+      'overlay bar gold coin icon beside FP balance');
+    // Win-event dedupe: postMessage + localStorage queue share one id.
+    const fp2 = {};
+    const win = {id:'w1', type:'fizz-academy-win', level:1, stars:3};
+    assert.equal(h.fpAwardWinOnce(fp2, win, '2026-12-31').awarded, 80, 'win event awards once');
+    assert.equal(h.fpAwardWinOnce(fp2, win, '2026-12-31'), null, 'same win id not double-counted');
+    assert.equal(fp2.fpCoins, 80, 'balance unchanged after duplicate win event');
+    assert.equal(h.fpAwardWinOnce(fp2, {id:'w2', level:1, stars:3}, '2026-12-31').awarded, 40, 'new win id same level pays repeat half');
+  }
+  assert(html.includes('prefs.fpCoins=0;prefs.fpEarned=[]'), 'reset clears FP coins');
+  assert(html.includes('mergeFpCoins(_localFp,d.prefs)'), 'private sync merges FP coins');
+  assert(html.includes('progression-fp-pending-wins') && html.includes('fpDrainPendingWins') &&
+         html.includes("ev.key===FP_PENDING_KEY"),
+    'new-tab wins queue in localStorage and drain into FP coins');
+  {
+    const fizz2 = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
+    assert(fizz2.includes('progression-fp-pending-wins') && fizz2.includes('postMessage(winMsg'),
+      'embedded game queues win and postMessages with shared id');
+  }
 }

@@ -1,0 +1,5 @@
+# Games & Scores: Fizz Academy is framed same-origin by the app overlay.
+# The Functions middleware sets the same exception; this covers static
+# serving paths that bypass it. Everything else keeps DENY via middleware.
+/free-play/*
+  X-Frame-Options: SAMEORIGIN
