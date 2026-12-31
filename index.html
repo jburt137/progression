@@ -423,6 +423,7 @@ details.profile-subtile>summary .secchev{font-family:'Material Symbols Rounded';
 details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 /* Onboarding tile: below Current Profile for users under 5% overall. */
 .free-play{margin:16px 0}
+.fp-frame-fallback{margin:0;padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--border)}
 .free-play-card{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .free-play-card img{width:112px;height:84px;object-fit:cover;border-radius:12px;flex:none}
 .free-play-main{flex:1;min-width:min(100%,220px)}
@@ -1248,22 +1249,9 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="profilecard"></div>
   <div id="onboarding-tile" hidden></div>
 
-  <details class="dim free-play" id="free-play" aria-label="Free Play" open>
-    <summary class="sechead"><h2><span class="ms" aria-hidden="true">sports_esports</span> Free Play</h2><span class="fp-balance" id="fp-balance">FP coins: 0</span><span class="secchev" aria-hidden="true">chevron_right</span></summary>
-    <p class="muted">Games anyone can play. No lists needed. Winning earns FP coins.</p>
-    <div class="free-play-card">
-      <img src="free-play/fizz-academy/assets/key-visual.webp" alt="Finnegan the Fizzman and teen Doctor Cosmos at the Soda Academy" loading="lazy">
-      <div class="free-play-main">
-        <h3>Fizz Academy: Bubble Rivals</h3>
-        <p>Finnegan the Fizzman vs teen Doctor Cosmos. Alchemy duel, escape room, and pipe puzzles in a manga story.</p>
-        <p class="muted">Win a level: 50 FP + 10 per star. Daily cap 300 FP.</p>
-        <p><button class="btn" type="button" data-free-play-open><span class="ms" aria-hidden="true">play_arrow</span> Play Fizz Academy</button></p>
-        <p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>
-      </div>
-    </div>
-  </details>
   <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Fizz Academy game">
-    <div class="free-play-bar"><strong>Fizz Academy: Bubble Rivals</strong><span class="fp-balance" id="fp-balance-overlay">FP coins: 0</span><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span> Close</button></div>
+    <div class="free-play-bar"><strong>Fizz Academy: Bubble Rivals</strong><span class="fp-balance" id="fp-balance-overlay">FP coins: 0</span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">open_in_new</span> Open in new tab</a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span> Close</button></div>
+    <p class="fp-frame-fallback" id="fp-frame-fallback" hidden>Game did not load here. <a href="free-play/fizz-academy/index.html" target="_blank" rel="noopener">Open Fizz Academy in a new tab</a> to play.</p>
     <iframe id="free-play-frame" title="Fizz Academy: Bubble Rivals" allow="autoplay"></iframe>
   </div>
 
@@ -2411,9 +2399,9 @@ function battleTeamHtml(team){
     +'<div class="davy-team-grid">'+cards+'</div></div>';
 }
 
-/* ---- Free Play FP coins ----
+/* ---- Games & Scores FP coins ----
    Balance + earned log live in prefs (private-synced, per account).
-   Coins are for Free Play only; they never change progress or XP. */
+   Coins are for games only; they never change progress or XP. */
 var FP_DAILY_CAP=300;
 function fpCoinsBalance(p){var n=p?Number(p.fpCoins):0;return isFinite(n)&&n>0?Math.floor(n):0}
 function fpNormalizeEarned(log){
@@ -2451,6 +2439,22 @@ function mergeFpCoins(localPrefs,remotePrefs){
 }
 function fpCoinsHtml(p){
   return '<p class="fp-balance">FP coins: '+fpCoinsBalance(p).toLocaleString()+'</p>';
+}
+
+function gamesScoresHtml(p){
+  return '<details class="profile-subtile games-scores" id="free-play" aria-label="Games &amp; Scores">'
+    +'<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">sports_esports</span> Games &amp; Scores</h3>'
+    +'<span class="fp-balance" id="fp-balance">FP coins: '+fpCoinsBalance(p).toLocaleString()+'</span>'
+    +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
+    +'<p class="muted">No lists needed. Winning earns FP coins.</p>'
+    +'<div class="free-play-card">'
+    +'<img src="free-play/fizz-academy/assets/key-visual.webp" alt="Finnegan the Fizzman and teen Doctor Cosmos at the Soda Academy" loading="lazy">'
+    +'<div class="free-play-main"><h3>Fizz Academy: Bubble Rivals</h3>'
+    +'<p>Soda alchemy</p>'
+    +'<p class="muted">Win a level: 50 FP + 10 per star. Daily cap 300 FP.</p>'
+    +'<p><button class="btn" type="button" data-free-play-open><span class="ms" aria-hidden="true">play_arrow</span> Play Fizz Academy</button></p>'
+    +'<p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>'
+    +'</div></div></details>';
 }
 function davyBattleSpriteHtml(ch,cls,title){
   if(!ch)return '';
@@ -5083,6 +5087,7 @@ function renderProfileCard(st,badges){
     +'</div>'
     +'<div class="cardstats profile-scores" id="profile-scores" tabindex="0" aria-label="Overall and list progression scores">'+overallItem+stats+'</div>'
     +'<p class="muted profile-scroll-hint">Turn on Auto-scroll to drift through scores; the arrows pick the direction, or tap one to page when Auto-scroll is off.</p></details>':'')
+    +(viewingOther?'':gamesScoresHtml(typeof prefs!=='undefined'?prefs:null))
     +(subtileShown('categories')?'<details class="profile-subtile" data-profile-subtile="categories" aria-label="Category subscores"'+subtileOpen('categories')+'>'+subtileHead('category','Category subscores')
     +(catSubs?'<div class="profile-cat-grid" aria-label="Overall Progression subscores by included category">'+catSubs+'</div>':'<p class="muted">No categories are included in the Overall Progression score. Add some in Settings &gt; Progress, Badges &amp; Info &gt; Overall progression score.</p>')
     +'</details>':'')
@@ -5115,14 +5120,23 @@ function renderFreePlay(){
   var bal='FP coins: '+fpCoinsBalance(typeof prefs!=='undefined'?prefs:null).toLocaleString();
   ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=bal});
 }
+var freePlayLoadTimer=null;
 function freePlayOpen(){
   var ov=document.getElementById('free-play-overlay'),fr=document.getElementById('free-play-frame');
   if(!ov||!fr)return;
+  var fb=document.getElementById('fp-frame-fallback');if(fb)fb.hidden=true;
+  fr.onload=function(){if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);freePlayLoadTimer=null;var f=document.getElementById('fp-frame-fallback');if(f)f.hidden=true};
   if(!fr.getAttribute('src'))fr.setAttribute('src','free-play/fizz-academy/index.html');
   ov.hidden=false;renderFreePlay();
+  if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);
+  freePlayLoadTimer=setTimeout(function(){
+    var o=document.getElementById('free-play-overlay'),f=document.getElementById('fp-frame-fallback');
+    if(o&&!o.hidden&&f)f.hidden=false;
+  },8000);
   var c=ov.querySelector('[data-free-play-close]');if(c&&c.focus)c.focus();
 }
 function freePlayClose(){
+  if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);freePlayLoadTimer=null;
   var ov=document.getElementById('free-play-overlay');
   if(ov)ov.hidden=true;
   gameFocusReturn('[data-free-play-open]');
@@ -5148,10 +5162,10 @@ if(typeof document!=='undefined'&&document.addEventListener){
       var res=fpAwardCoins(prefs,d.level,d.stars,ds);
       if(typeof savePrefs==='function')savePrefs();
       if(window.pushPrivate)window.pushPrivate();
+      if(typeof renderProfileCard==='function')renderProfileCard();
       renderFreePlay();
       var toast=document.getElementById('fp-toast');
       if(toast)toast.textContent=res.awarded>0?('+'+res.awarded+' FP coins! Balance: '+res.balance.toLocaleString()+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString());
-      if(typeof renderProfileCard==='function')renderProfileCard();
     });
   }
 }
