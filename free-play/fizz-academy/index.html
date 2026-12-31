@@ -1109,23 +1109,25 @@
   .face-cut img{border-radius:19px}
   .face-cut .face-name{border-radius:0 0 19px 19px; padding:16px 8px 7px}
   /* One consistent P coin everywhere (top bar, boosts, flying coins,
-     finale rain): bronze-gold ring, dark center, light-gold P, bronze
-     outline, matching the uploaded coin. */
+     finale rain): solid gold/bronze all the way through — no black.
+     Bright gold face inside a beveled bronze-gold ring, with the P
+     embossed in darker bronze, like the stamped star coin. */
   .coin-disc,.coin-fly,.mini-coin,.grand-piece.coin-rain{
-    font-family:"Baloo 2"; font-weight:800; color:#ffe98a;
-    text-shadow:0 1px 0 rgba(0,0,0,.85), 0 -1px 1px rgba(255,240,170,.35);
-    /* clear bevel: light catches the gold ring at top-left, shade at
-       bottom-right, black center sunk inside the ring */
+    font-family:"Baloo 2"; font-weight:800; color:#8a5a12;
+    text-shadow:0 1px 0 rgba(255,242,190,.95), 0 -1px 1px rgba(110,66,0,.5);
+    /* clear bevel: light catches the gold ring at top-left, bronze
+       shade at bottom-right; the face is lighter gold, ringed by a
+       darker bronze groove where it meets the bevel */
     background:
-      radial-gradient(circle at 50% 50%, #14161c 0 54%, rgba(60,40,8,.6) 55% 58%, transparent 59%),
-      conic-gradient(from 215deg, #ffe9a8 0deg, #e8b34b 70deg, #b57e2e 160deg,
-        #8a5f1d 215deg, #e8b34b 300deg, #ffe9a8 360deg);
-    border:2.5px solid #6b4a12;
+      radial-gradient(circle at 38% 30%, #fff3c0 0 16%, #ffe08a 34%, #f7c65c 50%, #e0a53e 54%, #a87424 56% 58%, transparent 59%),
+      conic-gradient(from 215deg, #ffedb0 0deg, #f0bd55 70deg, #c98f36 160deg,
+        #9c6c22 215deg, #e8b34b 300deg, #ffedb0 360deg);
+    border:2.5px solid #8a5f1d;
     box-shadow:
-      inset 2px 2px 3px rgba(255,255,255,.6),
-      inset -2px -3px 4px rgba(0,0,0,.65),
-      inset 0 0 0 1px rgba(255,243,176,.35),
-      0 2px 5px rgba(0,0,0,.45);
+      inset 2px 2px 3px rgba(255,248,214,.75),
+      inset -2px -3px 4px rgba(122,74,10,.55),
+      inset 0 0 0 1px rgba(255,243,176,.45),
+      0 2px 5px rgba(74,44,0,.4);
   }
   .coin-disc{width:28px; height:28px; font-size:.95rem}
   header.nav .coin-disc{width:27px; height:27px; font-size:.92rem}
