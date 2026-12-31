@@ -95,6 +95,10 @@ border-radius:9999px;font:inherit;font-size:14px;font-weight:500;letter-spacing:
 .bar>i{display:block;height:100%;background:var(--green);width:0}
 .big{font-size:1.9rem;font-weight:700}.muted{color:var(--dim)}
 .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.filterwrap{display:inline-flex;align-items:center;gap:6px}
+.filterwrap .ms{font-size:22px;color:var(--dim)}
+.filterwrap[data-active=true] .ms{color:var(--steel);font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.filterwrap[data-active=true] select{border-color:var(--steel)}
 #signin-chip{border:0;color:var(--dim);display:inline-flex;align-items:center;justify-content:center}.topactions .btn{background:transparent;border-color:transparent;box-shadow:none;padding:0;min-width:48px;min-height:48px;width:48px;height:48px;border-radius:9999px}.topactions .btn:hover{background:color-mix(in srgb,var(--text) 8%,transparent);border-color:transparent;box-shadow:none}.topactions{display:flex;gap:4px;align-items:center;justify-content:center;flex:none}
 header.topbar{align-items:center}
 .tabs{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;align-items:center;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scrollbar-width:thin}
@@ -1150,7 +1154,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <section class="catalog-subtile" aria-label="Selected catalog">
   <div class="viewswitch" role="tablist" aria-label="Catalog view">
     <button class="btn" id="mode-items" type="button" role="tab" aria-selected="true"><span class="ms" aria-hidden="true">checklist</span> Items</button>
-    <button class="btn" id="mode-stats" type="button" role="tab" aria-selected="false"><span class="ms" aria-hidden="true">bar_chart</span> Stats</button>
+    <button class="btn iconbtn" id="mode-stats" type="button" role="tab" aria-selected="false" aria-label="Stats" title="Stats"><span class="ms" aria-hidden="true">bar_chart</span></button>
     <button class="btn iconbtn" id="share-open" type="button" aria-expanded="false" aria-controls="share-panel" aria-label="Share" title="Share"><span class="ms" aria-hidden="true">share</span></button>
     <button class="btn iconbtn" id="more-open" type="button" aria-label="More options" title="More"><span class="ms" aria-hidden="true">more_vert</span></button>
   </div>
@@ -1158,11 +1162,11 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     </section>
     <section class="catalog-subtile" aria-label="Find items">
   <div class="controls" id="controls">
-    <select id="filter" aria-label="Filter items">
+    <span class="filterwrap" id="filter-wrap" data-active="false" title="Filter"><span class="ms" aria-hidden="true">filter_alt</span><select id="filter" aria-label="Filter items" title="Filter">
       <option value="all">All</option>
       <option value="todo">Todo</option>
       <option value="done">Done</option>
-    </select>
+    </select></span>
     <input type="search" id="search" placeholder="Search…" aria-label="Search titles">
     <span class="seg" role="group" aria-label="List view"><button class="btn" id="view-simple" type="button" aria-pressed="true">Basic</button><button class="btn" id="view-advanced" type="button" aria-pressed="false">Advanced</button></span>
     <button class="btn" id="details-toggle" type="button" aria-pressed="false" title="Toggle Date 1st Complete, Date Last Complete, and Times Complete">Dates</button>
@@ -6325,6 +6329,8 @@ function render(){
   renderBadges(badges);
   var u=universes.filter(function(x){return x.id===current})[0];
   var filter=document.getElementById('filter').value;
+  var filterWrap=document.getElementById('filter-wrap');
+  if(filterWrap&&filterWrap.dataset)filterWrap.dataset.active=String(filter!=='all');
   var q=document.getElementById('search').value.trim().toLowerCase();
   var isStats=(viewMode==='stats');
   document.getElementById('controls').hidden=isStats;
