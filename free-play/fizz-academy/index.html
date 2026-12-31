@@ -696,6 +696,51 @@
     font-weight:800; font-size:.95rem; color:#ffe08a}
   .special-list li + li{border-top:1px solid rgba(255,224,138,.18)}
   .special-list li .spark{color:var(--gold); flex:none}
+  /* game boosts: one compact row of coin-powered special powers,
+     sitting between the one-line recipe and the flavor grid so they
+     are reachable mid-brew without scrolling */
+  .boost-tray{max-width:640px; margin:0 auto 8px}
+  .boost-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:0 2px 5px}
+  .boost-head .boost-title{font-family:"Baloo 2"; font-weight:800; font-size:.82rem;
+    letter-spacing:.08em; text-transform:uppercase; color:#ffe08a}
+  .boost-head .boost-note{font-weight:700; font-size:.74rem; color:var(--muted); text-align:right}
+  .boost-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
+  .boost-btn{
+    position:relative; overflow:hidden; border:2.5px solid var(--edge); border-radius:11px;
+    color:#fff; padding:6px 3px 5px; min-height:54px; box-shadow:0 3px 0 var(--edge);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    text-align:center; touch-action:manipulation;
+    transition:transform .08s, box-shadow .08s, opacity .15s, filter .15s;
+  }
+  .boost-btn:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
+  .boost-btn.vent{background:#0e9594}
+  .boost-btn.stun{background:#6d28c9}
+  .boost-btn.surge{background:#e0218a}
+  .boost-btn.shield{background:#ffc53d; color:#3a2400}
+  /* cooldown sweep: dark veil drains away as the boost recharges */
+  .boost-btn::after{content:""; position:absolute; top:0; bottom:0; left:0;
+    width:var(--cd,0%); background:rgba(6,35,54,.55); pointer-events:none}
+  .boost-btn .boost-name,.boost-btn .boost-effect,.boost-btn .boost-cost{position:relative; z-index:1}
+  .boost-btn .boost-name{font-family:"Baloo 2"; font-weight:800; font-size:.8rem; line-height:1.05; text-transform:uppercase}
+  .boost-btn .boost-effect{font-weight:700; font-size:.66rem; line-height:1.1; opacity:.92}
+  .boost-btn .boost-cost{font-family:"Baloo 2"; font-weight:800; font-size:.72rem; line-height:1.15;
+    background:rgba(6,35,54,.38); border-radius:999px; padding:0 8px; margin-top:2px; color:#ffe08a}
+  .boost-btn.shield .boost-cost{background:rgba(58,36,0,.22); color:#3a2400}
+  .boost-btn:disabled{cursor:not-allowed; box-shadow:0 2px 0 var(--edge)}
+  .boost-btn.cant-afford{opacity:.55; filter:saturate(.35)}
+  .boost-btn.cant-afford .boost-cost{color:#ffb3c8}
+  .boost-btn.shield-on{outline:3px solid #ffe93d; outline-offset:2px; opacity:1; filter:none;
+    animation:slotPulse .8s ease-in-out infinite}
+  .boost-btn.boost-shake{animation:ingWrong .45s ease}
+  @media(max-width:560px){
+    .boost-tray{margin-bottom:6px}
+    .boost-grid{gap:5px}
+    .boost-btn{min-height:50px; padding:5px 2px 4px; border-radius:10px}
+    .boost-btn .boost-name{font-size:.68rem}
+    .boost-btn .boost-effect{font-size:.58rem}
+    .boost-btn .boost-cost{font-size:.66rem; padding:0 6px}
+    .boost-head .boost-note{font-size:.66rem}
+  }
   .ingredients{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; max-width:640px; margin:0 auto}
   @media(max-width:640px){ .ingredients{gap:5px} .seq-slots.many .seq-slot{font-size:.78rem} .seq-slots.xmany .seq-slot{font-size:.7rem} }
   /* ingredient buttons: small flat tiles filled with the ingredient
@@ -970,6 +1015,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
           <span class="chip"><b>9 levels</b> · calm start, meltdown finale</span>
           <span class="chip"><b>Easy taps</b> · many single taps, thick pours later</span>
           <span class="chip"><b>Manga story</b> · before &amp; after the game</span>
+          <span class="chip"><b>Game boosts</b> · spend coins on special powers</span>
         </div>
       </div>
     </div>
@@ -2413,6 +2459,168 @@ function renderSpecials() {
     `<li><span class="spark" aria-hidden="true">✦</span><span>${s}</span></li>`).join("");
   wrap.classList.toggle("hidden", l1.specials.length === 0);
 }
+
+/* ----- game boosts: spend coins on special powers mid-brew -----
+   Four one-tap powers in a tray above the flavor grid. Each costs
+   coins from the top-bar purse and then recharges, so they are a
+   rescue button, not a replacement for brewing. Fizz Shield is a
+   held charge instead: it stays up until it eats one wrong pick. */
+const BOOSTS = [
+  { id: "vent",   name: "Bubble Vent", effect: "Pressure −30",      cost: 15, cooldown: 12, key: "z" },
+  { id: "stun",   name: "Star Stun",   effect: "Cosmos stops 6s",   cost: 20, cooldown: 15, key: "x" },
+  { id: "surge",  name: "Glove Surge", effect: "Auto-pour next",    cost: 25, cooldown: 10, key: "c" },
+  { id: "shield", name: "Fizz Shield", effect: "Blocks 1 mistake",  cost: 20, cooldown: 0,  key: "v" },
+];
+function resetBoosts() {
+  if (!l1) return;
+  l1.boostReadyAt = {};
+  l1.shield = false;
+  updateBoosts();
+}
+function renderBoosts() {
+  const grid = $("#boostGrid");
+  if (!grid) return;
+  grid.innerHTML = BOOSTS.map(b => `
+    <button type="button" class="boost-btn ${b.id}" data-boost="${b.id}"
+        aria-label="${b.name}: ${b.effect}, costs ${b.cost} coins, key ${b.key.toUpperCase()}">
+      <span class="boost-name">${b.name}</span>
+      <span class="boost-effect">${b.effect}</span>
+      <span class="boost-cost">★ ${b.cost}</span>
+    </button>`).join("");
+  $$("#boostGrid [data-boost]").forEach(btn =>
+    btn.addEventListener("click", () => useBoost(btn.dataset.boost, btn)));
+  updateBoosts();
+}
+/* Mutate the tray in place (called on a throttle from tickDuel) so
+   cooldown countdowns never rebuild a button under the player's tap. */
+function updateBoosts() {
+  const grid = $("#boostGrid");
+  if (!grid || !l1) return;
+  const now = Date.now();
+  BOOSTS.forEach(b => {
+    const btn = grid.querySelector(`[data-boost="${b.id}"]`);
+    if (!btn) return;
+    const readyAt = (l1.boostReadyAt && l1.boostReadyAt[b.id]) || 0;
+    const remainMs = Math.max(0, readyAt - now);
+    const remainS = Math.ceil(remainMs / 1000);
+    const shieldOn = b.id === "shield" && !!l1.shield;
+    btn.disabled = !!l1.roundDone || !!l1.inputLock || remainMs > 0 || shieldOn;
+    btn.classList.toggle("cant-afford", !shieldOn && l1.coins < b.cost);
+    btn.classList.toggle("shield-on", shieldOn);
+    btn.style.setProperty("--cd",
+      b.cooldown && remainMs > 0 ? Math.min(100, remainMs / (b.cooldown * 1000) * 100) + "%" : "0%");
+    const costEl = btn.querySelector(".boost-cost");
+    if (costEl) costEl.textContent =
+      shieldOn ? "ON" : remainMs > 0 ? remainS + "s" : "★ " + b.cost;
+    const effectEl = btn.querySelector(".boost-effect");
+    if (effectEl) effectEl.textContent = shieldOn ? "Shield is up!" : b.effect;
+    btn.setAttribute("aria-label", shieldOn
+      ? "Fizz Shield is up: it will block your next wrong pick"
+      : remainMs > 0
+        ? `${b.name} recharging, ready in ${remainS} seconds`
+        : `${b.name}: ${b.effect}, costs ${b.cost} coins${l1.coins < b.cost ? ", not enough coins" : ""}, key ${b.key.toUpperCase()}`);
+  });
+}
+/* Report a boost purchase the same way round wins are reported, so
+   an embedding host (Progression Free Play) can deduct the FP coins:
+   queued same-origin for new-tab play and postMessage for overlay
+   play, deduped by id. Standalone play just spends the local purse. */
+function reportBoostSpend(boost) {
+  try {
+    var spendMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10),
+      type: "fizz-academy-spend", game: "fizz-academy",
+      item: "boost-" + boost.id, amount: boost.cost };
+    try {
+      var q = JSON.parse(localStorage.getItem("progression-fp-pending-spends") || "[]");
+      if (!Array.isArray(q)) q = [];
+      q.push(spendMsg);
+      localStorage.setItem("progression-fp-pending-spends", JSON.stringify(q.slice(-20)));
+    } catch (e) {}
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(spendMsg, window.location.origin);
+    }
+  } catch (e) { /* spend reporting is best-effort */ }
+}
+function spendCoins(boost, btn) {
+  l1.coins -= boost.cost;
+  purseCoins = l1.coins;
+  setCoinDisplay(l1.coins);
+  reportBoostSpend(boost);
+  const counter = headerIsHidden() ? null : $("#coinCounter");
+  if (counter) {
+    counter.classList.remove("pop");
+    void counter.offsetWidth;
+    counter.classList.add("pop");
+  }
+  const r = btn ? btn.getBoundingClientRect() : null;
+  const minus = document.createElement("span");
+  minus.className = "coin-plus";
+  minus.textContent = "−" + boost.cost + " coins";
+  minus.style.color = "#ff8ac2";
+  minus.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + "px";
+  minus.style.top = (r ? r.top - 6 : 40) + "px";
+  document.body.appendChild(minus);
+  setTimeout(() => minus.remove(), 1450);
+}
+function boostDenied(btn, line) {
+  sfx.flat();
+  if (btn) {
+    btn.classList.remove("boost-shake");
+    void btn.offsetWidth;
+    btn.classList.add("boost-shake");
+    setTimeout(() => btn.classList.remove("boost-shake"), 500);
+  }
+  emote("finn", "shock", "…", "cool", line, "ah", 1500);
+}
+function useBoost(id, btn) {
+  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || !l1.recipe) return;
+  const boost = BOOSTS.find(b => b.id === id);
+  if (!boost) return;
+  if (id === "shield" && l1.shield) return;
+  if (((l1.boostReadyAt || {})[id] || 0) > Date.now()) return;
+  if (id === "vent" && l1.pressure <= 2) {
+    boostDenied(btn, "AH… pressure is already calm. Save the coins!");
+    return;
+  }
+  if (l1.coins < boost.cost) {
+    boostDenied(btn, "AH AH! Need " + boost.cost + " coins for " + boost.name + "!");
+    return;
+  }
+  spendCoins(boost, btn);
+  if (boost.cooldown) l1.boostReadyAt[id] = Date.now() + boost.cooldown * 1000;
+  if (id === "vent") {
+    addPressure(-30);
+    explodeFX("", "VENTED!", false);
+    scorePop("−30 pressure", 50, "#7ef0e6");
+    sfx.ventOk();
+    emote("finn", "laugh", "★", "hot", "YA YA! Bubble Vent! Feel that pressure drop!", "cheer", 1800);
+    later(() => emote("cosmos", "shock", "!", "rage", "NO NO! My beautiful pressure!", "no", 1600), 450);
+  } else if (id === "stun") {
+    l1.stun = Math.max(l1.stun, 6);
+    l1.wasStunned = true;
+    l1.cosmosProgress = Math.max(0, l1.cosmosProgress - 0.4);
+    explodeFX("purple", "STUNNED!", false);
+    scorePop("Cosmos stopped!", 62, "#c4b5fd");
+    sfx.hiss();
+    emote("cosmos", "dizzy", "@", "cool", "NO NO NO… stars… so many stars…", "wah", 2100);
+    later(() => emote("finn", "taunt", "★", "hot", "HA HA! Star Stun! Brew, brew, brew!", "laugh", 1700), 450);
+    updateRace();
+  } else if (id === "shield") {
+    l1.shield = true;
+    explodeFX("gold", "SHIELD UP!", false);
+    sfx.good();
+    emote("finn", "taunt", "★", "hot", "YA! Fizz Shield up. One mistake, forgiven!", "ya", 1800);
+  } else if (id === "surge") {
+    const expected = l1.recipe.seq[l1.stepIdx];
+    const remaining = Math.max(1, tapsFor(expected) - l1.tapsDone);
+    const ingBtn = document.querySelector(`#ingredients [data-ing="${expected}"]`);
+    explodeFX("gold", "SURGE!", false);
+    for (let i = 0; i < remaining; i++) pickIngredient(expected, ingBtn);
+    if (!l1.inputLock && !l1.roundDone)
+      emote("finn", "laugh", "★", "hot", "HA HA! Glove Surge poured it for me!", "laugh", 1700);
+  }
+  updateBoosts();
+}
 /* setTimeout that dies if the level/round was restarted or left */
 function later(fn, ms) {
   const session = l1 ? l1.session : 0;
@@ -2539,6 +2747,11 @@ function tickDuel(dt, now) {
     ? String(Math.min(0.9, (l1.pressure - 68) / 32) * (0.55 + 0.45 * Math.sin(now / 160))) : "0";
   const cf = $("#comboFill");
   if (cf) cf.style.width = Math.max(0, Math.min(100, l1.comboTimer / levelCfg().comboWindow * 100)) + "%";
+  // boost cooldowns / affordability, refreshed on a light throttle
+  if (!l1.boostUiAt || Date.now() - l1.boostUiAt > 200) {
+    l1.boostUiAt = Date.now();
+    updateBoosts();
+  }
   ["finn", "cosmos"].forEach(who => {
     const el = $("#face-" + who);
     if (!el || Date.now() < Number(el.dataset.moodUntil || 0)) return;
@@ -2561,6 +2774,7 @@ function initLevel1(gameLevel, carry) {
     meltdowns: carry ? carry.meltdowns : 0, mistakes: carry ? carry.mistakes : 0,
     roundMeltdowns: 0, roundMistakes: 0, totalBrews: carry ? carry.totalBrews : 0,
     brews: 0, cosmosBrews: 0, cosmosProgress: 0, stun: 0, wasStunned: false,
+    boostReadyAt: {}, shield: false, boostUiAt: 0,
     pressure: cfg.startPressure, recipe: null, stepIdx: 0, tapsDone: 0, recipeCount: 0,
     brewsSinceMystery: 0, mysteryCount: 0, lastMysteryName: "", taughtMultiTap: false,
     shelf: ALL_INGREDIENTS.map(f => f.id),
@@ -2622,6 +2836,10 @@ function initLevel1(gameLevel, carry) {
       </div>
       <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
     </div>
+    <div class="boost-tray" role="group" aria-label="Game boosts: spend coins on special powers">
+      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note">spend coins · keys Z X C V</span></div>
+      <div class="boost-grid" id="boostGrid"></div>
+    </div>
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
     <div class="special-list-wrap hidden" id="specialListWrap">
       <div class="special-list-head">Special recipes unlocked</div>
@@ -2633,6 +2851,8 @@ function initLevel1(gameLevel, carry) {
       ${cfg.mysteryAfter ? "Every few brews a <b>❓ ? PHASE</b> hides a mystery mix: read the clue, build it right, reveal it." : "No ? mystery mixes yet, just brew the recipe you see."}
       ${cfg.shuffleShelf ? "Cosmos scrambles the shelf after every brew." : "The shelf stays put on this level."}
       Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Number and letter keys work too.
+      Spend coins on <b>game boosts</b> above the flavors: <b>Bubble Vent</b> drops pressure, <b>Star Stun</b> stops Cosmos,
+      <b>Glove Surge</b> auto-pours the next ingredient, and <b>Fizz Shield</b> blocks one wrong pick.
       <b>Win the level to earn coins</b>${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.</p</p>`;
   initStage($("#stageCanvas"));
   buildStageTanks(8);
@@ -2648,6 +2868,7 @@ function initLevel1(gameLevel, carry) {
     sfx.flat();
     startGameLevel(l1.level);
   });
+  renderBoosts();
   startStage();
   startMusic();
   startGameLevel(gameLevel);
@@ -2675,6 +2896,7 @@ function startGameLevel(levelNum) {
   l1.roundDone = false; l1.inputLock = false;
   l1.roundMeltdowns = 0; l1.roundMistakes = 0;
   l1.warned = {};
+  resetBoosts(); // fresh powers each level; coins already spent stay spent
   l1.queue = shuffled(L1_ROUNDS[cfg.pool].recipes);
   l1.banterAt = Date.now() + 10000;
   $("#duelOverlay").classList.add("hidden");
@@ -2902,6 +3124,22 @@ function fizzFrenzy() {
   later(() => emote("cosmos", "dizzy", "@", "cool", "NO NO NO… so many bubbles…", "no", 1900), 450);
 }
 function wrongPick(id, btn) {
+  // Fizz Shield eats one wrong pick whole: no pressure, no lost
+  // combo, no lost taps, the brew stays perfect
+  if (l1.shield) {
+    l1.shield = false;
+    if (btn) {
+      btn.classList.add("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 500);
+    }
+    explodeFX("gold", "SHIELD BLOCK!", false);
+    scorePop("BLOCKED!", 46, "#ffe93d");
+    sfx.good();
+    emote("finn", "laugh", "★", "hot", "HA HA! The Fizz Shield ate that mistake!", "laugh", 1800);
+    later(() => emote("cosmos", "shock", "!", "rage", "AH AH! NO NO! That should have exploded!", "no", 1700), 450);
+    updateBoosts();
+    return;
+  }
   l1.inputLock = true;
   l1.mistakes++; l1.roundMistakes++;
   l1.recipePerfect = false;
@@ -3127,6 +3365,10 @@ document.addEventListener("keydown", e => {
     if (id) pickIngredient(id, btn);
   } else if (e.key === "t" || e.key === "T") tauntCosmos();
   else if (e.key === "h" || e.key === "H") peekHint();
+  else {
+    const boost = BOOSTS.find(b => b.key === e.key.toLowerCase());
+    if (boost) useBoost(boost.id, document.querySelector(`#boostGrid [data-boost="${boost.id}"]`));
+  }
 });
 
 
