@@ -1790,7 +1790,7 @@ function davyBattleOutcome(stacks){
    prefer items that were not in the previous battle, and only reuse
    previous items when the pool is too small to fill the roster. */
 var DAVY_BATTLE_RECENT_KEY='progression-davy-battle-recent-v1';
-var DAVY_BATTLE_RECENT_MAX=40;
+var DAVY_BATTLE_RECENT_MAX=100;
 function davyBattleRecentKeys(){
   try{var v=JSON.parse(localStorage.getItem(DAVY_BATTLE_RECENT_KEY)||'[]');
     return Array.isArray(v)?v.filter(function(k){return typeof k==='string'}).slice(-DAVY_BATTLE_RECENT_MAX):[]}
@@ -1805,6 +1805,65 @@ function davyBattleRememberKeys(keys){
   return out;
 }
 var lastDavyBattleKeys=[];
+/* Battle selection: near-uniform across ALL unchecked items in enabled
+   catalogs (not just the next few per dimension, which made the same
+   small slice cycle). Stratified by catalog: catalogs are shuffled and
+   dealt round-robin, one random item per catalog per round, so a huge
+   catalog cannot dominate and one battle spans many lists. The last
+   ~100 battle items (persisted, shared with 3D) are excluded first;
+   repeats only fill in, oldest-seen first, when fresh items run out.
+   No started/weakest/depth weighting. Davy Drop keeps its own pool. */
+function davyBattlePool(opts){
+  opts=opts||{};
+  var lists=opts.universes||[],prog=opts.progress||{},enabled=opts.enabled||null;
+  var hidden=opts.hiddenDimensions||{},snoozed=opts.snoozed||{};
+  var now=Number(opts.now)||Date.now(),limit=Math.max(1,Number(opts.limit)||8);
+  var rand=typeof opts.random==='function'?opts.random:Math.random;
+  var time=DAVY_DROP_TIME[opts.timeFilter]||DAVY_DROP_TIME.any;
+  var recentRank={};(opts.recent||[]).forEach(function(k,i){recentRank[k]=i+1});
+  var byCatalog={},catalogOrder=[],seenKey={};
+  lists.forEach(function(u){
+    if(enabled&&enabled.indexOf(u.id)===-1)return;
+    (u.dimensions||[]).forEach(function(dim){
+      if(hidden[u.id+'/'+dim.id])return;
+      var entries=(dim.entries||[]).slice().sort(function(a,b){return (a.order||0)-(b.order||0)});
+      var done=0,nextKey=null;
+      entries.forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k])done++;else if(!nextKey)nextKey=k;
+      });
+      entries.forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k]||seenKey[k])return;
+        var cat=scoreCategory(dim,e);
+        if(time.cats&&time.cats.indexOf(cat)===-1)return;
+        if(Number(snoozed[k])>now)return;
+        seenKey[k]=1;
+        if(!byCatalog[u.id]){byCatalog[u.id]=[];catalogOrder.push(u.id)}
+        byCatalog[u.id].push({key:k,catalogId:u.id,catalog:u.name,dimId:e._dimId||dim.id,dim:dim.name,
+          title:e.title,year:e.year||'',category:cat,stat:davyStatForCategory(cat),
+          weight:k===nextKey?14:10,wildcard:done===0,
+          reason:(k===nextKey?'Next in ':'From ')+u.name+' - '+dim.name});
+      });
+    });
+  });
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(rand()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  var freshByCat={},repeats=[];
+  catalogOrder.forEach(function(id){
+    freshByCat[id]=shuffle(byCatalog[id].filter(function(c){return !recentRank[c.key]}));
+    byCatalog[id].forEach(function(c){if(recentRank[c.key])repeats.push(c)});
+  });
+  repeats.sort(function(a,b){return recentRank[a.key]-recentRank[b.key]});
+  var out=[],round=0;
+  while(out.length<limit){
+    var cats=shuffle(catalogOrder.filter(function(id){return freshByCat[id].length>round}));
+    if(!cats.length)break;
+    for(var i=0;i<cats.length&&out.length<limit;i++)out.push(freshByCat[cats[i]][round]);
+    round++;
+  }
+  for(var r=0;out.length<limit&&r<repeats.length;r++)out.push(repeats[r]);
+  return shuffle(out);
+}
 function davyBattleDraw(candidates,limit,prevKeys,rand){
   var r=typeof rand==='function'?rand:Math.random;
   var prev={};(prevKeys||[]).forEach(function(k,i){prev[k]=i+1});
@@ -4863,10 +4922,9 @@ function davyBattleOpen(weakest){
 function davyBattleStart(){
   var st=davyBattleState;if(!st)return;
   if(st.timer){clearTimeout(st.timer);st.timer=null}
-  var candidates=davyDropPool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
-    hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,downweighted:prefs.nextDownweighted,
-    weakestStat:st.weakest,timeFilter:st.timeFilter,limit:96,depth:6,battle:true});
-  var raw=davyBattleDraw(candidates,8,davyBattleRecentKeys());
+  var raw=davyBattlePool({universes:universes,progress:progress,enabled:prefs.enabledCatalogs,
+    hiddenDimensions:prefs.hiddenDimensions,snoozed:prefs.nextSnoozed,
+    timeFilter:st.timeFilter,limit:8,recent:davyBattleRecentKeys()});
   lastDavyBattleKeys=raw.map(function(c){return c.key});
   davyBattleRememberKeys(lastDavyBattleKeys);
   /* Shuffle all 100 sea-creature cells so challengers & spectators are all distinct. */
