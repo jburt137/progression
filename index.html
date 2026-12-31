@@ -433,11 +433,12 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .fp-coin::after{content:'\2605'}
 p.fp-balance{display:flex;margin:6px 0}
 .fp-balance-head{margin-left:auto;font-size:.92rem}
+.fp-play-bubble{width:52px;height:52px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 28%,#d9fffc 0,#7ff0e6 28%,#18c8c0 62%,#0a8f96 100%);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 -6px 12px rgba(0,90,100,.35),inset 6px 8px 14px rgba(255,255,255,.55),0 4px 14px rgba(10,160,170,.45);color:#fff}.fp-play-bubble .ms{font-size:30px;filter:drop-shadow(0 1px 2px rgba(0,70,80,.45))}.fp-play-bubble:hover{filter:brightness(1.07)}.fp-play-bubble:active{transform:scale(.96)}
 .fp-toast{min-height:1.4em;font-weight:700;color:var(--text)}
 #free-play-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
 #free-play-overlay[hidden]{display:none}
 .free-play-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:nowrap;overflow:hidden}
-.free-play-bar strong{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.free-play-bar .fp-balance{flex:0 0 auto;white-space:nowrap}.free-play-bar .btn{flex:0 0 auto;white-space:nowrap;padding:8px 10px}@media(max-width:560px){.free-play-bar .btn-label{display:none}.free-play-bar{gap:6px;padding-left:8px;padding-right:8px}}
+.free-play-bar strong{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.free-play-bar .fp-balance{flex:0 0 auto;white-space:nowrap}.free-play-bar .btn{flex:0 0 auto;white-space:nowrap;padding:8px 10px}@media(max-width:560px){.free-play-bar{gap:6px;padding-left:8px;padding-right:8px}}
 #free-play-frame{flex:1;width:100%;border:0;background:#111}
 #onboarding-tile,#what-is-app-tile{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #onboarding-tile[hidden],#what-is-app-tile[hidden]{display:none}
@@ -1251,10 +1252,10 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="profilecard"></div>
   <div id="onboarding-tile" hidden></div>
 
-  <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Bubble Rivals and Soda Alchemy game">
-    <div class="free-play-bar"><strong>Bubble Rivals &amp; Soda Alchemy</strong><span class="fp-balance"><span class="fp-coin" aria-hidden="true"></span><span id="fp-balance-overlay">FP coins: 0</span></span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">open_in_new</span><span class="btn-label"> Open in new tab</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span><span class="btn-label"> Close</span></button></div>
+  <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Soda Alchemy game">
+    <div class="free-play-bar"><strong>Soda Alchemy</strong><span class="fp-balance" role="img" aria-label="FP coins: 0"><span class="fp-coin" aria-hidden="true"></span><span id="fp-balance-overlay" aria-hidden="true">0</span></span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener" aria-label="Open game in new tab"><span class="ms" aria-hidden="true">open_in_new</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span></button></div>
     <p class="fp-frame-fallback" id="fp-frame-fallback" hidden>Game did not load here. <a href="free-play/fizz-academy/index.html" target="_blank" rel="noopener">Open the game in a new tab</a> to play.</p>
-    <iframe id="free-play-frame" title="Bubble Rivals &amp; Soda Alchemy" allow="autoplay"></iframe>
+    <iframe id="free-play-frame" title="Soda Alchemy" allow="autoplay"></iframe>
   </div>
 
   <details class="dim" aria-label="Community">
@@ -2454,10 +2455,10 @@ function fpCoinIconHtml(){
   return '<span class="fp-coin" aria-hidden="true"></span>';
 }
 function fpBalanceHtml(p,cls){
-  return '<span class="fp-balance'+(cls?' '+cls:'')+'">'+fpCoinIconHtml()+'<span>FP coins: '+fpCoinsBalance(p).toLocaleString()+'</span></span>';
+  var n=fpCoinsBalance(p).toLocaleString();return '<span class="fp-balance'+(cls?' '+cls:'')+'" role="img" aria-label="FP coins: '+n+'">'+fpCoinIconHtml()+'<span aria-hidden="true">'+n+'</span></span>';
 }
 function fpCoinsHtml(p){
-  return '<p class="fp-balance">'+fpCoinIconHtml()+'<span>FP coins: '+fpCoinsBalance(p).toLocaleString()+'</span></p>';
+  var n=fpCoinsBalance(p).toLocaleString();return '<p class="fp-balance" role="img" aria-label="FP coins: '+n+'">'+fpCoinIconHtml()+'<span aria-hidden="true">'+n+'</span></p>';
 }
 
 function gamesScoresHtml(p){
@@ -2465,12 +2466,12 @@ function gamesScoresHtml(p){
     +'<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">sports_esports</span> Free Play Games</h3>'
     +fpBalanceHtml(p,'fp-balance-head')
     +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
-    +'<p class="muted">No lists needed. Winning earns FP coins.</p>'
+    +'<p class="muted">No lists needed.</p>'
     +'<div class="free-play-card">'
     +'<img src="free-play/fizz-academy/assets/key-visual.webp" alt="Finnegan the Fizzman and teen Doctor Cosmos at the Soda Academy" loading="lazy">'
-    +'<div class="free-play-main"><h3>Bubble Rivals &amp; Soda Alchemy</h3>'
-    +'<p class="muted">Win a level: 50 FP + 10 per star. Daily cap 300 FP.</p>'
-    +'<p><button class="btn" type="button" data-free-play-open><span class="ms" aria-hidden="true">play_arrow</span> Play</button></p>'
+    +'<div class="free-play-main"><h3>Soda Alchemy</h3>'
+    +'<p class="muted">Win a level: 50 + 10 per star. Daily cap 300.</p>'
+    +'<p><button class="btn fp-play-bubble" type="button" data-free-play-open aria-label="Play Soda Alchemy"><span class="ms" aria-hidden="true">play_arrow</span></button></p>'
     +'<p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>'
     +'</div></div></details>';
 }
@@ -5138,7 +5139,7 @@ function fpAwardWinUi(d){
   if(typeof renderProfileCard==='function')renderProfileCard();
   renderFreePlay();
   var toast=document.getElementById('fp-toast');
-  if(toast)toast.textContent=res.awarded>0?('+'+res.awarded+' FP coins! Balance: '+res.balance.toLocaleString()+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString());
+  if(toast)toast.textContent=res.awarded>0?('+'+res.awarded+' FP! Balance: '+res.balance.toLocaleString()+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString());
   return res;
 }
 function fpDrainPendingWins(){
@@ -5153,8 +5154,8 @@ function fpDrainPendingWins(){
 }
 function renderFreePlay(){
   if(typeof document==='undefined'||!document.getElementById)return;
-  var bal='FP coins: '+fpCoinsBalance(typeof prefs!=='undefined'?prefs:null).toLocaleString();
-  ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=bal});
+  var bal=fpCoinsBalance(typeof prefs!=='undefined'?prefs:null).toLocaleString();
+  ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=bal;if(el.parentNode&&el.parentNode.setAttribute)el.parentNode.setAttribute('aria-label','FP coins: '+bal)}});
 }
 var freePlayLoadTimer=null;
 function freePlayEnsureFrame(ov){
@@ -5162,7 +5163,7 @@ function freePlayEnsureFrame(ov){
   if(fr)return fr;
   fr=document.createElement('iframe');
   fr.id='free-play-frame';
-  fr.title='Bubble Rivals & Soda Alchemy';
+  fr.title='Soda Alchemy';
   fr.setAttribute('allow','autoplay');
   ov.appendChild(fr);
   return fr;
