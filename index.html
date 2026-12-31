@@ -433,8 +433,8 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .fp-toast{min-height:1.4em;font-weight:700;color:var(--text)}
 #free-play-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
 #free-play-overlay[hidden]{display:none}
-.free-play-bar{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--border)}
-.free-play-bar strong{flex:1;min-width:0}
+.free-play-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:nowrap;overflow:hidden}
+.free-play-bar strong{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.free-play-bar .fp-balance{flex:0 0 auto;white-space:nowrap}.free-play-bar .btn{flex:0 0 auto;white-space:nowrap;padding:8px 10px}@media(max-width:560px){.free-play-bar .btn-label{display:none}.free-play-bar{gap:6px;padding-left:8px;padding-right:8px}}
 #free-play-frame{flex:1;width:100%;border:0;background:#111}
 #onboarding-tile,#what-is-app-tile{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #onboarding-tile[hidden],#what-is-app-tile[hidden]{display:none}
@@ -1249,10 +1249,10 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="profilecard"></div>
   <div id="onboarding-tile" hidden></div>
 
-  <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Fizz Academy game">
-    <div class="free-play-bar"><strong>Fizz Academy: Bubble Rivals</strong><span class="fp-balance" id="fp-balance-overlay">FP coins: 0</span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">open_in_new</span> Open in new tab</a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span> Close</button></div>
-    <p class="fp-frame-fallback" id="fp-frame-fallback" hidden>Game did not load here. <a href="free-play/fizz-academy/index.html" target="_blank" rel="noopener">Open Fizz Academy in a new tab</a> to play.</p>
-    <iframe id="free-play-frame" title="Fizz Academy: Bubble Rivals" allow="autoplay"></iframe>
+  <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Bubble Rivals and Soda Alchemy game">
+    <div class="free-play-bar"><strong>Bubble Rivals &amp; Soda Alchemy</strong><span class="fp-balance" id="fp-balance-overlay">FP coins: 0</span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">open_in_new</span><span class="btn-label"> Open in new tab</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span><span class="btn-label"> Close</span></button></div>
+    <p class="fp-frame-fallback" id="fp-frame-fallback" hidden>Game did not load here. <a href="free-play/fizz-academy/index.html" target="_blank" rel="noopener">Open the game in a new tab</a> to play.</p>
+    <iframe id="free-play-frame" title="Bubble Rivals &amp; Soda Alchemy" allow="autoplay"></iframe>
   </div>
 
   <details class="dim" aria-label="Community">
@@ -2442,17 +2442,16 @@ function fpCoinsHtml(p){
 }
 
 function gamesScoresHtml(p){
-  return '<details class="profile-subtile games-scores" id="free-play" aria-label="Games &amp; Scores">'
-    +'<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">sports_esports</span> Games &amp; Scores</h3>'
-    +'<span class="fp-balance" id="fp-balance">FP coins: '+fpCoinsBalance(p).toLocaleString()+'</span>'
+  return '<details class="profile-subtile games-scores" id="free-play" aria-label="Free Play Games">'
+    +'<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">sports_esports</span> Free Play Games</h3>'
     +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
-    +'<p class="muted">No lists needed. Winning Fizz Academy earns FP coins.</p>'
+    +'<p class="muted">No lists needed. Winning earns FP coins.</p>'
     +'<div class="free-play-card">'
     +'<img src="free-play/fizz-academy/assets/key-visual.webp" alt="Finnegan the Fizzman and teen Doctor Cosmos at the Soda Academy" loading="lazy">'
-    +'<div class="free-play-main"><h3>Fizz Academy: Bubble Rivals</h3>'
+    +'<div class="free-play-main"><h3>Bubble Rivals &amp; Soda Alchemy</h3>'
     +'<p>Soda alchemy</p>'
     +'<p class="muted">Win a level: 50 FP + 10 per star. Daily cap 300 FP.</p>'
-    +'<p><button class="btn" type="button" data-free-play-open><span class="ms" aria-hidden="true">play_arrow</span> Play Fizz Academy</button></p>'
+    +'<p><button class="btn" type="button" data-free-play-open><span class="ms" aria-hidden="true">play_arrow</span> Play</button></p>'
     +'<p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>'
     +'</div></div></details>';
 }
