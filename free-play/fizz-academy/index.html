@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Bubble Rivals &amp; Soda Alchemy — Teen Fizzman vs Doctor Cosmos</title>
+<title>Bubble Rivals &amp; Soda Alchemy: Teen Fizzman vs Doctor Cosmos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bangers&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&family=Patrick+Hand&display=swap" rel="stylesheet">
@@ -667,7 +667,7 @@
       <div class="hero-cap">
         <div class="kicker">Teen Fizzman vs Doctor Cosmos</div>
         <h1><span class="tealc">Bubble Rivals</span> &amp; <span class="pink">Soda Alchemy</span></h1>
-        <p>Festival day at the Soda Academy, and the Bubble Planet fountain is rattling toward meltdown — Doctor Cosmos triple-carbonated the core for drama and scrambled the only mixes that can shut it down. Sixteen-year-old Finnegan the Fizzman has carbonation in his gloves and a rival sweating beside him. Out-brew him recipe by recipe in a full-blown alchemy duel — and maybe, maybe, get Cosmos to share the spotlight.</p>
+        <p>Festival day at the Soda Academy, and the Bubble Planet fountain is rattling toward meltdown. Doctor Cosmos triple-carbonated the core for drama and scrambled the only mixes that can shut it down. Sixteen-year-old Finnegan the Fizzman has carbonation in his gloves and a rival sweating beside him. Out-brew him recipe by recipe in a full-blown alchemy duel, and maybe, maybe, get Cosmos to share the spotlight.</p>
         <div class="cta-row">
           <button type="button" class="btn primary" id="playBtn">▶ Play the game</button>
           <button type="button" class="btn" id="startBtn">▶ Start the story</button>
@@ -702,7 +702,7 @@
           <div class="body">
             <div class="role" style="color:var(--teal-d)">Hero · Age 16 · Soda Club star</div>
             <h3>Finnegan the Fizzman</h3>
-            <p>Earnest, gee-whiz, and permanently over-carbonated. Finnegan can pressurize soda with a shake of his gloves — bubble shields, fizz jets, the occasional accidental geyser. He believes a problem shared is a problem popped.</p>
+            <p>Earnest, gee-whiz, and permanently over-carbonated. Finnegan can pressurize soda with a shake of his gloves: bubble shields, fizz jets, the occasional accidental geyser. He believes a problem shared is a problem popped.</p>
           </div>
         </article>
         <article class="char-card">
@@ -710,7 +710,7 @@
           <div class="body">
             <div class="role" style="color:var(--purple)">Rival · Age 17 · Self-declared Doctor</div>
             <h3>Cosmo Vale, a.k.a. Doctor Cosmos</h3>
-            <p>A theatrical elixir prodigy who treats every hallway like a stage entrance. Cosmos insists his still, starry Cosmic Elixir is superior to fizzy soda — and he has rigged the whole festival to prove it. Gently.</p>
+            <p>A theatrical elixir prodigy who treats every hallway like a stage entrance. Cosmos insists his still, starry Cosmic Elixir is superior to fizzy soda, and he has rigged the whole festival to prove it. Gently.</p>
           </div>
         </article>
       </div>
@@ -811,7 +811,7 @@ Object.assign(sfx, {
 });
 $("#soundBtn").addEventListener("click", () => {
   soundOn = !soundOn;
-  $("#soundBtn").textContent = soundOn ? "♪" : "—";
+  $("#soundBtn").textContent = soundOn ? "♪" : "✕";
   $("#soundBtn").style.opacity = soundOn ? "1" : "0.55";
   if (soundOn) { sfx.pick(); if (currentLevel === 1 && !$("#view-game").classList.contains("hidden")) startMusic(); }
   else stopMusic();
@@ -866,7 +866,7 @@ function voiceEmote(who, kind) {
 
 /* ----- suspense music: minor-key pulse that speeds up with pressure ----- */
 const MUSIC = { playing: false, step: 0, nextTime: 0, timer: null, intensity: 0.25 };
-const MUSIC_CHORDS = [ // Am · F · Dm · E(dominant) — classic suspense loop
+const MUSIC_CHORDS = [ // Am · F · Dm · E(dominant), classic suspense loop
   { root: 110.0,  tones: [220.0, 261.63, 329.63] },
   { root: 87.31,  tones: [174.61, 220.0, 261.63] },
   { root: 73.42,  tones: [146.83, 174.61, 220.0] },
@@ -963,18 +963,18 @@ const WHO = {
 const LEVELS = [
   {
     id: 1, ep: "Free Play", title: "Bubble Rivals & Soda Alchemy", genre: "Recipe race vs Cosmos",
-    thumb: "assets/manga-fizman-polished.webp",
-    thumbAlt: "Polished black-and-white manga art of teen Finnegan the Fizzman popping a soda bubble, with erupting soda bottles below",
-    blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase pops surprise add-ins onto the shelf — deduce the clue and reveal a Dirty Soda. Chain combos, taunt him mid-duel — and don\u2019t let the pressure hit 100%. HA HA!",
-    objective: "⚗️ <b>Alchemy duel:</b> tap each ingredient <b>×2</b> (thick pours <b>×3</b>) in recipe order and out-brew Cosmos. <b>? phases</b> pop surprise add-ins — lime, apple cider vinegar, pickle?! — onto the shelf: build the clue right to reveal a Dirty Soda. Wrong ingredient = explosion. Pressure never stops climbing!",
+    thumb: "assets/manga-finnegan-arms-crossed.webp",
+    thumbAlt: "Black-and-white manga art of teen Finnegan the Fizzman with his arms crossed, a soda bubble floating beside him and soda bottles erupting below",
+    blurb: "Cosmos over-pressurized the festival core, so settle it the alchemy way: tap each ingredient twice (thick pours three times!) in recipe order, faster than he brews his. Every few brews a ? phase pops surprise add-ins onto the shelf, deduce the clue and reveal a Dirty Soda. Chain combos, taunt him mid-duel, and don\u2019t let the pressure hit 100%. HA HA!",
+    objective: "⚗️ <b>Alchemy duel:</b> tap each ingredient <b>×2</b> (thick pours <b>×3</b>) in recipe order and out-brew Cosmos. <b>? phases</b> pop surprise add-ins (lime, apple cider vinegar, pickle?!) onto the shelf: build the clue right to reveal a Dirty Soda. Wrong ingredient = explosion. Pressure never stops climbing!",
     introTitle: "Bubble Rivals & Soda Alchemy",
     intro: [
-      { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat — it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
+      { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
       { who: "fiz",    text: "COSMOS! The pressure gauges are in the red! What did you DO?!" },
       { who: "cosmos", text: "I improved the formula. Triple carbonation. For the grand finale. I may have… improved it three times." },
       { who: "fiz",    text: "The core's going to erupt all over the festival! Shut it down!" },
-      { who: "cosmos", text: "HA HA! The safety lock only releases when my recipes are brewed in exact order — by a true alchemist. Which is me. Obviously." },
-      { who: "fiz",    text: "Then it's an alchemy duel! Same recipes, both of us brewing — first to finish saves the core. YA YA, goggles DOWN!" },
+      { who: "cosmos", text: "HA HA! The safety lock only releases when my recipes are brewed in exact order, by a true alchemist. Which is me. Obviously." },
+      { who: "fiz",    text: "Then it's an alchemy duel! Same recipes, both of us brewing, first to finish saves the core. YA YA, goggles DOWN!" },
       { who: "narr",   text: "Three rounds. One climbing pressure gauge. Two rivals laughing, screaming, and brewing for their lives…" },
     ],
     outro: [
@@ -982,7 +982,7 @@ const LEVELS = [
       { who: "cosmos", text: "NO NO… out-brewed under meltdown conditions. My hands are shaking and I am furious that I'm impressed." },
       { who: "fiz",    text: "You okay? You look like you saw your whole dramatic life flash by." },
       { who: "cosmos", text: "I am fine. And I shall graciously allow the crowd to believe this was all part of my grand finale." },
-      { who: "fiz",    text: "Deal. Ladies and gentlemen — Doctor Cosmos, co-hero of the festival!" },
+      { who: "fiz",    text: "Deal. Ladies and gentlemen, Doctor Cosmos, co-hero of the festival!" },
       { who: "narr",   text: "The fountain settles into a happy fizz, the crowd cheers for both rivals, and somewhere a bendy straw falls out of a cap. The end. ★" },
     ],
   },
@@ -1001,7 +1001,7 @@ function showView(name) {
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-/* The header Play button starts the game itself — it used to just
+/* The header Play button starts the game itself, it used to just
    re-show the home view, so on the first screen it did nothing. */
 $$("[data-nav]").forEach(b => b.addEventListener("click", () => {
   sfx.pick(); stopMusic();
@@ -1036,7 +1036,7 @@ function renderLevelCards() {
   $$("[data-play]").forEach(b => b.addEventListener("click", () => startEpisode(Number(b.dataset.play))));
   const doneCount = progress.done.filter(Boolean).length;
   $("#progressLabel").textContent = doneCount === 1
-    ? "Festival fizz fully restored — game cleared! ★"
+    ? "Festival fizz fully restored, game cleared! ★"
     : "Festival fizz restored: 0 of 1 game";
   $("#progressFill").style.width = (doneCount * 100) + "%";
   $("#progressBar").setAttribute("aria-valuenow", String(doneCount));
@@ -1143,7 +1143,7 @@ function levelComplete(levelId, stars, headline, detail) {
   progress.done[levelId - 1] = true;
   progress.stars[levelId - 1] = Math.max(progress.stars[levelId - 1], stars);
   /* Free Play in Progression: report the win so FP coins are counted
-     (50 + 10 per star, repeat wins today half, daily cap — all applied
+     (50 + 10 per star, repeat wins today half, daily cap, all applied
      by the parent). This hook lives in the game source so every sync
      carries it; do not add a second copy when embedding. Standalone
      play has no same-origin parent listener and is unaffected.
@@ -1175,7 +1175,7 @@ function levelComplete(levelId, stars, headline, detail) {
       <div class="big-stars">${starRow(stars)}</div>
       <h3>${headline}</h3>
       <p style="color:var(--muted);font-weight:700;margin:8px auto 8px;max-width:520px">${detail}</p>
-      <p style="font-weight:800;margin:0 auto 16px;max-width:520px">🪙 In Free Play this win is counted for FP coins — 50 + 10 per star (repeat wins today earn half, daily cap applies).</p>
+      <p style="font-weight:800;margin:0 auto 16px;max-width:520px">🪙 In Free Play this win is counted for FP coins: 50 + 10 per star (repeat wins today earn half, daily cap applies).</p>
       <div class="cta-row" style="justify-content:center">
         <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga</button>
         <button type="button" class="btn" id="winReplayBtn">↻ Replay level</button>
@@ -1224,7 +1224,7 @@ const ALL_INGREDIENTS = FLAVORS.concat(ADDINS);
 const flavorById = id => ALL_INGREDIENTS.find(f => f.id === id);
 const isAddin = id => ADDINS.some(f => f.id === id);
 const tapsFor = id => (flavorById(id) || {}).taps || 2;
-/* ? phase mixes: the clue describes each flavor in order — build it
+/* ? phase mixes: the clue describes each flavor in order, build it
    right with the certain flavors and the drink is revealed. */
 const MYSTERY_RECIPES = [
   { name: "Dirty Soda", seq: ["cola", "coconut", "lime"], effect: "mega", effectText: "big vent + stuns Cosmos",
@@ -1265,7 +1265,7 @@ const L1_ROUNDS = [
   {
     title: "Round 1 · First Brew", target: 4, startPressure: 28, rise: 1.55,
     cosmosInterval: 15, shuffleShelf: false, hideAfter: 0,
-    intro: "HA HA! An alchemy duel, Finnegan! Every ingredient takes TWO taps — thick pours take THREE. Brew in order!",
+    intro: "HA HA! An alchemy duel, Finnegan! Every ingredient takes TWO taps, thick pours take THREE. Brew in order!",
     recipes: [
       RECIPE("Festival Sunrise", ["strawberry", "lemon", "mint"], "vent", "vents extra pressure"),
       RECIPE("Berry Pop", ["strawberry", "grape", "cream"]),
@@ -1292,7 +1292,7 @@ const L1_ROUNDS = [
   {
     title: "Round 3 · THE MELTDOWN DUEL", target: 6, startPressure: 40, rise: 2.35,
     cosmosInterval: 11.5, shuffleShelf: true, hideAfter: 6,
-    intro: "FINAL DUEL! The recipe fades after a few seconds — memorize it, Finnegan! HA HA HA!",
+    intro: "FINAL DUEL! The recipe fades after a few seconds, memorize it, Finnegan! HA HA HA!",
     recipes: [
       RECIPE("Rainbow Meltdown", ["lemon", "grape", "mint", "strawberry"], "mega", "big vent + stuns Cosmos"),
       RECIPE("Eclipse Prime", ["grape", "cream", "cola", "mint"], "stun", "stuns Cosmos"),
@@ -1776,7 +1776,7 @@ function meltdown() {
     l1.inputLock = false;
     l1.warned = {};
     renderShelf(); updateSlots(); syncStageTanks();
-    emote("finn", "win", "★", "hot", "Still standing! YA YA — brew again!", "ya", 1800);
+    emote("finn", "win", "★", "hot", "Still standing! YA YA, brew again!", "ya", 1800);
   }, 1700);
 }
 
@@ -1790,7 +1790,7 @@ const BANTER = [
 ];
 const PRESSURE_LINES = [
   [70, "cosmos", "AH AH… the pipes are singing. I am calm. THIS IS MY CALM FACE.", "ah"],
-  [88, "finn", "NO NO NO — brew faster or we paint the festival!", "no"],
+  [88, "finn", "NO NO NO, brew faster or we paint the festival!", "no"],
 ];
 function tickDuel(dt, now) {
   if (!l1) return;
@@ -1816,7 +1816,7 @@ function tickDuel(dt, now) {
     if (l1.pressure > 86 && now - (l1.lastKlaxon || 0) > 3400) {
       l1.lastKlaxon = now; sfx.klaxon();
     }
-    // Cosmos brews on his own clock — unless stunned
+    // Cosmos brews on his own clock, unless stunned
     if (l1.stun > 0) {
       l1.stun = Math.max(0, l1.stun - dt);
       if (l1.stun === 0 && l1.wasStunned) {
@@ -1836,7 +1836,7 @@ function tickDuel(dt, now) {
         updateCombo(false);
       }
     }
-    // round 3: the recipe fades — memorize it!
+    // round 3: the recipe fades, memorize it!
     if (r.hideAfter && !l1.recipeHidden) {
       l1.hideTimer -= dt;
       if (l1.hideTimer <= 0) {
@@ -1945,10 +1945,10 @@ function initLevel1() {
       </div>
     </div>
     <div class="special-chips hidden" id="specialChips" aria-label="Special combos unlocked"></div>
-    <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients — tap in recipe order"></div>
-    <p class="battle-help">Tap each ingredient <b>×2</b> in recipe order (thick pours <b>×3</b> — watch the pips), fast — pressure never stops.
+    <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
+    <p class="battle-help">Tap each ingredient <b>×2</b> in recipe order (thick pours <b>×3</b>, watch the pips), fast, pressure never stops.
       Every few brews a <b>❓ ? PHASE</b> pops surprise add-ins onto the shelf: read the clue, build it right, reveal a Dirty Soda… or stranger.
-      Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Keys 1–9 work too.</p>`;
+      Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Keys 1 to 9 work too.</p>`;
   initStage($("#stageCanvas"));
   buildStageTanks(4);
   const finnFace = $("#face-finn"), cosmosFace = $("#face-cosmos");
@@ -2057,7 +2057,7 @@ function renderRecipe() {
       r.title + " · first to " + r.target + " brews · build it right to reveal it!";
     return;
   }
-  $("#recipeName").textContent = (rec.mystery ? "❓ " : "🧪 ") + rec.name + (rec.mystery ? " — revealed!" : "");
+  $("#recipeName").textContent = (rec.mystery ? "❓ " : "🧪 ") + rec.name + (rec.mystery ? ", revealed!" : "");
   $("#recipeSub").innerHTML = r.title + " · first to " + r.target + " brews" +
     (rec.effect ? ` · <span class="special-tag">✦ SPECIAL: ${rec.effectText}</span>` : "");
 }
@@ -2130,7 +2130,7 @@ function pickIngredient(id, btn) {
       btn.querySelectorAll(".dose-pips .pip").forEach((pip, k) =>
         pip.classList.toggle("on", k < l1.tapsDone));
       btn.setAttribute("aria-label",
-        `${flavorById(id).name}, ${l1.tapsDone} of ${needed} taps done — tap again`);
+        `${flavorById(id).name}, ${l1.tapsDone} of ${needed} taps done, tap again`);
     }
     scorePop(l1.tapsDone + "/" + needed + " SPLASH!", 46, "#7ef0e6");
     updateSlots();
@@ -2141,7 +2141,7 @@ function pickIngredient(id, btn) {
     }
     if (!l1.taughtMultiTap) {
       l1.taughtMultiTap = true;
-      emote("finn", "taunt", "♪", "cool", "YA! Again — tap it ×" + needed + "!", "ya", 1600);
+      emote("finn", "taunt", "♪", "cool", "YA! Again, tap it ×" + needed + "!", "ya", 1600);
     }
     return;
   }
@@ -2168,7 +2168,7 @@ function pickIngredient(id, btn) {
   }
   if (l1.combo > 0 && l1.combo % 8 === 0) fizzFrenzy();
   else if (l1.combo === 5 || l1.combo === 12 || l1.combo === 20) {
-    emote("cosmos", "shock", "!", "rage", "AH AH! NO NO! That combo—!", "ah", 1500);
+    emote("cosmos", "shock", "!", "rage", "AH AH! NO NO! That combo!", "ah", 1500);
   } else if (Math.random() < 0.3) {
     emote("finn", "taunt", "♪", "cool", ["YA!", "YA YA!", "HA! Got it!", "Fizz-tastic!"][Math.floor(Math.random() * 4)], "ya", 1100);
   }
@@ -2293,7 +2293,7 @@ function roundWon() {
         <p>+${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
         ${l1.specials.length ? "<br>Specials: " + l1.specials.join(" · ") : ""}<br>
         Cosmos is already shaking the next core…</p>
-        <button type="button" class="btn primary" id="nextRoundBtn">Next round — faster! →</button>`);
+        <button type="button" class="btn primary" id="nextRoundBtn">Next round, faster! →</button>`);
       $("#nextRoundBtn").addEventListener("click", () => { sfx.pick(); startL1Round(l1.round + 1); });
     }, 1100);
   } else {
@@ -2319,7 +2319,7 @@ function roundLost() {
   later(() => {
     showOverlay(`
       <h3>Cosmos takes the round!</h3>
-      <p>He brewed ${L1_ROUNDS[l1.round].target} first. The core is rattling, the crowd is gasping — run it back, Finnegan.</p>
+      <p>He brewed ${L1_ROUNDS[l1.round].target} first. The core is rattling, the crowd is gasping, run it back, Finnegan.</p>
       <button type="button" class="btn primary" id="retryRoundBtn">↻ Rematch this round</button>`);
     $("#retryRoundBtn").addEventListener("click", () => {
       l1.score = l1.roundStartScore;
@@ -2337,7 +2337,7 @@ function peekHint() {
     l1.recipeHidden = false;
     l1.hideTimer = 2.5;
     updateSlots();
-    emote("finn", "taunt", "★", "hot", "YA! Look quick — memorize it!", "ya", 1500);
+    emote("finn", "taunt", "★", "hot", "YA! Look quick, memorize it!", "ya", 1500);
   } else {
     const nextId = l1.recipe.seq[l1.stepIdx];
     const btn = document.querySelector(`#ingredients [data-ing="${nextId}"]`);
@@ -2364,7 +2364,7 @@ function tauntCosmos() {
     impactWord("TAUNTED!");
     scorePop("+25", 62, "#c4b5fd");
     emote("finn", "laugh", "★", "hot", "HA HA! Nice hat, Cosmos!", "laugh", 1700);
-    later(() => emote("cosmos", "dizzy", "@", "cool", "AH AH! NO NO! My hat is PERFECT—", "ah", 1900), 420);
+    later(() => emote("cosmos", "dizzy", "@", "cool", "AH AH! NO NO! My hat is PERFECT!", "ah", 1900), 420);
     updateRace();
   } else {
     addPressure(3);
