@@ -2182,7 +2182,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
          !html.includes('<p>Soda alchemy</p>') &&
          html.includes('Win a round: 40, 50, then 60, +5 per star. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.') && !html.includes('Win a level:') &&
          html.includes('fpBalanceHtml(p,\'fp-balance-head\')') &&
-         html.includes('.fp-coin{') && html.includes('#b87333') && html.includes("content:'P'") && html.includes('width:1.9em'),
+         html.includes('.fp-coin{') && html.includes('#cd7f32') && html.includes("content:'P'") && html.includes('width:1.9em'),
     'Free Play Games header copper starfish P coin balance, Soda Alchemy title');
   assert(html.includes('<strong>Soda Alchemy</strong>') && !html.includes('btn-label') && html.includes('aria-label="Open game in new tab"'),
     'single overlay bar Soda Alchemy, icon-only open/close');
@@ -2362,9 +2362,10 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert((shopList.match(/class="shop-icon"/g)||[]).length>=21&&shopList.includes('<svg viewBox="0 0 32 32"'),'shop toys and boosts have rounded square svg icons');
     assert(h.playerInventoryHtml({fpCoins:0,shopPrizes:['windupDavy'],shopBoosts:{doubleCoins:1}}).includes('class="shop-icon"'),'inventory toys and boosts have icons');
     const invSub=h.playerInventoryHtml({fpCoins:0,shopPrizes:['windupDavy'],shopBoosts:{doubleCoins:1}});
-    assert(invSub.includes('inventory-group')&&invSub.includes('group-chev')&&invSub.includes('inventory-sublist')&&invSub.includes('inventory-subitem'),'inventory items nested sublist under headings with chevron');
+    assert(invSub.includes('>inventory_2</span>')&&invSub.includes('secchev')&&invSub.includes('>chevron_right</span>')&&!invSub.includes('group-chev')&&!invSub.includes('\u25b8'),'inventory heading uses Material Symbols icon and chevron, no arrow');
+    assert(invSub.includes('inventory-group')&&invSub.includes('>toys</span>')&&invSub.includes('>bolt</span>')&&invSub.includes('>badge</span>')&&invSub.includes('>checkroom</span>')&&invSub.includes('inventory-sublist')&&invSub.includes('inventory-subitem'),'inventory items nested sublist under MD3 icon headings');
     assert(invSub.includes('Toys <span class="muted">')&&invSub.includes('1 item'),'inventory heading item count like grouped seasons');
-    assert(html.includes('ul.inventory-sublist{margin:2px 0 10px 1.6rem;border-left:3px solid var(--surface-2)')&&html.includes('.inventory-group[open]>summary .group-chev{transform:rotate(90deg)}'),'inventory sublist indent rail and chevron rotate css');
+    assert(html.includes('ul.inventory-sublist{margin:2px 0 10px 1.6rem;border-left:3px solid var(--surface-2)')&&html.includes('.shop-section[open]>summary .secchev{transform:rotate(90deg)}')&&html.includes('.coin-shop>summary::-webkit-details-marker')&&html.includes('.player-inventory>summary::-webkit-details-marker'),'inventory sublist indent rail, MD3 chevron rotate, native markers hidden');
     assert(h.playerInventoryHtml({fpCoins:0,shopPrizes:['windupDavy']}).includes('data-toy-play="windupDavy"'),'owned toy tap plays animation');
     assert(html.includes('TOY_ANIMS')&&html.includes('motion-waddle')&&html.includes('davyArtHtml(davyVersion())')&&html.includes('toy-stage'),'toy animation overlay uses current costume');
     assert(html.includes('toy-particle')&&html.includes('toy-burst-word')&&html.includes('toy-ring')&&html.includes('toy-card-shake')&&html.includes("'BOOGIE!'")&&html.includes("'POOF!'")&&html.includes('p-bubble')&&html.includes('p-confetti'),'all toys have explosive particle reactions');
@@ -2373,6 +2374,8 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert(html.includes('prefs.mascotSound===false'),'toy sounds respect sound setting');
     assert(html.includes('.shop-icon{')&&html.includes('border-radius:8px')&&html.includes('.shop-icon{flex:0 0 26px;width:26px;height:26px'),'shop icon smaller rounded square css');
     assert(h.coinShopHtml({fpCoins:500}).includes('Coin Shop')&&h.coinShopHtml({fpCoins:500}).includes('Pressure Freeze'),'shop html');
+    const shopMd3=h.coinShopHtml({fpCoins:500});
+    assert(shopMd3.includes('>storefront</span>')&&shopMd3.includes('>toys</span>')&&shopMd3.includes('>bolt</span>')&&shopMd3.includes('>badge</span>')&&shopMd3.includes('>workspace_premium</span>')&&shopMd3.includes('>checkroom</span>')&&(shopMd3.match(/>chevron_right<\/span>/g)||[]).length>=6,'coin shop headings use Material Symbols icons and chevrons');
     // Coin titles auto-unlock by lifetime coins (balance + spent).
     assert.equal(h.COIN_TITLES[0].label,'Sip Scout'); assert.equal(h.COIN_TITLES[0].coins,0);
     assert.equal(h.COIN_TITLES[h.COIN_TITLES.length-1].label,'Supreme Sip'); assert.equal(h.COIN_TITLES[h.COIN_TITLES.length-1].coins,10000);
