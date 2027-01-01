@@ -353,6 +353,31 @@
   .dots{display:flex; gap:6px; margin-right:auto}
   .dots span{width:11px;height:11px;border-radius:50%;border:2px solid var(--edge); background:transparent}
   .dots span.on{background:var(--magenta)}
+  /* Fizzite crowd panel in the manga: a wide panel whose art is
+     the five fan cards' SVG art in a bouncing row, toned to the
+     manga's black-and-white screentone like every other panel */
+  .panel.fizzite-panel{grid-template-columns:1fr; min-height:0}
+  .fz-crowd{
+    position:relative; display:flex; justify-content:space-evenly; align-items:flex-end;
+    gap:4px; padding:18px 10px 10px; overflow:hidden;
+    background:linear-gradient(180deg,#fdf6e3,#ffe9f4 55%,#d9f6ff);
+    border-bottom:3px solid #171321;
+  }
+  .fz-crowd::after{ /* screentone dots, same as .panel-art */
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:radial-gradient(rgba(0,0,0,.28) 1px, transparent 1.5px);
+    background-size:6px 6px; mix-blend-mode:multiply; opacity:.35;
+  }
+  .fz-fan{margin:0; width:17%; max-width:110px; text-align:center; animation:fzCrowdBob 1.6s ease-in-out infinite}
+  .fz-fan:nth-child(2n){animation-delay:-.5s}
+  .fz-fan:nth-child(3n){animation-delay:-1.05s}
+  .fz-fan svg{width:100%; height:auto; display:block; filter:grayscale(1) contrast(1.12)}
+  .fz-fan figcaption{
+    font-family:"Baloo 2"; font-weight:800; font-size:.72rem; letter-spacing:.06em;
+    text-transform:uppercase; color:#171321; margin-top:2px;
+  }
+  @keyframes fzCrowdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @media (prefers-reduced-motion: reduce){ .fz-fan{animation:none} }
   @media(max-width:560px){
     .panel{grid-template-columns:34% 66%; min-height:170px}
     .panel.flip{grid-template-columns:66% 34%; min-height:170px}
@@ -495,13 +520,35 @@
     transition:opacity .16s ease, transform .22s cubic-bezier(.16,1.6,.36,1);
   }
   .face-cut.fizzite-in .fizzite-card{opacity:1; transform:scale(1) translateY(0)}
-  .fizzite-card .fz-art{position:absolute; inset:0; display:grid; place-items:center; padding-bottom:20px}
+  .fizzite-card .fz-art{position:absolute; inset:0; display:grid; place-items:center; padding-bottom:82px}
   .fizzite-card .fz-art svg{width:80%; height:80%; filter:drop-shadow(0 3px 0 rgba(10,6,30,.25))}
   .fizzite-card.hop .fz-art svg{animation:fzHop .55s cubic-bezier(.16,1.8,.36,1)}
   @keyframes fzHop{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-9%) scale(.94,1.07)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-4%) scale(.98,1.03)}100%{transform:translateY(0) scale(1,1)}}
+  /* Prominence pass (Jared: he never noticed a swap at the old
+     size): the WHOLE face-cut jumps in with a springy hop and
+     stays a touch larger with a gold ring while the Fizzite
+     holds it, and the cheer/boo line is printed ON the card in
+     a big readable pill - not only in the speech bubble. */
+  .face-cut.fizzite-in{z-index:8; animation:fzJumpIn .62s cubic-bezier(.16,1.6,.36,1) both;
+    box-shadow:0 16px 32px rgba(0,0,0,.62), 0 0 0 3px rgba(255,233,61,.9)}
+  @keyframes fzJumpIn{
+    0%{transform:rotate(var(--tilt,-2deg)) translateY(34px) scale(.5); opacity:.3}
+    45%{transform:rotate(var(--tilt,-2deg)) translateY(-13px) scale(1.14)}
+    68%{transform:rotate(var(--tilt,-2deg)) translateY(2px) scale(.97)}
+    100%{transform:rotate(var(--tilt,-2deg)) translateY(0) scale(1.07)}
+  }
+  @media (prefers-reduced-motion: reduce){ .face-cut.fizzite-in{animation:none} }
+  .fizzite-card .fz-line{
+    position:relative; z-index:2; margin:0 7px 4px; padding:5px 8px; text-align:center;
+    font-family:"Baloo 2"; font-weight:800; font-size:1.02rem; line-height:1.15; color:#171321;
+    background:rgba(255,252,240,.96); border:2.5px solid #171321; border-radius:12px;
+    box-shadow:2px 3px 0 rgba(10,6,30,.35);
+  }
+  .fizzite-card .fz-line:empty{display:none}
   .fizzite-card .fz-name{
     position:relative; z-index:2; width:100%; padding:14px 8px 5px; text-align:center;
-    font-family:"Baloo 2"; font-weight:800; font-size:.78rem; letter-spacing:.06em; color:#fff;
+    font-family:"Baloo 2"; font-weight:800; font-size:.95rem; letter-spacing:.06em; color:#fff;
+    text-shadow:1px 2px 0 rgba(10,6,30,.45);
     background:linear-gradient(transparent, rgba(10,6,30,.88) 55%);
   }
   @media (prefers-reduced-motion: reduce){ .fizzite-card.hop .fz-art svg{animation:none} }
@@ -685,6 +732,11 @@
     75%{transform:translate(7px,4px) rotate(.5deg)}}
   .duel-stage.shake{animation:stageShake .45s ease}
   .duel-stage.shake-big{animation:stageShakeBig .8s ease}
+  /* weakest shake: the frequency damper in explodeFX drops to
+     this (or to no shake) when shakes pile up in a short window */
+  @keyframes stageShakeSm{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}
+    60%{transform:translate(3px,-1px)}}
+  .duel-stage.shake-sm{animation:stageShakeSm .3s ease}
   .duel-overlay{
     position:absolute; inset:0; z-index:9; display:flex; padding:12px;
     overflow-y:auto; -webkit-overflow-scrolling:touch;
@@ -2112,6 +2164,10 @@ function stopAllVoices(keepQueue) {
 }
 function playVoiceLine(who, text, exclusive, onDone) {
   if (!soundOn || !text) return false;
+  // Captions option (see captionMode below): "Text only" mutes
+  // every voice clip here, centrally - callers already handle a
+  // false return by running their sequencing voiceless.
+  if (!voiceAudible()) return false;
   const manifest = window.SODA_VOICE_MANIFEST;
   if (!manifest) return false;
   const speaker = who === "fiz" ? "finn" : who;
@@ -2207,6 +2263,23 @@ Object.assign(sfx, {
   shake:  () => noiseBurst(0.3, 1400, 0.12, 500),
   splash: step => { beep(460 + step * 170, 0.13, "sine", 880 + step * 220);
     noiseBurst(0.16, 4200, 0.07, 1800); },
+  /* Sound variety pass (Jared: too many events shared the one
+     crack/snap - sfx.pop). Distinct little synths, same beep /
+     noiseBurst kit, all under the one soundOn toggle:
+       glug    - bubbly pour blips, pitch climbs with the tap count
+       fizzPop - bright fizzy pop when an ingredient lands
+       sparkle - quick high chime arpeggio for a new combo rank
+       thud    - soft low thud for a wrong pick
+       whoosh  - swept air for the Glove Surge's fast pour
+       coin    - classic two-note coin ding when a boost is bought */
+  glug:   step => { const base = 230 + (step || 0) * 55;
+    beep(base, 0.1, "sine", base * 0.55); beep(base * 1.3, 0.09, "sine", base * 0.7, 0.07);
+    noiseBurst(0.1, 2600, 0.05, 900); },
+  fizzPop: () => { beep(740, 0.1, "sine", 1240); noiseBurst(0.12, 5200, 0.06, 2600); },
+  sparkle: () => [1568, 2093, 2637].forEach((f, i) => beep(f, 0.12, "triangle", null, i * 0.05)),
+  thud:   () => { beep(120, 0.16, "sine", 52); noiseBurst(0.09, 700, 0.1, 240); },
+  whoosh: () => noiseBurst(0.28, 900, 0.1, 3400),
+  coin:   () => { beep(988, 0.08, "square"); beep(1319, 0.24, "square", null, 0.07); },
 });
 $("#soundBtn").addEventListener("click", () => {
   soundOn = !soundOn;
@@ -2633,6 +2706,7 @@ const LEVELS = [
     introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
+      { who: "fizzites", text: "GO FIZZMAN! BOO, COSMOS! The Fizzite fans are bouncing in the stands — Pip, Bloop, Zuzu, Glim and Sunny — half cheering for Finnegan, and half just hoping something explodes." },
       { who: "fiz",    text: "COSMOS! Every pressure gauge is pinned in the red. What did you put in the core?!" },
       { who: "cosmos", text: "A modest refinement. Triple carbonation for the grand finale. Admittedly, I may have refined it three separate times." },
       { who: "fiz",    text: "You're about to turn the whole festival into a geyser! Hit the kill switch!" },
@@ -2646,6 +2720,7 @@ const LEVELS = [
       { who: "fiz",    text: "Take a breath, Cosmos. You look like you just watched your entire dramatic monologue evaporate." },
       { who: "cosmos", text: "I am composed. And I shall generously permit the crowd to assume this entire crisis was my choreographed finale." },
       { who: "fiz",    text: "Fair enough. Ladies and gentlemen—Doctor Cosmos, co-hero of the festival!" },
+      { who: "fizzites", text: "FIZZMAN! FIZZMAN! …BOOO — wait, Cosmos helped save the core too? YAY COSMOS! In the end the Fizzites cheer for everybody. Even the bendy straw." },
       { who: "narr",   text: "The fountain settles into a happy fizz, the crowd cheers for both rivals, and somewhere a bendy straw falls out of a cap. The end. ★" },
     ],
   },
@@ -2837,8 +2912,22 @@ function renderStoryPanel() {
      earns the double-ring shout bubble */
   const lettered = line.text.replace(/\b(?:[A-Z]{2,})(?:\s+[A-Z]{2,})*\b/g,
     m => `<span class="shout-word">${m}</span>`);
-  const isShout = line.who !== "narr" &&
+  const isShout = line.who !== "narr" && line.who !== "fizzites" &&
     (/\b[A-Z]{3,}\b/.test(line.text) || /\b(?:HA|NO|YA)(?:\s+(?:HA|NO|YA))+\b/.test(line.text));
+  if (line.who === "fizzites") {
+    /* Fizzite crowd panel (Jared: add them to the manga): a wide
+       panel whose art is the five fans' own SVG card art in a
+       bouncing crowd row - toned grayscale with screentone like
+       every other panel - over one shared cheer bubble. Unvoiced,
+       like their in-game chimes: the voice tail below routes it
+       to stopAllVoices, never to a clip. */
+    panel.className = "panel wide fizzite-panel" + (flip ? " flip" : "");
+    panel.innerHTML = `
+    <div class="fz-crowd" role="img" aria-label="The five Fizzite fans — Pip, Bloop, Zuzu, Glim and Sunny — bouncing and cheering in the stands">${FIZZITES.map(fz => `<figure class="fz-fan">${fizziteSvg(fz)}<figcaption>${fz.name}</figcaption></figure>`).join("")}</div>
+    <div class="panel-talk">
+      <div class="bubble fiz shape-${story.idx % 3}"><span class="who-tag fiz">The Fizzite fans</span>${lettered}</div>
+    </div>`;
+  } else {
   const bubbleCls = `bubble ${who.cls} shape-${story.idx % 3}${isShout ? " shout" : ""}`;
   panel.innerHTML = `
     <div class="panel-art"><img src="${who.art}" alt="${who.alt}" /><span class="speed"></span></div>
@@ -2847,6 +2936,7 @@ function renderStoryPanel() {
         ? `<div class="caption-box"><span class="who-tag narr">${who.name}</span>${lettered}</div>`
         : `<div class="${bubbleCls}"><span class="who-tag ${who.cls}">${who.name}</span>${lettered}</div>`}
     </div>`;
+  }
   $("#storyPanels").appendChild(panel);
   panel.scrollIntoView({ behavior: "smooth", block: "center" });
   $("#storyDots").innerHTML = lines.map((_, i) => `<span class="${i <= story.idx ? "on" : ""}"></span>`).join("");
@@ -4952,7 +5042,10 @@ function eruptTank(i, colorHex, power) {
   const p = STAGE.tanks[i].group.position;
   spawnBurst(p.x, p.y + ((STAGE.tanks[i].topY || 3.2) + 0.35) * (STAGE.tanks[i].scale || 1), p.z, colorHex, Math.round(70 * power), 1.5 * power, 5.2 * power);
   STAGE.flash = Math.min(1, STAGE.flash + 0.55 * power);
-  if (!REDUCED_MOTION) STAGE.shake = Math.min(0.55, STAGE.shake + 0.22 * power);
+  // shakeScaleNow is the explodeFX damper's current strength:
+  // frequent eruptions rattle the 3D camera less, isolated
+  // ones keep the full kick
+  if (!REDUCED_MOTION) STAGE.shake = Math.min(0.55, STAGE.shake + 0.22 * power * shakeScaleNow);
 }
 function stageLoop(now) {
   if (!STAGE.active) return;
@@ -5340,6 +5433,11 @@ function hideBubble(who) {
   if (bubbleTimers[who]) { clearTimeout(bubbleTimers[who]); delete bubbleTimers[who]; }
 }
 function showBubble(who, text, holdMs) {
+  // Captions option (see captionMode below): "Voice only" hides
+  // every speech bubble here, centrally - dialogue simply does
+  // not render, while non-dialogue feedback (shakes, icons,
+  // badges) is untouched because it never comes through here.
+  if (!captionsVisible()) return;
   const el = $("#speech-" + who);
   if (!el || !text) return;
   el.textContent = text;
@@ -5371,6 +5469,14 @@ function showBadge(who, badge, cls, holdMs) {
    boo - and the line shows in the slot's own speech bubble via
    showBubble. These lines are NEW unvoiced text: they never go
    through playVoiceLine or the voice-clip manifest.
+   Prominence pass (Jared never noticed a swap): the whole
+   face-cut now JUMPS in (fzJumpIn on .face-cut.fizzite-in,
+   springy hop, gold ring, holds a touch larger) and the line
+   is printed ON the card in the .fz-line pill, big enough to
+   read - the bubble still shows it too when captions are on.
+   The swap only touches the face-cut's own layers; the duel
+   meters and brew bars live outside the face-cut and are
+   never touched, so their state cannot be disturbed.
    Pacing (tune here): a chime every SPECTATOR_GAP_MIN_MS plus a
    random SPECTATOR_GAP_SPAN_MS of active play, rolled against
    SPECTATOR_CHIME_CHANCE, and only into a quiet stage - no
@@ -5380,7 +5486,7 @@ function showBadge(who, badge, cls, holdMs) {
 const SPECTATOR_GAP_MIN_MS = 30000;
 const SPECTATOR_GAP_SPAN_MS = 20000;
 const SPECTATOR_CHIME_CHANCE = 0.85;
-const SPECTATOR_HOLD_MS = 3400;
+const SPECTATOR_HOLD_MS = 3800;
 const FIZZITES = [
   { name: "Pip",   body: "#ff5a76", hi: "#ffd3dc", deep: "#c21847", tuft: "leaf" },
   { name: "Bloop", body: "#38b6ff", hi: "#cdefff", deep: "#0b6cb4", tuft: "bubble" },
@@ -5425,7 +5531,11 @@ function clearFizziteSwap() {
   if (fizziteTimer) { clearTimeout(fizziteTimer); fizziteTimer = null; }
   if (!fizziteSide) return;
   const face = $("#face-" + fizziteSide);
-  if (face) face.classList.remove("fizzite-in");
+  if (face) {
+    face.classList.remove("fizzite-in");
+    const lineEl = face.querySelector(".fizzite-card .fz-line");
+    if (lineEl) lineEl.textContent = "";
+  }
   // Only hide the bubble if it still shows the chime line - a
   // real dialogue line may have taken the bubble over meanwhile,
   // and that line keeps its own timer.
@@ -5449,6 +5559,9 @@ function fizziteChime() {
   card.style.setProperty("--fz-deep", fz.deep);
   card.querySelector(".fz-art").innerHTML = fizziteSvg(fz);
   card.querySelector(".fz-name").textContent = fz.name.toUpperCase() + " · FIZZITE FAN";
+  // the line ON the card, big enough to read; in Voice-only
+  // caption mode the Fizzites (unvoiced) show art + name only
+  card.querySelector(".fz-line").textContent = captionsVisible() ? line : "";
   fizziteSide = side; fizziteLine = line;
   const token = ++fizziteToken;
   face.classList.add("fizzite-in");
@@ -5651,6 +5764,27 @@ function scorePop(text, xPct, color) {
 function addScore(n) {
   l1.score = Math.max(0, l1.score + n);
 }
+/* Screen-shake damper (Jared: "shake the screen a bit less
+   when frequent"): one central strength decision for every
+   shake. An isolated shake is full strength (1). Shakes that
+   pile up inside a 1.2s window step down (0.8 / 0.55 / 0.3),
+   and a shake landing within 220ms of the last one is dropped
+   outright (0) - the flash, shockwave and particles still
+   fire, the screen just does not rattle. explodeFX turns the
+   strength into a CSS class (big / normal / sm / none) and
+   eruptTank scales the 3D camera shake by the same number. */
+let shakeTimes = [], shakeScaleNow = 1;
+function shakeAmount(big) {
+  const now = Date.now();
+  shakeTimes = shakeTimes.filter(t => now - t < 1200);
+  if (shakeTimes.length && now - shakeTimes[shakeTimes.length - 1] < 220) return 0;
+  shakeTimes.push(now);
+  const n = shakeTimes.length;
+  if (n >= 4) return 0.3;
+  if (n === 3) return big ? 0.55 : 0.3;
+  if (n === 2) return big ? 0.8 : 0.55;
+  return 1;
+}
 function explodeFX(kind, word, big) {
   const stage = $("#duelStage"), flash = $("#duelFlash");
   if (flash) {
@@ -5664,9 +5798,13 @@ function explodeFX(kind, word, big) {
     stage.appendChild(wave);
     setTimeout(() => wave.remove(), 800);
     if (!REDUCED_MOTION) {
-      stage.classList.remove("shake", "shake-big");
-      void stage.offsetWidth;
-      stage.classList.add(big ? "shake-big" : "shake");
+      const amt = shakeAmount(big);
+      shakeScaleNow = amt;
+      if (amt > 0) {
+        stage.classList.remove("shake", "shake-big", "shake-sm");
+        void stage.offsetWidth;
+        stage.classList.add(big && amt >= 0.75 ? "shake-big" : amt >= 0.75 ? "shake" : "shake-sm");
+      }
     }
   }
   if (word) impactWord(word, kind === "bad" ? "boom" : kind === "purple" ? "bad" : "");
@@ -5683,7 +5821,7 @@ function explodeFX(kind, word, big) {
   }
   STAGE.zoomTarget = 1;
   setTimeout(() => { STAGE.zoomTarget = 0; }, big ? 950 : 650);
-  if (big) { sfx.erupt(); } else { sfx.shake(); sfx.pop(); }
+  if (big) { sfx.erupt(); } else if (kind === "bad") { sfx.thud(); } else { sfx.shake(); sfx.fizzPop(); }
 }
 /* Combo rank titles: family-friendly pun-parody names that
    escalate as the combo climbs - a new rank every 3 combo points
@@ -5805,6 +5943,40 @@ let payConfirmOpen = false, payConfirmPending = null, payConfirmOpenedAt = 0;
    phones). Once the player picks Icon / Letter / Both themselves,
    that choice wins for the rest of the visit. Hard mode always
    shows the letter (short label) only. */
+/* Voice/captions choice (Jared): an option in the bottom
+   options row with three states - "both" (voice clips AND
+   speech bubbles, the original behavior), "voice" (clips play,
+   bubbles never render) and "text" (bubbles render, clips
+   never play). The gates live centrally in playVoiceLine and
+   showBubble, so no dialogue call site knows the option
+   exists. Persisted in localStorage under its own key, the
+   same pattern as the shelf sort (the music pick and the
+   mode picks above are visit-only; this one is set once and
+   forgotten, like the sort). */
+const CAPTIONS_KEY = "fizz-academy-captions-v1";
+let captionMode = "both";
+try {
+  const savedCaptions = localStorage.getItem(CAPTIONS_KEY);
+  if (savedCaptions === "voice" || savedCaptions === "text") captionMode = savedCaptions;
+} catch (e) {}
+const captionsVisible = () => captionMode !== "voice";
+const voiceAudible = () => captionMode !== "text";
+function syncCaptionButtons() {
+  $$(".caption-btn").forEach(btn => {
+    const on = btn.dataset.captions === captionMode;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function setCaptionMode(mode) {
+  if (!["both", "voice", "text"].includes(mode)) return;
+  captionMode = mode;
+  try { localStorage.setItem(CAPTIONS_KEY, mode); } catch (e) {}
+  if (mode === "voice") { hideBubble("finn"); hideBubble("cosmos"); }
+  if (mode === "text") stopAllVoices(true);
+  syncCaptionButtons();
+  sfx.pick();
+}
 const hasKeyboardPointer = () => !!(window.matchMedia &&
   window.matchMedia("(hover: hover) and (pointer: fine)").matches);
 const slotDisplayDefault = () => hasKeyboardPointer() ? "letter" : "icon";
@@ -5812,6 +5984,7 @@ let slotDisplay = slotDisplayDefault();
 let slotDisplayPick = null; // player's manual toggle choice, if any
 function syncModeButtons() {
   $$(".mode-btn").forEach(btn => {
+    if (btn.dataset.captions) return; // caption buttons sync themselves
     const on = btn.dataset.mode === difficultyMode;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -5847,12 +6020,17 @@ function setSlotDisplay(display) {
   if (l1 && l1.recipe && !$("#view-game").classList.contains("hidden")) updateSlots();
 }
 function bindModeButtons(root) {
-  $$(".mode-btn", root).forEach(btn =>
-    btn.addEventListener("click", () => setDifficultyMode(btn.dataset.mode)));
+  $$(".mode-btn", root).forEach(btn => {
+    if (btn.dataset.captions) return; // bound with the caption buttons below
+    btn.addEventListener("click", () => setDifficultyMode(btn.dataset.mode));
+  });
   $$(".slot-display-btn", root).forEach(btn =>
     btn.addEventListener("click", () => setSlotDisplay(btn.dataset.display)));
+  $$(".caption-btn", root).forEach(btn =>
+    btn.addEventListener("click", () => setCaptionMode(btn.dataset.captions)));
   syncModeButtons();
   syncSlotDisplayButtons();
+  syncCaptionButtons();
 }
 let hotkeysOpen = false, hotkeyListening = null;
 let hotkeyReturnFocus = null, hotkeysOpenedAt = 0;
@@ -6248,6 +6426,7 @@ function confirmPayWithProgress() {
    settled by the caller (exactly one currency) before this runs. */
 function applyBoost(boost, btn) {
   const id = boost.id;
+  sfx.coin(); // every successful purchase passes through here, whichever currency paid
   if (boost.cooldown) l1.boostReadyAt[id] = Date.now() + boost.cooldown * 1000;
   if (id === "vent") {
     const wasHot = l1.pressure >= 75;
@@ -6315,6 +6494,7 @@ function applyBoost(boost, btn) {
     const remaining = Math.max(1, tapsFor(expected, l1.stepIdx) - l1.tapsDone);
     const ingBtn = document.querySelector(`#ingredients [data-ing="${expected}"]`);
     explodeFX("gold", "SURGE!", false);
+    sfx.whoosh();
     for (let i = 0; i < remaining; i++) pickIngredient(expected, ingBtn);
     if (!l1.inputLock && !l1.roundDone)
       exchange(
@@ -6637,14 +6817,14 @@ function initLevel1(gameLevel, carry) {
         <img src="${ART.fiz}" alt="Finnegan the Fizzman's face, goggles up, determined" />
         <span class="sweat"></span><span class="emote-badge" id="emote-finn"></span>
         <div class="face-name">FINNEGAN THE FIZZMAN · tap = hint <span class="hotkey-tag" id="hintKeyTag" aria-hidden="true">${hotkeyMap.hint ? "(" + hotkeyLabelHtml(hotkeyMap.hint) + ")" : ""}</span></div>
-        <div class="fizzite-card" aria-hidden="true"><div class="fz-art"></div><div class="fz-name"></div></div>
+        <div class="fizzite-card" aria-hidden="true"><div class="fz-art"></div><div class="fz-line"></div><div class="fz-name"></div></div>
       </div>
       <div class="face-cut cosmos" id="face-cosmos" role="button" tabindex="0"
            aria-label="Tap Cosmos to taunt him">
         <img src="${ART.cosmos}" alt="Doctor Cosmos's face, top hat and smug grin" />
         <span class="sweat"></span><span class="emote-badge" id="emote-cosmos"></span>
         <div class="face-name">DOCTOR COSMOS · tap = taunt <span class="hotkey-tag" id="tauntKeyTag" aria-hidden="true">${hotkeyMap.taunt ? "(" + hotkeyLabelHtml(hotkeyMap.taunt) + ")" : ""}</span></div>
-        <div class="fizzite-card" aria-hidden="true"><div class="fz-art"></div><div class="fz-name"></div></div>
+        <div class="fizzite-card" aria-hidden="true"><div class="fz-art"></div><div class="fz-line"></div><div class="fz-name"></div></div>
       </div>
       <div class="pressure-stage">
         <span class="ps-tag" aria-hidden="true">⚠<span>Core</span></span>
@@ -6718,6 +6898,12 @@ function initLevel1(gameLevel, carry) {
         <button type="button" class="mode-btn slot-display-btn" data-display="icon" aria-pressed="false" title="Easy mode: recipe slots show the ingredient icon only">Icon</button>
         <button type="button" class="mode-btn slot-display-btn" data-display="letter" aria-pressed="true" title="Easy mode: recipe slots show the letter only">Letter</button>
         <button type="button" class="mode-btn slot-display-btn" data-display="both" aria-pressed="false" title="Easy mode: recipe slots show icon and letter">Both</button>
+      </span>
+      <span class="mode-label" aria-hidden="true">💬 Captions</span>
+      <span class="mode-toggle" role="group" aria-label="Voice and captions: Both plays the voice clips and shows the speech bubbles, Voice hides the bubbles, Text mutes the voice clips">
+        <button type="button" class="mode-btn caption-btn" data-captions="both" aria-pressed="true" title="Both: voice clips play and speech bubbles show">Both</button>
+        <button type="button" class="mode-btn caption-btn" data-captions="voice" aria-pressed="false" title="Voice only: hear the voice clips, no speech bubbles">Voice</button>
+        <button type="button" class="mode-btn caption-btn" data-captions="text" aria-pressed="false" title="Text only: speech bubbles show, voice clips stay silent">Text</button>
       </span>
     </div>
     </div>`;
@@ -7452,7 +7638,7 @@ function pickIngredient(id, btn) {
     // splash! one more tap (or two) to finish this ingredient
     addPressure(-0.3 * levelCfg().ventFactor);
     addScore(5);
-    sfx.splash(l1.tapsDone);
+    sfx.glug(l1.tapsDone);
     if (btn) {
       btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
       btn.setAttribute("aria-label",
@@ -7475,6 +7661,7 @@ function pickIngredient(id, btn) {
   // ingredient fully tapped in!
   l1.tapsDone = 0;
   l1.stepIdx++;
+  const rankBeforePour = comboRankFor(l1.combo);
   l1.combo++;
   l1.bestCombo = Math.max(l1.bestCombo, l1.combo);
   l1.comboTimer = levelCfg().comboWindow;
@@ -7489,7 +7676,12 @@ function pickIngredient(id, btn) {
   }
   updateSlots();
   syncStageTanks();
-  sfx.pop();
+  sfx.fizzPop();
+  // a brand-new combo rank earns the sparkle chime (the rank
+  // titles themselves stay text-only, per Jared's rule - this
+  // is the combo event's sound, fired here in pickIngredient,
+  // not in the rank code path)
+  if (comboRankFor(l1.combo) && comboRankFor(l1.combo) !== rankBeforePour) sfx.sparkle();
   if (STAGE.ready && STAGE.tanks[l1.stepIdx - 1]) {
     const p = STAGE.tanks[l1.stepIdx - 1].group.position;
     spawnBurst(p.x, p.y + 2.2, p.z, flavorById(id).color, 30, 0.7, 3.0);
