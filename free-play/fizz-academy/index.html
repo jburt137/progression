@@ -422,15 +422,22 @@
   .face-cut .sweat{position:absolute; top:12%; width:9px; height:14px; border-radius:50% 50% 60% 60%/70% 70% 40% 40%;
     background:#9be8ff; border:1.5px solid #171321; opacity:0}
   .face-cut.finn .sweat{right:14%} .face-cut.cosmos .sweat{left:14%}
-  @keyframes faceBob{0%,100%{margin-bottom:0}50%{margin-bottom:6px}}
+  /* idle portraits: mostly still. The old constant 2.6s bob bounced
+     both rivals forever; now each drifts a barely-there 2px once in a
+     long cycle with a long motionless plateau, on a different period
+     per rival so they never bounce in sync. Reaction animations
+     (shock / panic / win / laugh…) below still take over when they
+     fire, and reduced-motion turns the idle drift off entirely. */
+  @keyframes faceIdle{0%,74%,100%{transform:rotate(var(--tilt,-2deg)) translateY(0)} 87%{transform:rotate(var(--tilt,-2deg)) translateY(-2px)}}
   @keyframes faceShock{0%{transform:rotate(-2deg) scale(1)}25%{transform:rotate(2deg) scale(1.13) translateY(-8px)}
     55%{transform:rotate(-3deg) scale(1.08)}100%{transform:rotate(-2deg) scale(1.04)}}
   @keyframes facePanic{0%,100%{transform:translate(0,0) rotate(-2deg)}25%{transform:translate(-3px,2px) rotate(1deg)}
     50%{transform:translate(3px,-2px) rotate(-3deg)}75%{transform:translate(-2px,-3px) rotate(2deg)}}
   @keyframes faceWin{0%{transform:translateY(0) rotate(-2deg) scale(1)}40%{transform:translateY(-16px) rotate(2deg) scale(1.1)}
     70%{transform:translateY(0) rotate(-1deg)}100%{transform:translateY(-6px) rotate(-2deg) scale(1.05)}}
-  .face-cut{animation:faceBob 2.6s ease-in-out infinite}
-  .face-cut.cosmos{animation-delay:1.3s}
+  .face-cut{--tilt:-2deg; animation:faceIdle 11s ease-in-out infinite}
+  .face-cut.cosmos{--tilt:2deg; animation-duration:14.5s; animation-delay:-6s}
+  @media (prefers-reduced-motion: reduce){ .face-cut{animation:none} }
   .face-cut.mood-shock{animation:faceShock .55s ease both; z-index:7}
   .face-cut.mood-panic{animation:facePanic .28s linear infinite; outline:3px solid #ff2e3e; outline-offset:-3px}
   .face-cut.mood-panic .sweat{opacity:1}
@@ -2740,22 +2747,36 @@ function makeBubbleTexture() {
   return tex;
 }
 function makeGlassAlphaTexture() {
+  // The alpha map IS the glass's visibility: the old near-black base
+  // (18) made the vials almost vanish against the dark lab. The base
+  // now sits at a readable mid-grey, the silhouette edges are drawn
+  // bright so each vial keeps a crisp outline, and the highlight
+  // streaks and measurement ticks are stronger and wider.
   return canvasTexture(256, 512, g => {
-    g.fillStyle = "rgb(18,18,18)"; g.fillRect(0, 0, 256, 512);
-    const streak = g.createLinearGradient(28, 0, 84, 0);
+    g.fillStyle = "rgb(88,88,88)"; g.fillRect(0, 0, 256, 512);
+    // bright silhouette edges (the texture wraps, so x=0 and x=256 meet)
+    const edge = g.createLinearGradient(0, 0, 26, 0);
+    edge.addColorStop(0, "rgba(255,255,255,.95)");
+    edge.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = edge; g.fillRect(0, 0, 26, 512);
+    const edge2 = g.createLinearGradient(230, 0, 256, 0);
+    edge2.addColorStop(0, "rgba(255,255,255,0)");
+    edge2.addColorStop(1, "rgba(255,255,255,.95)");
+    g.fillStyle = edge2; g.fillRect(230, 0, 26, 512);
+    const streak = g.createLinearGradient(30, 0, 96, 0);
     streak.addColorStop(0, "rgba(255,255,255,0)");
-    streak.addColorStop(0.5, "rgba(255,255,255,.55)");
+    streak.addColorStop(0.5, "rgba(255,255,255,.9)");
     streak.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = streak; g.fillRect(28, 0, 56, 512);
-    const streak2 = g.createLinearGradient(178, 0, 206, 0);
+    g.fillStyle = streak; g.fillRect(30, 0, 66, 512);
+    const streak2 = g.createLinearGradient(172, 0, 208, 0);
     streak2.addColorStop(0, "rgba(255,255,255,0)");
-    streak2.addColorStop(0.5, "rgba(255,255,255,.42)");
+    streak2.addColorStop(0.5, "rgba(255,255,255,.65)");
     streak2.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = streak2; g.fillRect(178, 0, 28, 512);
-    g.fillStyle = "rgba(255,255,255,.72)";
-    for (let i = 0; i < 11; i++) g.fillRect(i % 2 ? 216 : 202, 42 + i * 42, i % 2 ? 22 : 36, 4);
+    g.fillStyle = streak2; g.fillRect(172, 0, 36, 512);
+    g.fillStyle = "rgba(255,255,255,.95)";
+    for (let i = 0; i < 11; i++) g.fillRect(i % 2 ? 214 : 198, 42 + i * 42, i % 2 ? 26 : 42, 5);
     for (let i = 0; i < 60; i++) {
-      g.fillStyle = "rgba(255,255,255," + (0.14 + Math.random() * 0.3) + ")";
+      g.fillStyle = "rgba(255,255,255," + (0.2 + Math.random() * 0.35) + ")";
       g.beginPath(); g.arc(Math.random() * 256, Math.random() * 512, 1 + Math.random() * 3, 0, Math.PI * 2); g.fill();
     }
   }, false);
@@ -2855,6 +2876,80 @@ function initStage(mount) {
       new THREE.MeshBasicMaterial({ color: i % 2 ? 0xe0218a : 0x2dd4d2, transparent: true, opacity: 0.65, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = -1.53; scene.add(ring);
   });
+
+  // --- side pipeworks: heavy rust-steel plant that runs off both
+  // edges of the stage, behind the character portraits in the bottom
+  // corners. Tall risers climb past the frame top, long horizontal
+  // mains exit left and right, a low main passes behind the portraits
+  // and a diagonal drain drops off each bottom corner. Same weathered
+  // steel, elbows and bolted flanges as the vial feed pipes, just
+  // bigger; the two sides are deliberately not mirror images (the
+  // right tower is taller, the left low main runs higher).
+  const sidePipes = new THREE.Group();
+  const sideValves = [];
+  {
+    const sMetal = new THREE.MeshStandardMaterial({ color: 0x8a4a24, roughness: 0.6,
+      metalness: 0.55, bumpMap: brassTexture, bumpScale: 0.03, envMapIntensity: 0.65 });
+    const sDark = new THREE.MeshStandardMaterial({ color: 0x5c2e13, roughness: 0.66,
+      metalness: 0.5, bumpMap: brassTexture, bumpScale: 0.03, envMapIntensity: 0.55 });
+    const YA = new THREE.Vector3(0, 1, 0);
+    const SV = (x, y, z) => new THREE.Vector3(x, y, z);
+    const sSeg = (a, b, r, mat) => {
+      const dir = new THREE.Vector3().subVectors(b, a), len = dir.length();
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), mat || sMetal);
+      m.position.copy(a).addScaledVector(dir, 0.5);
+      m.quaternion.setFromUnitVectors(YA, dir.normalize());
+      m.castShadow = true; sidePipes.add(m); return m;
+    };
+    const sElbow = (center, u, v, R, r) => {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(R, r, 14, 24, Math.PI / 2), sMetal);
+      const w = new THREE.Vector3().crossVectors(u, v);
+      m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(u, v, w));
+      m.position.copy(center); m.castShadow = true; sidePipes.add(m); return m;
+    };
+    const sFlange = (pos, dir, r) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.11, 20), sDark);
+      m.position.copy(pos); m.quaternion.setFromUnitVectors(YA, dir);
+      m.castShadow = true; sidePipes.add(m); return m;
+    };
+    const sValve = (x, y, z, color) => {
+      const grp = new THREE.Group();
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.06, 10, 28),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.6, envMapIntensity: 1 }));
+      grp.add(wheel);
+      for (let s = 0; s < 3; s++) {
+        const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.56, 8), wheel.material);
+        spoke.rotation.z = s * Math.PI / 3; grp.add(spoke);
+      }
+      grp.position.set(x, y, z); grp.rotation.y = 0.5;
+      sidePipes.add(grp); sideValves.push(grp); return grp;
+    };
+    // one side of the plant; dir = -1 builds left, +1 builds right,
+    // and the height/radius knobs keep the two sides cousins, not twins
+    const buildSide = (dir, towerX, towerTop, mainY, lowY, towerR) => {
+      const Z = -3.4, out = dir * 13, tx = dir * towerX;
+      sSeg(SV(tx, -1.6, Z), SV(tx, towerTop, Z), towerR);                       // tower riser, out the top
+      sSeg(SV(tx, -1.6, Z - 0.85), SV(tx, towerTop - 1.1, Z - 0.85), towerR * 0.62, sDark); // shadow riser behind
+      sSeg(SV(tx, mainY, Z), SV(out, mainY, Z), 0.21);                         // high main, exits the side
+      sElbow(SV(tx + dir * 0.42, mainY - 0.42, Z), SV(-dir, 0, 0), SV(0, -1, 0), 0.42, 0.21);
+      sSeg(SV(tx, lowY, Z), SV(out, lowY, Z), 0.17);                           // low main behind the portraits
+      sElbow(SV(tx + dir * 0.36, lowY - 0.36, Z), SV(-dir, 0, 0), SV(0, -1, 0), 0.36, 0.17);
+      sSeg(SV(tx + dir * 0.55, 0.6, Z), SV(dir * 10.5, -2.6, Z + 0.4), 0.15);   // diagonal drain off the corner
+      sSeg(SV(tx, towerTop - 2.3, Z), SV(tx + dir * 1.5, towerTop - 2.3, Z), 0.12); // stub toward the vial row
+      sFlange(SV(tx, 1.4, Z), YA, towerR + 0.07);
+      sFlange(SV(tx, mainY - 1.15, Z), YA, towerR + 0.07);
+      sFlange(SV(dir * (towerX + 2.6), mainY, Z), SV(1, 0, 0), 0.28);
+      sFlange(SV(dir * (towerX + 1.9), lowY, Z), SV(1, 0, 0), 0.23);
+      sFlange(SV(dir * 12.6, mainY, Z), SV(1, 0, 0), 0.28);                    // cut edge at the frame
+      sFlange(SV(dir * 12.6, lowY, Z), SV(1, 0, 0), 0.23);
+      const tee = new THREE.Mesh(new THREE.SphereGeometry(0.27, 18, 14), sDark);
+      tee.position.set(tx, lowY, Z); tee.castShadow = true; sidePipes.add(tee);
+      sValve(tx + dir * 0.34, 2.5, Z + 0.3, dir < 0 ? 0xd90429 : 0x0e9594);
+    };
+    buildSide(-1, 7.6, 8.6, 5.9, 1.15, 0.3);
+    buildSide(1, 8.1, 9.4, 6.4, 0.75, 0.34);
+  }
+  scene.add(sidePipes);
 
   // Bubble Planet looming in the fog
   const planet = new THREE.Group();
@@ -2978,7 +3073,7 @@ function initStage(mount) {
   points.frustumCulled = false; scene.add(points);
 
   Object.assign(STAGE, {
-    ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight,
+    ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight, sideValves,
     coreHalo, coreLight, coreOrbit, coreRings: [coreRing3, coreRing4], planetRing, planetRing2,
     brassTexture, liquidTexture, glassAlphaTexture,
     tankGroup: new THREE.Group(), pool, pPos, pCol, points,
@@ -3007,7 +3102,12 @@ function buildStageTanks(count) {
     STAGE.tankGroup.remove(old);
     old.traverse(o => {
       if (o.geometry) o.geometry.dispose();
-      if (o.material) o.material.dispose();
+      if (o.material) {
+        // per-vial cloned fizz textures are freed with their tank;
+        // shared textures (brass, glass, base bubble) stay alive
+        if (o.material.map && o.material.map.userData && o.material.map.userData.clone) o.material.map.dispose();
+        o.material.dispose();
+      }
     });
   }
   STAGE.tanks = [];
@@ -3016,7 +3116,7 @@ function buildStageTanks(count) {
   const darkMetal = new THREE.MeshStandardMaterial({ color: 0x243447, roughness: 0.38,
     metalness: 0.85, envMapIntensity: 1 });
   const glassEdge = new THREE.MeshPhysicalMaterial({ color: 0xbdf3ff, roughness: 0.1, metalness: 0.1,
-    transparent: true, opacity: 0.55, clearcoat: 1, envMapIntensity: 1.5 });
+    transparent: true, opacity: 0.92, clearcoat: 1, envMapIntensity: 1.9 });
   // heavy plant pipework (Gas Works style): weathered rust-brown steel,
   // built from straight runs, hard 90° elbows and bolted flange rings
   const pipeMetal = new THREE.MeshStandardMaterial({ color: 0x8a4a24, roughness: 0.6,
@@ -3051,6 +3151,20 @@ function buildStageTanks(count) {
     m.castShadow = true;
     return m;
   }
+  // --- per-vial character: the vials are one matching set (same
+  // glass, brass and rust-steel family) but no two are clones. Each
+  // slot in the row gets its own height and girth, a pale glass tint,
+  // a resting fill offset, a label-plate color and stripe count, a
+  // cap style, and its own feed-pipe details (valve side, inlet side,
+  // fizz-line color). Deterministic tables, cycled by index, so the
+  // set looks hand-assembled rather than stamped out.
+  const VIAL_TINTS = [0xd8f4ff, 0xd2ffe9, 0xffe3f1, 0xfff0c2, 0xe4dcff, 0xcdeffd, 0xffdfd2, 0xd9ffd9, 0xffe9fb, 0xd8e6ff, 0xf3ffd2, 0xffd9e0];
+  const VIAL_H = [1.0, 0.93, 1.07, 0.97, 1.04, 0.9, 1.1, 0.99, 1.05, 0.94, 1.02, 0.96];   // glass height factor
+  const VIAL_R = [1.0, 1.05, 0.95, 1.03, 0.97, 1.06, 0.94, 1.01, 0.98, 1.04, 0.96, 1.02]; // glass girth factor
+  const VIAL_FILL = [0, 0.05, -0.03, 0.07, 0.02, -0.05, 0.06, 0.01, -0.02, 0.04, -0.04, 0.03]; // resting fill offset
+  const VIAL_LABEL = [0x2dd4d2, 0xff4fa8, 0xffc53d, 0xa78bfa, 0x2ee6a8, 0xff8a5c, 0x4fc3f7, 0xff6b81, 0x9be8ff, 0xf2c14e, 0x7ef0e6, 0xc9a7ff];
+  const VIAL_GLOW = [[0x2dd4d2, 0x0e9594], [0xff4fa8, 0xe0218a], [0xffc53d, 0xf09c00], [0xa78bfa, 0x7c3aed],
+                     [0x2ee6a8, 0x0f9d63], [0xff8a5c, 0xe05a1e], [0x4fc3f7, 0x1e7ac9], [0xff6b81, 0xc2183f]];
   // long recipes get two staggered rows of tanks: first half of the
   // recipe in front, second half raised behind it
   const rows = count > 6 ? 2 : 1;
@@ -3066,6 +3180,15 @@ function buildStageTanks(count) {
     const baseY = row ? -0.5 : -1.5;
     g.position.set(baseX, baseY, row ? -1.8 : 0);
     g.scale.setScalar(scale);
+    // this vial's own dimensions and details (see the VIAL_ tables)
+    const hF = VIAL_H[i % VIAL_H.length], rF = VIAL_R[i % VIAL_R.length];
+    const glassH = 2.75 * hF, topR = 0.88 * rF, botR = 0.94 * rF;
+    const glassY = 0.46 + glassH / 2, topY = 0.46 + glassH;
+    const fillVar = VIAL_FILL[i % VIAL_FILL.length];
+    const capStyle = i % 3;              // 0 round knob, 1 squat dome, 2 tall finial
+    const valveSide = i % 2 ? -1 : 1;    // valve wheel alternates sides of the riser
+    const inletSide = i % 3 === 2 ? 1 : -1; // most inlets plug in from the left, every third from the right
+    const tickCount = 3 + (i % 4);       // measurement bands: 3 to 6 etched rings
     const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.3, 0.18, 48), darkMetal);
     pedestal.position.y = 0.09; pedestal.castShadow = true; pedestal.receiveShadow = true; g.add(pedestal);
     const trim = new THREE.Mesh(new THREE.TorusGeometry(1.14, 0.045, 12, 64), brass);
@@ -3077,33 +3200,112 @@ function buildStageTanks(count) {
     }
     const base = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.14, 0.26, 48), brass);
     base.position.y = 0.3; base.castShadow = true; base.receiveShadow = true; g.add(base);
-    const liquidGeo = new THREE.CylinderGeometry(0.74, 0.8, 2.35, 48);
-    liquidGeo.translate(0, 1.175, 0);
+    const liquidGeo = new THREE.CylinderGeometry(0.74 * rF, 0.8 * rF, 2.35 * hF, 48);
+    liquidGeo.translate(0, 1.175 * hF, 0);
+    // fizzy liquid: this vial gets its own clone of the bubble
+    // texture so its fizz scrolls at its own speed in stageLoop, and
+    // the material picks up iridescent shimmer over a richer base
+    const liquidTex = STAGE.liquidTexture.clone();
+    liquidTex.needsUpdate = true; liquidTex.userData.clone = true;
     const liquid = new THREE.Mesh(liquidGeo, new THREE.MeshPhysicalMaterial({
-      color: 0x4a6b84, map: STAGE.liquidTexture, bumpMap: STAGE.liquidTexture, bumpScale: 0.02,
-      roughness: 0.12, metalness: 0.05, clearcoat: 0.65, clearcoatRoughness: 0.25,
-      emissive: 0x000000, emissiveIntensity: 0.55, envMapIntensity: 0.9,
-      transparent: true, opacity: 0.96 }));
-    liquid.position.y = 0.44; liquid.scale.y = 0.03; g.add(liquid);
-    const surface = new THREE.Mesh(new THREE.CircleGeometry(0.74, 48), liquid.material);
-    surface.rotation.x = -Math.PI / 2; surface.position.y = 2.36; liquid.add(surface);
-    const glass = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.88, 0.94, 2.75, 48, 1, true),
-      new THREE.MeshPhysicalMaterial({ color: 0xd8f4ff, roughness: 0.05, metalness: 0, transparent: true,
-        opacity: 0.42, alphaMap: STAGE.glassAlphaTexture, clearcoat: 1, clearcoatRoughness: 0.06,
-        envMapIntensity: 1.7, side: THREE.FrontSide, depthWrite: false }));
-    glass.position.y = 1.82; glass.renderOrder = 3; g.add(glass);
-    [3.19, 0.46].forEach((rimY, rimI) => {
-      const rim = new THREE.Mesh(
-        new THREE.TorusGeometry(rimI ? 0.94 : 0.88, 0.035, 12, 64), glassEdge);
+      color: 0x2e7ea6, map: liquidTex, bumpMap: liquidTex, bumpScale: 0.03,
+      roughness: 0.08, metalness: 0.05, clearcoat: 0.9, clearcoatRoughness: 0.18,
+      iridescence: 0.35, iridescenceIOR: 1.3,
+      emissive: 0x0d3a4a, emissiveIntensity: 0.55, envMapIntensity: 1.15,
+      transparent: true, opacity: 0.97 }));
+    liquid.position.y = 0.44; liquid.scale.y = 0.03 + Math.max(0, fillVar); g.add(liquid);
+    const surface = new THREE.Mesh(new THREE.CircleGeometry(0.74 * rF, 48), liquid.material);
+    surface.rotation.x = -Math.PI / 2; surface.position.y = 2.36 * hF; liquid.add(surface);
+    // foam head: a frothy disc and meniscus ring that ride the
+    // liquid surface (repositioned every frame in stageLoop), tinted
+    // with the brew color in syncStageTanks
+    const foamMat = new THREE.MeshStandardMaterial({ color: 0xdff4ff, map: STAGE.liquidTexture,
+      bumpMap: STAGE.liquidTexture, bumpScale: 0.05, roughness: 0.55, metalness: 0,
+      transparent: true, opacity: 0.92, emissive: 0x9be8ff, emissiveIntensity: 0.22, envMapIntensity: 0.7 });
+    const foam = new THREE.Group();
+    const foamDisc = new THREE.Mesh(new THREE.CircleGeometry(0.74 * rF, 40), foamMat);
+    foamDisc.rotation.x = -Math.PI / 2; foam.add(foamDisc);
+    const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.69 * rF, 0.055, 10, 48), foamMat);
+    foamRing.rotation.x = Math.PI / 2; foamRing.position.y = 0.012; foam.add(foamRing);
+    foam.position.y = 0.52; foam.renderOrder = 3; g.add(foam);
+    // carbonation inside the vial: two point clouds in the liquid
+    // volume — fine bubbles streaming up, and a few larger sparkle
+    // motes drifting for shimmer. Y is stored as a 0..1 fraction of
+    // the liquid column and expanded against the live fill level
+    // every frame in stageLoop.
+    const mkMotes = (n, size, color, opacity) => {
+      const pos = new Float32Array(n * 3), frac = new Float32Array(n), seed = new Float32Array(n);
+      for (let b = 0; b < n; b++) {
+        const ba = Math.random() * Math.PI * 2, br = Math.sqrt(Math.random()) * 0.56 * rF;
+        pos[b * 3] = Math.cos(ba) * br; pos[b * 3 + 1] = 0.5; pos[b * 3 + 2] = Math.sin(ba) * br;
+        frac[b] = Math.random(); seed[b] = 0.5 + Math.random();
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, map: softSprite(),
+        transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
+      pts.frustumCulled = false; pts.renderOrder = 3; g.add(pts);
+      return { pts, frac, seed };
+    };
+    const vialBubbles = mkMotes(30, 0.085, 0xffffff, 0.85);
+    const vialSparkles = mkMotes(9, 0.17, 0xfff3b0, 0.55);
+    // --- the glass, made to read clearly: a brighter front wall in
+    // this vial's own pale tint, a dimmer back wall so the tube has
+    // visible depth, a glossy highlight strip down the front, thick
+    // bright rims top and bottom, and this vial's own count of thin
+    // etched measurement bands up the wall
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.05, metalness: 0, transparent: true,
+      opacity: 0.66, alphaMap: STAGE.glassAlphaTexture, clearcoat: 1, clearcoatRoughness: 0.06,
+      envMapIntensity: 2.1, side: THREE.FrontSide, depthWrite: false });
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(topR, botR, glassH, 48, 1, true), glassMat);
+    glass.position.y = glassY; glass.renderOrder = 3; g.add(glass);
+    const glassBack = new THREE.Mesh(
+      new THREE.CylinderGeometry(topR, botR, glassH, 48, 1, true),
+      new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.08, metalness: 0, transparent: true,
+        opacity: 0.3, clearcoat: 0.7, envMapIntensity: 1.2, side: THREE.BackSide, depthWrite: false }));
+    glassBack.position.y = glassY; glassBack.renderOrder = 2; g.add(glassBack);
+    const highlight = new THREE.Mesh(
+      new THREE.CylinderGeometry(topR + 0.012, botR + 0.012, glassH * 0.94, 12, 1, true, -0.5, 0.34),
+      new THREE.MeshBasicMaterial({ color: 0xeafcff, transparent: true, opacity: 0.34, depthWrite: false }));
+    highlight.position.y = glassY; highlight.renderOrder = 4; g.add(highlight);
+    [[topY - 0.01, topR], [0.47, botR]].forEach(([rimY, rimR]) => {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(rimR, 0.052, 12, 64), glassEdge);
       rim.rotation.x = Math.PI / 2; rim.position.y = rimY; rim.renderOrder = 4; g.add(rim);
     });
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.11, 16, 64), brass);
-    collar.rotation.x = Math.PI / 2; collar.position.y = 3.2; collar.castShadow = true; g.add(collar);
+    for (let tk = 0; tk < tickCount; tk++) {
+      const tick = new THREE.Mesh(new THREE.TorusGeometry(botR - (botR - topR) * ((tk + 1) / (tickCount + 1)) + 0.006, 0.012, 8, 64),
+        new THREE.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.5 }));
+      tick.rotation.x = Math.PI / 2;
+      tick.position.y = 0.46 + glassH * (tk + 1) / (tickCount + 1);
+      tick.renderOrder = 4; g.add(tick);
+    }
+    // label plate riveted to the front of the glass: this vial's own
+    // color, one or two stripes, a brass rivet each side
+    const labelMat = new THREE.MeshStandardMaterial({ color: VIAL_LABEL[i % VIAL_LABEL.length],
+      roughness: 0.42, metalness: 0.35, emissive: VIAL_LABEL[i % VIAL_LABEL.length], emissiveIntensity: 0.22, envMapIntensity: 0.8 });
+    const label = new THREE.Mesh(new THREE.CylinderGeometry(botR + 0.015, botR + 0.015, 0.34, 24, 1, true, -0.42, 0.84), labelMat);
+    label.position.y = 1.02 + (i % 3) * 0.14; label.renderOrder = 5; g.add(label);
+    const stripes = 1 + (i % 2);
+    for (let st = 0; st < stripes; st++) {
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(botR + 0.02, botR + 0.02, 0.045, 24, 1, true, -0.42, 0.84),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }));
+      stripe.position.y = label.position.y - 0.08 + st * 0.13; stripe.renderOrder = 6; g.add(stripe);
+    }
+    [-0.36, 0.36].forEach(off => {
+      const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), brass);
+      rivet.position.set(Math.sin(off) * (botR + 0.02), label.position.y + 0.12, Math.cos(off) * (botR + 0.02));
+      g.add(rivet);
+    });
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(topR, 0.1 + (i % 3) * 0.018, 16, 64), brass);
+    collar.rotation.x = Math.PI / 2; collar.position.y = topY + 0.01; collar.castShadow = true; g.add(collar);
     const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.22, 20), brass);
-    stem.position.y = 3.32; g.add(stem);
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.21, 32, 24), brass);
-    knob.position.y = 3.52; knob.castShadow = true; g.add(knob);
+    stem.position.y = topY + 0.13; g.add(stem);
+    // cap finial in one of three styles, cycling down the row
+    let knob;
+    if (capStyle === 1) { knob = new THREE.Mesh(new THREE.SphereGeometry(0.24, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), brass); knob.position.y = topY + 0.22; }
+    else if (capStyle === 2) { knob = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.17, 0.3, 20), brass); knob.position.y = topY + 0.36; }
+    else { knob = new THREE.Mesh(new THREE.SphereGeometry(0.21, 32, 24), brass); knob.position.y = topY + 0.33; }
+    knob.castShadow = true; g.add(knob);
     // --- pipework feeding the vial, heavy plant style: a thick
     // rust-steel riser climbs straight off the collar, makes a hard
     // 90° elbow, runs level toward the Core, then drops in a gooseneck
@@ -3111,13 +3313,13 @@ function buildStageTanks(count) {
     // flange rings sit at the joints, a glowing fizz line is strapped
     // alongside the riser and overhead run, a valve wheel rides the
     // riser, and a thick angled inlet pipe plugs into the upper glass
-    const RB = 0.38, PR = 0.115; // elbow bend radius, pipe radius
-    g.add(pipeSeg(V3(0, 3.28, 0), V3(0, 4.55, 0), PR, pipeMetal));            // riser
+    const RB = 0.38, PR = 0.105 + (i % 3) * 0.012; // elbow bend radius, pipe radius (a gauge per vial)
+    g.add(pipeSeg(V3(0, topY + 0.09, 0), V3(0, 4.55, 0), PR, pipeMetal));            // riser, from this vial's own collar height
     g.add(pipeElbow(V3(0, 4.55, -RB), V3(0, 0, 1), V3(0, 1, 0), RB, PR, pipeMetal));
     g.add(pipeSeg(V3(0, 4.55 + RB, -RB), V3(0, 4.55 + RB, -1.55), PR, pipeMetal)); // overhead run
     g.add(pipeElbow(V3(0, 4.55, -1.55), V3(0, 1, 0), V3(0, 0, -1), RB, PR, pipeMetal));
     g.add(pipeSeg(V3(0, 4.55, -1.93), V3(0, 3.78, -1.93), PR, pipeMetal));     // gooseneck drop
-    g.add(pipeFlange(V3(0, 3.44, 0), Y_AXIS, 0.17));
+    g.add(pipeFlange(V3(0, topY + 0.26, 0), Y_AXIS, 0.17));
     g.add(pipeFlange(V3(0, 4.55 + RB, -0.52), V3(0, 0, 1), 0.17));
     g.add(pipeFlange(V3(0, 4.55 + RB, -1.41), V3(0, 0, 1), 0.17));
     g.add(pipeFlange(V3(0, 3.94, -1.93), Y_AXIS, 0.17));
@@ -3127,28 +3329,33 @@ function buildStageTanks(count) {
     g.add(pipeSeg(V3(-1.24, 3.78, -1.93), V3(1.24, 3.78, -1.93), 0.1, pipeMetal));
     g.add(pipeFlange(V3(-1.24, 3.78, -1.93), V3(1, 0, 0), 0.155));
     g.add(pipeFlange(V3(1.24, 3.78, -1.93), V3(1, 0, 0), 0.155));
-    // glowing fizz line strapped to the riser and the overhead run
-    const glowMat = new THREE.MeshStandardMaterial({ color: 0x2dd4d2, roughness: 0.3, metalness: 0.2,
-      emissive: 0x0e9594, emissiveIntensity: 1.2, envMapIntensity: 1 });
+    // glowing fizz line strapped to the riser and the overhead run,
+    // in this vial's own color from the shared palette
+    const glowPair = VIAL_GLOW[i % VIAL_GLOW.length];
+    const glowMat = new THREE.MeshStandardMaterial({ color: glowPair[0], roughness: 0.3, metalness: 0.2,
+      emissive: glowPair[1], emissiveIntensity: 1.2, envMapIntensity: 1 });
     const GX = -0.21, GR = 0.042;
-    const glow1 = pipeSeg(V3(GX, 3.3, 0), V3(GX, 4.55, 0), GR, glowMat); glow1.castShadow = false; g.add(glow1);
+    const glow1 = pipeSeg(V3(GX, topY + 0.12, 0), V3(GX, 4.55, 0), GR, glowMat); glow1.castShadow = false; g.add(glow1);
     const glow2 = pipeElbow(V3(GX, 4.55, -RB), V3(0, 0, 1), V3(0, 1, 0), RB, GR, glowMat); glow2.castShadow = false; g.add(glow2);
     const glow3 = pipeSeg(V3(GX, 4.55 + RB, -RB), V3(GX, 4.55 + RB, -1.55), GR, glowMat); glow3.castShadow = false; g.add(glow3);
-    // valve wheel on the riser, on a short stem
+    // valve wheel on the riser, on a short stem: it alternates sides
+    // down the row and its wheel is sized and painted per vial
+    const valveY = topY + (4.55 - topY) * 0.55;
     const vStem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.2, 10), pipeDark);
-    vStem.rotation.z = Math.PI / 2; vStem.position.set(0.16, 4.02, 0); g.add(vStem);
+    vStem.rotation.z = Math.PI / 2; vStem.position.set(0.16 * valveSide, valveY, 0); g.add(vStem);
     const valve = new THREE.Group();
-    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.04, 10, 28),
-      new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.4, metalness: 0.6, envMapIntensity: 1 }));
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17 + (i % 3) * 0.025, 0.04, 10, 28),
+      new THREE.MeshStandardMaterial({ color: VIAL_LABEL[(i + 5) % VIAL_LABEL.length], roughness: 0.4, metalness: 0.6, envMapIntensity: 1 }));
     valve.add(wheel);
     for (let s = 0; s < 3; s++) {
-      const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 8), wheel.material);
+      const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, (0.17 + (i % 3) * 0.025) * 2 - 0.02, 8), wheel.material);
       spoke.rotation.z = s * Math.PI / 3; valve.add(spoke);
     }
-    valve.position.set(0.27, 4.02, 0); valve.rotation.y = Math.PI / 2.4; g.add(valve);
+    valve.position.set(0.27 * valveSide, valveY, 0); valve.rotation.y = Math.PI / 2.4; g.add(valve);
     // thick angled inlet plugging into the upper glass, twin flange
-    // rings and a capped outer end (reactor-style radial feed)
-    const inA = V3(-1.42, 3.12, 0), inB = V3(-0.78, 2.5, 0);
+    // rings and a capped outer end (reactor-style radial feed);
+    // every third vial takes its inlet from the right instead
+    const inA = V3(1.42 * inletSide, topY - 0.08, 0), inB = V3(topR * 0.88 * inletSide, topY - 0.7, 0);
     g.add(pipeSeg(inA, inB, 0.1, pipeMetal));
     const inDir = new THREE.Vector3().subVectors(inB, inA).normalize();
     [0.2, 0.64].forEach(f => g.add(pipeFlange(new THREE.Vector3().lerpVectors(inA, inB, f), inDir, 0.15)));
@@ -3159,7 +3366,8 @@ function buildStageTanks(count) {
       new THREE.MeshBasicMaterial({ color: 0xe0218a, transparent: true, opacity: 0.95 }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; ring.visible = false; g.add(ring);
     STAGE.tankGroup.add(g);
-    STAGE.tanks.push({ group: g, liquid, ring, valve, glowMat, fill: 0.03, targetFill: 0.03, wobble: 0, baseX, baseY, scale });
+    STAGE.tanks.push({ group: g, liquid, ring, valve, glowMat, fill: 0.03 + Math.max(0, fillVar), targetFill: 0.03, wobble: 0, baseX, baseY, scale, fillVar, topY,
+      hF, rF, liquidTex, foam, foamMat, bubbles: vialBubbles, sparkles: vialSparkles });
   }
   resizeStage();
 }
@@ -3169,20 +3377,25 @@ function syncStageTanks() {
     const id = l1.recipe.seq[i];
     if (id && i < l1.stepIdx) {
       const c = new THREE.Color(flavorById(id).color);
+      c.offsetHSL(0, 0.12, 0.03); // richer than the raw flavor swatch
       t.liquid.material.color.copy(c);
-      t.liquid.material.emissive.copy(c).multiplyScalar(0.55);
-      t.targetFill = 0.86;
+      t.liquid.material.emissive.copy(c).multiplyScalar(0.6);
+      if (t.foamMat) t.foamMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.62);
+      t.targetFill = 0.84 + (t.fillVar || 0); // each vial tops out at its own level
     } else if (id && i === l1.stepIdx && l1.tapsDone > 0) {
       // half-poured: the tank fills a splash at a time (purple in a ? phase,
       // so the color doesn't give the mystery flavor away)
       const c = new THREE.Color(l1.recipe.mystery ? "#7c3aed" : flavorById(id).color);
+      c.offsetHSL(0, 0.12, 0.03);
       t.liquid.material.color.copy(c);
-      t.liquid.material.emissive.copy(c).multiplyScalar(0.55);
+      t.liquid.material.emissive.copy(c).multiplyScalar(0.6);
+      if (t.foamMat) t.foamMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.62);
       t.targetFill = 0.12 + 0.62 * (l1.tapsDone / tapsFor(id));
     } else {
-      t.liquid.material.color.set(0x4a6b84);
-      t.liquid.material.emissive.set(0x0d2436);
-      t.targetFill = id ? 0.18 : 0.03;
+      t.liquid.material.color.set(0x2e7ea6); // idle vials hold a rich soda-teal, not dull grey-blue
+      t.liquid.material.emissive.set(0x0d3a4a);
+      if (t.foamMat) t.foamMat.color.set(0xdff4ff);
+      t.targetFill = id ? 0.16 + (t.fillVar || 0) : 0.03; // idle vials rest at slightly different levels
     }
     t.ring.visible = i === l1.stepIdx && !l1.roundDone && !!id;
     t.ring.material.color.set(0xe0218a);
@@ -3208,7 +3421,7 @@ function spawnBurst(x, y, z, colorHex, count, speed, up) {
 function eruptTank(i, colorHex, power) {
   if (!STAGE.ready || !STAGE.tanks[i]) return;
   const p = STAGE.tanks[i].group.position;
-  spawnBurst(p.x, p.y + 3.55 * (STAGE.tanks[i].scale || 1), p.z, colorHex, Math.round(70 * power), 1.5 * power, 5.2 * power);
+  spawnBurst(p.x, p.y + ((STAGE.tanks[i].topY || 3.2) + 0.35) * (STAGE.tanks[i].scale || 1), p.z, colorHex, Math.round(70 * power), 1.5 * power, 5.2 * power);
   STAGE.flash = Math.min(1, STAGE.flash + 0.55 * power);
   if (!REDUCED_MOTION) STAGE.shake = Math.min(0.55, STAGE.shake + 0.22 * power);
 }
@@ -3288,6 +3501,38 @@ function stageLoop(now) {
     tank.group.position.y += ((tank.baseY + lift) - tank.group.position.y) * Math.min(1, dt * 8);
     if (tank.ring.visible) { const s = 1 + Math.sin(t * 5) * 0.07; tank.ring.scale.set(s, s, 1); }
     tank.liquid.material.emissiveIntensity = 0.5 + pressure / 130 + Math.sin(t * 6 + i * 1.7) * 0.12;
+    // fizz: this vial's bubble texture scrolls at its own speed,
+    // bubbles stream up through the liquid column (faster for the
+    // active vial and as pressure climbs), sparkle motes shimmer,
+    // and the foam head rides and breathes on the surface
+    const colH = Math.max(0.06, 2.35 * (tank.hF || 1) * tank.fill - 0.05);
+    if (tank.liquidTex) {
+      tank.liquidTex.offset.y = -((t * (0.09 + (i % 4) * 0.025) * (1 + pressure / 90)) % 1);
+      tank.liquidTex.offset.x = Math.sin(t * 0.6 + i * 1.3) * 0.04;
+    }
+    const fizzBoost = (l1 && i === l1.stepIdx && !l1.roundDone ? 1.7 : 1) * (0.7 + pressure / 110) * (REDUCED_MOTION ? 0.25 : 1);
+    const advect = (set, speed) => {
+      if (!set) return;
+      const attr = set.pts.geometry.attributes.position;
+      for (let b = 0; b < set.frac.length; b++) {
+        set.frac[b] += dt * speed * set.seed[b] * fizzBoost / Math.max(0.25, colH);
+        if (set.frac[b] > 1) set.frac[b] -= 1;
+        attr.setY(b, 0.48 + set.frac[b] * colH);
+        attr.setX(b, attr.getX(b) + Math.sin(t * 3 + b * 1.7 + i) * dt * 0.05);
+      }
+      attr.needsUpdate = true;
+    };
+    advect(tank.bubbles, 0.34);
+    advect(tank.sparkles, 0.12);
+    if (tank.sparkles) tank.sparkles.pts.material.opacity = 0.3 + 0.3 * (0.5 + 0.5 * Math.sin(t * 3.2 + i * 2.4));
+    if (tank.bubbles) tank.bubbles.pts.material.opacity = tank.fill > 0.05 ? 0.85 : 0;
+    if (tank.foam) {
+      tank.foam.visible = tank.fill > 0.045;
+      tank.foam.position.y = 0.44 + 2.35 * (tank.hF || 1) * Math.max(0.03, tank.fill) + 0.035 + Math.sin(t * 5.2 + i * 1.9) * 0.012;
+      const fs = 1 + Math.sin(t * 6.4 + i * 2.2) * 0.045 + pressure / 100 * 0.03;
+      tank.foam.scale.set(fs, 1, fs);
+      if (tank.foamMat) tank.foamMat.opacity = 0.78 + 0.18 * Math.sin(t * 7.3 + i * 1.4);
+    }
     // pipework: valve wheels spin faster as pressure climbs, and the
     // fizz line beside each feed pipe pulses (lit while it's the
     // active vial, dim idle flow otherwise)
@@ -3295,6 +3540,9 @@ function stageLoop(now) {
     if (tank.glowMat) tank.glowMat.emissiveIntensity =
       (l1 && i === l1.stepIdx && !l1.roundDone ? 1.9 : 0.85) + Math.sin(t * 5 + i * 1.9) * 0.45 + pressure / 160;
   });
+  // side plant: its big valve wheels turn slowly, speeding up a
+  // little with pressure, opposite directions on the two sides
+  (STAGE.sideValves || []).forEach((v, vi) => { v.rotation.z += dt * (0.25 + pressure / 90) * (vi ? -1 : 1); });
   // camera: slow sway, punch zoom, shake
   STAGE.shake = Math.max(0, STAGE.shake - dt * 1.5);
   STAGE.zoom += ((STAGE.zoomTarget || 0) - STAGE.zoom) * Math.min(1, dt * 6);
@@ -3412,7 +3660,8 @@ function emote(who, mood, badge, badgeCls, text, voice, holdMs) {
   showBadge(who, badge, badgeCls, holdMs || 1500);
   if (text) showBubble(who, text, Math.max(3200, (holdMs || 0) + 1100));
   if (voice) voiceEmote(who, voice);
-  if (l1) l1.banterAt = Date.now() + 8000;
+  // any spoken line buys a long quiet stretch before idle banter resumes
+  if (l1) l1.banterAt = Date.now() + 26000;
 }
 function setDuelLine(who, text) { // kept for compatibility; now a speech bubble
   if (who === "finn" || who === "cosmos") showBubble(who, text, 4200);
@@ -3978,7 +4227,7 @@ function meltdown() {
   }, 1700);
 }
 
-/* ----- banter: the rivals never shut up ----- */
+/* ----- banter: occasional rival chatter, kept sparse ----- */
 const BANTER = [
   [["finn", "YA YA YA! Feel that fizz?", "ya"], ["cosmos", "HEH HEH. Feel that pressure?", "heh"]],
   [["cosmos", "HA HA! Tick, tock, Finnegan…", "laugh"], ["finn", "AH AH! Mixing, mixing!", "ah"]],
@@ -4044,14 +4293,18 @@ function tickDuel(dt, now) {
         later(() => emote("finn", "shock", "!", "rage", "AH AH! I memorized it. Probably!", "ah", 1500), 500);
       }
     }
-    // idle banter
+    // idle banter: rare and quiet. One single line every ~36–54s
+    // (it used to be a two-line exchange every ~12–16s), never the
+    // same line twice in a row, and any event-driven line pushes the
+    // next idle line further out via emote().
     if (now > l1.banterAt && l1.pressure < 80) {
-      l1.banterAt = now + 10000 + Math.random() * 4000;
-      const pair = BANTER[Math.floor(Math.random() * BANTER.length)];
-      const [a, b] = pair;
-      emote(a[0], a[0] === "finn" ? "taunt" : "smug", a[0] === "finn" ? "♪" : "✦", "cool", a[1], a[2], 1600);
-      later(() => emote(b[0], b[0] === "finn" ? "taunt" : "smug", b[0] === "finn" ? "♪" : "✦", "cool", b[1], b[2], 1600), 1750);
-      l1.banterAt = now + 12000 + Math.random() * 4000;
+      l1.banterAt = now + 36000 + Math.random() * 18000;
+      const flat = BANTER.flat();
+      let pick = flat[Math.floor(Math.random() * flat.length)];
+      for (let tries = 0; pick[1] === l1.lastBanterLine && tries < 6; tries++)
+        pick = flat[Math.floor(Math.random() * flat.length)];
+      l1.lastBanterLine = pick[1];
+      emote(pick[0], pick[0] === "finn" ? "taunt" : "smug", pick[0] === "finn" ? "♪" : "✦", "cool", pick[1], pick[2], 1600);
     }
   }
   if (l1.roundDone) l1.pressure += (8 - l1.pressure) * Math.min(1, dt * 1.4);
@@ -4100,7 +4353,7 @@ function initLevel1(gameLevel, carry) {
     pressure: cfg.startPressure, recipe: null, stepIdx: 0, tapsDone: 0, recipeCount: 0,
     brewsSinceMystery: 0, mysteryCount: 0, lastMysteryName: "", taughtMultiTap: false,
     shelf: SHELF_ORDER.slice(),
-    roundDone: false, inputLock: false, warned: {}, banterAt: Date.now() + 9000,
+    roundDone: false, inputLock: false, warned: {}, banterAt: Date.now() + 26000, lastBanterLine: "", lastQuipAt: 0,
   };
   setCoinDisplay(l1.coins);
   $("#gameHud").classList.add("hidden");
@@ -4429,7 +4682,7 @@ function startGameLevel(levelNum) {
   l1.warned = {};
   resetBoosts(); // fresh powers each level; coins already spent stay spent
   l1.queue = shuffled(L1_ROUNDS[cfg.pool].recipes);
-  l1.banterAt = Date.now() + 10000;
+  l1.banterAt = Date.now() + 26000;
   $("#duelOverlay").classList.add("hidden");
   $("#winMount").innerHTML = "";
   addScore(0);
@@ -4668,7 +4921,9 @@ function pickIngredient(id, btn) {
   if (l1.combo > 0 && l1.combo % 8 === 0) fizzFrenzy();
   else if (l1.combo === 5 || l1.combo === 12 || l1.combo === 20) {
     emote("cosmos", "shock", "!", "rage", "AH AH! NO NO! That combo!", "ah", 1500);
-  } else if (Math.random() < 0.3) {
+  } else if (Math.random() < 0.12 && Date.now() - (l1.lastQuipAt || 0) > 14000) {
+    // correct-tap quips: occasional, and never more than one per 14s
+    l1.lastQuipAt = Date.now();
     emote("finn", "taunt", "♪", "cool", ["YA!", "YA YA!", "HA! Got it!", "Fizz-tastic!"][Math.floor(Math.random() * 4)], "ya", 1100);
   }
   if (l1.stepIdx >= l1.recipe.seq.length) completeRecipe();
