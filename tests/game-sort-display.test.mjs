@@ -4,13 +4,30 @@
 //   chosen sort survives scramble levels.
 // - Easy-mode recipe slot display toggle: icon only / letter only / both.
 // - Recipe slot tap indicator: a segmented ring around the slot
-//   circle, one arc per required tap, on a single pink scale for
-//   every flavor (slightly darker pink waiting, bright pink
-//   poured); the disc interior fills with the slot's own liquid
-//   color as it pours and is fully liquid on completion; mystery
-//   slots wear the same pink segments and fill mystery purple
-//   inside. No glow around the slots, and the sort button in the
-//   recipe head is icon-only (current sort lives on its tooltip).
+//   circle, one arc per required tap, on a single scheme for
+//   every flavor (light gray waiting, bright near-white green
+//   poured - green means that tap is done); the ring sits fully
+//   OUTSIDE the disc (outset ::before, mask band beyond the disc
+//   edge) and the icon is sized as a fraction of the slot, so
+//   segments never touch the icon; the disc interior fills with
+//   the slot's own liquid color as it pours and is fully liquid
+//   on completion; mystery slots wear the same gray/green
+//   segments and fill mystery purple inside. The only glow is
+//   the completed slot's slight white-green halo; the sort
+//   button in the recipe head is icon-only (current sort lives
+//   on its tooltip).
+// - Current-bottle focus: the live 3D vial is spotlit and swells
+//   slightly while the camera dollies toward it, its flavor's 2D
+//   icon floats in front of it as a badge ("?" while hidden), the
+//   bottle lighting rig is refined (pale key, true back rims,
+//   frontal plate fill), and in Easy mode the 3D bottle and the
+//   recipe slots are tap targets pouring through pickIngredient.
+// - Play press: no UA tap-highlight square on any button; the
+//   play icon's :active state stays the circular pink bubble, and
+//   the round header buttons share the treatment.
+// - Nameplates: the duel-meter name plates (Finnegan cyan,
+//   Cosmos pink) are bigger and heavier, the star is spaced off
+//   the name, and the plate never truncates at phone widths.
 // - Phone-width flavor names use the stepped-down font (.51/.48rem)
 //   so long names fit with the soft-hyphen wrapping.
 // - Big coin wins stream coin-by-coin into the bank, counting up with
@@ -168,14 +185,15 @@ assert(fizz.includes('const showIcon = easyMode && slotDisplay !== "letter"') &&
   'updateSlots honors icon / letter / both, Hard stays letter only');
 
 // Slot tap rings are segmented again: one arc per required tap
-// on a single pink scale for every flavor (darker pink waiting,
-// bright pink poured), painted by the ::before rim mask from the
-// --ring conic-gradient. The disc interior fills with the slot's
-// own liquid color; a completed slot is solid liquid, never pink.
-// The fill-circle and complementary-ring systems stay out.
+// on a single scheme for every flavor (light gray waiting,
+// bright near-white green poured - green = that tap is done),
+// painted by the ::before rim mask from the --ring conic-
+// gradient. The disc interior fills with the slot's own liquid
+// color; a completed slot is solid liquid. The pink segment
+// scale, the fill-circle and complementary-ring systems stay out.
 assert(fizz.includes('function tapRing(taps, done)') &&
-       fizz.includes('const SEG_WAIT = "#e0218a"') &&
-       fizz.includes('const SEG_POURED = "#ff4fa8"') &&
+       fizz.includes('const SEG_WAIT = "#c9d2de"') &&
+       fizz.includes('const SEG_POURED = "#8cffc5"') &&
        fizz.includes('const SLOT_MYSTERY_FILL = "#7c3aed"') &&
        fizz.includes('.seq-slot::before{') &&
        fizz.includes('background:var(--ring,transparent);') &&
@@ -183,16 +201,59 @@ assert(fizz.includes('function tapRing(taps, done)') &&
        fizz.includes('--ring:${tapRing(taps, l1.tapsDone)}') &&
        fizz.includes('--ring:${tapRing(taps, 0)}') &&
        fizz.includes('const ring = tapRing(taps, i === l1.stepIdx ? l1.tapsDone : 0);') &&
+       !fizz.includes('const SEG_WAIT = "#e0218a"') &&
+       !fizz.includes('const SEG_POURED = "#ff4fa8"') &&
        !fizz.includes('function slotFillBg') &&
        !fizz.includes('function ringColorsFor') &&
        !fizz.includes('SLOT_TRACK') &&
        !fizz.includes('SLOT_DONE'),
-  'slot rims: pink segmented tap rings (darker waiting, bright poured) via tapRing + rim mask');
-// No glow around the recipe slots: the active slot keeps only the
-// scale pulse, with no drop-shadow filter halo.
+  'slot rims: segmented tap rings (gray waiting, near-white green poured) via tapRing + rim mask');
+// The ring can never touch the icon: ::before is OUTSET past the
+// disc edge (negative inset, mask band starting beyond the disc
+// radius), and the icon badge is sized as a fraction of the slot
+// via container-query units instead of fixed pixels that spilled
+// over the ring at phone widths.
+assert(fizz.includes('.seq-slot::before{inset:-5px}') &&
+       fizz.includes('.seq-slots.many .seq-slot::before{inset:-4px;') &&
+       fizz.includes('.seq-slots.xmany .seq-slot::before{inset:-4px;') &&
+       !fizz.includes('.seq-slot::before{inset:0}') &&
+       fizz.includes('container-type:inline-size') &&
+       fizz.includes('width:60%; height:auto; aspect-ratio:1') &&
+       fizz.includes('font-size:33cqw') &&
+       fizz.includes('.seq-slots.icon-only .slot-icon{font-size:1.55rem; font-size:39cqw; width:70%; height:auto}') &&
+       !fizz.includes('.seq-slots.icon-only .slot-icon{font-size:1.55rem; width:34px') &&
+       !fizz.includes('.slot-icon{font-size:1.3rem; line-height:1; width:28px; height:28px'),
+  'slot geometry: ring outset beyond the disc, icon sized as a slot fraction (no overlap at any width)');
+// Glow: ONLY the completed slot, a slight white-green halo
+// outside it in the poured segments' green. The active slot
+// keeps the scale pulse and no glow; the old pink drop-shadow
+// stays gone.
 assert(fizz.includes('.seq-slot.next{animation:slotPulse .7s ease-in-out infinite}') &&
+       fizz.includes('.seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08);') &&
+       fizz.includes('box-shadow:inset 0 3px 7px rgba(0,0,0,.35), 0 0 10px 2px rgba(140,255,197,.45), 0 0 24px 5px rgba(140,255,197,.15)') &&
        !fizz.includes('drop-shadow(0 0 6px rgba(255,79,168,.85))'),
-  'no glow: active slot pulses by scale only, the pink drop-shadow is gone');
+  'glow: completed slot only, slight white-green halo; active slot pulses by scale with no glow');
+// Play button press bug (Jared): the round pink Play button showed
+// a BLUE SQUARE when pressed - the UA tap highlight paints the
+// square button box. No button keeps the default highlight, and
+// the play icon's :active re-pins the circular pink bubble paint;
+// the round header buttons (music, home) get the same treatment.
+assert(fizz.includes('button{-webkit-tap-highlight-color:transparent}') &&
+       fizz.includes('button.play-icon:active{transform:translateY(3px);') &&
+       fizz.includes('border-radius:50%; overflow:hidden; -webkit-tap-highlight-color:transparent;') &&
+       /button\.play-icon:active\{[^}]*radial-gradient\(circle at 50% 58%, #ff9fd0/.test(fizz) &&
+       /\.icon-btn\{[^}]*overflow:hidden; -webkit-tap-highlight-color:transparent/.test(fizz),
+  'play press: no tap-highlight square; :active stays the pink circle (header round buttons too)');
+// Nameplate legibility (Jared: make Finnegan easier to read): the
+// duel-meter name plates get bigger/heavier type, the star gets
+// breathing room via word-spacing, the plate never truncates (the
+// brew pill yields), and the phone size stops shrinking to .64rem.
+assert(fizz.includes('.duel-meter .m-name{font-size:1.08rem; font-weight:800; letter-spacing:.12em; line-height:1;') &&
+       fizz.includes('word-spacing:.22em') &&
+       fizz.includes('.duel-meter .m-label>span.m-name{flex:none; overflow:visible; text-overflow:clip}') &&
+       fizz.includes('.duel-meter .m-name{font-size:.8rem; letter-spacing:.07em; word-spacing:.18em; padding:4px 8px}') &&
+       !fizz.includes('.duel-meter .m-name{font-size:.64rem'),
+  'nameplates: bigger, heavier, star spaced, never truncated, readable on phones');
 // The disc interior fills with the liquid color, not pink: a
 // partial pour is a rising liquid gradient over the neutral disc,
 // a finished slot is solid liquid color.
@@ -202,14 +263,15 @@ assert(fizz.includes('style="background:${f.color};--ring:${tapRing(taps, taps)}
   'slot interiors fill with the liquid color (mystery purple inside mystery slots)');
 {
   // Run the game's own helper: the ring is a conic-gradient whose
-  // arcs are exactly the two pinks - SEG_POURED for poured taps,
-  // SEG_WAIT for the rest - whatever the tap count.
+  // arcs are exactly the two segment colors - SEG_POURED (green)
+  // for poured taps, SEG_WAIT (gray) for the rest - whatever the
+  // tap count.
   const fnStart = fizz.indexOf('const SEG_WAIT');
   const fnEnd = fizz.indexOf('/* readable name ink');
   const { tapRing, SEG_WAIT, SEG_POURED, SLOT_MYSTERY_FILL } =
     eval(fizz.slice(fnStart, fnEnd) + '; ({ tapRing, SEG_WAIT, SEG_POURED, SLOT_MYSTERY_FILL })');
-  assert(SEG_WAIT === '#e0218a', 'waiting segments are the darker pink #e0218a');
-  assert(SEG_POURED === '#ff4fa8', 'poured segments are the bright pink #ff4fa8');
+  assert(SEG_WAIT === '#c9d2de', 'waiting segments are light gray #c9d2de');
+  assert(SEG_POURED === '#8cffc5', 'poured segments are the bright near-white green #8cffc5');
   assert(SLOT_MYSTERY_FILL === '#7c3aed', 'mystery interior fill is the mystery purple #7c3aed');
   const count = (s, sub) => s.split(sub).length - 1;
   for (const taps of [1, 2, 3, 5, 7]) {
@@ -218,12 +280,12 @@ assert(fizz.includes('style="background:${f.color};--ring:${tapRing(taps, taps)}
       assert(ring.startsWith('conic-gradient(from -90deg,'),
         'ring is a conic-gradient for ' + done + '/' + taps);
       assert(count(ring, SEG_POURED) === done,
-        'ring has ' + done + ' bright segments at ' + done + '/' + taps);
+        'ring has ' + done + ' green (done) segments at ' + done + '/' + taps);
       assert(count(ring, SEG_WAIT) === taps - done,
-        'ring has ' + (taps - done) + ' darker segments at ' + done + '/' + taps);
+        'ring has ' + (taps - done) + ' gray (waiting) segments at ' + done + '/' + taps);
     }
   }
-  assert(tapRing(4, 1).startsWith('conic-gradient(from -90deg,#ff4fa8 8deg 82deg,'),
+  assert(tapRing(4, 1).startsWith('conic-gradient(from -90deg,#8cffc5 8deg 82deg,'),
     'first arc of a 4-tap ring is the poured segment (16deg gaps)');
 }
 // Sort button in the recipe head is icon-only: no sort-name words,
@@ -242,6 +304,54 @@ assert(fizz.includes('.ingredient .ing-name{font-size:.51rem}') &&
        fizz.includes('.ingredient .ing-name.long-name{font-size:.48rem}') &&
        !fizz.includes('.ingredient .ing-name{font-size:.57rem}'),
   'mobile flavor name font stepped down (.57/.53 -> .51/.48rem)');
+
+// Current-bottle focus: the live vial is highlighted (warm focus
+// spot walked over it + a slight swell), the camera dollies toward
+// it, and the flavor's 2D icon floats in front of it as a badge
+// that never names a hidden flavor.
+assert(fizz.includes('const focusLight = new THREE.SpotLight(0xffe9c4, 0, 26, 0.5, 0.9, 1.4)') &&
+       fizz.includes('focusLight.intensity = 150 * STAGE.focusAmt') &&
+       fizz.includes('STAGE.focusX += (fp.x - STAGE.focusX) * fk'),
+  'bottle focus: warm focus spot eases over the live vial');
+assert(fizz.includes('tank.group.scale.setScalar((tank.scale || 1) * (1 + 0.055 * tank.focusS))') &&
+       fizz.includes('(STAGE.camZ || 11.5) - STAGE.zoom * 2.4 - fAmt * 1.9'),
+  'bottle focus: live vial swells slightly, camera dollies in gently');
+assert(fizz.includes('id="stageNow"') && fizz.includes('class="stage-now-icon"') &&
+       fizz.includes('function updateStageNowBadge()') &&
+       fizz.includes('.stage-now{position:absolute;') && fizz.includes('.stage-now.show{display:flex}') &&
+       fizz.includes('el.querySelector(".stage-now-icon").textContent = hidden ? "?" : iconFor(id)') &&
+       fizz.includes('el.querySelector(".stage-now-name").textContent = hidden ? "Mystery mix" : flavorById(id).name'),
+  'bottle focus: 2D icon badge overlays the live bottle, "?" while the flavor is hidden');
+// Easy-mode tap targets: the 3D bottle and the recipe slots pour
+// through pickIngredient, exactly like the flavor buttons; Hard
+// mode keeps both display-only.
+assert(fizz.includes('function onStagePointerDown(e)') &&
+       fizz.includes('if (difficultyMode !== "easy" || gamePaused) return;') &&
+       fizz.includes('STAGE.raycaster.intersectObjects(STAGE.tankGroup.children, true)') &&
+       fizz.includes('g.userData.tankIndex = i;') &&
+       fizz.includes('renderer.domElement.addEventListener("pointerdown", onStagePointerDown)'),
+  'easy taps: raycast bottle taps bound once on the canvas, Easy mode only');
+assert(fizz.includes('data-slot="${i}"') &&
+       fizz.includes('slotsEl.classList.toggle("easy-tap", easyMode)') &&
+       fizz.includes('.seq-slots.easy-tap .seq-slot{cursor:pointer}') &&
+       fizz.includes('const slot = e.target.closest(".seq-slot");') &&
+       fizz.includes('const id = l1.recipe.seq[Number(slot.dataset.slot)];'),
+  'easy taps: recipe slots carry their index, pointer in Easy, click pours via pickIngredient');
+assert.equal(fizz.split('pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`))').length - 1, 3,
+  'hotkey, bottle and slot taps all route through pickIngredient with the flavor button as the anim target');
+// Refined bottle lighting: pale key with a tightened shadow
+// camera, true back rims (pink + teal), a frontal plate fill, a
+// tamer environment, and sharper glass clearcoat.
+assert(fizz.includes('new THREE.SpotLight(0xd8f7ee, 330, 42, 0.62, 0.55, 1.6)') &&
+       fizz.includes('keyLight.shadow.camera.near = 4; keyLight.shadow.camera.far = 30;') &&
+       fizz.includes('keyLight.shadow.normalBias = 0.02;') &&
+       fizz.includes('rimLight.position.set(6.5, 8, -5.5)') &&
+       fizz.includes('const rimTeal = new THREE.SpotLight(0x2dd4d2, 170, 42, 0.6, 0.7, 1.6)') &&
+       fizz.includes('const frontFill = new THREE.DirectionalLight(0xcfe8ff, 0.55)') &&
+       fizz.includes('scene.environmentIntensity = 0.85') &&
+       fizz.includes('renderer.toneMappingExposure = 1.15') &&
+       fizz.includes('clearcoatRoughness: 0.06') && fizz.includes('envMapIntensity: 1.35'),
+  'lighting: pale key + tight shadow camera, back rims, frontal fill, tamer env, sharper glass');
 
 // Coin streaming on big wins.
 assert(fizz.includes('const count = Math.min(36, Math.max(10, Math.round(amount / 2)))'),
@@ -582,11 +692,15 @@ assert(fizz.includes('top:28%; bottom:11%; height:auto; aspect-ratio:auto;') &&
        fizz.includes('.face-cut{top:27%; bottom:11%; width:clamp(74px,20%,92px)}'),
   'v44: portrait cards pushed down (top 28%) and shrunk (max 152px; 92px small-screen), headroom above');
 // v44 port: the vials sit a bit lower and the camera framing drops
-// with them (lookAt raised to 0.86, camera height 2.32).
+// with them (lookAt raised to 0.86, camera height 2.32). The 0.86
+// framing is now the BASE of the bottle-focus blend: stageLoop's
+// lookAt eases from (0, 0.86) toward the live bottle (see the focus
+// assertions below), so the old literal lookAt line is gone.
 assert(fizz.includes('const baseY = row ? -0.62 : -1.62;') &&
        !fizz.includes('const baseY = row ? -0.5 : -1.5;') &&
-       fizz.includes('STAGE.camera.lookAt(0, 0.86, 0);'),
-  'v44: vial rows lowered to -0.62 / -1.62 and the camera framing follows');
+       fizz.includes('const lookY = 0.86 + ((STAGE.focusY || 0) + 1.55 - 0.86) * fAmt * 0.55;') &&
+       fizz.includes('STAGE.camera.lookAt(fX * 0.72, lookY, 0);'),
+  'v44: vial rows lowered to -0.62 / -1.62 and the camera framing follows (0.86 is the focus blend base)');
 // v44 port: fewer rings around the Core - the planet's own rings go
 // thin and translucent, and the disc/inner rings fade back too.
 assert(fizz.includes('new THREE.TorusGeometry(4.1, 0.055, 14, 128)') &&
@@ -620,13 +734,13 @@ assert(fizz.includes('<span class="mystery-clue">Clue: ${rec.clue}</span>` +') &
   'v45: mystery clue inline on one line, clue first, full text on the sub title');
 // v45 port: sequence circles and card chrome shrink again, and the
 // pressure column slims (single-row tag, short track minimum).
-assert(fizz.includes('.slot-icon{width:22px; height:22px; font-size:1.02rem}') &&
+assert(fizz.includes('.slot-icon{width:60%; height:auto; font-size:1.02rem; font-size:33cqw}') &&
        fizz.includes('.seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}') &&
        fizz.includes('.sort-btn{width:28px; height:28px; min-height:28px; padding:0; font-size:.95rem}') &&
        fizz.includes('.restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}') &&
        fizz.includes('.ps-track{position:relative; flex:1 1 auto; height:15px; min-width:60px;') &&
        fizz.includes('.pressure-stage .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px; flex:none;'),
-  'v45: smaller slots/buttons and horizontal pressure-stage track (15px tall, one-row tag)');
+  'v45: smaller slots/buttons and horizontal pressure-stage track (15px tall, one-row tag); slot icon since converted to slot-fraction sizing by the non-overlap geometry pass');
 // v45 port: small screens follow (narrower slots, slimmer track,
 // and the recipe head hotkey tag hides to save height).
 assert(fizz.includes('.seq-slot{max-width:29px}') &&
