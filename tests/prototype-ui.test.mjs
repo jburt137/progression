@@ -3,7 +3,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const rawIndexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const extractedSrcJs = [...rawIndexHtml.matchAll(/<script src="(src\/[^"]+)"><\/script>/g)]
+  .map(m => readFileSync(new URL('../' + m[1], import.meta.url), 'utf8').replace(/\r\n/g, '\n')).join('\n');
+const scoreSrcJs = ['src/davy/companion.js', 'src/games/davy-games-core.js', 'src/shop/coin-shop.js', 'src/games/davy-drop-ui.js', 'src/games/glyph-drop2-ui.js', 'src/games/davy-battle-ui.js']
+  .map(p => readFileSync(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n')).join('\n');
+const html = rawIndexHtml
+  .replace(/<link rel="stylesheet" href="(styles\/[^"]+)">/g, (_, p) => '<style>\n' + readFileSync(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n') + '</style>')
+  .replace(/(?:<script src="src\/[^"]+"><\/script>\n?)+<script>/g, '<script>\n' + extractedSrcJs + '\n');
 const index = JSON.parse(readFileSync(new URL('../data/index.json', import.meta.url), 'utf8'));
 
 // Header: gear + share only, no profile icon, theme lives in Settings.
@@ -158,11 +165,11 @@ assert(html.includes("gcTargets={'my-groups':1,'Groups':1,'Community':1}"), 'My 
 assert(html.includes('id="settings-progress-badges-info"') && html.includes('Progress, Badges &amp; Info'), 'Progress, Badges & Info consolidated section present');
 assert(html.includes("pbiTargets={'Badges':1}"), 'Badges routes into Progress, Badges & Info when in Settings');
 assert(html.includes('Material+Symbols+Rounded') && html.includes('border-radius:9999px'), 'M3 Material Symbols Rounded icons and pill buttons present');
-assert(html.includes('id="headerMascot"') && html.includes('star_knight_header.png') && html.includes('id="mascot-reactions"') && html.includes('id="pref-mascot-enabled"'), 'Star Knight Davy header mascot, Appearance reaction buttons, and interactivity toggle present');
-assert(html.includes('id="headerMascot" type="button" aria-label="Star Knight Davy"') && html.includes('<img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy">') && html.includes('headerImg.src=DAVY_VERSIONS.knight.src') && html.includes('The Davy at the top always stays Star Knight Davy') && !html.includes('[headerBtn,previewBtn].forEach(function(b){\n      if(!b)return;\n      var img='), 'header mascot fixed as Level 9 Star Knight Davy regardless of worn form or costume');
+assert(html.includes('id="headerMascot"') && html.includes('assets/davy/star_knight_header.webp') && html.includes('id="mascot-reactions"') && html.includes('id="pref-mascot-enabled"'), 'Star Knight Davy header mascot, Appearance reaction buttons, and interactivity toggle present');
+assert(html.includes('id="headerMascot" type="button" aria-label="Star Knight Davy"') && html.includes('<img class="sk-img" src="assets/davy/star_knight_header.webp" alt="Star Knight Davy">') && html.includes('headerImg.src=DAVY_VERSIONS.knight.src') && html.includes('The Davy at the top always stays Star Knight Davy') && !html.includes('[headerBtn,previewBtn].forEach(function(b){\n      if(!b)return;\n      var img='), 'header mascot fixed as Level 9 Star Knight Davy regardless of worn form or costume');
 assert(html.includes('id="pref-mascot-sound"') && html.includes('Tap sound') && html.includes('mascotSound') && html.includes('playDavySound') && html.includes('AudioContext'), 'Davy tap sound synth with Settings toggle (default on)');
 assert(!html.includes('Dave') && html.includes('"Davy" Reactions') && html.includes('Tap Davy'), 'mascot renamed Dave -> Davy everywhere user-facing');
-assert(html.includes('id="mascot-versions"') && ['baby','page','squire','knight','pirate','king','music','mega'].every(v=>html.includes('data-mascot-version="'+v+'"')) && html.includes('baby_davy.png') && html.includes('page_davy.png') && html.includes('squire_davy.png') && html.includes('pirate_davy.png') && html.includes('king_davy.png') && html.includes('music_davy.png') && html.includes('mega_knight_davy.png') && html.includes('Pirate Davy') && html.includes('King Davy') && html.includes('Cool Guy Music Davy') && html.includes('Mega Knight Davy') && html.includes('Baby Davy') && html.includes('Page Davy') && html.includes('Squire Davy') && html.includes('unlockLevel:0') && html.includes('unlockLevel:3') && html.includes('unlockLevel:6') && html.includes('unlockLevel:9') && html.includes('unlockLevel:12') && html.includes('unlockLevel:15') && html.includes('unlockLevel:18') && html.includes('unlockLevel:21') && html.includes('Unlocks Level 3') && html.includes('Unlocks Level 6') && html.includes('Unlocks Level 9') && html.includes('Unlocks Level 12') && html.includes('Unlocks Level 15') && html.includes('Unlocks Level 18') && html.includes('Unlocks Level 21') && html.includes('Davy costumes') && html.includes('mascotVersion') && html.includes('davyImgSrc()') && html.includes('applyMascotVersion') && html.includes('davyCostumeButtonsHtml'), 'Davy forms picker every 3 levels: Baby 0, Page 3, Squire 6, Star Knight 9, Mega Knight 12, Music 15, Pirate 18, King 21, choice in prefs');
+assert(html.includes('id="mascot-versions"') && ['baby','page','squire','knight','pirate','king','music','mega'].every(v=>html.includes('data-mascot-version="'+v+'"')) && html.includes('assets/davy/baby_davy.webp') && html.includes('assets/davy/page_davy.webp') && html.includes('assets/davy/squire_davy.webp') && html.includes('assets/davy/pirate_davy.webp') && html.includes('assets/davy/king_davy.webp') && html.includes('assets/davy/music_davy.webp') && html.includes('assets/davy/mega_knight_davy.webp') && html.includes('Pirate Davy') && html.includes('King Davy') && html.includes('Cool Guy Music Davy') && html.includes('Mega Knight Davy') && html.includes('Baby Davy') && html.includes('Page Davy') && html.includes('Squire Davy') && html.includes('unlockLevel:0') && html.includes('unlockLevel:3') && html.includes('unlockLevel:6') && html.includes('unlockLevel:9') && html.includes('unlockLevel:12') && html.includes('unlockLevel:15') && html.includes('unlockLevel:18') && html.includes('unlockLevel:21') && html.includes('Unlocks Level 3') && html.includes('Unlocks Level 6') && html.includes('Unlocks Level 9') && html.includes('Unlocks Level 12') && html.includes('Unlocks Level 15') && html.includes('Unlocks Level 18') && html.includes('Unlocks Level 21') && html.includes('Davy costumes') && html.includes('mascotVersion') && html.includes('davyImgSrc()') && html.includes('applyMascotVersion') && html.includes('davyCostumeButtonsHtml'), 'Davy forms picker every 3 levels: Baby 0, Page 3, Squire 6, Star Knight 9, Mega Knight 12, Music 15, Pirate 18, King 21, choice in prefs');
 assert(['Baby Davy Lullaby','Page Davy Trail Tune','Squire Davy Training March','Star Knight Fanfare','Pirate Davy Shanty','King Davy Royal March','Cool Guy Music Groove','Mega Knight Anthem',"Alchemist\\'s Bubbling Waltz","White Wizard\\'s First Light"].every(t=>html.includes(t)) && html.includes('var DAVY_THEMES=') && html.includes('function davyThemeFor') && html.includes('function playDavyTheme') && html.includes('id="mascot-theme-play"') && html.includes('data-davy-theme-play') && html.includes('playDavyTheme(id)') && html.includes('davyNextPreviewVersion(currentDavyLevel):davyVersion()'), 'every Davy costume has its own synthesized theme song, played on tap, pick, locked preview, and Play theme');
 assert(html.includes('Next level preview') && html.includes('data-davy-next-preview') && html.includes('nextLevelTitle') && html.includes('davy-costumes'), 'Davy companion shows next-level preview with costume options');
 assert(html.includes('Congrats! You reached Level ') && html.includes('id=\'davy-level-up\'') &&
@@ -333,7 +340,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const els = {profilecard:{firstElementChild:null,innerHTML:''},'overall-score-summary':{textContent:''}};
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
-      html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
+      scoreSrcJs + '\n' + html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
       ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,DAVY_VERSIONS,DAVY_THEMES,davyThemeFor,davyArtHtml,davySpritePos,davyCostumeButtonsHtml,davyTitle,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,davyPlayableItemCount,davyGamesUnlocked,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,fpCoinsBalance,fpAwardCoins,mergeFpCoins,fpCoinsHtml,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});
@@ -528,9 +535,11 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert.equal(davy0.nextLevel,1,'next level preview is level+1');
   assert(davy0.nextLevelTitle==='Baby Star Pup' && davy0.nextTitleLevel===3 && davy0.nextTitle==='Page',
     'next title milestone previewed (Page at Level 3), title stays until then');
-  // Costume ladder every 3 levels from Baby at Level 0.
-  assert.deepEqual(Object.values(h.DAVY_VERSIONS).map(v=>v.unlockLevel),
-    Array.from({length:40},(_,i)=>i*3),'all 40 costumes unlock every 3 levels, 0 to 117');
+  // Costume ladder every 3 levels from Baby at Level 0, plus special Soda Alchemy unlocks.
+  assert.deepEqual(Object.values(h.DAVY_VERSIONS).filter(v=>typeof v.unlockLevel==='number').map(v=>v.unlockLevel),
+    Array.from({length:40},(_,i)=>i*3),'all 40 level costumes unlock every 3 levels, 0 to 117');
+  assert.equal(h.DAVY_VERSIONS.fizzman.unlockMode,'fizz-clear','Finnegan Fizzman Davy unlocks by beating Soda Alchemy');
+  assert.equal(h.DAVY_VERSIONS.cosmos.unlockMode,'fizz-shop','Dr. Cosmos Davy unlocks in Coin Shop after Soda Alchemy');
   assert.deepEqual([0,2,3,5,6,8,9,24].map(l=>h.davyStarterVersion(l)),
     ['baby','baby','page','page','squire','squire','knight','knight'],
     'starter Davy form by level: Baby 0-2, Page 3-5, Squire 6-8, Star Knight 9+');
@@ -550,6 +559,10 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert.equal(h.davyCostumeUnlocked('squire',6),true,'Squire unlocked at Level 6');
   assert.equal(h.davyCostumeUnlocked('knight',8),false,'Star Knight locked at Level 8');
   assert.equal(h.davyCostumeUnlocked('knight',9),true,'Star Knight unlocked at Level 9');
+  assert.equal(h.davyCostumeUnlocked('fizzman',117,{}),false,'Fizzman locked until Soda Alchemy cleared');
+  assert.equal(h.davyCostumeUnlocked('fizzman',0,{fizzAcademyCleared:true}),true,'Fizzman unlocked by clearing Soda Alchemy');
+  assert.equal(h.davyCostumeUnlocked('cosmos',117,{fizzAcademyCleared:true}),false,'Cosmos locked until bought');
+  assert.equal(h.davyCostumeUnlocked('cosmos',0,{shopOwnedCostumes:['cosmos']}),true,'Cosmos unlocked when owned');
   const davy4=h.davyCompanion({},4050,0);
   assert.deepEqual([davy4.level,davy4.xp,davy4.levelStartXp,davy4.levelXp,davy4.levelSpan,davy4.pct,davy4.toNext],
     [4,405,400,5,225,2.2,220],'Level 4 XP bar data: 5 of 225 XP in level, 405 total');
@@ -602,13 +615,14 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       Array.from({length:32},(_,i)=>i),'every sheet cell used exactly once');
     assert.deepEqual(sheet.map(([,v])=>v.label.replace(/ Davy$/,'')),['Renaissance Inventor', 'Bard', 'Alchemist', 'Cowboy Sheriff', 'Druid', 'Gray Wizard', 'Elven Archer', 'Dwarven Blacksmith', 'Steampunk Engineer', 'Astronomer', 'Don Quixote', 'Court Jester', 'Green Wizard', 'Musketeer', 'Viking', 'Roman Centurion', 'Black Knight', 'Paladin', 'Blue Wizard', 'Pirate Captain', 'Sea Captain', 'Old Wise Man', 'Necromancer', 'Plague Doctor (Cute)', 'Red Wizard', 'Astronaut', 'Wise Middle Age King', 'Dragon Tamer', 'Sherlock Detective', 'Samurai', 'Egyptian Pharaoh', 'White Wizard'],
       'logical order humble to heroic to royal/cosmic, White Wizard last, exact names');
-    assert(sheet.every(([,v])=>v.src==='davy-costumes-sheet.png'&&v.theme&&v.theme!=='Star Knight Fanfare'),
+    assert(sheet.every(([,v])=>v.src==='assets/davy/davy-costumes-sheet.webp'&&v.theme&&v.theme!=='Star Knight Fanfare'),
       'sheet costumes each name their own theme');
     // Every costume has a unique named theme and a unique melody.
     const allCostumes=Object.entries(h.DAVY_VERSIONS);
-    assert.equal(new Set(allCostumes.map(([,v])=>v.theme)).size,40,'40 unique costume theme names');
+    assert.equal(allCostumes.length,42,'42 total costumes (40 level + Fizzman + Dr. Cosmos)');
+    assert.equal(new Set(allCostumes.map(([,v])=>v.theme)).size,allCostumes.length,'all 42 costume theme names are unique');
     const melodies=allCostumes.map(([id])=>JSON.stringify(h.davyThemeFor(id)));
-    assert.equal(new Set(melodies).size,40,'40 unique costume theme melodies');
+    assert.equal(new Set(melodies).size,allCostumes.length,'all 42 costume theme melodies are unique');
     assert(allCostumes.every(([id])=>{const t=h.davyThemeFor(id);return t.notes.length>=6&&t.bass.length>=2&&t.beat>0&&t.wave}),
       'every costume theme has melody, bass, tempo, and timbre');
     assert.deepEqual(h.davySpritePos('astronaut'),{col:6,row:3,x:600/7,y:100},
@@ -636,8 +650,8 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       ['Legend of the Lists','Star Legend','Cosmic Legend','Eternal Legend','Grand Legend','Living Legend','Legend Beyond the Stars'],
       'title tiers extend past Legend of the Lists');
     const btns=h.davyCostumeButtonsHtml(0);
-    assert.equal((btns.match(/data-mascot-version=/g)||[]).length,40,
-      'costume picker shows starter 8 plus 32 sheet costumes');
+    assert.equal((btns.match(/data-mascot-version=/g)||[]).length,42,
+      'costume picker shows starter 8, 32 sheet costumes, plus Fizzman and Dr. Cosmos');
     assert(btns.includes('Unlocks Level 117') && btns.includes('White Wizard'),
       'picker names White Wizard with unlock level');
     assert(html.includes("headerImg.src=DAVY_VERSIONS.knight.src"),
@@ -770,10 +784,10 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert(deepPool.every(c=>c.catalogId==='cat35'),'battle pool respects enabled catalogs');
   const bChar0=h.davyBattleCharacter({weight:16},0);
   const bChar20=h.davyBattleCharacter({weight:22},20);
-  assert.equal(bChar0.name,'Coral Fish','cell 0 maps to Coral Fish');
+  assert.equal(bChar0.name,'Sunny Coral Fish','cell 0 maps to Sunny Coral Fish');
   assert.equal(bChar0.stars,2,'star rank reflects candidate weight');
-  assert.deepEqual([bChar20.name,bChar20.stars,bChar20.row,bChar20.col],['Drift Jelly',3,2,0],
-    'cell 20 wraps species offset to Drift Jelly at row 2 col 0');
+  assert.deepEqual([bChar20.name,bChar20.stars,bChar20.row,bChar20.col],['Coral Jelly',3,2,0],
+    'cell 20 wraps species offset to Coral Jelly at row 2 col 0');
   assert(h.davyBattleSpriteHtml(bChar0).includes('davy-battle-sprite') &&
     h.davyBattleSpectatorsHtml([bChar0,bChar20]).includes('davy-battle-spectators') &&
     h.davyBattleSeaSvg(true).includes('<svg'),
@@ -871,7 +885,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       'Davy section toggles persist to prefs with 44px headers');
   }
   assert(html.includes('data-davy-battle-open') && html.includes('Play Davy Battle') &&
-    card.includes('id="davy-battle"') && html.includes('battle-creatures-sprites.png') &&
+    card.includes('id="davy-battle"') && html.includes('assets/battle/battle-creatures-sprites.webp') &&
     html.includes('function davyBattleChoose') &&
     html.includes('function startDavyBattleMusic') && html.includes('function stopDavyBattleMusic') &&
     html.includes('function playDavyBattleEndJingle') && html.includes('function playDavyBattleSfx') &&
@@ -1628,21 +1642,21 @@ assert(!html.includes('the rest of the default profile, outside Most popular'),
   assert(start > 0 && end > start, 'onboarding packs/interests block found');
   const stubUniverses = index.universes.map(u => ({ id: u.id, name: u.id, domains: [], dimensions: [] }));
   const davyVersions = {
-    baby:{src:'baby_davy.png',label:'Baby Davy',short:'Baby',unlockLevel:0,stage:'Levels 0 to 2'},
-    page:{src:'page_davy.png',label:'Page Davy',short:'Page',unlockLevel:3,stage:'Levels 3 to 5'},
-    squire:{src:'squire_davy.png',label:'Squire Davy',short:'Squire',unlockLevel:6,stage:'Levels 6 to 8'},
-    knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',unlockLevel:9,stage:'Level 9'},
-    mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',unlockLevel:12},
-    music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',unlockLevel:15},
-    pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',unlockLevel:18},
-    king:{src:'king_davy.png',label:'King Davy',short:'King',unlockLevel:21},
-    bard:{src:'davy-costumes-sheet.png',sheet:16,label:'Bard Davy',short:'Bard',unlockLevel:27},
-    graywizard:{src:'davy-costumes-sheet.png',sheet:1,label:'Gray Wizard Davy',short:'Gray Wizard',unlockLevel:39},
-    paladin:{src:'davy-costumes-sheet.png',sheet:10,label:'Paladin Davy',short:'Paladin',unlockLevel:75},
-    dragontamer:{src:'davy-costumes-sheet.png',sheet:19,label:'Dragon Tamer Davy',short:'Dragon Tamer',unlockLevel:105},
-    samurai:{src:'davy-costumes-sheet.png',sheet:20,label:'Samurai Davy',short:'Samurai',unlockLevel:111},
-    pharaoh:{src:'davy-costumes-sheet.png',sheet:23,label:'Egyptian Pharaoh Davy',short:'Egyptian Pharaoh',unlockLevel:114},
-    whitewizard:{src:'davy-costumes-sheet.png',sheet:5,label:'White Wizard Davy',short:'White Wizard',unlockLevel:117}};
+    baby:{src:'assets/davy/baby_davy.webp',label:'Baby Davy',short:'Baby',unlockLevel:0,stage:'Levels 0 to 2'},
+    page:{src:'assets/davy/page_davy.webp',label:'Page Davy',short:'Page',unlockLevel:3,stage:'Levels 3 to 5'},
+    squire:{src:'assets/davy/squire_davy.webp',label:'Squire Davy',short:'Squire',unlockLevel:6,stage:'Levels 6 to 8'},
+    knight:{src:'assets/davy/star_knight_header.webp',label:'Star Knight Davy',short:'Star Knight',unlockLevel:9,stage:'Level 9'},
+    mega:{src:'assets/davy/mega_knight_davy.webp',label:'Mega Knight Davy',short:'Mega Knight',unlockLevel:12},
+    music:{src:'assets/davy/music_davy.webp',label:'Cool Guy Music Davy',short:'Music',unlockLevel:15},
+    pirate:{src:'assets/davy/pirate_davy.webp',label:'Pirate Davy',short:'Pirate',unlockLevel:18},
+    king:{src:'assets/davy/king_davy.webp',label:'King Davy',short:'King',unlockLevel:21},
+    bard:{src:'assets/davy/davy-costumes-sheet.webp',sheet:16,label:'Bard Davy',short:'Bard',unlockLevel:27},
+    graywizard:{src:'assets/davy/davy-costumes-sheet.webp',sheet:1,label:'Gray Wizard Davy',short:'Gray Wizard',unlockLevel:39},
+    paladin:{src:'assets/davy/davy-costumes-sheet.webp',sheet:10,label:'Paladin Davy',short:'Paladin',unlockLevel:75},
+    dragontamer:{src:'assets/davy/davy-costumes-sheet.webp',sheet:19,label:'Dragon Tamer Davy',short:'Dragon Tamer',unlockLevel:105},
+    samurai:{src:'assets/davy/davy-costumes-sheet.webp',sheet:20,label:'Samurai Davy',short:'Samurai',unlockLevel:111},
+    pharaoh:{src:'assets/davy/davy-costumes-sheet.webp',sheet:23,label:'Egyptian Pharaoh Davy',short:'Egyptian Pharaoh',unlockLevel:114},
+    whitewizard:{src:'assets/davy/davy-costumes-sheet.webp',sheet:5,label:'White Wizard Davy',short:'White Wizard',unlockLevel:117}};
   const escStub = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const defaultsMatch = html.match(/var DEFAULT_CATALOGS=(\[[^\]]*\]);/);
   assert(defaultsMatch, 'default profile catalogs found');
@@ -1722,11 +1736,11 @@ assert(!html.includes('the rest of the default profile, outside Most popular'),
   // through his changing levels, growing as he goes.
   ob.onboardingState.davyAnimStart = 1000;
   const davyHtml = ob.onboardingDavyHtml(1000, true);
-  for (const src of ['baby_davy.png','page_davy.png','squire_davy.png','star_knight_header.png',
-                     'mega_knight_davy.png','music_davy.png','pirate_davy.png','king_davy.png'])
+  for (const src of ['assets/davy/baby_davy.webp','assets/davy/page_davy.webp','assets/davy/squire_davy.webp','assets/davy/star_knight_header.webp',
+                     'assets/davy/mega_knight_davy.webp','assets/davy/music_davy.webp','assets/davy/pirate_davy.webp','assets/davy/king_davy.webp'])
     assert(davyHtml.includes(src), `onboarding Davy cycles through ${src}`);
-  assert(davyHtml.indexOf('baby_davy.png') < davyHtml.indexOf('page_davy.png')
-    && davyHtml.indexOf('page_davy.png') < davyHtml.indexOf('king_davy.png'),
+  assert(davyHtml.indexOf('assets/davy/baby_davy.webp') < davyHtml.indexOf('assets/davy/page_davy.webp')
+    && davyHtml.indexOf('assets/davy/page_davy.webp') < davyHtml.indexOf('assets/davy/king_davy.webp'),
     'onboarding Davy starts as Baby and grows through the levels in order');
   assert(davyHtml.includes('--davy-scale:0.48') && davyHtml.includes('--davy-scale:1.08'),
     'onboarding Davy starts small and grows to full size');
@@ -1756,8 +1770,8 @@ assert(!html.includes('the rest of the default profile, outside Most popular'),
     'onboarding Davy animation phase survives re-renders');
   // Animations off / reduced motion: one static Davy, no cycle.
   const staticHtml = ob.onboardingDavyHtml(1000, false);
-  assert(staticHtml.includes('is-static') && staticHtml.includes('baby_davy.png')
-    && staticHtml.includes('Level 0<br>Baby') && !staticHtml.includes('king_davy.png'),
+  assert(staticHtml.includes('is-static') && staticHtml.includes('assets/davy/baby_davy.webp')
+    && staticHtml.includes('Level 0<br>Baby') && !staticHtml.includes('assets/davy/king_davy.webp'),
     'onboarding Davy is static Baby when animations are off or reduced motion');
 }
 assert(html.includes('@keyframes onboarding-davy-grow') && html.includes('@keyframes onboarding-davy-label'),
@@ -2166,13 +2180,14 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   assert.equal(entryGroup({title:'Star Wars Rebels'}), '', 'single-entry show ungrouped');
   assert.equal(entrySublabel({title:'The Mandalorian Season 2', group:'The Mandalorian', sublabel:'Season 2'}), 'Season 2');
   assert.equal(entrySublabel({title:'Attack on Titan Season 3'}), 'Season 3');
-  // Data: Mandalorian seasons grouped, Rebels single entry.
+  // Data: Mandalorian seasons are flat entries (no group/sublabel), matching other streaming entries.
   const swTv = JSON.parse(readFileSync(new URL('../data/star-wars/tv.json', import.meta.url), 'utf8'));
-  const mando = swTv.entries.filter(e => e.group === 'The Mandalorian');
-  assert.equal(mando.length, 3, 'three Mandalorian season entries grouped');
+  const mando = swTv.entries.filter(e => e.title.startsWith('The Mandalorian Season '));
+  assert.equal(mando.length, 3, 'three Mandalorian season entries present');
+  assert(mando.every(e => !e.group && !e.sublabel), 'Mandalorian season entries are flat like other streaming rows');
   assert.equal(swTv.entries.filter(e => e.title === 'Star Wars Rebels').length, 1, 'Rebels one entry');
 
-  // Free Play Games: under Progression scores, gold coin balance in section header, none on game card.
+  // Free Play Games: under Progression scores, gold bronze raised-star faint-P coin balance in section header, none on game card.
   assert(html.includes('function gamesScoresHtml') &&
          html.includes('Free Play Games') && !html.includes('Games &amp; Scores') &&
          html.includes('No lists needed.') && !html.includes('Winning earns FP coins') &&
@@ -2180,10 +2195,10 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
          html.includes('<h3>Soda Alchemy</h3>') && !html.includes('Bubble Rivals') &&
          html.includes("free-play/fizz-academy/index.html") &&
          !html.includes('<p>Soda alchemy</p>') &&
-         html.includes('Win a round: 40, 50, then 60, +5 per star. Repeats half. Daily cap 300.') && !html.includes('Win a level:') &&
+         html.includes('Win a round: 40, 50, then 60, +5 per star. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.') && !html.includes('Win a level:') &&
          html.includes('fpBalanceHtml(p,\'fp-balance-head\')') &&
-         html.includes('.fp-coin{') && html.includes('#f2c14e'),
-    'Free Play Games header gold coin balance, Soda Alchemy title');
+         html.includes('.fp-coin{') && html.includes('conic-gradient(from 210deg,#fff0b3') && html.includes('#96620f') && !html.includes('0 3px 0 #8a5a12') && html.includes("content:'P'") && html.includes('color:#9c6410') && html.includes('width:1.9em'),
+    'Free Play Games header gold bronze raised-star faint-P coin balance, Soda Alchemy title');
   assert(html.includes('<strong>Soda Alchemy</strong>') && !html.includes('btn-label') && html.includes('aria-label="Open game in new tab"'),
     'single overlay bar Soda Alchemy, icon-only open/close');
   assert(html.includes('btn fp-play-bubble') && html.includes('.fp-play-bubble{') && html.includes('#ff4fa3') && html.includes('.fp-play-bubble{width:40px;height:40px;') && html.includes('border:none;outline:none') && !html.includes('#18c8c0') && html.includes('aria-label="Play Soda Alchemy"') && !html.includes('play_arrow</span> Play'), 'card Play smaller pink bubble, no outline, triangle icon only');
@@ -2271,10 +2286,9 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert.equal(frame, null, 'second close removes frame again');
   }
   {
-    const fpStart = html.indexOf('var FP_DAILY_CAP');
-    const fpEnd = html.indexOf('function davyBattleSpriteHtml', fpStart);
-    assert(fpStart > 0 && fpEnd > fpStart, 'FP coin helpers found');
-    const h = new Function(html.slice(fpStart, fpEnd) + ';return {fpCoinsBalance,fpAwardCoins,fpAwardWinOnce,mergeFpCoins,fpCoinsHtml,fpBalanceHtml,gamesScoresHtml};')();
+    const coinShopCode = readFileSync(new URL('../src/shop/coin-shop.js', import.meta.url), 'utf8');
+    assert(coinShopCode.includes('var FP_DAILY_CAP'), 'FP coin helpers found in src/shop/coin-shop.js');
+    const h = new Function(coinShopCode + ';return {fpCoinsBalance,fpAwardCoins,fpAwardWinOnce,fpAwardGame,fpSpendOnce,mergeFpCoins,fpCoinsHtml,fpBalanceHtml,gamesScoresHtml,shopBuy,shopCostumePrice,coinShopHtml,shopTitleLabel,SHOP_BOOSTS,SHOP_TITLES};')();
     const fp = {};
     let r = h.fpAwardCoins(fp, 1, 3, '2026-12-31');
     assert.equal(r.awarded, 55, 'round 1 win 40 base + 3 stars x5');
@@ -2292,22 +2306,38 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     r = h.fpAwardCoins(fp, 3, 3, '2026-12-31');
     assert.equal(r.awarded, 0, 'at cap pays nothing');
     assert.equal(r.capped, true, 'capped flagged');
+    const dg={fpCoins:0,fpEarned:[],fpSeenWins:[]};
+    let gr=h.fpAwardGame(dg,'davy-drop',20,'drop-1','2026-12-31',1000000);
+    assert.equal(gr.awarded,20,'Davy Drop pays 20');
+    assert.equal(h.fpAwardGame(dg,'davy-drop',20,'drop-1','2026-12-31',2000000),null,'dedupe by id');
+    gr=h.fpAwardGame(dg,'davy-drop',20,'drop-2','2026-12-31',1030000);
+    assert.equal(gr.awarded,0,'60s cooldown anti-farm');assert.ok(gr.cooldown);
+    gr=h.fpAwardGame(dg,'davy-drop',20,'drop-3','2026-12-31',1200000);
+    assert.equal(gr.awarded,10,'repeat same day half');
+    gr=h.fpAwardGame(dg,'davy-battle',30,'battle-1','2026-12-31',1200000);
+    assert.equal(gr.awarded,30,'Battle win 30');
+    gr=h.fpAwardGame(dg,'glyph-drop2',20,'glyph-1','2026-12-31',1200000);
+    assert.equal(gr.awarded,20,'Glyph pays');
+    const capped={fpCoins:290,fpEarned:[{date:'2026-12-31',game:'fizz-academy',level:1,round:1,stars:0,coins:290}],fpSeenWins:[]};
+    gr=h.fpAwardGame(capped,'davy-battle-3d',30,'b3d-1','2026-12-31',1200000);
+    assert.equal(gr.awarded,10,'shared daily cap 300');
+    assert.ok(html.includes('Davy games pay too'),'copy mentions Davy coins');
     r = h.fpAwardCoins(fp, 1, 0, '2027-01-01');
     assert.equal(r.awarded, 40, 'new day pays base again, no stars no bonus');
     const merged = h.mergeFpCoins(fp, {fpCoins: 120, fpEarned: [{date:'2026-12-31',game:'fizz-academy',level:1,round:1,stars:0,coins:20}]});
     assert.equal(merged.fpCoins, 340, 'sync merge keeps max balance, never lowers');
     assert(merged.fpEarned.length >= fp.fpEarned.length, 'sync merge unions earned log');
     assert.equal(h.fpCoinsBalance({fpCoins:-5}), 0, 'bad balance floors at zero');
-    assert(h.fpCoinsHtml({fpCoins:1234}).includes('fp-coin') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-label="FP coins: 1,234"') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-hidden="true">1,234<'), 'profile summary gold coin FP balance');
+    assert(h.fpCoinsHtml({fpCoins:1234}).includes('fp-coin') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-label="Progress Coins: 1,234"') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-hidden="true">1,234<'), 'profile summary gold bronze raised-star faint-P coin FP balance');
     {
       const gs = h.gamesScoresHtml({fpCoins: 80});
       const head = gs.slice(0, gs.indexOf('</summary>'));
-      const card = gs.slice(gs.indexOf('free-play-card'));
-      assert(head.includes('fp-coin') && head.includes('aria-label="FP coins: 80"') && head.includes('aria-hidden="true">80<'), 'Free Play Games header shows gold coin balance');
-      assert(!card.includes('fp-coin') && !card.includes('FP coins:'), 'game card tile shows no coins');
+      const card = gs.slice(gs.indexOf('free-play-card'), gs.indexOf('coin-shop'));
+      assert(head.includes('fp-coin') && head.includes('aria-label="Progress Coins: 80"') && head.includes('aria-hidden="true">80<'), 'Free Play Games header shows gold bronze raised-star faint-P coin balance');
+      assert(!card.includes('fp-coin') && !card.includes('Progress Coins:'), 'game card tile shows no coins');
     }
     assert(html.includes('id="fp-balance-overlay" aria-hidden="true">0<') && html.slice(html.indexOf('free-play-bar'), html.indexOf('fp-balance-overlay')).includes('fp-coin'),
-      'overlay bar gold coin icon plus number only');
+      'overlay bar gold bronze raised-star faint-P coin icon plus number only');
     // Win-event dedupe: postMessage + localStorage queue share one id.
     const fp2 = {};
     const win = {id:'w1', type:'fizz-academy-win', level:1, round:2, stars:3};
@@ -2316,8 +2346,89 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert.equal(fp2.fpCoins, 65, 'balance unchanged after duplicate win event');
     assert.equal(h.fpAwardWinOnce(fp2, {id:'w2', level:1, round:2, stars:3}, '2026-12-31').awarded, 32, 'new win id same round pays repeat half');
     assert.equal(h.fpAwardWinOnce(fp2, {id:'w3', level:1, round:1, stars:0}, '2026-12-31').awarded, 40, 'different round pays full');
+    const spend={id:'s1',type:'fizz-academy-spend',item:'boost-freeze',amount:30};
+    assert.equal(h.fpSpendOnce(fp2,spend).deducted,30,'boost spend deducts FP');
+    assert.equal(h.fpSpendOnce(fp2,spend),null,'same spend id not double-counted');
+    assert.equal(fp2.fpSpent,30,'spend tracked in fpSpent');
+    const poor={fpCoins:10,fpSpent:5};assert.equal(h.fpSpendOnce(poor,{id:'s2',amount:50}).deducted,10,'spend floors at zero');assert.equal(poor.fpCoins,0);assert.equal(poor.fpSpent,15,'fpSpent only actual deducted');
+    const fpFizz={}; assert(!h.fpAwardWinOnce(fpFizz,{id:'wf1',level:9,gameLevel:9,round:3,stars:3},'2026-12-31').unlockedFizzman&&!fpFizz.fizzAcademyCleared,'Level 9 win alone does not unlock Fizzman');
+    assert.equal(h.fpAwardWinOnce(fpFizz,{id:'wf2',level:9,round:3,stars:3,allCleared:true},'2026-12-31').unlockedFizzman,true,'allCleared unlocks Fizzman');
+    assert(fpFizz.fizzAcademyCleared,'fizzAcademyCleared set');
+        assert(html.includes('progression-fp-pending-spends'),'pending spends queue drained');
   }
-  assert(html.includes('prefs.fpCoins=0;prefs.fpEarned=[]'), 'reset clears FP coins');
+  {
+    const coinShopCode = readFileSync(new URL('../src/shop/coin-shop.js', import.meta.url), 'utf8');
+    const h = new Function('DAVY_VERSIONS', coinShopCode + ';return {shopBuy,shopCostumePrice,mergeFpCoins,coinShopHtml,shopTitleLabel,playerInventoryHtml,COIN_TITLES,fpLifetimeCoins,coinTitleTier,coinTitleNext,titleUnlocked,fpAwardCoins,availableTitles,profileTitleHtml};')({mega:{label:'Mega Knight Davy',unlockLevel:12},whitewizard:{label:'White Wizard Davy',unlockLevel:117}});
+    assert.equal(h.shopCostumePrice('mega'),150); assert.equal(h.shopCostumePrice('whitewizard'),600);
+    const p={fpCoins:1000}; assert.equal(h.shopBuy(p,'costume','mega').ok,true); assert.equal(p.fpCoins,850);
+    assert.equal(h.shopBuy(p,'costume','mega').reason,'owned');
+    assert.equal(h.shopBuy(p,'boost','doubleCoins').ok,true); assert.equal(p.shopBoosts.doubleCoins,1);
+    assert.equal(h.shopBuy(p,'title','fizzWizard').ok,true); assert.equal(h.shopTitleLabel(p),'Fizz Wizard');
+    assert.equal(h.shopBuy({fpCoins:10},'prize','goldenStraw').reason,'insufficient');
+    const m=h.mergeFpCoins(p,{fpCoins:900,fpSpent:0,shopTitles:['bubbleBaron'],shopBoosts:{hintReveal:2},equippedTitle:'bubbleBaron'});
+    assert(m.shopTitles.includes('fizzWizard')&&m.shopTitles.includes('bubbleBaron')&&m.shopBoosts.hintReveal===2&&m.shopOwnedCostumes.includes('mega'),'sync merge shop owned/boosts/titles');
+    assert(h.playerInventoryHtml(p).includes('Player Inventory')&&h.playerInventoryHtml(p).includes('Toys')&&h.playerInventoryHtml(p).includes('Mega Knight'),'inventory costumes/boosts/toys/titles');
+    const shopList=h.coinShopHtml({fpCoins:500});
+    assert(shopList.includes('shop-section')&&shopList.includes('shop-list')&&shopList.includes('shop-row')&&!shopList.includes('shop-grid')&&!shopList.includes('shop-item'),'shop compact expandable lists, no cards');
+    [5,10,15,20,25,30].forEach(function(pr){assert(shopList.includes('Buy '+pr),'entry item '+pr)});
+    assert(shopList.includes('Paper Straw')&&shopList.includes('Level 1 toy')&&shopList.includes('Glow Ice Cube')&&shopList.includes('Level 3 toy'),'level toys entry tiers');
+    assert.equal(h.shopBuy({fpCoins:5},'prize','paperStraw').ok,true,'5 coin toy buyable');
+    assert.equal(h.shopBuy({fpCoins:10},'boost','bubbleHint').ok,true,'10 coin boost buyable');
+    assert.equal(h.shopBuy({fpCoins:15},'title','sodaHelper').ok,true,'15 coin title buyable');
+    assert(h.playerInventoryHtml({fpCoins:0,shopPrizes:['paperStraw']}).includes('shop-section'),'inventory expandable lists');
+    assert((shopList.match(/class="shop-icon"/g)||[]).length>=21&&shopList.includes('<svg viewBox="0 0 32 32"'),'shop toys and boosts have rounded square svg icons');
+    assert(h.playerInventoryHtml({fpCoins:0,shopPrizes:['windupDavy'],shopBoosts:{doubleCoins:1}}).includes('class="shop-icon"'),'inventory toys and boosts have icons');
+    const invSub=h.playerInventoryHtml({fpCoins:0,shopPrizes:['windupDavy'],shopBoosts:{doubleCoins:1}});
+    assert(invSub.includes('>inventory_2</span>')&&invSub.includes('secchev')&&invSub.includes('>chevron_right</span>')&&!invSub.includes('group-chev')&&!invSub.includes('\u25b8'),'inventory heading uses Material Symbols icon and chevron, no arrow');
+    assert(invSub.includes('inventory-group')&&invSub.includes('>toys</span>')&&invSub.includes('>bolt</span>')&&invSub.includes('>badge</span>')&&invSub.includes('>checkroom</span>')&&invSub.includes('inventory-sublist')&&invSub.includes('inventory-subitem'),'inventory items nested sublist under MD3 icon headings');
+    assert(invSub.includes('Toys <span class="muted">')&&invSub.includes('1 item'),'inventory heading item count like grouped seasons');
+    assert(html.includes('ul.inventory-sublist{margin:2px 0 10px 1.6rem;border-left:3px solid var(--surface-2)')&&html.includes('.shop-section[open]>summary .secchev{transform:rotate(90deg)}')&&html.includes('.coin-shop>summary::-webkit-details-marker')&&html.includes('.player-inventory>summary::-webkit-details-marker'),'inventory sublist indent rail, MD3 chevron rotate, native markers hidden');
+    assert(h.playerInventoryHtml({fpCoins:0,shopPrizes:['windupDavy']}).includes('data-toy-play="windupDavy"'),'owned toy tap plays animation');
+    assert(html.includes('TOY_ANIMS')&&html.includes('motion-waddle')&&html.includes('davyArtHtml(davyVersion())')&&html.includes('toy-stage'),'toy animation overlay uses current costume');
+    assert(html.includes('toy-particle')&&html.includes('toy-burst-word')&&html.includes('toy-ring')&&html.includes('toy-card-shake')&&html.includes("'BOOGIE!'")&&html.includes("'POOF!'")&&html.includes('p-bubble')&&html.includes('p-confetti'),'all toys have explosive particle reactions');
+    assert(html.includes('function playToySound(id)')&&html.includes('playToySound(id);')&&html.includes('AudioContext'),'toy tap plays synthesized sound');
+    ['paperStraw','bottleCap','bubbleWand','tinySoda','windupDavy','glowIce','goldenStraw','tinyUmbrella','discoIce','invisibleSoda','cosmosIou'].forEach(function(id){assert(html.includes("id==='"+id+"'"),'unique toy sound for '+id)});
+    assert(html.includes('prefs.mascotSound===false'),'toy sounds respect sound setting');
+    assert(html.includes('.shop-icon{')&&html.includes('border-radius:8px')&&html.includes('.shop-icon{flex:0 0 26px;width:26px;height:26px'),'shop icon smaller rounded square css');
+    assert(h.coinShopHtml({fpCoins:500}).includes('Progress Coin Shop')&&h.coinShopHtml({fpCoins:500}).includes('Pressure Freeze'),'shop html');
+    const shopMd3=h.coinShopHtml({fpCoins:500});
+    assert(shopMd3.includes('>storefront</span>')&&shopMd3.includes('>toys</span>')&&shopMd3.includes('>bolt</span>')&&shopMd3.includes('>badge</span>')&&shopMd3.includes('>workspace_premium</span>')&&shopMd3.includes('>checkroom</span>')&&(shopMd3.match(/>chevron_right<\/span>/g)||[]).length>=6,'coin shop headings use Material Symbols icons and chevrons');
+    // Coin titles auto-unlock by lifetime coins (balance + spent).
+    assert.equal(h.COIN_TITLES[0].label,'Sip Scout'); assert.equal(h.COIN_TITLES[0].coins,0);
+    assert.equal(h.COIN_TITLES[h.COIN_TITLES.length-1].label,'Supreme Sip'); assert.equal(h.COIN_TITLES[h.COIN_TITLES.length-1].coins,10000);
+    assert(h.COIN_TITLES.some(x=>x.label==='Brewmaster')&&h.COIN_TITLES.some(x=>x.label==='Soda Inventor')&&h.COIN_TITLES.some(x=>x.label==='Head Soda Master'),'Brewmaster/Soda Inventor/Head Soda Master tiers');
+    assert.deepEqual(h.COIN_TITLES.map(x=>[x.label,x.coins]),[['Sip Scout',0],['Fizz Finder',100],['Bubble Bandit',250],['Soda Inventor',500],['Junior Brewmaster',750],['Brewmaster',1000],['Soda Alchemist',1500],['Golden Guzzler',2000],['Carbonation Captain',2750],['Treasure Tapper',3500],['Fizz Tycoon',5000],['Grand Brewmaster',6250],['Head Soda Master',7500],['Soda Grandmaster',8750],['Supreme Sip',10000]],'coin title ladder with in-between tiers');
+    assert.equal(new Set(h.COIN_TITLES.map(x=>x.id)).size,h.COIN_TITLES.length,'coin title ids unique');
+    assert.equal(h.coinTitleTier({}).label,'Sip Scout','starting title at 0');
+    assert.equal(h.coinTitleTier({fpCoins:120,fpSpent:400}).label,'Soda Inventor','lifetime is balance plus spent, spending keeps tier');
+    assert.equal(h.coinTitleNext({fpCoins:120,fpSpent:400}).label,'Junior Brewmaster');
+    assert.equal(h.coinTitleTier({fpCoins:1600}).label,'Soda Alchemist','in-between title unlocks');
+    assert.equal(h.coinTitleNext({fpCoins:1600}).label,'Golden Guzzler');
+    assert.equal(h.titleUnlocked({fpCoins:0,fpSpent:10000},'supremeSip'),true,'top title at 10000 lifetime');
+    assert.equal(h.titleUnlocked({fpCoins:9999},'supremeSip'),false,'locked below tier');
+    assert.equal(h.shopBuy({fpCoins:99999},'title','supremeSip').ok,false,'tier titles earned, not bought');
+    const tp={fpCoins:10000,equippedTitle:'supremeSip'}; assert.equal(h.shopTitleLabel(tp),'Supreme Sip','equipped tier title labels profile');
+    const tm=h.mergeFpCoins({fpCoins:6000,fpSpent:4000,equippedTitle:'supremeSip'},{fpCoins:10,equippedTitle:'sipScout'});
+    assert.equal(tm.equippedTitle,'supremeSip','sync merge keeps equipped tier title');
+    assert(h.playerInventoryHtml({fpCoins:600,shopTitles:['fizzWizard'],equippedTitle:'sodaInventor'}).includes('Soda Inventor')&&h.playerInventoryHtml({fpCoins:600,shopTitles:['fizzWizard']}).includes('Fizz Wizard')&&h.playerInventoryHtml({fpCoins:600}).includes('Next coin title'),'inventory lists tier plus bought titles with next progress');
+    assert(h.coinShopHtml({fpCoins:600}).includes('Coin titles')&&h.coinShopHtml({fpCoins:600}).includes('Lifetime coins: 600')&&h.coinShopHtml({fpCoins:600}).includes('Buy titles'),'shop coin titles progress plus bought titles');
+    // Profile summary title selector: dropdown only when multiple titles.
+    assert.deepEqual(h.availableTitles({fpCoins:0}).map(x=>x.id),['sipScout'],'only starting title at 0 lifetime');
+    assert(!h.profileTitleHtml({fpCoins:0,equippedTitle:'sipScout'}).includes('<select'),'single title stays plain text, no selector');
+    assert(h.profileTitleHtml({fpCoins:0,equippedTitle:'sipScout'}).includes('Sip Scout'),'single equipped title shown');
+    const multi={fpCoins:600,shopTitles:['fizzWizard'],equippedTitle:'sodaInventor'};
+    assert.deepEqual(h.availableTitles(multi).map(x=>x.id),['sipScout','fizzFinder','bubbleBandit','sodaInventor','fizzWizard'],'selector lists unlocked coin plus bought titles, deduped');
+    const selHtml=h.profileTitleHtml(multi);
+    assert(selHtml.includes('data-profile-title-select')&&selHtml.includes('aria-label="Choose your profile title"'),'profile title selector dropdown');
+    assert(selHtml.includes('<option value="sodaInventor" selected>Soda Inventor</option>'),'equipped title preselected');
+    assert(selHtml.includes('<option value="fizzWizard">Fizz Wizard</option>')&&selHtml.includes('>No title</option>'),'bought title and no-title options');
+    assert(!selHtml.includes('juniorBrewmaster'),'locked titles not in selector');
+    assert(h.profileTitleHtml({fpCoins:600}).includes('<option value="" selected>No title</option>'),'no equipped title selects No title');
+    assert(html.includes("closest('[data-profile-title-select]')")&&html.includes('titleUnlocked(prefs,_tid)'),'selector change equips instantly, locked rejected');
+    const aw={fpCoins:90}; const ar=h.fpAwardCoins(aw,1,0,'2026-12-31'); assert(ar.newTitles.includes('Fizz Finder'),'award crossing tier reports new title');
+  }
+  assert(html.includes('prefs.fpCoins=0;prefs.fpEarned=[]') && html.includes('prefs.shopOwnedCostumes=[]') && html.includes('localStorage.removeItem(SHOP_BOOSTS_KEY)'), 'reset clears FP coins and shop');
+  assert(html.includes('Progress Coin Shop') && html.includes('data-shop-buy') && html.includes('confirmDanger(\'Buy ') && html.includes('Not enough coins') && html.includes('progression-boosts') && html.includes('profile-title'), 'coin shop UI, confirm, boosts key, profile title');
   assert(html.includes('mergeFpCoins(_localFp,d.prefs)'), 'private sync merges FP coins');
   assert(html.includes('progression-fp-pending-wins') && html.includes('fpDrainPendingWins') &&
          html.includes("ev.key===FP_PENDING_KEY"),
@@ -2326,7 +2437,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const fizz2 = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
     assert(fizz2.includes('progression-fp-pending-wins') && fizz2.includes('postMessage(winMsg'),
       'embedded game queues win and postMessages with shared id');
-    assert(fizz2.includes('function reportRoundWin') && fizz2.includes('reportRoundWin(levelTier(level) + 1, roundStars, level)') && fizz2.includes('round: roundNumber') && fizz2.includes('gameLevel: gameLevel'),
-      'game reports each round win for FP coins, not only level end');
+    assert(fizz2.includes('function reportRoundWin') && fizz2.includes('reportRoundWin(levelTier(level) + 1, roundStars, level, allCleared)') && fizz2.includes('round: roundNumber') && fizz2.includes('gameLevel: gameLevel') && fizz2.includes('allCleared: !!allCleared'),
+      'game reports each round win for FP coins and allCleared on final level');
   }
 }

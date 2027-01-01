@@ -1,9 +1,14 @@
 /* Cloudflare Pages Function: POST /api/propose-progression
    Creates a structured GitHub issue for maintainer design/review.
-   Nothing is committed directly to main. */
+   Nothing is committed directly to main. Signed-in only, shared
+   3-per-day request budget across all request areas
+   (see _request-gate.js). */
 import { bad, cleanList, cleanLongText, cleanText, createProgressionIssue, json, readProposalBody } from './_proposals.js';
+import { gateRequest } from './_request-gate.js';
 
 export async function onRequestPost({ request, env }) {
+  const gate = await gateRequest(env, request);
+  if (gate.response) return gate.response;
   const { config, body, response } = await readProposalBody(request, env);
   if (response) return response;
   let record;
@@ -18,7 +23,14 @@ export async function onRequestPost({ request, env }) {
     };
     if (!record.dimensions.length) throw new Error('at least one dimension is required');
   } catch (e) { return bad(e.message); }
-  return createProgressionIssue(config, record);
+  const slot = await gate.reserve('propose-progression', record.title);
+  if (slot.response) return slot.response;
+  const result = await createProgressionIssue(config, record);
+  if (result.status >= 400) { await slot.release(); return result; }
+  let filedUrl = '';
+  try { filedUrl = (await result.clone().json()).url || ''; } catch { /* bookkeeping only */ }
+  await slot.complete(filedUrl);
+  return result;
 }
 
 export async function onRequest() {

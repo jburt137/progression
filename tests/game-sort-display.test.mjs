@@ -1,0 +1,472 @@
+// Soda Alchemy (embedded Free Play game) feature checks:
+// - Sort menu: 4 orders (color / reverse color / A-Z / Z-A) x 3 fills
+//   (row / column / diagonal) = 12 combos, remappable sort hotkey,
+//   chosen sort survives scramble levels.
+// - Easy-mode recipe slot display toggle: icon only / letter only / both.
+// - Big coin wins stream coin-by-coin into the bank, counting up with
+//   a chime per landed coin.
+// - The Progression hooks stay intact and single: one coin spend
+//   hook, the allCleared win report, the embedded header hide, and
+//   the signed-in flavor/recipe request form (kinds flavor/recipe).
+// - v35 flavor port: surprise/seasonal flavors (licorice, pumpkin,
+//   ginger ale, maple) on the shelf, dark/neutral pours and Grape
+//   owning the shelf ends, grape/root beer at recipe starts or ends,
+//   and the four new surprise recipes.
+// - v36 port: recipe slots default to letter only (no icons unless
+//   the player picks Icon or Both), ingredient/slot/hotkey icons are
+//   larger on dark badges with a thin blue outline, and the 3D stage
+//   gains pipework into the vials plus a livelier Core (halo, energy
+//   rings, orbiting fizz orbs, pressure light).
+// - v37 port: the hero play bubble and word merge into ONE combined
+//   button each - Game keeps the play triangle inside the button,
+//   Story gets a book/read icon instead of a play triangle - and the
+//   combined buttons are flatter (less blown out: 2px border, small
+//   drop shadow, no separate gloss bubble).
+// - v38 port: the pink play icon sits INSIDE the combined Game
+//   button as a small pink disc (.cta-play-disc), toned down - muted
+//   pink gradient, small soft highlight, no glossy blow-out or glow.
+// - v39 port: the vial pipework goes heavy industrial (Gas Works /
+//   reactor style, just the pipes): weathered rust-brown steel
+//   straight runs, hard 90-degree elbows and bolted flange rings,
+//   a riser + overhead run + gooseneck drop into a cross main that
+//   links the row, the fizz line strapped alongside, and a thick
+//   angled radial inlet. The old curved brass feed tube is gone.
+// - v42 port: core pressure leaves the bottom of the stage and
+//   becomes a vertical side bar around the recipe area (.recipe-zone
+//   > .pressure-side > .ps-track > .ps-fill#pressureFill in the level
+//   template, and the pressure JS sets the fill's HEIGHT, not its
+//   width); the recipe card is squeezed smaller (title, slots,
+//   padding) while the flavor buttons keep their size; flavor icons
+//   and words are left-justified; and the Core is rebuilt as a
+//   reactor: a bundle of dark rods dives into the top of the core
+//   through a collar plate, thick pale radial pipes angle into a
+//   flat circular base plate, side feed pipes, a knot of glowing
+//   orbs in the heart, a hot inner plasma ring and a swirling
+//   vortex bowl sheet.
+// - v43 port: the stage layout is matched to Jared's reference
+//   shot - the rival portraits become tall flanking cards pinned to
+//   the left/right edges (top/bottom anchored, aspect-ratio off,
+//   superseding the v42 floor rule), the bottle row tightens into a
+//   centred cluster (spacing 2.3 / span 11.2, clear of the
+//   portraits), and the Core shrinks and lowers to sit centred
+//   behind the bottle row (planet + rig at y 2.7, scale 0.82,
+//   superseding the v42 move to 4.55 / 1.24), with the stageLoop
+//   bob base moved to match.
+// - v44 port: the flanking cards drop lower and shrink a touch
+//   (top 20% -> 28%, bottom 15% -> 11%, width max 178px -> 152px;
+//   small-screen 19%/13% -> 27%/11%, max 104px -> 92px) for clear
+//   headroom above them, the vials sit a bit lower (baseY -0.5/-1.5
+//   -> -0.62/-1.62, camera lookAt 0.72 -> 0.86), and the Core loses
+//   most of its rings: planet rings and the remaining plasma rings
+//   go thin and translucent, coreRing4/coreRing6 are deleted
+//   (coreRings is now [coreRing3, coreRing5]), and a wispy nebula
+//   mist (makeCoreNebulaTexture, 9 tinted sprite puffs registered
+//   as coreNebula, breathing/thickening in stageLoop) wraps the
+//   heart instead.
+// - v45 port: the recipe zone gets a second squeeze - the recipe
+//   name and the level line are each held to ONE line (nowrap +
+//   ellipsis, full text kept on a title tooltip set by
+//   renderRecipe; the mystery clue moves inline, clue first, so
+//   the ellipsis cuts the tail and never the clue), the sequence
+//   circles shrink again (slot max-width 40px -> 32px, mobile
+//   36px -> 29px; slot icon 25px -> 22px), the pressure column
+//   slims (single-row tag, track min-height 64px -> 30px), and
+//   the card chrome tightens (padding 5px 9px 4px, sort/restart
+//   28px), superseding the v42 first-pass values.
+// - v40 port: the glass reads clearly (mid-grey alpha base, bright
+//   silhouette edges, stronger streaks/ticks, near-opaque edge
+//   material); heavy side pipeworks run off both stage edges behind
+//   the character portraits (asymmetric towers, mains, drain, big
+//   side valves); the vials are slightly unique (per-vial tint /
+//   height / girth / fill / label / glow tables); the portraits stop
+//   wobbling repetitively (long-cycle faceIdle drift, mostly still);
+//   speech comes much less often (banter at 26s then 36-54s, quips
+//   12% and at most one per 14s); and the liquids look fizzy (own
+//   scrolling bubble texture per vial, streaming bubbles, sparkle
+//   motes, a breathing foam head).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const fizz = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
+
+// Sort menu markup and logic.
+for (const o of ['color', 'revcolor', 'az', 'za']) {
+  assert(fizz.includes(`data-sort-order="${o}"`), 'sort order option ' + o);
+}
+for (const f of ['row', 'column', 'diagonal']) {
+  assert(fizz.includes(`data-sort-fill="${f}"`), 'sort fill option ' + f);
+}
+assert(fizz.includes('id="sortMenu"') && fizz.includes('id="sortResetBtn"'), 'sort menu + reset present');
+assert(fizz.includes('const SORT_CYCLE = SORT_FILLS.flatMap'), 'hotkey cycles all 12 order x fill presets');
+assert(fizz.includes('{ id: "sort",  label: "Sort flavors (cycle)"'), 'sort is a remappable hotkey action');
+assert(fizz.includes('action.id === "sort") cycleShelfSort()'), 'sort hotkey dispatches the cycle');
+assert(fizz.includes('cfg.shuffleShelf && !shelfSort.chosen'), 'chosen sort survives scramble levels');
+assert(fizz.includes('function sortedShelfIds(order, fill)'), 'generalized order x fill sort');
+
+// The 12 combos are true permutations of the 24-ingredient shelf.
+{
+  const lines = fizz.split('\n');
+  const grab = (marker, endTest) => {
+    const i = lines.findIndex(l => l.includes(marker));
+    assert(i >= 0, 'found ' + marker);
+    const out = [lines[i]];
+    let j = i + 1;
+    while (!endTest(lines[j])) { out.push(lines[j]); j++; }
+    out.push(lines[j]);
+    return out.join('\n');
+  };
+  const src = [
+    grab('const FLAVORS = [', l => l.trim() === '];'),
+    grab('const ADDINS = [', l => l.trim() === '];'),
+    'const ALL_INGREDIENTS = FLAVORS.concat(ADDINS);',
+    'const flavorById = id => ALL_INGREDIENTS.find(f => f.id === id);',
+    grab('const SHELF_ORDER = [', l => l.trim() === '];'),
+    grab('const SORT_ORDERS = [', l => l.trim() === '];'),
+    grab('const SORT_FILLS = [', l => l.trim() === '];'),
+    grab('function sortBaseIds(order) {', l => l === '}'),
+    grab('function sortedShelfIds(order, fill) {', l => l === '}')
+  ].join('\n');
+  const { sortedShelfIds, SORT_ORDERS, SORT_FILLS } = new Function(
+    src + '; return { sortedShelfIds, SORT_ORDERS, SORT_FILLS };')();
+  assert.equal(SORT_ORDERS.length * SORT_FILLS.length, 12, '12 sort combos');
+  for (const o of SORT_ORDERS) for (const f of SORT_FILLS) {
+    const s = sortedShelfIds(o.id, f.id);
+    assert.equal(s.length, 24, o.id + '/' + f.id + ' has 24 slots');
+    assert.equal(new Set(s).size, 24, o.id + '/' + f.id + ' is a permutation');
+  }
+}
+
+// Easy-mode slot display toggle.
+for (const d of ['icon', 'letter', 'both']) {
+  assert(fizz.includes(`data-display="${d}"`), 'slot display option ' + d);
+}
+assert(fizz.includes('let slotDisplay = "letter"') && fizz.includes('function setSlotDisplay(display)'),
+  'slot display state + setter (v36: default letter only, no icons)');
+assert(fizz.includes('data-display="letter" aria-pressed="true"') &&
+       fizz.includes('data-display="both" aria-pressed="false"'),
+  'v36: Letter is the pressed default in the slot display toggle');
+assert(fizz.includes('const showIcon = easyMode && slotDisplay !== "letter"') &&
+       fizz.includes('const showLetter = !easyMode || slotDisplay !== "icon"'),
+  'updateSlots honors icon / letter / both, Hard stays letter only');
+
+// Coin streaming on big wins.
+assert(fizz.includes('const count = Math.min(36, Math.max(10, Math.round(amount / 2)))'),
+  'stream size scales with the award');
+assert(fizz.includes('const stagger = amount >= 50 ? 95 : 70'), 'coins leave one by one over a few seconds');
+assert(fizz.includes('setCoinDisplay(from + Math.round(amount * (landed + 1) / count))'),
+  'bank counts up as each coin lands');
+assert(fizz.includes('beep(880 + landed * 28'), 'chime per landed coin, rising pitch');
+
+// Progression hooks preserved, exactly once.
+assert.equal(fizz.split('fizz-academy-spend').length - 1, 1, 'single coin spend hook');
+assert(fizz.includes('allCleared: !!allCleared'), 'allCleared win report kept');
+assert(fizz.includes('.embedded header.nav{display:none}'), 'embedded header hide kept');
+assert(fizz.includes('data-req-kind="flavor"') && fizz.includes('data-req-kind="recipe"'),
+  'request form kinds flavor/recipe kept');
+assert(!fizz.includes('"soda-flavor"') && !fizz.includes('"soda-recipe"'),
+  'no staged request-kind contract reintroduced');
+
+// v35 flavor port.
+for (const id of ['licorice', 'pumpkin', 'gingerale', 'maple']) {
+  assert(fizz.includes(`{ id: "${id}",`), 'flavor defined: ' + id);
+  assert(fizz.includes(`${id}: "`), 'icon defined: ' + id);
+}
+assert(fizz.includes('const SHELF_KEYS = "slgmczeauyvkobdrnpwixjft"'),
+  'hotkeys extended in ingredient order (X licorice, J pumpkin, F ginger ale, T maple)');
+{
+  const m = fizz.match(/const SHELF_ORDER = \[([\s\S]*?)\];/);
+  assert(m, 'SHELF_ORDER found');
+  const ids = [...m[1].matchAll(/"([a-z]+)"/g)].map(x => x[1]);
+  assert.equal(ids.length, 24, 'shelf order lists all 24 ingredients');
+  assert.deepEqual(ids.slice(0, 5), ['licorice', 'rootbeer', 'cola', 'coconut', 'maple'],
+    'dark/neutral end first');
+  assert.equal(ids[ids.length - 1], 'grape', 'grape last on the end');
+}
+for (const name of ['Licorice Pumpkin Surprise', 'Pumpkin Patch Surprise',
+                    'Licorice Midnight Twist', 'Ginger Maple Meltdown']) {
+  assert(fizz.includes(name), 'new recipe present: ' + name);
+}
+assert(fizz.includes('RECIPE("Berry Glacier Pop", ["ice", "strawberry", "blueraspberry", "cherry", "lemon", "cream", "grape"])'),
+  'grape moved to the end of Berry Glacier Pop');
+assert(fizz.includes('RECIPE("Eclipse Prime", ["ice", "grape", "cream", "mint", "vanilla", "cherry", "coconut", "lime", "strawberry", "orange", "rootbeer"]'),
+  'root beer moved to the end of Eclipse Prime');
+assert(fizz.includes('rows = Math.ceil(base.length / cols)'), 'sort fills use dynamic rows for 24');
+
+// v37 port: hero buttons combined, flatter, Story reads.
+assert(fizz.includes('class="btn teal cta-combo" id="playBtn"') &&
+       fizz.includes('<span>Game</span>'), 'v37: one combined Game button with the play icon inside');
+assert(fizz.includes('class="btn cta-combo" id="startBtn" title="Read the story"') &&
+       fizz.includes('<span class="cta-label">Story</span>'), 'v37: one combined Story button');
+assert(fizz.includes('M22 4h-6a4 4 0 0 0-4 4v13'), 'v37: Story button carries a book/read icon, not a play triangle');
+assert(fizz.includes('.btn.cta-combo{display:inline-flex') &&
+       fizz.includes('box-shadow:0 2px 0 var(--edge)'), 'v37: combined buttons are flatter, less blown out');
+assert(!fizz.includes('cta-pair') && !fizz.includes('id="gameBtn"') && !fizz.includes('id="storyPlayBtn"'),
+  'v37: separate play bubbles and word buttons are gone');
+assert(fizz.includes('$("#startBtn .cta-label").textContent = "Story"') &&
+       fizz.includes('"Read the story"'), 'v37: story label stays just Story, titled Read the story');
+assert(fizz.includes('$("#playBtn").addEventListener') && fizz.includes('$("#startBtn").addEventListener'),
+  'v37: combined buttons are the wired ones');
+
+// v38 port: pink play disc inside the Game button, toned down.
+assert(fizz.includes('<span class="cta-play-disc"><svg viewBox="0 0 24 24"') &&
+       fizz.includes('id="playBtn"'), 'v38: Game button carries the pink play disc inside it');
+assert(fizz.includes('.cta-play-disc{') && fizz.includes('width:24px; height:24px; border-radius:50%'),
+  'v38: play disc is a small round disc');
+assert(fizz.includes('#f282b6 0%, #e7549f 55%, #c9337f 100%'), 'v38: disc uses the muted pink gradient');
+assert(fizz.includes('.cta-play-disc svg{width:11px; height:11px'), 'v38: play triangle sits small inside the disc');
+
+// v36 port: icon badges, pipework, livelier Core.
+assert(fizz.includes('border:1.5px solid #4fc3f7'), 'v36: icons sit on dark badges with a thin blue outline');
+assert(fizz.includes('.ingredient .ing-icon{font-size:1.35rem'), 'v36: ingredient icons larger');
+assert(fizz.includes('function pipeSeg(a, b, r, mat)') && fizz.includes('function pipeElbow(center, u, v, R, r, mat)') &&
+       fizz.includes('function pipeFlange(pos, dir, r)'),
+  'v39: pipework is built from straight runs, hard elbows and flange rings');
+assert(fizz.includes('const pipeMetal = new THREE.MeshStandardMaterial({ color: 0x8a4a24') &&
+       fizz.includes('const pipeDark = new THREE.MeshStandardMaterial({ color: 0x5c2e13'),
+  'v39: weathered rust-brown industrial steel');
+assert(fizz.includes('// riser') && fizz.includes('// overhead run') && fizz.includes('// gooseneck drop') &&
+       fizz.includes('// cross main along X, teeing off the drop'),
+  'v39: riser, overhead run, gooseneck drop and cross main per vial');
+assert(fizz.includes('const glow1 = pipeSeg') && fizz.includes('const glow2 = pipeElbow') && fizz.includes('const glow3 = pipeSeg'),
+  'v39: fizz line strapped alongside the riser and overhead run');
+assert(fizz.includes('const inA = V3(1.42 * inletSide, topY - 0.08, 0), inB = V3(0.82 * rF * inletSide, topY - 0.62, 0)'),
+  'v39+v40+v41: thick angled radial inlet plugs into the flask shoulder, side varies per vial');
+assert(!fizz.includes('pipeCurve'),
+  'v39: the old curved brass feed tube is gone (CatmullRom returns in v41 only for filigree ribs)');
+assert(fizz.includes('tank.valve') && fizz.includes('tank.glowMat'), 'v36: valve wheels and fizz lines animate');
+assert(fizz.includes('const coreHalo') && fizz.includes('const coreOrbit') && fizz.includes('const coreLight'),
+  'v36: the Core has a halo, orbiting fizz orbs and its own light');
+assert(fizz.includes('coreRings: [coreRing3, coreRing5]') &&
+       !fizz.includes('coreRing4') && !fizz.includes('coreRing6'),
+  'v36+v41, thinned by v44: only two faint tilted rings remain on the Core (ring stack deleted)');
+
+// v40 port: clearer glass.
+assert(fizz.includes('g.fillStyle = "rgb(88,88,88)"') && !fizz.includes('rgb(18,18,18)'),
+  'v40: glass alpha base is a readable mid-grey, not near-black');
+assert(fizz.includes('bright silhouette edges'), 'v40: glass keeps a crisp bright outline');
+assert(fizz.includes('opacity: 0.92, clearcoat: 1, envMapIntensity: 1.9'),
+  'v40: glass edge material is near-opaque and reflective');
+
+// v40 port: side pipeworks behind the characters.
+assert(fizz.includes('const buildSide = (dir, towerX, towerTop, mainY, lowY, towerR)') &&
+       fizz.includes('buildSide(-1, 7.6, 8.6, 5.9, 1.15, 0.3)') &&
+       fizz.includes('buildSide(1, 8.1, 9.4, 6.4, 0.75, 0.34)'),
+  'v40: side plant built on both edges, right tower taller (not a mirror)');
+assert(fizz.includes('// low main behind the portraits') && fizz.includes('// diagonal drain off the corner'),
+  'v40: low main passes behind the portraits, drain drops off each corner');
+assert(fizz.includes('sideValves') && fizz.includes('scene.add(sidePipes)'),
+  'v40: side pipes and their big valve wheels join the stage');
+
+// v40 port: slightly unique vials.
+assert(fizz.includes('const VIAL_TINTS = [') && fizz.includes('const VIAL_H = [') &&
+       fizz.includes('const VIAL_R = [') && fizz.includes('const VIAL_FILL = [') &&
+       fizz.includes('const VIAL_LABEL = [') && fizz.includes('const VIAL_GLOW = ['),
+  'v40: per-vial tint/height/girth/fill/label/glow tables');
+assert(fizz.includes('const hF = VIAL_H[i % VIAL_H.length], rF = VIAL_R[i % VIAL_R.length]'),
+  'v40: each vial takes its own dimensions from the tables');
+
+// v40 port: calmer portraits, speech less often.
+assert(fizz.includes('@keyframes faceIdle{') && fizz.includes('animation:faceIdle 11s ease-in-out infinite') &&
+       !fizz.includes('faceBob'), 'v40: repetitive portrait bob replaced by a long still idle drift');
+assert(fizz.includes('banterAt: Date.now() + 26000') && fizz.includes('now + 36000 + Math.random() * 18000'),
+  'v40: ambient banter starts at 26s and repeats on a 36-54s cycle');
+assert(fizz.includes('Math.random() < 0.12') && fizz.includes('lastQuipAt'),
+  'v40: correct-tap quips are rarer and rate-limited');
+
+// v40 port: fizzy liquids.
+assert(fizz.includes('const foamDisc = new THREE.Mesh(new THREE.CircleGeometry(0.8 * rF, 40), foamMat)') &&
+       fizz.includes('const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.75 * rF, 0.055, 10, 48), foamMat)'),
+  'v40: a frothy foam head (disc + meniscus ring) rides each liquid');
+assert(fizz.includes('advect(tank.bubbles, 0.34)') && fizz.includes('advect(tank.sparkles, 0.12)'),
+  'v40: bubbles stream up and sparkle motes shimmer through the liquid');
+assert(fizz.includes('tank.liquidTex.offset.y'), 'v40: each vial scrolls its own fizz texture');
+
+
+// v41 port: ornate potion bottles (lathe flask, filigree cage, stopper).
+assert(fizz.includes('const PROFILE = [[0.03, 0], [0.55, 0.005]') &&
+       fizz.includes('const bottlePts = (rScale, yBase) => PROFILE.map('),
+  'v41: bottle body is a lathe-turned flask profile (bottlePts/PROFILE)');
+assert(fizz.includes('new THREE.LatheGeometry(bottlePts(1, 0.46), 48)'),
+  'v41: glass and liquid are LatheGeometry over the bottle profile');
+assert(fizz.includes('// --- the brass filigree cage from the reference flasks') &&
+       fizz.includes('new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribPts), 32, 0.028, 8), antiqueBrass)'),
+  'v41: brass filigree cage ribs climb the bottle silhouette');
+assert(fizz.includes('const bellyRing = new THREE.Mesh(new THREE.TorusGeometry(profileR(0.3)') &&
+       fizz.includes('const sash = new THREE.Mesh(new THREE.TorusGeometry(profileR(0.6)'),
+  'v41: filigree belly ring and diagonal sash band wrap the flask');
+assert(fizz.includes('// stopper dome in one of three styles, cycling down the row') &&
+       fizz.includes('const capStyle = i % 3;') &&
+       fizz.includes('// neck collar + the domed brass stopper from the reference:'),
+  'v41: domed brass stopper in three cycling styles on a neck collar');
+
+// v41 port: fusion Core redesign.
+assert(fizz.includes('function makePlasmaTexture()') && fizz.includes('makePlasmaTexture'),
+  'v41: swirling plasma texture for the fusion Core disc');
+assert(fizz.includes('// --- THE CORE, rebuilt as a fusion core') &&
+       fizz.includes('coreRing3'),
+  'v41, ring stack thinned by v44: Core rebuilt as a fusion core (coreRing6 deleted in v44, asserted above)');
+assert(fizz.includes('STAGE.plasmaTexture.offset.x'),
+  'v41: plasma disc texture scrolls in the stage loop');
+
+// v41 port: Antigravity PR #87 random taps, 7 on all levels.
+assert((fizz.match(/maxTaps: 7,/g) || []).length === 9,
+  'v41: maxTaps is 7 on all nine levels');
+assert(fizz.includes('function rollRecipeTaps(seq, maxTaps)') &&
+       fizz.includes('[1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7]'),
+  'v41: rollRecipeTaps rolls from the weighted 1-7 pool');
+assert(fizz.includes('!taps.some(n => n >= 4)') &&
+       fizz.includes('l1.recipe.taps = rollRecipeTaps(l1.recipe.seq, cfg.maxTaps)'),
+  'v41: every brew forces a 4-7 slot when none rolled and stores rolls on the recipe');
+assert(fizz.includes('const tapsFor = (id, idx) => {') &&
+       fizz.includes('const taps = id === current ? tapsFor(id, l1.stepIdx) : tapsFor(id)') &&
+       fizz.includes('const needed = tapsFor(expected, l1.stepIdx)'),
+  'v41: tapsFor is slot-index-aware at the shelf and picking call sites');
+assert(fizz.includes('{ id: "cola",       name: "Cola",       color: "#8a4b2a", taps: 6 }') &&
+       fizz.includes('{ id: "cream",      name: "Cream Soda", color: "#f3e3c2", taps: 7, short: "Cr" }') &&
+       fizz.includes('{ id: "rootbeer", name: "Root Beer",          color: "#4a2c17", taps: 7, short: "RB" }') &&
+       fizz.includes('{ id: "pickle",  name: "Pickle",              color: "#558b2f", taps: 6, short: "Pi" }'),
+  'v41: raised fixed tap fallbacks (cola 6, cream 7, root beer 7, pickle 6)');
+
+// v42 port: pressure becomes a vertical side bar around the recipe.
+// Template markup (in the level screen template, beside the recipe
+// card, NOT just CSS): the old bottom pressure-wrap is gone and the
+// recipe zone wraps a .pressure-side gauge + the recipe card.
+assert(!fizz.includes('<div class="pressure-wrap">'),
+  'v42: the old bottom pressure bar markup is gone from the level template');
+assert(fizz.includes('<div class="recipe-zone">') &&
+       fizz.includes('<div class="pressure-side">') &&
+       fizz.includes('<div class="ps-track" role="img" aria-label="Core pressure gauge: fills upward as pressure climbs"><div class="ps-fill" id="pressureFill"></div></div>') &&
+       fizz.includes('<span class="p-num" id="pressureNum">'),
+  'v42: level template has the pressure-side gauge (ps-track + ps-fill#pressureFill + p-num) inside .recipe-zone beside the recipe card');
+// CSS for the side bar and the squeezed recipe card.
+assert(fizz.includes('.recipe-zone{display:flex; gap:8px; align-items:stretch; margin-bottom:12px}') &&
+       fizz.includes('.pressure-side{') &&
+       fizz.includes('.ps-fill{position:absolute; left:0; right:0; bottom:0; height:20%;') &&
+       fizz.includes('.ps-fill.hot{background:'),
+  'v42: pressure-side CSS (flex recipe zone, bottom-anchored ps-fill, hot state)');
+assert(fizz.includes('.recipe-card{padding:5px 9px 4px}') &&
+       fizz.includes('.recipe-card .recipe-name{font-size:clamp(.94rem,3.3vw,1.16rem); line-height:1.05;') &&
+       fizz.includes('.seq-slot{max-width:32px}'),
+  'v42+v45: recipe card squeezed (tighter padding, smaller title, narrower slots; v45 values supersede the v42 first pass)');
+// The pressure JS actually drives the vertical fill: it sets the
+// fill HEIGHT from l1.pressure (the old code set the width).
+assert(fizz.includes('fill.style.height = l1.pressure + "%";') &&
+       !fizz.includes('fill.style.width = l1.pressure'),
+  'v42: pressure JS updates the side fill height from l1.pressure, not the width');
+assert(fizz.includes('fill.classList.toggle("hot", l1.pressure > 68)') &&
+       fizz.includes('num.textContent = Math.round(l1.pressure) + "%"'),
+  'v42: pressure JS still toggles the hot state and the percent number');
+// Flavor icons and words left-justified for consistency.
+assert(fizz.includes('display:flex; align-items:center; justify-content:flex-start; text-align:left; gap:5px;') &&
+       !fizz.includes('justify-content:center; text-align:center; gap:5px;'),
+  'v42: flavor buttons are left-justified (icon + word), not centered');
+
+// v42 port: Core reactor rebuild (tubes/rods into the core).
+assert(fizz.includes('// --- reactor rig (the reactor photo)') &&
+       fizz.includes('const coreRig = new THREE.Group();') &&
+       fizz.includes('rigPipe(RV(0, 8.2, 0), RV(0, 1.7, 0), 0.13, rodDark); // thick centre rod, straight into the heart'),
+  'v42: reactor rig with a rod bundle and a thick centre rod diving into the core');
+assert(fizz.includes('const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.18, 0.16, 36), rodDark);') &&
+       fizz.includes('const basePlate = new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.3, 0.3, 56), paleSteel);'),
+  'v42: collar plate the rods pass through, and the flat circular base plate under the core');
+assert(fizz.includes('rigPipe(RV(ca * 4.5, -4.4, sa * 4.5), RV(ca * 2.5, -3.2, sa * 2.5), 0.33, paleSteel);') &&
+       fizz.includes('rigPipe(RV(side * 6.6, -0.9, -0.8), RV(side * 2.5, -0.4, -0.3), 0.26, paleSteel);'),
+  'v42: thick radial pipes angle into the base plate and feed pipes angle into the shell sides');
+assert(fizz.includes('const coreOrbs = new THREE.Group();') &&
+       fizz.includes('const coreRingInner = new THREE.Mesh(') &&
+       fizz.includes('const coreBowl = new THREE.Mesh(') &&
+       fizz.includes('new THREE.RingGeometry(0.85, 3.0, 72, 1)'),
+  'v42: orb cluster in the heart, hot inner plasma ring, and the vortex bowl sheet');
+assert(fizz.includes('coreOrbs, coreRingInner, coreBowl, coreArrows, coreRig, corePlateGlow,') &&
+       fizz.includes('if (STAGE.coreRig) STAGE.coreRig.position.y = STAGE.planet.position.y;'),
+  'v42: reactor parts are registered on STAGE and the rig bobs with the core in stageLoop');
+assert(fizz.includes('new THREE.SphereGeometry(0.98, 40, 28)'),
+  'v42: bigger fusion heart (the v42 planet move/scale is superseded by v43 below)');
+
+// v43 port: stage layout matched to Jared's reference shot.
+// The rival portraits flank the stage as tall cards: pinned to the
+// edges and spanning the middle band via top/bottom anchors, with
+// the fixed aspect-ratio off so the art crops with object-fit.
+assert(fizz.includes('/* ===== Stage layout, matched to the reference shot =====') &&
+       fizz.includes('height:auto; aspect-ratio:auto;') &&
+       !fizz.includes('top:20%; bottom:15%; height:auto; aspect-ratio:auto;') &&
+       !fizz.includes('width:clamp(118px,20%,178px);'),
+  'v43, lowered/shrunk by v44: portraits are flanking cards (top/bottom anchored, aspect-ratio off; v43 sizes superseded below)');
+// The Core sits smaller and lower, centred behind the bottle row,
+// and the reactor rig moves/scales with it (supersedes v42 4.55/1.24).
+assert(fizz.includes('planet.position.set(0, 2.7, -6.9); planet.scale.setScalar(0.82);') &&
+       fizz.includes('coreRig.position.set(0, 2.7, -6.9); coreRig.scale.setScalar(0.82);') &&
+       !fizz.includes('planet.position.set(0, 4.55, -6.9); planet.scale.setScalar(1.24);') &&
+       !fizz.includes('coreRig.position.set(0, 4.55, -6.9); coreRig.scale.setScalar(1.24);'),
+  'v43: Core and rig lowered to y 2.7 and scaled 0.82, centred behind the bottle row');
+// The stageLoop bob base follows the lowered planet.
+assert(fizz.includes('STAGE.planet.position.y = 2.7 + Math.sin(t * 0.5) * 0.16;') &&
+       !fizz.includes('STAGE.planet.position.y = 4.55 + Math.sin(t * 0.5) * 0.16;'),
+  'v43: stageLoop planet bob base is 2.7, matching the lowered Core');
+// The bottle row tightens into a centred cluster, clear of the
+// flanking portraits (was spacing 2.45 over a span of 11.8).
+assert(fizz.includes('const spacing = Math.min(2.3, 11.2 / perRow);') &&
+       fizz.includes('const scale = Math.min(1, spacing / 2.3);') &&
+       !fizz.includes('const spacing = Math.min(2.45, 11.8 / perRow);'),
+  'v43: bottle row spacing tightened to 2.3 over a span of 11.2 (centred cluster)');
+
+// v44 port: cards lower and a bit smaller, with headroom above.
+// (supersedes the v43 top/width values asserted above)
+assert(fizz.includes('top:28%; bottom:11%; height:auto; aspect-ratio:auto;') &&
+       fizz.includes('width:clamp(102px,17%,152px);') &&
+       fizz.includes('.face-cut{top:27%; bottom:11%; width:clamp(74px,20%,92px)}'),
+  'v44: portrait cards pushed down (top 28%) and shrunk (max 152px; 92px small-screen), headroom above');
+// v44 port: the vials sit a bit lower and the camera framing drops
+// with them (lookAt raised to 0.86, camera height 2.32).
+assert(fizz.includes('const baseY = row ? -0.62 : -1.62;') &&
+       !fizz.includes('const baseY = row ? -0.5 : -1.5;') &&
+       fizz.includes('STAGE.camera.lookAt(0, 0.86, 0);'),
+  'v44: vial rows lowered to -0.62 / -1.62 and the camera framing follows');
+// v44 port: fewer rings around the Core - the planet's own rings go
+// thin and translucent, and the disc/inner rings fade back too.
+assert(fizz.includes('new THREE.TorusGeometry(4.1, 0.055, 14, 128)') &&
+       fizz.includes('new THREE.TorusGeometry(3.52, 0.022, 10, 128)') &&
+       fizz.includes('new THREE.TorusGeometry(2.62, 0.07, 12, 128)') &&
+       fizz.includes('new THREE.TorusGeometry(1.48, 0.09, 14, 96)'),
+  'v44: planet, disc and inner rings thinned (0.055 / 0.022 / 0.07 / 0.09 tubes)');
+// v44 port: a nebula mist wraps the Core instead of the ring stack:
+// a wispy painted puff texture, nine tinted sprite puffs in a
+// coreNebula group registered on STAGE, breathing in stageLoop.
+assert(fizz.includes('function makeCoreNebulaTexture()') &&
+       fizz.includes('const coreNebula = new THREE.Group();') &&
+       fizz.includes('puff.userData.nebula = { baseOpacity: op, baseScale: ns, phase: ni * 1.37, x: nx, y: ny };') &&
+       fizz.includes('coreNebula,') &&
+       fizz.includes('nebula mist: the puff cloud drifts'),
+  'v44: nebula mist around the Core (texture, 9 puffs, STAGE registration, stageLoop breathing)');
+
+// v45 port: second squeeze - name and level line held to one line.
+// Both the name and the sub get nowrap + ellipsis (two occurrences
+// of the nowrap trio), and renderRecipe parks the full text on the
+// elements' title tooltips.
+assert((fizz.match(/white-space:nowrap; overflow:hidden; text-overflow:ellipsis/g) || []).length >= 2 &&
+       fizz.includes('$("#recipeName").title = rec.name;') &&
+       fizz.includes('$("#recipeSub").title = "Level " + r.level + " · first to " + r.target +'),
+  'v45: recipe name and sub are one-line ellipsized, full text on title tooltips');
+// v45 port: the mystery line is one line, clue first - no <br> split,
+// so the ellipsis can only cut the tail; full text on the tooltip.
+assert(fizz.includes('<span class="mystery-clue">Clue: ${rec.clue}</span>` +') &&
+       fizz.includes('$("#recipeSub").title = "Clue: " + rec.clue + " · Level " + r.level + " · first to " + r.target;') &&
+       !fizz.includes('</span><br>'),
+  'v45: mystery clue inline on one line, clue first, full text on the sub title');
+// v45 port: sequence circles and card chrome shrink again, and the
+// pressure column slims (single-row tag, short track minimum).
+assert(fizz.includes('.slot-icon{width:22px; height:22px; font-size:1.02rem}') &&
+       fizz.includes('.seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}') &&
+       fizz.includes('.sort-btn{min-height:28px; padding:3px 9px; font-size:.8rem}') &&
+       fizz.includes('.restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}') &&
+       fizz.includes('.ps-track{position:relative; flex:1 1 auto; width:24px; min-height:30px;') &&
+       fizz.includes('.pressure-side .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px;'),
+  'v45: smaller slots/buttons and a slimmer pressure column (30px track minimum, one-row tag)');
+// v45 port: small screens follow (narrower slots, shorter track,
+// and the recipe head hotkey tag hides to save height).
+assert(fizz.includes('.seq-slot{max-width:29px}') &&
+       fizz.includes('.ps-track{width:18px; min-height:24px}') &&
+       fizz.includes('.recipe-head .hotkey-tag{display:none}'),
+  'v45: small-screen squeeze (29px slots, 24px track minimum, hotkey tag hidden)');
+
+console.log('game sort/display/coin-stream tests OK');
