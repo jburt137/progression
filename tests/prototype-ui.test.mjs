@@ -2221,7 +2221,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
          html.includes('<h3>Soda Alchemy</h3>') && !html.includes('Bubble Rivals') &&
          html.includes("free-play/fizz-academy/index.html") &&
          !html.includes('<p>Soda alchemy</p>') &&
-         html.includes('Win a round: 40, 50, then 60, +5 per star. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.') && !html.includes('Win a level:') &&
+         html.includes('Progress Coins for accomplishments: first clear 25, 3 stars 15, Hard clear 15, finale 100. Rounds pay Fizz Coins inside the game. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.') && !html.includes('Win a round:') && !html.includes('Win a level:') &&
          html.includes('fpBalanceHtml(p,\'fp-balance-head\')') &&
          html.includes('.fp-coin{') && html.includes('conic-gradient(from 210deg,#fff0b3') && html.includes('#96620f') && !html.includes('0 3px 0 #8a5a12') && html.includes("content:'P'") && html.includes('color:#9c6410') && html.includes('width:1.9em'),
     'Free Play Games header gold bronze raised-star faint-P coin balance, Soda Alchemy title');
@@ -2372,6 +2372,20 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert.equal(h.fpAwardWinOnce(fp2, win, '2026-12-31').awarded, 65, 'round win base plus star bonus awards once');
     assert.equal(h.fpAwardWinOnce(fp2, win, '2026-12-31'), null, 'same win id not double-counted');
     assert.equal(fp2.fpCoins, 65, 'balance unchanged after duplicate win event');
+    // Accomplishments: flat Progress Coin awards through the same
+    // win channel (dedupe by id, shared daily cap, sane clamp).
+    const fp3 = {};
+    const acc = {id:'a1', type:'fizz-academy-win', accomplishment:'firstClear', amount:25, gameLevel:3, stars:0};
+    assert.equal(h.fpAwardWinOnce(fp3, acc, '2026-12-31').awarded, 25, 'first-clear accomplishment pays flat 25');
+    assert.equal(h.fpAwardWinOnce(fp3, acc, '2026-12-31'), null, 'same accomplishment id not double-counted');
+    assert.equal(fp3.fpCoins, 25, 'balance unchanged after duplicate accomplishment event');
+    const accFin = h.fpAwardWinOnce(fp3, {id:'a2', type:'fizz-academy-win', accomplishment:'finale', amount:100, gameLevel:9, stars:3, allCleared:true}, '2026-12-31');
+    assert.equal(accFin.awarded, 100, 'finale accomplishment pays flat 100');
+    assert.equal(accFin.unlockedFizzman, true, 'allCleared accomplishment still unlocks Fizzman Davy');
+    assert.equal(fp3.fpCoins, 125, 'accomplishment awards accumulate in the balance');
+    const accCap = {fpCoins:295, fpEarned:[{date:'2026-12-31',game:'fizz-academy',level:1,round:1,stars:0,coins:295}], fpSeenWins:[]};
+    assert.equal(h.fpAwardWinOnce(accCap, {id:'a3', type:'fizz-academy-win', accomplishment:'firstClear', amount:25, gameLevel:1}, '2026-12-31').awarded, 5, 'accomplishment award respects the shared daily cap');
+    assert.equal(h.fpAwardWinOnce({}, {id:'a4', type:'fizz-academy-win', accomplishment:'finale', amount:9999, gameLevel:9}, '2026-12-31').awarded, 100, 'accomplishment amount clamped to the sane max');
     assert.equal(h.fpAwardWinOnce(fp2, {id:'w2', level:1, round:2, stars:3}, '2026-12-31').awarded, 32, 'new win id same round pays repeat half');
     assert.equal(h.fpAwardWinOnce(fp2, {id:'w3', level:1, round:1, stars:0}, '2026-12-31').awarded, 40, 'different round pays full');
     const spend={id:'s1',type:'fizz-academy-spend',item:'boost-freeze',amount:30};
@@ -2465,7 +2479,26 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const fizz2 = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
     assert(fizz2.includes('progression-fp-pending-wins') && fizz2.includes('postMessage(winMsg'),
       'embedded game queues win and postMessages with shared id');
-    assert(fizz2.includes('function reportRoundWin') && fizz2.includes('reportRoundWin(levelTier(level) + 1, roundStars, level, allCleared)') && fizz2.includes('round: roundNumber') && fizz2.includes('gameLevel: gameLevel') && fizz2.includes('allCleared: !!allCleared'),
-      'game reports each round win for FP coins and allCleared on final level');
+    assert(!fizz2.includes('reportRoundWin'),
+      'game no longer reports per-round wins for Progress Coins (rounds pay Fizz Coins only)');
+    assert(fizz2.includes('const PROGRESS_ACCOMPLISHMENTS = { firstClear: 25, threeStar: 15, hardClear: 15, finale: 100 }') &&
+           fizz2.includes('function reportAccomplishment(kind, level, allCleared)') &&
+           fizz2.includes('accomplishment: kind') && fizz2.includes('amount: amount') &&
+           fizz2.includes('if (firstClear) reportAccomplishment("firstClear", level, allCleared)') &&
+           fizz2.includes('if (firstThreeStar) reportAccomplishment("threeStar", level, allCleared)') &&
+           fizz2.includes('if (firstHardClear) reportAccomplishment("hardClear", level, allCleared)') &&
+           fizz2.includes('if (isFinale) reportAccomplishment("finale", level, allCleared)') &&
+           fizz2.includes('allCleared: !!allCleared'),
+      'game reports accomplishments (first clear / 3 stars / Hard clear / finale) with allCleared on the finale');
+    assert(fizz2.includes('id="progressCoinCounter"') && fizz2.includes('id="progressCoinVal"') &&
+           fizz2.includes('function setProgressCoinDisplay(n)') &&
+           fizz2.includes('t === "progression-progress-coins"') &&
+           fizz2.includes('sessionStorage.getItem("fizz-progress-coins")'),
+      'game top bar has a Progress Coins meter fed by host balance pushes, last known value kept for the visit');
+    assert(html.includes('function freePlaySyncProgressCoins()') &&
+           html.includes("{type:'progression-progress-coins',balance:fpCoinsBalance(") &&
+           html.includes('freePlaySyncProgressCoins();if(freePlayLoadTimer)') &&
+           (html.match(/freePlaySyncProgressCoins\(\);/g) || []).length >= 3,
+      'host pushes the Progress Coin balance on game open and after win/spend balance changes');
   }
 }
