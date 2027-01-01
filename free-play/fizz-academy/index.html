@@ -1102,38 +1102,66 @@
   .win-card .big-stars{text-shadow:0 3px 0 var(--edge)}
   footer{color:#8fb8c8}
 
-  /* ===== P coins, rounded portraits, roomier numbers, richer bars ===== */
+  /* ===== Progress Coins, rounded portraits, roomier numbers, richer bars ===== */
   .face-cut{border-radius:22px; overflow:visible; clip-path:none; bottom:96px; width:clamp(104px,20%,148px);
     box-shadow:0 10px 24px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.14)}
   .face-cut.finn,.face-cut.cosmos{clip-path:none}
   .face-cut img{border-radius:19px}
   .face-cut .face-name{border-radius:0 0 19px 19px; padding:16px 8px 7px}
-  /* One consistent P coin everywhere (top bar, boosts, flying coins,
-     finale rain): solid gold/bronze all the way through — no black.
-     Bright gold face inside a beveled bronze-gold ring, with the P
-     embossed in darker bronze, like the stamped star coin. */
+  /* One consistent cartoon Progress Coin everywhere (top bar, boosts, flying
+     coins, finale rain) — chunky and beveled, not realistic, and gold/
+     bronze all the way through with no black. The coin is built like
+     the stamped star coin: a thick rounded rim whose bevel catches
+     light at the top-left and falls into bronze shade at the
+     bottom-right, a groove ring, a flatter gold face inside it, the P
+     stamped into that face, a cartoon gloss shine, and a solid bronze
+     edge underneath so it reads as a thick token, not a flat disc. */
   .coin-disc,.coin-fly,.mini-coin,.grand-piece.coin-rain{
-    font-family:"Baloo 2"; font-weight:800; color:#8a5a12;
-    text-shadow:0 1px 0 rgba(255,242,190,.95), 0 -1px 1px rgba(110,66,0,.5);
-    /* clear bevel: light catches the gold ring at top-left, bronze
-       shade at bottom-right; the face is lighter gold, ringed by a
-       darker bronze groove where it meets the bevel */
-    background:
-      radial-gradient(circle at 38% 30%, #fff3c0 0 16%, #ffe08a 34%, #f7c65c 50%, #e0a53e 54%, #a87424 56% 58%, transparent 59%),
-      conic-gradient(from 215deg, #ffedb0 0deg, #f0bd55 70deg, #c98f36 160deg,
-        #9c6c22 215deg, #e8b34b 300deg, #ffedb0 360deg);
-    border:2.5px solid #8a5f1d;
+    isolation:isolate;
+    font-family:"Baloo 2"; font-weight:800; color:#9c6410;
+    text-shadow:0 2px 0 rgba(255,241,186,.95), 0 -1px 0 rgba(122,74,0,.45);
+    /* the rim: one smooth conic sweep around the bevel — pale gold
+       where the light hits (top-left), warm gold down the sides, deep
+       bronze in the shaded bottom-right, back to pale at the top */
+    background:conic-gradient(from 210deg,
+      #fff0b3 0deg, #ffd970 55deg, #f2b93e 120deg, #d18a26 180deg,
+      #a96a17 225deg, #d99a2e 290deg, #ffdf7e 335deg, #fff0b3 360deg);
+    border:2px solid #96620f;
     box-shadow:
-      inset 2px 2px 3px rgba(255,248,214,.75),
-      inset -2px -3px 4px rgba(122,74,10,.55),
-      inset 0 0 0 1px rgba(255,243,176,.45),
-      0 2px 5px rgba(74,44,0,.4);
+      inset 2px 3px 3px rgba(255,250,220,.85),
+      inset -3px -4px 4px rgba(122,74,0,.5),
+      0 3px 0 #8a5a12,
+      0 5px 8px rgba(74,44,0,.35);
   }
-  .coin-disc{width:28px; height:28px; font-size:.95rem}
-  header.nav .coin-disc{width:27px; height:27px; font-size:.92rem}
-  .coin-fly{width:34px; height:34px; margin:-17px 0 0 -17px; font-size:1.05rem}
-  .mini-coin{width:22px; height:22px; border-radius:50%; flex:none;
-    display:inline-grid; place-items:center; font-size:.78rem; line-height:1}
+  .coin-disc,.mini-coin{position:relative}
+  /* the face: flatter, lighter gold set inside the rim, with a groove
+     ring around it — shadow along the groove's top, a light lip along
+     its bottom, the way a stamped cartoon coin is drawn */
+  .coin-disc::before,.coin-fly::before,.mini-coin::before,
+  .grand-piece.coin-rain::before{
+    content:""; position:absolute; inset:12%; z-index:-1; border-radius:50%;
+    background:radial-gradient(circle at 36% 28%,
+      #ffefa8 0 30%, #ffd35c 62%, #f0aa2e 100%);
+    box-shadow:
+      0 0 0 2px rgba(150,98,15,.65),
+      inset 0 3px 4px rgba(146,90,8,.55),
+      inset 0 -3px 3px rgba(255,246,200,.95),
+      inset 3px 0 4px rgba(255,240,190,.5),
+      inset -3px 0 4px rgba(170,108,16,.35);
+  }
+  /* cartoon gloss: one soft shine blob on the upper-left of the rim */
+  .coin-disc::after,.coin-fly::after,.mini-coin::after,
+  .grand-piece.coin-rain::after{
+    content:""; position:absolute; inset:0; z-index:1; border-radius:50%;
+    pointer-events:none;
+    background:radial-gradient(ellipse 52% 34% at 30% 16%,
+      rgba(255,255,255,.65), rgba(255,255,255,0) 70%);
+  }
+  .coin-disc{width:30px; height:30px; font-size:1rem}
+  header.nav .coin-disc{width:29px; height:29px; font-size:.98rem}
+  .coin-fly{width:38px; height:38px; margin:-19px 0 0 -19px; font-size:1.2rem}
+  .mini-coin{width:24px; height:24px; border-radius:50%; flex:none;
+    display:inline-grid; place-items:center; font-size:.82rem; line-height:1}
   .boost-tray{margin:12px auto 0}
   .boost-btn .boost-cost{display:inline-flex; align-items:center; gap:5px; padding:1px 9px 1px 3px}
   .battle-help{max-width:680px; margin:14px auto 0; line-height:1.55; font-size:.95rem}
@@ -1291,7 +1319,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
 <header class="nav">
   <div class="nav-in">
     <div class="brand"><span class="orb" aria-hidden="true"></span><span class="brand-name">Soda Alchemy</span></div>
-    <span class="coin-counter" id="coinCounter" role="status" aria-label="Coins: 100"><span class="coin-disc" aria-hidden="true" title="P coins">P</span><span id="coinVal">100</span></span>
+    <span class="coin-counter" id="coinCounter" role="status" aria-label="Progress Coins: 100"><span class="coin-disc" aria-hidden="true" title="Progress Coin">P</span><span id="coinVal">100</span></span>
     <nav class="nav-btns" aria-label="Sections">
       <button type="button" class="play-icon" id="navPlayBtn" data-nav="home" aria-current="true" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
@@ -1323,7 +1351,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
           <span class="chip"><b>9 levels</b> · calm start, meltdown finale</span>
           <span class="chip"><b>Easy taps</b> · many single taps, thick pours later</span>
           <span class="chip"><b>Manga story</b> · before &amp; after the game</span>
-          <span class="chip"><b>Game boosts</b> · spend coins on special powers</span>
+          <span class="chip"><b>Game boosts</b> · spend Progress Coins on special powers</span>
           <span class="chip"><b>Easy / Hard</b> · Easy shows icons + hotkeys in the recipe</span>
         </div>
       </div>
@@ -1332,7 +1360,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
     <section class="block" aria-labelledby="gameH">
       <div class="sec-head">
         <h2 id="gameH">Free Play Games</h2>
-        <p>Pick a level. Win to unlock the next one, earn coins, and work up to the meltdown.</p>
+        <p>Pick a level. Win to unlock the next one, earn Progress Coins, and work up to the meltdown.</p>
       </div>
       <div class="levels" id="levelCards"></div>
       <div class="progress-line">
@@ -1780,8 +1808,8 @@ const LEVELS = [
     id: 1, ep: "Free Play", title: "Soda Alchemy", genre: "Recipe race vs Cosmos",
     thumb: "assets/manga-finnegan-arms-crossed.webp",
     thumbAlt: "Black-and-white manga art of teen Finnegan the Fizzman with his arms crossed, a soda bubble floating beside him and soda bottles erupting below",
-    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, ? mystery mixes, a scrambled shelf, thick triple pours, and finally the 12-ingredient meltdown duel. Win a level to earn coins and unlock the next. HA HA!",
-    objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>×3</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn coins and unlock the next level!",
+    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, ? mystery mixes, a scrambled shelf, thick triple pours, and finally the 12-ingredient meltdown duel. Win a level to earn Progress Coins and unlock the next. HA HA!",
+    objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>×3</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn Progress Coins and unlock the next level!",
     introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
@@ -2126,7 +2154,7 @@ function levelTier(level) { return Math.floor((level - 1) / 3); }
 function setCoinDisplay(n) {
   const counter = $("#coinCounter"), val = $("#coinVal");
   if (val) val.textContent = n;
-  if (counter) counter.setAttribute("aria-label", "Coins: " + n);
+  if (counter) counter.setAttribute("aria-label", "Progress Coins: " + n);
 }
 function headerIsHidden() {
   const header = document.querySelector("header.nav");
@@ -2153,7 +2181,7 @@ function awardCoins(amount) {
   const ty = cRect ? cRect.top + cRect.height / 2 : 0;
   const plus = document.createElement("span");
   plus.className = "coin-plus";
-  plus.textContent = "+" + amount + " coins";
+  plus.textContent = "+" + amount + " Progress Coins";
   plus.style.left = (cRect ? cRect.left + cRect.width / 2 : tx) + "px";
   plus.style.top = (cRect ? cRect.bottom + 8 : 34) + "px";
   document.body.appendChild(plus);
@@ -2243,7 +2271,7 @@ function levelComplete(levelId, stars, headline, detail, finale) {
     const hard = !!finale.hard;
     $("#winMount").innerHTML = `
     <div class="win-card grand${hard ? " hard" : ""}" id="winCard" role="status"
-         aria-label="${hard ? "Hard mode: " : ""}all 9 levels clear. Champion bonus ${finale.bonus} coins. Doctor Cosmos vows revenge in the next chapter.">
+         aria-label="${hard ? "Hard mode: " : ""}all 9 levels clear. Champion bonus ${finale.bonus} Progress Coins. Doctor Cosmos vows revenge in the next chapter.">
       <div class="grand-banner">
         <span class="grand-kicker">${hard ? "★ Hard mode · all 9 levels clear · ×2 ★" : "★ All 9 levels clear ★"}</span>
         <h3>${headline}</h3>
@@ -2251,7 +2279,7 @@ function levelComplete(levelId, stars, headline, detail, finale) {
       </div>
       <div class="grand-body">
         <div class="grand-main">
-          <div class="grand-bonus"><span class="coin-disc" aria-hidden="true">P</span>+${finale.bonus} champion coins${hard ? ' <span class="grand-x2">(Hard ×2!)</span>' : ""}</div>
+          <div class="grand-bonus"><span class="coin-disc" aria-hidden="true">P</span>+${finale.bonus} champion Progress Coins${hard ? ' <span class="grand-x2">(Hard ×2!)</span>' : ""}</div>
           <p>${detail}</p>
           <div class="cta-row">${buttons}
           </div>
@@ -3174,7 +3202,7 @@ function renderSpecials() {
   wrap.classList.toggle("hidden", l1.specials.length === 0);
 }
 
-/* ----- game boosts: spend coins on special powers mid-brew -----
+/* ----- game boosts: spend Progress Coins on special powers mid-brew -----
    Four one-tap powers in a tray below the flavor grid. Each costs
    coins from the top-bar purse and then recharges, so they are a
    rescue button, not a replacement for brewing. Fizz Shield is a
@@ -3303,7 +3331,7 @@ function renderHotkeyList() {
    shelf button titles, face titles. */
 function applyHotkeyUi() {
   const note = $("#boostKeysNote");
-  if (note) note.innerHTML = 'pay with P coins<span class="keys-note"> · keys ' +
+  if (note) note.innerHTML = 'pay with Progress Coins<span class="keys-note"> · keys ' +
     BOOSTS.map(b => hotkeyLabelHtml(hotkeyMap["boost-" + b.id])).join(" ") + "</span>";
   if (l1 && !$("#view-game").classList.contains("hidden")) {
     renderBoosts();
@@ -3431,7 +3459,7 @@ function renderBoosts() {
   if (!grid) return;
   grid.innerHTML = BOOSTS.map(b => `
     <button type="button" class="boost-btn ${b.id}" data-boost="${b.id}"
-        aria-label="${b.name}: ${b.effect}, costs ${b.cost} coins${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}">
+        aria-label="${b.name}: ${b.effect}, costs ${b.cost} Progress Coins${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}">
       <span class="boost-name">${b.name}${hotkeyMap["boost-" + b.id] ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(hotkeyMap["boost-" + b.id])})</span>` : ""}</span>
       <span class="boost-effect">${b.effect}</span>
       <span class="boost-cost"><span class="mini-coin" aria-hidden="true">P</span>${b.cost}</span>
@@ -3473,7 +3501,7 @@ function updateBoosts() {
       ? "Fizz Shield is up: it will block your next wrong pick"
       : remainMs > 0
         ? `${b.name} recharging, ready in ${remainS} seconds`
-        : `${b.name}: ${b.effect}, costs ${b.cost} coins${l1.coins < b.cost ? ", not enough coins" : ""}${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}`);
+        : `${b.name}: ${b.effect}, costs ${b.cost} Progress Coins${l1.coins < b.cost ? ", not enough Progress Coins" : ""}${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}`);
   });
 }
 /* Report a boost purchase the same way round wins are reported, so
@@ -3510,7 +3538,7 @@ function spendCoins(boost, btn) {
   const r = btn ? btn.getBoundingClientRect() : null;
   const minus = document.createElement("span");
   minus.className = "coin-plus";
-  minus.textContent = "−" + boost.cost + " coins";
+  minus.textContent = "−" + boost.cost + " Progress Coins";
   minus.style.color = "#ff8ac2";
   minus.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + "px";
   minus.style.top = (r ? r.top - 6 : 40) + "px";
@@ -3534,11 +3562,11 @@ function useBoost(id, btn) {
   if (id === "shield" && l1.shield) return;
   if (((l1.boostReadyAt || {})[id] || 0) > Date.now()) return;
   if (id === "vent" && l1.pressure <= 2) {
-    boostDenied(btn, "AH… pressure is already calm. Save the coins!");
+    boostDenied(btn, "AH… pressure is already calm. Save the Progress Coins!");
     return;
   }
   if (l1.coins < boost.cost) {
-    boostDenied(btn, "AH AH! Need " + boost.cost + " coins for " + boost.name + "!");
+    boostDenied(btn, "AH AH! Need " + boost.cost + " Progress Coins for " + boost.name + "!");
     return;
   }
   spendCoins(boost, btn);
@@ -3800,8 +3828,8 @@ function initLevel1(gameLevel, carry) {
       <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
     </div>
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
-    <div class="boost-tray" role="group" aria-label="Game boosts: pay P coins for special powers">
-      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with P coins<span class="keys-note"> · keys 1 2 3 F</span></span></div>
+    <div class="boost-tray" role="group" aria-label="Game boosts: pay Progress Coins for special powers">
+      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with Progress Coins<span class="keys-note"> · keys 1 2 3 F</span></span></div>
       <div class="boost-grid" id="boostGrid"></div>
     </div>
     <div class="special-list-wrap hidden" id="specialListWrap">
@@ -3810,7 +3838,7 @@ function initLevel1(gameLevel, carry) {
     </div>
     <p class="battle-help"><b>${cfg.title}</b> · First to <b>${cfg.target} brews</b>.<br>
       Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew." : ""}<br>
-      Boosts below the flavors cost <b>P coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.<span class="keyboard-help"><br>
+      Boosts below the flavors cost <b>Progress Coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.<span class="keyboard-help"><br>
       Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Easy</b> mode shows icons and keys in the recipe; <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> above to remap.</span></p>`;
   initStage($("#stageCanvas"));
   buildStageTanks(8);
@@ -4258,7 +4286,7 @@ function roundWon() {
     later(() => {
       showOverlay(`
         <h3>★ Level ${level} clear! ${"★".repeat(roundStars)}${"☆".repeat(3 - roundStars)}</h3>
-        <p>+${coinsEarned} coins · +${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
+        <p>+${coinsEarned} Progress Coins · +${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
         ${l1.specials.length ? "<br>Specials: " + l1.specials.join(" · ") : ""}<br>
         <b>Level ${next.level} · ${next.name}</b> unlocked: ${next.recipeLens[0]}–${next.recipeLens[next.recipeLens.length - 1]} ingredients, ${next.pressureLabel.toLowerCase()} pressure.</p>
         <button type="button" class="btn primary" id="nextLevelBtn">Level ${next.level}: ${next.name} → <span class="hotkey-tag" aria-hidden="true">(Enter)</span></button><br>
@@ -4282,7 +4310,7 @@ function roundWon() {
   } else {
     later(() => {
       $("#gameMsg").classList.remove("hidden");
-      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> +${coinsEarned} level coins + <b>${championBonus} champion coins</b>${hardFinale ? " (Hard ×2!)" : ""} (purse <b>${l1.coins}</b>) · Final score <b>${l1.score}</b> · ` +
+      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> +${coinsEarned} level Progress Coins + <b>${championBonus} champion Progress Coins</b>${hardFinale ? " (Hard ×2!)" : ""} (purse <b>${l1.coins}</b>) · Final score <b>${l1.score}</b> · ` +
         `best combo <b>${l1.bestCombo}</b> · ${l1.perfectBrews} perfect brews` +
         (l1.specials.length ? ` · specials: <b>${l1.specials.join(", ")}</b>` : "") +
         (l1.meltdowns ? ` · survived ${l1.meltdowns} meltdown${l1.meltdowns === 1 ? "" : "s"}` : " · zero meltdowns") + ".");
@@ -4290,7 +4318,7 @@ function roundWon() {
         : l1.meltdowns <= 1 && l1.mistakes <= 8 ? 2 : 1;
       levelComplete(1, stars,
         hardFinale ? "Hard mode champion!" : "Alchemy champion! Core saved!",
-        `You cleared all 9 levels${hardFinale ? " on <b>Hard</b>, with no icons or hotkeys in the recipe" : ""}, out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe… and Cosmos is already plotting his revenge. Finnegan Fizzman Davy is now unlocked, and Dr. Cosmos Davy has arrived in the Coin Shop!`,
+        `You cleared all 9 levels${hardFinale ? " on <b>Hard</b>, with no icons or hotkeys in the recipe" : ""}, out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe… and Cosmos is already plotting his revenge. Finnegan Fizzman Davy is now unlocked, and Dr. Cosmos Davy has arrived in the Progress Coin Shop!`,
         { hard: hardFinale, bonus: championBonus });
     }, 1500);
   }
