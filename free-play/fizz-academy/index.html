@@ -730,22 +730,10 @@
   .seq-slots.many .slot-sub{font-size:.6rem}
   .seq-slots.xmany .slot-icon{font-size:.98rem; width:21px; height:21px}
   .seq-slots.xmany .slot-sub{font-size:.54rem}
-  /* required taps are the outline itself: one arc segment per tap
-     (2 segments = tap twice, 3 = thick pour), arcs in the flavor's
-     complementary ring colors (see ringColorsFor). --ring is a
-     conic-gradient built by tapRing(); the mask cuts it down to
-     just the rim. No x2 badges. */
-  .seq-slot::before{
-    content:""; position:absolute; border-radius:50%; pointer-events:none;
-    background:var(--ring,transparent);
-    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-    mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-  }
-  .seq-slot::before{inset:0}
-  .seq-slots.many .seq-slot::before{
-    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
-    mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
-  }
+  /* required taps are the circle itself: the slot disc starts as
+     an empty dark-pink circle and the soda's own color fills it up
+     from the bottom as taps land (see slotFillBg); a finished slot
+     turns solid light pink. No segment ring, no x2 badges. */
   .seq-slot.next{animation:slotPulse .7s ease-in-out infinite;
     filter:drop-shadow(0 0 6px rgba(255,79,168,.85))}
   .seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08)}
@@ -2819,8 +2807,8 @@ function levelComplete(levelId, stars, headline, detail, finale) {
    the shelf's generic tap label): cola 6, cream soda and root beer
    a full 7, pickle 6, coconut and cotton candy 5, grape and apple
    cider vinegar 4.
-   The ring around each recipe slot shows the rolled count for
-   that brew: one arc segment per tap, a solid ring for one tap. */
+   The fill of each recipe slot shows the rolled count for that
+   brew: the circle rises by taps poured over the count rolled. */
 const FLAVORS = [
   { id: "strawberry", name: "Strawberry", color: "#ef2b5c", taps: 2 },
   { id: "lemon",      name: "Lemon",      color: "#f7c948", taps: 1 },
@@ -6137,84 +6125,23 @@ function renderRecipe() {
   $("#recipeSub").title = "Level " + r.level + " · first to " + r.target +
     (rec.effect ? " · " + rec.effectText : "");
 }
-/* Ring segment colors per flavor: the tap wheel wears the
-   COMPLEMENTARY color of the flavor's own color — the hue directly
-   opposite it on the color wheel (lemon yellow -> blue-violet,
-   grape purple -> chartreuse-gold, orange -> blue, strawberry red
-   -> green-teal, cola brown -> blue) — so the wheel can never
-   blend into the flavor's icon disc and always pops against it.
-   Hue opposition alone is not enough (a mid-blue complement can
-   share orange's luminance and go muddy), so ringColorsFor also
-   picks the waiting/poured lightness pair, from a small ladder,
-   that maximizes the worst contrast of the three pairs that
-   matter: waiting vs the flavor color, waiting vs the dark slot
-   card (--card2, #0d3a52) behind upcoming slots, and poured vs
-   the flavor color (a filled slot's disc IS the flavor color, so
-   the finished wheel has to stand out on top of it). The pair
-   must sit at least 22 lightness points apart, so poured and
-   waiting segments stay easy to tell apart on a half-poured slot.
-   Saturation is clamped to 60-85% so every complement stays vivid.
-   Mystery slots keep their purple/gold, since the ring there must
-   not leak the hidden flavor either way. */
-function hexToHsl(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
-  if (mx === mn) return { h: 0, s: 0, l: l * 100 };
-  const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
-  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return { h: h * 60, s: s * 100, l: l * 100 };
-}
-function hslToHex(h, s, l) {
-  h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
-  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
-  let r = 0, g = 0, b = 0;
-  if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
-  else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
-  else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
-  const to = v => Math.round((v + m) * 255).toString(16).padStart(2, "0");
-  return "#" + to(r) + to(g) + to(b);
-}
-/* relative luminance + WCAG contrast ratio, used to pick the
-   poured shade that stands out most on the flavor's own disc */
-function lumOf(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
-  return 0.2126 * lin(n >> 16 & 255) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255);
-}
-function contrastOf(a, b) {
-  const la = lumOf(a), lb = lumOf(b);
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-}
-const RING_SLOT_BG = "#0d3a52"; // --card2, the dark disc behind upcoming slots
-const RING_LIGHTNESS = [24, 34, 46, 58, 70, 84];
-function ringColorsFor(f) {
-  const hsl = hexToHsl(f.color), ch = (hsl.h + 180) % 360;
-  const cs = Math.min(85, Math.max(60, hsl.s));
-  let best = null;
-  for (const wl of RING_LIGHTNESS) for (const pl of RING_LIGHTNESS) {
-    if (Math.abs(wl - pl) < 22) continue; // states must read apart at a glance
-    const wait = hslToHex(ch, cs, wl), poured = hslToHex(ch, cs, pl);
-    const score = Math.min(contrastOf(wait, f.color), contrastOf(wait, RING_SLOT_BG), contrastOf(poured, f.color));
-    if (!best || score > best.score) best = { wait, poured, score };
-  }
-  return { wait: best.wait, poured: best.poured };
-}
-/* Segmented tap ring for a circle: one arc per required tap (a
-   single tap is one solid ring), gaps between arcs, poured taps
-   turn the poured color (the flavor's complement shade from
-   ringColorsFor; the gold default only serves the mystery slots,
-   whose call site passes no poured color). Returned as the --ring
-   conic-gradient the slot rim mask paints. */
-function tapRing(taps, done, color, doneColor) {
-  const poured = doneColor || "#ffd23d";
-  const gap = taps > 1 ? 16 : 0, step = 360 / taps, parts = [];
-  for (let i = 0; i < taps; i++) {
-    const a = i * step + gap / 2, b = (i + 1) * step - gap / 2;
-    parts.push((i < done ? poured : color) + " " + a + "deg " + b + "deg",
-      "transparent " + b + "deg " + ((i + 1) * step + gap / 2) + "deg");
-  }
-  return "conic-gradient(from -90deg," + parts.join(",") + ")";
+/* Recipe slot tap indicator: the slot circle itself fills up.
+   Every slot starts as an empty dark-pink circle, the same for
+   every flavor; as the player taps, that slot's own soda color
+   rises from the bottom of the circle (fill = taps poured / taps
+   needed for the slot), and a finished slot resolves to solid
+   light pink, so completion reads instantly across the row. One
+   system for all: dark pink, up through the soda's color, to
+   light pink. Mystery slots fill with the mystery purple instead,
+   so the hidden flavor's color never leaks. */
+const SLOT_TRACK = "#ad1457"; // dark pink: the empty circle, every flavor
+const SLOT_DONE = "#ffb6c1";  // light pink: a completed circle
+const SLOT_MYSTERY_FILL = "#7c3aed"; // mystery purple fill (no flavor leak)
+function slotFillBg(fillColor, done, taps) {
+  if (done >= taps) return SLOT_DONE;
+  if (done <= 0) return SLOT_TRACK;
+  const pct = Math.round(done / taps * 100);
+  return `linear-gradient(to top, ${fillColor} ${pct}%, ${SLOT_TRACK} ${pct}%)`;
 }
 /* readable name ink on a flat ingredient color */
 function inkFor(hex) {
@@ -6297,29 +6224,25 @@ function updateSlots() {
       (showLetter ? `<span class="slot-sub">${sub}</span>` : "");
     const keyTitle = (easyMode && key) ? ", key " + hotkeyLabelHtml(key) : ""; // Hard: no hotkey on the recipe, tooltip included
     const taps = tapsFor(id, i); // this slot's rolled count for this brew
-    const rc = ringColorsFor(f); // wheel colors: the flavor's complementary color, high contrast
     const slotFont = rawLetter.length > 2 ? "font-size:.6rem;" : "";
     if (i < l1.stepIdx)
-      return `<span class="seq-slot filled" style="background:${f.color};--ring:${tapRing(taps, taps, rc.wait, rc.poured)};${slotFont}" title="${f.name}${keyTitle}, poured">${letter}</span>`;
+      return `<span class="seq-slot filled" style="background:${slotFillBg(f.color, taps, taps)};color:#8a0f4d;${slotFont}" title="${f.name}${keyTitle}, poured">${letter}</span>`;
     if (rec.mystery || l1.recipeHidden) {
       // mystery slots stay "?" until that flavor is fully tapped in;
-      // a partial pour fills purple so the color doesn't leak the answer,
-      // but the ring segments still show how many taps it needs
+      // the circle fills with the mystery purple so the color doesn't
+      // leak the answer, on the same dark-pink track as every slot
       const partial = i === l1.stepIdx && l1.tapsDone > 0;
-      const pct = Math.round(l1.tapsDone / taps * 100);
-      const ring = tapRing(taps, i === l1.stepIdx ? l1.tapsDone : 0, "#c4b5fd");
       return `<span class="seq-slot hidden-slot ${i === l1.stepIdx ? "next" : ""}"
-        style="--ring:${ring}${partial ? `;background:linear-gradient(to top,#7c3aed ${pct}%,#3a2f73 ${pct}%);color:#fff` : ""}"
+        style="background:${slotFillBg(SLOT_MYSTERY_FILL, i === l1.stepIdx ? l1.tapsDone : 0, taps)}${partial ? ";color:#fff" : ""}"
         title="${rec.mystery ? "Mystery ingredient" : "Memorized ingredient"}, ${tapPhrase(taps)}">?</span>`;
     }
     if (i === l1.stepIdx && l1.tapsDone > 0) {
-      const pct = Math.round(l1.tapsDone / taps * 100);
       return `<span class="seq-slot next"
-        style="--ring:${tapRing(taps, l1.tapsDone, rc.wait, rc.poured)};color:var(--ink);${slotFont}background:linear-gradient(to top,${f.color} ${pct}%,var(--card2) ${pct}%)"
+        style="background:${slotFillBg(f.color, l1.tapsDone, taps)};color:#fff;${slotFont}"
         title="${f.name}${keyTitle}, ${l1.tapsDone} of ${taps} taps">${letter}</span>`;
     }
     return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}"
-      style="--ring:${tapRing(taps, 0, rc.wait, rc.poured)};color:${f.color};${slotFont}" title="${f.name}${keyTitle}, ${tapPhrase(taps)}">${letter}</span>`;
+      style="background:${slotFillBg(f.color, 0, taps)};color:#fff;${slotFont}" title="${f.name}${keyTitle}, ${tapPhrase(taps)}">${letter}</span>`;
   }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
 }
 function pickIngredient(id, btn) {
