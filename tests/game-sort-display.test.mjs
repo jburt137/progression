@@ -65,9 +65,10 @@
 //   Both pick wins over either default for the visit.
 // - v36 port: recipe slots default to letter only (no icons unless
 //   the player picks Icon or Both), ingredient/slot/hotkey icons are
-//   larger on dark badges with a thin blue outline (the recipe
-//   slots' badge was later removed at Jared's word - see the
-//   no-blue-badge pin below), and the 3D stage
+//   larger on dark badges with a thin blue outline (both badges
+//   were later removed at Jared's word - the recipe slots' first,
+//   then the shelf's once the icons had their own light-gray
+//   outlines - see the no-blue-badge pins below), and the 3D stage
 //   gains pipework into the vials plus a livelier Core (halo, energy
 //   rings, orbiting fizz orbs, pressure light).
 // - v37 port: the hero play bubble and word merge into ONE combined
@@ -328,7 +329,7 @@ assert(fizz.includes('<div class="m-bar">') &&
        fizz.indexOf('id="cosmosBrewFill"') < fizz.indexOf('id="cosmosBrewNum"'),
   'brew bars: name + fill + count in one .m-bar pill per racer, cosmos mirrored, same update ids');
 // Completion rings in the main area too (Jared): the same
-// segmented tap ring rides OUTSIDE the shelf buttons' icon badges
+// segmented tap ring rides OUTSIDE the shelf buttons' icons
 // for every flavor in the current recipe, fed by tapRing() via
 // shelfRingFor, refreshed per tap from updateSlots, and strictly
 // pointer-events:none so the ring never blocks an Easy-mode tap
@@ -483,9 +484,15 @@ assert(fizz.includes('.recipes-below .recipe-name{display:block;') &&
 // around fruit in recipe bar). The .slot-icon base rule carries
 // no border, no badge background, no badge shadow - the fruit
 // sits directly in the slot disc, and the tap segment rim stays
-// the only ring on the slot. Scope: Jared named the recipe bar;
-// the shelf .ing-icon badge is a SEPARATE rule (same styling,
-// different element) and stays, as does the stage-now badge.
+// the only ring on the slot. The shelf followed later (Jared:
+// "no blue circles around the flavors now we have the
+// outlines"): with the light-gray readability halo on every
+// glyph, the shelf .ing-icon badge is gone too - no blue border,
+// no dark badge disc, the icon sits directly on the flavor
+// button like the recipe slots do. The shelf completion rings
+// are a separate element and stay. Scope: the stage-now badge
+// and the hotkey panel badge are SEPARATE rules (same styling,
+// different elements) and keep theirs; Jared named the shelf.
 {
   const siStart = fizz.indexOf('.slot-icon{font-size:1.65rem');
   const slotIconRule = fizz.slice(siStart, fizz.indexOf('.slot-sub{', siStart));
@@ -495,17 +502,24 @@ assert(fizz.includes('.recipes-below .recipe-name{display:block;') &&
     'recipe slots: slot icon has no blue badge - no border, badge background or badge shadow');
   const iiStart = fizz.indexOf('.ingredient .ing-icon{');
   const ingIconRule = fizz.slice(iiStart, fizz.indexOf('.ingredient .ing-icon.ringed::before', iiStart));
-  assert(ingIconRule.includes('border:1.5px solid #4fc3f7') && ingIconRule.includes('background:rgba(4,32,54,.92)'),
-    'scope: shelf .ing-icon keeps its own separate badge rule (Jared named the recipe bar only)');
+  assert(iiStart >= 0 && ingIconRule.length > 0 &&
+         !ingIconRule.includes('#4fc3f7') && !ingIconRule.includes('rgba(4,32,54,.92)') &&
+         !ingIconRule.includes('border:') && !ingIconRule.includes('box-shadow:') &&
+         fizz.includes('<span class="flav-glyph">${iconFor(id)}</span>'),
+    'shelf flavors: shelf icon has no blue badge - no border, badge background or badge shadow, the halo carries readability');
+  const snStart = fizz.indexOf('.stage-now-icon{');
+  const stageNowRule = fizz.slice(snStart, fizz.indexOf('}', snStart));
+  assert(snStart >= 0 && stageNowRule.includes('border:1.5px solid #4fc3f7'),
+    'scope: stage-now badge is a separate rule and keeps its own styling (Jared named the flavors shelf)');
 }
 // Readability halo (Jared: "thin off white outline on all soda
 // flavor icons will help with readability. Licorice is very dark
 // hard to read both the icon and letters"): a thin soft light-gray
 // drop-shadow stack hugs each flavor GLYPH's own silhouette -
 // not a badge, not a ring, no filled background, no blue. The
-// slot icon carries it directly; on the badge surfaces (shelf
+// slot icon carries it directly; on the other surfaces (shelf
 // icon, stage-now badge, hotkey panel) the glyph is wrapped in
-// .flav-glyph so the halo hugs the glyph, not the badge box.
+// .flav-glyph so the halo hugs the glyph itself.
 // The letters get the same idea as a hairline light-gray stroke:
 // the slot's .slot-sub, the shelf .ing-name (its hotkey tag
 // inherits the stroke), and the stage-now flavor name.
@@ -920,8 +934,8 @@ assert(fizz.includes('#f282b6 0%, #e7549f 55%, #c9337f 100%'), 'v38: disc uses t
 assert(fizz.includes('.cta-play-disc svg{width:11px; height:11px'), 'v38: play triangle sits small inside the disc');
 
 // v36 port: icon badges, pipework, livelier Core. (The blue
-// badge survives on the shelf .ing-icon; the recipe slots lost
-// theirs - pinned by the no-blue-badge assert further down.)
+// badges were later removed from both the recipe slots and the
+// shelf .ing-icon - pinned by the no-blue-badge asserts above.)
 assert(fizz.includes('.ingredient .ing-icon{font-size:1.35rem'), 'v36: ingredient icons larger');
 assert(fizz.includes('function pipeSeg(a, b, r, mat)') && fizz.includes('function pipeElbow(center, u, v, R, r, mat)') &&
        fizz.includes('function pipeFlange(pos, dir, r)'),
