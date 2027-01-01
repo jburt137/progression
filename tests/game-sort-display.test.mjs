@@ -725,6 +725,44 @@ assert(fizz.includes('function showProgressAward(amount)') &&
        fizz.includes('plus.innerHTML = \'<span class="coin-disc" aria-hidden="true">P</span>+\' + amount + " Progress Coins"'),
   'accomplishment payout pops "+N Progress Coins" in bronze at the Progress meter');
 
+// Voice & bubble pacing (Jared: voice responses less frequent,
+// more space between, less cutoffs; bubbles less frequent too).
+// All four knobs are named constants; a playing clip is never
+// interrupted by the next line; ambient banter is gated while
+// informational bubbles (denials, hints, warnings, win/lose,
+// story) carry no ambient flag and always show.
+assert(fizz.includes('const VOICE_LINE_CHANCE = 0.45') &&
+       fizz.includes('const VOICE_MIN_GAP_MS = 9000') &&
+       fizz.includes('const BANTER_BUBBLE_CHANCE = 0.4') &&
+       fizz.includes('const BANTER_GAP_MIN_MS = 45000') &&
+       fizz.includes('const BANTER_GAP_SPAN_MS = 30000') &&
+       fizz.includes('function voiceGapAllows()'),
+  'pacing: frequency, gap and bubble knobs are named tunable constants');
+{
+  const pv = fizz.slice(fizz.indexOf('function playVoiceLine'), fizz.indexOf('function stopAllSounds'));
+  assert(pv.includes('if (!exclusive && isVoiceSpeaking()) return false') &&
+         pv.indexOf('if (!exclusive && isVoiceSpeaking()) return false') < pv.indexOf('stopAllVoices(!exclusive)'),
+    'no cutoffs: a non-story line never interrupts a playing clip; story (exclusive) still takes over');
+  const em = fizz.slice(fizz.indexOf('function emote('), fizz.indexOf('function exchange('));
+  assert(em.includes('if (opts.ambient && !opts.paced && Math.random() >= BANTER_BUBBLE_CHANCE) return false') &&
+         em.includes('tryVoice = voiceGapAllows() && Math.random() < VOICE_LINE_CHANCE') &&
+         em.includes('if (spoke) lastVoiceAt = Date.now()') &&
+         em.includes('if (text && !isVoiceSpeaking()) hideBubble(other)'),
+    'emote: ambient bubbles roll the bubble chance; ambient voice rolls chance + min gap; voiced lines stamp the gap clock');
+  const ex = fizz.slice(fizz.indexOf('function exchange('), fizz.indexOf('function setDuelLine'));
+  assert(ex.includes('if (Math.random() >= BANTER_BUBBLE_CHANCE) return false') &&
+         ex.includes('pairVoice = voiceGapAllows() && Math.random() < VOICE_LINE_CHANCE') &&
+         ex.includes('voiceOn: pairVoice'),
+    'exchange: an ambient pair rolls once for bubbles and once for voice, so pairs never half-show or half-speak');
+}
+assert((fizz.match(/ambient: true/g) || []).length >= 6 &&
+       fizz.includes('(isMystery || finMatchPoint) ? {} : { ambient: true }') &&
+       fizz.includes('cosMatchPt ? {} : { ambient: true }'),
+  'ambient split: idle banter, quips, combo/scramble/stun-wake/decay/recovery and routine brew exchanges are thinned; mystery reveal + match points stay beats');
+assert(fizz.includes('function exitGame()') && fizz.includes('stopMusic(); stopAllSounds(); stopStage();') &&
+       fizz.includes('if (line.who === "fiz" || line.who === "cosmos") playVoiceLine(line.who, line.text, true)'),
+  'true stops intact: exit/hide teardown stops all audio at once; story lines still play exclusive');
+
 // Progression hooks preserved, exactly once.
 assert.equal(fizz.split('fizz-academy-spend').length - 1, 1, 'single coin spend hook');
 assert(fizz.includes('allCleared: !!allCleared'), 'allCleared win report kept');
@@ -903,8 +941,8 @@ assert(fizz.includes('const hF = VIAL_H[i % VIAL_H.length], rF = VIAL_R[i % VIAL
 // v40 port: calmer portraits, speech less often.
 assert(fizz.includes('@keyframes faceIdle{') && fizz.includes('animation:faceIdle 11s ease-in-out infinite') &&
        !fizz.includes('faceBob'), 'v40: repetitive portrait bob replaced by a long still idle drift');
-assert(fizz.includes('banterAt: Date.now() + 26000') && fizz.includes('now + 36000 + Math.random() * 18000'),
-  'v40: ambient banter starts at 26s and repeats on a 36-54s cycle');
+assert(fizz.includes('banterAt: Date.now() + 26000') && fizz.includes('now + BANTER_GAP_MIN_MS + Math.random() * BANTER_GAP_SPAN_MS'),
+  'v40: ambient banter starts at 26s; the repeat cycle is now the tunable BANTER_GAP constants (45-75s, pacing pass below)');
 assert(fizz.includes('Math.random() < 0.12') && fizz.includes('lastQuipAt'),
   'v40: correct-tap quips are rarer and rate-limited');
 
