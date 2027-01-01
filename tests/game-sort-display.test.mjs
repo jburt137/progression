@@ -105,7 +105,7 @@ assert(fizz.includes('function sortedShelfIds(order, fill)'), 'generalized order
 
 // The 12 combos are true permutations of the 24-ingredient shelf.
 {
-  const lines = fizz.split('\n');
+  const lines = fizz.split(/\r?\n/);
   const grab = (marker, endTest) => {
     const i = lines.findIndex(l => l.includes(marker));
     assert(i >= 0, 'found ' + marker);
@@ -273,12 +273,14 @@ assert(fizz.includes('banterAt: Date.now() + 26000') && fizz.includes('now + 360
 assert(fizz.includes('Math.random() < 0.12') && fizz.includes('lastQuipAt'),
   'v40: correct-tap quips are rarer and rate-limited');
 
-// v40 port: fizzy liquids.
+// v40 port: fizzy viscous liquids (foam head + dual-size rising bubbles + sparkles).
 assert(fizz.includes('const foamDisc = new THREE.Mesh(new THREE.CircleGeometry(0.8 * rF, 40), foamMat)') &&
-       fizz.includes('const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.75 * rF, 0.055, 10, 48), foamMat)'),
+       fizz.includes('const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.75 * rF, 0.062, 10, 48), foamMat)'),
   'v40: a frothy foam head (disc + meniscus ring) rides each liquid');
-assert(fizz.includes('advect(tank.bubbles, 0.34)') && fizz.includes('advect(tank.sparkles, 0.12)'),
-  'v40: bubbles stream up and sparkle motes shimmer through the liquid');
+assert(fizz.includes('advect(tank.bubbles, 0.36 * prof.bubbleSpeed, 0.05)') &&
+       fizz.includes('advect(tank.bigBubbles, 0.2 * prof.bubbleSpeed, 0.035)') &&
+       fizz.includes('advect(tank.sparkles, 0.11 * Math.max(0.6, prof.swirl), 0.03)'),
+  'v40: dual-size bubbles stream up and sparkle motes shimmer through the liquid');
 assert(fizz.includes('tank.liquidTex.offset.y'), 'v40: each vial scrolls its own fizz texture');
 
 
@@ -327,32 +329,28 @@ assert(fizz.includes('{ id: "cola",       name: "Cola",       color: "#8a4b2a", 
        fizz.includes('{ id: "pickle",  name: "Pickle",              color: "#558b2f", taps: 6, short: "Pi" }'),
   'v41: raised fixed tap fallbacks (cola 6, cream 7, root beer 7, pickle 6)');
 
-// v42 port: pressure becomes a vertical side bar around the recipe.
-// Template markup (in the level screen template, beside the recipe
-// card, NOT just CSS): the old bottom pressure-wrap is gone and the
-// recipe zone wraps a .pressure-side gauge + the recipe card.
-assert(!fizz.includes('<div class="pressure-wrap">'),
-  'v42: the old bottom pressure bar markup is gone from the level template');
+// Horizontal .pressure-stage overlay on the 3D duel stage (supersedes .pressure-side).
+assert(!fizz.includes('<div class="pressure-wrap">') && !fizz.includes('<div class="pressure-side">'),
+  'pressure: old bottom pressure-wrap and vertical pressure-side markup are gone');
 assert(fizz.includes('<div class="recipe-zone">') &&
-       fizz.includes('<div class="pressure-side">') &&
-       fizz.includes('<div class="ps-track" role="img" aria-label="Core pressure gauge: fills upward as pressure climbs"><div class="ps-fill" id="pressureFill"></div></div>') &&
+       fizz.includes('<div class="pressure-stage">') &&
+       fizz.includes('<div class="ps-track" role="img" aria-label="Core pressure gauge: fills across as pressure climbs"><div class="ps-fill" id="pressureFill" style="width:${cfg.startPressure}%"></div></div>') &&
        fizz.includes('<span class="p-num" id="pressureNum">'),
-  'v42: level template has the pressure-side gauge (ps-track + ps-fill#pressureFill + p-num) inside .recipe-zone beside the recipe card');
-// CSS for the side bar and the squeezed recipe card.
+  'pressure: level template has horizontal .pressure-stage gauge (ps-track + ps-fill#pressureFill + p-num) overlaid on the stage');
+// CSS for the horizontal stage overlay and the squeezed recipe card.
 assert(fizz.includes('.recipe-zone{display:flex; gap:8px; align-items:stretch; margin-bottom:12px}') &&
-       fizz.includes('.pressure-side{') &&
-       fizz.includes('.ps-fill{position:absolute; left:0; right:0; bottom:0; height:20%;') &&
+       fizz.includes('.pressure-stage{') &&
+       fizz.includes('.ps-fill{position:absolute; left:0; top:0; bottom:0; width:20%;') &&
        fizz.includes('.ps-fill.hot{background:'),
-  'v42: pressure-side CSS (flex recipe zone, bottom-anchored ps-fill, hot state)');
+  'pressure: .pressure-stage CSS (horizontal left-anchored ps-fill, hot state)');
 assert(fizz.includes('.recipe-card{padding:5px 9px 4px}') &&
        fizz.includes('.recipe-card .recipe-name{font-size:clamp(.94rem,3.3vw,1.16rem); line-height:1.05;') &&
        fizz.includes('.seq-slot{max-width:32px}'),
   'v42+v45: recipe card squeezed (tighter padding, smaller title, narrower slots; v45 values supersede the v42 first pass)');
-// The pressure JS actually drives the vertical fill: it sets the
-// fill HEIGHT from l1.pressure (the old code set the width).
-assert(fizz.includes('fill.style.height = l1.pressure + "%";') &&
-       !fizz.includes('fill.style.width = l1.pressure'),
-  'v42: pressure JS updates the side fill height from l1.pressure, not the width');
+// The pressure JS drives the horizontal fill width from l1.pressure.
+assert(fizz.includes('fill.style.width = l1.pressure + "%";') &&
+       !fizz.includes('fill.style.height = l1.pressure'),
+  'pressure: pressure JS updates the horizontal fill width from l1.pressure, not the height');
 assert(fizz.includes('fill.classList.toggle("hot", l1.pressure > 68)') &&
        fizz.includes('num.textContent = Math.round(l1.pressure) + "%"'),
   'v42: pressure JS still toggles the hot state and the percent number');
@@ -459,14 +457,14 @@ assert(fizz.includes('.slot-icon{width:22px; height:22px; font-size:1.02rem}') &
        fizz.includes('.seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}') &&
        fizz.includes('.sort-btn{min-height:28px; padding:3px 9px; font-size:.8rem}') &&
        fizz.includes('.restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}') &&
-       fizz.includes('.ps-track{position:relative; flex:1 1 auto; width:24px; min-height:30px;') &&
-       fizz.includes('.pressure-side .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px;'),
-  'v45: smaller slots/buttons and a slimmer pressure column (30px track minimum, one-row tag)');
-// v45 port: small screens follow (narrower slots, shorter track,
+       fizz.includes('.ps-track{position:relative; flex:1 1 auto; height:15px; min-width:60px;') &&
+       fizz.includes('.pressure-stage .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px; flex:none;'),
+  'v45: smaller slots/buttons and horizontal pressure-stage track (15px tall, one-row tag)');
+// v45 port: small screens follow (narrower slots, slimmer track,
 // and the recipe head hotkey tag hides to save height).
 assert(fizz.includes('.seq-slot{max-width:29px}') &&
-       fizz.includes('.ps-track{width:18px; min-height:24px}') &&
+       fizz.includes('.ps-track{height:12px; min-width:40px}') &&
        fizz.includes('.recipe-head .hotkey-tag{display:none}'),
-  'v45: small-screen squeeze (29px slots, 24px track minimum, hotkey tag hidden)');
+  'v45: small-screen squeeze (29px slots, 12px track height, hotkey tag hidden)');
 
 console.log('game sort/display/coin-stream tests OK');
