@@ -4461,7 +4461,7 @@ function renderOverallScoreControls(){
           +'<summary>Lists in '+esc(c.name)+' <span class="muted">('+on+' of '+lists.length+' on)</span></summary>'
           +lists.map(function(x){
             var over=prefs.scoreListOverrides&&prefs.scoreListOverrides[x.u.id];
-            return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-list="'+esc(x.u.id)+'" data-score-list-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id,x.u.id)?'checked':'')+'> <span>Include in score: '+esc(x.u.name)+' <span class="muted">\u00b7 '+x.counts[c.id]+' '+esc(c.name)+' items'+(isOverride?' \u00b7 this list only':'')+'</span></span></label>';
+            return '<label class="checkline" style="margin-left:28px"><input type="checkbox" data-score-list="'+esc(x.u.id)+'" data-score-list-category="'+esc(c.id)+'" '+(scoreCategoryIncluded(c.id,x.u.id)?'checked':'')+'> <span>Include in score: '+esc(x.u.name)+' <span class="muted">\u00b7 '+x.counts[c.id]+' '+esc(c.name)+' items'+(over&&typeof over[c.id]==='boolean'?' \u00b7 this list only':'')+'</span></span></label>';
           }).join('')
           +'</details>'
         :'';
