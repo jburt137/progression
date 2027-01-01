@@ -2764,14 +2764,19 @@ function freePlayStopFrame(){
   if(fr.remove)fr.remove();
   else if(fr.parentNode)fr.parentNode.removeChild(fr);
 }
-function freePlayOpen(){
+function freePlayOpen(gameUrl,gameTitle){
   var ov=document.getElementById('free-play-overlay');
   if(!ov)return;
+  var url=gameUrl||'free-play/fizz-academy/index.html';
+  var title=gameTitle||'Soda Alchemy';
   var fr=freePlayEnsureFrame(ov);
-  var fb=document.getElementById('fp-frame-fallback');if(fb)fb.hidden=true;
+  fr.title=title;
+  var barTitle=ov.querySelector&&ov.querySelector('.free-play-bar strong');if(barTitle)barTitle.textContent=title;
+  var newTab=ov.querySelector&&ov.querySelector('.free-play-bar a');if(newTab&&newTab.setAttribute)newTab.setAttribute('href',url);
+  var fb=document.getElementById('fp-frame-fallback');if(fb){fb.hidden=true;var fbA=fb.querySelector&&fb.querySelector('a');if(fbA&&fbA.setAttribute)fbA.setAttribute('href',url)}
   fr.onload=function(){try{fr.contentWindow.postMessage({type:'progression-boosts',boosts:shopReadBoosts(prefs)},window.location.origin)}catch(e){}if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);freePlayLoadTimer=null;var f=document.getElementById('fp-frame-fallback');if(f)f.hidden=true};
   /* Fresh load every open: the frame was removed on close. */
-  fr.setAttribute('src','free-play/fizz-academy/index.html');
+  fr.setAttribute('src',url);
   ov.hidden=false;renderFreePlay();
   if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);
   freePlayLoadTimer=setTimeout(function(){
@@ -2795,7 +2800,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
     var eq=t.closest('[data-shop-equip-title]');if(eq){var _tid=eq.getAttribute('data-shop-equip-title');if(!titleUnlocked(prefs,_tid))return;prefs.equippedTitle=_tid;savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard();return}
     var toyBtn=t.closest('[data-toy-play]');if(toyBtn){playToyAnimation(toyBtn.getAttribute('data-toy-play'));return}
     var wear=t.closest('[data-shop-wear]');if(wear){prefs.mascotVersion=wear.getAttribute('data-shop-wear');savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard();return}
-    if(t.closest('[data-free-play-open]')){shopReadBoosts(prefs);shopWriteBoosts(prefs);freePlayOpen();return}
+    var fpBtn=t.closest('[data-free-play-open]');if(fpBtn){shopReadBoosts(prefs);shopWriteBoosts(prefs);freePlayOpen(fpBtn.getAttribute('data-free-play-open'),fpBtn.getAttribute('data-free-play-title'));return}
     if(t.closest('[data-free-play-close]')){freePlayClose();return}
   });
   document.addEventListener('change',function(ev){
@@ -2812,7 +2817,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
     window.addEventListener('message',function(ev){
       if(ev.origin!==window.location.origin)return;
       var d=ev.data;
-      if(d&&d.type==='progression-boosts-used'&&SHOP_BOOSTS[d.boost]){shopNormalize(prefs);prefs.shopBoosts[d.boost]=Math.max(0,(prefs.shopBoosts[d.boost]||0)-1);shopWriteBoosts(prefs);savePrefs();return}if(d&&d.type==='fizz-academy-spend'){fpSpendUi(d);return}if(!d||d.type!=='fizz-academy-win')return;
+      if(d&&d.type==='progression-boosts-used'&&SHOP_BOOSTS[d.boost]){shopNormalize(prefs);prefs.shopBoosts[d.boost]=Math.max(0,(prefs.shopBoosts[d.boost]||0)-1);shopWriteBoosts(prefs);savePrefs();return}if(d&&d.type==='fizz-academy-spend'){fpSpendUi(d);return}if(d&&d.type==='davy-battle-3d-fp-win'){fpAwardGameUi('davy-battle-3d-fp',d.base,d.id);if(typeof absorbPendingBattleTeam==='function')absorbPendingBattleTeam();return}if(!d||d.type!=='fizz-academy-win')return;
       fpAwardWinUi(d);
     });
     window.addEventListener('storage',function(ev){if(ev.key===FP_PENDING_KEY)fpDrainPendingWins();if(ev.key===FP_PENDING_SPENDS_KEY)fpDrainPendingSpends()});
