@@ -2483,6 +2483,12 @@ function renderProfileCard(st,badges){
   if(renderProfileCard._subtileStartupClosed===undefined)
     renderProfileCard._subtileStartupClosed={summary:true,davy:true,scores:true,categories:true,totals:true};
   var wasOpen=renderProfileCard._profileStartupOpen?true:(el.firstElementChild?!!el.firstElementChild.open:true);
+  /* Several callers re-render the card with no arguments (Coin Shop buy,
+     title equip, costume wear, FP coin award/spend). They pass no badges,
+     so recompute them the way render() does; without this, the
+     badges.filter below threw and the card never re-rendered, leaving
+     the shop and Player Inventory stale until a page refresh. */
+  if(!Array.isArray(badges))badges=computeBadges(computeStats());
   var earned=badges.filter(function(b){return b.earned});
   var where=[profile.city,profile.region].filter(Boolean).join(', ');
   /* Overall Progression + list subscores count only the categories included
