@@ -766,10 +766,10 @@
   .coin-counter.pop{animation:coinCounterPop .45s cubic-bezier(.16,1.8,.36,1)}
   header.nav .coin-counter{flex:none; font-size:.98rem; padding:1px 10px 1px 3px}
   header.nav .coin-disc{width:21px; height:21px}
-  /* One top bar in every play mode: standalone this header is the bar.
-     Embedded (Progression overlay) the host hides header.nav and its own
-     bar, with its coin count, is the only bar: the game adds no second
-     coin bar of its own, and earned coins fly up to the top edge. */
+  /* This header is the game's bar in every play mode: standalone it
+     is the only bar; embedded in the Progression overlay it sits
+     directly below the host's slim strip (title, FP balance, pop-out,
+     close), and earned coins fly into its counter there too. */
   @keyframes coinCounterPop{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-2deg)}100%{transform:scale(1)}}
   .coin-fly{
     position:fixed; z-index:200; width:27px; height:27px; margin:-13px 0 0 -13px;
@@ -1543,15 +1543,12 @@
   }
 
 </style>
-<style>.embedded header.nav{display:none}</style>
-<script>
-/* Embedded-copy addition (Progression sync): when framed in the
-   Progression overlay, hide this game's own header so only the
-   parent bar shows (single bar). New-tab/standalone keeps it.
-   The FP round-win queue+postMessage hook lives in the game
-   source (reportRoundWin); do not add a second copy here. */
-if (window.self!==window.top) document.documentElement.classList.add("embedded");
-</script>
+<!-- Embedded-copy note (Progression sync): this game's own header
+     stays visible when framed in the Progression overlay, directly
+     below the host's slim strip, so the real bar (pink play, coin
+     purse, music, two-stage Home) is fully usable in the overlay
+     too. The FP round-win queue+postMessage hook lives in the game
+     source (reportRoundWin); do not add a second copy here. -->
 </head>
 <body>
 <header class="nav">
@@ -2516,11 +2513,11 @@ function roundCoinReward(tierIdx, stars) {
   return (ROUND_COINS[tierIdx] || 40) + 5 * (stars || 0);
 }
 function levelTier(level) { return Math.floor((level - 1) / 3); }
-/* One counter, one purse, one top bar: the header counter standalone.
-   Embedded in the Progression overlay the host hides header.nav and its
-   own bar (with its coin count) is the bar, so the game shows no second
-   coin bar; earned coins fly up to the top edge toward that bar instead.
-   The host may hide the header after load, so check at award time. */
+/* One counter, one purse, one top bar: the header counter is the
+   target in every play mode. Embedded in the Progression overlay the
+   game's own header shows below the host's slim strip, so its counter
+   is the target there too. headerIsHidden() stays as a safety check,
+   in case a host ever hides the header after load. */
 function setCoinDisplay(n) {
   const counter = $("#coinCounter"), val = $("#coinVal");
   if (val) val.textContent = n;
@@ -2533,22 +2530,23 @@ function headerIsHidden() {
   return cs.display === "none" || cs.visibility === "hidden" ||
     cs.opacity === "0" || header.getBoundingClientRect().height === 0;
 }
-/* Coins burst from the stage and fly into the top-bar counter (or, when
-   embedded with the header hidden, up to the top edge under the host
-   bar), with a +N pop. A big win pays out coin by coin for a few
+/* Coins burst from the stage and fly into the game's top-bar counter
+   (standalone and in the overlay alike, since the header now shows in
+   both; only if a host hides that header do they fly up to the top
+   edge instead), with a +N pop. A big win pays out coin by coin for a few
    seconds: the bigger the award, the more coins in the stream and
    the longer it runs, and the bank counts up in steps as each coin
    lands, with a little chime per coin. */
 function awardCoins(amount) {
   if (!l1 || amount <= 0) return;
-  const embedded = headerIsHidden();
-  const counter = embedded ? null : $("#coinCounter");
+  const headerHidden = headerIsHidden();
+  const counter = headerHidden ? null : $("#coinCounter");
   const from = l1.coins;
   l1.coins += amount;
   purseCoins = l1.coins;
   const to = l1.coins;
-  /* fly target: the coin disc in the top bar, or the top edge roughly
-     under where the host bar keeps its coin count */
+  /* fly target: the coin disc in the game's top bar; the top-edge
+     fallback only fires if a host has hidden that header */
   const cRect = counter ? counter.getBoundingClientRect() : null;
   const tx = cRect ? cRect.left + 16 : Math.round(window.innerWidth * 0.7);
   const ty = cRect ? cRect.top + cRect.height / 2 : 0;
