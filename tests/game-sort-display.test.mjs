@@ -35,9 +35,12 @@
 // - Play press: no UA tap-highlight square on any button; the
 //   play icon's :active state stays the circular pink bubble, and
 //   the round header buttons share the treatment.
-// - Nameplates: the duel-meter name plates (Finnegan cyan,
+// - Nameplates: the duel-meter name plates (Finnegan turquoise,
 //   Cosmos pink) are bigger and heavier, the star is spaced off
 //   the name, and the plate never truncates at phone widths.
+// - Brew counts: each "N / T brews" pill sits in its own row
+//   below its racer's progress bar, on that racer's side, so the
+//   two pills never overlap in the middle on phones.
 // - Phone-width flavor names use the stepped-down font (.51/.48rem)
 //   so long names fit with the soft-hyphen wrapping.
 // - Big coin wins stream coin-by-coin into the bank, counting up with
@@ -264,16 +267,34 @@ assert(fizz.includes('.duel-meter .m-name{font-size:1.08rem; font-weight:800; le
        fizz.includes('.duel-meter .m-name{font-size:.8rem; letter-spacing:.07em; word-spacing:.18em; padding:4px 8px}') &&
        !fizz.includes('.duel-meter .m-name{font-size:.64rem'),
   'nameplates: bigger, heavier, star spaced, never truncated, readable on phones');
-// Finnegan's nameplate (Jared: white or light gray on black, like
-// Cosmos): his pill leaves the cyan gradient for near-black with
-// light text, paralleling Cosmos's white-on-color plate (hers is
-// white on pink, unchanged). Size/weight/spacing pins above stay.
-assert(fizz.includes('.duel-meter .m-name.finn{color:#f4f8f9;') &&
-       fizz.includes('background:linear-gradient(180deg,#16282e,#04090b)') &&
-       !fizz.includes('.duel-meter .m-name.finn{color:#04323a') &&
-       !fizz.includes('background:linear-gradient(180deg,#7ff5ea,#1fd8d2)') &&
+// Finnegan's nameplate (Jared: it should be TURQUOISE - this
+// supersedes the near-black plate tried in the previous batch):
+// the bright cyan-turquoise of his original plate / the game's
+// turquoise accent, with the game's own dark-on-turquoise text
+// (#04323a, as on .btn.teal) so it stays easy to read. Cosmos's
+// plate is unchanged. Size/weight/spacing pins above stay.
+assert(fizz.includes('.duel-meter .m-name.finn{color:#04323a;') &&
+       fizz.includes('background:linear-gradient(180deg,#7ff5ea,#1fd8d2)') &&
+       !fizz.includes('.duel-meter .m-name.finn{color:#f4f8f9') &&
+       !fizz.includes('background:linear-gradient(180deg,#16282e,#04090b)') &&
        fizz.includes('.duel-meter .m-name.cosmos{color:#fff;'),
-  'finnegan plate: light text on near-black, cosmos plate untouched');
+  'finnegan plate: dark text on turquoise, cosmos plate untouched');
+// Brew bars (Jared's overlap screenshot): the two "N / T brews"
+// pills sat in the label row toward the middle and collided on
+// phones. Each pill now lives in its own .m-count row BELOW its
+// racer's progress bar (above their head), pushed to that racer's
+// side: Finnegan's left, Cosmos's right. The counts still update
+// by id, so the live text behavior is untouched.
+assert(fizz.includes('<div class="m-count"><span id="finnBrewNum">') &&
+       fizz.includes('<div class="m-count"><span id="cosmosBrewNum">') &&
+       !fizz.includes('<span class="m-name finn">★ Finnegan</span><span id="finnBrewNum">') &&
+       !fizz.includes('<span class="m-name cosmos">Cosmos ✦</span><span id="cosmosBrewNum">') &&
+       fizz.includes('.duel-meter .m-count{display:flex; margin-top:5px}') &&
+       fizz.includes('.duel-meter.finn .m-count{justify-content:flex-start}') &&
+       fizz.includes('.duel-meter.cosmos .m-count{justify-content:flex-end}') &&
+       fizz.indexOf('id="finnBrewFill"') < fizz.indexOf('id="finnBrewNum"') &&
+       fizz.indexOf('id="cosmosBrewFill"') < fizz.indexOf('id="cosmosBrewNum"'),
+  'brew counts: own row under each progress bar, finn left, cosmos right, never centered');
 // Completion rings in the main area too (Jared): the same
 // segmented tap ring rides OUTSIDE the shelf buttons' icon badges
 // for every flavor in the current recipe, fed by tapRing() via
