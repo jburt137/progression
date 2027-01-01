@@ -2817,7 +2817,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
     window.addEventListener('message',function(ev){
       if(ev.origin!==window.location.origin)return;
       var d=ev.data;
-      if(d&&d.type==='progression-boosts-used'&&SHOP_BOOSTS[d.boost]){shopNormalize(prefs);prefs.shopBoosts[d.boost]=Math.max(0,(prefs.shopBoosts[d.boost]||0)-1);shopWriteBoosts(prefs);savePrefs();return}if(d&&d.type==='fizz-academy-spend'){fpSpendUi(d);return}if(d&&d.type==='davy-battle-3d-fp-win'){fpAwardGameUi('davy-battle-3d-fp',d.base,d.id);if(typeof absorbPendingBattleTeam==='function')absorbPendingBattleTeam();return}if(!d||d.type!=='fizz-academy-win')return;
+      if(d&&d.type==='progression-boosts-used'&&SHOP_BOOSTS[d.boost]){shopNormalize(prefs);prefs.shopBoosts[d.boost]=Math.max(0,(prefs.shopBoosts[d.boost]||0)-1);shopWriteBoosts(prefs);savePrefs();return}if(d&&d.type==='fizz-academy-spend'){fpSpendUi(d);return}if(d&&d.type==='fizz-academy-go-home'){freePlayClose();return}if(d&&d.type==='davy-battle-3d-fp-win'){fpAwardGameUi('davy-battle-3d-fp',d.base,d.id);if(typeof absorbPendingBattleTeam==='function')absorbPendingBattleTeam();return}if(!d||d.type!=='fizz-academy-win')return;
       fpAwardWinUi(d);
     });
     window.addEventListener('storage',function(ev){if(ev.key===FP_PENDING_KEY)fpDrainPendingWins();if(ev.key===FP_PENDING_SPENDS_KEY)fpDrainPendingSpends()});
