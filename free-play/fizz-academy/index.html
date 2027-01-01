@@ -1379,22 +1379,34 @@
 
   /* top race bars: taller, glowing, segmented, with roomy count pills */
   .duel-top{gap:22px; padding:12px 16px 0}
-  .duel-meter .m-label{align-items:center; gap:10px; font-size:.78rem}
-  .duel-meter .m-label>span:first-child{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  /* names are big colored plates at the outer edges; each brew
-     count is a smaller, muted pill in its own row BELOW that
-     racer's progress bar (above their head), aligned to their
-     side - Jared: the two pills sat in the label row toward the
-     middle and overlapped each other on phones */
+  /* name + progress bar + brew count are ONE integrated pill
+     now (Jared: combine player name and bar into one thing): the
+     name plate is the bar's end segment, the progress fill runs
+     through its middle, and the brew count is the segment at the
+     far end. Finnegan reads name / fill / count left to right;
+     Cosmos's bar is row-reversed so her name stays at her own
+     (right) edge. This supersedes the split layouts before it
+     (plate + bar + count pill stacked, then count in its own row
+     under the bar). */
+  .duel-meter .m-bar{display:flex; align-items:stretch; min-height:30px;
+    border:2.5px solid var(--edge); border-radius:999px; overflow:hidden;
+    background:linear-gradient(180deg,rgba(4,18,30,.95),rgba(10,44,64,.9));
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.35)}
+  .duel-meter .m-bar .m-track{flex:1 1 auto; min-width:0; height:auto; margin-top:0;
+    border:none; border-radius:0; background:transparent; box-shadow:none}
   .duel-meter .m-name{font-size:1.08rem; font-weight:800; letter-spacing:.12em; line-height:1;
     word-spacing:.22em;
     padding:5px 12px; border-radius:999px; border:2px solid var(--edge);
     text-shadow:0 2px 0 rgba(4,26,40,.65)}
-  /* the name plate never truncates: it keeps its natural width
-     (Jared: make Finnegan easier to read); the brew-count pill
-     moved to its own row under the bar, so nothing competes with
-     the plate for the label row's width */
-  .duel-meter .m-label>span.m-name{flex:none; overflow:visible; text-overflow:clip}
+  /* inside the bar the name plate loses its own frame and outer
+     glow - the bar's frame is the only one - and keeps just the
+     gradient's top highlight */
+  .duel-meter .m-bar>span.m-name{display:flex; align-items:center; border:none; border-radius:0;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}
+  /* the name plate never truncates: as the bar's end segment it
+     keeps its natural width (Jared: make Finnegan easier to read);
+     the progress track is the only part that gives */
+  .duel-meter .m-bar>.m-name{flex:none; overflow:visible; text-overflow:clip}
   /* Jared: Finnegan's nameplate should be TURQUOISE (this
      supersedes the near-black plate tried in the previous batch).
      The bright cyan-turquoise of his original plate / the game's
@@ -1410,18 +1422,15 @@
   .duel-meter .m-name.cosmos{color:#fff;
     background:linear-gradient(180deg,#ff9fd0,#e0218a);
     box-shadow:0 0 12px rgba(255,79,168,.55), inset 0 2px 0 rgba(255,255,255,.5)}
-  .duel-meter.cosmos .m-label{flex-direction:row-reverse}
-  #finnBrewNum,#cosmosBrewNum{flex:none; min-width:84px; text-align:center; white-space:nowrap;
+  .duel-meter.cosmos .m-bar{flex-direction:row-reverse}
+  /* the brew count is the bar's far-end segment: no pill or frame
+     of its own, just its dark chip face inside the shared frame.
+     It still updates by id, STUNNED suffix and all. */
+  #finnBrewNum,#cosmosBrewNum{flex:none; display:flex; align-items:center; white-space:nowrap;
     font-size:.7rem; font-weight:700; letter-spacing:.02em; text-transform:none;
-    color:#a9cdd8; padding:2px 10px; border-radius:999px;
-    background:rgba(6,35,54,.82); border:2px solid rgba(174,240,244,.4);
+    color:#a9cdd8; padding:2px 12px;
+    background:rgba(6,35,54,.82);
     box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
-  /* brew-count row: under the progress bar, over the head, pushed
-     to each racer's own side so the two pills can never meet in
-     the middle (Jared's overlap screenshot) */
-  .duel-meter .m-count{display:flex; margin-top:5px}
-  .duel-meter.finn .m-count{justify-content:flex-start}
-  .duel-meter.cosmos .m-count{justify-content:flex-end}
   .duel-meter .m-track{position:relative; height:17px; margin-top:5px; border-radius:999px;
     background:linear-gradient(180deg,rgba(4,18,30,.95),rgba(10,44,64,.9));
     box-shadow:inset 0 3px 7px rgba(0,0,0,.75), inset 0 -1px 0 rgba(174,240,244,.25), 0 2px 8px rgba(0,0,0,.35)}
@@ -1480,9 +1489,9 @@
     .face-cut img{border-radius:15px}
     .face-cut .face-name{border-radius:0 0 15px 15px}
     .duel-top{gap:12px; padding:10px 10px 0}
-    .duel-meter .m-label{font-size:.64rem; gap:6px}
+    .duel-meter .m-bar{min-height:25px}
     .duel-meter .m-name{font-size:.8rem; letter-spacing:.07em; word-spacing:.18em; padding:4px 8px}
-    #finnBrewNum,#cosmosBrewNum{min-width:0; font-size:.56rem; padding:2px 6px}
+    #finnBrewNum,#cosmosBrewNum{font-size:.56rem; padding:2px 7px}
     .duel-meter .m-track{height:15px}
     .pressure-wrap{padding:12px 10px 12px}
     .pressure-label{font-size:.74rem; gap:10px}
@@ -1573,6 +1582,25 @@
     .seq-slot{max-width:29px}
     .face-cut{bottom:12px}
   }
+
+  /* ===== integrated layout (Jared): recipe text to the bottom,
+     recipe card docked to the main screen =====
+     Inside the card the slots row now comes FIRST and the text
+     row (drink name, level line, Now Playing, icon buttons)
+     sits under it. And the card docks onto the 3D stage so the
+     two read as one unit: no gap and no double frame line - the
+     stage keeps the shared edge (its bottom border), the card
+     drops its top border, and the adjoining corners square off.
+     The stage's own bottom margin (12px, 8px on phones) is
+     zeroed only inside #levelMount, where the docking applies;
+     the shelf scroll area below the card is untouched. */
+  #recipeCard .seq-slots{margin-top:0}
+  #recipeCard .recipe-head{margin-top:4px}
+  /* the sort button lives in the bottom text row now, so its
+     popover opens UP over the slots instead of down off the card */
+  #recipeCard .sort-menu{top:auto; bottom:44px}
+  #levelMount .duel-stage{margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0}
+  .recipe-zone .recipe-card{border-top:none; border-top-left-radius:0; border-top-right-radius:0}
 
   /* ---------- hotkey settings (pre-game + in-game) ---------- */
   .hotkey-overlay{
@@ -5984,14 +6012,18 @@ function initLevel1(gameLevel, carry) {
       <div class="duel-flash" id="duelFlash"></div>
       <div class="duel-top">
         <div class="duel-meter finn">
-          <div class="m-label"><span class="m-name finn">★ Finnegan</span></div>
-          <div class="m-track"><div class="m-fill nerve" id="finnBrewFill" style="width:0%"></div></div>
-          <div class="m-count"><span id="finnBrewNum">0 / 2 brews</span></div>
+          <div class="m-bar">
+            <span class="m-name finn">★ Finnegan</span>
+            <div class="m-track"><div class="m-fill nerve" id="finnBrewFill" style="width:0%"></div></div>
+            <span class="m-num" id="finnBrewNum">0 / 2 brews</span>
+          </div>
         </div>
         <div class="duel-meter cosmos">
-          <div class="m-label"><span class="m-name cosmos">Cosmos ✦</span></div>
-          <div class="m-track"><div class="m-fill composure" id="cosmosBrewFill" style="width:0%"></div></div>
-          <div class="m-count"><span id="cosmosBrewNum">0 / 2 brews</span></div>
+          <div class="m-bar">
+            <span class="m-name cosmos">Cosmos ✦</span>
+            <div class="m-track"><div class="m-fill composure" id="cosmosBrewFill" style="width:0%"></div></div>
+            <span class="m-num" id="cosmosBrewNum">0 / 2 brews</span>
+          </div>
         </div>
       </div>
       <div class="combo-display" id="comboDisplay" aria-live="polite">
@@ -6023,6 +6055,7 @@ function initLevel1(gameLevel, carry) {
     </div>
     <div class="recipe-zone">
       <div class="recipe-card" id="recipeCard">
+      <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
       <div class="recipe-head">
         <div class="recipe-title">
           <div class="recipe-name" id="recipeName">Brew!</div>
@@ -6052,7 +6085,6 @@ function initLevel1(gameLevel, carry) {
         <p class="sort-note" id="sortNote"></p>
         <button type="button" class="sort-reset hidden" id="sortResetBtn">Reset to level default</button>
       </div>
-      <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
       </div>
     </div>
     <div class="game-scroll">
