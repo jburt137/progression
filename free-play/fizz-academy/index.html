@@ -1970,6 +1970,29 @@ function cancelDialogueQueue() {
 function isVoiceSpeaking() {
   return Object.values(activeVoices).some(a => a && !a.paused && !a.ended);
 }
+/* Voice & banter pacing (Jared: voice responses less frequent,
+   more space between them, fewer cutoffs - and the speech
+   bubbles less frequent too). Tune everything here:
+   - VOICE_LINE_CHANCE: an ambient banter line only gets its
+     voice clip this often. Beats (win/lose, warnings, hints,
+     denials, story) always try for voice.
+   - VOICE_MIN_GAP_MS: minimum quiet between two voiced lines.
+     A line that arrives sooner shows its bubble voiceless.
+   - A playing clip is never cut off by the next line (see
+     playVoiceLine); only true stop events - story playback,
+     exit/hide teardown, pause - stop a voice mid-line.
+   - BANTER_BUBBLE_CHANCE: ambient banter bubbles only appear
+     this often at all. Informational bubbles always show.
+   - BANTER_GAP_MIN_MS / BANTER_GAP_SPAN_MS: idle banter
+     spacing in tickDuel (a pair every gap-min plus a random
+     span, and only while nothing else is talking). */
+const VOICE_LINE_CHANCE = 0.45;
+const VOICE_MIN_GAP_MS = 9000;
+const BANTER_BUBBLE_CHANCE = 0.4;
+const BANTER_GAP_MIN_MS = 45000;
+const BANTER_GAP_SPAN_MS = 30000;
+let lastVoiceAt = 0;
+function voiceGapAllows() { return Date.now() - lastVoiceAt >= VOICE_MIN_GAP_MS; }
 function stopAllVoices(keepQueue) {
   if (!keepQueue) cancelDialogueQueue();
   Object.keys(activeVoices).forEach(k => {
@@ -1988,6 +2011,12 @@ function playVoiceLine(who, text, exclusive, onDone) {
   const speaker = who === "fiz" ? "finn" : who;
   const src = manifest[speaker + "|" + text];
   if (!src) return false;
+  // Fewer cutoffs: a playing clip is never interrupted by the
+  // next line. A non-exclusive caller gets false instead - its
+  // bubble shows and its sequencing runs voiceless - while story
+  // lines (exclusive) still take over, and the true stop events
+  // (exit/hide, pause, story controls) stop everything at once.
+  if (!exclusive && isVoiceSpeaking()) return false;
   // Always stop any other character's active clip so voices never talk over each other
   stopAllVoices(!exclusive);
   try {
@@ -5262,9 +5291,12 @@ window.addEventListener("message", e => {
 function emote(who, mood, badge, badgeCls, text, voice, holdMs, opts) {
   opts = opts || {};
   if (opts.lowPriority && (isVoiceSpeaking() || replyTimer)) return false;
+  // Ambient banter bubbles are thinned here (exchanges roll once
+  // for the whole pair and pass paced, so pairs never half-show).
+  if (opts.ambient && !opts.paced && Math.random() >= BANTER_BUBBLE_CHANCE) return false;
   if (!opts.keepQueue) cancelDialogueQueue();
   const other = who === "finn" ? "cosmos" : "finn";
-  if (text) hideBubble(other);
+  if (text && !isVoiceSpeaking()) hideBubble(other);
   setMood(who, mood, holdMs || 1800);
   showBadge(who, badge, badgeCls, holdMs || 1600);
   const mySeq = dialogueSeq;
@@ -5285,7 +5317,19 @@ function emote(who, mood, badge, badgeCls, text, voice, holdMs, opts) {
     }
   };
   if (text) showBubble(who, text, Math.max(4200, (holdMs || 0) + 1800));
-  const spoke = text ? playVoiceLine(who, text, false, finishBubble) : false;
+  /* Voice pacing: an ambient line rolls VOICE_LINE_CHANCE and
+     needs VOICE_MIN_GAP_MS of quiet since the last voiced line;
+     a beat always tries. An exchange decides once for its pair
+     and passes the verdict as voiceOn. Either way playVoiceLine
+     never cuts a playing clip off, and a skipped voice falls
+     through to the synth/read-time path below, so the bubble and
+     any reply sequencing still run. */
+  let tryVoice;
+  if (typeof opts.voiceOn === "boolean") tryVoice = opts.voiceOn;
+  else if (opts.ambient && !opts.paced) tryVoice = voiceGapAllows() && Math.random() < VOICE_LINE_CHANCE;
+  else tryVoice = true;
+  const spoke = (text && tryVoice) ? playVoiceLine(who, text, false, finishBubble) : false;
+  if (spoke) lastVoiceAt = Date.now();
   if (!spoke) {
     if (voice) voiceEmote(who, voice);
     if (opts.onDone) {
@@ -5304,15 +5348,24 @@ function emote(who, mood, badge, badgeCls, text, voice, holdMs, opts) {
 function exchange(first, reply, opts) {
   opts = opts || {};
   if (opts.lowPriority && (isVoiceSpeaking() || replyTimer)) return false;
+  /* Ambient pairs roll ONCE for the whole pair: one roll decides
+     whether the bubbles show at all (BANTER_BUBBLE_CHANCE), one
+     roll plus the voice gap whether the pair is voiced - so a
+     pair never half-shows and never half-speaks. */
+  let pairVoice;
+  if (opts.ambient) {
+    if (Math.random() >= BANTER_BUBBLE_CHANCE) return false;
+    pairVoice = voiceGapAllows() && Math.random() < VOICE_LINE_CHANCE;
+  }
   cancelDialogueQueue();
   const mySeq = dialogueSeq;
   const session = l1 ? l1.session : 0;
   emote(first.who, first.mood, first.badge, first.badgeCls, first.text, first.voice, first.holdMs, {
-    keepQueue: true,
+    keepQueue: true, paced: !!opts.ambient, voiceOn: pairVoice,
     onDone: reply ? () => {
       if (dialogueSeq !== mySeq || !l1 || l1.session !== session || l1.exited) return;
       if ($("#view-game").classList.contains("hidden") || currentLevel !== 1) return;
-      emote(reply.who, reply.mood, reply.badge, reply.badgeCls, reply.text, reply.voice, reply.holdMs, { keepQueue: true });
+      emote(reply.who, reply.mood, reply.badge, reply.badgeCls, reply.text, reply.voice, reply.holdMs, { keepQueue: true, paced: !!opts.ambient, voiceOn: pairVoice });
     } : null,
   });
   return true;
@@ -6074,7 +6127,7 @@ function meltdown() {
         "Still standing, goggles wiped. Fresh batch—let's go.",
         "Core's reset. Shake off the foam and brew smarter.",
         "Okay, lesson learned. Keep the gauge down this time.",
-      ]), "ya", 1800, { lowPriority: true });
+      ]), "ya", 1800, { lowPriority: true, ambient: true });
     }
   }, 1700);
 }
@@ -6169,7 +6222,7 @@ function tickDuel(dt, now) {
           "Wait—what ingredient was I on?! My rhythm!",
           "Focus, Cosmos… shake off the stars and get back to the beaker.",
           "Back online! Don't think that stun bought you the match.",
-        ]), "ah", 1600);
+        ]), "ah", 1600, { ambient: true });
       }
     } else {
       l1.cosmosProgress += dt / r.cosmosInterval;
@@ -6183,7 +6236,7 @@ function tickDuel(dt, now) {
           "Let the timer slip—there goes that streak. Time to build a bigger one.",
           "Combo cooled off. Back on the bottles!",
           "Dawdled a second too long. No problem—starting fresh.",
-        ]), "ah", 1600);
+        ]), "ah", 1600, { ambient: true });
         l1.combo = 0;
         updateCombo(false);
       }
@@ -6210,7 +6263,7 @@ function tickDuel(dt, now) {
     }
     // idle banter: rare, quiet, non-overlapping call-and-response aware of lead & pressure
     if (now > l1.banterAt && l1.pressure < 80 && !isVoiceSpeaking() && !replyTimer) {
-      l1.banterAt = now + 36000 + Math.random() * 18000;
+      l1.banterAt = now + BANTER_GAP_MIN_MS + Math.random() * BANTER_GAP_SPAN_MS;
       const bucket = l1.pressure >= 55 ? "hot"
         : l1.brews > l1.cosmosBrews ? "finnAhead"
         : l1.cosmosBrews > l1.brews ? "cosmosAhead" : "even";
@@ -6223,7 +6276,7 @@ function tickDuel(dt, now) {
       exchange(
         { who: a[0], mood: a[0] === "finn" ? "taunt" : "smug", badge: a[0] === "finn" ? "♪" : "✦", badgeCls: "cool", text: a[1], voice: a[2], holdMs: 1800 },
         { who: b[0], mood: b[0] === "finn" ? "taunt" : "smug", badge: b[0] === "finn" ? "♪" : "✦", badgeCls: "cool", text: b[1], voice: b[2], holdMs: 1800 },
-        { lowPriority: true }
+        { lowPriority: true, ambient: true }
       );
     }
   }
@@ -6750,7 +6803,7 @@ function nextRecipe(first) {
         "Scramble the shelf all you want—I know these bottles by heart.",
         "Goggles locked, shelf scanned. Let's brew.",
       ]), voice: "ya", holdMs: 1500 },
-      { lowPriority: true }
+      { lowPriority: true, ambient: true }
     );
   }
 }
@@ -7043,7 +7096,7 @@ function pickIngredient(id, btn) {
         "Smooth as cream soda.",
         "Can't miss right now.",
       ]), voice: "ya", holdMs: 1300 },
-      { lowPriority: true }
+      { lowPriority: true, ambient: true }
     );
   } else if (Math.random() < 0.12 && Date.now() - (l1.lastQuipAt || 0) > 14000) {
     // correct-tap quips: occasional, context-aware, and never interrupts an active line
@@ -7053,7 +7106,7 @@ function pickIngredient(id, btn) {
       : l1.pressure >= 70
       ? ["Steady hands, keep pouring.", "Eyes on the next bottle.", "Hold the rhythm!"]
       : ["Right on the mark.", "Clean pour.", "Dialed in.", "That's the blend.", "Crisp."];
-    emote("finn", "taunt", "♪", "cool", pickLine("tapQuip", quipPool), "ya", 1200, { lowPriority: true });
+    emote("finn", "taunt", "♪", "cool", pickLine("tapQuip", quipPool), "ya", 1200, { lowPriority: true, ambient: true });
   }
   if (l1.stepIdx >= l1.recipe.seq.length) completeRecipe();
 }
@@ -7282,7 +7335,10 @@ function completeRecipe() {
     { who: "finn", mood: "laugh", badge: "♥", badgeCls: "love", text: finnDoneLine,
       voice: perfect || isMystery ? "laugh" : "cheer", holdMs: isMystery ? 2400 : 1900 },
     { who: "cosmos", mood: rec.effect ? "dizzy" : "hurt", badge: rec.effect ? "@" : "!", badgeCls: "rage",
-      text: cosmosDoneLine, voice: "no", holdMs: 1900 }
+      text: cosmosDoneLine, voice: "no", holdMs: 1900 },
+    // routine per-brew banter is ambient and thinned; the mystery
+    // reveal and match point are beats and always show
+    (isMystery || finMatchPoint) ? {} : { ambient: true }
   );
   updateRace();
   later(() => {
@@ -7328,7 +7384,10 @@ function cosmosBrew() {
     ]);
   exchange(
     { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: cosLine, voice: "laugh", holdMs: 2000 },
-    { who: "finn", mood: "hurt", badge: "!", badgeCls: "rage", text: finnLine, voice: "no", holdMs: 1700 }
+    { who: "finn", mood: "hurt", badge: "!", badgeCls: "rage", text: finnLine, voice: "no", holdMs: 1700 },
+    // Cosmos brewing is ambient race banter, thinned - except his
+    // match point, which is a real warning and always shows
+    cosMatchPt ? {} : { ambient: true }
   );
   updateRace();
   later(() => {
