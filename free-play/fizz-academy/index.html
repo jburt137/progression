@@ -1346,18 +1346,23 @@
      bar hugging the side of the recipe card, spanning its height.
      The recipe card itself is squeezed (smaller title, tighter
      slots and padding); the flavor buttons keep their size. The
-     portraits drop to the stage floor now the bar is gone. */
+     portraits drop to the stage floor now the bar is gone.
+     Second squeeze: the name and the level line are each held to
+     ONE line (full text stays on the element's title tooltip),
+     the sequence circles shrink again, and the pressure column
+     drops its stacked tag and tall minimum track, so the whole
+     zone stands roughly a third shorter than the first pass. */
   .recipe-zone{display:flex; gap:8px; align-items:stretch; margin-bottom:12px}
   .recipe-zone .recipe-card{flex:1 1 auto; min-width:0; margin-bottom:0}
   .pressure-side{
-    flex:none; width:54px; display:flex; flex-direction:column; align-items:center; gap:5px;
-    padding:7px 5px 6px; border:3px solid var(--edge); border-radius:14px;
+    flex:none; width:54px; display:flex; flex-direction:column; align-items:center; gap:4px;
+    padding:5px 4px; border:3px solid var(--edge); border-radius:14px;
     background:var(--inset); box-shadow:inset 0 2px 6px rgba(0,0,0,.5), var(--shadow);
   }
-  .pressure-side .ps-tag{display:flex; flex-direction:column; align-items:center;
-    font-family:"Baloo 2"; font-weight:800; font-size:.6rem; letter-spacing:.08em;
-    text-transform:uppercase; color:#ffe08a; line-height:1.1; text-align:center}
-  .ps-track{position:relative; flex:1 1 auto; width:24px; min-height:64px;
+  .pressure-side .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px;
+    font-family:"Baloo 2"; font-weight:800; font-size:.56rem; letter-spacing:.06em;
+    text-transform:uppercase; color:#ffe08a; line-height:1; text-align:center; white-space:nowrap}
+  .ps-track{position:relative; flex:1 1 auto; width:24px; min-height:30px;
     border:2.5px solid var(--edge); border-radius:999px; overflow:hidden;
     background:linear-gradient(to top, rgba(20,90,60,.9) 0 52%, rgba(120,86,8,.92) 52% 76%, rgba(140,18,38,.95) 76% 100%);
     box-shadow:inset 0 3px 8px rgba(0,0,0,.75)}
@@ -1381,31 +1386,35 @@
     background-size:24px 100%,24px 100%,30px 100%,100% 100%;
     box-shadow:0 0 18px rgba(255,46,62,.8), inset 0 2px 0 rgba(255,255,255,.55)}
   .pressure-side .p-num{flex:none; min-width:46px; text-align:center;
-    font-family:"Baloo 2"; font-weight:800; font-size:.88rem; font-variant-numeric:tabular-nums;
-    line-height:1.15; padding:2px 5px; border-radius:999px; color:#ffe08a;
+    font-family:"Baloo 2"; font-weight:800; font-size:.82rem; font-variant-numeric:tabular-nums;
+    line-height:1.1; padding:1px 4px; border-radius:999px; color:#ffe08a;
     background:rgba(6,35,54,.88); border:2px solid rgba(255,197,61,.65);
     box-shadow:inset 0 2px 6px rgba(0,0,0,.6), 0 0 10px rgba(255,197,61,.25)}
   .pressure-side .p-num.hot{color:#ffb3c8; border-color:#ff5a7a;
     box-shadow:inset 0 2px 6px rgba(0,0,0,.6), 0 0 14px rgba(255,46,62,.6)}
-  .recipe-card{padding:7px 10px 5px}
-  .recipe-card .recipe-name{font-size:clamp(1.02rem,3.6vw,1.3rem)}
-  .recipe-card .recipe-sub{font-size:.76rem; line-height:1.3}
-  .recipe-head{gap:7px}
-  .seq-slots{margin-top:4px; padding:2px 2px 4px; gap:4px}
-  .seq-slot{max-width:40px}
-  .slot-icon{width:25px; height:25px; font-size:1.15rem}
-  .sort-btn{min-height:31px}
-  .restart-btn{width:31px; height:31px; min-height:31px}
-  .sort-menu{top:46px}
+  .recipe-card{padding:5px 9px 4px}
+  .recipe-card .recipe-name{font-size:clamp(.94rem,3.3vw,1.16rem); line-height:1.05;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .recipe-card .recipe-sub{font-size:.7rem; line-height:1.2;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .recipe-card .recipe-sub .mystery-clue{font-size:.78rem}
+  .recipe-head{gap:6px; align-items:center}
+  .seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}
+  .seq-slot{max-width:32px}
+  .slot-icon{width:22px; height:22px; font-size:1.02rem}
+  .sort-btn{min-height:28px; padding:3px 9px; font-size:.8rem}
+  .restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}
+  .sort-menu{top:40px}
   .face-cut{bottom:14px}
   @media(max-width:560px){
     .recipe-zone{gap:6px; margin-bottom:8px}
-    .pressure-side{width:46px; padding:6px 4px 5px; border-radius:12px}
-    .pressure-side .ps-tag{font-size:.54rem}
-    .ps-track{width:20px}
-    .pressure-side .p-num{min-width:40px; font-size:.78rem; padding:2px 3px}
-    .recipe-card{padding:6px 8px 4px}
-    .seq-slot{max-width:36px}
+    .pressure-side{width:44px; padding:4px 3px; border-radius:12px}
+    .pressure-side .ps-tag{font-size:.5rem}
+    .ps-track{width:18px; min-height:24px}
+    .pressure-side .p-num{min-width:38px; font-size:.74rem; padding:1px 3px}
+    .recipe-card{padding:4px 7px 3px}
+    .recipe-head .hotkey-tag{display:none}
+    .seq-slot{max-width:29px}
     .face-cut{bottom:12px}
   }
 
@@ -5358,14 +5367,21 @@ function renderRecipe() {
   $("#recipeCard").classList.toggle("mystery", !!rec.mystery);
   if (rec.mystery && !rec.revealed) {
     $("#recipeName").textContent = "❓ ??? Mystery Mix";
+    $("#recipeName").title = "??? Mystery Mix";
+    /* one line, clue first: the squeezed card ellipsizes the tail,
+       never the clue, and the title tooltip keeps the full text */
     $("#recipeSub").innerHTML =
-      `<span class="mystery-clue">Clue: ${rec.clue}</span><br>` +
-      "Level " + r.level + " · first to " + r.target;
+      `<span class="mystery-clue">Clue: ${rec.clue}</span>` +
+      " · Level " + r.level + " · first to " + r.target;
+    $("#recipeSub").title = "Clue: " + rec.clue + " · Level " + r.level + " · first to " + r.target;
     return;
   }
   $("#recipeName").textContent = (rec.mystery ? "❓ " : "🧪 ") + rec.name + (rec.mystery ? ", revealed!" : "");
+  $("#recipeName").title = rec.name;
   $("#recipeSub").innerHTML = "Level " + r.level + " · first to " + r.target +
     (rec.effect ? ` · <span class="special-tag">✦ ${rec.effectText}</span>` : "");
+  $("#recipeSub").title = "Level " + r.level + " · first to " + r.target +
+    (rec.effect ? " · " + rec.effectText : "");
 }
 /* Segmented tap ring for a circle: one arc per required tap (a
    single tap is one solid ring), gaps between arcs, poured taps
