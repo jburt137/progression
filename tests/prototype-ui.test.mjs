@@ -6,6 +6,8 @@ import { readFileSync, existsSync } from 'node:fs';
 const rawIndexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const extractedSrcJs = [...rawIndexHtml.matchAll(/<script src="(src\/[^"]+)"><\/script>/g)]
   .map(m => readFileSync(new URL('../' + m[1], import.meta.url), 'utf8').replace(/\r\n/g, '\n')).join('\n');
+const scoreSrcJs = ['src/davy/companion.js', 'src/games/davy-games-core.js', 'src/shop/coin-shop.js', 'src/games/davy-drop-ui.js', 'src/games/glyph-drop2-ui.js', 'src/games/davy-battle-ui.js']
+  .map(p => readFileSync(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n')).join('\n');
 const html = rawIndexHtml
   .replace(/<link rel="stylesheet" href="(styles\/[^"]+)">/g, (_, p) => '<style>\n' + readFileSync(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n') + '</style>')
   .replace(/(?:<script src="src\/[^"]+"><\/script>\n?)+<script>/g, '<script>\n' + extractedSrcJs + '\n');
@@ -338,7 +340,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     const els = {profilecard:{firstElementChild:null,innerHTML:''},'overall-score-summary':{textContent:''}};
     const document2 = {getElementById:id=>els[id]||null};
     const fn = new Function('prefs','progress','meta','key','esc','pct','universes','domains','document','profile','dimIcon','domainName','KEY','MKEY','localStorage',
-      extractedSrcJs + '\n' + html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
+      scoreSrcJs + '\n' + html.slice(hStart,hEnd) + html.slice(cStart,cEnd) + html.slice(rStart,rEnd) +
       ';return {computeStats,scoreBasisNote,scoreBasisHtml,scoreCategories,scoreCategory,davyCompanion,davyCostumeUnlocked,DAVY_VERSIONS,DAVY_THEMES,davyThemeFor,davyArtHtml,davySpritePos,davyCostumeButtonsHtml,davyTitle,davyStarterVersion,davyVersion,davyNextPreviewVersion,davyLevelUpInfo,davyDropPool,davyDropFinalists,davyDropBlockStyle,davyBattleCharacter,davyBattleOutcome,davyBattleDraw,davyBattlePool,glyphDrop2Pool,glyphDrop2Glyph,glyphDrop2MoveCol,glyphDrop2FallMs,glyphDrop2ApplyChoice,glyphDrop2Land,glyphDrop2Winner,davyPlayableItemCount,davyGamesUnlocked,normalizeBattleTeam,mergeBattleTeam,battleTeamCollectedCount,davyBattleTeamAwards,battleTeamHtml,battleTeamAwardHtml,davySectionIsOpen,fpCoinsBalance,fpAwardCoins,mergeFpCoins,fpCoinsHtml,davyBattleSpriteHtml,davyBattleSpectatorsHtml,davyBattleSeaSvg,renderProfileCard,els:document};');
     const h = fn(prefs2, progress2, {}, key2, esc2, pct2, universes2, [], document2,
       {name:'Tester',city:'',region:''}, ()=> '', id=>id, 'K','M',{setItem(){}});

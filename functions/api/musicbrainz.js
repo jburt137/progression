@@ -30,6 +30,8 @@
    Responses are cacheable for a week; the client also caches locally,
    so a given album normally costs two upstream requests ever. */
 
+import { withEdgeCache } from './_edge-cache.js';
+
 const MB_BASE = 'https://musicbrainz.org/ws/2';
 const OPEN_OPUS_BASE = 'https://api.openopus.org';
 const ITUNES_BASE = 'https://itunes.apple.com';
@@ -927,7 +929,7 @@ async function appleAlbumSongs(artist, album, year) {
   return null;
 }
 
-export async function onRequestGet({ request, env }) {
+async function handleMusicbrainzGet({ request, env }) {
   const url = new URL(request.url);
   const artist = cleanText(url.searchParams.get('artist') || '', 200);
   const album = cleanText(url.searchParams.get('album') || '', 300);
@@ -1007,6 +1009,10 @@ export async function onRequestGet({ request, env }) {
   } catch (err) {
     return json(502, { ok: false, error: 'musicbrainz_unreachable' });
   }
+}
+
+export function onRequestGet(context) {
+  return withEdgeCache(context, handleMusicbrainzGet);
 }
 
 export async function onRequest() {
