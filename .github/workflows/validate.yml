@@ -5,17 +5,46 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect changed areas
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="HEAD~1"
+          fi
+          CHANGED=$(git diff --name-only "$BASE" HEAD 2>/dev/null || echo "ALL")
+          echo "Changed files:"
+          echo "$CHANGED"
+          DATA_CHANGED=false
+          APP_CHANGED=false
+          if [ "$CHANGED" = "ALL" ] || [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.ref }}" = "refs/heads/dev" ]; then
+            DATA_CHANGED=true
+            APP_CHANGED=true
+          else
+            echo "$CHANGED" | grep -qE '^(data/|tools/|data\.js$)' && DATA_CHANGED=true || true
+            echo "$CHANGED" | grep -qE '^(index\.html|davy-battle-3d\.html|styles/|src/|functions/|tests/|free-play/|assets/)' && APP_CHANGED=true || true
+          fi
+          echo "data=$DATA_CHANGED" >> "$GITHUB_OUTPUT"
+          echo "app=$APP_CHANGED" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
+        if: steps.changes.outputs.data == 'true'
         with:
           python-version: "3.x"
       - uses: actions/setup-node@v4
+        if: steps.changes.outputs.app == 'true'
         with:
           node-version: "22"
       - name: Validate data files
+        if: steps.changes.outputs.data == 'true'
         run: python3 tools/validate.py
       - name: Check data.js bundle is fresh
+        if: steps.changes.outputs.data == 'true'
         run: |
           python3 tools/build_bundle.py
           git diff --exit-code data.js data/*/universe.json
       - name: Run development test suite
+        if: steps.changes.outputs.app == 'true'
         run: node tests/run-all.mjs

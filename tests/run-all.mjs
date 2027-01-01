@@ -32,8 +32,11 @@ const tests = readdirSync(join(root, 'tests'))
   .filter(f => f.endsWith('.test.mjs')).sort();
 for (const t of tests) run(t, process.execPath, [join('tests', t)]);
 
-// 2. Inline script syntax in index.html.
+// 2. Inline script syntax in index.html + extracted src/ scripts.
 const html = readFileSync(join(root, 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="(src\/[^"]+)"><\/script>/g)) {
+  run(`${m[1]} syntax`, process.execPath, ['--check', m[1]]);
+}
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const tmp = join(mkdtempSync(join(tmpdir(), 'progression-')), 'inline.js');
 writeFileSync(tmp, scripts.join('\n;\n'));

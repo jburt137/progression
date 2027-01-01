@@ -56,6 +56,9 @@ vm.createContext(context);
 vm.runInContext(fs.readFileSync(new URL('../data.js', import.meta.url), 'utf8'), context);
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+for (const m of html.matchAll(/<script src="(src\/[^"]+)"><\/script>/g)) {
+  vm.runInContext(fs.readFileSync(new URL('../' + m[1], import.meta.url), 'utf8'), context);
+}
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
 // The first inline script only chooses the pre-paint theme; run the app script.
 vm.runInContext(scripts[1], context);
