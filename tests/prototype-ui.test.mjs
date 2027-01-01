@@ -158,11 +158,11 @@ assert(html.includes("gcTargets={'my-groups':1,'Groups':1,'Community':1}"), 'My 
 assert(html.includes('id="settings-progress-badges-info"') && html.includes('Progress, Badges &amp; Info'), 'Progress, Badges & Info consolidated section present');
 assert(html.includes("pbiTargets={'Badges':1}"), 'Badges routes into Progress, Badges & Info when in Settings');
 assert(html.includes('Material+Symbols+Rounded') && html.includes('border-radius:9999px'), 'M3 Material Symbols Rounded icons and pill buttons present');
-assert(html.includes('id="headerMascot"') && html.includes('star_knight_header.png') && html.includes('id="mascot-reactions"') && html.includes('id="pref-mascot-enabled"'), 'Star Knight Davy header mascot, Appearance reaction buttons, and interactivity toggle present');
-assert(html.includes('id="headerMascot" type="button" aria-label="Star Knight Davy"') && html.includes('<img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy">') && html.includes('headerImg.src=DAVY_VERSIONS.knight.src') && html.includes('The Davy at the top always stays Star Knight Davy') && !html.includes('[headerBtn,previewBtn].forEach(function(b){\n      if(!b)return;\n      var img='), 'header mascot fixed as Level 9 Star Knight Davy regardless of worn form or costume');
+assert(html.includes('id="headerMascot"') && html.includes('assets/davy/star_knight_header.png') && html.includes('id="mascot-reactions"') && html.includes('id="pref-mascot-enabled"'), 'Star Knight Davy header mascot, Appearance reaction buttons, and interactivity toggle present');
+assert(html.includes('id="headerMascot" type="button" aria-label="Star Knight Davy"') && html.includes('<img class="sk-img" src="assets/davy/star_knight_header.png" alt="Star Knight Davy">') && html.includes('headerImg.src=DAVY_VERSIONS.knight.src') && html.includes('The Davy at the top always stays Star Knight Davy') && !html.includes('[headerBtn,previewBtn].forEach(function(b){\n      if(!b)return;\n      var img='), 'header mascot fixed as Level 9 Star Knight Davy regardless of worn form or costume');
 assert(html.includes('id="pref-mascot-sound"') && html.includes('Tap sound') && html.includes('mascotSound') && html.includes('playDavySound') && html.includes('AudioContext'), 'Davy tap sound synth with Settings toggle (default on)');
 assert(!html.includes('Dave') && html.includes('"Davy" Reactions') && html.includes('Tap Davy'), 'mascot renamed Dave -> Davy everywhere user-facing');
-assert(html.includes('id="mascot-versions"') && ['baby','page','squire','knight','pirate','king','music','mega'].every(v=>html.includes('data-mascot-version="'+v+'"')) && html.includes('baby_davy.png') && html.includes('page_davy.png') && html.includes('squire_davy.png') && html.includes('pirate_davy.png') && html.includes('king_davy.png') && html.includes('music_davy.png') && html.includes('mega_knight_davy.png') && html.includes('Pirate Davy') && html.includes('King Davy') && html.includes('Cool Guy Music Davy') && html.includes('Mega Knight Davy') && html.includes('Baby Davy') && html.includes('Page Davy') && html.includes('Squire Davy') && html.includes('unlockLevel:0') && html.includes('unlockLevel:3') && html.includes('unlockLevel:6') && html.includes('unlockLevel:9') && html.includes('unlockLevel:12') && html.includes('unlockLevel:15') && html.includes('unlockLevel:18') && html.includes('unlockLevel:21') && html.includes('Unlocks Level 3') && html.includes('Unlocks Level 6') && html.includes('Unlocks Level 9') && html.includes('Unlocks Level 12') && html.includes('Unlocks Level 15') && html.includes('Unlocks Level 18') && html.includes('Unlocks Level 21') && html.includes('Davy costumes') && html.includes('mascotVersion') && html.includes('davyImgSrc()') && html.includes('applyMascotVersion') && html.includes('davyCostumeButtonsHtml'), 'Davy forms picker every 3 levels: Baby 0, Page 3, Squire 6, Star Knight 9, Mega Knight 12, Music 15, Pirate 18, King 21, choice in prefs');
+assert(html.includes('id="mascot-versions"') && ['baby','page','squire','knight','pirate','king','music','mega'].every(v=>html.includes('data-mascot-version="'+v+'"')) && html.includes('assets/davy/baby_davy.png') && html.includes('assets/davy/page_davy.png') && html.includes('assets/davy/squire_davy.png') && html.includes('assets/davy/pirate_davy.png') && html.includes('assets/davy/king_davy.png') && html.includes('assets/davy/music_davy.png') && html.includes('assets/davy/mega_knight_davy.png') && html.includes('Pirate Davy') && html.includes('King Davy') && html.includes('Cool Guy Music Davy') && html.includes('Mega Knight Davy') && html.includes('Baby Davy') && html.includes('Page Davy') && html.includes('Squire Davy') && html.includes('unlockLevel:0') && html.includes('unlockLevel:3') && html.includes('unlockLevel:6') && html.includes('unlockLevel:9') && html.includes('unlockLevel:12') && html.includes('unlockLevel:15') && html.includes('unlockLevel:18') && html.includes('unlockLevel:21') && html.includes('Unlocks Level 3') && html.includes('Unlocks Level 6') && html.includes('Unlocks Level 9') && html.includes('Unlocks Level 12') && html.includes('Unlocks Level 15') && html.includes('Unlocks Level 18') && html.includes('Unlocks Level 21') && html.includes('Davy costumes') && html.includes('mascotVersion') && html.includes('davyImgSrc()') && html.includes('applyMascotVersion') && html.includes('davyCostumeButtonsHtml'), 'Davy forms picker every 3 levels: Baby 0, Page 3, Squire 6, Star Knight 9, Mega Knight 12, Music 15, Pirate 18, King 21, choice in prefs');
 assert(['Baby Davy Lullaby','Page Davy Trail Tune','Squire Davy Training March','Star Knight Fanfare','Pirate Davy Shanty','King Davy Royal March','Cool Guy Music Groove','Mega Knight Anthem',"Alchemist\\'s Bubbling Waltz","White Wizard\\'s First Light"].every(t=>html.includes(t)) && html.includes('var DAVY_THEMES=') && html.includes('function davyThemeFor') && html.includes('function playDavyTheme') && html.includes('id="mascot-theme-play"') && html.includes('data-davy-theme-play') && html.includes('playDavyTheme(id)') && html.includes('davyNextPreviewVersion(currentDavyLevel):davyVersion()'), 'every Davy costume has its own synthesized theme song, played on tap, pick, locked preview, and Play theme');
 assert(html.includes('Next level preview') && html.includes('data-davy-next-preview') && html.includes('nextLevelTitle') && html.includes('davy-costumes'), 'Davy companion shows next-level preview with costume options');
 assert(html.includes('Congrats! You reached Level ') && html.includes('id=\'davy-level-up\'') &&
@@ -604,7 +604,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       Array.from({length:32},(_,i)=>i),'every sheet cell used exactly once');
     assert.deepEqual(sheet.map(([,v])=>v.label.replace(/ Davy$/,'')),['Renaissance Inventor', 'Bard', 'Alchemist', 'Cowboy Sheriff', 'Druid', 'Gray Wizard', 'Elven Archer', 'Dwarven Blacksmith', 'Steampunk Engineer', 'Astronomer', 'Don Quixote', 'Court Jester', 'Green Wizard', 'Musketeer', 'Viking', 'Roman Centurion', 'Black Knight', 'Paladin', 'Blue Wizard', 'Pirate Captain', 'Sea Captain', 'Old Wise Man', 'Necromancer', 'Plague Doctor (Cute)', 'Red Wizard', 'Astronaut', 'Wise Middle Age King', 'Dragon Tamer', 'Sherlock Detective', 'Samurai', 'Egyptian Pharaoh', 'White Wizard'],
       'logical order humble to heroic to royal/cosmic, White Wizard last, exact names');
-    assert(sheet.every(([,v])=>v.src==='davy-costumes-sheet.png'&&v.theme&&v.theme!=='Star Knight Fanfare'),
+    assert(sheet.every(([,v])=>v.src==='assets/davy/davy-costumes-sheet.png'&&v.theme&&v.theme!=='Star Knight Fanfare'),
       'sheet costumes each name their own theme');
     // Every costume has a unique named theme and a unique melody.
     const allCostumes=Object.entries(h.DAVY_VERSIONS);
@@ -874,7 +874,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       'Davy section toggles persist to prefs with 44px headers');
   }
   assert(html.includes('data-davy-battle-open') && html.includes('Play Davy Battle') &&
-    card.includes('id="davy-battle"') && html.includes('battle-creatures-sprites.png') &&
+    card.includes('id="davy-battle"') && html.includes('assets/battle/battle-creatures-sprites.png') &&
     html.includes('function davyBattleChoose') &&
     html.includes('function startDavyBattleMusic') && html.includes('function stopDavyBattleMusic') &&
     html.includes('function playDavyBattleEndJingle') && html.includes('function playDavyBattleSfx') &&
@@ -1631,21 +1631,21 @@ assert(!html.includes('the rest of the default profile, outside Most popular'),
   assert(start > 0 && end > start, 'onboarding packs/interests block found');
   const stubUniverses = index.universes.map(u => ({ id: u.id, name: u.id, domains: [], dimensions: [] }));
   const davyVersions = {
-    baby:{src:'baby_davy.png',label:'Baby Davy',short:'Baby',unlockLevel:0,stage:'Levels 0 to 2'},
-    page:{src:'page_davy.png',label:'Page Davy',short:'Page',unlockLevel:3,stage:'Levels 3 to 5'},
-    squire:{src:'squire_davy.png',label:'Squire Davy',short:'Squire',unlockLevel:6,stage:'Levels 6 to 8'},
-    knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',unlockLevel:9,stage:'Level 9'},
-    mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',unlockLevel:12},
-    music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',unlockLevel:15},
-    pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',unlockLevel:18},
-    king:{src:'king_davy.png',label:'King Davy',short:'King',unlockLevel:21},
-    bard:{src:'davy-costumes-sheet.png',sheet:16,label:'Bard Davy',short:'Bard',unlockLevel:27},
-    graywizard:{src:'davy-costumes-sheet.png',sheet:1,label:'Gray Wizard Davy',short:'Gray Wizard',unlockLevel:39},
-    paladin:{src:'davy-costumes-sheet.png',sheet:10,label:'Paladin Davy',short:'Paladin',unlockLevel:75},
-    dragontamer:{src:'davy-costumes-sheet.png',sheet:19,label:'Dragon Tamer Davy',short:'Dragon Tamer',unlockLevel:105},
-    samurai:{src:'davy-costumes-sheet.png',sheet:20,label:'Samurai Davy',short:'Samurai',unlockLevel:111},
-    pharaoh:{src:'davy-costumes-sheet.png',sheet:23,label:'Egyptian Pharaoh Davy',short:'Egyptian Pharaoh',unlockLevel:114},
-    whitewizard:{src:'davy-costumes-sheet.png',sheet:5,label:'White Wizard Davy',short:'White Wizard',unlockLevel:117}};
+    baby:{src:'assets/davy/baby_davy.png',label:'Baby Davy',short:'Baby',unlockLevel:0,stage:'Levels 0 to 2'},
+    page:{src:'assets/davy/page_davy.png',label:'Page Davy',short:'Page',unlockLevel:3,stage:'Levels 3 to 5'},
+    squire:{src:'assets/davy/squire_davy.png',label:'Squire Davy',short:'Squire',unlockLevel:6,stage:'Levels 6 to 8'},
+    knight:{src:'assets/davy/star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',unlockLevel:9,stage:'Level 9'},
+    mega:{src:'assets/davy/mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',unlockLevel:12},
+    music:{src:'assets/davy/music_davy.png',label:'Cool Guy Music Davy',short:'Music',unlockLevel:15},
+    pirate:{src:'assets/davy/pirate_davy.png',label:'Pirate Davy',short:'Pirate',unlockLevel:18},
+    king:{src:'assets/davy/king_davy.png',label:'King Davy',short:'King',unlockLevel:21},
+    bard:{src:'assets/davy/davy-costumes-sheet.png',sheet:16,label:'Bard Davy',short:'Bard',unlockLevel:27},
+    graywizard:{src:'assets/davy/davy-costumes-sheet.png',sheet:1,label:'Gray Wizard Davy',short:'Gray Wizard',unlockLevel:39},
+    paladin:{src:'assets/davy/davy-costumes-sheet.png',sheet:10,label:'Paladin Davy',short:'Paladin',unlockLevel:75},
+    dragontamer:{src:'assets/davy/davy-costumes-sheet.png',sheet:19,label:'Dragon Tamer Davy',short:'Dragon Tamer',unlockLevel:105},
+    samurai:{src:'assets/davy/davy-costumes-sheet.png',sheet:20,label:'Samurai Davy',short:'Samurai',unlockLevel:111},
+    pharaoh:{src:'assets/davy/davy-costumes-sheet.png',sheet:23,label:'Egyptian Pharaoh Davy',short:'Egyptian Pharaoh',unlockLevel:114},
+    whitewizard:{src:'assets/davy/davy-costumes-sheet.png',sheet:5,label:'White Wizard Davy',short:'White Wizard',unlockLevel:117}};
   const escStub = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const defaultsMatch = html.match(/var DEFAULT_CATALOGS=(\[[^\]]*\]);/);
   assert(defaultsMatch, 'default profile catalogs found');
@@ -1725,11 +1725,11 @@ assert(!html.includes('the rest of the default profile, outside Most popular'),
   // through his changing levels, growing as he goes.
   ob.onboardingState.davyAnimStart = 1000;
   const davyHtml = ob.onboardingDavyHtml(1000, true);
-  for (const src of ['baby_davy.png','page_davy.png','squire_davy.png','star_knight_header.png',
-                     'mega_knight_davy.png','music_davy.png','pirate_davy.png','king_davy.png'])
+  for (const src of ['assets/davy/baby_davy.png','assets/davy/page_davy.png','assets/davy/squire_davy.png','assets/davy/star_knight_header.png',
+                     'assets/davy/mega_knight_davy.png','assets/davy/music_davy.png','assets/davy/pirate_davy.png','assets/davy/king_davy.png'])
     assert(davyHtml.includes(src), `onboarding Davy cycles through ${src}`);
-  assert(davyHtml.indexOf('baby_davy.png') < davyHtml.indexOf('page_davy.png')
-    && davyHtml.indexOf('page_davy.png') < davyHtml.indexOf('king_davy.png'),
+  assert(davyHtml.indexOf('assets/davy/baby_davy.png') < davyHtml.indexOf('assets/davy/page_davy.png')
+    && davyHtml.indexOf('assets/davy/page_davy.png') < davyHtml.indexOf('assets/davy/king_davy.png'),
     'onboarding Davy starts as Baby and grows through the levels in order');
   assert(davyHtml.includes('--davy-scale:0.48') && davyHtml.includes('--davy-scale:1.08'),
     'onboarding Davy starts small and grows to full size');
@@ -1759,8 +1759,8 @@ assert(!html.includes('the rest of the default profile, outside Most popular'),
     'onboarding Davy animation phase survives re-renders');
   // Animations off / reduced motion: one static Davy, no cycle.
   const staticHtml = ob.onboardingDavyHtml(1000, false);
-  assert(staticHtml.includes('is-static') && staticHtml.includes('baby_davy.png')
-    && staticHtml.includes('Level 0<br>Baby') && !staticHtml.includes('king_davy.png'),
+  assert(staticHtml.includes('is-static') && staticHtml.includes('assets/davy/baby_davy.png')
+    && staticHtml.includes('Level 0<br>Baby') && !staticHtml.includes('assets/davy/king_davy.png'),
     'onboarding Davy is static Baby when animations are off or reduced motion');
 }
 assert(html.includes('@keyframes onboarding-davy-grow') && html.includes('@keyframes onboarding-davy-label'),

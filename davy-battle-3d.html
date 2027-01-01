@@ -93,7 +93,7 @@
   .roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
   .choice-card{border:1.5px solid var(--border);border-radius:14px;padding:10px;background:var(--panel);min-width:0;display:flex;flex-direction:column;gap:8px}
   .choice-head{display:flex;align-items:center;gap:10px}
-  .choice-sprite{width:52px;height:52px;flex:none;background-image:url('battle-creatures-sprites.png');background-size:1000% 1000%;background-repeat:no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+  .choice-sprite{width:52px;height:52px;flex:none;background-image:url('assets/battle/battle-creatures-sprites.png');background-size:1000% 1000%;background-repeat:no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
   .choice-info{min-width:0;flex:1}
   .choice-info strong{display:block;font-size:14px;color:var(--text);overflow-wrap:anywhere}
   .choice-info span{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
@@ -262,16 +262,16 @@ const FALLBACK_ITEMS = [
 ];
 
 const DAVY_FORMS = {
-  baby:{src:'baby_davy.png',label:'Baby Davy'},
-  page:{src:'page_davy.png',label:'Page Davy'},
-  squire:{src:'squire_davy.png',label:'Squire Davy'},
-  knight:{src:'star_knight_header.png',label:'Star Knight Davy'},
-  mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy'},
-  music:{src:'music_davy.png',label:'Cool Guy Music Davy'},
-  pirate:{src:'pirate_davy.png',label:'Pirate Davy'},
-  king:{src:'king_davy.png',label:'King Davy'},
-  fizzman:{src:'fizzman_davy.png',label:'Finnegan Fizzman Davy'},
-  cosmos:{src:'cosmos_davy.png',label:'Dr. Cosmos Davy'}
+  baby:{src:'assets/davy/baby_davy.png',label:'Baby Davy'},
+  page:{src:'assets/davy/page_davy.png',label:'Page Davy'},
+  squire:{src:'assets/davy/squire_davy.png',label:'Squire Davy'},
+  knight:{src:'assets/davy/star_knight_header.png',label:'Star Knight Davy'},
+  mega:{src:'assets/davy/mega_knight_davy.png',label:'Mega Knight Davy'},
+  music:{src:'assets/davy/music_davy.png',label:'Cool Guy Music Davy'},
+  pirate:{src:'assets/davy/pirate_davy.png',label:'Pirate Davy'},
+  king:{src:'assets/davy/king_davy.png',label:'King Davy'},
+  fizzman:{src:'assets/davy/fizzman_davy.png',label:'Finnegan Fizzman Davy'},
+  cosmos:{src:'assets/davy/cosmos_davy.png',label:'Dr. Cosmos Davy'}
 };
 
 function readLS(k, fallback){
@@ -1106,7 +1106,7 @@ function getCreatureTexture(cell){
   return tex;
 }
 
-const creaturesSrc = (window.EMBEDDED_ART && window.EMBEDDED_ART.creatures) || 'battle-creatures-sprites.png';
+const creaturesSrc = (window.EMBEDDED_ART && window.EMBEDDED_ART.creatures) || 'assets/battle/battle-creatures-sprites.png';
 sheetImg = new Image();
 sheetImg.onload = () => { cellTexCache.forEach(t => t._drawCell()); };
 sheetImg.src = creaturesSrc;

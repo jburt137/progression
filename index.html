@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Progression: Track progress, share with friends.</title>
 <meta property="og:title" content="Progression: Track progress, share with friends">
-<meta property="og:image" content="https://progressionapp.pages.dev/logo.png?v=starfish">
+<meta property="og:image" content="https://progressionapp.pages.dev/assets/brand/logo.png?v=starfish">
 <meta name="twitter:card" content="summary">
-<link rel="icon" type="image/png" href="favicon.png?v=starfish">
-<link rel="apple-touch-icon" href="logo.png?v=starfish">
+<link rel="icon" type="image/png" href="assets/brand/favicon.png?v=starfish">
+<link rel="apple-touch-icon" href="assets/brand/logo.png?v=starfish">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&family=Plus+Jakarta+Sans:wght@600;700&family=Roboto:wght@400;500;700&display=swap">
@@ -321,7 +321,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .brand{display:flex;align-items:center;gap:12px}.brand-logo{width:40px;height:40px;object-fit:contain}.wordmark-o{height:1.02em;width:1.02em;vertical-align:-.14em;margin:0 .015em}
 .sk-btn{position:relative;width:64px;height:64px;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;flex:none;border-radius:12px}
 .sk-img{width:100%;height:100%;object-fit:contain;transform-origin:center bottom;pointer-events:none}
-.davy-sprite{display:block;width:100%;height:100%;background-image:url(davy-costumes-sheet.png);background-size:800% 400%;background-repeat:no-repeat;transform-origin:center bottom;pointer-events:none}
+.davy-sprite{display:block;width:100%;height:100%;background-image:url(assets/davy/davy-costumes-sheet.png);background-size:800% 400%;background-repeat:no-repeat;transform-origin:center bottom;pointer-events:none}
 .idle-float .sk-img,.idle-float .davy-sprite{animation:sk-float 2.8s ease-in-out infinite}
 @keyframes sk-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) rotate(1.5deg)}}
 .anim-hop .sk-img,.anim-hop .davy-sprite{animation:sk-hop .62s cubic-bezier(.28,.84,.42,1) forwards}
@@ -819,7 +819,7 @@ body.davy-battle-open{overflow:hidden}
 .davy-battle-stage.clash-yes .davy-battle-spec,.davy-battle-stage.outcome-win .davy-battle-spec{animation:db-spec-cheer .55s ease infinite}
 @keyframes db-spec-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes db-spec-cheer{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.08)}}
-.davy-battle-sprite{display:inline-block;background-image:url('battle-creatures-sprites.png');background-size:1000% 1000%;background-repeat:no-repeat;flex:none}
+.davy-battle-sprite{display:inline-block;background-image:url('assets/battle/battle-creatures-sprites.png');background-size:1000% 1000%;background-repeat:no-repeat;flex:none}
 .davy-battle-hud{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 8px;padding:8px 10px 0}
 .davy-battle-pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;max-width:100%;border-radius:999px;background:rgba(7,35,64,.74);color:#fff;font-size:.82rem;font-weight:800;border:2px solid rgba(186,230,253,.4)}
 .davy-battle-podium{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;padding:24px 12px 10px;min-height:148px}
@@ -1008,7 +1008,7 @@ body.davy-battle-team-open{overflow:hidden}
       <div>
         <h1 aria-label="Progression">Pr<svg class="wordmark-o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff7e8" stroke="#1d2a3a" stroke-width="2.4"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#5aa9e6" stroke-width="6.5" stroke-dasharray="28.3 56.5" transform="rotate(-90 20 20)"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#57a639" stroke-width="6.5" stroke-dasharray="28.3 56.5" stroke-dashoffset="-28.3" transform="rotate(-90 20 20)"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#e23e2e" stroke-width="6.5" stroke-dasharray="28.3 56.5" stroke-dashoffset="-56.5" transform="rotate(-90 20 20)"/><path d="M13.5 20.5l4.5 4.5 8.5-9.5" fill="none" stroke="#57a639" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>gression</h1>
         <p class="sub">Track progress, share with friends.</p>
-      </div><button class="sk-btn idle-float" id="headerMascot" type="button" aria-label="Star Knight Davy" title="Tap Davy"><img class="sk-img" src="star_knight_header.png" alt="Star Knight Davy"></button>
+      </div><button class="sk-btn idle-float" id="headerMascot" type="button" aria-label="Star Knight Davy" title="Tap Davy"><img class="sk-img" src="assets/davy/star_knight_header.png" alt="Star Knight Davy"></button>
     </div>
     <div class="topactions"><button class="btn" id="signin-chip" type="button" title="Account"><span class="ms" aria-hidden="true" style="font-size:28px">account_circle</span></button><button class="btn iconbtn" id="settings-open" type="button" hidden aria-expanded="false" aria-controls="settings-panel" aria-label="Settings and menu" title="Settings and menu"><span class="ms" aria-hidden="true">settings</span></button>
     </div>
@@ -1141,7 +1141,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
 <p><label class="chk"><input type="checkbox" id="pref-freeze-header"> Freeze table headers</label><div aria-label="RGB theme"><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff453a"></span> Red <input id="rgb-r" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#ff453a"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#30d158"></span> Green <input id="rgb-g" type="range" min="0" max="100" value="33" style="flex:1;accent-color:#30d158"></label><label class="chk" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#2f8cff"></span> Blue <input id="rgb-b" type="range" min="0" max="100" value="34" style="flex:1;accent-color:#2f8cff"></label></div></p>
         <div class="mascot-box" id="mascot-controls">
           <div class="mascot-head">
-            <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Baby Davy" title="Tap Davy to preview"><img class="sk-img" src="baby_davy.png" alt="Baby Davy"></button>
+            <button class="sk-btn idle-float" id="previewMascot" type="button" aria-label="Preview Baby Davy" title="Tap Davy to preview"><img class="sk-img" src="assets/davy/baby_davy.png" alt="Baby Davy"></button>
             <div>
               <strong>"Davy" Reactions</strong>
               <div class="muted" style="font-size:12px">Davy grows with your progress: Baby Davy at Level 0, Page Davy at Level 3, Squire Davy at Level 6, and Star Knight Davy at Level 9. Then a new costume unlocks every 3 levels: Mega Knight at Level 12, Cool Guy Music at Level 15, Pirate at Level 18, King at Level 21, Renaissance Inventor at Level 24, and on to White Wizard at Level 117. Every animation works with every Davy, and every costume has its own original theme song. Pick any unlocked Davy to wear him. The Davy at the top always stays Star Knight Davy.</div>
@@ -1152,14 +1152,14 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
           </div>
           <div class="davy-costume-label">Davy costumes</div>
           <div class="mascot-versions" id="mascot-versions" role="group" aria-label="Davy costume">
-            <button class="btn mascot-version" type="button" data-mascot-version="baby" aria-pressed="true"><img src="baby_davy.png" alt=""><strong>Baby Davy</strong><small>Baby Davy Lullaby</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="page" aria-pressed="false" aria-label="Page Davy unlocks at Level 3. Tap to preview his theme song." title="Unlocks at Level 3"><img src="page_davy.png" alt=""><strong>Page Davy</strong><small data-mascot-lock>Unlocks Level 3</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="squire" aria-pressed="false" aria-label="Squire Davy unlocks at Level 6. Tap to preview his theme song." title="Unlocks at Level 6"><img src="squire_davy.png" alt=""><strong>Squire Davy</strong><small data-mascot-lock>Unlocks Level 6</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="knight" aria-pressed="false" aria-label="Star Knight Davy unlocks at Level 9. Tap to preview his theme song." title="Unlocks at Level 9"><img src="star_knight_header.png" alt=""><strong>Star Knight Davy</strong><small data-mascot-lock>Unlocks Level 9</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="mega" aria-pressed="false" aria-label="Mega Knight Davy unlocks at Level 12. Tap to preview his theme song." title="Unlocks at Level 12"><img src="mega_knight_davy.png" alt=""><strong>Mega Knight Davy</strong><small data-mascot-lock>Unlocks Level 12</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="music" aria-pressed="false" aria-label="Cool Guy Music Davy unlocks at Level 15. Tap to preview his theme song." title="Unlocks at Level 15"><img src="music_davy.png" alt=""><strong>Cool Guy Music Davy</strong><small data-mascot-lock>Unlocks Level 15</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="pirate" aria-pressed="false" aria-label="Pirate Davy unlocks at Level 18. Tap to preview his theme song." title="Unlocks at Level 18"><img src="pirate_davy.png" alt=""><strong>Pirate Davy</strong><small data-mascot-lock>Unlocks Level 18</small></button>
-            <button class="btn mascot-version locked" type="button" data-mascot-version="king" aria-pressed="false" aria-label="King Davy unlocks at Level 21. Tap to preview his theme song." title="Unlocks at Level 21"><img src="king_davy.png" alt=""><strong>King Davy</strong><small data-mascot-lock>Unlocks Level 21</small></button>
+            <button class="btn mascot-version" type="button" data-mascot-version="baby" aria-pressed="true"><img src="assets/davy/baby_davy.png" alt=""><strong>Baby Davy</strong><small>Baby Davy Lullaby</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="page" aria-pressed="false" aria-label="Page Davy unlocks at Level 3. Tap to preview his theme song." title="Unlocks at Level 3"><img src="assets/davy/page_davy.png" alt=""><strong>Page Davy</strong><small data-mascot-lock>Unlocks Level 3</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="squire" aria-pressed="false" aria-label="Squire Davy unlocks at Level 6. Tap to preview his theme song." title="Unlocks at Level 6"><img src="assets/davy/squire_davy.png" alt=""><strong>Squire Davy</strong><small data-mascot-lock>Unlocks Level 6</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="knight" aria-pressed="false" aria-label="Star Knight Davy unlocks at Level 9. Tap to preview his theme song." title="Unlocks at Level 9"><img src="assets/davy/star_knight_header.png" alt=""><strong>Star Knight Davy</strong><small data-mascot-lock>Unlocks Level 9</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="mega" aria-pressed="false" aria-label="Mega Knight Davy unlocks at Level 12. Tap to preview his theme song." title="Unlocks at Level 12"><img src="assets/davy/mega_knight_davy.png" alt=""><strong>Mega Knight Davy</strong><small data-mascot-lock>Unlocks Level 12</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="music" aria-pressed="false" aria-label="Cool Guy Music Davy unlocks at Level 15. Tap to preview his theme song." title="Unlocks at Level 15"><img src="assets/davy/music_davy.png" alt=""><strong>Cool Guy Music Davy</strong><small data-mascot-lock>Unlocks Level 15</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="pirate" aria-pressed="false" aria-label="Pirate Davy unlocks at Level 18. Tap to preview his theme song." title="Unlocks at Level 18"><img src="assets/davy/pirate_davy.png" alt=""><strong>Pirate Davy</strong><small data-mascot-lock>Unlocks Level 18</small></button>
+            <button class="btn mascot-version locked" type="button" data-mascot-version="king" aria-pressed="false" aria-label="King Davy unlocks at Level 21. Tap to preview his theme song." title="Unlocks at Level 21"><img src="assets/davy/king_davy.png" alt=""><strong>King Davy</strong><small data-mascot-lock>Unlocks Level 21</small></button>
           </div>
           <div class="mascot-theme-row"><button class="btn" type="button" id="mascot-theme-play"><span class="ms" aria-hidden="true">music_note</span> Play theme song</button><span class="mascot-theme-name" id="mascot-theme-name">Baby Davy Lullaby</span><span class="muted" style="font-size:12px">Picking a costume plays its theme. Tap sound controls themes too.</span></div>
           <div class="mascot-grid" id="mascot-reactions">
@@ -1590,48 +1590,48 @@ function scoreEntryIncluded(u,dim,entry){return scoreCategoryIncluded(scoreCateg
    level. All forms share the .sk-img animation classes, so
    hop/swing/spin/wiggle/boop and idle float work on every one. */
 var DAVY_VERSIONS={
-  baby:{src:'baby_davy.png',label:'Baby Davy',short:'Baby',theme:'Baby Davy Lullaby',unlockLevel:0,stage:'Levels 0 to 2'},
-  page:{src:'page_davy.png',label:'Page Davy',short:'Page',theme:'Page Davy Trail Tune',unlockLevel:3,stage:'Levels 3 to 5'},
-  squire:{src:'squire_davy.png',label:'Squire Davy',short:'Squire',theme:'Squire Davy Training March',unlockLevel:6,stage:'Levels 6 to 8'},
-  knight:{src:'star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',theme:'Star Knight Fanfare',unlockLevel:9,stage:'Level 9'},
-  mega:{src:'mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',theme:'Mega Knight Anthem',unlockLevel:12},
-  music:{src:'music_davy.png',label:'Cool Guy Music Davy',short:'Music',theme:'Cool Guy Music Groove',unlockLevel:15},
-  pirate:{src:'pirate_davy.png',label:'Pirate Davy',short:'Pirate',theme:'Pirate Davy Shanty',unlockLevel:18},
-  king:{src:'king_davy.png',label:'King Davy',short:'King',theme:'King Davy Royal March',unlockLevel:21},
-  explorer:{src:'davy-costumes-sheet.png',sheet:24,label:'Renaissance Inventor Davy',short:'Renaissance Inventor',theme:'Renaissance Inventor\'s Clockwork Sketch',unlockLevel:24},
-  bard:{src:'davy-costumes-sheet.png',sheet:16,label:'Bard Davy',short:'Bard',theme:'Bard\'s Wandering Ballad',unlockLevel:27},
-  alchemist:{src:'davy-costumes-sheet.png',sheet:17,label:'Alchemist Davy',short:'Alchemist',theme:'Alchemist\'s Bubbling Waltz',unlockLevel:30},
-  cowboy:{src:'davy-costumes-sheet.png',sheet:26,label:'Cowboy Sheriff Davy',short:'Cowboy Sheriff',theme:'Cowboy Sheriff\'s Dusty Two-Step',unlockLevel:33},
-  druid:{src:'davy-costumes-sheet.png',sheet:15,label:'Druid Davy',short:'Druid',theme:'Druid\'s Forest Round',unlockLevel:36},
-  graywizard:{src:'davy-costumes-sheet.png',sheet:1,label:'Gray Wizard Davy',short:'Gray Wizard',theme:'Gray Wizard\'s Misty Processional',unlockLevel:39},
-  archer:{src:'davy-costumes-sheet.png',sheet:11,label:'Elven Archer Davy',short:'Elven Archer',theme:'Elven Archer\'s Leafwind Reel',unlockLevel:42},
-  blacksmith:{src:'davy-costumes-sheet.png',sheet:12,label:'Dwarven Blacksmith Davy',short:'Dwarven Blacksmith',theme:'Dwarven Blacksmith\'s Anvil March',unlockLevel:45},
-  engineer:{src:'davy-costumes-sheet.png',sheet:31,label:'Steampunk Engineer Davy',short:'Steampunk Engineer',theme:'Steampunk Engineer\'s Gearbox Groove',unlockLevel:48},
-  scholar:{src:'davy-costumes-sheet.png',sheet:29,label:'Astronomer Davy',short:'Astronomer',theme:'Astronomer\'s Star Chart Nocturne',unlockLevel:51},
-  trailblazer:{src:'davy-costumes-sheet.png',sheet:7,label:'Don Quixote Davy',short:'Don Quixote',theme:'Don Quixote\'s Windmill Charge',unlockLevel:54},
-  jester:{src:'davy-costumes-sheet.png',sheet:8,label:'Court Jester Davy',short:'Court Jester',theme:'Court Jester\'s Tumbling Jig',unlockLevel:57},
-  verdantwizard:{src:'davy-costumes-sheet.png',sheet:4,label:'Green Wizard Davy',short:'Green Wizard',theme:'Green Wizard\'s Verdant Spiral',unlockLevel:60},
-  musketeer:{src:'davy-costumes-sheet.png',sheet:28,label:'Musketeer Davy',short:'Musketeer',theme:'Musketeer\'s Feathered Flourish',unlockLevel:63},
-  viking:{src:'davy-costumes-sheet.png',sheet:21,label:'Viking Davy',short:'Viking',theme:'Viking\'s North Sea Row',unlockLevel:66},
-  roman:{src:'davy-costumes-sheet.png',sheet:22,label:'Roman Centurion Davy',short:'Roman Centurion',theme:'Roman Centurion\'s Legion Cadence',unlockLevel:69},
-  shadowknight:{src:'davy-costumes-sheet.png',sheet:9,label:'Black Knight Davy',short:'Black Knight',theme:'Black Knight\'s Iron Oath',unlockLevel:72},
-  paladin:{src:'davy-costumes-sheet.png',sheet:10,label:'Paladin Davy',short:'Paladin',theme:'Paladin\'s Dawn Aegis',unlockLevel:75},
-  azurewizard:{src:'davy-costumes-sheet.png',sheet:2,label:'Blue Wizard Davy',short:'Blue Wizard',theme:'Blue Wizard\'s Azure Current',unlockLevel:78},
-  buccaneer:{src:'davy-costumes-sheet.png',sheet:13,label:'Pirate Captain Davy',short:'Pirate Captain',theme:'Pirate Captain\'s Treasure Hornpipe',unlockLevel:81},
-  captain:{src:'davy-costumes-sheet.png',sheet:14,label:'Sea Captain Davy',short:'Sea Captain',theme:'Sea Captain\'s Harbor Bell Waltz',unlockLevel:84},
-  hermit:{src:'davy-costumes-sheet.png',sheet:6,label:'Old Wise Man Davy',short:'Old Wise Man',theme:'Old Wise Man\'s Lantern Path',unlockLevel:87},
-  warlock:{src:'davy-costumes-sheet.png',sheet:18,label:'Necromancer Davy',short:'Necromancer',theme:'Necromancer\'s Velvet Crypt',unlockLevel:90},
-  witchhunter:{src:'davy-costumes-sheet.png',sheet:27,label:'Plague Doctor (Cute) Davy',short:'Plague Doctor',theme:'Plague Doctor\'s Herbal Round',unlockLevel:93},
-  firemage:{src:'davy-costumes-sheet.png',sheet:3,label:'Red Wizard Davy',short:'Red Wizard',theme:'Red Wizard\'s Ember Ascendant',unlockLevel:96},
-  astronaut:{src:'davy-costumes-sheet.png',sheet:30,label:'Astronaut Davy',short:'Astronaut',theme:'Astronaut\'s Orbital Lullaby',unlockLevel:99},
-  highking:{src:'davy-costumes-sheet.png',sheet:0,label:'Wise Middle Age King Davy',short:'Wise Middle Age King',theme:'Wise Middle Age King\'s Council Hymn',unlockLevel:102},
-  dragontamer:{src:'davy-costumes-sheet.png',sheet:19,label:'Dragon Tamer Davy',short:'Dragon Tamer',theme:'Dragon Tamer\'s Skybond Call',unlockLevel:105},
-  detective:{src:'davy-costumes-sheet.png',sheet:25,label:'Sherlock Detective Davy',short:'Sherlock Detective',theme:'Sherlock Detective\'s Magnifying Minuet',unlockLevel:108},
-  samurai:{src:'davy-costumes-sheet.png',sheet:20,label:'Samurai Davy',short:'Samurai',theme:'Samurai\'s Cherry Blossom Stance',unlockLevel:111},
-  pharaoh:{src:'davy-costumes-sheet.png',sheet:23,label:'Egyptian Pharaoh Davy',short:'Egyptian Pharaoh',theme:'Egyptian Pharaoh\'s Golden Nile Procession',unlockLevel:114},
-  whitewizard:{src:'davy-costumes-sheet.png',sheet:5,label:'White Wizard Davy',short:'White Wizard',theme:'White Wizard\'s First Light',unlockLevel:117},
-  fizzman:{src:'fizzman_davy.png',label:'Finnegan Fizzman Davy',short:'Fizzman',theme:'Fizzman Bubble Pop',unlockMode:'fizz-clear',unlockDesc:'Beat all 9 levels of Soda Alchemy'},
-  cosmos:{src:'cosmos_davy.png',label:'Dr. Cosmos Davy',short:'Dr. Cosmos',theme:'Dr. Cosmos Star Waltz',unlockMode:'fizz-shop',shopPrice:2500,unlockDesc:'Beat Soda Alchemy, then buy in Coin Shop (2,500 coins)'}
+  baby:{src:'assets/davy/baby_davy.png',label:'Baby Davy',short:'Baby',theme:'Baby Davy Lullaby',unlockLevel:0,stage:'Levels 0 to 2'},
+  page:{src:'assets/davy/page_davy.png',label:'Page Davy',short:'Page',theme:'Page Davy Trail Tune',unlockLevel:3,stage:'Levels 3 to 5'},
+  squire:{src:'assets/davy/squire_davy.png',label:'Squire Davy',short:'Squire',theme:'Squire Davy Training March',unlockLevel:6,stage:'Levels 6 to 8'},
+  knight:{src:'assets/davy/star_knight_header.png',label:'Star Knight Davy',short:'Star Knight',theme:'Star Knight Fanfare',unlockLevel:9,stage:'Level 9'},
+  mega:{src:'assets/davy/mega_knight_davy.png',label:'Mega Knight Davy',short:'Mega Knight',theme:'Mega Knight Anthem',unlockLevel:12},
+  music:{src:'assets/davy/music_davy.png',label:'Cool Guy Music Davy',short:'Music',theme:'Cool Guy Music Groove',unlockLevel:15},
+  pirate:{src:'assets/davy/pirate_davy.png',label:'Pirate Davy',short:'Pirate',theme:'Pirate Davy Shanty',unlockLevel:18},
+  king:{src:'assets/davy/king_davy.png',label:'King Davy',short:'King',theme:'King Davy Royal March',unlockLevel:21},
+  explorer:{src:'assets/davy/davy-costumes-sheet.png',sheet:24,label:'Renaissance Inventor Davy',short:'Renaissance Inventor',theme:'Renaissance Inventor\'s Clockwork Sketch',unlockLevel:24},
+  bard:{src:'assets/davy/davy-costumes-sheet.png',sheet:16,label:'Bard Davy',short:'Bard',theme:'Bard\'s Wandering Ballad',unlockLevel:27},
+  alchemist:{src:'assets/davy/davy-costumes-sheet.png',sheet:17,label:'Alchemist Davy',short:'Alchemist',theme:'Alchemist\'s Bubbling Waltz',unlockLevel:30},
+  cowboy:{src:'assets/davy/davy-costumes-sheet.png',sheet:26,label:'Cowboy Sheriff Davy',short:'Cowboy Sheriff',theme:'Cowboy Sheriff\'s Dusty Two-Step',unlockLevel:33},
+  druid:{src:'assets/davy/davy-costumes-sheet.png',sheet:15,label:'Druid Davy',short:'Druid',theme:'Druid\'s Forest Round',unlockLevel:36},
+  graywizard:{src:'assets/davy/davy-costumes-sheet.png',sheet:1,label:'Gray Wizard Davy',short:'Gray Wizard',theme:'Gray Wizard\'s Misty Processional',unlockLevel:39},
+  archer:{src:'assets/davy/davy-costumes-sheet.png',sheet:11,label:'Elven Archer Davy',short:'Elven Archer',theme:'Elven Archer\'s Leafwind Reel',unlockLevel:42},
+  blacksmith:{src:'assets/davy/davy-costumes-sheet.png',sheet:12,label:'Dwarven Blacksmith Davy',short:'Dwarven Blacksmith',theme:'Dwarven Blacksmith\'s Anvil March',unlockLevel:45},
+  engineer:{src:'assets/davy/davy-costumes-sheet.png',sheet:31,label:'Steampunk Engineer Davy',short:'Steampunk Engineer',theme:'Steampunk Engineer\'s Gearbox Groove',unlockLevel:48},
+  scholar:{src:'assets/davy/davy-costumes-sheet.png',sheet:29,label:'Astronomer Davy',short:'Astronomer',theme:'Astronomer\'s Star Chart Nocturne',unlockLevel:51},
+  trailblazer:{src:'assets/davy/davy-costumes-sheet.png',sheet:7,label:'Don Quixote Davy',short:'Don Quixote',theme:'Don Quixote\'s Windmill Charge',unlockLevel:54},
+  jester:{src:'assets/davy/davy-costumes-sheet.png',sheet:8,label:'Court Jester Davy',short:'Court Jester',theme:'Court Jester\'s Tumbling Jig',unlockLevel:57},
+  verdantwizard:{src:'assets/davy/davy-costumes-sheet.png',sheet:4,label:'Green Wizard Davy',short:'Green Wizard',theme:'Green Wizard\'s Verdant Spiral',unlockLevel:60},
+  musketeer:{src:'assets/davy/davy-costumes-sheet.png',sheet:28,label:'Musketeer Davy',short:'Musketeer',theme:'Musketeer\'s Feathered Flourish',unlockLevel:63},
+  viking:{src:'assets/davy/davy-costumes-sheet.png',sheet:21,label:'Viking Davy',short:'Viking',theme:'Viking\'s North Sea Row',unlockLevel:66},
+  roman:{src:'assets/davy/davy-costumes-sheet.png',sheet:22,label:'Roman Centurion Davy',short:'Roman Centurion',theme:'Roman Centurion\'s Legion Cadence',unlockLevel:69},
+  shadowknight:{src:'assets/davy/davy-costumes-sheet.png',sheet:9,label:'Black Knight Davy',short:'Black Knight',theme:'Black Knight\'s Iron Oath',unlockLevel:72},
+  paladin:{src:'assets/davy/davy-costumes-sheet.png',sheet:10,label:'Paladin Davy',short:'Paladin',theme:'Paladin\'s Dawn Aegis',unlockLevel:75},
+  azurewizard:{src:'assets/davy/davy-costumes-sheet.png',sheet:2,label:'Blue Wizard Davy',short:'Blue Wizard',theme:'Blue Wizard\'s Azure Current',unlockLevel:78},
+  buccaneer:{src:'assets/davy/davy-costumes-sheet.png',sheet:13,label:'Pirate Captain Davy',short:'Pirate Captain',theme:'Pirate Captain\'s Treasure Hornpipe',unlockLevel:81},
+  captain:{src:'assets/davy/davy-costumes-sheet.png',sheet:14,label:'Sea Captain Davy',short:'Sea Captain',theme:'Sea Captain\'s Harbor Bell Waltz',unlockLevel:84},
+  hermit:{src:'assets/davy/davy-costumes-sheet.png',sheet:6,label:'Old Wise Man Davy',short:'Old Wise Man',theme:'Old Wise Man\'s Lantern Path',unlockLevel:87},
+  warlock:{src:'assets/davy/davy-costumes-sheet.png',sheet:18,label:'Necromancer Davy',short:'Necromancer',theme:'Necromancer\'s Velvet Crypt',unlockLevel:90},
+  witchhunter:{src:'assets/davy/davy-costumes-sheet.png',sheet:27,label:'Plague Doctor (Cute) Davy',short:'Plague Doctor',theme:'Plague Doctor\'s Herbal Round',unlockLevel:93},
+  firemage:{src:'assets/davy/davy-costumes-sheet.png',sheet:3,label:'Red Wizard Davy',short:'Red Wizard',theme:'Red Wizard\'s Ember Ascendant',unlockLevel:96},
+  astronaut:{src:'assets/davy/davy-costumes-sheet.png',sheet:30,label:'Astronaut Davy',short:'Astronaut',theme:'Astronaut\'s Orbital Lullaby',unlockLevel:99},
+  highking:{src:'assets/davy/davy-costumes-sheet.png',sheet:0,label:'Wise Middle Age King Davy',short:'Wise Middle Age King',theme:'Wise Middle Age King\'s Council Hymn',unlockLevel:102},
+  dragontamer:{src:'assets/davy/davy-costumes-sheet.png',sheet:19,label:'Dragon Tamer Davy',short:'Dragon Tamer',theme:'Dragon Tamer\'s Skybond Call',unlockLevel:105},
+  detective:{src:'assets/davy/davy-costumes-sheet.png',sheet:25,label:'Sherlock Detective Davy',short:'Sherlock Detective',theme:'Sherlock Detective\'s Magnifying Minuet',unlockLevel:108},
+  samurai:{src:'assets/davy/davy-costumes-sheet.png',sheet:20,label:'Samurai Davy',short:'Samurai',theme:'Samurai\'s Cherry Blossom Stance',unlockLevel:111},
+  pharaoh:{src:'assets/davy/davy-costumes-sheet.png',sheet:23,label:'Egyptian Pharaoh Davy',short:'Egyptian Pharaoh',theme:'Egyptian Pharaoh\'s Golden Nile Procession',unlockLevel:114},
+  whitewizard:{src:'assets/davy/davy-costumes-sheet.png',sheet:5,label:'White Wizard Davy',short:'White Wizard',theme:'White Wizard\'s First Light',unlockLevel:117},
+  fizzman:{src:'assets/davy/fizzman_davy.png',label:'Finnegan Fizzman Davy',short:'Fizzman',theme:'Fizzman Bubble Pop',unlockMode:'fizz-clear',unlockDesc:'Beat all 9 levels of Soda Alchemy'},
+  cosmos:{src:'assets/davy/cosmos_davy.png',label:'Dr. Cosmos Davy',short:'Dr. Cosmos',theme:'Dr. Cosmos Star Waltz',unlockMode:'fizz-shop',shopPrice:2500,unlockDesc:'Beat Soda Alchemy, then buy in Coin Shop (2,500 coins)'}
 };
 /* Theme songs are tiny original WebAudio melodies, no audio files.
    notes/bass are [frequencyHz, startBeat, lengthBeats]; beat is
@@ -2012,7 +2012,7 @@ function davyDropFinalists(stacks){
   return [];
 }
 /* ---- Davy Battle: underwater sea-creature duels for Next Choices ----
-   Uses battle-creatures-sprites.png (10x10 grid = 100 sea creature
+   Uses assets/battle/battle-creatures-sprites.png (10x10 grid = 100 sea creature
    sprites cycling across 20 species) for both challengers and cheering
    underwater spectators. Yes = Davy wins & adds to Next Choices;
    Maybe = tie clash; No = challenger hits Davy & downweights item. */
@@ -4916,7 +4916,7 @@ function onboardingDavyHtml(now,animate){
     try{if(animate&&typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)animate=false}catch(e){}
   }
   if(!animate){
-    return '<figure class="onboarding-davy is-static"><span class="onboarding-davy-stage"><img src="baby_davy.png" alt="Baby Davy"></span>'
+    return '<figure class="onboarding-davy is-static"><span class="onboarding-davy-stage"><img src="assets/davy/baby_davy.png" alt="Baby Davy"></span>'
       +'<figcaption><span>Level 0<br>Baby</span></figcaption></figure>';
   }
   var cycle=ONBOARDING_DAVY_ORDER.length*ONBOARDING_DAVY_SLOT;
@@ -7883,6 +7883,7 @@ function selectAllHtml(u,dim){
    an entry, so progress counts seasons exactly as before. */
 var closedSeriesGroups={};
 function entryGroup(e){
+  if(e.group===false)return '';
   if(e.group)return e.group;
   var m=/^(.+?)\s+Season\s+\d+(?:\s*\(\d{4}\))?$/.exec(e.title||'');
   return m?m[1]:'';
