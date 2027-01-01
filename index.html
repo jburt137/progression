@@ -428,9 +428,9 @@ details.profile-subtile[open]>summary .secchev{transform:rotate(90deg)}
 .free-play-main h3{margin:0 0 4px}
 .free-play-main p{margin:4px 0}
 .fp-balance{font-weight:800;display:inline-flex;align-items:center;gap:.4em;white-space:nowrap}
-.fp-coin{position:relative;flex:none;width:1.9em;height:1.9em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle,transparent 60%,rgba(146,84,12,.7) 62%,rgba(255,238,175,.95) 64%,transparent 66%),radial-gradient(circle at 35% 28%,#ffedb0 0,#f8cd5f 34%,#eda83a 58%,#cd7f32 82%,#9a621f 100%);border:1px solid #8c5a1e;box-shadow:inset 0 0 0 2px rgba(255,242,195,.9),inset 0 0 0 3px rgba(166,102,24,.45),inset -3px -4px 6px rgba(120,65,5,.4),inset 3px 4px 6px rgba(255,255,225,.55),0 2px 5px rgba(0,0,0,.4);color:#7d4a08;line-height:1;overflow:hidden}
-.fp-coin::before{content:'\2605';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.3em;color:#f8cd5f;-webkit-text-stroke:1px rgba(166,102,24,.6);text-shadow:0 1px 0 rgba(255,246,200,.95),1px 2px 2px rgba(140,80,10,.65),-1px -1px 1px rgba(255,246,200,.8)}
-.fp-coin::after{content:'P';position:relative;font-weight:900;font-size:.82em;color:rgba(122,72,10,.38);text-shadow:1px 1px 0 rgba(255,240,190,.55)}
+.fp-coin{position:relative;flex:none;width:1.9em;height:1.9em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;isolation:isolate;background:conic-gradient(from 210deg,#fff0b3 0deg,#ffd970 55deg,#f2b93e 120deg,#d18a26 180deg,#a96a17 225deg,#d99a2e 290deg,#ffdf7e 335deg,#fff0b3 360deg);border:2px solid #96620f;box-shadow:inset 2px 3px 3px rgba(255,250,220,.85),inset -3px -4px 4px rgba(122,74,0,.5),0 3px 0 #8a5a12,0 5px 8px rgba(74,44,0,.35);line-height:1;overflow:hidden}
+.fp-coin::before{content:'';position:absolute;inset:12%;z-index:-1;border-radius:50%;background:radial-gradient(circle at 36% 28%,#ffefa8 0 30%,#ffd35c 62%,#f0aa2e 100%);box-shadow:0 0 0 2px rgba(150,98,15,.65),inset 0 3px 4px rgba(146,90,8,.55),inset 0 -3px 3px rgba(255,246,200,.95)}
+.fp-coin::after{content:'P';position:relative;font-weight:900;font-size:.82em;color:#9c6410;text-shadow:0 2px 0 rgba(255,241,186,.95),0 -1px 0 rgba(122,74,0,.45)}
 p.fp-balance{display:flex;margin:6px 0}
 .fp-balance-head{margin-left:auto;font-size:.92rem}
 .fp-play-bubble{width:40px;height:40px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 28%,#ffe0f1 0,#ff9ecf 28%,#ff4fa3 62%,#e91e7f 100%);border:none;outline:none;box-shadow:inset 0 -6px 12px rgba(140,0,70,.35),inset 6px 8px 14px rgba(255,255,255,.55);color:#fff}.fp-play-bubble .ms{font-size:24px;filter:drop-shadow(0 1px 2px rgba(140,0,70,.45))}.fp-play-bubble:hover{filter:brightness(1.07)}.fp-play-bubble:active{transform:scale(.96)}
@@ -1305,7 +1305,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="onboarding-tile" hidden></div>
 
   <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Soda Alchemy game">
-    <div class="free-play-bar"><strong>Soda Alchemy</strong><span class="fp-balance" role="img" aria-label="FP coins: 0"><span class="fp-coin" aria-hidden="true"></span><span id="fp-balance-overlay" aria-hidden="true">0</span></span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener" aria-label="Open game in new tab"><span class="ms" aria-hidden="true">open_in_new</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span></button></div>
+    <div class="free-play-bar"><strong>Soda Alchemy</strong><span class="fp-balance" role="img" aria-label="Progress Coins: 0"><span class="fp-coin" aria-hidden="true"></span><span id="fp-balance-overlay" aria-hidden="true">0</span></span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener" aria-label="Open game in new tab"><span class="ms" aria-hidden="true">open_in_new</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span></button></div>
     <p class="fp-frame-fallback" id="fp-frame-fallback" hidden>Game did not load here. <a href="free-play/fizz-academy/index.html" target="_blank" rel="noopener">Open the game in a new tab</a> to play.</p>
     <iframe id="free-play-frame" title="Soda Alchemy" allow="autoplay"></iframe>
   </div>
@@ -1631,7 +1631,7 @@ var DAVY_VERSIONS={
   pharaoh:{src:'davy-costumes-sheet.png',sheet:23,label:'Egyptian Pharaoh Davy',short:'Egyptian Pharaoh',theme:'Egyptian Pharaoh\'s Golden Nile Procession',unlockLevel:114},
   whitewizard:{src:'davy-costumes-sheet.png',sheet:5,label:'White Wizard Davy',short:'White Wizard',theme:'White Wizard\'s First Light',unlockLevel:117},
   fizzman:{src:'fizzman_davy.png',label:'Finnegan Fizzman Davy',short:'Fizzman',theme:'Fizzman Bubble Pop',unlockMode:'fizz-clear',unlockDesc:'Beat all 9 levels of Soda Alchemy'},
-  cosmos:{src:'cosmos_davy.png',label:'Dr. Cosmos Davy',short:'Dr. Cosmos',theme:'Dr. Cosmos Star Waltz',unlockMode:'fizz-shop',shopPrice:2500,unlockDesc:'Beat Soda Alchemy, then buy in Coin Shop (2,500 coins)'}
+  cosmos:{src:'cosmos_davy.png',label:'Dr. Cosmos Davy',short:'Dr. Cosmos',theme:'Dr. Cosmos Star Waltz',unlockMode:'fizz-shop',shopPrice:2500,unlockDesc:'Beat Soda Alchemy, then buy in Progress Coin Shop (2,500 coins)'}
 };
 /* Theme songs are tiny original WebAudio melodies, no audio files.
    notes/bass are [frequencyHz, startBeat, lengthBeats]; beat is
@@ -1760,8 +1760,8 @@ function davyCostumeButtonsHtml(level,full){
       unlockedPrefix='Soda Alchemy';
     }else if(v.unlockMode==='fizz-shop'){
       var pStr=(Number(v.shopPrice)||2500).toLocaleString();
-      lockText=(pr&&pr.fizzAcademyCleared)?('Coin Shop ('+pStr+')'):'Beat Soda Alchemy \u2192 Shop';
-      unlockedPrefix='Coin Shop';
+      lockText=(pr&&pr.fizzAcademyCleared)?('Progress Coin Shop ('+pStr+')'):'Beat Soda Alchemy \u2192 Shop';
+      unlockedPrefix='Progress Coin Shop';
     }else{
       lockText='Unlocks Level '+v.unlockLevel;
       unlockedPrefix='Level '+v.unlockLevel;
@@ -2603,7 +2603,7 @@ function battleTeamHtml(team){
     +'<div class="davy-team-grid">'+cards+'</div></div>';
 }
 
-/* ---- Games & Scores FP coins ----
+/* ---- Games & Scores Progress Coins ----
    Balance + earned log live in prefs (private-synced, per account).
    Coins are for games only; they never change progress or XP. */
 var FP_DAILY_CAP=300;
@@ -2667,7 +2667,7 @@ function fpAwardGameUi(game,base,eventId){
   var res=fpAwardGame(prefs,game,base,eventId);if(!res)return null;
   if(res.awarded>0||res.capped){savePrefs();if(window.pushPrivate)pushPrivate();renderFreePlay()}
   var toast=document.getElementById('fp-toast');
-  if(toast)toast.textContent=res.cooldown?'Coins cooling down for this game. Balance: '+res.balance.toLocaleString():res.awarded>0?('+'+res.awarded+' FP! Balance: '+res.balance.toLocaleString()+(res.newTitles.length?' New title: '+res.newTitles.join(', ')+'!':'')):'Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString();
+  if(toast)toast.textContent=res.cooldown?'Coins cooling down for this game. Balance: '+res.balance.toLocaleString():res.awarded>0?('+'+res.awarded+' Progress Coins! Balance: '+res.balance.toLocaleString()+(res.newTitles.length?' New title: '+res.newTitles.join(', ')+'!':'')):'Daily Progress Coin cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString();
   return res;
 }
 function fpAbsorbBattle3dCoins(){
@@ -2729,10 +2729,10 @@ function fpCoinIconHtml(){
   return '<span class="fp-coin" aria-hidden="true"></span>';
 }
 function fpBalanceHtml(p,cls){
-  var n=fpCoinsBalance(p).toLocaleString();return '<span class="fp-balance'+(cls?' '+cls:'')+'" role="img" aria-label="FP coins: '+n+'">'+fpCoinIconHtml()+'<span aria-hidden="true">'+n+'</span></span>';
+  var n=fpCoinsBalance(p).toLocaleString();return '<span class="fp-balance'+(cls?' '+cls:'')+'" role="img" aria-label="Progress Coins: '+n+'">'+fpCoinIconHtml()+'<span aria-hidden="true">'+n+'</span></span>';
 }
 function fpCoinsHtml(p){
-  var n=fpCoinsBalance(p).toLocaleString();return '<p class="fp-balance" role="img" aria-label="FP coins: '+n+'">'+fpCoinIconHtml()+'<span aria-hidden="true">'+n+'</span></p>';
+  var n=fpCoinsBalance(p).toLocaleString();return '<p class="fp-balance" role="img" aria-label="Progress Coins: '+n+'">'+fpCoinIconHtml()+'<span aria-hidden="true">'+n+'</span></p>';
 }
 
 /* Coin titles: auto-unlock by lifetime coins earned (balance + spent,
@@ -2807,7 +2807,7 @@ function coinShopHtml(p){p=shopNormalize(p||{});var bal=fpCoinsBalance(p);
  var coinTitles='<p class="muted">Lifetime coins: '+life.toLocaleString()+(nextT?' \u00b7 Next: '+nextT.label+' at '+nextT.coins.toLocaleString()+' ('+(nextT.coins-life).toLocaleString()+' to go)':' \u00b7 Top title reached')+'</p><ul class="shop-list">'+COIN_TITLES.map(function(x){var un=life>=x.coins;return '<li class="shop-row"><div class="shop-main"><h4>'+x.label+'</h4><p class="muted">'+(x.coins?x.coins.toLocaleString()+' lifetime coins':'Starting title')+'</p>'+(un?'<button class="btn" type="button" data-shop-equip-title="'+x.id+'"'+(p.equippedTitle===x.id?' disabled':'')+'>'+(p.equippedTitle===x.id?'Equipped':'Equip')+'</button>':'<button class="btn" type="button" disabled>Locked</button>')+'</div></li>'}).join('')+'</ul>';
  var prizes=Object.keys(SHOP_PRIZES).map(function(id){var it=SHOP_PRIZES[id],owned=p.shopPrizes.indexOf(id)>=0;return '<li class="shop-row">'+shopIconHtml(id)+'<div class="shop-main"><h4>'+it.label+'</h4><p class="muted">'+it.desc+'</p>'+btn('prize',id,it.price,owned)+'</div></li>'}).join('');
  function sec(icon,t,body,open){return '<details class="shop-section"'+(open?' open':'')+'><summary><span class="ms" aria-hidden="true">'+icon+'</span><span>'+t+'</span><span class="secchev" aria-hidden="true">chevron_right</span></summary>'+body+'</details>'}
- return '<details class="coin-shop" aria-label="Coin Shop"><summary><span class="ms" aria-hidden="true">storefront</span><strong>Coin Shop</strong> '+fpBalanceHtml(p)+'<span class="secchev" aria-hidden="true">chevron_right</span></summary><p class="muted">Entry items from 5 coins. Costumes early, boosts, level toys, titles.</p>'+sec('toys','Funny prize toys (level toys)','<ul class="shop-list">'+prizes+'</ul>',true)+sec('bolt','Game boosts','<ul class="shop-list">'+boosts+'</ul>')+sec('badge','Buy titles','<ul class="shop-list">'+titles+'</ul>')+sec('workspace_premium','Coin titles',coinTitles)+sec('checkroom','Davy costumes','<ul class="shop-list">'+costumes+'</ul>')+'<p class="fp-toast" id="shop-toast" role="status" aria-live="polite"></p></details>'}
+ return '<details class="coin-shop" aria-label="Progress Coin Shop"><summary><span class="ms" aria-hidden="true">storefront</span><strong>Progress Coin Shop</strong> '+fpBalanceHtml(p)+'<span class="secchev" aria-hidden="true">chevron_right</span></summary><p class="muted">Entry items from 5 coins. Costumes early, boosts, level toys, titles.</p>'+sec('toys','Funny prize toys (level toys)','<ul class="shop-list">'+prizes+'</ul>',true)+sec('bolt','Game boosts','<ul class="shop-list">'+boosts+'</ul>')+sec('badge','Buy titles','<ul class="shop-list">'+titles+'</ul>')+sec('workspace_premium','Coin titles',coinTitles)+sec('checkroom','Davy costumes','<ul class="shop-list">'+costumes+'</ul>')+'<p class="fp-toast" id="shop-toast" role="status" aria-live="polite"></p></details>'}
 
 function playerInventoryHtml(p){p=shopNormalize(p||{});
  var costumes=p.shopOwnedCostumes.filter(function(id){return typeof DAVY_VERSIONS!=='undefined'&&DAVY_VERSIONS[id]}).map(function(id){return '<li class="shop-row subitem inventory-subitem"><div class="shop-main"><h4>'+String(DAVY_VERSIONS[id].label)+'</h4><p class="muted">Costume</p><button class="btn" type="button" data-shop-wear="'+id+'">Wear</button></div></li>'}).join('')||'<p class="muted">No bought costumes yet. Level costumes still unlock free.</p>';
@@ -5529,7 +5529,7 @@ function fpAwardWinUi(d){
   if(typeof renderProfileCard==='function')renderProfileCard();
   renderFreePlay();
   var toast=document.getElementById('fp-toast');
-  if(toast)toast.textContent=(res.awarded>0?('+'+res.awarded+' FP! Balance: '+res.balance.toLocaleString()+(res.newTitles&&res.newTitles.length?' New title: '+res.newTitles.join(', ')+'!':'')+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString()))+(res.unlockedFizzman?' Finnegan Fizzman Davy unlocked! Dr. Cosmos Davy is now in the Coin Shop!':'');
+  if(toast)toast.textContent=(res.awarded>0?('+'+res.awarded+' Progress Coins! Balance: '+res.balance.toLocaleString()+(res.newTitles&&res.newTitles.length?' New title: '+res.newTitles.join(', ')+'!':'')+(res.capped?' (daily cap reached)':'')):('Daily Progress Coin cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString()))+(res.unlockedFizzman?' Finnegan Fizzman Davy unlocked! Dr. Cosmos Davy is now in the Progress Coin Shop!':'');
   return res;
 }
 function fpSpendUi(d){
@@ -5565,7 +5565,7 @@ function fpDrainPendingWins(){
 function renderFreePlay(){
   if(typeof document==='undefined'||!document.getElementById)return;
   var bal=fpCoinsBalance(typeof prefs!=='undefined'?prefs:null).toLocaleString();
-  ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=bal;if(el.parentNode&&el.parentNode.setAttribute)el.parentNode.setAttribute('aria-label','FP coins: '+bal)}});
+  ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=bal;if(el.parentNode&&el.parentNode.setAttribute)el.parentNode.setAttribute('aria-label','Progress Coins: '+bal)}});
 }
 var freePlayLoadTimer=null;
 function freePlayEnsureFrame(ov){
@@ -5623,7 +5623,7 @@ function freePlayClose(){
 if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('click',function(ev){
     var t=ev.target;if(!t||!t.closest)return;
-    var buyBtn=t.closest('[data-shop-buy]');if(buyBtn){var parts=buyBtn.getAttribute('data-shop-buy').split(':'),kind=parts[0],id=parts[1],it=shopItem(kind,id);if(!it)return;shopReadBoosts(prefs);if(fpCoinsBalance(prefs)<it.price){var st=document.getElementById('shop-toast');if(st)st.textContent='Not enough coins.';return}confirmDanger('Buy '+it.label+'?','Spend '+it.price+' FP coins? Balance after: '+(fpCoinsBalance(prefs)-it.price)+'.','Buy',function(){var r=shopBuy(prefs,kind,id);if(r.ok){shopWriteBoosts(prefs);savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard()}var st2=document.getElementById('shop-toast');if(st2)st2.textContent=r.ok?('Bought '+r.label+'. Balance: '+r.balance):'Not enough coins.'});return}
+    var buyBtn=t.closest('[data-shop-buy]');if(buyBtn){var parts=buyBtn.getAttribute('data-shop-buy').split(':'),kind=parts[0],id=parts[1],it=shopItem(kind,id);if(!it)return;shopReadBoosts(prefs);if(fpCoinsBalance(prefs)<it.price){var st=document.getElementById('shop-toast');if(st)st.textContent='Not enough coins.';return}confirmDanger('Buy '+it.label+'?','Spend '+it.price+' Progress Coins? Balance after: '+(fpCoinsBalance(prefs)-it.price)+'.','Buy',function(){var r=shopBuy(prefs,kind,id);if(r.ok){shopWriteBoosts(prefs);savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard()}var st2=document.getElementById('shop-toast');if(st2)st2.textContent=r.ok?('Bought '+r.label+'. Balance: '+r.balance):'Not enough coins.'});return}
     var eq=t.closest('[data-shop-equip-title]');if(eq){var _tid=eq.getAttribute('data-shop-equip-title');if(!titleUnlocked(prefs,_tid))return;prefs.equippedTitle=_tid;savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard();return}
     var toyBtn=t.closest('[data-toy-play]');if(toyBtn){playToyAnimation(toyBtn.getAttribute('data-toy-play'));return}
     var wear=t.closest('[data-shop-wear]');if(wear){prefs.mascotVersion=wear.getAttribute('data-shop-wear');savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard();return}
