@@ -727,9 +727,9 @@
   .sort-reset{margin-top:10px; border:2px solid var(--line); background:transparent;
     color:var(--teal-d); border-radius:999px; padding:5px 13px; font-weight:800; font-size:.84rem}
   /* Easy-mode recipe slots: icon only, letter only, or both */
-  .seq-slots.icon-only .slot-icon{font-size:1.55rem; font-size:39cqw; width:70%; height:auto}
-  .seq-slots.many.icon-only .slot-icon{font-size:1.32rem; font-size:39cqw; width:70%; height:auto}
-  .seq-slots.xmany.icon-only .slot-icon{font-size:1.15rem; font-size:39cqw; width:70%; height:auto}
+  .seq-slots.icon-only .slot-icon{font-size:2rem; font-size:52cqw; width:86%; height:auto}
+  .seq-slots.many.icon-only .slot-icon{font-size:1.7rem; font-size:52cqw; width:86%; height:auto}
+  .seq-slots.xmany.icon-only .slot-icon{font-size:1.5rem; font-size:52cqw; width:86%; height:auto}
   .seq-slots.letter-only .slot-sub{font-size:.92rem}
   .seq-slots.many.letter-only .slot-sub{font-size:.82rem}
   .seq-slots.xmany.letter-only .slot-sub{font-size:.72rem}
@@ -767,13 +767,20 @@
   /* icons sit DIRECTLY in the slot disc - no badge, no blue ring
      of their own (Jared: dont put blue icons around fruit in
      recipe bar; this removes the v36 dark badge + thin blue
-     outline). The only ring on a slot is the tap segment rim. */
-  .slot-icon{font-size:1.3rem; font-size:33cqw; line-height:1; width:60%; height:auto; aspect-ratio:1; flex:none;
+     outline). The only ring on a slot is the tap segment rim.
+     Icons run BIG in the disc (Jared: flavor icons can be bigger
+     on recipe bar): about 44% of the slot across in icon+letter
+     mode, 52% in icon-only mode, stepped down a little as the
+     recipe grows (many/xmany) and on small screens, so the glyph
+     plus its letter still fit the circle with clear air before
+     the disc edge - the segment ring is outset beyond the disc,
+     so it can never touch the icon at any of these sizes. */
+  .slot-icon{font-size:1.65rem; font-size:44cqw; line-height:1; width:74%; height:auto; aspect-ratio:1; flex:none;
     display:grid; place-items:center}
   .slot-sub{font-size:.66rem; line-height:1.05; font-weight:800}
-  .seq-slots.many .slot-icon{font-size:1.12rem; font-size:30cqw; width:56%; height:auto}
+  .seq-slots.many .slot-icon{font-size:1.45rem; font-size:40cqw; width:70%; height:auto}
   .seq-slots.many .slot-sub{font-size:.6rem}
-  .seq-slots.xmany .slot-icon{font-size:.98rem; font-size:28cqw; width:54%; height:auto}
+  .seq-slots.xmany .slot-icon{font-size:1.28rem; font-size:37cqw; width:68%; height:auto}
   .seq-slots.xmany .slot-sub{font-size:.54rem}
   /* required taps are the rim itself: one arc segment per tap
      (2 segments = tap twice, 3 = thick pour), built by tapRing()
@@ -1013,8 +1020,8 @@
     .ingredient .ing-icon.ringed::before{inset:-3px}
     .ingredient .ing-name{font-size:.51rem}
     .ingredient .ing-name.long-name{font-size:.48rem}
-    .seq-slots.many .slot-icon{font-size:1rem; font-size:30cqw; width:56%; height:auto}
-    .seq-slots.xmany .slot-icon{font-size:.88rem; font-size:28cqw; width:54%; height:auto}
+    .seq-slots.many .slot-icon{font-size:1.3rem; font-size:40cqw; width:70%; height:auto}
+    .seq-slots.xmany .slot-icon{font-size:1.15rem; font-size:37cqw; width:68%; height:auto}
     .battle-help{font-size:.82rem; margin-top:8px}
   }
 
@@ -1624,7 +1631,7 @@
   .recipe-head{gap:6px; align-items:center}
   .seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}
   .seq-slot{max-width:32px}
-  .slot-icon{width:60%; height:auto; font-size:1.02rem; font-size:33cqw}
+  .slot-icon{width:74%; height:auto; font-size:1.3rem; font-size:44cqw}
   .sort-btn{width:28px; height:28px; min-height:28px; padding:0; font-size:.95rem}
   .restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}
   .sort-menu{top:40px}
