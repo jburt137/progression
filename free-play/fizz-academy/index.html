@@ -354,8 +354,9 @@
   .dots span{width:11px;height:11px;border-radius:50%;border:2px solid var(--edge); background:transparent}
   .dots span.on{background:var(--magenta)}
   /* Fizzite crowd panel in the manga: a wide panel whose art is
-     the five fan cards' SVG art in a bouncing row, toned to the
-     manga's black-and-white screentone like every other panel */
+     the three human fans' SVG portrait art in a bouncing row,
+     toned to the manga's black-and-white screentone like every
+     other panel */
   .panel.fizzite-panel{grid-template-columns:1fr; min-height:0}
   .fz-crowd{
     position:relative; display:flex; justify-content:space-evenly; align-items:flex-end;
@@ -368,7 +369,7 @@
     background-image:radial-gradient(rgba(0,0,0,.28) 1px, transparent 1.5px);
     background-size:6px 6px; mix-blend-mode:multiply; opacity:.35;
   }
-  .fz-fan{margin:0; width:17%; max-width:110px; text-align:center; animation:fzCrowdBob 1.6s ease-in-out infinite}
+  .fz-fan{margin:0; width:26%; max-width:140px; text-align:center; animation:fzCrowdBob 1.6s ease-in-out infinite}
   .fz-fan:nth-child(2n){animation-delay:-.5s}
   .fz-fan:nth-child(3n){animation-delay:-1.05s}
   .fz-fan svg{width:100%; height:auto; display:block; filter:grayscale(1) contrast(1.12)}
@@ -552,6 +553,52 @@
     background:linear-gradient(transparent, rgba(10,6,30,.88) 55%);
   }
   @media (prefers-reduced-motion: reduce){ .fizzite-card.hop .fz-art svg{animation:none} }
+  /* Opening fan parade (Jared: "have their cards parade across
+     at the very start of the game"): a fixed band across the
+     upper-middle of the screen; the track slides the three full
+     fan cards in a row from off-screen right to off-screen left
+     in one pass (FAN_PARADE_MS), cards bobbing as they go, under
+     a "Meet your Fizzite fans!" banner. Reduced motion: the row
+     sits centered and fades in/out instead of sliding. The band
+     only covers its own strip; a tap on it dismisses early. */
+  .fan-parade{
+    position:fixed; left:0; right:0; top:17%; z-index:90; overflow:hidden;
+    padding:30px 0 12px; pointer-events:auto;
+  }
+  .fan-parade .parade-banner{
+    position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:2;
+    padding:5px 14px; white-space:nowrap;
+    font-family:"Baloo 2"; font-weight:800; font-size:1rem; letter-spacing:.04em; color:#171321;
+    background:rgba(255,252,240,.97); border:2.5px solid #171321; border-radius:999px;
+    box-shadow:2px 3px 0 rgba(10,6,30,.35);
+  }
+  .fan-parade-track{
+    display:flex; gap:20px; width:max-content; padding:0 10px;
+    animation:fanParadePass 7.6s linear forwards;
+  }
+  @keyframes fanParadePass{
+    0%{transform:translateX(100vw)}
+    100%{transform:translateX(-105%)}
+  }
+  .fan-parade.reduced .fan-parade-track{
+    margin:0 auto; animation:fanParadeFade 4.4s ease forwards;
+  }
+  @keyframes fanParadeFade{
+    0%{opacity:0} 12%{opacity:1} 82%{opacity:1} 100%{opacity:0}
+  }
+  .fizzite-card.parade-card{
+    position:relative; inset:auto; flex:none; width:148px; height:198px;
+    opacity:1; transform:none; border:3px solid #171321; border-radius:16px;
+    box-shadow:0 12px 24px rgba(0,0,0,.45); overflow:hidden;
+    animation:paradeBob .9s ease-in-out infinite;
+  }
+  .fizzite-card.parade-card:nth-child(2){animation-delay:-.3s}
+  .fizzite-card.parade-card:nth-child(3){animation-delay:-.6s}
+  .fizzite-card.parade-card .fz-art{padding-bottom:66px}
+  .fizzite-card.parade-card .fz-art svg{width:88%; height:88%}
+  @keyframes paradeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @media (prefers-reduced-motion: reduce){ .fizzite-card.parade-card{animation:none} }
+  @media(max-width:560px){ .fizzite-card.parade-card{width:118px; height:164px} }
   .face-cut .sweat{position:absolute; top:12%; width:9px; height:14px; border-radius:50% 50% 60% 60%/70% 70% 40% 40%;
     background:#9be8ff; border:1.5px solid #171321; opacity:0}
   .face-cut.finn .sweat{right:14%} .face-cut.cosmos .sweat{left:14%}
@@ -2706,7 +2753,7 @@ const LEVELS = [
     introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
-      { who: "fizzites", text: "GO FIZZMAN! BOO, COSMOS! The Fizzite fans are bouncing in the stands — Pip, Bloop, Zuzu, Glim and Sunny — half cheering for Finnegan, and half just hoping something explodes." },
+      { who: "fizzites", text: "GO FIZZMAN! BOO, COSMOS! The Fizzite fans are bouncing in the stands — Mimi, Ren and Hana — half cheering for Finnegan, and half just hoping something explodes." },
       { who: "fiz",    text: "COSMOS! Every pressure gauge is pinned in the red. What did you put in the core?!" },
       { who: "cosmos", text: "A modest refinement. Triple carbonation for the grand finale. Admittedly, I may have refined it three separate times." },
       { who: "fiz",    text: "You're about to turn the whole festival into a geyser! Hit the kill switch!" },
@@ -2916,14 +2963,14 @@ function renderStoryPanel() {
     (/\b[A-Z]{3,}\b/.test(line.text) || /\b(?:HA|NO|YA)(?:\s+(?:HA|NO|YA))+\b/.test(line.text));
   if (line.who === "fizzites") {
     /* Fizzite crowd panel (Jared: add them to the manga): a wide
-       panel whose art is the five fans' own SVG card art in a
-       bouncing crowd row - toned grayscale with screentone like
-       every other panel - over one shared cheer bubble. Unvoiced,
-       like their in-game chimes: the voice tail below routes it
-       to stopAllVoices, never to a clip. */
+       panel whose art is the three human fans' own SVG portrait
+       art in a bouncing crowd row - toned grayscale with
+       screentone like every other panel - over one shared cheer
+       bubble. Unvoiced, like their in-game chimes: the voice tail
+       below routes it to stopAllVoices, never to a clip. */
     panel.className = "panel wide fizzite-panel" + (flip ? " flip" : "");
     panel.innerHTML = `
-    <div class="fz-crowd" role="img" aria-label="The five Fizzite fans — Pip, Bloop, Zuzu, Glim and Sunny — bouncing and cheering in the stands">${FIZZITES.map(fz => `<figure class="fz-fan">${fizziteSvg(fz)}<figcaption>${fz.name}</figcaption></figure>`).join("")}</div>
+    <div class="fz-crowd" role="img" aria-label="The three Fizzite fans — Mimi, Ren and Hana — bouncing and cheering in the stands">${FIZZITES.map(fz => `<figure class="fz-fan">${fizziteSvg(fz)}<figcaption>${fz.name}</figcaption></figure>`).join("")}</div>
     <div class="panel-talk">
       <div class="bubble fiz shape-${story.idx % 3}"><span class="who-tag fiz">The Fizzite fans</span>${lettered}</div>
     </div>`;
@@ -5487,12 +5534,24 @@ const SPECTATOR_GAP_MIN_MS = 30000;
 const SPECTATOR_GAP_SPAN_MS = 20000;
 const SPECTATOR_CHIME_CHANCE = 0.85;
 const SPECTATOR_HOLD_MS = 3800;
+/* The Fizzite fans (redesign, Jared: "make them look like anime
+   humans only like 3 people, some female"): THREE original anime
+   HUMAN fans - Mimi and Hana (female), Ren (male) - drawn as SVG
+   bust portraits in the game's teen-anime look (bold ink outlines,
+   cel colors, big eyes). Each keeps a personality color from the
+   old soda-creature fans (cherry red, blue raspberry, orange),
+   which also drives the card's gradient backdrop. Soda-shop fan
+   flair: flavor-colored hair, a GO! sign, a foam finger, a pennant. */
 const FIZZITES = [
-  { name: "Pip",   body: "#ff5a76", hi: "#ffd3dc", deep: "#c21847", tuft: "leaf" },
-  { name: "Bloop", body: "#38b6ff", hi: "#cdefff", deep: "#0b6cb4", tuft: "bubble" },
-  { name: "Zuzu",  body: "#7ed957", hi: "#e4ffb8", deep: "#2e7d32", tuft: "swirl" },
-  { name: "Glim",  body: "#b388ff", hi: "#ecd9ff", deep: "#6a3ec9", tuft: "star" },
-  { name: "Sunny", body: "#ffb03a", hi: "#ffedc2", deep: "#e07b00", tuft: "leaf" },
+  { name: "Mimi", gender: "female", body: "#ff5a76", hi: "#ffd3dc", deep: "#c21847",
+    skin: "#ffd9c0", hair: "#ff5a76", hairDeep: "#d63a58", style: "twintails",
+    outfit: "#ff8fab", outfitDeep: "#e75480", prop: "sign" },
+  { name: "Ren", gender: "male", body: "#38b6ff", hi: "#cdefff", deep: "#0b6cb4",
+    skin: "#f6c491", hair: "#38b6ff", hairDeep: "#1a86d6", style: "spiky",
+    outfit: "#2f7fd0", outfitDeep: "#14507f", prop: "foam" },
+  { name: "Hana", gender: "female", body: "#ffb03a", hi: "#ffedc2", deep: "#e07b00",
+    skin: "#ffe3c8", hair: "#ffb03a", hairDeep: "#e07b00", style: "bob",
+    outfit: "#fff1cf", outfitDeep: "#ff9e4f", prop: "flag" },
 ];
 const FIZZITE_CHEERS = [
   "Go Fizzman!", "Fizzman! Fizzman!", "Go, Finn, go!",
@@ -5500,27 +5559,79 @@ const FIZZITE_CHEERS = [
 ];
 const FIZZITE_BOOS = [
   "Boo, Dr Cosmos!", "Booo, Cosmos!", "Boo! No fair, Cosmos!",
-  "Hisss, Cosmos!", "Boo, boo, Cosmos!",
+  "No way, Cosmos!", "Boo, boo, Cosmos!",
 ];
+/* Anime-human fan portrait: a bust in the game's teen-anime look -
+   bold #171321 ink, cel skin/hair in the fan's personality color,
+   tall anime eyes with colored irises, blush, open cheering smile,
+   and a soda-shop fan outfit + prop per character. Layer order:
+   back hair, torso, neck, ears, face, features, front hair, prop. */
 function fizziteSvg(fz) {
-  const tuft = fz.tuft === "leaf"
-    ? '<path d="M60 15 q13 -13 24 -5 q-3 13 -15 15 q-9 1 -9 -10z" fill="#3fae5a" stroke="#171321" stroke-width="2.5"/>'
-    : fz.tuft === "star"
-    ? '<path d="M60 1 l3.6 7.6 8.4 1 -6.1 5.8 1.6 8.3 -7.5 -4.2 -7.5 4.2 1.6 -8.3 -6.1 -5.8 8.4 -1z" fill="#ffe93d" stroke="#171321" stroke-width="2"/>'
-    : fz.tuft === "swirl"
-    ? '<path d="M50 17 q7 -13 18 -9 q11 4 5 13 q-5 7 -13 3 q7 -2 5 -7 q-2 -5 -9 -2 q-4 1 -6 2z" fill="#ffffff" opacity=".85"/>'
-    : '<circle cx="76" cy="11" r="7" fill="#ffffff" opacity=".8"/><circle cx="90" cy="19" r="4.5" fill="#ffffff" opacity=".6"/>';
+  const S = 'stroke="#171321" stroke-linejoin="round"';
+  const backHair = fz.style === "twintails"
+    ? '<path d="M36 26 C20 40 15 76 20 108 L38 104 C31 76 32 48 40 34 Z" fill="' + fz.hair + '" ' + S + ' stroke-width="3"/>'
+      + '<path d="M84 26 C100 40 105 76 100 108 L82 104 C89 76 88 48 80 34 Z" fill="' + fz.hair + '" ' + S + ' stroke-width="3"/>'
+    : fz.style === "bob"
+    ? '<path d="M60 4 C86 4 97 24 96 50 L97 92 C97 99 88 101 85 95 L83 58 L37 58 L35 95 C32 101 23 99 23 92 L24 50 C23 24 34 4 60 4 Z" fill="' + fz.hair + '" ' + S + ' stroke-width="3"/>'
+    : '';
+  const torso = '<path d="M13 118 C15 97 29 87 60 87 C91 87 105 97 107 118 Z" fill="' + fz.outfit + '" ' + S + ' stroke-width="3"/>'
+    + (fz.style === "twintails"
+      ? '<path d="M47 89 L60 103 L73 89 L69 118 L51 118 Z" fill="' + fz.hi + '"/>'
+        + '<path d="M55 97 L55 109 M65 97 L65 109" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>'
+        + '<path d="M41 112 L79 112" stroke="' + fz.outfitDeep + '" stroke-width="3" stroke-linecap="round" fill="none"/>'
+      : fz.style === "spiky"
+      ? '<path d="M47 88 L60 105 L73 88 L71 118 L49 118 Z" fill="#ffffff"/>'
+        + '<path d="M47 88 L60 105 L73 88" fill="none" stroke="' + fz.outfitDeep + '" stroke-width="2.5"/>'
+        + '<path d="M38 100 L38 118 M82 100 L82 118" stroke="' + fz.outfitDeep + '" stroke-width="2.5" opacity=".7"/>'
+      : '<path d="M48 89 L60 102 L72 89 L68 118 L52 118 Z" fill="' + fz.outfitDeep + '"/>'
+        + '<path d="M48 89 L60 102 L72 89" fill="none" stroke="' + fz.outfitDeep + '" stroke-width="2.5"/>'
+        + '<circle cx="44" cy="103" r="1.8" fill="#171321"/><circle cx="76" cy="103" r="1.8" fill="#171321"/>');
+  const eye = cx => '<ellipse cx="' + cx + '" cy="52" rx="6.4" ry="9" fill="#ffffff"/>'
+    + '<ellipse cx="' + cx + '" cy="53.5" rx="4.9" ry="7.4" fill="' + fz.deep + '"/>'
+    + '<ellipse cx="' + cx + '" cy="55" rx="2.5" ry="4.2" fill="#171321"/>'
+    + '<circle cx="' + (cx - 1.8) + '" cy="49.3" r="1.9" fill="#ffffff"/>'
+    + '<circle cx="' + (cx + 1.6) + '" cy="57.6" r="1.1" fill="#ffffff"/>'
+    + '<path d="M' + (cx - 7.6) + ' 47 Q' + cx + ' 39.2 ' + (cx + 7.6) + ' 47" fill="none" stroke="#171321" stroke-width="3.4" stroke-linecap="round"/>'
+    + '<path d="M' + (cx - 5) + ' 61.6 Q' + cx + ' 64 ' + (cx + 5) + ' 61.6" fill="none" stroke="#171321" stroke-width="1.4" opacity=".45"/>';
+  const face = '<rect x="53" y="70" width="14" height="18" rx="5" fill="' + fz.skin + '"/>'
+    + '<path d="M53 82 L67 82 L67 88 C63 90 57 90 53 88 Z" fill="#171321" opacity=".10"/>'
+    + '<circle cx="32.5" cy="54" r="5.5" fill="' + fz.skin + '" ' + S + ' stroke-width="2.5"/>'
+    + '<circle cx="87.5" cy="54" r="5.5" fill="' + fz.skin + '" ' + S + ' stroke-width="2.5"/>'
+    + '<path d="M60 14 C78 14 87 28 87 46 C87 64 76 80 60 84 C44 80 33 64 33 46 C33 28 42 14 60 14 Z" fill="' + fz.skin + '" ' + S + ' stroke-width="3"/>'
+    + '<path d="M40 38.5 Q47 35 54 38" fill="none" stroke="' + fz.hairDeep + '" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>'
+    + '<path d="M66 38 Q73 35 80 38.5" fill="none" stroke="' + fz.hairDeep + '" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>'
+    + eye(47) + eye(73)
+    + '<path d="M60.5 59 L59.2 63.4 Q60.4 64.6 61.8 63.8" fill="none" stroke="#171321" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>'
+    + '<ellipse cx="41" cy="63.5" rx="5.2" ry="3" fill="#ff8ac2" opacity=".55"/>'
+    + '<ellipse cx="79" cy="63.5" rx="5.2" ry="3" fill="#ff8ac2" opacity=".55"/>'
+    + '<path d="M53 68 Q60 79.5 67 68 Q60 71.6 53 68 Z" fill="#9c3548" ' + S + ' stroke-width="2"/>'
+    + '<path d="M56.8 72.8 Q60 75.8 63.2 72.8 Q60 74.2 56.8 72.8 Z" fill="#ff8fa3"/>';
+  const frontHair = fz.style === "twintails"
+    ? '<path d="M32 49 C30 22 43 9 60 9 C77 9 90 22 88 49 C82 34 74 27.5 66 28.5 C69.5 33 70.5 36 70.5 38.5 C63 30.5 50 30.5 42.5 37.5 C43.5 34.5 44.8 31.8 47 29 C39.5 31 34.5 37.5 32 49 Z" fill="' + fz.hair + '" ' + S + ' stroke-width="3"/>'
+      + '<circle cx="25" cy="35" r="5" fill="#e0234e" ' + S + ' stroke-width="2"/><circle cx="32.5" cy="28.5" r="4.2" fill="#ff5a76" ' + S + ' stroke-width="2"/>'
+      + '<path d="M30 25.5 Q34 17 41 15" fill="none" stroke="#3fae5a" stroke-width="2.4" stroke-linecap="round"/>'
+      + '<circle cx="95" cy="35" r="5" fill="#e0234e" ' + S + ' stroke-width="2"/><circle cx="87.5" cy="28.5" r="4.2" fill="#ff5a76" ' + S + ' stroke-width="2"/>'
+      + '<path d="M90 25.5 Q86 17 79 15" fill="none" stroke="#3fae5a" stroke-width="2.4" stroke-linecap="round"/>'
+    : fz.style === "spiky"
+    ? '<path d="M32 50 L34 25 L43 36 L47 14 L56 29 L62 10 L69 27 L78 13 L82 31 L90 21 L88 50 C80 34 71 29 60 29 C49 29 40 34 32 50 Z" fill="' + fz.hair + '" ' + S + ' stroke-width="3"/>'
+      + '<path d="M31 43 Q60 29.5 89 43 L89 50.5 Q60 36.5 31 50.5 Z" fill="' + fz.deep + '" ' + S + ' stroke-width="2.5"/>'
+      + '<path d="M88 45 L100 51 L94.5 58.5 L86.5 52 Z" fill="' + fz.deep + '" ' + S + ' stroke-width="2"/>'
+    : '<path d="M35 50 C33 24 44 10 60 10 C76 10 87 24 85 50 C78 34 68 29 60 29 C52 29 42 34 35 50 Z" fill="' + fz.hair + '" ' + S + ' stroke-width="3"/>'
+      + '<path d="M35.5 42 C33.5 57 33.5 70 36.5 83 L44.5 81 C41 66 40 53 42 42 Z" fill="' + fz.hair + '" ' + S + ' stroke-width="2.5"/>'
+      + '<path d="M84.5 42 C86.5 57 86.5 70 83.5 83 L75.5 81 C79 66 80 53 78 42 Z" fill="' + fz.hair + '" ' + S + ' stroke-width="2.5"/>'
+      + '<path d="M79 30 l1.7 3.6 4 .5 -2.9 2.8 .7 4 -3.5 -2 -3.5 2 .7 -4 -2.9 -2.8 4 -.5 z" fill="#ffe93d" ' + S + ' stroke-width="1.6"/>';
+  const prop = fz.prop === "sign"
+    ? '<g transform="rotate(-7 99 84)"><rect x="96.5" y="84" width="4.5" height="34" fill="#b5793a" ' + S + ' stroke-width="2"/>'
+      + '<rect x="77" y="60" width="43" height="26" rx="6" fill="#fffaf0" ' + S + ' stroke-width="2.5"/>'
+      + '<text x="98.5" y="78.5" text-anchor="middle" font-family="\'Baloo 2\',sans-serif" font-weight="800" font-size="13" fill="' + fz.deep + '">GO!</text></g>'
+    : fz.prop === "foam"
+    ? '<path d="M8 118 L9 84 C9 77 15 74 19 78 L20 55 C20 47 29 47 29 55 L30 76 C34 71 40 75 39 82 L36 118 Z" fill="#7cc7ff" ' + S + ' stroke-width="2.5"/>'
+      + '<text x="23.5" y="102" text-anchor="middle" font-family="\'Baloo 2\',sans-serif" font-weight="800" font-size="13" fill="#ffffff">#1</text>'
+    : '<path d="M101 118 L101 60" stroke="#8a5a2a" stroke-width="3.5" stroke-linecap="round"/>'
+      + '<path d="M101 60 L119.5 67.5 L101 77 Z" fill="' + fz.deep + '" ' + S + ' stroke-width="2.5"/>'
+      + '<circle cx="107" cy="67.8" r="3" fill="#ffffff"/>';
   return '<svg viewBox="0 0 120 118" aria-hidden="true">'
-    + tuft
-    + '<ellipse cx="60" cy="70" rx="42" ry="40" fill="' + fz.body + '" stroke="#171321" stroke-width="3.5"/>'
-    + '<ellipse cx="45" cy="51" rx="15" ry="10" fill="' + fz.hi + '" opacity=".55"/>'
-    + '<circle cx="42" cy="84" r="5" fill="#ffffff" opacity=".5"/><circle cx="81" cy="93" r="3.6" fill="#ffffff" opacity=".45"/><circle cx="89" cy="64" r="2.8" fill="#ffffff" opacity=".4"/>'
-    + '<ellipse cx="47" cy="66" rx="8.5" ry="11" fill="#ffffff" stroke="#171321" stroke-width="2.5"/>'
-    + '<ellipse cx="73" cy="66" rx="8.5" ry="11" fill="#ffffff" stroke="#171321" stroke-width="2.5"/>'
-    + '<circle cx="48" cy="69" r="4.4" fill="#171321"/><circle cx="74" cy="69" r="4.4" fill="#171321"/>'
-    + '<circle cx="49.8" cy="66.8" r="1.5" fill="#ffffff"/><circle cx="75.8" cy="66.8" r="1.5" fill="#ffffff"/>'
-    + '<ellipse cx="35" cy="80" rx="6" ry="3.6" fill="#ff8ac2" opacity=".75"/><ellipse cx="85" cy="80" rx="6" ry="3.6" fill="#ff8ac2" opacity=".75"/>'
-    + '<path d="M53 84 q7 6 14 0" fill="none" stroke="#171321" stroke-width="3" stroke-linecap="round"/>'
+    + backHair + torso + face + frontHair + prop
     + '</svg>';
 }
 function fizziteBleep() { beep(1175, 0.09, "triangle", 1568); beep(1568, 0.13, "triangle", 1760, 0.08); }
@@ -5572,6 +5683,57 @@ function fizziteChime() {
   showBubble(side, line, SPECTATOR_HOLD_MS - 300);
   fizziteTimer = setTimeout(() => { if (token === fizziteToken) clearFizziteSwap(); }, SPECTATOR_HOLD_MS);
 }
+/* ----- opening fan parade -----
+   Jared ("I still dont see them"): the mid-game chimes are easy
+   to miss, so the fans INTRODUCE themselves up front. Once, at
+   game boot on the first arrival at the home screen, the three
+   fans' full cards parade across the screen in a row - same
+   card art, gradient, name plate and a cheer line each, under a
+   "Meet your Fizzite fans!" banner - then parade off. Placement:
+   a fixed band across the upper-middle of the screen (top:17%),
+   above the home hero; one pass takes FAN_PARADE_MS. It never
+   blocks play: it is pointer-dismissable (tap the band to end
+   it), auto-dismisses at the end of the pass, and input under
+   it is only covered by the band itself. Reduced motion gets a
+   centered fade-in/hold/fade-out instead of the slide. Cleanup
+   rides the same teardown as the swaps: exitGame and pauseGame
+   both call stopFanParade, which also cancels the pending start
+   timer, so leaving or hiding mid-parade (or before it starts)
+   leaves no orphan timers or DOM behind. */
+const FAN_PARADE_MS = 7600;
+const FAN_PARADE_FADE_MS = 4400;
+let fanParadeEl = null, fanParadeTimer = null, fanParadeStartTimer = null, fanParadeShown = false;
+function stopFanParade() {
+  if (fanParadeStartTimer) { clearTimeout(fanParadeStartTimer); fanParadeStartTimer = null; }
+  if (fanParadeTimer) { clearTimeout(fanParadeTimer); fanParadeTimer = null; }
+  if (fanParadeEl) { fanParadeEl.remove(); fanParadeEl = null; }
+}
+function startFanParade() {
+  if (fanParadeShown || fanParadeEl) return;
+  fanParadeShown = true;
+  const el = document.createElement("div");
+  el.className = "fan-parade" + (REDUCED_MOTION ? " reduced" : "");
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", "The three Fizzite fans - Mimi, Ren and Hana - parade across, cheering for Finnegan");
+  const cards = FIZZITES.map((fz, i) => {
+    const line = FIZZITE_CHEERS[(i * 2) % FIZZITE_CHEERS.length];
+    return '<div class="fizzite-card parade-card" style="--fz-body:' + fz.body + ';--fz-hi:' + fz.hi + ';--fz-deep:' + fz.deep + '">'
+      + '<div class="fz-art">' + fizziteSvg(fz) + '</div>'
+      + '<div class="fz-line">' + (captionsVisible() ? line : "") + '</div>'
+      + '<div class="fz-name">' + fz.name.toUpperCase() + ' · FIZZITE FAN</div></div>';
+  }).join("");
+  el.innerHTML = '<div class="parade-banner">★ Meet your Fizzite fans! ★</div>'
+    + '<div class="fan-parade-track">' + cards + '</div>';
+  el.addEventListener("pointerdown", stopFanParade);
+  document.body.appendChild(el);
+  fanParadeEl = el;
+  fizziteBleep();
+  fanParadeTimer = setTimeout(stopFanParade, REDUCED_MOTION ? FAN_PARADE_FADE_MS : FAN_PARADE_MS);
+}
+function queueFanParade() {
+  if (fanParadeShown || fanParadeStartTimer) return;
+  fanParadeStartTimer = setTimeout(startFanParade, 650);
+}
 /* ----- leaving / hiding the game stops it for real -----
    exitGame: the player quit to another view. Music, scheduled notes,
    the stage loop, pending timers and input all stop, and the session
@@ -5587,6 +5749,7 @@ function exitGame() {
   gamePaused = false; musicWasPlaying = false;
   stopMusic(); stopAllSounds(); stopStage();
   clearFizziteSwap();
+  stopFanParade();
   if (l1) { l1.exited = true; l1.inputLock = true; l1.session++; }
   Object.values(bubbleTimers).forEach(clearTimeout);
   Object.values(badgeTimers).forEach(clearTimeout);
@@ -5597,6 +5760,7 @@ function pauseGame() {
   musicWasPlaying = MUSIC.playing;
   stopMusic(); stopAllSounds(); stopStage();
   clearFizziteSwap();
+  stopFanParade();
   if (audioCtx && audioCtx.state === "running") {
     const p = audioCtx.suspend();
     if (p && p.catch) p.catch(() => {});
@@ -8373,6 +8537,7 @@ document.addEventListener("keydown", e => {
 /* ---------------- init ---------------- */
 renderLevelCards();
 showView("home");
+queueFanParade();
 </script>
 </body>
 </html>
