@@ -1649,6 +1649,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
   </div>
 </div>
 <script src="assets/three.min.js"></script>
+<script src="assets/voices/manifest.js"></script>
 <script>
 "use strict";
 const $ = (s, r) => (r || document).querySelector(s);
@@ -1665,7 +1666,44 @@ function trackSource(src) {
   src.onended = () => liveSources.delete(src);
   return src;
 }
+const activeVoices = {};
+function stopAllVoices() {
+  Object.keys(activeVoices).forEach(k => {
+    const a = activeVoices[k];
+    if (a) {
+      try { a.pause(); a.currentTime = 0; } catch (e) {}
+    }
+    delete activeVoices[k];
+  });
+}
+function playVoiceLine(who, text, exclusive) {
+  if (!soundOn || !text) return false;
+  const manifest = window.SODA_VOICE_MANIFEST;
+  if (!manifest) return false;
+  const speaker = who === "fiz" ? "finn" : who;
+  const src = manifest[speaker + "|" + text];
+  if (!src) return false;
+  if (exclusive) {
+    stopAllVoices();
+  } else if (activeVoices[speaker]) {
+    try { activeVoices[speaker].pause(); activeVoices[speaker].currentTime = 0; } catch (e) {}
+    delete activeVoices[speaker];
+  }
+  try {
+    const a = new Audio(src);
+    a.volume = 0.92;
+    activeVoices[speaker] = a;
+    a.onended = () => { if (activeVoices[speaker] === a) delete activeVoices[speaker]; };
+    a.onerror = () => { if (activeVoices[speaker] === a) delete activeVoices[speaker]; };
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { if (activeVoices[speaker] === a) delete activeVoices[speaker]; });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 function stopAllSounds() {
+  stopAllVoices();
   Array.from(liveSources).forEach(src => {
     try { src.stop(); } catch (e) { /* already stopped */ }
     try { src.disconnect(); } catch (e) { /* already disconnected */ }
@@ -2233,16 +2271,19 @@ function renderStoryPanel() {
     ? (story.phase === "intro" ? "▶ Start the game!" : "★ Finish")
     : "Next panel →";
   $("#storySkip").textContent = story.phase === "intro" ? "Skip story" : "Skip to finish";
+  if (line.who === "fiz" || line.who === "cosmos") playVoiceLine(line.who, line.text, true);
+  else stopAllVoices();
 }
 $("#storyNext").addEventListener("click", () => {
   if (!story) return;
   sfx.pop();
   const lines = story.phase === "intro" ? story.level.intro : story.level.outro;
   if (story.idx < lines.length - 1) { story.idx++; renderStoryPanel(); }
-  else { const cb = story.onDone; story = null; cb(); }
+  else { stopAllVoices(); const cb = story.onDone; story = null; cb(); }
 });
 $("#storySkip").addEventListener("click", () => {
   if (!story) return;
+  stopAllVoices();
   const cb = story.onDone; story = null; cb();
 });
 
@@ -4259,12 +4300,13 @@ window.addEventListener("message", e => {
   else if (/^(fizz-academy|free-play|game)[-_](open|resume|show)$/.test(t)) resumeGame();
 });
 
-/* One call = face animation + emote badge + speech bubble + voice laugh. */
+/* One call = face animation + emote badge + speech bubble + voice clip (or synth fallback). */
 function emote(who, mood, badge, badgeCls, text, voice, holdMs) {
   setMood(who, mood, holdMs || 1600);
   showBadge(who, badge, badgeCls, holdMs || 1500);
   if (text) showBubble(who, text, Math.max(3200, (holdMs || 0) + 1100));
-  if (voice) voiceEmote(who, voice);
+  const spoke = text ? playVoiceLine(who, text, false) : false;
+  if (!spoke && voice) voiceEmote(who, voice);
   // any spoken line buys a long quiet stretch before idle banter resumes
   if (l1) l1.banterAt = Date.now() + 26000;
 }
