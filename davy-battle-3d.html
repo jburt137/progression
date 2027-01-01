@@ -470,7 +470,7 @@ function buildItemPool(timeFilter = 'any', limit = 8){
      dealt round-robin one random item each, so a huge catalog cannot
      dominate. Last ~100 battle items excluded first (shared key with
      the main app); repeats only fill in oldest-seen first. */
-  const data = window.DATA;
+  const data = window.UNIVERSE_DATA;
   if(!data || !Array.isArray(data.universes) || !data.universes.length){
     return drawFallback(limit);
   }
