@@ -763,13 +763,13 @@ assert(fizz.includes('function showProgressAward(amount)') &&
 // interrupted by the next line; ambient banter is gated while
 // informational bubbles (denials, hints, warnings, win/lose,
 // story) carry no ambient flag and always show.
-assert(fizz.includes('const VOICE_LINE_CHANCE = 0.30') &&
-       fizz.includes('const VOICE_MIN_GAP_MS = 15000') &&
+assert(fizz.includes('const VOICE_LINE_CHANCE = 0.25') &&
+       fizz.includes('const VOICE_MIN_GAP_MS = 25000') &&
        fizz.includes('const BANTER_BUBBLE_CHANCE = 0.4') &&
-       fizz.includes('const BANTER_GAP_MIN_MS = 45000') &&
-       fizz.includes('const BANTER_GAP_SPAN_MS = 30000') &&
+       fizz.includes('const BANTER_GAP_MIN_MS = 75000') &&
+       fizz.includes('const BANTER_GAP_SPAN_MS = 45000') &&
        fizz.includes('function voiceGapAllows()'),
-  'pacing: frequency, gap and bubble knobs are named tunable constants');
+  'pacing: frequency, gap and bubble knobs are named tunable constants (breathe-more pass: voice 0.25 / 25s gap, banter every 75-120s)');
 {
   const pv = fizz.slice(fizz.indexOf('function playVoiceLine'), fizz.indexOf('function stopAllSounds'));
   assert(pv.includes('if (!exclusive && isVoiceSpeaking()) return false') &&
@@ -974,7 +974,7 @@ assert(fizz.includes('const hF = VIAL_H[i % VIAL_H.length], rF = VIAL_R[i % VIAL
 assert(fizz.includes('@keyframes faceIdle{') && fizz.includes('animation:faceIdle 11s ease-in-out infinite') &&
        !fizz.includes('faceBob'), 'v40: repetitive portrait bob replaced by a long still idle drift');
 assert(fizz.includes('banterAt: Date.now() + 26000') && fizz.includes('now + BANTER_GAP_MIN_MS + Math.random() * BANTER_GAP_SPAN_MS'),
-  'v40: ambient banter starts at 26s; the repeat cycle is now the tunable BANTER_GAP constants (45-75s, pacing pass below)');
+  'v40: ambient banter starts at 26s; the repeat cycle is the tunable BANTER_GAP constants (75-120s after the breathe-more pass)');
 assert(fizz.includes('Math.random() < 0.12') && fizz.includes('lastQuipAt'),
   'v40: correct-tap quips are rarer and rate-limited');
 
@@ -1188,5 +1188,60 @@ assert(fizz.includes('.seq-slot{max-width:29px}') &&
        fizz.includes('.ps-track{height:12px; min-width:40px}') &&
        fizz.includes('.recipe-head .hotkey-tag{display:none}'),
   'v45: small-screen squeeze (29px slots, 12px track height, hotkey tag hidden)');
+
+// Fizzite spectator cards (Jared): no standing crowd - a
+// Fizzite's card pops in once in a while, swapping into a
+// character's own face-cut slot with a synth bleep (cheer) or
+// bloop (boo) and its line in that slot's speech bubble, then
+// swaps back out. Boos always take Cosmos's slot; cheers take
+// either. The swapped character's tap action pauses meanwhile.
+assert(fizz.includes('const SPECTATOR_GAP_MIN_MS = 30000') &&
+       fizz.includes('const SPECTATOR_GAP_SPAN_MS = 20000') &&
+       fizz.includes('const SPECTATOR_CHIME_CHANCE = 0.85') &&
+       fizz.includes('const SPECTATOR_HOLD_MS = 3400') &&
+       fizz.includes('spectatorAt: Date.now() + 24000'),
+  'spectators: pacing knobs are named constants at the rare end (a chime every ~30-50s of active play)');
+assert(fizz.includes('const FIZZITES = [') &&
+       fizz.includes('{ name: "Pip"') && fizz.includes('{ name: "Bloop"') &&
+       fizz.includes('{ name: "Zuzu"') && fizz.includes('{ name: "Glim"') &&
+       fizz.includes('{ name: "Sunny"') &&
+       fizz.includes('function fizziteSvg(fz)'),
+  'spectators: five distinct Fizzite cards (different soda colors/characters) with drawn SVG art');
+assert(fizz.includes('"Go Fizzman!"') && fizz.includes('"Fizzman! Fizzman!"') &&
+       fizz.includes('"Boo, Dr Cosmos!"') && fizz.includes('"Booo, Cosmos!"') &&
+       fizz.includes('const FIZZITE_CHEERS = [') && fizz.includes('const FIZZITE_BOOS = ['),
+  'spectators: cheer and boo line pools present');
+assert((fizz.match(/class="fizzite-card"/g) || []).length === 2 &&
+       fizz.includes('.fizzite-card{') &&
+       fizz.includes('opacity:0; transform:scale(.7) translateY(10px)') &&
+       fizz.includes('.face-cut.fizzite-in .fizzite-card{opacity:1; transform:scale(1) translateY(0)}') &&
+       fizz.includes('.face-cut.fizzite-in>img'),
+  'spectators: one hidden-by-default card per face slot; the swap class fades the character out and pops the card in');
+{
+  const ch = fizz.slice(fizz.indexOf('function fizziteBleep'), fizz.indexOf('/* ----- leaving / hiding'));
+  assert(ch.includes('function fizziteBleep()') && ch.includes('function fizziteBloop()') &&
+         ch.includes('if (cheer) fizziteBleep(); else fizziteBloop();') &&
+         ch.includes('showBubble(side, line, SPECTATOR_HOLD_MS - 300)') &&
+         ch.includes('face.classList.add("fizzite-in")') &&
+         !ch.includes('playVoiceLine') && !ch.includes('SODA_VOICE_MANIFEST'),
+    'spectators: chime is synth bleep/bloop + the slot bubble only - never routed through the voice clips');
+  assert(ch.includes('const side = cheer ? (Math.random() < 0.5 ? "finn" : "cosmos") : "cosmos";'),
+    'spectators: boos always swap into Cosmos\'s own slot; cheers take either slot');
+  assert(ch.includes('function clearFizziteSwap()') &&
+         ch.includes('if (bubble && bubble.textContent === fizziteLine) hideBubble(fizziteSide);'),
+    'spectators: swap clears cleanly and only hides the bubble if it still shows the chime line');
+}
+assert(fizz.includes('l1.spectatorAt = now + SPECTATOR_GAP_MIN_MS + Math.random() * SPECTATOR_GAP_SPAN_MS') &&
+       fizz.includes('!isVoiceSpeaking() && !replyTimer') &&
+       fizz.includes('Math.random() < SPECTATOR_CHIME_CHANCE) fizziteChime();'),
+  'spectators: scheduler lives in tickDuel, gated on a quiet stage (no voice, no dialogue reply, no bubble up)');
+{
+  const ex = fizz.slice(fizz.indexOf('function exitGame()'), fizz.indexOf('function pauseGame()'));
+  const pa = fizz.slice(fizz.indexOf('function pauseGame()'), fizz.indexOf('function resumeGame()'));
+  assert(ex.includes('clearFizziteSwap();') && pa.includes('clearFizziteSwap();') &&
+         fizz.includes('if (fizziteSide === "finn") return;') &&
+         fizz.includes('if (fizziteSide === "cosmos") return;'),
+    'spectators: swap cancels on exit and on hide/pause; hint and taunt taps pause while their slot is swapped');
+}
 
 console.log('game sort/display/coin-stream tests OK');
