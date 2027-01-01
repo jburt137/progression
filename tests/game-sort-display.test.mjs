@@ -52,6 +52,17 @@
 //   behind the bottle row (planet + rig at y 2.7, scale 0.82,
 //   superseding the v42 move to 4.55 / 1.24), with the stageLoop
 //   bob base moved to match.
+// - v44 port: the flanking cards drop lower and shrink a touch
+//   (top 20% -> 28%, bottom 15% -> 11%, width max 178px -> 152px;
+//   small-screen 19%/13% -> 27%/11%, max 104px -> 92px) for clear
+//   headroom above them, the vials sit a bit lower (baseY -0.5/-1.5
+//   -> -0.62/-1.62, camera lookAt 0.72 -> 0.86), and the Core loses
+//   most of its rings: planet rings and the remaining plasma rings
+//   go thin and translucent, coreRing4/coreRing6 are deleted
+//   (coreRings is now [coreRing3, coreRing5]), and a wispy nebula
+//   mist (makeCoreNebulaTexture, 9 tinted sprite puffs registered
+//   as coreNebula, breathing/thickening in stageLoop) wraps the
+//   heart instead.
 // - v40 port: the glass reads clearly (mid-grey alpha base, bright
 //   silhouette edges, stronger streaks/ticks, near-opaque edge
 //   material); heavy side pipeworks run off both stage edges behind
@@ -215,8 +226,9 @@ assert(!fizz.includes('pipeCurve'),
 assert(fizz.includes('tank.valve') && fizz.includes('tank.glowMat'), 'v36: valve wheels and fizz lines animate');
 assert(fizz.includes('const coreHalo') && fizz.includes('const coreOrbit') && fizz.includes('const coreLight'),
   'v36: the Core has a halo, orbiting fizz orbs and its own light');
-assert(fizz.includes('coreRings: [coreRing3, coreRing4, coreRing5, coreRing6]'),
-  'v36+v41: tilted energy rings on the Core, expanded by the fusion redesign');
+assert(fizz.includes('coreRings: [coreRing3, coreRing5]') &&
+       !fizz.includes('coreRing4') && !fizz.includes('coreRing6'),
+  'v36+v41, thinned by v44: only two faint tilted rings remain on the Core (ring stack deleted)');
 
 // v40 port: clearer glass.
 assert(fizz.includes('g.fillStyle = "rgb(88,88,88)"') && !fizz.includes('rgb(18,18,18)'),
@@ -281,8 +293,8 @@ assert(fizz.includes('// stopper dome in one of three styles, cycling down the r
 assert(fizz.includes('function makePlasmaTexture()') && fizz.includes('makePlasmaTexture'),
   'v41: swirling plasma texture for the fusion Core disc');
 assert(fizz.includes('// --- THE CORE, rebuilt as a fusion core') &&
-       fizz.includes('coreRing3') && fizz.includes('coreRing6'),
-  'v41: Core rebuilt as a fusion core with concentric tilted plasma rings');
+       fizz.includes('coreRing3'),
+  'v41, ring stack thinned by v44: Core rebuilt as a fusion core (coreRing6 deleted in v44, asserted above)');
 assert(fizz.includes('STAGE.plasmaTexture.offset.x'),
   'v41: plasma disc texture scrolls in the stage loop');
 
@@ -366,10 +378,10 @@ assert(fizz.includes('new THREE.SphereGeometry(0.98, 40, 28)'),
 // edges and spanning the middle band via top/bottom anchors, with
 // the fixed aspect-ratio off so the art crops with object-fit.
 assert(fizz.includes('/* ===== Stage layout, matched to the reference shot =====') &&
-       fizz.includes('top:20%; bottom:15%; height:auto; aspect-ratio:auto;') &&
-       fizz.includes('width:clamp(118px,20%,178px);') &&
-       fizz.includes('.face-cut{top:19%; bottom:13%; width:clamp(84px,23%,104px)}'),
-  'v43: portraits are tall flanking cards (top/bottom anchored, aspect-ratio off, small-screen rule)');
+       fizz.includes('height:auto; aspect-ratio:auto;') &&
+       !fizz.includes('top:20%; bottom:15%; height:auto; aspect-ratio:auto;') &&
+       !fizz.includes('width:clamp(118px,20%,178px);'),
+  'v43, lowered/shrunk by v44: portraits are flanking cards (top/bottom anchored, aspect-ratio off; v43 sizes superseded below)');
 // The Core sits smaller and lower, centred behind the bottle row,
 // and the reactor rig moves/scales with it (supersedes v42 4.55/1.24).
 assert(fizz.includes('planet.position.set(0, 2.7, -6.9); planet.scale.setScalar(0.82);') &&
@@ -387,5 +399,34 @@ assert(fizz.includes('const spacing = Math.min(2.3, 11.2 / perRow);') &&
        fizz.includes('const scale = Math.min(1, spacing / 2.3);') &&
        !fizz.includes('const spacing = Math.min(2.45, 11.8 / perRow);'),
   'v43: bottle row spacing tightened to 2.3 over a span of 11.2 (centred cluster)');
+
+// v44 port: cards lower and a bit smaller, with headroom above.
+// (supersedes the v43 top/width values asserted above)
+assert(fizz.includes('top:28%; bottom:11%; height:auto; aspect-ratio:auto;') &&
+       fizz.includes('width:clamp(102px,17%,152px);') &&
+       fizz.includes('.face-cut{top:27%; bottom:11%; width:clamp(74px,20%,92px)}'),
+  'v44: portrait cards pushed down (top 28%) and shrunk (max 152px; 92px small-screen), headroom above');
+// v44 port: the vials sit a bit lower and the camera framing drops
+// with them (lookAt raised to 0.86, camera height 2.32).
+assert(fizz.includes('const baseY = row ? -0.62 : -1.62;') &&
+       !fizz.includes('const baseY = row ? -0.5 : -1.5;') &&
+       fizz.includes('STAGE.camera.lookAt(0, 0.86, 0);'),
+  'v44: vial rows lowered to -0.62 / -1.62 and the camera framing follows');
+// v44 port: fewer rings around the Core - the planet's own rings go
+// thin and translucent, and the disc/inner rings fade back too.
+assert(fizz.includes('new THREE.TorusGeometry(4.1, 0.055, 14, 128)') &&
+       fizz.includes('new THREE.TorusGeometry(3.52, 0.022, 10, 128)') &&
+       fizz.includes('new THREE.TorusGeometry(2.62, 0.07, 12, 128)') &&
+       fizz.includes('new THREE.TorusGeometry(1.48, 0.09, 14, 96)'),
+  'v44: planet, disc and inner rings thinned (0.055 / 0.022 / 0.07 / 0.09 tubes)');
+// v44 port: a nebula mist wraps the Core instead of the ring stack:
+// a wispy painted puff texture, nine tinted sprite puffs in a
+// coreNebula group registered on STAGE, breathing in stageLoop.
+assert(fizz.includes('function makeCoreNebulaTexture()') &&
+       fizz.includes('const coreNebula = new THREE.Group();') &&
+       fizz.includes('puff.userData.nebula = { baseOpacity: op, baseScale: ns, phase: ni * 1.37, x: nx, y: ny };') &&
+       fizz.includes('coreNebula,') &&
+       fizz.includes('nebula mist: the puff cloud drifts'),
+  'v44: nebula mist around the Core (texture, 9 puffs, STAGE registration, stageLoop breathing)');
 
 console.log('game sort/display/coin-stream tests OK');
