@@ -740,7 +740,6 @@
   .recipe-card.mystery{border-color:var(--magenta);
     background:linear-gradient(135deg,rgba(224,33,138,.16),rgba(124,58,237,.16)),var(--card)}
   .recipe-card .recipe-sub{line-height:1.45}
-  .recipe-card .recipe-sub .mystery-clue{color:var(--ink); font-size:.92rem}
   /* the recipe is always exactly one line: slots shrink to fit, never wrap */
   .seq-slots{display:flex; gap:5px; align-items:center; justify-content:center; flex-wrap:nowrap;
     width:100%; margin-top:7px; padding:4px 3px 7px}
@@ -1121,12 +1120,13 @@
   .char-card .role{font-weight:800; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase}
   .char-card p{margin:8px 0 0; color:var(--muted); font-weight:600}
   .hidden{display:none !important}
-  footer{margin-top:44px; text-align:center; color:var(--muted); font-weight:700; font-size:.9rem}
-  /* ---------- in-game freeze: stage + recipe stay, the rest scrolls ----------
+  /* ---------- in-game freeze: stage + thin bar stay, the rest scrolls ----------
      While the game view is up, the page locks to the viewport: the
-     top bar, duel stage and recipe row stay frozen, and everything
-     below the recipe (flavor grid, boosts, help, mode toggles)
-     scrolls in its own region (.game-scroll in the level template).
+     top bar, duel stage and the slim recipe text strip stay frozen,
+     and everything below the strip (flavor grid, the recipe itself
+     with its slots, clue and icon buttons, boosts, help, mode
+     toggles) scrolls in its own region (.game-scroll in the level
+     template).
      Pure CSS via :has, so hiding the game view again restores the
      normal page flow with no JS bookkeeping; browsers without :has
      just keep the old whole-page scroll. Once the win / finale card
@@ -1139,7 +1139,6 @@
     flex:1 1 auto; min-height:0; width:100%;
     display:flex; flex-direction:column; padding-bottom:10px;
   }
-  body:has(#view-game:not(.hidden)) footer{flex:none; margin-top:10px}
   #view-game:not(.hidden){display:flex; flex-direction:column; flex:1 1 auto; min-height:0}
   #levelMount{display:flex; flex-direction:column; flex:1 1 auto; min-height:0}
   #levelMount .duel-stage{flex:none}
@@ -1312,7 +1311,6 @@
   .battle-help{color:var(--muted)}
   .duel-overlay p{color:#cfeaf2}
   .win-card .big-stars{text-shadow:0 3px 0 var(--edge)}
-  footer{color:#8fb8c8}
 
   /* ===== Progress Coins, rounded portraits, roomier numbers, richer bars ===== */
   .face-cut{border-radius:22px; overflow:visible; clip-path:none; bottom:96px; width:clamp(104px,20%,148px);
@@ -1562,7 +1560,6 @@
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .recipe-card .recipe-sub{font-size:.7rem; line-height:1.2;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .recipe-card .recipe-sub .mystery-clue{font-size:.78rem}
   .recipe-head{gap:6px; align-items:center}
   .seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}
   .seq-slot{max-width:32px}
@@ -1583,24 +1580,47 @@
     .face-cut{bottom:12px}
   }
 
-  /* ===== integrated layout (Jared): recipe text to the bottom,
-     recipe card docked to the main screen =====
-     Inside the card the slots row now comes FIRST and the text
-     row (drink name, level line, Now Playing, icon buttons)
-     sits under it. And the card docks onto the 3D stage so the
-     two read as one unit: no gap and no double frame line - the
-     stage keeps the shared edge (its bottom border), the card
-     drops its top border, and the adjoining corners square off.
-     The stage's own bottom margin (12px, 8px on phones) is
-     zeroed only inside #levelMount, where the docking applies;
-     the shelf scroll area below the card is untouched. */
-  #recipeCard .seq-slots{margin-top:0}
-  #recipeCard .recipe-head{margin-top:4px}
-  /* the sort button lives in the bottom text row now, so its
-     popover opens UP over the slots instead of down off the card */
-  #recipeCard .sort-menu{top:auto; bottom:44px}
+  /* ===== integrated layout (Jared): recipe card docked to the
+     main screen =====
+     The card docks onto the 3D stage so the two read as one
+     unit: no gap and no double frame line - the stage keeps the
+     shared edge (its bottom border), the card drops its top
+     border, and the adjoining corners square off. The stage's
+     own bottom margin (12px, 8px on phones) is zeroed only
+     inside #levelMount, where the docking applies. */
   #levelMount .duel-stage{margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0}
   .recipe-zone .recipe-card{border-top:none; border-top-left-radius:0; border-top-right-radius:0}
+
+  /* ===== thin recipe bar + recipes below the flavors (Jared) =====
+     The page footer tagline is gone; its space goes to the game.
+     The fixed recipe bar is now a single slim text strip docked
+     under the stage: drink name, level line and Now Playing on
+     ONE line (the level line yields first, the song label second,
+     the name last - the one-line ellipsis rules above do the
+     cutting). The recipe itself - slots, the mystery clue and
+     the icon buttons that used to ride in the bar - moved into
+     the scroll area BELOW the flavor grid, as the .recipes-below
+     card: flavor grid first, then the recipe, then the boosts.
+     The sort popover anchors to that card and opens UP over the
+     slots, like it did from the old card's bottom row. */
+  #recipeCard{padding:3px 10px 3px}
+  #recipeCard .recipe-head{margin-top:0; align-items:center}
+  #recipeCard .recipe-title{display:flex; align-items:baseline; gap:8px; flex:1 1 auto; min-width:0}
+  #recipeCard .recipe-name{flex:0 1 auto; min-width:0}
+  #recipeCard .recipe-sub{flex:1 1 0; min-width:0}
+  .recipes-below{position:relative; background:var(--card); border:3px solid var(--edge);
+    border-radius:16px; padding:7px 10px 8px; margin:10px 0 2px; box-shadow:var(--shadow)}
+  .recipes-below.mystery{border-color:var(--magenta);
+    background:linear-gradient(135deg,rgba(224,33,138,.16),rgba(124,58,237,.16)),var(--card)}
+  .recipes-below .seq-slots{margin-top:0}
+  .recipes-below .mystery-clue{margin-top:5px; text-align:center; font-weight:800;
+    color:var(--ink); font-size:.86rem; line-height:1.35}
+  .recipe-tools{display:flex; justify-content:flex-end; gap:6px; margin-top:5px}
+  .recipes-below .sort-menu{top:auto; bottom:44px; right:8px}
+  @media(max-width:560px){
+    #recipeCard{padding:2px 8px}
+    .recipes-below{padding:6px 8px 7px}
+  }
 
   /* ---------- hotkey settings (pre-game + in-game) ---------- */
   .hotkey-overlay{
@@ -1806,7 +1826,6 @@
     <div id="winMount"></div>
   </div>
 
-  <footer>Soda Alchemy · an original teen-anime puzzle game · progress is kept for this visit</footer>
 </main>
 
 <!-- ============ HOTKEY SETTINGS (pre-game and in-game) ============ -->
@@ -6055,13 +6074,21 @@ function initLevel1(gameLevel, carry) {
     </div>
     <div class="recipe-zone">
       <div class="recipe-card" id="recipeCard">
-      <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
       <div class="recipe-head">
         <div class="recipe-title">
-          <div class="recipe-name" id="recipeName">Brew!</div>
-          <div class="recipe-sub" id="recipeSub"></div>
+          <span class="recipe-name" id="recipeName">Brew!</span>
+          <span class="recipe-sub" id="recipeSub"></span>
         </div>
         <span class="now-playing" id="nowPlaying" role="status" aria-label="Now playing"></span>
+      </div>
+      </div>
+    </div>
+    <div class="game-scroll">
+    <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
+    <div class="recipes-below" id="recipesBelow">
+      <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
+      <div class="mystery-clue hidden" id="mysteryClue" role="status"></div>
+      <div class="recipe-tools">
         <button type="button" class="sort-btn" id="shelfSortBtn" aria-haspopup="true" aria-expanded="false" aria-label="Sort flavors" title="Sort flavors">⇅</button>
         <button type="button" class="restart-btn" id="songNextBtn" aria-label="Next song" title="Song: Auto - tap for next">⏭</button>
         <button type="button" class="restart-btn" id="hotkeysBtnGame" aria-haspopup="dialog" aria-label="Hotkey settings, pauses the game" title="Hotkeys (pauses the game)">⌨</button>
@@ -6085,10 +6112,7 @@ function initLevel1(gameLevel, carry) {
         <p class="sort-note" id="sortNote"></p>
         <button type="button" class="sort-reset hidden" id="sortResetBtn">Reset to level default</button>
       </div>
-      </div>
     </div>
-    <div class="game-scroll">
-    <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
     <div class="boost-tray" role="group" aria-label="Game boosts: pay Progress Coins for special powers">
       <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with Progress Coins<span class="keys-note"> · keys 1 2 3 4</span></span></div>
       <div class="boost-grid" id="boostGrid"></div>
@@ -6099,8 +6123,8 @@ function initLevel1(gameLevel, carry) {
     </div>
     <p class="battle-help"><b>${cfg.title}</b> · First to <b>${cfg.target} brews</b>.<br>
       Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew unless you sort it." : ""}<br>
-      Boosts below the flavors cost <b>Progress Coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}. Sort the shelf with <b>⇅</b> above: color, reverse color, A–Z or Z–A, by row, column or diagonal.<span class="keyboard-help"><br>
-      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Q</b> cycles the flavor sort. <b>Easy</b> mode shows icons and keys in the recipe (icon, letter or both, below); <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> above to remap.</span></p>
+      Boosts below the flavors cost <b>Progress Coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}. Sort the shelf with the <b>⇅</b> button by the recipe below the flavors: color, reverse color, A–Z or Z–A, by row, column or diagonal.<span class="keyboard-help"><br>
+      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Q</b> cycles the flavor sort. <b>Easy</b> mode shows icons and keys in the recipe (icon, letter or both, below); <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> by the recipe to remap.</span></p>
     <div class="mode-bottom">
       <span class="mode-toggle" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
         <button type="button" class="mode-btn" data-mode="easy" aria-pressed="true" title="Easy: icons and hotkeys shown in the recipe">Easy</button>
@@ -6467,17 +6491,23 @@ function nextRecipe(first) {
 function renderRecipe() {
   const r = levelCfg(), rec = l1.recipe;
   $("#recipeCard").classList.toggle("mystery", !!rec.mystery);
+  $("#recipesBelow").classList.toggle("mystery", !!rec.mystery);
+  const clueEl = $("#mysteryClue");
   if (rec.mystery && !rec.revealed) {
     $("#recipeName").textContent = "❓ ??? Mystery Mix";
     $("#recipeName").title = "??? Mystery Mix";
-    /* one line, clue first: the squeezed card ellipsizes the tail,
-       never the clue, and the title tooltip keeps the full text */
-    $("#recipeSub").innerHTML =
-      `<span class="mystery-clue">Clue: ${rec.clue}</span>` +
-      " · Level " + r.level + " · first to " + r.target;
-    $("#recipeSub").title = "Clue: " + rec.clue + " · Level " + r.level + " · first to " + r.target;
+    /* the thin bar keeps just the level line; the clue rides
+       with the recipe itself, in its own line in the scroll
+       area's recipe card, full text on its title tooltip */
+    $("#recipeSub").textContent = "Level " + r.level + " · first to " + r.target;
+    $("#recipeSub").title = "Level " + r.level + " · first to " + r.target;
+    clueEl.textContent = "Clue: " + rec.clue;
+    clueEl.title = "Clue: " + rec.clue;
+    clueEl.classList.remove("hidden");
     return;
   }
+  clueEl.classList.add("hidden");
+  clueEl.textContent = "";
   $("#recipeName").textContent = (rec.mystery ? "❓ " : "🧪 ") + rec.name + (rec.mystery ? ", revealed!" : "");
   $("#recipeName").title = rec.name;
   $("#recipeSub").innerHTML = "Level " + r.level + " · first to " + r.target +
