@@ -3,10 +3,10 @@
 //   (row / column / diagonal) = 12 combos, remappable sort hotkey,
 //   chosen sort survives scramble levels.
 // - Easy-mode recipe slot display toggle: icon only / letter only / both.
-// - Tap wheel segment colors are the flavor's complementary color
-//   (ringColorsFor): hue rotated 180 degrees, with the waiting /
-//   poured lightness pair chosen for the best worst-case contrast
-//   against the flavor color and the dark slot card.
+// - Recipe slot tap indicator: the slot circle fills up — an
+//   empty dark-pink circle (slotFillBg) whose own soda color rises
+//   from the bottom as taps land, resolving to solid light pink
+//   when the slot completes; mystery slots fill mystery purple.
 // - Phone-width flavor names use the stepped-down font (.51/.48rem)
 //   so long names fit with the soft-hyphen wrapping.
 // - Big coin wins stream coin-by-coin into the bank, counting up with
@@ -163,29 +163,27 @@ assert(fizz.includes('const showIcon = easyMode && slotDisplay !== "letter"') &&
        fizz.includes('const showLetter = !easyMode || slotDisplay !== "icon"'),
   'updateSlots honors icon / letter / both, Hard stays letter only');
 
-// Tap wheel colors are the flavor's complementary color: the hue
-// rotated 180 degrees, saturation clamped vivid, and the waiting /
-// poured lightness pair picked for the best worst-case contrast
-// (waiting vs flavor, waiting vs the dark slot card, poured vs
-// flavor), at least 22 lightness points apart so the two states
-// read apart. Executed against the game's real code below.
-assert(fizz.includes('function ringColorsFor(f)') &&
-       fizz.includes('function hexToHsl(hex)') &&
-       fizz.includes('function hslToHex(h, s, l)') &&
-       fizz.includes('function contrastOf(a, b)') &&
-       fizz.includes('(hsl.h + 180) % 360') &&
-       fizz.includes('RING_SLOT_BG = "#0d3a52"') &&
-       !fizz.includes('RING_TEAL_FLAVORS') &&
-       fizz.includes('function tapRing(taps, done, color, doneColor)') &&
-       fizz.includes('tapRing(taps, taps, rc.wait, rc.poured)') &&
-       fizz.includes('tapRing(taps, l1.tapsDone, rc.wait, rc.poured)') &&
-       fizz.includes('tapRing(taps, 0, rc.wait, rc.poured)'),
-  'tap wheel segment colors come from ringColorsFor, the complementary-color rule');
+// Slot circles fill up: one dark-pink track for every flavor, the
+// flavor's own soda color rising in exact tap proportion, and
+// solid light pink on completion. The complementary segment-ring
+// helpers are gone. Executed against the game's real code below.
+assert(fizz.includes('function slotFillBg(fillColor, done, taps)') &&
+       fizz.includes('const SLOT_TRACK = "#ad1457"') &&
+       fizz.includes('const SLOT_DONE = "#ffb6c1"') &&
+       fizz.includes('const SLOT_MYSTERY_FILL = "#7c3aed"') &&
+       fizz.includes('slotFillBg(f.color, taps, taps)') &&
+       fizz.includes('slotFillBg(f.color, l1.tapsDone, taps)') &&
+       fizz.includes('slotFillBg(f.color, 0, taps)') &&
+       fizz.includes('slotFillBg(SLOT_MYSTERY_FILL,') &&
+       !fizz.includes('function ringColorsFor') &&
+       !fizz.includes('function tapRing') &&
+       !fizz.includes('--ring:'),
+  'slot circles fill up: dark-pink track, soda-color fill, light-pink completion');
 {
-  // Run the game's own helpers: representative flavors must land on
-  // the computed complement (lemon yellow -> blue-violet, grape
-  // purple -> chartreuse-gold, orange -> blue, strawberry red ->
-  // green-teal), with the two states far apart in lightness.
+  // Run the game's own helper: every flavor's empty circle is the
+  // dark-pink track, a partial fill rises with the flavor's own
+  // color at the poured/needed proportion, and a finished slot is
+  // solid light pink. The mystery fill is the mystery purple.
   const grabArr = name => {
     const i = fizz.indexOf(name), j = fizz.indexOf('];', i);
     return fizz.slice(i, j + 2).replace(name, 'globalThis.__arr =');
@@ -194,33 +192,28 @@ assert(fizz.includes('function ringColorsFor(f)') &&
   const flavorsSrc = globalThis.__arr;
   eval(grabArr('const ADDINS ='));
   const allFlavors = flavorsSrc.concat(globalThis.__arr);
-  const fnStart = fizz.indexOf('function hexToHsl');
-  const fnEnd = fizz.indexOf('/* Segmented tap ring');
-  const { ringColorsFor, hexToHsl } = eval(fizz.slice(fnStart, fnEnd) + '; ({ ringColorsFor, hexToHsl })');
-  const expectRing = {
-    lemon:      { wait: '#3969ef', poured: '#092571' },
-    grape:      { wait: '#abed3b', poured: '#dff8b4' },
-    orange:     { wait: '#b4dcf9', poured: '#094771' },
-    strawberry: { wait: '#39efc1', poured: '#b4f9e8' },
-  };
-  for (const [id, want] of Object.entries(expectRing)) {
-    const f = allFlavors.find(x => x.id === id);
-    const rc = ringColorsFor(f);
-    assert(rc.wait === want.wait && rc.poured === want.poured,
-      'complementary ring for ' + id + ': wait ' + want.wait + ', poured ' + want.poured);
-    const lw = hexToHsl(rc.wait).l, lp = hexToHsl(rc.poured).l;
-    assert(Math.abs(lw - lp) >= 22,
-      'ring states for ' + id + ' sit at least 22 lightness points apart');
-  }
-  // Every flavor: the ring hue really is the flavor hue + 180.
+  const fnStart = fizz.indexOf('const SLOT_TRACK');
+  const fnEnd = fizz.indexOf('/* readable name ink');
+  const { slotFillBg, SLOT_TRACK, SLOT_DONE, SLOT_MYSTERY_FILL } =
+    eval(fizz.slice(fnStart, fnEnd) + '; ({ slotFillBg, SLOT_TRACK, SLOT_DONE, SLOT_MYSTERY_FILL })');
+  assert(SLOT_TRACK === '#ad1457', 'slot track is the dark pink #ad1457');
+  assert(SLOT_DONE === '#ffb6c1', 'slot completion is the light pink #ffb6c1');
+  assert(SLOT_MYSTERY_FILL === '#7c3aed', 'mystery fill is the mystery purple #7c3aed');
   for (const f of allFlavors) {
-    const rc = ringColorsFor(f);
-    const dh = Math.abs(((hexToHsl(rc.wait).h - hexToHsl(f.color).h) % 360 + 360) % 360 - 180);
-    assert(dh < 2, 'ring hue for ' + f.id + ' is the complement of the flavor hue');
+    assert(slotFillBg(f.color, 0, 4) === SLOT_TRACK,
+      'empty slot circle for ' + f.id + ' is the dark-pink track');
+    assert(slotFillBg(f.color, 4, 4) === SLOT_DONE,
+      'completed slot circle for ' + f.id + ' is light pink');
+    assert(slotFillBg(f.color, 1, 4) ===
+      'linear-gradient(to top, ' + f.color + ' 25%, ' + SLOT_TRACK + ' 25%)',
+      'partial fill for ' + f.id + ' rises with the flavor color at the tap proportion');
   }
+  assert(slotFillBg(SLOT_MYSTERY_FILL, 1, 2) ===
+    'linear-gradient(to top, #7c3aed 50%, ' + SLOT_TRACK + ' 50%)',
+    'mystery slot fills with the mystery purple, never the hidden flavor');
 }
-assert(fizz.includes('tapRing(taps, i === l1.stepIdx ? l1.tapsDone : 0, "#c4b5fd")'),
-  'mystery slot wheel stays purple/gold so the hidden flavor does not leak');
+assert(fizz.includes('slotFillBg(SLOT_MYSTERY_FILL, i === l1.stepIdx ? l1.tapsDone : 0, taps)'),
+  'mystery slot circle fills mystery purple so the hidden flavor does not leak');
 
 // Phone-width flavor names sit one size smaller so long names fit
 // with the soft-hyphen wrapping instead of breaking mid-letter.
