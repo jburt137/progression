@@ -260,9 +260,9 @@ function gamesScoresHtml(p){
     +'<p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>'
     +'</div></div>'
     +'<div class="free-play-card">'
-    +'<img src="assets/davy/star_knight_header.webp" alt="Star Knight Davy in the 3D Sea Arena" loading="lazy">'
+    +'<img src="assets/davy/fizzman_davy.webp" alt="Finnegan Fizzman Davy in the 3D Sea Arena" loading="lazy">'
     +'<div class="free-play-main"><h3>Davy Battle 3D</h3>'
-    +'<p class="muted">Battle 100 sea monsters in the 3D Wet Sea Arena - no lists needed. Counter telegraphs, grab 3D Bubble Orbs, draft Clam Shop perks, unlock 5 zones, and run Endless Abyss or the Daily Challenge. Pays up to 40 FP.</p>'
+    +'<p class="muted">Battle sea monsters in the 3D Wet Sea Arena - no lists needed. Pays up to 60 FP.</p>'
     +'<p><button class="btn fp-play-bubble" type="button" data-free-play-open="free-play/davy-battle-3d/index.html" data-free-play-title="Davy Battle 3D" aria-label="Play Davy Battle 3D Free Play"><span class="ms" aria-hidden="true">play_arrow</span></button></p>'
     +'</div></div>'+playerInventoryHtml(p)+coinShopHtml(p)+'</details>';
 }
