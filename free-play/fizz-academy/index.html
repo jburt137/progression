@@ -428,12 +428,12 @@
     margin-bottom:12px; touch-action:manipulation; user-select:none; -webkit-user-select:none;
   }
   .duel-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
-  /* current-item badge: the live flavor's 2D icon floating in front
-     of its 3D bottle, positioned per frame from the bottle's
+  /* current-item badge: the live flavor's 2D icon hanging BELOW
+     its 3D bottle, positioned per frame from the bottle's
      projection (left/top set by updateStageNowBadge); same dark
      badge language as the recipe slots' .slot-icon */
   .stage-now{position:absolute; left:0; top:0; z-index:5; display:none; align-items:center; gap:6px;
-    transform:translate(-50%,-118%); pointer-events:none; white-space:nowrap;
+    transform:translate(-50%,22%); pointer-events:none; white-space:nowrap;
     background:rgba(4,32,54,.9); border:1.5px solid #4fc3f7; border-radius:999px; padding:3px 11px 3px 4px;
     box-shadow:0 2px 8px rgba(0,0,0,.45)}
   .stage-now.show{display:flex}
@@ -575,6 +575,13 @@
     color:#ffe93d; -webkit-text-stroke:2px #171321; paint-order:stroke fill; text-shadow:3px 3px 0 #171321;
   }
   .combo-display .combo-num.pop{animation:comboPop .28s cubic-bezier(.16,1.8,.36,1)}
+  /* the combo's pun-parody rank title, under the count: text only,
+     it never speaks (no voice line, no sfx) */
+  .combo-display .combo-rank{
+    font-family:"Baloo 2"; font-weight:800; font-size:clamp(.95rem,3vw,1.3rem); line-height:1.1; margin-top:2px;
+    color:#aef3ff; -webkit-text-stroke:1.5px #171321; paint-order:stroke fill; text-shadow:2px 2px 0 #171321;
+  }
+  .combo-display .combo-rank.pop{animation:comboPop .28s cubic-bezier(.16,1.8,.36,1)}
   @keyframes comboPop{0%{transform:scale(1.55) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}
   .combo-meter{width:118px; height:7px; margin:4px auto 0; border:2px solid #171321; border-radius:999px;
     background:rgba(10,6,30,.75); overflow:hidden}
@@ -663,7 +670,9 @@
     padding:10px 14px 9px; box-shadow:var(--shadow); margin-bottom:12px;
   }
   .recipe-head{display:flex; align-items:flex-start; gap:10px}
-  .recipe-title{min-width:0; flex:1}
+  /* head priority: the drink name first, the level line second,
+     the Now Playing song label last - it yields its space first */
+  .recipe-title{min-width:0; flex:1 1 auto}
   /* restart: small, up in the title row, never a row of its own */
   .restart-btn{
     flex:none; width:34px; height:34px; min-height:34px; padding:0;
@@ -724,7 +733,7 @@
   .mode-bottom .mode-label{font-family:"Baloo 2"; font-weight:800; font-size:.8rem;
     letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
   .recipe-card .recipe-name{font-family:"Baloo 2"; font-weight:800; font-size:clamp(1.15rem,4vw,1.5rem); line-height:1.1}
-  .now-playing{flex:1 1 auto; min-width:0; align-self:center; font-size:.66rem; font-weight:800; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .now-playing{flex:0 2 auto; max-width:32%; min-width:0; align-self:center; font-size:.66rem; font-weight:800; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .recipe-card .recipe-sub{font-size:.82rem; font-weight:800; color:var(--muted)}
   .recipe-card .recipe-sub .special-tag{color:var(--magenta)}
   .recipe-card.mystery{border-color:var(--magenta);
@@ -765,8 +774,8 @@
   /* required taps are the rim itself: one arc segment per tap
      (2 segments = tap twice, 3 = thick pour), built by tapRing()
      as the --ring conic-gradient; the mask cuts it down to just
-     the rim. Segments are one scheme for every flavor: light
-     gray while waiting, bright near-white green once poured
+     the rim. Segments are one scheme for every flavor: mid
+     gray while waiting, warm rich green once poured
      (green = that tap is done). The ring sits OUTSIDE the disc:
      ::before is outset past the disc edge and the mask band only
      starts beyond it, so the segments can never touch or cover
@@ -794,10 +803,10 @@
   }
   .seq-slot.next{animation:slotPulse .7s ease-in-out infinite}
   /* completed slot: a slight white-green glow OUTSIDE the slot,
-     in the poured segments' near-white green - the one glow
+     in the poured segments' warm green - the one glow
      Jared asked for, completed state only */
   .seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08);
-    box-shadow:inset 0 3px 7px rgba(0,0,0,.35), 0 0 10px 2px rgba(140,255,197,.45), 0 0 24px 5px rgba(140,255,197,.15)}
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.35), 0 0 10px 2px rgba(46,213,115,.45), 0 0 24px 5px rgba(46,213,115,.15)}
   .seq-slot.hidden-slot{background:#3a2f73; color:#c4b5fd}
   @keyframes slotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
   .coin-counter{
@@ -1464,7 +1473,7 @@
      at the bottom-center of the 3D duel stage, clear of both portraits */
   .pressure-stage{
     position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:9;
-    width:min(412px, calc(100% - 220px)); min-width:190px;
+    width:min(500px, calc(100% - 180px)); min-width:220px;
     display:flex; flex-direction:row; align-items:center; gap:8px;
     padding:5px 10px; border:2.5px solid var(--edge); border-radius:999px;
     background:rgba(6,28,46,.82); backdrop-filter:blur(4px);
@@ -1520,7 +1529,7 @@
   .face-cut{bottom:14px}
   @media(max-width:560px){
     .recipe-zone{gap:6px; margin-bottom:8px}
-    .pressure-stage{bottom:7px; width:min(275px, calc(100% - 140px)); min-width:150px; gap:5px; padding:3px 7px}
+    .pressure-stage{bottom:7px; width:min(330px, calc(100% - 110px)); min-width:170px; gap:5px; padding:3px 7px}
     .pressure-stage .ps-tag{font-size:.54rem}
     .ps-track{height:12px; min-width:40px}
     .pressure-stage .p-num{min-width:36px; font-size:.72rem; padding:1px 4px}
@@ -2898,7 +2907,7 @@ const ADDINS = [
   { id: "cottoncandy", name: "Cotton Candy",  color: "#ff8ac2", taps: 5, short: "CC" },
   { id: "rootbeer", name: "Root Beer",          color: "#4a2c17", taps: 7, short: "RB" },
   { id: "pineapple", name: "Pineapple",         color: "#eab308", taps: 3, short: "Pa" },
-  { id: "peach",   name: "Peach",               color: "#ffb38a", taps: 1, short: "Pe" },
+  { id: "peach",   name: "Peach",               color: "#ff9e86", taps: 1, short: "Pe" },
   { id: "watermelon", name: "Watermelon",       color: "#ff5964", taps: 1, short: "Wm" },
   { id: "ice",     name: "Ice",                 color: "#38a3c8", taps: 1, short: "Ice" },
   /* Surprise & seasonal shelf (v35 port): flavors that are not part
@@ -3423,6 +3432,23 @@ function initStage(mount) {
   focusLight.position.set(0, 6, 3.2);
   focusLight.target.position.set(0, 0, 0);
   scene.add(focusLight); scene.add(focusLight.target);
+  // current-bottle sparkles: a small shell of warm points hovering
+  // around the focused vial; stageLoop walks them over the live
+  // bottle with the focus spot and twinkles them in and out
+  // (visible but still under reduced motion)
+  const focusSparkGeo = new THREE.BufferGeometry();
+  const focusSparkPos = new Float32Array(28 * 3);
+  for (let b = 0; b < 28; b++) {
+    const sa = Math.random() * Math.PI * 2, sr = 0.85 + Math.random() * 0.5;
+    focusSparkPos[b * 3] = Math.cos(sa) * sr;
+    focusSparkPos[b * 3 + 1] = 0.25 + Math.random() * 3.1;
+    focusSparkPos[b * 3 + 2] = Math.sin(sa) * sr;
+  }
+  focusSparkGeo.setAttribute("position", new THREE.BufferAttribute(focusSparkPos, 3));
+  const focusSparkles = new THREE.Points(focusSparkGeo, new THREE.PointsMaterial({
+    color: 0xffe9a8, size: 0.19, map: softSprite(), transparent: true, opacity: 0,
+    depthWrite: false, blending: THREE.AdditiveBlending }));
+  focusSparkles.frustumCulled = false; focusSparkles.visible = false; scene.add(focusSparkles);
   const alarmLight = new THREE.PointLight(0xff2233, 0, 30, 1.4);
   alarmLight.position.set(0, 4.5, 3); scene.add(alarmLight);
   const flashLight = new THREE.PointLight(0xffe9a8, 0, 26, 1.5);
@@ -3850,7 +3876,7 @@ function initStage(mount) {
   points.frustumCulled = false; scene.add(points);
 
   Object.assign(STAGE, {
-    ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight, focusLight, sideValves,
+    ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight, focusLight, focusSparkles, sideValves,
     coreHalo, coreLight, coreOrbit, coreRings: [coreRing3, coreRing5], planetRing, planetRing2, coreNebula,
     coreGroup, coreSphere, coreInner, coreCorona, coreDisc, coreDisc2, coreSparks, plasmaTexture,
     coreOrbs, coreRingInner, coreBowl, coreArrows, coreRig, corePlateGlow,
@@ -4334,7 +4360,11 @@ const PLATE_GLYPHS = {
     pRing(g, 0, 0, s * 0.15, 3.2);
   },
   pickle(g, s) { pEllipse(g, 0, 0, s * 0.95, s * 0.38, 0.5); pCircle(g, -s * 0.34, -s * 0.3, s * 0.09); pCircle(g, s * 0.12, s * 0.3, s * 0.09); pCircle(g, s * 0.44, -s * 0.34, s * 0.08); },
-  orange(g, s) { pCircle(g, 0, s * 0.1, s * 0.8); pCircle(g, 0, -s * 0.66, s * 0.09); pLeaf(g, s * 0.06, -s * 0.6, s * 0.52, 0.35); },
+  orange(g, s) { // a full round citrus: peel dimples dotted over the skin and a navel dot at the base
+    pCircle(g, 0, s * 0.1, s * 0.8); pCircle(g, 0, -s * 0.66, s * 0.09); pLeaf(g, s * 0.06, -s * 0.6, s * 0.52, 0.35);
+    [[-0.42, -0.2], [0.3, -0.3], [-0.15, 0.05], [0.48, 0.18], [-0.5, 0.35], [0.12, 0.42], [-0.25, 0.58]].forEach(([x, y]) => pCircle(g, x * s, y * s, s * 0.055));
+    pCircle(g, 0, s * 0.84, s * 0.1); // navel
+  },
   blueraspberry(g, s) {
     pLeaf(g, s * 0.1, -s * 0.72, s * 0.5, 0.7);
     [[-0.34, -0.34], [0.3, -0.4], [-0.52, 0.12], [0, -0.02], [0.52, 0.08], [-0.28, 0.5], [0.3, 0.46], [0, 0.82]].forEach(([x, y]) => pCircle(g, x * s, y * s, s * 0.27));
@@ -4352,7 +4382,10 @@ const PLATE_GLYPHS = {
     pLeaf(g, -s * 0.28, -s * 0.48, s * 0.55, -0.45); pLeaf(g, 0, -s * 0.56, s * 0.62, 0); pLeaf(g, s * 0.28, -s * 0.48, s * 0.55, 0.45);
     pEllipse(g, 0, s * 0.28, s * 0.58, s * 0.78, 0);
   },
-  peach(g, s) { pEllipse(g, 0, s * 0.08, s * 0.82, s * 0.74, 0); pLeaf(g, s * 0.1, -s * 0.58, s * 0.52, 0.5); },
+  peach(g, s) { // a softer, squatter fruit than Orange, split by its cleft crease; the leaf leans the other way
+    pEllipse(g, 0, s * 0.08, s * 0.82, s * 0.74, 0); pLeaf(g, -s * 0.12, -s * 0.58, s * 0.52, -0.5);
+    g.beginPath(); g.moveTo(0, -s * 0.5); g.quadraticCurveTo(s * 0.2, s * 0.05, 0, s * 0.66); g.lineWidth = 3.6; g.stroke(); // cleft crease
+  },
   watermelon(g, s) {
     g.beginPath(); g.arc(0, -s * 0.2, s * 0.88, 0.05 * Math.PI, 0.95 * Math.PI); g.closePath(); g.fill();
     g.beginPath(); g.arc(0, -s * 0.2, s * 0.88, 0.05 * Math.PI, 0.95 * Math.PI); g.lineWidth = 5; g.stroke();
@@ -4769,6 +4802,20 @@ function stageLoop(now) {
     STAGE.focusLight.target.position.set(STAGE.focusX, STAGE.focusY + 1.1, STAGE.focusZ);
     STAGE.focusLight.target.updateMatrixWorld();
   }
+  // current-bottle sparkles ride the focus point with the spot:
+  // they twinkle in and out while a pour is live, and sit still
+  // (visible, no twinkle, no spin) under reduced motion
+  if (STAGE.focusSparkles) {
+    const sp = STAGE.focusSparkles;
+    sp.visible = STAGE.focusAmt > 0.02;
+    if (sp.visible) {
+      sp.position.set(STAGE.focusX, STAGE.focusY, STAGE.focusZ);
+      const tw = REDUCED_MOTION ? 0.55 : 0.55 + 0.45 * Math.sin(t * 3.1);
+      sp.material.opacity = 0.85 * STAGE.focusAmt * tw;
+      sp.material.size = 0.19 + (REDUCED_MOTION ? 0 : 0.05 * Math.sin(t * 4.3 + 1));
+      if (!REDUCED_MOTION) sp.rotation.y = t * 0.5;
+    }
+  }
   // camera: slow sway, punch zoom, shake, and a gentle dolly toward
   // the focused bottle (partial x travel + a modest push-in, so the
   // whole stage - portraits, Core, pressure pill - stays readable)
@@ -4803,11 +4850,12 @@ function stopStage() {
   // or floating badge survives an exit
   STAGE.focusAmt = 0; STAGE.badgeKey = "";
   if (STAGE.focusLight) STAGE.focusLight.intensity = 0;
+  if (STAGE.focusSparkles) STAGE.focusSparkles.visible = false;
   if (STAGE.badgeEl) STAGE.badgeEl.classList.remove("show");
 }
 /* ----- current-bottle 2D overlay badge -----
    The current flavor's 2D icon (the same glyph the flavor buttons
-   and recipe slots use) floats in front of the live 3D bottle,
+   and recipe slots use) hangs below the live 3D bottle,
    tracked from the bottle's projected position every frame. In a
    mystery or memorized stretch it shows "?" - the badge never names
    a flavor the recipe itself is hiding. Hidden whenever no pour is
@@ -4838,7 +4886,9 @@ function updateStageNowBadge() {
   }
   if (!STAGE_NOW_V.v) STAGE_NOW_V.v = new THREE.Vector3();
   const v = STAGE_NOW_V.v, p = tank.group.position;
-  v.set(p.x, p.y + ((tank.topY || 3.2) + 0.8) * (tank.scale || 1), p.z).project(STAGE.camera);
+  // anchored at the bottle's base, and the badge's CSS translate
+  // drops it the rest of the way: the chip hangs below the bottle
+  v.set(p.x, p.y + 0.12 * (tank.scale || 1), p.z).project(STAGE.camera);
   const host = el.parentElement;
   el.style.left = ((v.x * 0.5 + 0.5) * host.clientWidth) + "px";
   el.style.top = ((-v.y * 0.5 + 0.5) * host.clientHeight) + "px";
@@ -5087,12 +5137,33 @@ function explodeFX(kind, word, big) {
   setTimeout(() => { STAGE.zoomTarget = 0; }, big ? 950 : 650);
   if (big) { sfx.erupt(); } else { sfx.shake(); sfx.pop(); }
 }
+/* Combo rank titles: family-friendly pun-parody names that
+   escalate as the combo climbs - a new rank every 3 combo points
+   from combo 2 (where the combo display switches on), capped at
+   the top rank. TEXT ONLY by Jared's rule: these names are never
+   spoken, never voiced and never sound-effected - they only ever
+   render into #comboRank. */
+const COMBO_RANKS = [
+  "Star Bores", "Lord of the Fizz", "Lord of the Rizz", "Harry Popper",
+  "The Fizzfather", "Jurassic Pop", "Pop Fiction", "The Empire Strikes Fizz",
+  "Fizz and the Furious", "The Great Fizzby", "Game of Cones", "Breaking Bubbles",
+  "The Walking Fizz", "Soda Wars", "Captain Fizzman: Civil Pour",
+];
+function comboRankFor(combo) {
+  if (!combo || combo < 2) return "";
+  return COMBO_RANKS[Math.min(COMBO_RANKS.length - 1, Math.floor((combo - 2) / 3))];
+}
 function comboMult() { return 1 + Math.floor((l1 ? l1.combo : 0) / 10); }
 function updateCombo(pop) {
   const box = $("#comboDisplay"), num = $("#comboNum");
   if (!box || !num || !l1) return;
   box.classList.toggle("on", l1.combo >= 2);
   num.textContent = "COMBO " + l1.combo + (comboMult() > 1 ? " · ×" + comboMult() : "");
+  const rankEl = $("#comboRank"), rank = comboRankFor(l1.combo);
+  if (rankEl && rankEl.textContent !== rank) {
+    rankEl.textContent = rank;
+    if (pop && rank) { rankEl.classList.remove("pop"); void rankEl.offsetWidth; rankEl.classList.add("pop"); }
+  }
   if (pop && l1.combo >= 2) {
     num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop");
   }
@@ -5888,6 +5959,7 @@ function initLevel1(gameLevel, carry) {
       </div>
       <div class="combo-display" id="comboDisplay" aria-live="polite">
         <div class="combo-num" id="comboNum">COMBO 0</div>
+        <div class="combo-rank" id="comboRank"></div>
         <div class="combo-meter"><div class="combo-fill" id="comboFill"></div></div>
       </div>
       <div class="speech finn" id="speech-finn" aria-live="polite"></div>
@@ -6353,12 +6425,12 @@ function renderRecipe() {
    Mystery slots wear the same gray/green segments (the tap count
    is public) and fill with the mystery purple inside, so the
    hidden flavor's color never leaks. */
-const SEG_WAIT = "#c9d2de";   // light gray: a segment still to pour
-const SEG_POURED = "#8cffc5"; // bright near-white green (spring green lightened toward white): that tap is done
+const SEG_WAIT = "#8d99a8";   // mid gray: a segment still to pour
+const SEG_POURED = "#2ed573"; // warm rich green (no lime, no mint): that tap is done
 const SLOT_MYSTERY_FILL = "#7c3aed"; // mystery purple interior fill (no flavor leak)
 /* Segmented tap ring for a circle: one arc per required tap (a
    single tap is one solid ring), gaps between arcs, poured arcs
-   in the near-white green, waiting arcs in light gray - green
+   in the warm green, waiting arcs in mid gray - green
    means the tap is done, on every flavor. Returned as the --ring
    conic-gradient the slot rim mask paints OUTSIDE the disc (see
    .seq-slot::before: the ring is outset past the disc edge, so it
