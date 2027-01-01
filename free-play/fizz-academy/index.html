@@ -106,6 +106,10 @@
     header.nav .coin-counter{font-size:.8rem; padding:1px 7px 1px 2px; gap:4px}
     header.nav .coin-disc{width:18px; height:18px; font-size:.6rem}
     #soundBtn{order:3; margin-left:auto}
+    /* the top bar's next-song skip sits in the music cluster,
+       right after the sound toggle (same flex order, DOM order
+       breaks the tie), home still far right */
+    #songNextBtnTop{order:3}
     #exitLevelBtn{order:4}
   }
 
@@ -1029,6 +1033,22 @@
     -webkit-text-stroke:.25px rgba(198,206,214,.6); paint-order:stroke fill}
   .ingredient .ing-name.long-name{font-size:.68rem; line-height:1.02}
   .ingredient.used{opacity:.32; filter:grayscale(.6); box-shadow:none}
+  /* empty-space boost offers (Jared): a shelf space whose flavor
+     is fully poured (the .used state above) does not sit dim and
+     dead while the player has coins - it temporarily offers a
+     boost in the same footprint, in the boost's own tray colors,
+     until the flavor comes back (see refreshShelfOffers). The
+     offer is a plain button state, not a badge: the boost glyph
+     sits directly on the boost color like the flavor icon sits
+     on its button. */
+  .ingredient.boost-offer{opacity:1; filter:none; color:#fff}
+  .ingredient.boost-offer.vent{background:#0e9594}
+  .ingredient.boost-offer.stun{background:#6d28c9}
+  .ingredient.boost-offer.surge{background:#e0218a}
+  .ingredient.boost-offer.shield{background:#ffc53d; color:#3a2400}
+  .ingredient .offer-cost{display:inline-flex; align-items:center; gap:3px; white-space:nowrap}
+  .ingredient .offer-cost .mini-coin{width:15px; height:15px; font-size:.5rem}
+  .ingredient.boost-shake{animation:ingWrong .45s ease}
   .ingredient.pop{animation:ingPop .3s cubic-bezier(.16,1.8,.36,1)}
   @keyframes ingPop{0%{transform:scale(1.18) rotate(-3deg)}100%{transform:scale(1)}}
   .ingredient.wrong{animation:ingWrong .45s ease; border-color:#d90429; background:#ffe3e3}
@@ -1844,8 +1864,8 @@
 <!-- Embedded-copy note (Progression sync): this game's own header
      stays visible when framed in the Progression overlay, directly
      below the host's slim strip, so the real bar (pink play, Fizz
-     Coin purse, Progress Coins meter, music, two-stage Home) is
-     fully usable in the overlay too. The FP accomplishment
+     Coin purse, Progress Coins meter, music, next song, two-stage
+     Home) is fully usable in the overlay too. The FP accomplishment
      queue+postMessage hook lives in the game source
      (reportAccomplishment); do not add a second copy here. -->
 </head>
@@ -1858,6 +1878,7 @@
     <nav class="nav-btns" aria-label="Sections">
       <button type="button" class="play-icon" id="navPlayBtn" data-nav="home" aria-current="true" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
+      <button type="button" class="icon-btn" id="songNextBtnTop" aria-label="Next song" title="Song: Auto - tap for next">⏭</button>
       <button type="button" class="icon-btn home-icon" id="exitLevelBtn" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z" fill="currentColor"/></svg></button>
     </nav>
   </div>
@@ -2052,14 +2073,32 @@ function isVoiceSpeaking() {
      this often at all. Informational bubbles always show.
    - BANTER_GAP_MIN_MS / BANTER_GAP_SPAN_MS: idle banter
      spacing in tickDuel (a pair every gap-min plus a random
-     span, and only while nothing else is talking). */
+     span, and only while nothing else is talking).
+   - AMBIENT_TALK_GAP_MS: the hard ceiling over ALL of it
+     (Jared, after the constant tweaks above still left the
+     characters "talking way too often"): every AMBIENT line -
+     idle banter, tap quips, combo callouts, per-brew routine
+     exchanges, stun-wake, scramble, combo-decay, meltdown-
+     recovery chatter - passes through ONE shared gate in
+     emote()/exchange(). At most one ambient talk event per
+     gap, no matter which event rolled it; triggers that fire
+     while the gate is closed are dropped, never queued.
+     ESSENTIAL beats (story, intros, win/lose, mystery
+     announcement/reveal, pressure warnings, meltdown, denials,
+     wrong-pick feedback, hint/taunt responses, boost/shield
+     exchanges) never touch the gate and always play. Voice
+     lines only ride ambient bubbles that passed the gate, with
+     VOICE_LINE_CHANCE / VOICE_MIN_GAP_MS as secondary limits. */
 const VOICE_LINE_CHANCE = 0.25;
 const VOICE_MIN_GAP_MS = 25000;
 const BANTER_BUBBLE_CHANCE = 0.4;
 const BANTER_GAP_MIN_MS = 75000;
 const BANTER_GAP_SPAN_MS = 45000;
+const AMBIENT_TALK_GAP_MS = 40000;
 let lastVoiceAt = 0;
+let lastAmbientTalkAt = 0;
 function voiceGapAllows() { return Date.now() - lastVoiceAt >= VOICE_MIN_GAP_MS; }
+function ambientTalkAllows() { return Date.now() - lastAmbientTalkAt >= AMBIENT_TALK_GAP_MS; }
 function stopAllVoices(keepQueue) {
   if (!keepQueue) cancelDialogueQueue();
   Object.keys(activeVoices).forEach(k => {
@@ -2315,8 +2354,8 @@ function voiceEmote(who, kind) {
 
 /* ----- game music: generative soda-shop engine -----
    Ported pattern from Davy Battle 3D Free Play (PR #96): a seeded
-   generative WebAudio engine instead of fixed loops. Twelve named
-   soda-shop moods in SODA_SONGS; each level + attempt seeds a fresh
+   generative WebAudio engine instead of fixed loops. Sixteen
+   named moods in SODA_SONGS; each level + attempt seeds a fresh
    composition (a 64-step loop: seeded motif, bar-by-bar variation,
    harmony stabs, bass, kick and hats through a warm low-pass bus).
    Context picks the family: shop moods for normal brewing, the two
@@ -2351,6 +2390,19 @@ const SODA_SONGS = [
   // duel family: high pressure and the finale
   { id: "cosmos-duel",     name: "Cosmos Duel Overture",   family: "duel",    scale: [0, 2, 3, 5, 7, 8, 11],   roots: [57, 60, 64, 65], step: 0.126, wave: "square",   harm: "sawtooth", bass: "sawtooth", groove: 2 },
   { id: "meltdown-rush",   name: "Meltdown Reactor Rush",  family: "duel",    scale: [0, 1, 3, 4, 6, 7, 9, 10], roots: [55, 58, 60, 62], step: 0.118, wave: "square",   harm: "sawtooth", bass: "sawtooth", groove: 2 },
+  // energy family: higher-energy party moods (Jared: "add some
+  // more energetic songs") - faster steps than every shop mood,
+  // brighter roots, driving grooves 1-2. APPENDED at the end in
+  // their own family on purpose: composeMusicTrack picks from the
+  // wanted family's pool by seeded index, so growing the shop /
+  // mystery / duel pools would re-deal existing levels' songs;
+  // a separate pool leaves every existing pick exactly as seeded.
+  // Auto context asks for this family when pressure is up but
+  // not yet duel territory (see musicFamilyWanted).
+  { id: "turbo-fizz",      name: "Turbo Fizz Frenzy",      family: "energy",  scale: [0, 2, 4, 7, 9],          roots: [62, 64, 67, 69], step: 0.112, wave: "square",   harm: "sawtooth", bass: "sawtooth", groove: 1 },
+  { id: "sparkle-sprint",  name: "Sparkling Sprint Soda",  family: "energy",  scale: [0, 2, 4, 5, 7, 9, 11],   roots: [64, 67, 69, 72], step: 0.108, wave: "square",   harm: "square",   bass: "triangle", groove: 2 },
+  { id: "rocket-pop",      name: "Rocket Pop Rock",        family: "energy",  scale: [0, 2, 4, 7, 9, 11],      roots: [57, 60, 62, 64], step: 0.116, wave: "sawtooth", harm: "square",   bass: "sawtooth", groove: 1 },
+  { id: "bubble-dance",    name: "Bubble Dance Party",     family: "energy",  scale: [0, 2, 4, 7, 9],          roots: [60, 64, 67, 69], step: 0.114, wave: "triangle", harm: "square",   bass: "triangle", groove: 2 },
 ];
 function musicRng(seed) {
   let s = ((Math.floor(seed) || 1) * 2654435761) >>> 0;
@@ -2366,6 +2418,8 @@ function musicFamilyWanted() {
   }
   if (typeof l1 !== "undefined" && l1 && l1.recipe && l1.recipe.mystery) return "mystery";
   if (MUSIC.level >= 9 || MUSIC.intensity >= 0.8) return "duel";
+  // pressure up but not duel-grade yet: the energetic party moods
+  if (MUSIC.intensity >= 0.5) return "energy";
   return "shop";
 }
 function composeMusicTrack(family) {
@@ -2512,8 +2566,12 @@ function musicBusSetup() {
 function updateNowPlaying() {
   const el = document.getElementById("nowPlaying");
   if (el && MUSIC.track) el.textContent = "♪ " + MUSIC.track.song.name + (MUSIC.pref === "auto" ? "" : " · picked");
+  const btnTitle = "Song: " + (MUSIC.pref === "auto" ? "Auto" : (SODA_SONGS.find(s => s.id === MUSIC.pref) || {}).name || "Auto") + " - tap for next";
   const btn = document.getElementById("songNextBtn");
-  if (btn) btn.title = "Song: " + (MUSIC.pref === "auto" ? "Auto" : (SODA_SONGS.find(s => s.id === MUSIC.pref) || {}).name || "Auto") + " - tap for next";
+  if (btn) btn.title = btnTitle;
+  // the top bar carries the same skip button; both stay in sync
+  const topBtn = document.getElementById("songNextBtnTop");
+  if (topBtn) topBtn.title = btnTitle;
 }
 function cycleSongPref() {
   const order = ["auto"].concat(SODA_SONGS.map(s => s.id));
@@ -2992,6 +3050,11 @@ try { progressCoinsKnown = Math.max(0, Math.floor(Number(sessionStorage.getItem(
 function setProgressCoinDisplay(n) {
   progressCoinsKnown = Math.max(0, Math.floor(Number(n) || 0));
   try { sessionStorage.setItem("fizz-progress-coins", String(progressCoinsKnown)); } catch (e) {}
+  // a fresh balance can open or close the empty-space shelf
+  // offers, which gate on what the player could actually pay
+  // (guarded: this also runs once at script init, before the
+  // shelf state further down the script exists)
+  try { refreshShelfOffers(); } catch (e) {}
   const counter = $("#progressCoinCounter"), val = $("#progressCoinVal");
   if (val) val.textContent = progressCoinsKnown.toLocaleString();
   if (counter) counter.setAttribute("aria-label", "Progress Coins: " + progressCoinsKnown.toLocaleString());
@@ -3141,7 +3204,10 @@ function reportAccomplishment(kind, level, allCleared) {
   const key = kind + "-" + level;
   if (!amount || paidAccomplishments.has(key)) return;
   paidAccomplishments.add(key);
-  showProgressAward(amount);
+  // the payout message goes FIRST, the bronze pop second: the
+  // pop is decoration, and decoration must never be able to
+  // eat the send (a fault in the pop would otherwise cost the
+  // whole award - the coins are the point of this function)
   sendFpWinMessage({
     id: "accomp-" + kind + "-" + level + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10),
     type: "fizz-academy-win", game: "fizz-academy", accomplishment: kind,
@@ -3149,6 +3215,7 @@ function reportAccomplishment(kind, level, allCleared) {
     stars: kind === "threeStar" ? 3 : 0, allCleared: !!allCleared,
     score: (typeof l1 !== "undefined" && l1) ? l1.score : 0,
   });
+  showProgressAward(amount);
 }
 function levelComplete(levelId, stars, headline, detail, finale) {
   stopMusic();
@@ -5465,9 +5532,17 @@ window.addEventListener("message", e => {
 function emote(who, mood, badge, badgeCls, text, voice, holdMs, opts) {
   opts = opts || {};
   if (opts.lowPriority && (isVoiceSpeaking() || replyTimer)) return false;
-  // Ambient banter bubbles are thinned here (exchanges roll once
-  // for the whole pair and pass paced, so pairs never half-show).
-  if (opts.ambient && !opts.paced && Math.random() >= BANTER_BUBBLE_CHANCE) return false;
+  // The global ambient gate (AMBIENT_TALK_GAP_MS): a standalone
+  // ambient line is dropped outright while the gate is closed,
+  // then thinned by the bubble chance; passing both stamps the
+  // gate shut behind it. Paced emotes belong to an exchange that
+  // already passed the gate as a pair, so they skip this - pairs
+  // never half-show and never double-stamp.
+  if (opts.ambient && !opts.paced) {
+    if (!ambientTalkAllows()) return false;
+    if (Math.random() >= BANTER_BUBBLE_CHANCE) return false;
+    lastAmbientTalkAt = Date.now();
+  }
   if (!opts.keepQueue) cancelDialogueQueue();
   const other = who === "finn" ? "cosmos" : "finn";
   if (text && !isVoiceSpeaking()) hideBubble(other);
@@ -5522,13 +5597,17 @@ function emote(who, mood, badge, badgeCls, text, voice, holdMs, opts) {
 function exchange(first, reply, opts) {
   opts = opts || {};
   if (opts.lowPriority && (isVoiceSpeaking() || replyTimer)) return false;
-  /* Ambient pairs roll ONCE for the whole pair: one roll decides
-     whether the bubbles show at all (BANTER_BUBBLE_CHANCE), one
-     roll plus the voice gap whether the pair is voiced - so a
-     pair never half-shows and never half-speaks. */
+  /* Ambient pairs pass the global gate ONCE for the whole pair
+     (AMBIENT_TALK_GAP_MS - a closed gate drops the pair, nothing
+     queues), then roll ONCE more: one roll decides whether the
+     bubbles show at all (BANTER_BUBBLE_CHANCE), one roll plus
+     the voice gap whether the pair is voiced - so a pair never
+     half-shows and never half-speaks. */
   let pairVoice;
   if (opts.ambient) {
+    if (!ambientTalkAllows()) return false;
     if (Math.random() >= BANTER_BUBBLE_CHANCE) return false;
+    lastAmbientTalkAt = Date.now();
     pairVoice = voiceGapAllows() && Math.random() < VOICE_LINE_CHANCE;
   }
   cancelDialogueQueue();
@@ -6017,6 +6096,9 @@ function updateBoosts() {
         ? `${b.name} recharging, ready in ${remainS} seconds`
         : `${b.name}: ${b.effect}, costs ${b.cost} Fizz Coins${l1.coins < b.cost ? (payWithProgress ? ", Fizz Coins short, will pay with Progress Coins" : ", not enough Fizz Coins, tap to pay with Progress Coins") : ""}${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}`);
   });
+  // cooldowns and coin balances feed the empty-space shelf
+  // offers too (defined with the shelf, below)
+  if (typeof refreshShelfOffers === "function") refreshShelfOffers();
 }
 /* Report a Progress Coin boost purchase the same way round wins
    are reported, so an embedding host (Progression Free Play) can
@@ -6674,6 +6756,10 @@ function initLevel1(gameLevel, carry) {
     startGameLevel(l1.level);
   });
   $("#songNextBtn").addEventListener("click", () => { cycleSongPref(); sfx.pick(); });
+  // the same skip, up in the top bar's music cluster - one shared
+  // action (cycleSongPref), so the two buttons can never drift
+  const songNextTop = $("#songNextBtnTop");
+  if (songNextTop) songNextTop.addEventListener("click", () => { cycleSongPref(); sfx.pick(); });
   updateNowPlaying();
   renderBoosts();
   /* the tray is rebuilt per level: re-apply the visit's toggle
@@ -7117,10 +7203,119 @@ function updateShelfRings() {
   $$("#ingredients [data-ing]").forEach(b => {
     const icon = b.querySelector(".ing-icon");
     if (!icon) return;
+    // a space currently showing a boost offer wears no ring: the
+    // ring belongs to the flavor, and the offer must not borrow it
+    if (b.dataset.offerBoost) {
+      icon.classList.remove("ringed");
+      icon.style.removeProperty("--ring");
+      return;
+    }
     const ring = shelfRingFor(b.dataset.ing);
     icon.classList.toggle("ringed", !!ring);
     if (ring) icon.style.setProperty("--ring", tapRing(ring.taps, ring.done));
     else icon.style.removeProperty("--ring");
+  });
+}
+/* ----- empty shelf spaces offer boosts (Jared) -----
+   The EMPTY STATE: a flavor space goes empty when its flavor has
+   been fully poured for the current recipe and is not called
+   again - exactly renderShelf's usedUp formula, the .used class
+   (dimmed, grayscaled). Jared: "once these spaces become empty,
+   make them temporarily offer the boosts where there were
+   flavors, if the player has coins available."
+   While a space is empty AND the player could actually pay for a
+   boost, the space shows a boost offer in the flavor's footprint
+   instead of sitting dim. Rules:
+   - ASSIGNMENT IS BY SPACE, not flavor: the space's grid position
+     picks the starting point in the tray order (position mod 4)
+     and the offer rotates forward from there to the first boost
+     that is both usable right now (not recharging, shield not
+     already up, vent not pointless at a calm core - the same
+     guards useBoost applies) and payable. Re-sorting or scrambling
+     the shelf re-derives every offer against the new positions.
+   - PAYABLE means the Fizz purse covers the price OR the last
+     known Progress Coin balance does (the toggle pays it, the
+     confirm dialog asks - the purchase itself is useBoost, the
+     exact tray flow, so one tap on an offer can never charge
+     twice or charge both currencies). If NO boost is payable,
+     every empty space stays plain dim, exactly as before.
+   - TAPS AND KEYS BUY WHAT IS SHOWN: while a space shows an
+     offer, its click and its flavor hotkey buy the boost instead
+     of pouring (the flavor is fully poured anyway, so the tap
+     could only ever be a wrong pick). The tray below is untouched.
+   - TEMPORARY: the offer is re-derived on every shelf/slots/boost
+     refresh, and the space's original flavor face is snapshotted
+     before the first paint and restored the moment the space no
+     longer qualifies (flavor called again, new recipe or level,
+     round over, boost bought elsewhere so it recharges, coins
+     spent so nothing is payable). A shelf rebuild (renderShelf)
+     also wipes offers wholesale, since the buttons are new.
+   - MYSTERY: offers key off the same usedUp state the dimming
+     already shows, name only the boost (never the flavor), and
+     wear no ring - they reveal exactly what the dimmed space
+     already reveals, nothing more. */
+const BOOST_GLYPH = { vent: "🫧", stun: "⭐", surge: "🧤", shield: "🛡️" };
+const shelfOfferSaved = new WeakMap();
+function shelfSpaceUsedUp(id) {
+  if (!l1 || !l1.recipe) return false;
+  const seq = l1.recipe.seq;
+  return seq.slice(0, l1.stepIdx).includes(id) && !seq.slice(l1.stepIdx).includes(id);
+}
+function boostOfferable(b) {
+  if (!l1) return false;
+  if (b.id === "shield" && l1.shield) return false;
+  if (((l1.boostReadyAt || {})[b.id] || 0) > Date.now()) return false;
+  if (b.id === "vent" && l1.pressure <= 2) return false;
+  return l1.coins >= b.cost || progressCoinsKnown >= b.cost;
+}
+function shelfOfferFor(pos) {
+  for (let k = 0; k < BOOSTS.length; k++) {
+    const b = BOOSTS[(pos + k) % BOOSTS.length];
+    if (boostOfferable(b)) return b;
+  }
+  return null;
+}
+function paintShelfOffer(btn, boost) {
+  if (!shelfOfferSaved.has(btn)) {
+    shelfOfferSaved.set(btn, {
+      html: btn.innerHTML,
+      title: btn.getAttribute("title") || "",
+      aria: btn.getAttribute("aria-label") || "",
+    });
+  }
+  btn.dataset.offerBoost = boost.id;
+  btn.classList.remove("used");
+  btn.classList.add("boost-offer", boost.id);
+  btn.setAttribute("title", boost.name + ": " + boost.effect + ", costs " + boost.cost + " coins - tap to buy");
+  btn.setAttribute("aria-label",
+    "Boost offer in an empty flavor space: " + boost.name + ", " + boost.effect +
+    ", costs " + boost.cost + " Fizz Coins" +
+    (l1.coins < boost.cost ? ", Fizz Coins short, Progress Coins can cover it" : "") + ". Tap to buy.");
+  btn.innerHTML =
+    '<span class="ing-icon" aria-hidden="true">' + BOOST_GLYPH[boost.id] + "</span>" +
+    '<span class="ing-name">' + boost.name +
+    ' <span class="offer-cost"><span class="mini-coin fizz-coin" aria-hidden="true">F</span>' + boost.cost + "</span></span>";
+}
+function clearShelfOffer(btn) {
+  const saved = shelfOfferSaved.get(btn);
+  delete btn.dataset.offerBoost;
+  btn.classList.remove("boost-offer", "vent", "stun", "surge", "shield");
+  if (saved) {
+    btn.innerHTML = saved.html;
+    btn.setAttribute("title", saved.title);
+    btn.setAttribute("aria-label", saved.aria);
+    shelfOfferSaved.delete(btn);
+  }
+  if (shelfSpaceUsedUp(btn.dataset.ing)) btn.classList.add("used");
+}
+function refreshShelfOffers() {
+  if (!l1 || !l1.recipe || l1.exited) return;
+  const active = !l1.roundDone;
+  $$("#ingredients [data-ing]").forEach((btn, pos) => {
+    const boost = active && shelfSpaceUsedUp(btn.dataset.ing) ? shelfOfferFor(pos) : null;
+    if (boost) {
+      if (btn.dataset.offerBoost !== boost.id) paintShelfOffer(btn, boost);
+    } else if (btn.dataset.offerBoost) clearShelfOffer(btn);
   });
 }
 function renderShelf() {
@@ -7146,7 +7341,14 @@ function renderShelf() {
     </button>`;
   }).join("");
   $$("#ingredients [data-ing]").forEach(b =>
-    b.addEventListener("click", () => pickIngredient(b.dataset.ing, b)));
+    b.addEventListener("click", () => {
+      // a space showing a boost offer buys what it shows; the
+      // flavor underneath is fully poured, so its tap could only
+      // ever be a wrong pick
+      if (b.dataset.offerBoost) useBoost(b.dataset.offerBoost, b);
+      else pickIngredient(b.dataset.ing, b);
+    }));
+  refreshShelfOffers();
 }
 function updateSlots() {
   const rec = l1.recipe;
@@ -7212,6 +7414,7 @@ function updateSlots() {
       style="--ring:${tapRing(taps, 0)};color:${f.color};${slotFont}" title="${f.name}${keyTitle}, ${tapPhrase(taps)}">${letter}</span>`;
   }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
   updateShelfRings();
+  refreshShelfOffers();
 }
 function pickIngredient(id, btn) {
   if (!l1 || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || payConfirmOpen || sortMenuOpen) return;
@@ -7314,7 +7517,11 @@ function fizzFrenzy() {
   ]);
   exchange(
     { who: "finn", mood: "laugh", badge: "★", badgeCls: "hot", text: frenzyPair[0], voice: "laugh", holdMs: 1900 },
-    { who: "cosmos", mood: "dizzy", badge: "@", badgeCls: "cool", text: frenzyPair[1], voice: "no", holdMs: 1900 }
+    { who: "cosmos", mood: "dizzy", badge: "@", badgeCls: "cool", text: frenzyPair[1], voice: "no", holdMs: 1900 },
+    // the Frenzy's effects (score, vent, stun) always land; its
+    // talk is a combo callout, so it is ambient like the other
+    // combo exchanges and passes the global gate
+    { lowPriority: true, ambient: true }
   );
 }
 function wrongPick(id, btn) {
@@ -7861,7 +8068,11 @@ document.addEventListener("keydown", e => {
   if (key === " " && document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
   if (action.id.startsWith("ing-")) {
     const id = action.id.slice(4);
-    pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`));
+    const ingBtn = document.querySelector(`#ingredients [data-ing="${id}"]`);
+    // a space showing a boost offer buys what it shows, by key
+    // exactly as by tap - the flavor underneath is fully poured
+    if (ingBtn && ingBtn.dataset.offerBoost) useBoost(ingBtn.dataset.offerBoost, ingBtn);
+    else pickIngredient(id, ingBtn);
   } else if (action.id === "sort") cycleShelfSort();
   else if (action.id === "taunt") tauntCosmos();
   else if (action.id === "hint") peekHint();
