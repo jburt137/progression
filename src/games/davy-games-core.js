@@ -206,103 +206,103 @@ var DAVY_BATTLE_SPECIES=[
     'Zero stress, maximum sea-arena vibes',
     'Befriends every rival after the match',
     'Cheering loudest even when losing']},
-  /* 16 Exotic sea creatures (assets/battle/battle-creatures-exotic.webp, cells 100..115) */
-  {id:'anglerfish',name:'Lantern Angler',bio:'Lights up dark backlogs with its glowing lure',bios:[
-    'Lights up dark backlogs with its glowing lure',
-    'Reads late-night chapters by forehead bulb',
+  /* 16 Fantastical sea creatures (assets/battle/battle-creatures-exotic.webp, cells 100..115) */
+  {id:'anglerfish',name:'Star Lantern',bio:'Dangles a glowing wishing star over dark backlogs',bios:[
+    'Dangles a glowing wishing star over dark backlogs',
+    'Reads late-night chapters by starlight antenna',
     'Grins brightly before every plot twist',
     'Guides lost travelers to the next episode',
-    'Never needs a flashlight in the deep']},
-  {id:'dumbo',name:'Dumbo Octopus',bio:'Flaps its floppy ear-fins to cheer on Davy',bios:[
-    'Flaps its floppy ear-fins to cheer on Davy',
-    'Bounces like a pastel dumpling in the current',
-    'Claps with all eight tiny arms at once',
-    'Floats calmly through huge watchlists',
-    'Too adorable to ever hold a grudge']},
-  {id:'vampiresquid',name:'Vampire Squid',bio:'Sweeps its velvet cape dramatically after every clash',bios:[
-    'Sweeps its velvet cape dramatically after every clash',
+    'Wishes on its own forehead star every match']},
+  {id:'dumbo',name:'Cloud Dumbo',bio:'Flaps its fluffy cloud-wings to cheer on Davy',bios:[
+    'Flaps its fluffy cloud-wings to cheer on Davy',
+    'Bounces like a pastel cloud in the current',
+    'Claps with all eight tiny legs at once',
+    'Floats dreamily through huge watchlists',
+    'Too squishy to ever hold a grudge']},
+  {id:'vampiresquid',name:'Moon Squid',bio:'Wears a starry wizard hood for dramatic duels',bios:[
+    'Wears a starry wizard hood for dramatic duels',
     'Binge-watches midnight mysteries exclusively',
-    'Glows teal along the hem during finales',
+    'Casts tiny crescent-moon spells during finales',
     'Gives theatrical five-star monologues',
-    'Loves gothic soundtracks and rainy nights']},
-  {id:'seaangel',name:'Sea Angel',bio:'Flutters through the arena with a glowing heart',bios:[
-    'Flutters through the arena with a glowing heart',
+    'Loves cosmic soundtracks and rainy nights']},
+  {id:'seaangel',name:'Crystal Angel',bio:'Flutters through the arena with a halo and warm heart',bios:[
+    'Flutters through the arena with a halo and warm heart',
     'Blesses every checklist with good vibes',
     'Drifts on icy currents between genres',
     'Hums crystalline melodies in the stands',
     'Always roots for a wholesome ending']},
-  {id:'seadragon',name:'Leafy Sea Dragon',bio:'Blends into the kelp until the finale drops',bios:[
-    'Blends into the kelp until the finale drops',
+  {id:'seadragon',name:'Kelp Dragon',bio:'Tiny crowned sea dragon ruling the kelp forest',bios:[
+    'Tiny crowned sea dragon ruling the kelp forest',
     'Glides with royal botanical elegance',
     'Collects fantasy trilogies leaf by leaf',
-    'Sways to the rhythm of the battle music',
-    'Hides secret snacks in its leafy frills']},
-  {id:'mantisshrimp',name:'Mantis Boxer',bio:'Throws rainbow uppercuts at unfinished lists',bios:[
-    'Throws rainbow uppercuts at unfinished lists',
-    'Sees sixteen colors of spoiler warnings',
+    'Polishes its little golden crown before matches',
+    'Hides secret snacks behind its leafy wings']},
+  {id:'mantisshrimp',name:'Punch Shrimp',bio:'Throws oversized boxing-glove uppercuts at backlogs',bios:[
+    'Throws oversized boxing-glove uppercuts at backlogs',
     'Shadow-boxes between every single round',
     'Knocks out ten-hour games in one sitting',
+    'Refuses to take off its lucky red gloves',
     'Vibrates with pure championship hype']},
-  {id:'bluedragon',name:'Blue Glaucus',bio:'Electric sea dragon surfing the top waves',bios:[
-    'Electric sea dragon surfing the top waves',
+  {id:'bluedragon',name:'Sky Glaucus',bio:'Winged sky-blue sea sprite surfing the waves',bios:[
+    'Winged sky-blue sea sprite surfing the waves',
     'Sparks with neon energy on every win',
     'Darts through playlists at lightning speed',
-    'Striped like cobalt lightning in the mist',
+    'Flutters all six wing-frills when music starts',
     'Never misses a hype anime opening']},
-  {id:'leafsheep',name:'Leaf Sheep',bio:'Tiny sea bunny powered by pure sunshine',bios:[
-    'Tiny sea bunny powered by pure sunshine',
-    'Photosynthesizes while listening to albums',
-    'Wiggles its rosy cheeks when Davy scores',
+  {id:'leafsheep',name:'Sea Bunny',bio:'Marshmallow sea bunny powered by pure sunshine',bios:[
+    'Marshmallow sea bunny powered by pure sunshine',
+    'Wiggles its tiny black ears when Davy scores',
+    'Grows fresh green leaf tufts on sunny days',
     'Coziest competitor in the entire ocean',
     'Takes peaceful naps on soft coral beds']},
-  {id:'nautilus',name:'Nautilus',bio:'Peeks shyly from a golden spiral shell',bios:[
-    'Peeks shyly from a golden spiral shell',
-    'Organizes every saga in Fibonacci order',
-    'Has been tracking classics for 500 million years',
+  {id:'nautilus',name:'Portal Nautilus',bio:'Peeks shyly from a lavender swirl-portal shell',bios:[
+    'Peeks shyly from a lavender swirl-portal shell',
+    'Organizes every saga in spiral portal order',
+    'Hides a pocket dimension inside its shell',
     'Carries a tiny bookmark in each tentacle',
     'Politely knocks before challenging Davy']},
-  {id:'ribboneel',name:'Ribbon Eel',bio:'Loops across the reef like a neon streamer',bios:[
-    'Loops across the reef like a neon streamer',
-    'Turns every victory into a ribbon dance',
+  {id:'ribboneel',name:'Comet Eel',bio:'Loops across the reef with a golden star crest',bios:[
+    'Loops across the reef with a golden star crest',
+    'Turns every victory into a shooting-star dance',
     'Weaves effortlessly through long series',
-    'Shows up wearing electric blue and gold',
+    'Leaves a trail of tiny sparkles behind its tail',
     'Keeps the arena crowd hyping nonstop']},
-  {id:'hammerhead',name:'Hammerhead',bio:'Spots great recommendations from both sides at once',bios:[
+  {id:'hammerhead',name:'Astro Shark',bio:'Spots great recommendations from both sides at once',bios:[
     'Spots great recommendations from both sides at once',
-    'Wears a lucky red sweatband for focus',
+    'Wears a lucky star headband for focus',
     'Nails every trivia question on the first try',
     'Leads warm-up stretches before the duel',
-    'Wide-eyed enthusiast for action movies']},
-  {id:'hermitcrab',name:'Chest Hermit',bio:'Guards a tiny pirate chest full of gold coins',bios:[
-    'Guards a tiny pirate chest full of gold coins',
-    'Upgrades its shell every time a list hits 100%',
-    'Clacks its claws when treasure drops',
+    'Wide-eyed enthusiast for sci-fi classics']},
+  {id:'hermitcrab',name:'Chest Hermit',bio:'Guards a mini pirate chest full of gold coins',bios:[
+    'Guards a mini pirate chest full of gold coins',
+    'Upgrades its treasure shell at 100% completion',
+    'Clacks its claws whenever coins drop',
     'Knows where all the hidden gem albums live',
     'Refuses to share its shiny coin hoard']},
-  {id:'horseshoe',name:'Horseshoe Crab',bio:'Armored reef knight with a heart of bronze',bios:[
-    'Armored reef knight with a heart of bronze',
-    'Tanky defender of retro classics',
-    'Polishes its dome helmet before every match',
+  {id:'horseshoe',name:'Rune Crab',bio:'Golden dome knight with a glowing cyan rune star',bios:[
+    'Golden dome knight with a glowing cyan rune star',
+    'Ancient guardian of retro classics',
+    'Charges its shell rune before every match',
     'Steady as a tide clock since the Jurassic',
     'Salutes Davy with a tiny tail wiggle']},
-  {id:'lionfish',name:'Lionfish',bio:'Struts into the spotlight with a feathery mane',bios:[
-    'Struts into the spotlight with a feathery mane',
+  {id:'lionfish',name:'Sunburst Fish',bio:'Radiates a warm sunburst ring of striped fins',bios:[
+    'Radiates a warm sunburst ring of striped fins',
     'Dramatic entrance specialist of the reef',
     'Rates soundtracks strictly by flair',
     'Fans out its stripes when the beat drops',
     'Demands front-row seats to every duel']},
-  {id:'sunfish',name:'Mola Sunfish',bio:'Floats sideways in perpetual o_o amazement',bios:[
-    'Floats sideways in perpetual o_o amazement',
+  {id:'sunfish',name:'Moon Sunfish',bio:'Floats sideways blowing bubbles in o_o amazement',bios:[
+    'Floats sideways blowing bubbles in o_o amazement',
     'Sunbathes at the surface between episodes',
     'Surprised by every twist even on rewatch',
     'Biggest pancake in the whole sea arena',
     'Zero thoughts, maximum chill vibes']},
-  {id:'walrus',name:'Sailor Walrus',bio:'Sea-grandpa with tales of every classic saga',bios:[
-    'Sea-grandpa with tales of every classic saga',
-    'Tips his sailor cap after a good match',
-    'Brews warm kelp tea for the whole crew',
+  {id:'walrus',name:'Wizard Walrus',bio:'Whiskered sea-wizard with tales of every classic saga',bios:[
+    'Whiskered sea-wizard with tales of every classic saga',
+    'Tips his starry blue wizard hat after a match',
+    'Brews warm kelp potions for the whole crew',
     'Counts completions on his shiny tusks',
-    'Always has a wholesome story ready']}
+    'Always has a magical story ready']}
 ];
 var DAVY_BATTLE_CLASSIC_CELLS=100;
 var DAVY_BATTLE_TOTAL_CELLS=DAVY_BATTLE_CLASSIC_CELLS+(DAVY_BATTLE_SPECIES.length-20);
