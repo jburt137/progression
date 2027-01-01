@@ -55,7 +55,8 @@
   /* play = clear triangle inside a glossy pink bubble, no outline */
   .play-icon{
     display:inline-grid; place-items:center; line-height:1; flex:none;
-    border-radius:50%; color:#fff; border:none; outline:none;
+    border-radius:50%; color:#fff; border:none; outline:none; overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
     background:
       radial-gradient(circle at 31% 24%, rgba(255,255,255,.95) 0 13%, rgba(255,255,255,.38) 27%, transparent 44%),
       radial-gradient(circle at 50% 58%, #ff9fd0 0%, #ff4fa8 52%, #e0218a 100%);
@@ -77,7 +78,7 @@
     border-radius:999px; padding:6px 14px; font-weight:800; font-size:.92rem;
   }
   .nav-btns button[aria-current="true"]{background:var(--ink); color:var(--bg); border-color:var(--edge)}
-  .icon-btn{border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; width:40px; height:40px; font-size:1rem; padding:0}
+  .icon-btn{border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; width:40px; height:40px; font-size:1rem; padding:0; overflow:hidden; -webkit-tap-highlight-color:transparent}
   .nav-btns .icon-btn{padding:0; display:inline-grid; place-items:center; flex:none}
   .home-icon svg{display:block; width:19px; height:19px}
   /* Home is two-step: on the home/story screen the button leaves the
@@ -100,7 +101,15 @@
     .nav-btns{display:contents}
     #navPlayBtn{order:1}
     header.nav .coin-counter{order:2}
+    /* two coin counters share the coin spot on phones: shrink
+       both so play, Fizz, Progress, music and home still fit */
+    header.nav .coin-counter{font-size:.8rem; padding:1px 7px 1px 2px; gap:4px}
+    header.nav .coin-disc{width:18px; height:18px; font-size:.6rem}
     #soundBtn{order:3; margin-left:auto}
+    /* the top bar's next-song skip sits in the music cluster,
+       right after the sound toggle (same flex order, DOM order
+       breaks the tie), home still far right */
+    #songNextBtnTop{order:3}
     #exitLevelBtn{order:4}
   }
 
@@ -130,6 +139,10 @@
     box-shadow:inset -2px -3px 6px rgba(140,10,80,.28), inset 2px 3px 5px rgba(255,255,255,.22), 0 1px 3px rgba(6,35,54,.35);
   }
   .cta-play-disc svg{width:11px; height:11px; margin-left:2px}
+  /* No default tap-highlight rectangle on any button: every press state
+     in this game is a designed transform/shadow, and the UA highlight
+     paints the square button box (the blue square Jared saw on Play). */
+  button{-webkit-tap-highlight-color:transparent}
   .btn{
     border:3px solid var(--edge); border-radius:999px; padding:10px 20px;
     font-family:"Baloo 2"; font-weight:800; font-size:1rem;
@@ -151,7 +164,8 @@
   .nav-btns button.play-icon[aria-current="true"],
   .nav-btns button.play-icon[aria-current="false"]{
     display:inline-grid; place-items:center; padding:0; line-height:1; flex:none;
-    border-radius:50%; color:#fff; border:none; outline:none;
+    border-radius:50%; color:#fff; border:none; outline:none; overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
     background:
       radial-gradient(circle at 31% 24%, rgba(255,255,255,.95) 0 13%, rgba(255,255,255,.38) 27%, transparent 44%),
       radial-gradient(circle at 50% 58%, #ff9fd0 0%, #ff4fa8 52%, #e0218a 100%);
@@ -160,7 +174,15 @@
   .nav-btns button.play-icon{width:36px; height:36px}
   .btn.play-icon{width:48px; height:48px; min-width:48px; min-height:48px}
   button.play-icon:focus-visible{outline:3px solid var(--magenta); outline-offset:3px}
+  /* Pressed state stays the same pink CIRCLE (Jared bug: a blue square
+     showed on press - the default tap highlight painting the square
+     button box). The :active rule re-pins the circular bubble paint so
+     nothing rectangular can show through, on every play-icon variant. */
   button.play-icon:active{transform:translateY(3px);
+    border-radius:50%; overflow:hidden; -webkit-tap-highlight-color:transparent;
+    background:
+      radial-gradient(circle at 31% 24%, rgba(255,255,255,.95) 0 13%, rgba(255,255,255,.38) 27%, transparent 44%),
+      radial-gradient(circle at 50% 58%, #ff9fd0 0%, #ff4fa8 52%, #e0218a 100%);
     box-shadow:inset -5px -8px 14px rgba(140,10,80,.35), inset 4px 6px 10px rgba(255,255,255,.35), 0 2px 6px rgba(224,33,138,.35)}
   .howto{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
   .chip{border:2px solid var(--line); background:var(--card); border-radius:999px; padding:5px 12px; font-weight:700; font-size:.88rem}
@@ -414,6 +436,26 @@
     margin-bottom:12px; touch-action:manipulation; user-select:none; -webkit-user-select:none;
   }
   .duel-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+  /* current-item badge: the live flavor's 2D icon hanging BELOW
+     its 3D bottle, positioned per frame from the bottle's
+     projection (left/top set by updateStageNowBadge). Its dark
+     badge is its own - the recipe slots' .slot-icon no longer
+     wears one (Jared took the blue badge off the recipe bar). */
+  .stage-now{position:absolute; left:0; top:0; z-index:5; display:none; align-items:center; gap:6px;
+    transform:translate(-50%,22%); pointer-events:none; white-space:nowrap;
+    background:rgba(4,32,54,.9); border:1.5px solid #4fc3f7; border-radius:999px; padding:3px 11px 3px 4px;
+    box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  .stage-now.show{display:flex}
+  .stage-now-icon{font-size:1.25rem; line-height:1; width:30px; height:30px; flex:none;
+    display:grid; place-items:center; border-radius:50%;
+    border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+  .stage-now-name{font-family:"Baloo 2"; font-weight:800; font-size:.82rem; color:#eaf7ff;
+    -webkit-text-stroke:.25px rgba(198,206,214,.6); paint-order:stroke fill}
+  .stage-now.mystery{border-color:#a78bfa}
+  .stage-now.mystery .stage-now-icon{border-color:#a78bfa; color:#e9e2ff; font-family:"Baloo 2"; font-weight:800}
+  /* Easy mode: recipe slots pour on tap, so they wear a pointer */
+  .seq-slots.easy-tap .seq-slot{cursor:pointer}
   .duel-vignette{position:absolute; inset:0; pointer-events:none; z-index:4;
     background:radial-gradient(ellipse at center, transparent 52%, rgba(5,2,18,.55) 100%)}
   .duel-alarm{position:absolute; inset:0; pointer-events:none; z-index:5; opacity:0;
@@ -437,6 +479,32 @@
     background:linear-gradient(transparent, rgba(10,6,30,.88) 55%);
   }
   .face-cut.finn .face-name{font-size:.66rem; letter-spacing:.03em; line-height:1.25}
+  /* Fizzite spectator cards: NOT a standing crowd - the card is
+     hidden by default and only pops in when a Fizzite chimes in,
+     swapping into the character's own face-cut slot for a few
+     seconds (see fizziteChime), then the character swaps back. */
+  .face-cut>img,.face-cut .sweat,.face-cut .face-name{transition:opacity .18s ease}
+  .face-cut.fizzite-in>img,.face-cut.fizzite-in .sweat,.face-cut.fizzite-in .face-name,
+  .face-cut.fizzite-in .emote-badge{opacity:0}
+  .face-cut.fizzite-in{cursor:default}
+  .fizzite-card{
+    position:absolute; inset:0; z-index:4; display:flex; flex-direction:column;
+    align-items:center; justify-content:flex-end; pointer-events:none;
+    background:linear-gradient(180deg,var(--fz-hi,#ffedc2),var(--fz-body,#ffb03a) 58%,var(--fz-deep,#e07b00));
+    opacity:0; transform:scale(.7) translateY(10px);
+    transition:opacity .16s ease, transform .22s cubic-bezier(.16,1.6,.36,1);
+  }
+  .face-cut.fizzite-in .fizzite-card{opacity:1; transform:scale(1) translateY(0)}
+  .fizzite-card .fz-art{position:absolute; inset:0; display:grid; place-items:center; padding-bottom:20px}
+  .fizzite-card .fz-art svg{width:80%; height:80%; filter:drop-shadow(0 3px 0 rgba(10,6,30,.25))}
+  .fizzite-card.hop .fz-art svg{animation:fzHop .55s cubic-bezier(.16,1.8,.36,1)}
+  @keyframes fzHop{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-9%) scale(.94,1.07)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-4%) scale(.98,1.03)}100%{transform:translateY(0) scale(1,1)}}
+  .fizzite-card .fz-name{
+    position:relative; z-index:2; width:100%; padding:14px 8px 5px; text-align:center;
+    font-family:"Baloo 2"; font-weight:800; font-size:.78rem; letter-spacing:.06em; color:#fff;
+    background:linear-gradient(transparent, rgba(10,6,30,.88) 55%);
+  }
+  @media (prefers-reduced-motion: reduce){ .fizzite-card.hop .fz-art svg{animation:none} }
   .face-cut .sweat{position:absolute; top:12%; width:9px; height:14px; border-radius:50% 50% 60% 60%/70% 70% 40% 40%;
     background:#9be8ff; border:1.5px solid #171321; opacity:0}
   .face-cut.finn .sweat{right:14%} .face-cut.cosmos .sweat{left:14%}
@@ -543,6 +611,13 @@
     color:#ffe93d; -webkit-text-stroke:2px #171321; paint-order:stroke fill; text-shadow:3px 3px 0 #171321;
   }
   .combo-display .combo-num.pop{animation:comboPop .28s cubic-bezier(.16,1.8,.36,1)}
+  /* the combo's pun-parody rank title, under the count: text only,
+     it never speaks (no voice line, no sfx) */
+  .combo-display .combo-rank{
+    font-family:"Baloo 2"; font-weight:800; font-size:clamp(.95rem,3vw,1.3rem); line-height:1.1; margin-top:2px;
+    color:#aef3ff; -webkit-text-stroke:1.5px #171321; paint-order:stroke fill; text-shadow:2px 2px 0 #171321;
+  }
+  .combo-display .combo-rank.pop{animation:comboPop .28s cubic-bezier(.16,1.8,.36,1)}
   @keyframes comboPop{0%{transform:scale(1.55) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}
   .combo-meter{width:118px; height:7px; margin:4px auto 0; border:2px solid #171321; border-radius:999px;
     background:rgba(10,6,30,.75); overflow:hidden}
@@ -631,7 +706,9 @@
     padding:10px 14px 9px; box-shadow:var(--shadow); margin-bottom:12px;
   }
   .recipe-head{display:flex; align-items:flex-start; gap:10px}
-  .recipe-title{min-width:0; flex:1}
+  /* head priority: the drink name first, the level line second,
+     the Now Playing song label last - it yields its space first */
+  .recipe-title{min-width:0; flex:1 1 auto}
   /* restart: small, up in the title row, never a row of its own */
   .restart-btn{
     flex:none; width:34px; height:34px; min-height:34px; padding:0;
@@ -644,10 +721,10 @@
   .restart-btn:active{transform:translateY(2px);
     box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -2px 0 rgba(0,0,0,.35), 0 1px 0 var(--edge)}
   .sort-btn{
-    flex:none; height:34px; min-height:34px; padding:0 11px;
-    display:inline-flex; align-items:center; gap:5px; line-height:1;
-    border:2.5px solid var(--edge); border-radius:999px; color:var(--teal-d);
-    font-size:.78rem; font-weight:800; white-space:nowrap;
+    flex:none; width:34px; height:34px; min-height:34px; padding:0;
+    display:grid; place-items:center; line-height:1;
+    border:2.5px solid var(--edge); border-radius:11px; color:var(--teal-d);
+    font-size:1.05rem; font-weight:800; white-space:nowrap;
     background:linear-gradient(180deg,#15506e,#0c354e);
     box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -3px 0 rgba(0,0,0,.35), 0 3px 0 var(--edge);
   }
@@ -681,9 +758,9 @@
   .sort-reset{margin-top:10px; border:2px solid var(--line); background:transparent;
     color:var(--teal-d); border-radius:999px; padding:5px 13px; font-weight:800; font-size:.84rem}
   /* Easy-mode recipe slots: icon only, letter only, or both */
-  .seq-slots.icon-only .slot-icon{font-size:1.55rem; width:34px; height:34px}
-  .seq-slots.many.icon-only .slot-icon{font-size:1.32rem; width:29px; height:29px}
-  .seq-slots.xmany.icon-only .slot-icon{font-size:1.15rem; width:25px; height:25px}
+  .seq-slots.icon-only .slot-icon{font-size:2rem; font-size:52cqw; width:86%; height:auto}
+  .seq-slots.many.icon-only .slot-icon{font-size:1.7rem; font-size:52cqw; width:86%; height:auto}
+  .seq-slots.xmany.icon-only .slot-icon{font-size:1.5rem; font-size:52cqw; width:86%; height:auto}
   .seq-slots.letter-only .slot-sub{font-size:.92rem}
   .seq-slots.many.letter-only .slot-sub{font-size:.82rem}
   .seq-slots.xmany.letter-only .slot-sub{font-size:.72rem}
@@ -692,13 +769,12 @@
   .mode-bottom .mode-label{font-family:"Baloo 2"; font-weight:800; font-size:.8rem;
     letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
   .recipe-card .recipe-name{font-family:"Baloo 2"; font-weight:800; font-size:clamp(1.15rem,4vw,1.5rem); line-height:1.1}
-  .now-playing{flex:1 1 auto; min-width:0; align-self:center; font-size:.66rem; font-weight:800; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .now-playing{flex:0 2 auto; max-width:32%; min-width:0; align-self:center; font-size:.66rem; font-weight:800; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .recipe-card .recipe-sub{font-size:.82rem; font-weight:800; color:var(--muted)}
   .recipe-card .recipe-sub .special-tag{color:var(--magenta)}
   .recipe-card.mystery{border-color:var(--magenta);
     background:linear-gradient(135deg,rgba(224,33,138,.16),rgba(124,58,237,.16)),var(--card)}
   .recipe-card .recipe-sub{line-height:1.45}
-  .recipe-card .recipe-sub .mystery-clue{color:var(--ink); font-size:.92rem}
   /* the recipe is always exactly one line: slots shrink to fit, never wrap */
   .seq-slots{display:flex; gap:5px; align-items:center; justify-content:center; flex-wrap:nowrap;
     width:100%; margin-top:7px; padding:4px 3px 7px}
@@ -711,7 +787,7 @@
   .seq-slots.xmany .seq-arrow{font-size:.55rem}
   .seq-slot{
     flex:1 1 0; min-width:0; max-width:46px; aspect-ratio:1;
-    border-radius:50%; border:none; position:relative;
+    border-radius:50%; border:none; position:relative; container-type:inline-size;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; line-height:1;
     background:var(--card2); color:var(--muted); transition:transform .15s, background .15s;
@@ -719,24 +795,85 @@
   /* Easy mode slot: the ingredient's icon (matching its button) over
      its hotkey on desktop, or its short label on touch. Hard mode
      slots show the short label alone: no icon, no hotkey. */
-  /* icons: larger, on a dark badge with a thin blue outline so the
-     emoji reads at a glance on any ingredient color */
-  .slot-icon{font-size:1.3rem; line-height:1; width:28px; height:28px; flex:none;
-    display:grid; place-items:center; border-radius:50%;
-    border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
-    box-shadow:0 0 0 1px rgba(79,195,247,.35), inset 0 1px 0 rgba(255,255,255,.28), 0 1px 3px rgba(0,0,0,.4)}
-  .slot-sub{font-size:.66rem; line-height:1.05; font-weight:800}
-  .seq-slots.many .slot-icon{font-size:1.12rem; width:24px; height:24px}
+  /* icons sit DIRECTLY in the slot disc - no badge, no blue ring
+     of their own (Jared: dont put blue icons around fruit in
+     recipe bar; this removes the v36 dark badge + thin blue
+     outline). The only ring on a slot is the tap segment rim.
+     Icons run BIG in the disc (Jared: flavor icons can be bigger
+     on recipe bar): about 44% of the slot across in icon+letter
+     mode, 52% in icon-only mode, stepped down a little as the
+     recipe grows (many/xmany) and on small screens, so the glyph
+     plus its letter still fit the circle with clear air before
+     the disc edge - the segment ring is outset beyond the disc,
+     so it can never touch the icon at any of these sizes. */
+  /* readability halo (Jared): a THIN LIGHT-GRAY outline hugs every
+     flavor glyph itself - a stack of sub-pixel drop-shadows in a
+     soft light gray (never bright pure white), following the glyph's
+     own silhouette. It is NOT a badge and NOT a ring: no filled
+     background, no colored circle, the tap segment rim is still
+     the only ring on a slot. Dark glyphs (licorice is a plain
+     black circle) vanished on the dark slot disc, on the dark
+     liquid fills and inside the dark icon badges; the halo gives
+     every glyph a light edge on any field. .slot-icon carries it
+     directly (the span holds nothing but the glyph); on the
+     other surfaces (shelf .ing-icon, the stage-now badge, the
+     hotkey panel) the glyph is wrapped in .flav-glyph so the
+     halo hugs the glyph itself. */
+  .slot-icon, .flav-glyph{filter:
+    drop-shadow(.6px 0 0 rgba(198,206,214,.55)) drop-shadow(-.6px 0 0 rgba(198,206,214,.55))
+    drop-shadow(0 .6px 0 rgba(198,206,214,.55)) drop-shadow(0 -.6px 0 rgba(198,206,214,.55))
+    drop-shadow(.45px .45px 0 rgba(198,206,214,.55)) drop-shadow(-.45px .45px 0 rgba(198,206,214,.55))
+    drop-shadow(.45px -.45px 0 rgba(198,206,214,.55)) drop-shadow(-.45px -.45px 0 rgba(198,206,214,.55))}
+  .slot-icon{font-size:1.65rem; font-size:44cqw; line-height:1; width:74%; height:auto; aspect-ratio:1; flex:none;
+    display:grid; place-items:center}
+  /* the slot's letter gets the same readability idea as a
+     hairline light-gray stroke (the game's display type already
+     strokes its letters this way): it fattens the letterform's
+     edge so the letter reads on the darkest fills - a filled
+     licorice slot is near-black - and stays invisible against
+     light fills, where the letter is dark or shadowed already. */
+  .slot-sub{font-size:.66rem; line-height:1.05; font-weight:800;
+    -webkit-text-stroke:.3px rgba(198,206,214,.6); paint-order:stroke fill}
+  .seq-slots.many .slot-icon{font-size:1.45rem; font-size:40cqw; width:70%; height:auto}
   .seq-slots.many .slot-sub{font-size:.6rem}
-  .seq-slots.xmany .slot-icon{font-size:.98rem; width:21px; height:21px}
+  .seq-slots.xmany .slot-icon{font-size:1.28rem; font-size:37cqw; width:68%; height:auto}
   .seq-slots.xmany .slot-sub{font-size:.54rem}
-  /* required taps are the circle itself: the slot disc starts as
-     an empty dark-pink circle and the soda's own color fills it up
-     from the bottom as taps land (see slotFillBg); a finished slot
-     turns solid light pink. No segment ring, no x2 badges. */
-  .seq-slot.next{animation:slotPulse .7s ease-in-out infinite;
-    filter:drop-shadow(0 0 6px rgba(255,79,168,.85))}
-  .seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08)}
+  /* required taps are the rim itself: one arc segment per tap
+     (2 segments = tap twice, 3 = thick pour), built by tapRing()
+     as the --ring conic-gradient; the mask cuts it down to just
+     the rim. Segments are one scheme for every flavor: mid
+     gray while waiting, warm rich green once poured
+     (green = that tap is done). The ring sits OUTSIDE the disc:
+     ::before is outset past the disc edge and the mask band only
+     starts beyond it, so the segments can never touch or cover
+     the icon - which is itself sized as a fraction of the slot
+     (see .slot-icon) and stays well inside the ring's inner
+     radius. The disc interior fills with the slot's own liquid
+     color as it pours (see updateSlots). No x2 badges. The only
+     glow here is the completed slot's slight white-green halo
+     (.seq-slot.filled below, Jared's explicit exception); the
+     active slot keeps its scale pulse and no glow. */
+  .seq-slot::before{
+    content:""; position:absolute; border-radius:50%; pointer-events:none;
+    background:var(--ring,transparent);
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  }
+  .seq-slot::before{inset:-5px}
+  .seq-slots.many .seq-slot::before{inset:-4px;
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+  }
+  .seq-slots.xmany .seq-slot::before{inset:-4px;
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  }
+  .seq-slot.next{animation:slotPulse .7s ease-in-out infinite}
+  /* completed slot: a slight white-green glow OUTSIDE the slot,
+     in the poured segments' warm green - the one glow
+     Jared asked for, completed state only */
+  .seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08);
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.35), 0 0 10px 2px rgba(46,213,115,.45), 0 0 24px 5px rgba(46,213,115,.15)}
   .seq-slot.hidden-slot{background:#3a2f73; color:#c4b5fd}
   @keyframes slotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
   .coin-counter{
@@ -775,6 +912,10 @@
     text-shadow:2px 2px 0 var(--edge), 0 0 14px rgba(255,197,61,.55);
     animation:coinPlusRise 1.35s ease-out both;
   }
+  /* accomplishment payouts pop in bronze next to the Progress
+     meter, distinct from the pink Fizz coin stream */
+  .coin-plus .coin-disc{width:22px; height:22px; font-size:.7rem;
+    display:inline-grid; vertical-align:-5px; margin-right:5px}
   @keyframes coinPlusRise{
     0%{transform:translate(-50%,0) scale(.6) rotate(-4deg); opacity:0}
     18%{transform:translate(-50%,-14px) scale(1.18) rotate(2deg); opacity:1}
@@ -853,15 +994,61 @@
   /* every ingredient gets its own small icon, so similar colors
      (cola / coconut / peach / root beer) are told apart at a glance;
      the same icon appears in the recipe in Easy mode */
-  .ingredient .ing-icon{font-size:1.35rem; line-height:1; flex:none;
-    width:30px; height:30px; display:grid; place-items:center; border-radius:50%;
-    border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
-    box-shadow:0 0 0 1px rgba(79,195,247,.35), inset 0 1px 0 rgba(255,255,255,.28), 0 1px 3px rgba(0,0,0,.4)}
+  /* no blue badge circle on the shelf anymore (Jared: "no blue
+     circles around the flavors now we have the outlines"): the
+     blue border, the dark badge disc and its shadow are gone, so
+     the flavor icon - carrying its light-gray readability halo -
+     sits directly on the flavor button, like the recipe slots.
+     The box size stays so the layout and the completion ring's
+     geometry do not move; the segmented pour ring (below) is a
+     separate element and stays. */
+  .ingredient .ing-icon{font-size:1.35rem; line-height:1; flex:none; position:relative;
+    width:30px; height:30px; display:grid; place-items:center}
+  /* the recipe slots' completion ring rides on the shelf too: the
+     same segmented tap ring (mid gray waiting, warm green poured,
+     built by tapRing() into --ring) sits OUTSIDE the icon of
+     every flavor in the current recipe, showing that flavor's pour
+     progress on its current slot (see shelfRingFor). The ring is
+     decoration only: pointer-events:none, so the whole button,
+     ring included, still pours on tap in Easy mode exactly like
+     the plain button does. Same outset + rim-mask geometry as
+     .seq-slot::before, one size down. */
+  .ingredient .ing-icon.ringed::before{
+    content:""; position:absolute; inset:-4px; border-radius:50%; pointer-events:none;
+    background:var(--ring,transparent);
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+  }
   .ingredient .ing-name{min-width:0; overflow-wrap:break-word; hyphens:manual}
   .ingredient:active{transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
-  .ingredient .ing-name{font-size:.78rem; line-height:1.05}
+  /* dark flavors' letters (Jared: licorice is hard to read, the
+     letters too): the name and its hotkey tag already take the
+     light ink inkFor() picks for dark buttons; a hairline
+     light-gray stroke - same treatment as .slot-sub - gives the
+     letterforms a light edge of their own on the near-black
+     buttons (licorice, root beer, cola), and is invisible under
+     the dark ink on light buttons. The hotkey tag inherits the
+     stroke from the name span it sits in. */
+  .ingredient .ing-name{font-size:.78rem; line-height:1.05;
+    -webkit-text-stroke:.25px rgba(198,206,214,.6); paint-order:stroke fill}
   .ingredient .ing-name.long-name{font-size:.68rem; line-height:1.02}
   .ingredient.used{opacity:.32; filter:grayscale(.6); box-shadow:none}
+  /* empty-space boost offers (Jared): a shelf space whose flavor
+     is fully poured (the .used state above) does not sit dim and
+     dead while the player has coins - it temporarily offers a
+     boost in the same footprint, in the boost's own tray colors,
+     until the flavor comes back (see refreshShelfOffers). The
+     offer is a plain button state, not a badge: the boost glyph
+     sits directly on the boost color like the flavor icon sits
+     on its button. */
+  .ingredient.boost-offer{opacity:1; filter:none; color:#fff}
+  .ingredient.boost-offer.vent{background:#0e9594}
+  .ingredient.boost-offer.stun{background:#6d28c9}
+  .ingredient.boost-offer.surge{background:#e0218a}
+  .ingredient.boost-offer.shield{background:#ffc53d; color:#3a2400}
+  .ingredient .offer-cost{display:inline-flex; align-items:center; gap:3px; white-space:nowrap}
+  .ingredient .offer-cost .mini-coin{width:15px; height:15px; font-size:.5rem}
+  .ingredient.boost-shake{animation:ingWrong .45s ease}
   .ingredient.pop{animation:ingPop .3s cubic-bezier(.16,1.8,.36,1)}
   @keyframes ingPop{0%{transform:scale(1.18) rotate(-3deg)}100%{transform:scale(1)}}
   .ingredient.wrong{animation:ingWrong .45s ease; border-color:#d90429; background:#ffe3e3}
@@ -909,6 +1096,7 @@
     .recipe-card{padding:8px 10px 6px; margin-bottom:8px}
     .recipe-card .recipe-sub{font-size:.76rem}
     .restart-btn{width:32px; height:32px; min-height:32px; font-size:1rem; border-radius:10px}
+    .sort-btn{width:32px; height:32px; min-height:32px; font-size:1rem; border-radius:10px}
     .seq-slots{margin-top:5px; padding:3px 2px 6px}
     .seq-slots.many{gap:2px}
     .seq-slots.many .seq-arrow{font-size:.58rem}
@@ -916,10 +1104,11 @@
     .ingredients{gap:5px}
     .ingredient{padding:4px 5px 4px 4px; min-height:34px; border-radius:9px; gap:4px}
     .ingredient .ing-icon{font-size:1.15rem; width:26px; height:26px}
+    .ingredient .ing-icon.ringed::before{inset:-3px}
     .ingredient .ing-name{font-size:.51rem}
     .ingredient .ing-name.long-name{font-size:.48rem}
-    .seq-slots.many .slot-icon{font-size:1rem; width:22px; height:22px}
-    .seq-slots.xmany .slot-icon{font-size:.88rem; width:19px; height:19px}
+    .seq-slots.many .slot-icon{font-size:1.3rem; font-size:40cqw; width:70%; height:auto}
+    .seq-slots.xmany .slot-icon{font-size:1.15rem; font-size:37cqw; width:68%; height:auto}
     .battle-help{font-size:.82rem; margin-top:8px}
   }
 
@@ -1033,12 +1222,13 @@
   .char-card .role{font-weight:800; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase}
   .char-card p{margin:8px 0 0; color:var(--muted); font-weight:600}
   .hidden{display:none !important}
-  footer{margin-top:44px; text-align:center; color:var(--muted); font-weight:700; font-size:.9rem}
-  /* ---------- in-game freeze: stage + recipe stay, the rest scrolls ----------
+  /* ---------- in-game freeze: stage + slot circles stay, the rest scrolls ----------
      While the game view is up, the page locks to the viewport: the
-     top bar, duel stage and recipe row stay frozen, and everything
-     below the recipe (flavor grid, boosts, help, mode toggles)
-     scrolls in its own region (.game-scroll in the level template).
+     top bar, duel stage and the docked recipe slot circles stay
+     frozen, and everything below them (flavor grid, the recipe
+     text block with its clue and icon buttons, boosts, help, mode
+     toggles) scrolls in its own region (.game-scroll in the level
+     template).
      Pure CSS via :has, so hiding the game view again restores the
      normal page flow with no JS bookkeeping; browsers without :has
      just keep the old whole-page scroll. Once the win / finale card
@@ -1051,7 +1241,6 @@
     flex:1 1 auto; min-height:0; width:100%;
     display:flex; flex-direction:column; padding-bottom:10px;
   }
-  body:has(#view-game:not(.hidden)) footer{flex:none; margin-top:10px}
   #view-game:not(.hidden){display:flex; flex-direction:column; flex:1 1 auto; min-height:0}
   #levelMount{display:flex; flex-direction:column; flex:1 1 auto; min-height:0}
   #levelMount .duel-stage{flex:none}
@@ -1224,17 +1413,18 @@
   .battle-help{color:var(--muted)}
   .duel-overlay p{color:#cfeaf2}
   .win-card .big-stars{text-shadow:0 3px 0 var(--edge)}
-  footer{color:#8fb8c8}
 
-  /* ===== Progress Coins, rounded portraits, roomier numbers, richer bars ===== */
+  /* ===== Coins, rounded portraits, roomier numbers, richer bars ===== */
   .face-cut{border-radius:22px; overflow:visible; clip-path:none; bottom:96px; width:clamp(104px,20%,148px);
     box-shadow:0 10px 24px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.14)}
   .face-cut.finn,.face-cut.cosmos{clip-path:none}
   .face-cut img{border-radius:19px}
   .face-cut .face-name{border-radius:0 0 19px 19px; padding:16px 8px 7px}
-  /* One consistent cartoon Progress Coin everywhere (top bar, boosts, flying
-     coins, finale rain) — chunky and beveled, not realistic, and gold/
-     bronze all the way through with no black. The coin is built like
+  /* One consistent cartoon coin design everywhere — chunky and
+     beveled, not realistic, and gold/bronze all the way through
+     with no black for the Progress Coin (P); the Fizz Coin below
+     reuses the exact same design in pink with an F. It shows in the
+     top bar, boosts, flying coins and the finale rain. The coin is built like
      the stamped star coin: a thick rounded rim whose bevel catches
      light at the top-left and falls into bronze shade at the
      bottom-right, a groove ring, a flatter gold face inside it, the P
@@ -1284,6 +1474,57 @@
   .coin-fly{width:38px; height:38px; margin:-19px 0 0 -19px; font-size:1.2rem}
   .mini-coin{width:24px; height:24px; border-radius:50%; flex:none;
     display:inline-grid; place-items:center; font-size:.82rem; line-height:1}
+  /* Fizz Coin: the SAME cartoon coin as the Progress Coin above -
+     same rim bevel, groove ring, stamped face and gloss - recolored
+     pink with an F in the face (Jared: same design, just pinkish).
+     It is the game's own purse currency: level wins pay it into the
+     top-bar purse, and boosts cost it first. */
+  .coin-disc.fizz-coin,.coin-fly.fizz-coin,.mini-coin.fizz-coin{
+    color:#a1125e;
+    text-shadow:0 2px 0 rgba(255,224,242,.95), 0 -1px 0 rgba(122,10,74,.45);
+    background:conic-gradient(from 210deg,
+      #ffe3f4 0deg, #ffb1dc 55deg, #ff7fbe 120deg, #ef4ba2 180deg,
+      #c21877 225deg, #e83e9c 290deg, #ff9fd0 335deg, #ffe3f4 360deg);
+    border-color:#9c1159;
+    box-shadow:
+      inset 2px 3px 3px rgba(255,240,250,.8),
+      inset -2px -3px 3px rgba(122,10,74,.35),
+      0 2px 5px rgba(74,0,44,.3);
+  }
+  .coin-disc.fizz-coin::before,.coin-fly.fizz-coin::before,.mini-coin.fizz-coin::before{
+    background:radial-gradient(circle at 36% 28%,
+      #ffe9f7 0 30%, #ff9fd0 62%, #f0569f 100%);
+    box-shadow:
+      0 0 0 1.5px rgba(156,17,89,.55),
+      inset 0 2px 3px rgba(146,8,80,.35),
+      inset 0 -2px 2px rgba(255,240,250,.8);
+  }
+  /* the finale rain celebrates the purse, so its coins are Fizz too */
+  .grand-piece.coin-rain.fizz-coin{
+    color:#a1125e;
+    text-shadow:0 1px 0 rgba(255,230,246,.95);
+    background:radial-gradient(circle at 32% 26%, #ffe9f7 0 20%, #ff8ac6 46%, #ef4ba2 78%, #c21877 100%);
+    border-color:rgba(122,10,74,.65);
+    box-shadow:inset 0 0 0 2px rgba(255,233,247,.55), inset -2px -3px 5px rgba(122,10,74,.5), 0 3px 8px rgba(0,0,0,.4);
+  }
+  /* "Pay with Progress Coins" fallback toggle in the boost tray head */
+  .boost-pay-row{display:flex; justify-content:flex-end; margin:0 2px 6px}
+  .pay-toggle{display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+    font-weight:700; font-size:.78rem; color:var(--muted);
+    background:rgba(6,35,54,.35); border:2px solid rgba(6,35,54,.55);
+    border-radius:999px; padding:4px 12px 4px 8px}
+  .pay-toggle input{accent-color:#e0218a; width:17px; height:17px; margin:0; cursor:pointer}
+  .pay-toggle:has(input:checked){color:var(--ink); border-color:#e0218a}
+  /* pay-with-Progress-Coins confirm dialog (mirrors the hotkey overlay) */
+  .pay-confirm{position:fixed; inset:0; z-index:320; display:flex; padding:16px;
+    background:rgba(4,20,32,.72); backdrop-filter:blur(4px);
+    padding-bottom:max(16px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+  .pay-confirm-card{margin:auto; width:100%; max-width:420px; text-align:center;
+    background:var(--panel); border:3.5px solid var(--edge); border-radius:18px;
+    box-shadow:var(--bevel), var(--shadow); padding:18px;
+    animation:panelIn .3s cubic-bezier(.16,1.5,.36,1) both}
+  .pay-confirm-card p{font-weight:700; line-height:1.55; margin:0}
+  .pay-confirm-btns{display:flex; gap:10px; justify-content:center; margin-top:14px}
   .boost-tray{margin:12px auto 0}
   .boost-btn .boost-cost{display:inline-flex; align-items:center; gap:5px; padding:1px 9px 1px 3px}
   .battle-help{max-width:680px; margin:14px auto 0; line-height:1.55; font-size:.95rem}
@@ -1291,25 +1532,57 @@
 
   /* top race bars: taller, glowing, segmented, with roomy count pills */
   .duel-top{gap:22px; padding:12px 16px 0}
-  .duel-meter .m-label{align-items:center; gap:10px; font-size:.78rem}
-  .duel-meter .m-label>span:first-child{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  /* names are big colored plates at the outer edges; the brew count
-     is a smaller, muted, lowercase pill toward the middle, so the
-     two never read as one line of text */
-  .duel-meter .m-name{font-size:1.02rem; letter-spacing:.12em; line-height:1;
-    padding:4px 11px; border-radius:999px; border:2px solid var(--edge);
+  /* name + progress bar + brew count are ONE integrated pill
+     now (Jared: combine player name and bar into one thing): the
+     name plate is the bar's end segment, the progress fill runs
+     through its middle, and the brew count is the segment at the
+     far end. Finnegan reads name / fill / count left to right;
+     Cosmos's bar is row-reversed so her name stays at her own
+     (right) edge. This supersedes the split layouts before it
+     (plate + bar + count pill stacked, then count in its own row
+     under the bar). */
+  .duel-meter .m-bar{display:flex; align-items:stretch; min-height:30px;
+    border:2.5px solid var(--edge); border-radius:999px; overflow:hidden;
+    background:linear-gradient(180deg,rgba(4,18,30,.95),rgba(10,44,64,.9));
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.35)}
+  .duel-meter .m-bar .m-track{flex:1 1 auto; min-width:0; height:auto; margin-top:0;
+    border:none; border-radius:0; background:transparent; box-shadow:none}
+  .duel-meter .m-name{font-size:1.08rem; font-weight:800; letter-spacing:.12em; line-height:1;
+    word-spacing:.22em;
+    padding:5px 12px; border-radius:999px; border:2px solid var(--edge);
     text-shadow:0 2px 0 rgba(4,26,40,.65)}
+  /* inside the bar the name plate loses its own frame and outer
+     glow - the bar's frame is the only one - and keeps just the
+     gradient's top highlight */
+  .duel-meter .m-bar>span.m-name{display:flex; align-items:center; border:none; border-radius:0;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}
+  /* the name plate never truncates: as the bar's end segment it
+     keeps its natural width (Jared: make Finnegan easier to read);
+     the progress track is the only part that gives */
+  .duel-meter .m-bar>.m-name{flex:none; overflow:visible; text-overflow:clip}
+  /* Jared: Finnegan's nameplate should be TURQUOISE (this
+     supersedes the near-black plate tried in the previous batch).
+     The bright cyan-turquoise of his original plate / the game's
+     turquoise accent, with the game's own dark-on-turquoise text
+     pairing (#04323a, as on .btn.teal) so it stays easy to read.
+     The legibility pass above (size, weight, spacing, no
+     truncation) is untouched; the base rule's dark text-shadow
+     would muddy dark type, so his plate gets a light one. */
   .duel-meter .m-name.finn{color:#04323a;
     background:linear-gradient(180deg,#7ff5ea,#1fd8d2);
-    box-shadow:0 0 12px rgba(31,216,210,.55), inset 0 2px 0 rgba(255,255,255,.6)}
+    text-shadow:0 1px 0 rgba(255,255,255,.4);
+    box-shadow:0 0 12px rgba(31,216,210,.55), inset 0 2px 0 rgba(255,255,255,.5)}
   .duel-meter .m-name.cosmos{color:#fff;
     background:linear-gradient(180deg,#ff9fd0,#e0218a);
     box-shadow:0 0 12px rgba(255,79,168,.55), inset 0 2px 0 rgba(255,255,255,.5)}
-  .duel-meter.cosmos .m-label{flex-direction:row-reverse}
-  #finnBrewNum,#cosmosBrewNum{flex:none; min-width:84px; text-align:center; white-space:nowrap;
+  .duel-meter.cosmos .m-bar{flex-direction:row-reverse}
+  /* the brew count is the bar's far-end segment: no pill or frame
+     of its own, just its dark chip face inside the shared frame.
+     It still updates by id, STUNNED suffix and all. */
+  #finnBrewNum,#cosmosBrewNum{flex:none; display:flex; align-items:center; white-space:nowrap;
     font-size:.7rem; font-weight:700; letter-spacing:.02em; text-transform:none;
-    color:#a9cdd8; padding:2px 10px; border-radius:999px;
-    background:rgba(6,35,54,.82); border:2px solid rgba(174,240,244,.4);
+    color:#a9cdd8; padding:2px 12px;
+    background:rgba(6,35,54,.82);
     box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
   .duel-meter .m-track{position:relative; height:17px; margin-top:5px; border-radius:999px;
     background:linear-gradient(180deg,rgba(4,18,30,.95),rgba(10,44,64,.9));
@@ -1369,9 +1642,9 @@
     .face-cut img{border-radius:15px}
     .face-cut .face-name{border-radius:0 0 15px 15px}
     .duel-top{gap:12px; padding:10px 10px 0}
-    .duel-meter .m-label{font-size:.64rem; gap:6px}
-    .duel-meter .m-name{font-size:.64rem; letter-spacing:.05em; padding:3px 6px}
-    #finnBrewNum,#cosmosBrewNum{min-width:52px; font-size:.58rem; padding:2px 5px}
+    .duel-meter .m-bar{min-height:25px}
+    .duel-meter .m-name{font-size:.8rem; letter-spacing:.07em; word-spacing:.18em; padding:4px 8px}
+    #finnBrewNum,#cosmosBrewNum{font-size:.56rem; padding:2px 7px}
     .duel-meter .m-track{height:15px}
     .pressure-wrap{padding:12px 10px 12px}
     .pressure-label{font-size:.74rem; gap:10px}
@@ -1397,7 +1670,7 @@
      at the bottom-center of the 3D duel stage, clear of both portraits */
   .pressure-stage{
     position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:9;
-    width:min(330px, calc(100% - 250px)); min-width:170px;
+    width:min(500px, calc(100% - 180px)); min-width:220px;
     display:flex; flex-direction:row; align-items:center; gap:8px;
     padding:5px 10px; border:2.5px solid var(--edge); border-radius:999px;
     background:rgba(6,28,46,.82); backdrop-filter:blur(4px);
@@ -1442,18 +1715,17 @@
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .recipe-card .recipe-sub{font-size:.7rem; line-height:1.2;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .recipe-card .recipe-sub .mystery-clue{font-size:.78rem}
   .recipe-head{gap:6px; align-items:center}
   .seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}
   .seq-slot{max-width:32px}
-  .slot-icon{width:22px; height:22px; font-size:1.02rem}
-  .sort-btn{min-height:28px; padding:3px 9px; font-size:.8rem}
+  .slot-icon{width:74%; height:auto; font-size:1.3rem; font-size:44cqw}
+  .sort-btn{width:28px; height:28px; min-height:28px; padding:0; font-size:.95rem}
   .restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}
   .sort-menu{top:40px}
   .face-cut{bottom:14px}
   @media(max-width:560px){
     .recipe-zone{gap:6px; margin-bottom:8px}
-    .pressure-stage{bottom:7px; width:min(220px, calc(100% - 178px)); min-width:132px; gap:5px; padding:3px 7px}
+    .pressure-stage{bottom:7px; width:min(330px, calc(100% - 110px)); min-width:170px; gap:5px; padding:3px 7px}
     .pressure-stage .ps-tag{font-size:.54rem}
     .ps-track{height:12px; min-width:40px}
     .pressure-stage .p-num{min-width:36px; font-size:.72rem; padding:1px 4px}
@@ -1461,6 +1733,62 @@
     .recipe-head .hotkey-tag{display:none}
     .seq-slot{max-width:29px}
     .face-cut{bottom:12px}
+  }
+
+  /* ===== integrated layout (Jared): recipe card docked to the
+     main screen =====
+     The card docks onto the 3D stage so the two read as one
+     unit: no gap and no double frame line - the stage keeps the
+     shared edge (its bottom border), the card drops its top
+     border, and the adjoining corners square off. The stage's
+     own bottom margin (12px, 8px on phones) is zeroed only
+     inside #levelMount, where the docking applies. */
+  #levelMount .duel-stage{margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0}
+  .recipe-zone .recipe-card{border-top:none; border-top-left-radius:0; border-top-right-radius:0}
+
+  /* ===== slots docked with the stage; text + tools below the
+     flavors (Jared, correcting the thin-bar build) =====
+     The thin text strip under the stage is gone too. The stage
+     unit now ends with the recipe slot circles alone: #seqSlots
+     is back inside the docked #recipeCard, and nothing else
+     rides in that card - no text, no buttons. Everything else
+     that used to live by the stage - the drink name, the level
+     line, the Now Playing label, the mystery clue and the four
+     icon buttons - moved down into the scroll area BELOW the
+     flavor grid, together in the .recipes-below card (which
+     also carries the recipe-card class, so the name/sub styling
+     and the mystery tint follow it): flavor grid first, then
+     the Game Boosts tray, then that card below the boosts
+     (Jared: boosts above the recipe details and options).
+     Down there the text WRAPS in full - no one-line ellipsis
+     on the name, the level line or
+     the song label; the compact squeeze rules and the Now
+     Playing width cap are overridden for this card only, and
+     the full text still sits on the title tooltips as well.
+     The sort popover anchors to that card and opens UP over
+     it, like it did from the old card's bottom row. The page
+     footer tagline stays removed; its space goes to the game. */
+  #recipeCard{padding:6px 10px 7px}
+  #recipeCard .seq-slots{margin-top:0}
+  .recipes-below{position:relative; background:var(--card); border:3px solid var(--edge);
+    border-radius:16px; padding:7px 10px 8px; margin:10px 0 2px; box-shadow:var(--shadow)}
+  .recipes-below.mystery{border-color:var(--magenta);
+    background:linear-gradient(135deg,rgba(224,33,138,.16),rgba(124,58,237,.16)),var(--card)}
+  .recipes-below .recipe-head{display:block}
+  .recipes-below .recipe-title{display:block; min-width:0}
+  .recipes-below .recipe-name{display:block; font-size:clamp(1.05rem,3.8vw,1.32rem); line-height:1.15;
+    white-space:normal; overflow:visible; text-overflow:clip}
+  .recipes-below .recipe-sub{display:block; margin-top:1px; font-size:.8rem; line-height:1.4;
+    white-space:normal; overflow:visible; text-overflow:clip}
+  .recipes-below .now-playing{display:block; margin-top:2px; max-width:none; flex:none;
+    font-size:.72rem; white-space:normal; overflow:visible; text-overflow:clip}
+  .recipes-below .mystery-clue{margin-top:5px; text-align:center; font-weight:800;
+    color:var(--ink); font-size:.86rem; line-height:1.35}
+  .recipe-tools{display:flex; justify-content:flex-end; gap:6px; margin-top:5px}
+  .recipes-below .sort-menu{top:auto; bottom:44px; right:8px}
+  @media(max-width:560px){
+    #recipeCard{padding:4px 7px 5px}
+    .recipes-below{padding:6px 8px 7px}
   }
 
   /* ---------- hotkey settings (pre-game + in-game) ---------- */
@@ -1535,19 +1863,22 @@
 </style>
 <!-- Embedded-copy note (Progression sync): this game's own header
      stays visible when framed in the Progression overlay, directly
-     below the host's slim strip, so the real bar (pink play, coin
-     purse, music, two-stage Home) is fully usable in the overlay
-     too. The FP round-win queue+postMessage hook lives in the game
-     source (reportRoundWin); do not add a second copy here. -->
+     below the host's slim strip, so the real bar (pink play, Fizz
+     Coin purse, Progress Coins meter, music, next song, two-stage
+     Home) is fully usable in the overlay too. The FP accomplishment
+     queue+postMessage hook lives in the game source
+     (reportAccomplishment); do not add a second copy here. -->
 </head>
 <body>
 <header class="nav">
   <div class="nav-in">
     <div class="brand"><span class="orb" aria-hidden="true"></span><span class="brand-name">Soda Alchemy</span></div>
-    <span class="coin-counter" id="coinCounter" role="status" aria-label="Progress Coins: 100"><span class="coin-disc" aria-hidden="true" title="Progress Coin">P</span><span id="coinVal">100</span></span>
+    <span class="coin-counter" id="coinCounter" role="status" aria-label="Fizz Coins: 100"><span class="coin-disc fizz-coin" aria-hidden="true" title="Fizz Coin">F</span><span id="coinVal">100</span></span>
+    <span class="coin-counter progress-counter" id="progressCoinCounter" role="status" aria-label="Progress Coins: 0"><span class="coin-disc" aria-hidden="true" title="Progress Coin">P</span><span id="progressCoinVal">0</span></span>
     <nav class="nav-btns" aria-label="Sections">
       <button type="button" class="play-icon" id="navPlayBtn" data-nav="home" aria-current="true" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
+      <button type="button" class="icon-btn" id="songNextBtnTop" aria-label="Next song" title="Song: Auto - tap for next">⏭</button>
       <button type="button" class="icon-btn home-icon" id="exitLevelBtn" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z" fill="currentColor"/></svg></button>
     </nav>
   </div>
@@ -1576,7 +1907,7 @@
           <span class="chip"><b>9 levels</b> · calm start, meltdown finale</span>
           <span class="chip"><b>Easy taps</b> · many single taps, thick pours later</span>
           <span class="chip"><b>Manga story</b> · before &amp; after the game</span>
-          <span class="chip"><b>Game boosts</b> · spend Progress Coins on special powers</span>
+          <span class="chip"><b>Game boosts</b> · spend Fizz Coins on special powers</span>
           <span class="chip"><b>Easy / Hard</b> · Easy shows icons + hotkeys in the recipe</span>
         </div>
       </div>
@@ -1585,7 +1916,7 @@
     <section class="block" aria-labelledby="gameH">
       <div class="sec-head">
         <h2 id="gameH">Free Play Games</h2>
-        <p>Pick a level. Win to unlock the next one, earn Progress Coins, and work up to the meltdown.</p>
+        <p>Pick a level. Win to unlock the next one, earn Fizz Coins, and work up to the meltdown.</p>
       </div>
       <div class="levels" id="levelCards"></div>
       <div class="progress-line">
@@ -1667,7 +1998,6 @@
     <div id="winMount"></div>
   </div>
 
-  <footer>Soda Alchemy · an original teen-anime puzzle game · progress is kept for this visit</footer>
 </main>
 
 <!-- ============ HOTKEY SETTINGS (pre-game and in-game) ============ -->
@@ -1687,6 +2017,16 @@
       <button type="button" class="btn small" id="hotkeyResetBtn">Reset defaults</button>
       <span class="spacer"></span>
       <button type="button" class="btn primary" id="hotkeyDoneBtn">Done</button>
+    </div>
+  </div>
+</div>
+<!-- ============ PAY WITH PROGRESS COINS CONFIRM ============ -->
+<div class="pay-confirm hidden" id="payConfirmOverlay">
+  <div class="pay-confirm-card" role="dialog" aria-modal="true" aria-labelledby="payConfirmText">
+    <p id="payConfirmText"></p>
+    <div class="pay-confirm-btns">
+      <button type="button" class="btn primary" id="payConfirmYes">Pay</button>
+      <button type="button" class="btn" id="payConfirmNo">Cancel</button>
     </div>
   </div>
 </div>
@@ -1718,6 +2058,47 @@ function cancelDialogueQueue() {
 function isVoiceSpeaking() {
   return Object.values(activeVoices).some(a => a && !a.paused && !a.ended);
 }
+/* Voice & banter pacing (Jared: voice responses less frequent,
+   more space between them, fewer cutoffs - and the speech
+   bubbles less frequent too). Tune everything here:
+   - VOICE_LINE_CHANCE: an ambient banter line only gets its
+     voice clip this often. Beats (win/lose, warnings, hints,
+     denials, story) always try for voice.
+   - VOICE_MIN_GAP_MS: minimum quiet between two voiced lines.
+     A line that arrives sooner shows its bubble voiceless.
+   - A playing clip is never cut off by the next line (see
+     playVoiceLine); only true stop events - story playback,
+     exit/hide teardown, pause - stop a voice mid-line.
+   - BANTER_BUBBLE_CHANCE: ambient banter bubbles only appear
+     this often at all. Informational bubbles always show.
+   - BANTER_GAP_MIN_MS / BANTER_GAP_SPAN_MS: idle banter
+     spacing in tickDuel (a pair every gap-min plus a random
+     span, and only while nothing else is talking).
+   - AMBIENT_TALK_GAP_MS: the hard ceiling over ALL of it
+     (Jared, after the constant tweaks above still left the
+     characters "talking way too often"): every AMBIENT line -
+     idle banter, tap quips, combo callouts, per-brew routine
+     exchanges, stun-wake, scramble, combo-decay, meltdown-
+     recovery chatter - passes through ONE shared gate in
+     emote()/exchange(). At most one ambient talk event per
+     gap, no matter which event rolled it; triggers that fire
+     while the gate is closed are dropped, never queued.
+     ESSENTIAL beats (story, intros, win/lose, mystery
+     announcement/reveal, pressure warnings, meltdown, denials,
+     wrong-pick feedback, hint/taunt responses, boost/shield
+     exchanges) never touch the gate and always play. Voice
+     lines only ride ambient bubbles that passed the gate, with
+     VOICE_LINE_CHANCE / VOICE_MIN_GAP_MS as secondary limits. */
+const VOICE_LINE_CHANCE = 0.25;
+const VOICE_MIN_GAP_MS = 25000;
+const BANTER_BUBBLE_CHANCE = 0.4;
+const BANTER_GAP_MIN_MS = 75000;
+const BANTER_GAP_SPAN_MS = 45000;
+const AMBIENT_TALK_GAP_MS = 40000;
+let lastVoiceAt = 0;
+let lastAmbientTalkAt = 0;
+function voiceGapAllows() { return Date.now() - lastVoiceAt >= VOICE_MIN_GAP_MS; }
+function ambientTalkAllows() { return Date.now() - lastAmbientTalkAt >= AMBIENT_TALK_GAP_MS; }
 function stopAllVoices(keepQueue) {
   if (!keepQueue) cancelDialogueQueue();
   Object.keys(activeVoices).forEach(k => {
@@ -1736,6 +2117,12 @@ function playVoiceLine(who, text, exclusive, onDone) {
   const speaker = who === "fiz" ? "finn" : who;
   const src = manifest[speaker + "|" + text];
   if (!src) return false;
+  // Fewer cutoffs: a playing clip is never interrupted by the
+  // next line. A non-exclusive caller gets false instead - its
+  // bubble shows and its sequencing runs voiceless - while story
+  // lines (exclusive) still take over, and the true stop events
+  // (exit/hide, pause, story controls) stop everything at once.
+  if (!exclusive && isVoiceSpeaking()) return false;
   // Always stop any other character's active clip so voices never talk over each other
   stopAllVoices(!exclusive);
   try {
@@ -1967,8 +2354,8 @@ function voiceEmote(who, kind) {
 
 /* ----- game music: generative soda-shop engine -----
    Ported pattern from Davy Battle 3D Free Play (PR #96): a seeded
-   generative WebAudio engine instead of fixed loops. Twelve named
-   soda-shop moods in SODA_SONGS; each level + attempt seeds a fresh
+   generative WebAudio engine instead of fixed loops. Sixteen
+   named moods in SODA_SONGS; each level + attempt seeds a fresh
    composition (a 64-step loop: seeded motif, bar-by-bar variation,
    harmony stabs, bass, kick and hats through a warm low-pass bus).
    Context picks the family: shop moods for normal brewing, the two
@@ -2003,6 +2390,19 @@ const SODA_SONGS = [
   // duel family: high pressure and the finale
   { id: "cosmos-duel",     name: "Cosmos Duel Overture",   family: "duel",    scale: [0, 2, 3, 5, 7, 8, 11],   roots: [57, 60, 64, 65], step: 0.126, wave: "square",   harm: "sawtooth", bass: "sawtooth", groove: 2 },
   { id: "meltdown-rush",   name: "Meltdown Reactor Rush",  family: "duel",    scale: [0, 1, 3, 4, 6, 7, 9, 10], roots: [55, 58, 60, 62], step: 0.118, wave: "square",   harm: "sawtooth", bass: "sawtooth", groove: 2 },
+  // energy family: higher-energy party moods (Jared: "add some
+  // more energetic songs") - faster steps than every shop mood,
+  // brighter roots, driving grooves 1-2. APPENDED at the end in
+  // their own family on purpose: composeMusicTrack picks from the
+  // wanted family's pool by seeded index, so growing the shop /
+  // mystery / duel pools would re-deal existing levels' songs;
+  // a separate pool leaves every existing pick exactly as seeded.
+  // Auto context asks for this family when pressure is up but
+  // not yet duel territory (see musicFamilyWanted).
+  { id: "turbo-fizz",      name: "Turbo Fizz Frenzy",      family: "energy",  scale: [0, 2, 4, 7, 9],          roots: [62, 64, 67, 69], step: 0.112, wave: "square",   harm: "sawtooth", bass: "sawtooth", groove: 1 },
+  { id: "sparkle-sprint",  name: "Sparkling Sprint Soda",  family: "energy",  scale: [0, 2, 4, 5, 7, 9, 11],   roots: [64, 67, 69, 72], step: 0.108, wave: "square",   harm: "square",   bass: "triangle", groove: 2 },
+  { id: "rocket-pop",      name: "Rocket Pop Rock",        family: "energy",  scale: [0, 2, 4, 7, 9, 11],      roots: [57, 60, 62, 64], step: 0.116, wave: "sawtooth", harm: "square",   bass: "sawtooth", groove: 1 },
+  { id: "bubble-dance",    name: "Bubble Dance Party",     family: "energy",  scale: [0, 2, 4, 7, 9],          roots: [60, 64, 67, 69], step: 0.114, wave: "triangle", harm: "square",   bass: "triangle", groove: 2 },
 ];
 function musicRng(seed) {
   let s = ((Math.floor(seed) || 1) * 2654435761) >>> 0;
@@ -2018,6 +2418,8 @@ function musicFamilyWanted() {
   }
   if (typeof l1 !== "undefined" && l1 && l1.recipe && l1.recipe.mystery) return "mystery";
   if (MUSIC.level >= 9 || MUSIC.intensity >= 0.8) return "duel";
+  // pressure up but not duel-grade yet: the energetic party moods
+  if (MUSIC.intensity >= 0.5) return "energy";
   return "shop";
 }
 function composeMusicTrack(family) {
@@ -2164,8 +2566,12 @@ function musicBusSetup() {
 function updateNowPlaying() {
   const el = document.getElementById("nowPlaying");
   if (el && MUSIC.track) el.textContent = "♪ " + MUSIC.track.song.name + (MUSIC.pref === "auto" ? "" : " · picked");
+  const btnTitle = "Song: " + (MUSIC.pref === "auto" ? "Auto" : (SODA_SONGS.find(s => s.id === MUSIC.pref) || {}).name || "Auto") + " - tap for next";
   const btn = document.getElementById("songNextBtn");
-  if (btn) btn.title = "Song: " + (MUSIC.pref === "auto" ? "Auto" : (SODA_SONGS.find(s => s.id === MUSIC.pref) || {}).name || "Auto") + " - tap for next";
+  if (btn) btn.title = btnTitle;
+  // the top bar carries the same skip button; both stay in sync
+  const topBtn = document.getElementById("songNextBtnTop");
+  if (topBtn) topBtn.title = btnTitle;
 }
 function cycleSongPref() {
   const order = ["auto"].concat(SODA_SONGS.map(s => s.id));
@@ -2222,8 +2628,8 @@ const LEVELS = [
     id: 1, ep: "Free Play", title: "Soda Alchemy", genre: "Recipe race vs Cosmos",
     thumb: "assets/manga-finnegan-arms-crossed.webp",
     thumbAlt: "Black-and-white manga art of teen Finnegan the Fizzman with his arms crossed, a soda bubble floating beside him and soda bottles erupting below",
-    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, plus surprise flavors on the ends of the shelf (black licorice, seasonal pumpkin, ginger ale and maple), ? mystery mixes, a scrambled shelf, thick multi-tap pours, and finally the 12-ingredient meltdown duel. Win a level to earn Progress Coins and unlock the next.",
-    objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>multi-tap</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn Progress Coins and unlock the next level!",
+    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, plus surprise flavors on the ends of the shelf (black licorice, seasonal pumpkin, ginger ale and maple), ? mystery mixes, a scrambled shelf, thick multi-tap pours, and finally the 12-ingredient meltdown duel. Win a level to earn Fizz Coins and unlock the next.",
+    objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>multi-tap</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn Fizz Coins and unlock the next level!",
     introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
@@ -2531,7 +2937,7 @@ function celebrate(container) {
   }
 }
 /* Grand finale for clearing ALL 9 levels: a full-viewport rain of
-   P coins and confetti in waves, plus coin chimes. Winning the final
+   Fizz Coins and confetti in waves, plus coin chimes. Winning the final
    level on Hard DOUBLES everything: twice the confetti, twice the
    coins, twice the waves, twice the champion coin bonus (see
    roundWon). Decorative only: pointer-events none, aria-hidden, and
@@ -2558,9 +2964,9 @@ function grandCelebration(hard) {
   const spawn = (isCoin) => {
     const el = document.createElement("span");
     const size = isCoin ? 30 + Math.random() * 26 : 8 + Math.random() * 11;
-    el.className = "grand-piece " + (isCoin ? "coin-rain" : "confetti");
+    el.className = "grand-piece " + (isCoin ? "coin-rain fizz-coin" : "confetti");
     if (isCoin) {
-      el.textContent = "P";
+      el.textContent = "F";
       el.style.fontSize = Math.round(size * 0.52) + "px";
       el.style.width = el.style.height = size + "px";
     } else {
@@ -2606,10 +3012,14 @@ function grandCelebration(hard) {
   }
   grandRainTimers.push(setTimeout(stopGrandCelebration, waves * 850 + 5600));
 }
-/* Coin purse shown in the top bar: you start the visit with a purse of
-   START_COINS, it carries across levels, and winning a level pays
-   ROUND_COINS[tier] + 5 per star, tiers being Levels 1-3, 4-6, 7-9
-   (the same amounts Progression awards as FP coins per round). */
+/* Fizz Coin purse shown in the top bar: you start the visit with a
+   purse of START_COINS Fizz Coins, it carries across levels, and
+   winning a level pays ROUND_COINS[tier] + 5 per star into it, tiers
+   being Levels 1-3, 4-6, 7-9. Fizz Coins are the easy-earn in-game
+   currency: rounds pay them, boosts spend them first. Progress
+   Coins (the bronze meter beside the purse) are the scarce ones:
+   they are NOT paid per round - Soda Alchemy earns them only for
+   accomplishments, via reportAccomplishment below. */
 const START_COINS = 100;
 const ROUND_COINS = [40, 50, 60];
 let purseCoins = START_COINS;
@@ -2625,8 +3035,31 @@ function levelTier(level) { return Math.floor((level - 1) / 3); }
 function setCoinDisplay(n) {
   const counter = $("#coinCounter"), val = $("#coinVal");
   if (val) val.textContent = n;
-  if (counter) counter.setAttribute("aria-label", "Progress Coins: " + n);
+  if (counter) counter.setAttribute("aria-label", "Fizz Coins: " + n);
 }
+/* Progress Coins meter in the top bar, beside the Fizz purse. The
+   balance belongs to the host (Progression's fpCoins), so the game
+   only DISPLAYS it: the host pushes
+   {type:"progression-progress-coins", balance} when the game opens
+   and whenever the balance changes while it is open (a Progress
+   boost spend, an accomplishment payout). Until a push arrives -
+   and in standalone play, where there is no host - the meter shows
+   the last value it was told this visit. */
+let progressCoinsKnown = 0;
+try { progressCoinsKnown = Math.max(0, Math.floor(Number(sessionStorage.getItem("fizz-progress-coins")) || 0)); } catch (e) {}
+function setProgressCoinDisplay(n) {
+  progressCoinsKnown = Math.max(0, Math.floor(Number(n) || 0));
+  try { sessionStorage.setItem("fizz-progress-coins", String(progressCoinsKnown)); } catch (e) {}
+  // a fresh balance can open or close the empty-space shelf
+  // offers, which gate on what the player could actually pay
+  // (guarded: this also runs once at script init, before the
+  // shelf state further down the script exists)
+  try { refreshShelfOffers(); } catch (e) {}
+  const counter = $("#progressCoinCounter"), val = $("#progressCoinVal");
+  if (val) val.textContent = progressCoinsKnown.toLocaleString();
+  if (counter) counter.setAttribute("aria-label", "Progress Coins: " + progressCoinsKnown.toLocaleString());
+}
+setProgressCoinDisplay(progressCoinsKnown);
 function headerIsHidden() {
   const header = document.querySelector("header.nav");
   if (!header) return true;
@@ -2656,7 +3089,7 @@ function awardCoins(amount) {
   const ty = cRect ? cRect.top + cRect.height / 2 : 0;
   const plus = document.createElement("span");
   plus.className = "coin-plus";
-  plus.textContent = "+" + amount + " Progress Coins";
+  plus.textContent = "+" + amount + " Fizz Coins";
   plus.style.left = (cRect ? cRect.left + cRect.width / 2 : tx) + "px";
   plus.style.top = (cRect ? cRect.bottom + 8 : 34) + "px";
   if (amount >= 50) plus.style.animationDuration = "3.2s";
@@ -2681,8 +3114,8 @@ function awardCoins(amount) {
   const flight = 900;                     // ms each coin is airborne
   for (let i = 0; i < count; i++) {
     const coin = document.createElement("span");
-    coin.className = "coin-fly";
-    coin.textContent = "P";
+    coin.className = "coin-fly fizz-coin";
+    coin.textContent = "F";
     coin.setAttribute("aria-hidden", "true");
     coin.style.left = ox + "px";
     coin.style.top = oy + "px";
@@ -2710,22 +3143,30 @@ function awardCoins(amount) {
     }, i * stagger + flight);
   }
 }
-/* Free Play in Progression: report each ROUND win so FP coins are
-   counted per round (40 / 50 / 60 base + 5 per star, repeats today half, daily cap,
-   all applied by the parent), not only at level end. One message
-   with a unique id per round win, queued same-origin for new-tab
-   play AND sent once via postMessage for overlay play; parent
-   dedupes by id, so each round counts exactly once either way.
-   This hook lives in the game source so every sync carries it;
-   do not add a second copy when embedding. Standalone play has
-   no same-origin parent listener and is unaffected. */
-function reportRoundWin(roundNumber, stars, gameLevel, allCleared) {
+/* Free Play in Progression: Progress Coins are earned in Soda
+   Alchemy for ACCOMPLISHMENTS only, each once per visit - Fizz
+   Coins are the easy-earn currency and rounds pay those instead.
+   The table is the one place the amounts live, easy to tune:
+     firstClear  first clear of a level                25
+     threeStar   first 3-star clear of a level         15
+     hardClear   first Hard-mode clear of a level      15
+     finale      grand finale clear (level 9)          100
+   (The finale's +250 champion bonus stays Fizz Coins.) Each
+   accomplishment rides the same win channel the old round wins
+   used: queued same-origin for new-tab play AND sent once via
+   postMessage for overlay play, one unique id per accomplishment,
+   parent dedupes by id and applies the shared 300/day cap, so
+   each pays exactly once either way. This hook lives in the game
+   source so every sync carries it; do not add a second copy when
+   embedding. Standalone play has no same-origin parent listener
+   and is unaffected. "Per visit" matches the game's session
+   progress: the paid set and the Hard-clear set live in memory
+   (plus the sessionStorage meter cache), nothing longer. */
+const PROGRESS_ACCOMPLISHMENTS = { firstClear: 25, threeStar: 15, hardClear: 15, finale: 100 };
+const paidAccomplishments = new Set();
+const hardClearedLevels = new Set();
+function sendFpWinMessage(winMsg) {
   try {
-    var winMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10),
-      type: "fizz-academy-win", game: "fizz-academy", level: 1,
-      round: roundNumber, gameLevel: gameLevel || roundNumber, stars: stars,
-      allCleared: !!allCleared,
-      score: (typeof l1 !== "undefined" && l1) ? l1.score : 0 };
     try {
       var q = JSON.parse(localStorage.getItem("progression-fp-pending-wins") || "[]");
       if (!Array.isArray(q)) q = [];
@@ -2736,6 +3177,45 @@ function reportRoundWin(roundNumber, stars, gameLevel, allCleared) {
       window.parent.postMessage(winMsg, window.location.origin);
     }
   } catch (e) { /* coin reporting is best-effort */ }
+}
+/* Bronze "+N Progress Coins" pop at the Progress meter - the
+   accomplishment feedback, visually distinct from the pink Fizz
+   coin stream that flies into the purse. The meter number itself
+   is the host's to update: it pushes the new balance right after
+   paying, and setProgressCoinDisplay renders it. */
+function showProgressAward(amount) {
+  const counter = headerIsHidden() ? null : $("#progressCoinCounter");
+  const cRect = counter ? counter.getBoundingClientRect() : null;
+  const plus = document.createElement("span");
+  plus.className = "coin-plus progress-plus";
+  plus.innerHTML = '<span class="coin-disc" aria-hidden="true">P</span>+' + amount + " Progress Coins";
+  plus.style.left = (cRect ? cRect.left + cRect.width / 2 : Math.round(window.innerWidth * 0.7)) + "px";
+  plus.style.top = (cRect ? cRect.bottom + 8 : 34) + "px";
+  document.body.appendChild(plus);
+  setTimeout(() => plus.remove(), 1800);
+  if (counter && counter.isConnected) {
+    counter.classList.remove("pop");
+    void counter.offsetWidth;
+    counter.classList.add("pop");
+  }
+}
+function reportAccomplishment(kind, level, allCleared) {
+  const amount = PROGRESS_ACCOMPLISHMENTS[kind] || 0;
+  const key = kind + "-" + level;
+  if (!amount || paidAccomplishments.has(key)) return;
+  paidAccomplishments.add(key);
+  // the payout message goes FIRST, the bronze pop second: the
+  // pop is decoration, and decoration must never be able to
+  // eat the send (a fault in the pop would otherwise cost the
+  // whole award - the coins are the point of this function)
+  sendFpWinMessage({
+    id: "accomp-" + kind + "-" + level + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10),
+    type: "fizz-academy-win", game: "fizz-academy", accomplishment: kind,
+    amount: amount, level: 1, round: 0, gameLevel: level,
+    stars: kind === "threeStar" ? 3 : 0, allCleared: !!allCleared,
+    score: (typeof l1 !== "undefined" && l1) ? l1.score : 0,
+  });
+  showProgressAward(amount);
 }
 function levelComplete(levelId, stars, headline, detail, finale) {
   stopMusic();
@@ -2752,7 +3232,7 @@ function levelComplete(levelId, stars, headline, detail, finale) {
     const hard = !!finale.hard;
     $("#winMount").innerHTML = `
     <div class="win-card grand${hard ? " hard" : ""}" id="winCard" role="status"
-         aria-label="${hard ? "Hard mode: " : ""}all 9 levels clear. Champion bonus ${finale.bonus} Progress Coins. Doctor Cosmos vows revenge in the next chapter.">
+         aria-label="${hard ? "Hard mode: " : ""}all 9 levels clear. Champion bonus ${finale.bonus} Fizz Coins. Doctor Cosmos vows revenge in the next chapter.">
       <div class="grand-banner">
         <span class="grand-kicker">${hard ? "★ Hard mode · all 9 levels clear · ×2 ★" : "★ All 9 levels clear ★"}</span>
         <h3>${headline}</h3>
@@ -2760,7 +3240,7 @@ function levelComplete(levelId, stars, headline, detail, finale) {
       </div>
       <div class="grand-body">
         <div class="grand-main">
-          <div class="grand-bonus"><span class="coin-disc" aria-hidden="true">P</span>+${finale.bonus} champion Progress Coins${hard ? ' <span class="grand-x2">(Hard ×2!)</span>' : ""}</div>
+          <div class="grand-bonus"><span class="coin-disc fizz-coin" aria-hidden="true">F</span>+${finale.bonus} champion Fizz Coins${hard ? ' <span class="grand-x2">(Hard ×2!)</span>' : ""}</div>
           <p>${detail}</p>
           <div class="cta-row">${buttons}
           </div>
@@ -2831,7 +3311,7 @@ const ADDINS = [
   { id: "cottoncandy", name: "Cotton Candy",  color: "#ff8ac2", taps: 5, short: "CC" },
   { id: "rootbeer", name: "Root Beer",          color: "#4a2c17", taps: 7, short: "RB" },
   { id: "pineapple", name: "Pineapple",         color: "#eab308", taps: 3, short: "Pa" },
-  { id: "peach",   name: "Peach",               color: "#ffb38a", taps: 1, short: "Pe" },
+  { id: "peach",   name: "Peach",               color: "#ff9e86", taps: 1, short: "Pe" },
   { id: "watermelon", name: "Watermelon",       color: "#ff5964", taps: 1, short: "Wm" },
   { id: "ice",     name: "Ice",                 color: "#38a3c8", taps: 1, short: "Ice" },
   /* Surprise & seasonal shelf (v35 port): flavors that are not part
@@ -3017,7 +3497,12 @@ let l1 = null;
 const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ----- Three.js duel stage: fog, volumetric cones, erupting tanks ----- */
-const STAGE = { ready: false, active: false, tanks: [], shake: 0, zoom: 0, flash: 0, t: 0 };
+const STAGE = { ready: false, active: false, tanks: [], shake: 0, zoom: 0, flash: 0, t: 0,
+  // current-bottle focus: focusAmt eases 0..1 while a pour is live,
+  // focusX/Y/Z ease toward the current tank's position, badgeKey
+  // caches the 2D overlay badge's content so the DOM only changes
+  // when the current flavor does
+  focusAmt: 0, focusX: 0, focusY: 0, focusZ: 0, badgeKey: "", badgeEl: null, cursorMode: "" };
 function softSprite() {
   const c = document.createElement("canvas"); c.width = c.height = 64;
   const g = c.getContext("2d");
@@ -3284,11 +3769,15 @@ function initStage(mount) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   if ("outputColorSpace" in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
   mount.appendChild(renderer.domElement);
+  // Easy mode: tapping a 3D bottle pours it (see onStagePointerDown).
+  // Bound once here - the canvas element lives for the whole session
+  // and is only re-parented on later mounts.
+  renderer.domElement.addEventListener("pointerdown", onStagePointerDown);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0d0824);
@@ -3304,25 +3793,66 @@ function initStage(mount) {
   const camera = new THREE.PerspectiveCamera(46, 1.6, 0.1, 80);
   camera.position.set(0, 2.6, 11.5);
 
-  scene.add(new THREE.HemisphereLight(0x9be8ff, 0x2a1450, 0.75));
-  scene.add(new THREE.AmbientLight(0x334488, 0.35));
-  const keyLight = new THREE.SpotLight(0x7ef0e6, 300, 42, 0.62, 0.55, 1.6);
+  /* --- bottle lighting rig (refined): a pale key throws clean
+     white-mint speculars down the glass, two TRUE back rims (pink
+     right, teal left) graze the bottle edges so the flasks separate
+     from the dark stage, a soft frontal fill keeps the brass
+     nameplates legible, and the ambient wash is pulled down so the
+     highlights and rims carry the contrast instead of flat light.
+     All static except the focus spot, which stageLoop aims at the
+     current bottle. */
+  scene.add(new THREE.HemisphereLight(0x9be8ff, 0x2a1450, 0.6));
+  scene.add(new THREE.AmbientLight(0x334488, 0.28));
+  if ("environmentIntensity" in scene) scene.environmentIntensity = 0.85; // tamer reflections: liquid color stays rich
+  const keyLight = new THREE.SpotLight(0xd8f7ee, 330, 42, 0.62, 0.55, 1.6);
   keyLight.position.set(-6, 9, 5);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.bias = -0.0004;
+  keyLight.shadow.normalBias = 0.02; // curved glass + brass: fewer shadow acne speckles
+  keyLight.shadow.camera.near = 4; keyLight.shadow.camera.far = 30; // shadow map concentrated on the bottle cluster
   keyLight.target.position.set(0, 0, 0);
   scene.add(keyLight); scene.add(keyLight.target);
-  const rimLight = new THREE.SpotLight(0xff4fa8, 240, 42, 0.6, 0.6, 1.6);
-  rimLight.position.set(6.5, 8.5, 3.5); rimLight.target.position.set(0, 0.6, 0);
+  const rimLight = new THREE.SpotLight(0xff4fa8, 300, 42, 0.6, 0.65, 1.6);
+  rimLight.position.set(6.5, 8, -5.5); rimLight.target.position.set(0, 1.2, -0.5);
   scene.add(rimLight); scene.add(rimLight.target);
-  const topLight = new THREE.SpotLight(0xa78bfa, 200, 42, 0.7, 0.7, 1.6);
+  const rimTeal = new THREE.SpotLight(0x2dd4d2, 170, 42, 0.6, 0.7, 1.6);
+  rimTeal.position.set(-6.5, 7, -5.5); rimTeal.target.position.set(0, 1.2, -0.5);
+  scene.add(rimTeal); scene.add(rimTeal.target);
+  const topLight = new THREE.SpotLight(0xa78bfa, 170, 42, 0.7, 0.7, 1.6);
   topLight.position.set(0, 10, -2); topLight.target.position.set(0, 0, 0);
   scene.add(topLight); scene.add(topLight.target);
+  // soft frontal fill from the camera side: nameplate faces and the
+  // front of the glass read clearly without flattening the rims
+  const frontFill = new THREE.DirectionalLight(0xcfe8ff, 0.55);
+  frontFill.position.set(0, 3.5, 10); scene.add(frontFill);
   const fillTeal = new THREE.PointLight(0x2dd4d2, 18, 20, 1.8);
   fillTeal.position.set(-5.5, 2.4, 4.5); scene.add(fillTeal);
   const fillPink = new THREE.PointLight(0xff4fa8, 14, 20, 1.8);
   fillPink.position.set(5.5, 2.2, 4.5); scene.add(fillPink);
+  // current-bottle focus spot: warm white, parked dark (intensity 0)
+  // until stageLoop eases it up and walks it over the live bottle
+  const focusLight = new THREE.SpotLight(0xffe9c4, 0, 26, 0.5, 0.9, 1.4);
+  focusLight.position.set(0, 6, 3.2);
+  focusLight.target.position.set(0, 0, 0);
+  scene.add(focusLight); scene.add(focusLight.target);
+  // current-bottle sparkles: a small shell of warm points hovering
+  // around the focused vial; stageLoop walks them over the live
+  // bottle with the focus spot and twinkles them in and out
+  // (visible but still under reduced motion)
+  const focusSparkGeo = new THREE.BufferGeometry();
+  const focusSparkPos = new Float32Array(28 * 3);
+  for (let b = 0; b < 28; b++) {
+    const sa = Math.random() * Math.PI * 2, sr = 0.85 + Math.random() * 0.5;
+    focusSparkPos[b * 3] = Math.cos(sa) * sr;
+    focusSparkPos[b * 3 + 1] = 0.25 + Math.random() * 3.1;
+    focusSparkPos[b * 3 + 2] = Math.sin(sa) * sr;
+  }
+  focusSparkGeo.setAttribute("position", new THREE.BufferAttribute(focusSparkPos, 3));
+  const focusSparkles = new THREE.Points(focusSparkGeo, new THREE.PointsMaterial({
+    color: 0xffe9a8, size: 0.19, map: softSprite(), transparent: true, opacity: 0,
+    depthWrite: false, blending: THREE.AdditiveBlending }));
+  focusSparkles.frustumCulled = false; focusSparkles.visible = false; scene.add(focusSparkles);
   const alarmLight = new THREE.PointLight(0xff2233, 0, 30, 1.4);
   alarmLight.position.set(0, 4.5, 3); scene.add(alarmLight);
   const flashLight = new THREE.PointLight(0xffe9a8, 0, 26, 1.5);
@@ -3750,7 +4280,7 @@ function initStage(mount) {
   points.frustumCulled = false; scene.add(points);
 
   Object.assign(STAGE, {
-    ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight, sideValves,
+    ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight, focusLight, focusSparkles, sideValves,
     coreHalo, coreLight, coreOrbit, coreRings: [coreRing3, coreRing5], planetRing, planetRing2, coreNebula,
     coreGroup, coreSphere, coreInner, coreCorona, coreDisc, coreDisc2, coreSparks, plasmaTexture,
     coreOrbs, coreRingInner, coreBowl, coreArrows, coreRig, corePlateGlow,
@@ -3986,14 +4516,14 @@ function buildStageTanks(count) {
     // --- the glass, toned down so it frames the rich liquid cleanly
     // without washing out the interior
     const glassMat = new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.08, metalness: 0, transparent: true,
-      opacity: 0.42, alphaMap: STAGE.glassAlphaTexture, clearcoat: 0.95, clearcoatRoughness: 0.1,
-      envMapIntensity: 1.1, side: THREE.FrontSide, depthWrite: false });
+      opacity: 0.42, alphaMap: STAGE.glassAlphaTexture, clearcoat: 0.95, clearcoatRoughness: 0.06,
+      envMapIntensity: 1.35, side: THREE.FrontSide, depthWrite: false });
     const glass = new THREE.Mesh(new THREE.LatheGeometry(bottlePts(1, 0.46), 48), glassMat);
     glass.renderOrder = 3; g.add(glass);
     const glassBack = new THREE.Mesh(
       new THREE.LatheGeometry(bottlePts(1, 0.46), 48),
       new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.1, metalness: 0, transparent: true,
-        opacity: 0.16, clearcoat: 0.5, envMapIntensity: 0.65, side: THREE.BackSide, depthWrite: false }));
+        opacity: 0.16, clearcoat: 0.5, envMapIntensity: 0.8, side: THREE.BackSide, depthWrite: false }));
     glassBack.renderOrder = 2; g.add(glassBack);
     const highlight = new THREE.Mesh(
       new THREE.LatheGeometry(bottlePts(1.015, 0.46), 10, -0.55, 0.36),
@@ -4041,7 +4571,7 @@ function buildStageTanks(count) {
     plateTex.anisotropy = 8;
     drawNameplate(plateCanvas.getContext("2d"), plateCanvas.width, plateCanvas.height, "idle");
     const labelMat = new THREE.MeshStandardMaterial({ map: plateTex, bumpMap: STAGE.brassTexture, bumpScale: 0.006,
-      roughness: 0.38, metalness: 0.85, envMapIntensity: 1.0 });
+      roughness: 0.38, metalness: 0.85, envMapIntensity: 1.15 });
     const labelY = 1.02 + (i % 3) * 0.14;
     const labelR = profileR((labelY - 0.46) / glassH) + 0.035; // sits proud of the belly curve, over the cage ribs
     const label = new THREE.Mesh(new THREE.CylinderGeometry(labelR, labelR, 0.34, 24, 1, true, -0.42, 0.84), labelMat);
@@ -4139,8 +4669,9 @@ function buildStageTanks(count) {
       new THREE.TorusGeometry(1.34, 0.055, 12, 72),
       new THREE.MeshBasicMaterial({ color: 0xe0218a, transparent: true, opacity: 0.95 }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; ring.visible = false; g.add(ring);
+    g.userData.tankIndex = i; // Easy-mode raycast taps resolve a hit mesh back to this tank
     STAGE.tankGroup.add(g);
-    STAGE.tanks.push({ group: g, liquid, ring, valve, glowMat, glowCore, glowCoreMat, fill: 0.03 + Math.max(0, fillVar), targetFill: 0.03, wobble: 0, baseX, baseY, scale, fillVar, topY,
+    STAGE.tanks.push({ group: g, liquid, ring, valve, glowMat, glowCore, glowCoreMat, fill: 0.03 + Math.max(0, fillVar), targetFill: 0.03, wobble: 0, focusS: 0, baseX, baseY, scale, fillVar, topY,
       hF, rF, liquidTex, foam, foamMat, iceGroup, bubbles: vialBubbles, bigBubbles: vialBigBubbles, sparkles: vialSparkles, profile: null,
       plateCanvas, plateTex, plateKey: "idle" });
   }
@@ -4233,7 +4764,11 @@ const PLATE_GLYPHS = {
     pRing(g, 0, 0, s * 0.15, 3.2);
   },
   pickle(g, s) { pEllipse(g, 0, 0, s * 0.95, s * 0.38, 0.5); pCircle(g, -s * 0.34, -s * 0.3, s * 0.09); pCircle(g, s * 0.12, s * 0.3, s * 0.09); pCircle(g, s * 0.44, -s * 0.34, s * 0.08); },
-  orange(g, s) { pCircle(g, 0, s * 0.1, s * 0.8); pCircle(g, 0, -s * 0.66, s * 0.09); pLeaf(g, s * 0.06, -s * 0.6, s * 0.52, 0.35); },
+  orange(g, s) { // a full round citrus: peel dimples dotted over the skin and a navel dot at the base
+    pCircle(g, 0, s * 0.1, s * 0.8); pCircle(g, 0, -s * 0.66, s * 0.09); pLeaf(g, s * 0.06, -s * 0.6, s * 0.52, 0.35);
+    [[-0.42, -0.2], [0.3, -0.3], [-0.15, 0.05], [0.48, 0.18], [-0.5, 0.35], [0.12, 0.42], [-0.25, 0.58]].forEach(([x, y]) => pCircle(g, x * s, y * s, s * 0.055));
+    pCircle(g, 0, s * 0.84, s * 0.1); // navel
+  },
   blueraspberry(g, s) {
     pLeaf(g, s * 0.1, -s * 0.72, s * 0.5, 0.7);
     [[-0.34, -0.34], [0.3, -0.4], [-0.52, 0.12], [0, -0.02], [0.52, 0.08], [-0.28, 0.5], [0.3, 0.46], [0, 0.82]].forEach(([x, y]) => pCircle(g, x * s, y * s, s * 0.27));
@@ -4251,7 +4786,10 @@ const PLATE_GLYPHS = {
     pLeaf(g, -s * 0.28, -s * 0.48, s * 0.55, -0.45); pLeaf(g, 0, -s * 0.56, s * 0.62, 0); pLeaf(g, s * 0.28, -s * 0.48, s * 0.55, 0.45);
     pEllipse(g, 0, s * 0.28, s * 0.58, s * 0.78, 0);
   },
-  peach(g, s) { pEllipse(g, 0, s * 0.08, s * 0.82, s * 0.74, 0); pLeaf(g, s * 0.1, -s * 0.58, s * 0.52, 0.5); },
+  peach(g, s) { // a softer, squatter fruit than Orange, split by its cleft crease; the leaf leans the other way
+    pEllipse(g, 0, s * 0.08, s * 0.82, s * 0.74, 0); pLeaf(g, -s * 0.12, -s * 0.58, s * 0.52, -0.5);
+    g.beginPath(); g.moveTo(0, -s * 0.5); g.quadraticCurveTo(s * 0.2, s * 0.05, 0, s * 0.66); g.lineWidth = 3.6; g.stroke(); // cleft crease
+  },
   watermelon(g, s) {
     g.beginPath(); g.arc(0, -s * 0.2, s * 0.88, 0.05 * Math.PI, 0.95 * Math.PI); g.closePath(); g.fill();
     g.beginPath(); g.arc(0, -s * 0.2, s * 0.88, 0.05 * Math.PI, 0.95 * Math.PI); g.lineWidth = 5; g.stroke();
@@ -4573,6 +5111,11 @@ function stageLoop(now) {
     tank.wobble = Math.max(0, tank.wobble - dt * 1.6);
     const lift = l1 && l1.selected === i && !l1.roundDone ? 0.22 : 0;
     tank.group.position.y += ((tank.baseY + lift) - tank.group.position.y) * Math.min(1, dt * 8);
+    // current-bottle focus: the live vial swells a touch so it
+    // stands out of the row while the camera dollies toward it
+    const focusGoal = (l1 && i === l1.stepIdx && !l1.roundDone && l1.recipe) ? STAGE.focusAmt : 0;
+    tank.focusS = (tank.focusS || 0) + (focusGoal - (tank.focusS || 0)) * Math.min(1, dt * 6);
+    tank.group.scale.setScalar((tank.scale || 1) * (1 + 0.055 * tank.focusS));
     if (tank.ring.visible) { const s = 1 + Math.sin(t * 5) * 0.07; tank.ring.scale.set(s, s, 1); }
     // restrained emissive keeps tanks rich and deep instead of blown-out bright
     tank.liquid.material.emissiveIntensity = 0.14 + pressure / 420 + Math.sin(t * 4.5 + i * 1.7) * 0.035;
@@ -4641,20 +5184,63 @@ function stageLoop(now) {
   // side plant: its big valve wheels turn slowly, speeding up a
   // little with pressure, opposite directions on the two sides
   (STAGE.sideValves || []).forEach((v, vi) => { v.rotation.z += dt * (0.25 + pressure / 90) * (vi ? -1 : 1); });
-  // camera: slow sway, punch zoom, shake
+  // current-bottle focus: ease the focus amount and the focus point
+  // toward the live vial (the tank at the recipe's current step) and
+  // walk the warm focus spot over it. In a mystery phase the live
+  // vial is still just the next vial in the row - its plate wears the
+  // idle swirl or "?", never the hidden flavor - so the highlight
+  // and the dolly below reveal nothing about the flavor.
+  const focusTank = (l1 && !l1.exited && !l1.roundDone && l1.recipe && l1.stepIdx < l1.recipe.seq.length)
+    ? STAGE.tanks[l1.stepIdx] : null;
+  STAGE.focusAmt += ((focusTank ? 1 : 0) - STAGE.focusAmt) * Math.min(1, dt * 3.5);
+  if (!focusTank && STAGE.focusAmt < 0.01) STAGE.focusAmt = 0;
+  if (focusTank) {
+    const fp = focusTank.group.position, fk = Math.min(1, dt * 5);
+    STAGE.focusX += (fp.x - STAGE.focusX) * fk;
+    STAGE.focusY += (fp.y - STAGE.focusY) * fk;
+    STAGE.focusZ += (fp.z - STAGE.focusZ) * fk;
+  }
+  if (STAGE.focusLight) {
+    STAGE.focusLight.intensity = 150 * STAGE.focusAmt;
+    STAGE.focusLight.position.set(STAGE.focusX, STAGE.focusY + 7.5, STAGE.focusZ + 3.4);
+    STAGE.focusLight.target.position.set(STAGE.focusX, STAGE.focusY + 1.1, STAGE.focusZ);
+    STAGE.focusLight.target.updateMatrixWorld();
+  }
+  // current-bottle sparkles ride the focus point with the spot:
+  // they twinkle in and out while a pour is live, and sit still
+  // (visible, no twinkle, no spin) under reduced motion
+  if (STAGE.focusSparkles) {
+    const sp = STAGE.focusSparkles;
+    sp.visible = STAGE.focusAmt > 0.02;
+    if (sp.visible) {
+      sp.position.set(STAGE.focusX, STAGE.focusY, STAGE.focusZ);
+      const tw = REDUCED_MOTION ? 0.55 : 0.55 + 0.45 * Math.sin(t * 3.1);
+      sp.material.opacity = 0.85 * STAGE.focusAmt * tw;
+      sp.material.size = 0.19 + (REDUCED_MOTION ? 0 : 0.05 * Math.sin(t * 4.3 + 1));
+      if (!REDUCED_MOTION) sp.rotation.y = t * 0.5;
+    }
+  }
+  // camera: slow sway, punch zoom, shake, and a gentle dolly toward
+  // the focused bottle (partial x travel + a modest push-in, so the
+  // whole stage - portraits, Core, pressure pill - stays readable)
   STAGE.shake = Math.max(0, STAGE.shake - dt * 1.5);
   STAGE.zoom += ((STAGE.zoomTarget || 0) - STAGE.zoom) * Math.min(1, dt * 6);
   const sway = REDUCED_MOTION ? 0 : Math.sin(t * 0.45) * 0.35;
+  const fAmt = (STAGE.focusAmt || 0) * (REDUCED_MOTION ? 0.35 : 1); // reduced motion: highlight + badge stay, the dolly mostly rests
+  const fX = (STAGE.focusX || 0) * fAmt;
   STAGE.camera.position.set(
-    sway + (Math.random() - 0.5) * STAGE.shake,
-    2.32 + Math.sin(t * 0.6) * 0.12 + (Math.random() - 0.5) * STAGE.shake,
-    (STAGE.camZ || 11.5) - STAGE.zoom * 2.4);
-  STAGE.camera.fov = 46 - STAGE.zoom * 7;
+    sway + fX * 0.55 + (Math.random() - 0.5) * STAGE.shake,
+    2.32 + Math.sin(t * 0.6) * 0.12 - fAmt * 0.22 + (Math.random() - 0.5) * STAGE.shake,
+    (STAGE.camZ || 11.5) - STAGE.zoom * 2.4 - fAmt * 1.9 + (STAGE.focusZ || 0) * fAmt * 0.35);
+  STAGE.camera.fov = 46 - STAGE.zoom * 7 - fAmt * 3;
   STAGE.camera.updateProjectionMatrix();
   // look a touch higher than the old 0.72 framing: the whole stage
   // (vials included) rides a bit lower in frame, opening headroom
-  // above the pipework and the Core
-  STAGE.camera.lookAt(0, 0.86, 0);
+  // above the pipework and the Core; the focus blend tips the gaze
+  // partway toward the live bottle's mid-height
+  const lookY = 0.86 + ((STAGE.focusY || 0) + 1.55 - 0.86) * fAmt * 0.55;
+  STAGE.camera.lookAt(fX * 0.72, lookY, 0);
+  updateStageNowBadge();
   STAGE.renderer.render(STAGE.scene, STAGE.camera);
 }
 function startStage() {
@@ -4662,7 +5248,81 @@ function startStage() {
   STAGE.active = true; STAGE.last = 0;
   requestAnimationFrame(stageLoop);
 }
-function stopStage() { STAGE.active = false; STAGE.zoomTarget = 0; }
+function stopStage() {
+  STAGE.active = false; STAGE.zoomTarget = 0;
+  // focus state resets with the stage: no lit spot, swollen bottle
+  // or floating badge survives an exit
+  STAGE.focusAmt = 0; STAGE.badgeKey = "";
+  if (STAGE.focusLight) STAGE.focusLight.intensity = 0;
+  if (STAGE.focusSparkles) STAGE.focusSparkles.visible = false;
+  if (STAGE.badgeEl) STAGE.badgeEl.classList.remove("show");
+}
+/* ----- current-bottle 2D overlay badge -----
+   The current flavor's 2D icon (the same glyph the flavor buttons
+   and recipe slots use) hangs below the live 3D bottle,
+   tracked from the bottle's projected position every frame. In a
+   mystery or memorized stretch it shows "?" - the badge never names
+   a flavor the recipe itself is hiding. Hidden whenever no pour is
+   live (menus, story beats, round end). */
+const STAGE_NOW_V = { v: null }; // projection scratch, built lazily once THREE exists
+function updateStageNowBadge() {
+  if (!STAGE.badgeEl || !STAGE.badgeEl.isConnected) { STAGE.badgeEl = document.getElementById("stageNow"); STAGE.badgeKey = ""; }
+  const el = STAGE.badgeEl;
+  if (!el) return;
+  const tank = (l1 && !l1.exited && !l1.roundDone && l1.recipe && l1.stepIdx < l1.recipe.seq.length)
+    ? STAGE.tanks[l1.stepIdx] : null;
+  // the canvas cursor advertises the Easy-mode bottle tap only while it works
+  const cm = (difficultyMode === "easy" && tank) ? "pointer" : "";
+  if (STAGE.cursorMode !== cm) { STAGE.cursorMode = cm; STAGE.renderer.domElement.style.cursor = cm; }
+  if (!tank || STAGE.focusAmt < 0.2) {
+    if (el.classList.contains("show")) el.classList.remove("show");
+    if (!tank) STAGE.badgeKey = "";
+    return;
+  }
+  const hidden = !!l1.recipe.mystery || !!l1.recipeHidden;
+  const id = l1.recipe.seq[l1.stepIdx];
+  const key = hidden ? "?" : id;
+  if (STAGE.badgeKey !== key) {
+    STAGE.badgeKey = key;
+    el.classList.toggle("mystery", hidden);
+    el.querySelector(".stage-now-icon").innerHTML = "<span class=\"flav-glyph\">" + (hidden ? "?" : iconFor(id)) + "</span>";
+    el.querySelector(".stage-now-name").textContent = hidden ? "Mystery mix" : flavorById(id).name;
+  }
+  if (!STAGE_NOW_V.v) STAGE_NOW_V.v = new THREE.Vector3();
+  const v = STAGE_NOW_V.v, p = tank.group.position;
+  // anchored at the bottle's base, and the badge's CSS translate
+  // drops it the rest of the way: the chip hangs below the bottle
+  v.set(p.x, p.y + 0.12 * (tank.scale || 1), p.z).project(STAGE.camera);
+  const host = el.parentElement;
+  el.style.left = ((v.x * 0.5 + 0.5) * host.clientWidth) + "px";
+  el.style.top = ((-v.y * 0.5 + 0.5) * host.clientHeight) + "px";
+  el.classList.add("show");
+}
+/* Easy mode only: tapping a 3D bottle pours that bottle's flavor -
+   the current bottle pours, any other bottle is a wrong tap - both
+   through pickIngredient, the exact path the flavor buttons use, so
+   pressure, combo, Fizz Shield and dialogue behave identically.
+   Hard mode keeps the bottles look-only. */
+function onStagePointerDown(e) {
+  if (difficultyMode !== "easy" || gamePaused) return;
+  if (!STAGE.ready || !l1 || !l1.recipe || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || payConfirmOpen || sortMenuOpen) return;
+  const rect = STAGE.renderer.domElement.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  if (!STAGE.raycaster) { STAGE.raycaster = new THREE.Raycaster(); STAGE.pointerV = new THREE.Vector2(); }
+  STAGE.pointerV.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  STAGE.raycaster.setFromCamera(STAGE.pointerV, STAGE.camera);
+  const hits = STAGE.raycaster.intersectObjects(STAGE.tankGroup.children, true);
+  for (const h of hits) {
+    if (h.object.type !== "Mesh") continue; // skip the bubble/sparkle point clouds inside the glass
+    let o = h.object;
+    while (o && o.userData.tankIndex === undefined) o = o.parent;
+    if (!o) continue;
+    const id = l1.recipe.seq[o.userData.tankIndex];
+    if (!id) return;
+    pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`));
+    return;
+  }
+}
 
 /* ----- duel presentation: emotes, speech bubbles, explosions ----- */
 const MOODS = ["shock", "panic", "win", "smug", "flat", "laugh", "hurt", "dizzy", "taunt", "vengeful"];
@@ -4695,6 +5355,110 @@ function showBadge(who, badge, cls, holdMs) {
   clearTimeout(badgeTimers[who]);
   badgeTimers[who] = setTimeout(() => el.classList.remove("show"), holdMs || 1500);
 }
+/* ----- Fizzite spectator cards -----
+   Jared: add Fizzite spectators that bleep and bloop and chime
+   in once in a while - "Go Fizzman!", "Boo, Dr Cosmos!" - and
+   "dont show them all the time": there is NO standing crowd.
+   A Fizzite's CARD pops in occasionally, swapping into one of
+   the two character face-cut slots (Finnegan's or Cosmos's own
+   card slot) for a few seconds, then the character's card swaps
+   back. Slot rule: boos always pop into Cosmos's own slot (it is
+   funnier that way); cheers can pop into either slot. While a
+   slot is swapped, that character's tap action (Finn = hint,
+   Cosmos = taunt) is paused (see the guards in peekHint /
+   tauntCosmos) and restores when the card swaps back.
+   The chime is synth only - a bleep for a cheer, a bloop for a
+   boo - and the line shows in the slot's own speech bubble via
+   showBubble. These lines are NEW unvoiced text: they never go
+   through playVoiceLine or the voice-clip manifest.
+   Pacing (tune here): a chime every SPECTATOR_GAP_MIN_MS plus a
+   random SPECTATOR_GAP_SPAN_MS of active play, rolled against
+   SPECTATOR_CHIME_CHANCE, and only into a quiet stage - no
+   voice speaking, no dialogue reply pending, no bubble up - so
+   it never lands mid-story-beat or over a character line. The
+   swap cancels cleanly on exit / hide / pause / level change. */
+const SPECTATOR_GAP_MIN_MS = 30000;
+const SPECTATOR_GAP_SPAN_MS = 20000;
+const SPECTATOR_CHIME_CHANCE = 0.85;
+const SPECTATOR_HOLD_MS = 3400;
+const FIZZITES = [
+  { name: "Pip",   body: "#ff5a76", hi: "#ffd3dc", deep: "#c21847", tuft: "leaf" },
+  { name: "Bloop", body: "#38b6ff", hi: "#cdefff", deep: "#0b6cb4", tuft: "bubble" },
+  { name: "Zuzu",  body: "#7ed957", hi: "#e4ffb8", deep: "#2e7d32", tuft: "swirl" },
+  { name: "Glim",  body: "#b388ff", hi: "#ecd9ff", deep: "#6a3ec9", tuft: "star" },
+  { name: "Sunny", body: "#ffb03a", hi: "#ffedc2", deep: "#e07b00", tuft: "leaf" },
+];
+const FIZZITE_CHEERS = [
+  "Go Fizzman!", "Fizzman! Fizzman!", "Go, Finn, go!",
+  "Fizz power!", "You got this, Fizzman!", "Fizzman forever!",
+];
+const FIZZITE_BOOS = [
+  "Boo, Dr Cosmos!", "Booo, Cosmos!", "Boo! No fair, Cosmos!",
+  "Hisss, Cosmos!", "Boo, boo, Cosmos!",
+];
+function fizziteSvg(fz) {
+  const tuft = fz.tuft === "leaf"
+    ? '<path d="M60 15 q13 -13 24 -5 q-3 13 -15 15 q-9 1 -9 -10z" fill="#3fae5a" stroke="#171321" stroke-width="2.5"/>'
+    : fz.tuft === "star"
+    ? '<path d="M60 1 l3.6 7.6 8.4 1 -6.1 5.8 1.6 8.3 -7.5 -4.2 -7.5 4.2 1.6 -8.3 -6.1 -5.8 8.4 -1z" fill="#ffe93d" stroke="#171321" stroke-width="2"/>'
+    : fz.tuft === "swirl"
+    ? '<path d="M50 17 q7 -13 18 -9 q11 4 5 13 q-5 7 -13 3 q7 -2 5 -7 q-2 -5 -9 -2 q-4 1 -6 2z" fill="#ffffff" opacity=".85"/>'
+    : '<circle cx="76" cy="11" r="7" fill="#ffffff" opacity=".8"/><circle cx="90" cy="19" r="4.5" fill="#ffffff" opacity=".6"/>';
+  return '<svg viewBox="0 0 120 118" aria-hidden="true">'
+    + tuft
+    + '<ellipse cx="60" cy="70" rx="42" ry="40" fill="' + fz.body + '" stroke="#171321" stroke-width="3.5"/>'
+    + '<ellipse cx="45" cy="51" rx="15" ry="10" fill="' + fz.hi + '" opacity=".55"/>'
+    + '<circle cx="42" cy="84" r="5" fill="#ffffff" opacity=".5"/><circle cx="81" cy="93" r="3.6" fill="#ffffff" opacity=".45"/><circle cx="89" cy="64" r="2.8" fill="#ffffff" opacity=".4"/>'
+    + '<ellipse cx="47" cy="66" rx="8.5" ry="11" fill="#ffffff" stroke="#171321" stroke-width="2.5"/>'
+    + '<ellipse cx="73" cy="66" rx="8.5" ry="11" fill="#ffffff" stroke="#171321" stroke-width="2.5"/>'
+    + '<circle cx="48" cy="69" r="4.4" fill="#171321"/><circle cx="74" cy="69" r="4.4" fill="#171321"/>'
+    + '<circle cx="49.8" cy="66.8" r="1.5" fill="#ffffff"/><circle cx="75.8" cy="66.8" r="1.5" fill="#ffffff"/>'
+    + '<ellipse cx="35" cy="80" rx="6" ry="3.6" fill="#ff8ac2" opacity=".75"/><ellipse cx="85" cy="80" rx="6" ry="3.6" fill="#ff8ac2" opacity=".75"/>'
+    + '<path d="M53 84 q7 6 14 0" fill="none" stroke="#171321" stroke-width="3" stroke-linecap="round"/>'
+    + '</svg>';
+}
+function fizziteBleep() { beep(1175, 0.09, "triangle", 1568); beep(1568, 0.13, "triangle", 1760, 0.08); }
+function fizziteBloop() { beep(392, 0.14, "sine", 262); beep(330, 0.18, "sine", 196, 0.1); }
+let fizziteTimer = null, fizziteSide = null, fizziteLine = "", fizziteToken = 0;
+function clearFizziteSwap() {
+  fizziteToken++;
+  if (fizziteTimer) { clearTimeout(fizziteTimer); fizziteTimer = null; }
+  if (!fizziteSide) return;
+  const face = $("#face-" + fizziteSide);
+  if (face) face.classList.remove("fizzite-in");
+  // Only hide the bubble if it still shows the chime line - a
+  // real dialogue line may have taken the bubble over meanwhile,
+  // and that line keeps its own timer.
+  const bubble = $("#speech-" + fizziteSide);
+  if (bubble && bubble.textContent === fizziteLine) hideBubble(fizziteSide);
+  fizziteSide = null; fizziteLine = "";
+}
+function fizziteChime() {
+  if (!l1 || l1.exited || fizziteSide) return;
+  const cheer = Math.random() < 0.55;
+  const side = cheer ? (Math.random() < 0.5 ? "finn" : "cosmos") : "cosmos";
+  const fz = FIZZITES[Math.floor(Math.random() * FIZZITES.length)];
+  const pool = cheer ? FIZZITE_CHEERS : FIZZITE_BOOS;
+  const line = pool[Math.floor(Math.random() * pool.length)];
+  const face = $("#face-" + side);
+  if (!face) return;
+  const card = face.querySelector(".fizzite-card");
+  if (!card) return;
+  card.style.setProperty("--fz-body", fz.body);
+  card.style.setProperty("--fz-hi", fz.hi);
+  card.style.setProperty("--fz-deep", fz.deep);
+  card.querySelector(".fz-art").innerHTML = fizziteSvg(fz);
+  card.querySelector(".fz-name").textContent = fz.name.toUpperCase() + " · FIZZITE FAN";
+  fizziteSide = side; fizziteLine = line;
+  const token = ++fizziteToken;
+  face.classList.add("fizzite-in");
+  if (!REDUCED_MOTION) {
+    card.classList.remove("hop"); void card.offsetWidth; card.classList.add("hop");
+  }
+  if (cheer) fizziteBleep(); else fizziteBloop();
+  showBubble(side, line, SPECTATOR_HOLD_MS - 300);
+  fizziteTimer = setTimeout(() => { if (token === fizziteToken) clearFizziteSwap(); }, SPECTATOR_HOLD_MS);
+}
 /* ----- leaving / hiding the game stops it for real -----
    exitGame: the player quit to another view. Music, scheduled notes,
    the stage loop, pending timers and input all stop, and the session
@@ -4709,6 +5473,7 @@ let gamePaused = false, musicWasPlaying = false;
 function exitGame() {
   gamePaused = false; musicWasPlaying = false;
   stopMusic(); stopAllSounds(); stopStage();
+  clearFizziteSwap();
   if (l1) { l1.exited = true; l1.inputLock = true; l1.session++; }
   Object.values(bubbleTimers).forEach(clearTimeout);
   Object.values(badgeTimers).forEach(clearTimeout);
@@ -4718,6 +5483,7 @@ function pauseGame() {
   const inGame = !$("#view-game").classList.contains("hidden");
   musicWasPlaying = MUSIC.playing;
   stopMusic(); stopAllSounds(); stopStage();
+  clearFizziteSwap();
   if (audioCtx && audioCtx.state === "running") {
     const p = audioCtx.suspend();
     if (p && p.catch) p.catch(() => {});
@@ -4733,6 +5499,7 @@ function resumeGame() {
   if (musicWasPlaying) startMusic();
   musicWasPlaying = false;
   l1.banterAt = Math.max(l1.banterAt, Date.now() + 4000);
+  if (l1.spectatorAt) l1.spectatorAt = Math.max(l1.spectatorAt, Date.now() + 6000);
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pauseGame(); else resumeGame();
@@ -4758,15 +5525,27 @@ window.addEventListener("message", e => {
   const t = String(e.data.type || "");
   if (/^(fizz-academy|free-play|game)[-_](close|exit|stop|pause|hide)$/.test(t) || t === "close" || t === "pause") pauseGame();
   else if (/^(fizz-academy|free-play|game)[-_](open|resume|show)$/.test(t)) resumeGame();
+  else if (t === "progression-progress-coins" && typeof e.data.balance === "number") setProgressCoinDisplay(e.data.balance);
 });
 
 /* One call = face animation + emote badge + speech bubble + exclusive voice clip (or synth fallback). */
 function emote(who, mood, badge, badgeCls, text, voice, holdMs, opts) {
   opts = opts || {};
   if (opts.lowPriority && (isVoiceSpeaking() || replyTimer)) return false;
+  // The global ambient gate (AMBIENT_TALK_GAP_MS): a standalone
+  // ambient line is dropped outright while the gate is closed,
+  // then thinned by the bubble chance; passing both stamps the
+  // gate shut behind it. Paced emotes belong to an exchange that
+  // already passed the gate as a pair, so they skip this - pairs
+  // never half-show and never double-stamp.
+  if (opts.ambient && !opts.paced) {
+    if (!ambientTalkAllows()) return false;
+    if (Math.random() >= BANTER_BUBBLE_CHANCE) return false;
+    lastAmbientTalkAt = Date.now();
+  }
   if (!opts.keepQueue) cancelDialogueQueue();
   const other = who === "finn" ? "cosmos" : "finn";
-  if (text) hideBubble(other);
+  if (text && !isVoiceSpeaking()) hideBubble(other);
   setMood(who, mood, holdMs || 1800);
   showBadge(who, badge, badgeCls, holdMs || 1600);
   const mySeq = dialogueSeq;
@@ -4787,7 +5566,19 @@ function emote(who, mood, badge, badgeCls, text, voice, holdMs, opts) {
     }
   };
   if (text) showBubble(who, text, Math.max(4200, (holdMs || 0) + 1800));
-  const spoke = text ? playVoiceLine(who, text, false, finishBubble) : false;
+  /* Voice pacing: an ambient line rolls VOICE_LINE_CHANCE and
+     needs VOICE_MIN_GAP_MS of quiet since the last voiced line;
+     a beat always tries. An exchange decides once for its pair
+     and passes the verdict as voiceOn. Either way playVoiceLine
+     never cuts a playing clip off, and a skipped voice falls
+     through to the synth/read-time path below, so the bubble and
+     any reply sequencing still run. */
+  let tryVoice;
+  if (typeof opts.voiceOn === "boolean") tryVoice = opts.voiceOn;
+  else if (opts.ambient && !opts.paced) tryVoice = voiceGapAllows() && Math.random() < VOICE_LINE_CHANCE;
+  else tryVoice = true;
+  const spoke = (text && tryVoice) ? playVoiceLine(who, text, false, finishBubble) : false;
+  if (spoke) lastVoiceAt = Date.now();
   if (!spoke) {
     if (voice) voiceEmote(who, voice);
     if (opts.onDone) {
@@ -4806,15 +5597,28 @@ function emote(who, mood, badge, badgeCls, text, voice, holdMs, opts) {
 function exchange(first, reply, opts) {
   opts = opts || {};
   if (opts.lowPriority && (isVoiceSpeaking() || replyTimer)) return false;
+  /* Ambient pairs pass the global gate ONCE for the whole pair
+     (AMBIENT_TALK_GAP_MS - a closed gate drops the pair, nothing
+     queues), then roll ONCE more: one roll decides whether the
+     bubbles show at all (BANTER_BUBBLE_CHANCE), one roll plus
+     the voice gap whether the pair is voiced - so a pair never
+     half-shows and never half-speaks. */
+  let pairVoice;
+  if (opts.ambient) {
+    if (!ambientTalkAllows()) return false;
+    if (Math.random() >= BANTER_BUBBLE_CHANCE) return false;
+    lastAmbientTalkAt = Date.now();
+    pairVoice = voiceGapAllows() && Math.random() < VOICE_LINE_CHANCE;
+  }
   cancelDialogueQueue();
   const mySeq = dialogueSeq;
   const session = l1 ? l1.session : 0;
   emote(first.who, first.mood, first.badge, first.badgeCls, first.text, first.voice, first.holdMs, {
-    keepQueue: true,
+    keepQueue: true, paced: !!opts.ambient, voiceOn: pairVoice,
     onDone: reply ? () => {
       if (dialogueSeq !== mySeq || !l1 || l1.session !== session || l1.exited) return;
       if ($("#view-game").classList.contains("hidden") || currentLevel !== 1) return;
-      emote(reply.who, reply.mood, reply.badge, reply.badgeCls, reply.text, reply.voice, reply.holdMs, { keepQueue: true });
+      emote(reply.who, reply.mood, reply.badge, reply.badgeCls, reply.text, reply.voice, reply.holdMs, { keepQueue: true, paced: !!opts.ambient, voiceOn: pairVoice });
     } : null,
   });
   return true;
@@ -4881,12 +5685,33 @@ function explodeFX(kind, word, big) {
   setTimeout(() => { STAGE.zoomTarget = 0; }, big ? 950 : 650);
   if (big) { sfx.erupt(); } else { sfx.shake(); sfx.pop(); }
 }
+/* Combo rank titles: family-friendly pun-parody names that
+   escalate as the combo climbs - a new rank every 3 combo points
+   from combo 2 (where the combo display switches on), capped at
+   the top rank. TEXT ONLY by Jared's rule: these names are never
+   spoken, never voiced and never sound-effected - they only ever
+   render into #comboRank. */
+const COMBO_RANKS = [
+  "Star Pour Wars", "Lord of the Fizz", "Lord of the Rizz", "Harry Popper",
+  "The Fizzfather", "Jurassic Pop", "Pop Fiction", "The Empire Strikes Fizz",
+  "Fizz and the Furious", "The Great Fizzby", "Game of Cones", "Breaking Bubbles",
+  "The Walking Fizz", "Soda Wars", "Captain Fizzman: Civil Pour",
+];
+function comboRankFor(combo) {
+  if (!combo || combo < 2) return "";
+  return COMBO_RANKS[Math.min(COMBO_RANKS.length - 1, Math.floor((combo - 2) / 3))];
+}
 function comboMult() { return 1 + Math.floor((l1 ? l1.combo : 0) / 10); }
 function updateCombo(pop) {
   const box = $("#comboDisplay"), num = $("#comboNum");
   if (!box || !num || !l1) return;
   box.classList.toggle("on", l1.combo >= 2);
   num.textContent = "COMBO " + l1.combo + (comboMult() > 1 ? " · ×" + comboMult() : "");
+  const rankEl = $("#comboRank"), rank = comboRankFor(l1.combo);
+  if (rankEl && rankEl.textContent !== rank) {
+    rankEl.textContent = rank;
+    if (pop && rank) { rankEl.classList.remove("pop"); void rankEl.offsetWidth; rankEl.classList.add("pop"); }
+  }
   if (pop && l1.combo >= 2) {
     num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop");
   }
@@ -4913,11 +5738,16 @@ function renderSpecials() {
   wrap.classList.toggle("hidden", l1.specials.length === 0);
 }
 
-/* ----- game boosts: spend Progress Coins on special powers mid-brew -----
+/* ----- game boosts: spend Fizz Coins on special powers mid-brew -----
    Four one-tap powers in a tray below the flavor grid. Each costs
-   coins from the top-bar purse and then recharges, so they are a
-   rescue button, not a replacement for brewing. Fizz Shield is a
-   held charge instead: it stays up until it eats one wrong pick. */
+   Fizz Coins from the top-bar purse first and then recharges, so
+   they are a rescue button, not a replacement for brewing. When the
+   purse cannot cover a boost, Progress Coins are the backup, but
+   only the player's way: the tray's "Pay with Progress Coins"
+   toggle pays with them automatically, otherwise a confirm dialog
+   asks first. A purchase is charged to exactly one currency, never
+   both, and Fizz is never part-paid. Fizz Shield is a held charge
+   instead: it stays up until it eats one wrong pick. */
 /* Boost keys: B, S and G belong to Blue Raspberry, Strawberry and
    Grape, so Bubble Vent, Star Stun and Glove Surge take 1, 2, 3 in
    tray order; Fizz Shield takes 4 (F belongs to Ginger Ale). */
@@ -4961,6 +5791,12 @@ let hotkeyMap = hotkeyDefaults();
    only the short label; hotkeys still work and their tags stay on
    the ingredient, boost and face names. Kept for this visit. */
 let difficultyMode = "easy";
+/* "Pay with Progress Coins" toggle (boost tray): when ON, a boost
+   the Fizz Coin purse cannot cover is paid in Progress Coins
+   automatically; when OFF, a confirm dialog asks first. Kept for
+   this visit, like the mode pick above. */
+let payWithProgress = false;
+let payConfirmOpen = false, payConfirmPending = null, payConfirmOpenedAt = 0;
 /* Easy-mode recipe slots can show the ingredient icon only, its
    letter only (hotkey on desktop, short label on touch), or both.
    The default depends on the device: letter only on desktop /
@@ -5054,7 +5890,7 @@ function renderHotkeyList() {
     const key = hotkeyMap[a.id], listening = hotkeyListening === a.id;
     html += `<div class="hotkey-row">
       <span class="hotkey-dot" style="--dot:${a.color}" aria-hidden="true"></span>
-      ${a.icon ? `<span class="hotkey-icon" aria-hidden="true">${a.icon}</span>` : ""}
+      ${a.icon ? `<span class="hotkey-icon" aria-hidden="true"><span class="flav-glyph">${a.icon}</span></span>` : ""}
       <span class="hotkey-name">${a.label}</span>
       <button type="button" class="hotkey-key${listening ? " listening" : key ? "" : " unbound"}"
         data-hotkey="${a.id}"
@@ -5079,7 +5915,7 @@ function renderHotkeyList() {
    shelf button titles, face titles. */
 function applyHotkeyUi() {
   const note = $("#boostKeysNote");
-  if (note) note.innerHTML = 'pay with Progress Coins<span class="keys-note"> · keys ' +
+  if (note) note.innerHTML = 'Fizz Coins first · Progress Coins as backup<span class="keys-note"> · keys ' +
     BOOSTS.map(b => hotkeyLabelHtml(hotkeyMap["boost-" + b.id])).join(" ") + "</span>";
   if (l1 && !$("#view-game").classList.contains("hidden")) {
     renderBoosts();
@@ -5197,6 +6033,14 @@ $("#hotkeyResetBtn").addEventListener("click", () => {
 $("#hotkeyOverlay").addEventListener("click", e => {
   if (e.target === e.currentTarget) closeHotkeys();
 });
+$("#payConfirmYes").addEventListener("click", confirmPayWithProgress);
+$("#payConfirmNo").addEventListener("click", () => { closePayConfirm(); sfx.pick(); });
+$("#payConfirmOverlay").addEventListener("click", e => {
+  if (e.target === e.currentTarget) closePayConfirm();
+});
+$("#payConfirmOverlay").addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.preventDefault(); closePayConfirm(); }
+});
 function resetBoosts() {
   if (!l1) return;
   l1.boostReadyAt = {};
@@ -5208,10 +6052,10 @@ function renderBoosts() {
   if (!grid) return;
   grid.innerHTML = BOOSTS.map(b => `
     <button type="button" class="boost-btn ${b.id}" data-boost="${b.id}"
-        aria-label="${b.name}: ${b.effect}, costs ${b.cost} Progress Coins${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}">
+        aria-label="${b.name}: ${b.effect}, costs ${b.cost} Fizz Coins${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}">
       <span class="boost-name">${b.name}${hotkeyMap["boost-" + b.id] ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(hotkeyMap["boost-" + b.id])})</span>` : ""}</span>
       <span class="boost-effect">${b.effect}</span>
-      <span class="boost-cost"><span class="mini-coin" aria-hidden="true">P</span>${b.cost}</span>
+      <span class="boost-cost"><span class="mini-coin fizz-coin" aria-hidden="true">F</span>${b.cost}</span>
     </button>`).join("");
   $$("#boostGrid [data-boost]").forEach(btn =>
     btn.addEventListener("click", () => useBoost(btn.dataset.boost, btn)));
@@ -5241,7 +6085,7 @@ function updateBoosts() {
       if (costEl.dataset.state !== costState) {
         costEl.dataset.state = costState;
         costEl.innerHTML = shieldOn ? "ON" : remainMs > 0 ? remainS + "s"
-          : '<span class="mini-coin" aria-hidden="true">P</span>' + b.cost;
+          : '<span class="mini-coin fizz-coin" aria-hidden="true">F</span>' + b.cost;
       }
     }
     const effectEl = btn.querySelector(".boost-effect");
@@ -5250,14 +6094,24 @@ function updateBoosts() {
       ? "Fizz Shield is up: it will block your next wrong pick"
       : remainMs > 0
         ? `${b.name} recharging, ready in ${remainS} seconds`
-        : `${b.name}: ${b.effect}, costs ${b.cost} Progress Coins${l1.coins < b.cost ? ", not enough Progress Coins" : ""}${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}`);
+        : `${b.name}: ${b.effect}, costs ${b.cost} Fizz Coins${l1.coins < b.cost ? (payWithProgress ? ", Fizz Coins short, will pay with Progress Coins" : ", not enough Fizz Coins, tap to pay with Progress Coins") : ""}${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}`);
   });
+  // cooldowns and coin balances feed the empty-space shelf
+  // offers too (defined with the shelf, below)
+  if (typeof refreshShelfOffers === "function") refreshShelfOffers();
 }
-/* Report a boost purchase the same way round wins are reported, so
-   an embedding host (Progression Free Play) can deduct the FP coins:
-   queued same-origin for new-tab play and postMessage for overlay
-   play, deduped by id. Standalone play just spends the local purse. */
+/* Report a Progress Coin boost purchase the same way round wins
+   are reported, so an embedding host (Progression Free Play) can
+   deduct the Progress Coins: queued same-origin for new-tab play
+   and postMessage for overlay play, deduped by id on the host side.
+   This is the ONLY Progress Coin spend path in the game, and it is
+   used solely when the Fizz Coin purse cannot cover a boost (the
+   toggle or the confirm dialog chose Progress Coins). Returns true
+   when the spend reached at least one channel (the queue or the
+   parent frame), false when neither is available, so the caller can
+   grant nothing and say so. */
 function reportBoostSpend(boost) {
+  let sent = false;
   try {
     var spendMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10),
       type: "fizz-academy-spend", game: "fizz-academy",
@@ -5267,32 +6121,50 @@ function reportBoostSpend(boost) {
       if (!Array.isArray(q)) q = [];
       q.push(spendMsg);
       localStorage.setItem("progression-fp-pending-spends", JSON.stringify(q.slice(-20)));
+      sent = true;
     } catch (e) {}
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(spendMsg, window.location.origin);
+      sent = true;
     }
   } catch (e) { /* spend reporting is best-effort */ }
+  return sent;
 }
-function spendCoins(boost, btn) {
+/* Floating "-N <currency>" pop over the tapped boost button. */
+function coinSpendPop(btn, text, color) {
+  const r = btn ? btn.getBoundingClientRect() : null;
+  const minus = document.createElement("span");
+  minus.className = "coin-plus";
+  minus.textContent = text;
+  minus.style.color = color;
+  minus.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + "px";
+  minus.style.top = (r ? r.top - 6 : 40) + "px";
+  document.body.appendChild(minus);
+  setTimeout(() => minus.remove(), 1450);
+}
+/* Pay a boost from the Fizz Coin purse: local only, no parent spend
+   event. Callers guarantee the purse covers the full price, so Fizz
+   is never part-paid. */
+function spendFizzCoins(boost, btn) {
   l1.coins -= boost.cost;
   purseCoins = l1.coins;
   setCoinDisplay(l1.coins);
-  reportBoostSpend(boost);
   const counter = headerIsHidden() ? null : $("#coinCounter");
   if (counter) {
     counter.classList.remove("pop");
     void counter.offsetWidth;
     counter.classList.add("pop");
   }
-  const r = btn ? btn.getBoundingClientRect() : null;
-  const minus = document.createElement("span");
-  minus.className = "coin-plus";
-  minus.textContent = "−" + boost.cost + " Progress Coins";
-  minus.style.color = "#ff8ac2";
-  minus.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + "px";
-  minus.style.top = (r ? r.top - 6 : 40) + "px";
-  document.body.appendChild(minus);
-  setTimeout(() => minus.remove(), 1450);
+  coinSpendPop(btn, "−" + boost.cost + " Fizz Coins", "#ff8ac2");
+}
+/* Pay a boost with Progress Coins through the single spend hook.
+   The purse is untouched, so one purchase is never charged to both
+   currencies. Returns false when the spend could not be sent at
+   all; the caller then grants nothing. */
+function spendProgressCoins(boost, btn) {
+  if (!reportBoostSpend(boost)) return false;
+  coinSpendPop(btn, "−" + boost.cost + " Progress Coins", "#ffd970");
+  return true;
 }
 function boostDenied(btn, line) {
   sfx.flat();
@@ -5305,7 +6177,7 @@ function boostDenied(btn, line) {
   emote("finn", "shock", "…", "cool", line, "ah", 1500);
 }
 function useBoost(id, btn) {
-  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || !l1.recipe || hotkeysOpen) return;
+  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || !l1.recipe || hotkeysOpen || payConfirmOpen) return;
   const boost = BOOSTS.find(b => b.id === id);
   if (!boost) return;
   if (id === "shield" && l1.shield) return;
@@ -5317,11 +6189,65 @@ function useBoost(id, btn) {
     ]));
     return;
   }
-  if (l1.coins < boost.cost) {
-    boostDenied(btn, "Short on Progress Coins—need " + boost.cost + " for " + boost.name + ".");
+  /* Fizz Coins first: a covered boost is a local purse spend and
+     nothing is reported to the host. */
+  if (l1.coins >= boost.cost) {
+    spendFizzCoins(boost, btn);
+    applyBoost(boost, btn);
     return;
   }
-  spendCoins(boost, btn);
+  /* Short on Fizz Coins: Progress Coins are the backup, the
+     player's way. Toggle ON pays automatically; toggle OFF asks
+     in the confirm dialog first. */
+  if (payWithProgress) {
+    if (spendProgressCoins(boost, btn)) applyBoost(boost, btn);
+    else boostDenied(btn, "Progress Coins did not go through, so " + boost.name + " was not bought.");
+    return;
+  }
+  openPayConfirm(boost, btn);
+}
+/* ----- pay-with-Progress-Coins confirm dialog -----
+   Shown when the purse cannot cover a boost and the tray toggle is
+   OFF. The duel clock freezes while it is up (tickDuel checks
+   payConfirmOpen, like hotkeysOpen), and closing shifts the boost
+   recharge and banter timers by the time it was open. */
+function openPayConfirm(boost, btn) {
+  payConfirmOpen = true;
+  payConfirmPending = { boost: boost, btn: btn };
+  payConfirmOpenedAt = Date.now();
+  $("#payConfirmText").textContent = "Not enough Fizz Coins. Pay " + boost.cost +
+    " Progress Coins for " + boost.name + "?";
+  $("#payConfirmOverlay").classList.remove("hidden");
+  sfx.pick();
+  $("#payConfirmYes").focus();
+}
+function closePayConfirm() {
+  if (!payConfirmOpen) return;
+  payConfirmOpen = false;
+  payConfirmPending = null;
+  $("#payConfirmOverlay").classList.add("hidden");
+  if (l1 && payConfirmOpenedAt) {
+    const delta = Date.now() - payConfirmOpenedAt;
+    Object.keys(l1.boostReadyAt || {}).forEach(id => {
+      if (l1.boostReadyAt[id] > payConfirmOpenedAt) l1.boostReadyAt[id] += delta;
+    });
+    if (l1.banterAt > payConfirmOpenedAt) l1.banterAt += delta;
+  }
+  payConfirmOpenedAt = 0;
+}
+function confirmPayWithProgress() {
+  const pending = payConfirmPending;
+  const btn = pending ? pending.btn : null;
+  closePayConfirm();
+  if (!pending) return;
+  if (spendProgressCoins(pending.boost, btn)) applyBoost(pending.boost, btn);
+  else boostDenied(btn, "Progress Coins did not go through, so " + pending.boost.name + " was not bought.");
+  if (btn && document.contains(btn)) btn.focus();
+}
+/* Apply a paid boost: recharge timer plus its effect. Payment is
+   settled by the caller (exactly one currency) before this runs. */
+function applyBoost(boost, btn) {
+  const id = boost.id;
   if (boost.cooldown) l1.boostReadyAt[id] = Date.now() + boost.cooldown * 1000;
   if (id === "vent") {
     const wasHot = l1.pressure >= 75;
@@ -5457,7 +6383,7 @@ function meltdown() {
         "Still standing, goggles wiped. Fresh batch—let's go.",
         "Core's reset. Shake off the foam and brew smarter.",
         "Okay, lesson learned. Keep the gauge down this time.",
-      ]), "ya", 1800, { lowPriority: true });
+      ]), "ya", 1800, { lowPriority: true, ambient: true });
     }
   }, 1700);
 }
@@ -5524,7 +6450,7 @@ function tickDuel(dt, now) {
   const gameVisible = !$("#view-game").classList.contains("hidden");
   if (!gameVisible || currentLevel !== 1) { stopStage(); stopMusic(); return; }
   const r = levelCfg();
-  const active = !l1.roundDone && !l1.inputLock && !document.hidden && !hotkeysOpen;
+  const active = !l1.roundDone && !l1.inputLock && !document.hidden && !hotkeysOpen && !payConfirmOpen;
   if (active) {
     // a ? phase breathes a little slower so the clue can be read
     l1.pressure = Math.min(100, l1.pressure + r.rise * (l1.recipe && l1.recipe.mystery ? 0.65 : 1) * dt);
@@ -5552,7 +6478,7 @@ function tickDuel(dt, now) {
           "Wait—what ingredient was I on?! My rhythm!",
           "Focus, Cosmos… shake off the stars and get back to the beaker.",
           "Back online! Don't think that stun bought you the match.",
-        ]), "ah", 1600);
+        ]), "ah", 1600, { ambient: true });
       }
     } else {
       l1.cosmosProgress += dt / r.cosmosInterval;
@@ -5566,7 +6492,7 @@ function tickDuel(dt, now) {
           "Let the timer slip—there goes that streak. Time to build a bigger one.",
           "Combo cooled off. Back on the bottles!",
           "Dawdled a second too long. No problem—starting fresh.",
-        ]), "ah", 1600);
+        ]), "ah", 1600, { ambient: true });
         l1.combo = 0;
         updateCombo(false);
       }
@@ -5593,7 +6519,7 @@ function tickDuel(dt, now) {
     }
     // idle banter: rare, quiet, non-overlapping call-and-response aware of lead & pressure
     if (now > l1.banterAt && l1.pressure < 80 && !isVoiceSpeaking() && !replyTimer) {
-      l1.banterAt = now + 36000 + Math.random() * 18000;
+      l1.banterAt = now + BANTER_GAP_MIN_MS + Math.random() * BANTER_GAP_SPAN_MS;
       const bucket = l1.pressure >= 55 ? "hot"
         : l1.brews > l1.cosmosBrews ? "finnAhead"
         : l1.cosmosBrews > l1.brews ? "cosmosAhead" : "even";
@@ -5606,8 +6532,19 @@ function tickDuel(dt, now) {
       exchange(
         { who: a[0], mood: a[0] === "finn" ? "taunt" : "smug", badge: a[0] === "finn" ? "♪" : "✦", badgeCls: "cool", text: a[1], voice: a[2], holdMs: 1800 },
         { who: b[0], mood: b[0] === "finn" ? "taunt" : "smug", badge: b[0] === "finn" ? "♪" : "✦", badgeCls: "cool", text: b[1], voice: b[2], holdMs: 1800 },
-        { lowPriority: true }
+        { lowPriority: true, ambient: true }
       );
+    }
+    // Fizzite spectator cards: rarer than banter, and only into a
+    // quiet stage (no voice speaking, no dialogue reply pending,
+    // no bubble up, no swap already showing) so a chime never
+    // lands mid-story-beat or over a character line.
+    if (now > (l1.spectatorAt || 0)) {
+      l1.spectatorAt = now + SPECTATOR_GAP_MIN_MS + Math.random() * SPECTATOR_GAP_SPAN_MS;
+      const sf = $("#speech-finn"), sc = $("#speech-cosmos");
+      if (!fizziteSide && !isVoiceSpeaking() && !replyTimer &&
+          !(sf && sf.classList.contains("show")) && !(sc && sc.classList.contains("show")) &&
+          Math.random() < SPECTATOR_CHIME_CHANCE) fizziteChime();
     }
   }
   if (l1.roundDone) l1.pressure += (8 - l1.pressure) * Math.min(1, dt * 1.4);
@@ -5641,6 +6578,7 @@ function tickDuel(dt, now) {
 /* ----- level flow ----- */
 function initLevel1(gameLevel, carry) {
   gamePaused = false; musicWasPlaying = false;
+  clearFizziteSwap();
   const cfg = GAME_LEVELS[gameLevel - 1];
   l1 = {
     session: (l1 ? l1.session + 1 : 1), level: gameLevel, cfg,
@@ -5657,6 +6595,7 @@ function initLevel1(gameLevel, carry) {
     brewsSinceMystery: 0, mysteryCount: 0, lastMysteryName: "", taughtMultiTap: false,
     shelf: SHELF_ORDER.slice(),
     roundDone: false, inputLock: false, warned: {}, banterAt: Date.now() + 26000, lastBanterLine: "", lastQuipAt: 0,
+    spectatorAt: Date.now() + 24000 + Math.random() * 16000,
   };
   setCoinDisplay(l1.coins);
   $("#gameHud").classList.add("hidden");
@@ -5665,22 +6604,30 @@ function initLevel1(gameLevel, carry) {
   $("#levelMount").innerHTML = `
     <div class="duel-stage" id="duelStage" aria-label="Alchemy battle stage: Finnegan and Cosmos face off over glowing brew tanks">
       <div id="stageCanvas" style="position:absolute;inset:0"></div>
+      <div class="stage-now" id="stageNow" aria-hidden="true"><span class="stage-now-icon"></span><span class="stage-now-name"></span></div>
       <div class="duel-speed" id="duelSpeed"></div>
       <div class="duel-vignette"></div>
       <div class="duel-alarm" id="duelAlarm"></div>
       <div class="duel-flash" id="duelFlash"></div>
       <div class="duel-top">
         <div class="duel-meter finn">
-          <div class="m-label"><span class="m-name finn">★ Finnegan</span><span id="finnBrewNum">0 / 2 brews</span></div>
-          <div class="m-track"><div class="m-fill nerve" id="finnBrewFill" style="width:0%"></div></div>
+          <div class="m-bar">
+            <span class="m-name finn">★ Finnegan</span>
+            <div class="m-track"><div class="m-fill nerve" id="finnBrewFill" style="width:0%"></div></div>
+            <span class="m-num" id="finnBrewNum">0 / 2 brews</span>
+          </div>
         </div>
         <div class="duel-meter cosmos">
-          <div class="m-label"><span class="m-name cosmos">Cosmos ✦</span><span id="cosmosBrewNum">0 / 2 brews</span></div>
-          <div class="m-track"><div class="m-fill composure" id="cosmosBrewFill" style="width:0%"></div></div>
+          <div class="m-bar">
+            <span class="m-name cosmos">Cosmos ✦</span>
+            <div class="m-track"><div class="m-fill composure" id="cosmosBrewFill" style="width:0%"></div></div>
+            <span class="m-num" id="cosmosBrewNum">0 / 2 brews</span>
+          </div>
         </div>
       </div>
       <div class="combo-display" id="comboDisplay" aria-live="polite">
         <div class="combo-num" id="comboNum">COMBO 0</div>
+        <div class="combo-rank" id="comboRank"></div>
         <div class="combo-meter"><div class="combo-fill" id="comboFill"></div></div>
       </div>
       <div class="speech finn" id="speech-finn" aria-live="polite"></div>
@@ -5690,12 +6637,14 @@ function initLevel1(gameLevel, carry) {
         <img src="${ART.fiz}" alt="Finnegan the Fizzman's face, goggles up, determined" />
         <span class="sweat"></span><span class="emote-badge" id="emote-finn"></span>
         <div class="face-name">FINNEGAN THE FIZZMAN · tap = hint <span class="hotkey-tag" id="hintKeyTag" aria-hidden="true">${hotkeyMap.hint ? "(" + hotkeyLabelHtml(hotkeyMap.hint) + ")" : ""}</span></div>
+        <div class="fizzite-card" aria-hidden="true"><div class="fz-art"></div><div class="fz-name"></div></div>
       </div>
       <div class="face-cut cosmos" id="face-cosmos" role="button" tabindex="0"
            aria-label="Tap Cosmos to taunt him">
         <img src="${ART.cosmos}" alt="Doctor Cosmos's face, top hat and smug grin" />
         <span class="sweat"></span><span class="emote-badge" id="emote-cosmos"></span>
         <div class="face-name">DOCTOR COSMOS · tap = taunt <span class="hotkey-tag" id="tauntKeyTag" aria-hidden="true">${hotkeyMap.taunt ? "(" + hotkeyLabelHtml(hotkeyMap.taunt) + ")" : ""}</span></div>
+        <div class="fizzite-card" aria-hidden="true"><div class="fz-art"></div><div class="fz-name"></div></div>
       </div>
       <div class="pressure-stage">
         <span class="ps-tag" aria-hidden="true">⚠<span>Core</span></span>
@@ -5707,13 +6656,27 @@ function initLevel1(gameLevel, carry) {
     </div>
     <div class="recipe-zone">
       <div class="recipe-card" id="recipeCard">
+        <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
+      </div>
+    </div>
+    <div class="game-scroll">
+    <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
+    <div class="boost-tray" role="group" aria-label="Game boosts: pay Fizz Coins first, Progress Coins as backup">
+      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">Fizz Coins first · Progress Coins as backup<span class="keys-note"> · keys 1 2 3 4</span></span></div>
+      <div class="boost-pay-row"><label class="pay-toggle" title="When your Fizz Coins cannot cover a boost, pay with Progress Coins instead of asking each time"><input type="checkbox" id="payProgressToggle"><span>Pay with Progress Coins</span></label></div>
+      <div class="boost-grid" id="boostGrid"></div>
+    </div>
+    <div class="recipe-card recipes-below" id="recipesBelow">
       <div class="recipe-head">
         <div class="recipe-title">
-          <div class="recipe-name" id="recipeName">Brew!</div>
-          <div class="recipe-sub" id="recipeSub"></div>
+          <span class="recipe-name" id="recipeName">Brew!</span>
+          <span class="recipe-sub" id="recipeSub"></span>
         </div>
         <span class="now-playing" id="nowPlaying" role="status" aria-label="Now playing"></span>
-        <button type="button" class="sort-btn" id="shelfSortBtn" aria-haspopup="true" aria-expanded="false" aria-label="Sort flavors">⇅ <span id="sortLabel">Color →</span><span class="hotkey-tag" id="sortKeyTag" aria-hidden="true">(Q)</span></button>
+      </div>
+      <div class="mystery-clue hidden" id="mysteryClue" role="status"></div>
+      <div class="recipe-tools">
+        <button type="button" class="sort-btn" id="shelfSortBtn" aria-haspopup="true" aria-expanded="false" aria-label="Sort flavors" title="Sort flavors">⇅</button>
         <button type="button" class="restart-btn" id="songNextBtn" aria-label="Next song" title="Song: Auto - tap for next">⏭</button>
         <button type="button" class="restart-btn" id="hotkeysBtnGame" aria-haspopup="dialog" aria-label="Hotkey settings, pauses the game" title="Hotkeys (pauses the game)">⌨</button>
         <button type="button" class="restart-btn" id="restartRoundBtn" aria-label="Restart round" title="Restart round">↻</button>
@@ -5736,14 +6699,6 @@ function initLevel1(gameLevel, carry) {
         <p class="sort-note" id="sortNote"></p>
         <button type="button" class="sort-reset hidden" id="sortResetBtn">Reset to level default</button>
       </div>
-      <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
-      </div>
-    </div>
-    <div class="game-scroll">
-    <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
-    <div class="boost-tray" role="group" aria-label="Game boosts: pay Progress Coins for special powers">
-      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with Progress Coins<span class="keys-note"> · keys 1 2 3 4</span></span></div>
-      <div class="boost-grid" id="boostGrid"></div>
     </div>
     <div class="special-list-wrap hidden" id="specialListWrap">
       <div class="special-list-head">Special recipes unlocked</div>
@@ -5751,8 +6706,8 @@ function initLevel1(gameLevel, carry) {
     </div>
     <p class="battle-help"><b>${cfg.title}</b> · First to <b>${cfg.target} brews</b>.<br>
       Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew unless you sort it." : ""}<br>
-      Boosts below the flavors cost <b>Progress Coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}. Sort the shelf with <b>⇅</b> above: color, reverse color, A–Z or Z–A, by row, column or diagonal.<span class="keyboard-help"><br>
-      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Q</b> cycles the flavor sort. <b>Easy</b> mode shows icons and keys in the recipe (icon, letter or both, below); <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> above to remap.</span></p>
+      Boosts below the flavors cost <b>Fizz Coins</b> first. Short on Fizz Coins, the toggle pays with Progress Coins instead. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}. Sort the shelf with the <b>⇅</b> button by the recipe below the flavors: color, reverse color, A–Z or Z–A, by row, column or diagonal.<span class="keyboard-help"><br>
+      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Q</b> cycles the flavor sort. <b>Easy</b> mode shows icons and keys in the recipe (icon, letter or both, below); <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> by the recipe to remap.</span></p>
     <div class="mode-bottom">
       <span class="mode-toggle" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
         <button type="button" class="mode-btn" data-mode="easy" aria-pressed="true" title="Easy: icons and hotkeys shown in the recipe">Easy</button>
@@ -5778,6 +6733,18 @@ function initLevel1(gameLevel, carry) {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); el.click(); }
   }));
   bindSortUi();
+  // Easy mode: the recipe slots pour too. Tapping the current slot
+  // pours its flavor; tapping any other slot is a wrong tap - both go
+  // through pickIngredient, exactly like tapping the flavor buttons.
+  // Hard mode leaves the slots display-only.
+  $("#seqSlots").addEventListener("click", e => {
+    if (difficultyMode !== "easy" || !l1 || !l1.recipe) return;
+    const slot = e.target.closest(".seq-slot");
+    if (!slot || slot.dataset.slot === undefined) return;
+    const id = l1.recipe.seq[Number(slot.dataset.slot)];
+    if (!id) return;
+    pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`));
+  });
   $("#hotkeysBtnGame").addEventListener("click", e => openHotkeys(e.currentTarget));
   updateShelfSortBtn();
   bindModeButtons($("#levelMount"));
@@ -5789,8 +6756,19 @@ function initLevel1(gameLevel, carry) {
     startGameLevel(l1.level);
   });
   $("#songNextBtn").addEventListener("click", () => { cycleSongPref(); sfx.pick(); });
+  // the same skip, up in the top bar's music cluster - one shared
+  // action (cycleSongPref), so the two buttons can never drift
+  const songNextTop = $("#songNextBtnTop");
+  if (songNextTop) songNextTop.addEventListener("click", () => { cycleSongPref(); sfx.pick(); });
   updateNowPlaying();
   renderBoosts();
+  /* the tray is rebuilt per level: re-apply the visit's toggle
+     choice and rebind it */
+  const payTgl = $("#payProgressToggle");
+  if (payTgl) {
+    payTgl.checked = payWithProgress;
+    payTgl.addEventListener("change", () => { payWithProgress = payTgl.checked; sfx.pick(); });
+  }
   startStage();
   startMusic(true);
   startGameLevel(gameLevel);
@@ -6100,24 +7078,31 @@ function nextRecipe(first) {
         "Scramble the shelf all you want—I know these bottles by heart.",
         "Goggles locked, shelf scanned. Let's brew.",
       ]), voice: "ya", holdMs: 1500 },
-      { lowPriority: true }
+      { lowPriority: true, ambient: true }
     );
   }
 }
 function renderRecipe() {
   const r = levelCfg(), rec = l1.recipe;
   $("#recipeCard").classList.toggle("mystery", !!rec.mystery);
+  $("#recipesBelow").classList.toggle("mystery", !!rec.mystery);
+  const clueEl = $("#mysteryClue");
   if (rec.mystery && !rec.revealed) {
     $("#recipeName").textContent = "❓ ??? Mystery Mix";
     $("#recipeName").title = "??? Mystery Mix";
-    /* one line, clue first: the squeezed card ellipsizes the tail,
-       never the clue, and the title tooltip keeps the full text */
-    $("#recipeSub").innerHTML =
-      `<span class="mystery-clue">Clue: ${rec.clue}</span>` +
-      " · Level " + r.level + " · first to " + r.target;
-    $("#recipeSub").title = "Clue: " + rec.clue + " · Level " + r.level + " · first to " + r.target;
+    /* the recipe text block lives below the flavors now;
+       mid-mystery its sub line keeps just the level line, and
+       the clue rides in its own line in that same below-flavors
+       card, full text on its title tooltip */
+    $("#recipeSub").textContent = "Level " + r.level + " · first to " + r.target;
+    $("#recipeSub").title = "Level " + r.level + " · first to " + r.target;
+    clueEl.textContent = "Clue: " + rec.clue;
+    clueEl.title = "Clue: " + rec.clue;
+    clueEl.classList.remove("hidden");
     return;
   }
+  clueEl.classList.add("hidden");
+  clueEl.textContent = "";
   $("#recipeName").textContent = (rec.mystery ? "❓ " : "🧪 ") + rec.name + (rec.mystery ? ", revealed!" : "");
   $("#recipeName").title = rec.name;
   $("#recipeSub").innerHTML = "Level " + r.level + " · first to " + r.target +
@@ -6125,23 +7110,33 @@ function renderRecipe() {
   $("#recipeSub").title = "Level " + r.level + " · first to " + r.target +
     (rec.effect ? " · " + rec.effectText : "");
 }
-/* Recipe slot tap indicator: the slot circle itself fills up.
-   Every slot starts as an empty dark-pink circle, the same for
-   every flavor; as the player taps, that slot's own soda color
-   rises from the bottom of the circle (fill = taps poured / taps
-   needed for the slot), and a finished slot resolves to solid
-   light pink, so completion reads instantly across the row. One
-   system for all: dark pink, up through the soda's color, to
-   light pink. Mystery slots fill with the mystery purple instead,
-   so the hidden flavor's color never leaks. */
-const SLOT_TRACK = "#ad1457"; // dark pink: the empty circle, every flavor
-const SLOT_DONE = "#ffb6c1";  // light pink: a completed circle
-const SLOT_MYSTERY_FILL = "#7c3aed"; // mystery purple fill (no flavor leak)
-function slotFillBg(fillColor, done, taps) {
-  if (done >= taps) return SLOT_DONE;
-  if (done <= 0) return SLOT_TRACK;
-  const pct = Math.round(done / taps * 100);
-  return `linear-gradient(to top, ${fillColor} ${pct}%, ${SLOT_TRACK} ${pct}%)`;
+/* Recipe slot tap indicator: a segmented ring around the slot
+   circle, one arc segment per required tap. Segments are a single
+   scheme for every flavor: light gray while a tap is still
+   waiting, bright near-white green once it has been poured
+   (green = done). The disc interior is separate: it fills with
+   the slot's own liquid color as it pours (see updateSlots).
+   Mystery slots wear the same gray/green segments (the tap count
+   is public) and fill with the mystery purple inside, so the
+   hidden flavor's color never leaks. */
+const SEG_WAIT = "#8d99a8";   // mid gray: a segment still to pour
+const SEG_POURED = "#2ed573"; // warm rich green (no lime, no mint): that tap is done
+const SLOT_MYSTERY_FILL = "#7c3aed"; // mystery purple interior fill (no flavor leak)
+/* Segmented tap ring for a circle: one arc per required tap (a
+   single tap is one solid ring), gaps between arcs, poured arcs
+   in the warm green, waiting arcs in mid gray - green
+   means the tap is done, on every flavor. Returned as the --ring
+   conic-gradient the slot rim mask paints OUTSIDE the disc (see
+   .seq-slot::before: the ring is outset past the disc edge, so it
+   can never touch the icon inside). */
+function tapRing(taps, done) {
+  const gap = taps > 1 ? 16 : 0, step = 360 / taps, parts = [];
+  for (let i = 0; i < taps; i++) {
+    const a = i * step + gap / 2, b = (i + 1) * step - gap / 2;
+    parts.push((i < done ? SEG_POURED : SEG_WAIT) + " " + a + "deg " + b + "deg",
+      "transparent " + b + "deg " + ((i + 1) * step + gap / 2) + "deg");
+  }
+  return "conic-gradient(from -90deg," + parts.join(",") + ")";
 }
 /* readable name ink on a flat ingredient color */
 function inkFor(hex) {
@@ -6163,12 +7158,197 @@ const NAME_HYPH = {
   pineapple: "Pine\u00ADapple",
   blueraspberry: "Blue Rasp\u00ADberry",
   licorice: "Lico\u00ADrice",
+  /* Pumpkin wrapped as PUMPKI / N on Jared's phone: at 7 letters it
+     missed the long-name smaller font, and with no soft hyphen the
+     break came mid-word with no hyphen glyph. It (and the other
+     7-letter single words, Coconut and Vanilla, same risk in the
+     narrowest columns) gets a soft hyphen, and renderShelf gives
+     7+ letter single words the long-name size so they fit on one
+     line; if a break is ever forced it lands on the soft hyphen
+     and shows the glyph. */
+  pumpkin: "Pump\u00ADkin",
+  coconut: "Coco\u00ADnut",
+  vanilla: "Van\u00ADilla",
 };
+/* Which slot of the current recipe a shelf flavor's completion
+   ring describes: the slot it is pouring right now (the current
+   flavor), the next slot that still calls for it, or its last
+   slot once every call for it has been poured (a full ring).
+   Returns {taps, done} for tapRing(), or null when the flavor is
+   not in the current recipe and its button wears no ring.
+   MYSTERY CALL: while the recipe is a mystery mix or a memorized
+   (hidden) one, NO button gets a ring. The recipe slots may show
+   their tap counts publicly because they never say which flavor
+   they belong to; a ring on a flavor button would do both - it
+   would name a hidden flavor as part of the recipe and hand over
+   its tap count - so hidden recipes keep the whole shelf ringless
+   until the recipe is revealed. */
+function shelfRingFor(id) {
+  if (!l1 || !l1.recipe) return null;
+  if (l1.recipe.mystery || l1.recipeHidden) return null;
+  const seq = l1.recipe.seq;
+  let idx = seq.indexOf(id, l1.stepIdx);
+  if (idx === -1) {
+    if (!seq.includes(id)) return null;
+    idx = seq.lastIndexOf(id); // every call for it already poured
+    const t = tapsFor(id, idx);
+    return { taps: t, done: t };
+  }
+  return { taps: tapsFor(id, idx), done: idx === l1.stepIdx ? l1.tapsDone : 0 };
+}
+/* Pour progress changes per tap without a shelf re-render, so the
+   rings are patched in place: called at the end of updateSlots(),
+   which every tap path already runs. */
+function updateShelfRings() {
+  $$("#ingredients [data-ing]").forEach(b => {
+    const icon = b.querySelector(".ing-icon");
+    if (!icon) return;
+    // a space currently showing a boost offer wears no ring: the
+    // ring belongs to the flavor, and the offer must not borrow it
+    if (b.dataset.offerBoost) {
+      icon.classList.remove("ringed");
+      icon.style.removeProperty("--ring");
+      return;
+    }
+    const ring = shelfRingFor(b.dataset.ing);
+    icon.classList.toggle("ringed", !!ring);
+    if (ring) icon.style.setProperty("--ring", tapRing(ring.taps, ring.done));
+    else icon.style.removeProperty("--ring");
+  });
+}
+/* ----- empty shelf spaces offer boosts (Jared) -----
+   The EMPTY STATE: a flavor space goes empty when its flavor has
+   been fully poured for the current recipe and is not called
+   again - exactly renderShelf's usedUp formula, the .used class
+   (dimmed, grayscaled). Jared: "once these spaces become empty,
+   make them temporarily offer the boosts where there were
+   flavors, if the player has coins available."
+   While a space is empty AND the player could actually pay for a
+   boost, the space shows a boost offer in the flavor's footprint
+   instead of sitting dim. Rules:
+   - ASSIGNMENT IS BY SPACE, not flavor: the space's grid position
+     picks its ONE assigned boost in the tray order (position mod
+     4), and the space offers exactly that boost while it is usable
+     right now (not recharging, shield not already up, vent not
+     pointless at a calm core - the same guards useBoost applies)
+     and payable. THERE IS NO SUBSTITUTION: when the assigned
+     boost is not usable or not payable, the space stays plain
+     empty instead of falling back to a cheaper boost (an earlier
+     version rotated forward to the first payable boost, which put
+     Bubble Vent in nearly every space whenever it was the only
+     affordable one). The one exception is variety: if the previous
+     shown offer already shows this space's assigned boost, the
+     assignment nudges forward through the rotation to the next
+     usable, payable, different boost, and the space stays empty
+     if there is none - two shown offers in a row are never the
+     same boost. Re-sorting or scrambling the shelf re-derives
+     every offer against the new positions.
+   - PAYABLE means the Fizz purse covers the price OR the last
+     known Progress Coin balance does (the toggle pays it, the
+     confirm dialog asks - the purchase itself is useBoost, the
+     exact tray flow, so one tap on an offer can never charge
+     twice or charge both currencies). If NO boost is payable,
+     every empty space stays plain dim, exactly as before.
+   - TAPS AND KEYS BUY WHAT IS SHOWN: while a space shows an
+     offer, its click and its flavor hotkey buy the boost instead
+     of pouring (the flavor is fully poured anyway, so the tap
+     could only ever be a wrong pick). The tray below is untouched.
+   - TEMPORARY: the offer is re-derived on every shelf/slots/boost
+     refresh, and the space's original flavor face is snapshotted
+     before the first paint and restored the moment the space no
+     longer qualifies (flavor called again, new recipe or level,
+     round over, boost bought elsewhere so it recharges, coins
+     spent so nothing is payable). A shelf rebuild (renderShelf)
+     also wipes offers wholesale, since the buttons are new.
+   - MYSTERY: offers key off the same usedUp state the dimming
+     already shows, name only the boost (never the flavor), and
+     wear no ring - they reveal exactly what the dimmed space
+     already reveals, nothing more. */
+const BOOST_GLYPH = { vent: "🫧", stun: "⭐", surge: "🧤", shield: "🛡️" };
+const shelfOfferSaved = new WeakMap();
+function shelfSpaceUsedUp(id) {
+  if (!l1 || !l1.recipe) return false;
+  const seq = l1.recipe.seq;
+  return seq.slice(0, l1.stepIdx).includes(id) && !seq.slice(l1.stepIdx).includes(id);
+}
+function boostOfferable(b) {
+  if (!l1) return false;
+  if (b.id === "shield" && l1.shield) return false;
+  if (((l1.boostReadyAt || {})[b.id] || 0) > Date.now()) return false;
+  if (b.id === "vent" && l1.pressure <= 2) return false;
+  return l1.coins >= b.cost || progressCoinsKnown >= b.cost;
+}
+function shelfOfferFor(pos, prevShownId) {
+  // the space's one assigned boost, by position in the tray order
+  const assigned = BOOSTS[pos % BOOSTS.length];
+  // no substitution cascade: an assigned boost that is not usable
+  // or not payable right now leaves the space plain empty
+  if (!boostOfferable(assigned)) return null;
+  if (assigned.id !== prevShownId) return assigned;
+  // variety nudge: the previous shown offer already shows this
+  // boost, so this space's assignment steps forward through the
+  // rotation to the next usable, payable, different boost; if the
+  // whole rotation has none, the space stays empty rather than
+  // repeating the neighbor's offer
+  for (let k = 1; k < BOOSTS.length; k++) {
+    const b = BOOSTS[(pos + k) % BOOSTS.length];
+    if (b.id !== prevShownId && boostOfferable(b)) return b;
+  }
+  return null;
+}
+function paintShelfOffer(btn, boost) {
+  if (!shelfOfferSaved.has(btn)) {
+    shelfOfferSaved.set(btn, {
+      html: btn.innerHTML,
+      title: btn.getAttribute("title") || "",
+      aria: btn.getAttribute("aria-label") || "",
+    });
+  }
+  btn.dataset.offerBoost = boost.id;
+  btn.classList.remove("used");
+  btn.classList.add("boost-offer", boost.id);
+  btn.setAttribute("title", boost.name + ": " + boost.effect + ", costs " + boost.cost + " coins - tap to buy");
+  btn.setAttribute("aria-label",
+    "Boost offer in an empty flavor space: " + boost.name + ", " + boost.effect +
+    ", costs " + boost.cost + " Fizz Coins" +
+    (l1.coins < boost.cost ? ", Fizz Coins short, Progress Coins can cover it" : "") + ". Tap to buy.");
+  btn.innerHTML =
+    '<span class="ing-icon" aria-hidden="true">' + BOOST_GLYPH[boost.id] + "</span>" +
+    '<span class="ing-name">' + boost.name +
+    ' <span class="offer-cost"><span class="mini-coin fizz-coin" aria-hidden="true">F</span>' + boost.cost + "</span></span>";
+}
+function clearShelfOffer(btn) {
+  const saved = shelfOfferSaved.get(btn);
+  delete btn.dataset.offerBoost;
+  btn.classList.remove("boost-offer", "vent", "stun", "surge", "shield");
+  if (saved) {
+    btn.innerHTML = saved.html;
+    btn.setAttribute("title", saved.title);
+    btn.setAttribute("aria-label", saved.aria);
+    shelfOfferSaved.delete(btn);
+  }
+  if (shelfSpaceUsedUp(btn.dataset.ing)) btn.classList.add("used");
+}
+function refreshShelfOffers() {
+  if (!l1 || !l1.recipe || l1.exited) return;
+  const active = !l1.roundDone;
+  // the boost the previous shown offer is wearing, so the next
+  // space's assignment can nudge away from repeating it
+  let lastShownId = null;
+  $$("#ingredients [data-ing]").forEach((btn, pos) => {
+    const boost = active && shelfSpaceUsedUp(btn.dataset.ing) ? shelfOfferFor(pos, lastShownId) : null;
+    if (boost) {
+      lastShownId = boost.id;
+      if (btn.dataset.offerBoost !== boost.id) paintShelfOffer(btn, boost);
+    } else if (btn.dataset.offerBoost) clearShelfOffer(btn);
+  });
+}
 function renderShelf() {
   const seq = l1.recipe.seq;
   const current = seq[l1.stepIdx];
   $("#ingredients").innerHTML = l1.shelf.map(id => {
     const f = flavorById(id);
+    const ring = shelfRingFor(id);
     // the current slot shows this brew's rolled count; every other
     // button falls back to the flavor's fixed taps
     const taps = id === current ? tapsFor(id, l1.stepIdx) : tapsFor(id);
@@ -6182,11 +7362,18 @@ function renderShelf() {
         data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
         title="${f.name}${f.tag ? " · " + f.tag + " flavor" : ""}${key ? " · key " + hotkeyLabel(key) : ""}"
         aria-label="${f.name}, ${tapPhrase(taps)}${key ? ", key " + hotkeyLabel(key) : ""}${f.tag ? ", " + f.tag.toLowerCase() + " flavor" : ""}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
-      <span class="ing-icon" aria-hidden="true">${iconFor(id)}</span><span class="ing-name ${f.name.length > 8 ? "long-name" : ""}">${NAME_HYPH[f.id] || f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
+      <span class="ing-icon ${ring ? "ringed" : ""}"${ring ? ` style="--ring:${tapRing(ring.taps, ring.done)}"` : ""} aria-hidden="true"><span class="flav-glyph">${iconFor(id)}</span></span><span class="ing-name ${f.name.length > 8 || (!f.name.includes(" ") && f.name.length >= 7) ? "long-name" : ""}">${NAME_HYPH[f.id] || f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
     </button>`;
   }).join("");
   $$("#ingredients [data-ing]").forEach(b =>
-    b.addEventListener("click", () => pickIngredient(b.dataset.ing, b)));
+    b.addEventListener("click", () => {
+      // a space showing a boost offer buys what it shows; the
+      // flavor underneath is fully poured, so its tap could only
+      // ever be a wrong pick
+      if (b.dataset.offerBoost) useBoost(b.dataset.offerBoost, b);
+      else pickIngredient(b.dataset.ing, b);
+    }));
+  refreshShelfOffers();
 }
 function updateSlots() {
   const rec = l1.recipe;
@@ -6209,6 +7396,9 @@ function updateSlots() {
   const showLetter = !easyMode || slotDisplay !== "icon";
   slotsEl.classList.toggle("icon-only", showIcon && !showLetter);
   slotsEl.classList.toggle("letter-only", showLetter && !showIcon);
+  // Easy mode: the slots themselves are tap targets (see the click
+  // binding in initLevel1), so they get a pointer cursor
+  slotsEl.classList.toggle("easy-tap", easyMode);
   const hiddenSeq = rec.mystery || l1.recipeHidden;
   slotsEl.setAttribute("aria-label", hiddenSeq ? "Recipe sequence, hidden"
     : "Recipe sequence: " + rec.seq.map(id => flavorById(id).name +
@@ -6226,27 +7416,33 @@ function updateSlots() {
     const taps = tapsFor(id, i); // this slot's rolled count for this brew
     const slotFont = rawLetter.length > 2 ? "font-size:.6rem;" : "";
     if (i < l1.stepIdx)
-      return `<span class="seq-slot filled" style="background:${slotFillBg(f.color, taps, taps)};color:#8a0f4d;${slotFont}" title="${f.name}${keyTitle}, poured">${letter}</span>`;
+      return `<span class="seq-slot filled" data-slot="${i}" style="background:${f.color};--ring:${tapRing(taps, taps)};${slotFont}" title="${f.name}${keyTitle}, poured">${letter}</span>`;
     if (rec.mystery || l1.recipeHidden) {
       // mystery slots stay "?" until that flavor is fully tapped in;
-      // the circle fills with the mystery purple so the color doesn't
-      // leak the answer, on the same dark-pink track as every slot
+      // the rim segments turn bright green as taps land (the tap
+      // count is public), while a partial pour fills the interior
+      // with the mystery purple so the color doesn't leak the answer
       const partial = i === l1.stepIdx && l1.tapsDone > 0;
-      return `<span class="seq-slot hidden-slot ${i === l1.stepIdx ? "next" : ""}"
-        style="background:${slotFillBg(SLOT_MYSTERY_FILL, i === l1.stepIdx ? l1.tapsDone : 0, taps)}${partial ? ";color:#fff" : ""}"
+      const pct = Math.round(l1.tapsDone / taps * 100);
+      const ring = tapRing(taps, i === l1.stepIdx ? l1.tapsDone : 0);
+      return `<span class="seq-slot hidden-slot ${i === l1.stepIdx ? "next" : ""}" data-slot="${i}"
+        style="--ring:${ring}${partial ? `;background:linear-gradient(to top,${SLOT_MYSTERY_FILL} ${pct}%,#3a2f73 ${pct}%);color:#fff` : ""}"
         title="${rec.mystery ? "Mystery ingredient" : "Memorized ingredient"}, ${tapPhrase(taps)}">?</span>`;
     }
     if (i === l1.stepIdx && l1.tapsDone > 0) {
-      return `<span class="seq-slot next"
-        style="background:${slotFillBg(f.color, l1.tapsDone, taps)};color:#fff;${slotFont}"
+      const pct = Math.round(l1.tapsDone / taps * 100);
+      return `<span class="seq-slot next" data-slot="${i}"
+        style="--ring:${tapRing(taps, l1.tapsDone)};color:var(--ink);${slotFont}background:linear-gradient(to top,${f.color} ${pct}%,var(--card2) ${pct}%)"
         title="${f.name}${keyTitle}, ${l1.tapsDone} of ${taps} taps">${letter}</span>`;
     }
-    return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}"
-      style="background:${slotFillBg(f.color, 0, taps)};color:#fff;${slotFont}" title="${f.name}${keyTitle}, ${tapPhrase(taps)}">${letter}</span>`;
+    return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}" data-slot="${i}"
+      style="--ring:${tapRing(taps, 0)};color:${f.color};${slotFont}" title="${f.name}${keyTitle}, ${tapPhrase(taps)}">${letter}</span>`;
   }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
+  updateShelfRings();
+  refreshShelfOffers();
 }
 function pickIngredient(id, btn) {
-  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || sortMenuOpen) return;
+  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || payConfirmOpen || sortMenuOpen) return;
   const expected = l1.recipe.seq[l1.stepIdx];
   if (id !== expected) { wrongPick(id, btn); return; }
   const needed = tapsFor(expected, l1.stepIdx);
@@ -6317,7 +7513,7 @@ function pickIngredient(id, btn) {
         "Smooth as cream soda.",
         "Can't miss right now.",
       ]), voice: "ya", holdMs: 1300 },
-      { lowPriority: true }
+      { lowPriority: true, ambient: true }
     );
   } else if (Math.random() < 0.12 && Date.now() - (l1.lastQuipAt || 0) > 14000) {
     // correct-tap quips: occasional, context-aware, and never interrupts an active line
@@ -6327,7 +7523,7 @@ function pickIngredient(id, btn) {
       : l1.pressure >= 70
       ? ["Steady hands, keep pouring.", "Eyes on the next bottle.", "Hold the rhythm!"]
       : ["Right on the mark.", "Clean pour.", "Dialed in.", "That's the blend.", "Crisp."];
-    emote("finn", "taunt", "♪", "cool", pickLine("tapQuip", quipPool), "ya", 1200, { lowPriority: true });
+    emote("finn", "taunt", "♪", "cool", pickLine("tapQuip", quipPool), "ya", 1200, { lowPriority: true, ambient: true });
   }
   if (l1.stepIdx >= l1.recipe.seq.length) completeRecipe();
 }
@@ -6346,7 +7542,11 @@ function fizzFrenzy() {
   ]);
   exchange(
     { who: "finn", mood: "laugh", badge: "★", badgeCls: "hot", text: frenzyPair[0], voice: "laugh", holdMs: 1900 },
-    { who: "cosmos", mood: "dizzy", badge: "@", badgeCls: "cool", text: frenzyPair[1], voice: "no", holdMs: 1900 }
+    { who: "cosmos", mood: "dizzy", badge: "@", badgeCls: "cool", text: frenzyPair[1], voice: "no", holdMs: 1900 },
+    // the Frenzy's effects (score, vent, stun) always land; its
+    // talk is a combo callout, so it is ambient like the other
+    // combo exchanges and passes the global gate
+    { lowPriority: true, ambient: true }
   );
 }
 function wrongPick(id, btn) {
@@ -6556,7 +7756,10 @@ function completeRecipe() {
     { who: "finn", mood: "laugh", badge: "♥", badgeCls: "love", text: finnDoneLine,
       voice: perfect || isMystery ? "laugh" : "cheer", holdMs: isMystery ? 2400 : 1900 },
     { who: "cosmos", mood: rec.effect ? "dizzy" : "hurt", badge: rec.effect ? "@" : "!", badgeCls: "rage",
-      text: cosmosDoneLine, voice: "no", holdMs: 1900 }
+      text: cosmosDoneLine, voice: "no", holdMs: 1900 },
+    // routine per-brew banter is ambient and thinned; the mystery
+    // reveal and match point are beats and always show
+    (isMystery || finMatchPoint) ? {} : { ambient: true }
   );
   updateRace();
   later(() => {
@@ -6602,7 +7805,10 @@ function cosmosBrew() {
     ]);
   exchange(
     { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: cosLine, voice: "laugh", holdMs: 2000 },
-    { who: "finn", mood: "hurt", badge: "!", badgeCls: "rage", text: finnLine, voice: "no", holdMs: 1700 }
+    { who: "finn", mood: "hurt", badge: "!", badgeCls: "rage", text: finnLine, voice: "no", holdMs: 1700 },
+    // Cosmos brewing is ambient race banter, thinned - except his
+    // match point, which is a real warning and always shows
+    cosMatchPt ? {} : { ambient: true }
   );
   updateRace();
   later(() => {
@@ -6622,11 +7828,14 @@ function roundWon() {
   const level = l1.level, cfg = levelCfg();
   const roundStars = l1.roundMeltdowns === 0 && l1.roundMistakes <= 1 ? 3
     : l1.roundMeltdowns <= 1 && l1.roundMistakes <= 3 ? 2 : 1;
+  const firstClear = !progress.cleared[level - 1];
+  const firstThreeStar = roundStars === 3 && progress.levelStars[level - 1] < 3;
+  const firstHardClear = difficultyMode === "hard" && !hardClearedLevels.has(level);
   progress.cleared[level - 1] = true;
   progress.levelStars[level - 1] = Math.max(progress.levelStars[level - 1], roundStars);
   progress.unlocked = Math.max(progress.unlocked, Math.min(GAME_LEVELS.length, level + 1));
+  if (difficultyMode === "hard") hardClearedLevels.add(level);
   const allCleared = progress.cleared.every(Boolean);
-  reportRoundWin(levelTier(level) + 1, roundStars, level, allCleared);
   const coinsEarned = roundCoinReward(levelTier(level), roundStars);
   /* Clearing the final level = all 9 levels defeated: champion bonus
      on top of the level coins, DOUBLED on Hard (250 -> 500), with a
@@ -6634,6 +7843,12 @@ function roundWon() {
   const isFinale = level === GAME_LEVELS.length;
   const hardFinale = isFinale && difficultyMode === "hard";
   const championBonus = isFinale ? CHAMPION_BONUS * (hardFinale ? 2 : 1) : 0;
+  /* Progress Coins pay for this clear's accomplishments only, once
+     per visit each; the clear itself pays Fizz Coins just below. */
+  if (firstClear) reportAccomplishment("firstClear", level, allCleared);
+  if (firstThreeStar) reportAccomplishment("threeStar", level, allCleared);
+  if (firstHardClear) reportAccomplishment("hardClear", level, allCleared);
+  if (isFinale) reportAccomplishment("finale", level, allCleared);
   awardCoins(coinsEarned + championBonus);
   const bonus = 150 + Math.round(100 - l1.pressure);
   addScore(bonus);
@@ -6690,7 +7905,7 @@ function roundWon() {
     later(() => {
       showOverlay(`
         <h3>★ Level ${level} clear! ${"★".repeat(roundStars)}${"☆".repeat(3 - roundStars)}</h3>
-        <p>+${coinsEarned} Progress Coins · +${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
+        <p>+${coinsEarned} Fizz Coins · +${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
         ${l1.specials.length ? "<br>Specials: " + l1.specials.join(" · ") : ""}<br>
         <b>Level ${next.level} · ${next.name}</b> unlocked: ${next.recipeLens[0]}–${next.recipeLens[next.recipeLens.length - 1]} ingredients, ${next.pressureLabel.toLowerCase()} pressure.</p>
         <button type="button" class="btn primary" id="nextLevelBtn">Level ${next.level}: ${next.name} → <span class="hotkey-tag" aria-hidden="true">(Enter)</span></button><br>
@@ -6714,7 +7929,7 @@ function roundWon() {
   } else {
     later(() => {
       $("#gameMsg").classList.remove("hidden");
-      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> +${coinsEarned} level Progress Coins + <b>${championBonus} champion Progress Coins</b>${hardFinale ? " (Hard ×2!)" : ""} (purse <b>${l1.coins}</b>) · Final score <b>${l1.score}</b> · ` +
+      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> +${coinsEarned} level Fizz Coins + <b>${championBonus} champion Fizz Coins</b>${hardFinale ? " (Hard ×2!)" : ""} (purse <b>${l1.coins}</b>) · Final score <b>${l1.score}</b> · ` +
         `best combo <b>${l1.bestCombo}</b> · ${l1.perfectBrews} perfect brews` +
         (l1.specials.length ? ` · specials: <b>${l1.specials.join(", ")}</b>` : "") +
         (l1.meltdowns ? ` · survived ${l1.meltdowns} meltdown${l1.meltdowns === 1 ? "" : "s"}` : " · zero meltdowns") + ".");
@@ -6765,6 +7980,7 @@ function roundLost() {
 }
 function peekHint() {
   if (!l1 || l1.roundDone || l1.inputLock || !l1.recipe) return;
+  if (fizziteSide === "finn") return; // a Fizzite card holds this slot right now
   l1.recipePerfect = false;
   addScore(-15);
   l1.comboTimer = Math.max(l1.comboTimer, levelCfg().comboWindow * 0.55);
@@ -6796,6 +8012,7 @@ function peekHint() {
 }
 function tauntCosmos() {
   if (!l1 || l1.roundDone || l1.inputLock) return;
+  if (fizziteSide === "cosmos") return; // a Fizzite card holds this slot right now
   if (l1.taunted) {
     emote("cosmos", "smug", "✦", "cool", pickLine("tauntDup", [
       "One taunt per recipe, Finnegan. Read the tournament bylaws.",
@@ -6876,7 +8093,11 @@ document.addEventListener("keydown", e => {
   if (key === " " && document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
   if (action.id.startsWith("ing-")) {
     const id = action.id.slice(4);
-    pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`));
+    const ingBtn = document.querySelector(`#ingredients [data-ing="${id}"]`);
+    // a space showing a boost offer buys what it shows, by key
+    // exactly as by tap - the flavor underneath is fully poured
+    if (ingBtn && ingBtn.dataset.offerBoost) useBoost(ingBtn.dataset.offerBoost, ingBtn);
+    else pickIngredient(id, ingBtn);
   } else if (action.id === "sort") cycleShelfSort();
   else if (action.id === "taunt") tauntCosmos();
   else if (action.id === "hint") peekHint();
