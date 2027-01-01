@@ -163,7 +163,10 @@
   .stars .off{color:var(--bad)}
   /* level select: 3x3, teal starter tier, pink middle, purple finale.
      Locked levels stay visible so the road ahead is clear. */
-  .level-grid-head{font-family:"Baloo 2"; font-weight:800; font-size:1rem; margin-top:4px}
+  /* scroll-margin clears the sticky nav when the post-game Levels
+     button lands here, so the whole 3x3 grid is in view */
+  .level-grid-head{font-family:"Baloo 2"; font-weight:800; font-size:1rem; margin-top:4px; scroll-margin-top:72px}
+  .level-grid-head:focus{outline:none}
   .level-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
   .level-btn{
     border:3px solid var(--edge); border-radius:14px; color:var(--ink);
@@ -619,9 +622,19 @@
   .seq-slot{
     flex:1 1 0; min-width:0; max-width:46px; aspect-ratio:1;
     border-radius:50%; border:none; position:relative;
-    display:grid; place-items:center; font-family:"Baloo 2"; font-weight:800; font-size:1.05rem;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; line-height:1;
     background:var(--card2); color:var(--muted); transition:transform .15s, background .15s;
   }
+  /* Easy mode slot: the ingredient's icon (matching its button) over
+     its hotkey on desktop, or its short label on touch. Hard mode
+     slots show the short label alone: no icon, no hotkey. */
+  .slot-icon{font-size:1rem; line-height:1.08}
+  .slot-sub{font-size:.66rem; line-height:1.05; font-weight:800}
+  .seq-slots.many .slot-icon{font-size:.88rem}
+  .seq-slots.many .slot-sub{font-size:.6rem}
+  .seq-slots.xmany .slot-icon{font-size:.76rem}
+  .seq-slots.xmany .slot-sub{font-size:.54rem}
   /* required taps are the outline itself: one arc segment per tap
      (2 segments = tap twice, 3 = thick pour), gold once poured.
      --ring is a conic-gradient built by tapRing(); the mask cuts it
@@ -697,8 +710,7 @@
   .special-list li + li{border-top:1px solid rgba(255,224,138,.18)}
   .special-list li .spark{color:var(--gold); flex:none}
   /* game boosts: one compact row of coin-powered special powers,
-     sitting between the one-line recipe and the flavor grid so they
-     are reachable mid-brew without scrolling */
+     below the main flavor grid */
   .boost-tray{max-width:640px; margin:0 auto 8px}
   .boost-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:0 2px 5px}
   .boost-head .boost-title{font-family:"Baloo 2"; font-weight:800; font-size:.82rem;
@@ -744,15 +756,21 @@
   .ingredients{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; max-width:640px; margin:0 auto}
   @media(max-width:640px){ .ingredients{gap:5px} .seq-slots.many .seq-slot{font-size:.78rem} .seq-slots.xmany .seq-slot{font-size:.7rem} }
   /* ingredient buttons: small flat tiles filled with the ingredient
-     color, name only. No orb, key, badge, dots or bright highlight;
+     color, name plus its hotkey in parens on desktop (see .hotkey-tag).
+     No orb, badge, dots or bright highlight;
      --ing / --ing-ink are set per ingredient in renderShelf(). */
   .ingredient{
     position:relative; border:2px solid var(--edge); border-radius:10px;
     background:var(--ing,var(--card)); color:var(--ing-ink,var(--ink));
     padding:5px 4px; min-height:36px; box-shadow:0 2px 0 var(--edge); font-weight:800;
-    display:flex; align-items:center; justify-content:center; text-align:center;
+    display:flex; align-items:center; justify-content:center; text-align:center; gap:5px;
     transition:transform .08s, box-shadow .08s, opacity .15s; touch-action:manipulation;
   }
+  /* every ingredient gets its own small icon, so similar colors
+     (cola / coconut / peach / root beer) are told apart at a glance;
+     the same icon appears in the recipe in Easy mode */
+  .ingredient .ing-icon{font-size:.95rem; line-height:1; flex:none}
+  .ingredient .ing-name{min-width:0}
   .ingredient:active{transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
   .ingredient .ing-name{font-size:.78rem; line-height:1.05}
   .ingredient .ing-name.long-name{font-size:.68rem; line-height:1.02}
@@ -762,6 +780,33 @@
   .ingredient.wrong{animation:ingWrong .45s ease; border-color:#d90429; background:#ffe3e3}
   @keyframes ingWrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
   .ingredient.flash-next{outline:4px solid var(--gold); outline-offset:2px; animation:slotPulse .5s ease-in-out 3}
+  /* hotkey next to the name, e.g. Strawberry (S) / Bubble Vent (1).
+     Only where a keyboard makes sense: a fine pointer that can hover
+     (desktop/laptop). Phones and touch tablets (coarse pointer, no
+     hover) hide the tags, the boost key list, the keyboard help and
+     the Hotkeys buttons (home and in-game). The Easy/Hard toggle
+     stays: Hard also hides the recipe icons, which matters on touch. */
+  .hotkey-tag{opacity:.78; font-size:.92em; white-space:nowrap}
+  /* Easy / Hard mode: Easy shows icons and hotkeys in the recipe
+     slots, Hard shows neither there (see updateSlots). */
+  .mode-toggle{display:inline-flex; gap:3px; padding:3px; flex:none;
+    border:2.5px solid var(--edge); border-radius:999px; background:var(--inset);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.45), 0 3px 0 var(--edge)}
+  .mode-btn{border:none; background:transparent; color:var(--muted);
+    font-family:"Baloo 2"; font-weight:800; font-size:.9rem; line-height:1;
+    text-transform:uppercase; letter-spacing:.04em;
+    padding:7px 15px; min-height:34px; border-radius:999px}
+  .mode-btn.active{color:#fff; text-shadow:0 1px 0 rgba(120,0,60,.55);
+    background:linear-gradient(180deg,#ff9fd0 0%,#ff4fa8 52%,#e0218a 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.25)}
+  .mode-toggle.compact .mode-btn{font-size:.72rem; padding:4px 9px; min-height:28px}
+  /* in-game Easy/Hard lives at the bottom, out of the recipe header */
+  .mode-bottom{display:flex; justify-content:center; margin:18px 0 6px;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))}
+  @media (hover:none), (pointer:coarse){
+    .hotkey-tag,.keys-note,.keyboard-help,
+    #hotkeysBtnHome,#hotkeysBtnGame{display:none}
+  }
   .battle-help{text-align:center; color:var(--muted); font-weight:700; font-size:.9rem; margin:12px 0 0}
   @media(max-width:560px){
     .speech{top:50px; max-width:46%}
@@ -782,9 +827,12 @@
     .seq-slots.many .seq-arrow{font-size:.58rem}
     .seq-slots.xmany .seq-arrow{font-size:.5rem}
     .ingredients{gap:5px}
-    .ingredient{padding:4px 2px; min-height:34px; border-radius:9px}
-    .ingredient .ing-name{font-size:.66rem}
-    .ingredient .ing-name.long-name{font-size:.6rem}
+    .ingredient{padding:4px 2px; min-height:34px; border-radius:9px; gap:2px}
+    .ingredient .ing-icon{font-size:.75rem}
+    .ingredient .ing-name{font-size:.57rem}
+    .ingredient .ing-name.long-name{font-size:.53rem}
+    .seq-slots.many .slot-icon{font-size:.8rem}
+    .seq-slots.xmany .slot-icon{font-size:.66rem}
     .battle-help{font-size:.82rem; margin-top:8px}
   }
 
@@ -800,6 +848,93 @@
     background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 20%, rgba(126,240,230,.35) 55%, rgba(224,33,138,.25));
     border:1.5px solid rgba(255,255,255,.7); animation:rise 2.6s ease-out forwards}
   @keyframes rise{from{transform:translateY(30px) scale(.6); opacity:0} 18%{opacity:1} to{transform:translateY(-190px) scale(1.15); opacity:0}}
+
+  /* ---------- grand finale: all 9 levels clear ---------- */
+  .win-card.grand{
+    padding:0; text-align:left; border-color:var(--gold);
+    background:
+      radial-gradient(520px 300px at 12% -40px, rgba(255,197,61,.38), transparent 68%),
+      radial-gradient(520px 340px at 96% 0%, rgba(255,79,168,.34), transparent 70%),
+      var(--panel);
+    box-shadow:0 0 0 3px rgba(255,197,61,.35), 0 0 44px rgba(255,197,61,.35), var(--shadow);
+    animation:grandCardIn .55s cubic-bezier(.16,1.5,.36,1) both;
+  }
+  .win-card.grand.hard{
+    box-shadow:0 0 0 4px rgba(255,197,61,.55), 0 0 72px rgba(255,79,168,.55), 0 0 110px rgba(255,197,61,.45), var(--shadow);
+  }
+  @keyframes grandCardIn{from{transform:translateY(26px) scale(.96); opacity:0} to{transform:none; opacity:1}}
+  .grand-banner{padding:22px 22px 4px; text-align:center; position:relative; z-index:2}
+  .grand-kicker{
+    display:inline-block; font-family:"Baloo 2"; font-weight:800; letter-spacing:.12em;
+    font-size:.8rem; text-transform:uppercase; color:#4a2c00;
+    background:linear-gradient(180deg,#ffe08a,#ffc53d 58%,#f09c00);
+    border:3px solid var(--edge); border-radius:999px; padding:4px 16px;
+    box-shadow:0 4px 0 var(--edge), inset 0 2px 0 rgba(255,255,255,.65);
+  }
+  .win-card.grand h3{
+    font-size:clamp(2rem,6.5vw,3.2rem); margin-top:10px; color:#fff;
+    text-shadow:0 3px 0 var(--edge), 0 0 26px rgba(255,197,61,.65);
+  }
+  .win-card.grand .big-stars{font-size:2.7rem}
+  .grand-body{
+    display:grid; grid-template-columns:minmax(0,1fr) 248px; gap:20px;
+    padding:12px 22px 22px; align-items:stretch; position:relative; z-index:2;
+  }
+  .grand-main{display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px}
+  .grand-main p{color:#e8f7fb; font-weight:700; margin:0; max-width:540px}
+  .grand-bonus{
+    display:inline-flex; align-items:center; gap:10px; font-family:"Baloo 2"; font-weight:800;
+    font-size:clamp(1.25rem,4vw,1.7rem); color:#ffe08a; background:rgba(6,35,54,.82);
+    border:3px solid var(--gold); border-radius:999px; padding:6px 20px 6px 8px;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.55), 0 0 22px rgba(255,197,61,.45);
+    animation:grandBonusPop .6s cubic-bezier(.16,1.8,.36,1) .25s both;
+  }
+  .grand-bonus .coin-disc{width:46px; height:46px; font-size:1.3rem}
+  .grand-bonus .grand-x2{color:#ff8ac2}
+  @keyframes grandBonusPop{from{transform:scale(.55) rotate(-4deg); opacity:0} to{transform:none; opacity:1}}
+  .grand-main .cta-row{justify-content:center; margin-top:auto}
+  .grand-cosmos{margin:0; position:relative; border:3.5px solid #2a0a4a; border-radius:18px;
+    overflow:hidden; min-height:300px; background:#2a0a4a;
+    box-shadow:0 0 0 3px rgba(255,79,168,.45), 0 0 34px rgba(139,92,246,.65), 0 12px 26px rgba(0,0,0,.45)}
+  .grand-cosmos img{position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; object-position:center 12%}
+  .grand-quote{
+    position:absolute; left:10px; right:10px; bottom:10px; z-index:2;
+    background:rgba(255,255,255,.96); color:#2a0a4a; border:3px solid #2a0a4a;
+    border-radius:16px; padding:9px 12px; font-family:"Baloo 2"; font-weight:800;
+    font-size:.98rem; line-height:1.3; text-align:center;
+    box-shadow:0 6px 16px rgba(0,0,0,.45);
+    animation:grandQuoteIn .5s cubic-bezier(.16,1.6,.36,1) .55s both;
+  }
+  .grand-quote .grand-who{display:block; font-size:.72rem; letter-spacing:.12em;
+    text-transform:uppercase; color:#a4136b; margin-bottom:2px}
+  @keyframes grandQuoteIn{from{transform:translateY(16px) scale(.9) rotate(-2deg); opacity:0} to{transform:none; opacity:1}}
+  @media(max-width:720px){
+    .grand-body{grid-template-columns:1fr; padding:10px 16px 18px}
+    .grand-cosmos{min-height:320px; order:-1}
+    .grand-banner{padding:18px 14px 2px}
+  }
+  /* vengeful Cosmos on the duel stage itself */
+  .face-cut.mood-vengeful{animation:faceVengeful .5s ease-in-out 4; z-index:8;
+    outline:3.5px solid #ff2e63; outline-offset:-3px;
+    box-shadow:0 0 30px rgba(255,46,99,.75), 0 10px 24px rgba(0,0,0,.55)}
+  .face-cut.mood-vengeful img{filter:saturate(1.35) contrast(1.1)}
+  @keyframes faceVengeful{0%,100%{transform:rotate(2deg) translateY(0) scale(1.05)}
+    25%{transform:rotate(-1deg) translateY(-7px) scale(1.1)}
+    55%{transform:rotate(3deg) translateY(2px) scale(1.07)}
+    80%{transform:rotate(0deg) translateY(-5px) scale(1.1)}}
+  /* full-viewport coin + confetti rain (pointer-events none, removed after) */
+  .grand-rain{position:fixed; inset:0; z-index:300; pointer-events:none; overflow:hidden}
+  .grand-piece{position:absolute; top:-48px; pointer-events:none; will-change:transform,opacity}
+  .grand-piece.confetti{border:1.5px solid rgba(6,35,54,.55)}
+  .grand-piece.coin-rain{
+    border-radius:50%; display:grid; place-items:center;
+    font-family:"Baloo 2"; font-weight:800; color:#6e4200;
+    text-shadow:0 1px 0 rgba(255,240,190,.95);
+    background:radial-gradient(circle at 32% 26%, #fff3c4 0 20%, #ffd23d 46%, #e89b00 78%, #b96f00 100%);
+    border:2px solid rgba(58,36,0,.65);
+    box-shadow:inset 0 0 0 2px rgba(255,243,196,.55), inset -2px -3px 5px rgba(122,74,0,.5), 0 3px 8px rgba(0,0,0,.4);
+  }
 
   /* ---------- rivals ---------- */
   .duo{display:grid; grid-template-columns:1fr 1fr; gap:16px}
@@ -973,6 +1108,206 @@
   .win-card .big-stars{text-shadow:0 3px 0 var(--edge)}
   footer{color:#8fb8c8}
 
+  /* ===== Progress Coins, rounded portraits, roomier numbers, richer bars ===== */
+  .face-cut{border-radius:22px; overflow:visible; clip-path:none; bottom:96px; width:clamp(104px,20%,148px);
+    box-shadow:0 10px 24px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.14)}
+  .face-cut.finn,.face-cut.cosmos{clip-path:none}
+  .face-cut img{border-radius:19px}
+  .face-cut .face-name{border-radius:0 0 19px 19px; padding:16px 8px 7px}
+  /* One consistent cartoon Progress Coin everywhere (top bar, boosts, flying
+     coins, finale rain) — chunky and beveled, not realistic, and gold/
+     bronze all the way through with no black. The coin is built like
+     the stamped star coin: a thick rounded rim whose bevel catches
+     light at the top-left and falls into bronze shade at the
+     bottom-right, a groove ring, a flatter gold face inside it, the P
+     stamped into that face, and a cartoon gloss shine. All shading
+     stays inside the one circle — no offset solid edge underneath,
+     which read as a second coin stacked below the first. */
+  .coin-disc,.coin-fly,.mini-coin,.grand-piece.coin-rain{
+    isolation:isolate;
+    font-family:"Baloo 2"; font-weight:800; color:#9c6410;
+    text-shadow:0 2px 0 rgba(255,241,186,.95), 0 -1px 0 rgba(122,74,0,.45);
+    /* the rim: one smooth conic sweep around the bevel — pale gold
+       where the light hits (top-left), warm gold down the sides, deep
+       bronze in the shaded bottom-right, back to pale at the top */
+    background:conic-gradient(from 210deg,
+      #fff0b3 0deg, #ffd970 55deg, #f2b93e 120deg, #d18a26 180deg,
+      #a96a17 225deg, #d99a2e 290deg, #ffdf7e 335deg, #fff0b3 360deg);
+    border:2px solid #96620f;
+    box-shadow:
+      inset 2px 3px 3px rgba(255,250,220,.8),
+      inset -2px -3px 3px rgba(122,74,0,.35),
+      0 2px 5px rgba(74,44,0,.3);
+  }
+  .coin-disc,.mini-coin{position:relative}
+  /* the face: flatter, lighter gold set inside the rim, with a groove
+     ring around it — shadow along the groove's top, a light lip along
+     its bottom, the way a stamped cartoon coin is drawn */
+  .coin-disc::before,.coin-fly::before,.mini-coin::before,
+  .grand-piece.coin-rain::before{
+    content:""; position:absolute; inset:12%; z-index:-1; border-radius:50%;
+    background:radial-gradient(circle at 36% 28%,
+      #ffefa8 0 30%, #ffd35c 62%, #f0aa2e 100%);
+    box-shadow:
+      0 0 0 1.5px rgba(150,98,15,.55),
+      inset 0 2px 3px rgba(146,90,8,.35),
+      inset 0 -2px 2px rgba(255,246,200,.8);
+  }
+  /* cartoon gloss: one soft shine blob on the upper-left of the rim */
+  .coin-disc::after,.coin-fly::after,.mini-coin::after,
+  .grand-piece.coin-rain::after{
+    content:""; position:absolute; inset:0; z-index:1; border-radius:50%;
+    pointer-events:none;
+    background:radial-gradient(ellipse 52% 34% at 30% 16%,
+      rgba(255,255,255,.65), rgba(255,255,255,0) 70%);
+  }
+  .coin-disc{width:30px; height:30px; font-size:1rem}
+  header.nav .coin-disc{width:29px; height:29px; font-size:.98rem}
+  .coin-fly{width:38px; height:38px; margin:-19px 0 0 -19px; font-size:1.2rem}
+  .mini-coin{width:24px; height:24px; border-radius:50%; flex:none;
+    display:inline-grid; place-items:center; font-size:.82rem; line-height:1}
+  .boost-tray{margin:12px auto 0}
+  .boost-btn .boost-cost{display:inline-flex; align-items:center; gap:5px; padding:1px 9px 1px 3px}
+  .battle-help{max-width:680px; margin:14px auto 0; line-height:1.55; font-size:.95rem}
+  .battle-help b{color:#ffe08a}
+
+  /* top race bars: taller, glowing, segmented, with roomy count pills */
+  .duel-top{gap:22px; padding:12px 16px 0}
+  .duel-meter .m-label{align-items:center; gap:10px; font-size:.78rem}
+  .duel-meter .m-label>span:first-child{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* names are big colored plates at the outer edges; the brew count
+     is a smaller, muted, lowercase pill toward the middle, so the
+     two never read as one line of text */
+  .duel-meter .m-name{font-size:1.02rem; letter-spacing:.12em; line-height:1;
+    padding:4px 11px; border-radius:999px; border:2px solid var(--edge);
+    text-shadow:0 2px 0 rgba(4,26,40,.65)}
+  .duel-meter .m-name.finn{color:#04323a;
+    background:linear-gradient(180deg,#7ff5ea,#1fd8d2);
+    box-shadow:0 0 12px rgba(31,216,210,.55), inset 0 2px 0 rgba(255,255,255,.6)}
+  .duel-meter .m-name.cosmos{color:#fff;
+    background:linear-gradient(180deg,#ff9fd0,#e0218a);
+    box-shadow:0 0 12px rgba(255,79,168,.55), inset 0 2px 0 rgba(255,255,255,.5)}
+  .duel-meter.cosmos .m-label{flex-direction:row-reverse}
+  #finnBrewNum,#cosmosBrewNum{flex:none; min-width:84px; text-align:center; white-space:nowrap;
+    font-size:.7rem; font-weight:700; letter-spacing:.02em; text-transform:none;
+    color:#a9cdd8; padding:2px 10px; border-radius:999px;
+    background:rgba(6,35,54,.82); border:2px solid rgba(174,240,244,.4);
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
+  .duel-meter .m-track{position:relative; height:17px; margin-top:5px; border-radius:999px;
+    background:linear-gradient(180deg,rgba(4,18,30,.95),rgba(10,44,64,.9));
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.75), inset 0 -1px 0 rgba(174,240,244,.25), 0 2px 8px rgba(0,0,0,.35)}
+  .duel-meter .m-track::after,.pressure-track::after{content:""; position:absolute; inset:0;
+    pointer-events:none; border-radius:inherit;
+    background:repeating-linear-gradient(90deg,transparent 0 17px,rgba(6,35,54,.55) 17px 19px)}
+  .duel-meter .m-fill{position:relative; border-radius:999px;
+    background-size:30px 100%,100% 100%;
+    animation:barShine 1.1s linear infinite}
+  .m-fill.nerve{background:
+    repeating-linear-gradient(115deg,rgba(255,255,255,.34) 0 9px,transparent 9px 22px),
+    linear-gradient(90deg,#0ea8a4,#1fd8d2 55%,#7ff5ea);
+    box-shadow:0 0 12px rgba(31,216,210,.75), inset 0 2px 0 rgba(255,255,255,.55)}
+  .m-fill.composure{background:
+    repeating-linear-gradient(115deg,rgba(255,255,255,.32) 0 9px,transparent 9px 22px),
+    linear-gradient(90deg,#8a1450,#ff4fa8 55%,#ff9fd0);
+    box-shadow:0 0 12px rgba(255,79,168,.7), inset 0 2px 0 rgba(255,255,255,.5)}
+  @keyframes barShine{from{background-position:0 0,0 0}to{background-position:30px 0,0 0}}
+
+  /* core pressure: bubble-filled gauge, danger zone, big % pill */
+  .pressure-wrap{padding:14px 16px 14px;
+    background:linear-gradient(transparent,rgba(8,4,26,.94) 38%)}
+  .pressure-label{align-items:center; gap:16px; font-size:.86rem}
+  .pressure-label>span:first-child{white-space:nowrap}
+  .pressure-label .p-num{flex:none; min-width:92px; text-align:center; font-size:1.5rem;
+    line-height:1.12; padding:3px 14px; border-radius:999px; color:#ffe08a;
+    background:rgba(6,35,54,.88); border:2.5px solid rgba(255,197,61,.65);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.6), 0 0 14px rgba(255,197,61,.28)}
+  .pressure-label .p-num.hot{color:#ffb3c8; border-color:#ff5a7a;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.6), 0 0 18px rgba(255,46,62,.65)}
+  .pressure-track{height:23px; margin-top:7px;
+    background:linear-gradient(90deg,rgba(20,90,60,.85) 0 52%,rgba(120,86,8,.9) 52% 76%,rgba(140,18,38,.95) 76% 100%);
+    box-shadow:inset 0 3px 8px rgba(0,0,0,.75), inset 0 -1px 0 rgba(174,240,244,.25), 0 2px 10px rgba(0,0,0,.4)}
+  .pressure-fill{position:relative; border-radius:999px;
+    background:
+      radial-gradient(circle at 6px 7px,rgba(255,255,255,.85) 0 2.4px,transparent 3.4px),
+      radial-gradient(circle at 17px 15px,rgba(255,255,255,.6) 0 1.8px,transparent 2.8px),
+      repeating-linear-gradient(115deg,rgba(255,255,255,.3) 0 9px,transparent 9px 22px),
+      linear-gradient(90deg,#2ee6a8,#ffd23d 48%,#ff8a00 78%,#ff5a3d);
+    background-size:24px 100%,24px 100%,30px 100%,100% 100%;
+    box-shadow:0 0 14px rgba(255,180,0,.65), inset 0 2px 0 rgba(255,255,255,.6);
+    animation:pressureBubbles 1.2s linear infinite}
+  .pressure-fill.hot{background:
+      radial-gradient(circle at 6px 7px,rgba(255,255,255,.9) 0 2.4px,transparent 3.4px),
+      radial-gradient(circle at 17px 15px,rgba(255,255,255,.65) 0 1.8px,transparent 2.8px),
+      repeating-linear-gradient(115deg,rgba(255,255,255,.32) 0 9px,transparent 9px 22px),
+      linear-gradient(90deg,#ff8a00,#ff5a7a 55%,#d90429);
+    background-size:24px 100%,24px 100%,30px 100%,100% 100%;
+    box-shadow:0 0 18px rgba(255,46,62,.8), inset 0 2px 0 rgba(255,255,255,.55)}
+  @keyframes pressureBubbles{
+    from{background-position:0 0,0 0,0 0,0 0}
+    to{background-position:24px 0,24px 0,30px 0,0 0}}
+  @media(max-width:560px){
+    .duel-stage{height:min(44vh,360px); min-height:308px}
+    .face-cut{bottom:94px; width:clamp(76px,22%,92px); border-radius:18px}
+    .face-cut img{border-radius:15px}
+    .face-cut .face-name{border-radius:0 0 15px 15px}
+    .duel-top{gap:12px; padding:10px 10px 0}
+    .duel-meter .m-label{font-size:.64rem; gap:6px}
+    .duel-meter .m-name{font-size:.64rem; letter-spacing:.05em; padding:3px 6px}
+    #finnBrewNum,#cosmosBrewNum{min-width:52px; font-size:.58rem; padding:2px 5px}
+    .duel-meter .m-track{height:15px}
+    .pressure-wrap{padding:12px 10px 12px}
+    .pressure-label{font-size:.74rem; gap:10px}
+    .pressure-label .p-num{min-width:80px; font-size:1.32rem; padding:3px 10px}
+    .pressure-track{height:21px}
+  }
+
+  /* ---------- hotkey settings (pre-game + in-game) ---------- */
+  .hotkey-overlay{
+    position:fixed; inset:0; z-index:300; display:flex; padding:14px;
+    background:rgba(4,20,32,.72); backdrop-filter:blur(4px);
+    padding-bottom:max(14px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .hotkey-panel{
+    margin:auto; width:100%; max-width:680px; max-height:100%;
+    display:flex; flex-direction:column;
+    background:var(--panel); border:3.5px solid var(--edge); border-radius:18px;
+    box-shadow:var(--bevel), var(--shadow); padding:16px 18px 14px;
+    animation:panelIn .3s cubic-bezier(.16,1.5,.36,1) both;
+  }
+  .hotkey-head{display:flex; align-items:flex-start; gap:10px}
+  .hotkey-head>div{flex:1; min-width:0}
+  .hotkey-head h2{font-size:1.45rem; font-weight:800; flex:1}
+  .hotkey-sub{margin:2px 0 0; color:var(--muted); font-weight:700; font-size:.9rem}
+  .hotkey-status{min-height:1.4em; margin:8px 0 2px; font-weight:800; color:#ffe08a; font-size:.92rem}
+  .hotkey-list{overflow-y:auto; -webkit-overflow-scrolling:touch; padding-right:4px; margin-top:4px}
+  .hotkey-group{font-family:"Baloo 2"; font-weight:800; font-size:.82rem;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--teal-d); margin:14px 0 6px}
+  .hotkey-group:first-child{margin-top:2px}
+  .hotkey-grid{display:grid; grid-template-columns:1fr 1fr; gap:6px 14px}
+  @media(max-width:560px){ .hotkey-grid{grid-template-columns:1fr} .hotkey-panel{padding:14px 14px 12px} }
+  .hotkey-row{display:flex; align-items:center; gap:8px; min-width:0;
+    background:rgba(6,35,54,.35); border:2px solid rgba(6,35,54,.55);
+    border-radius:11px; padding:5px 6px 5px 10px}
+  .hotkey-dot{width:16px; height:16px; border-radius:50%; flex:none;
+    border:2px solid var(--edge); background:var(--dot,#8ff5ee)}
+  .hotkey-icon{font-size:1rem; line-height:1; flex:none}
+  .hotkey-name{flex:1; min-width:0; font-weight:800; font-size:.92rem;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .hotkey-key{
+    flex:none; min-width:62px; min-height:36px; padding:4px 10px;
+    border:2.5px solid var(--edge); border-radius:9px; color:var(--teal-d);
+    font-family:"Baloo 2"; font-weight:800; font-size:.95rem; line-height:1;
+    background:linear-gradient(180deg,#15506e,#0c354e);
+    box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -3px 0 rgba(0,0,0,.35), 0 3px 0 var(--edge);
+  }
+  .hotkey-key:active{transform:translateY(2px); box-shadow:inset 0 2px 0 rgba(174,240,244,.28), 0 1px 0 var(--edge)}
+  .hotkey-key.unbound{color:var(--muted); opacity:.75}
+  .hotkey-key.listening{color:#fff; background:linear-gradient(180deg,#ff8ac2,#e0218a);
+    animation:slotPulse .6s ease-in-out infinite}
+  .hotkey-foot{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px}
+  .hotkey-foot .spacer{flex:1}
+  .hotkey-note{color:var(--muted); font-weight:700; font-size:.82rem; margin:10px 0 0}
+
 </style>
 <style>.embedded header.nav{display:none}</style>
 <script>
@@ -988,7 +1323,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
 <header class="nav">
   <div class="nav-in">
     <div class="brand"><span class="orb" aria-hidden="true"></span><span class="brand-name">Soda Alchemy</span></div>
-    <span class="coin-counter" id="coinCounter" role="status" aria-label="Coins: 100"><span class="coin-disc" aria-hidden="true">★</span><span id="coinVal">100</span></span>
+    <span class="coin-counter" id="coinCounter" role="status" aria-label="Progress Coins: 100"><span class="coin-disc" aria-hidden="true" title="Progress Coin">P</span><span id="coinVal">100</span></span>
     <nav class="nav-btns" aria-label="Sections">
       <button type="button" class="play-icon" id="navPlayBtn" data-nav="home" aria-current="true" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
@@ -1010,12 +1345,18 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
         <div class="cta-row">
           <button type="button" class="btn play-icon" id="playBtn" aria-label="Play the game" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
           <button type="button" class="btn" id="startBtn">▶ Start the story</button>
+          <button type="button" class="btn" id="hotkeysBtnHome" aria-haspopup="dialog">⌨ Hotkeys</button>
+          <span class="mode-toggle" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
+            <button type="button" class="mode-btn active" data-mode="easy" aria-pressed="true" title="Easy: icons and hotkeys shown in the recipe">Easy</button>
+            <button type="button" class="mode-btn" data-mode="hard" aria-pressed="false" title="Hard: no icons or hotkeys in the recipe">Hard</button>
+          </span>
         </div>
         <div class="howto">
           <span class="chip"><b>9 levels</b> · calm start, meltdown finale</span>
           <span class="chip"><b>Easy taps</b> · many single taps, thick pours later</span>
           <span class="chip"><b>Manga story</b> · before &amp; after the game</span>
-          <span class="chip"><b>Game boosts</b> · spend coins on special powers</span>
+          <span class="chip"><b>Game boosts</b> · spend Progress Coins on special powers</span>
+          <span class="chip"><b>Easy / Hard</b> · Easy shows icons + hotkeys in the recipe</span>
         </div>
       </div>
     </div>
@@ -1023,7 +1364,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
     <section class="block" aria-labelledby="gameH">
       <div class="sec-head">
         <h2 id="gameH">Free Play Games</h2>
-        <p>Pick a level. Win to unlock the next one, earn coins, and work up to the meltdown.</p>
+        <p>Pick a level. Win to unlock the next one, earn Progress Coins, and work up to the meltdown.</p>
       </div>
       <div class="levels" id="levelCards"></div>
       <div class="progress-line">
@@ -1084,6 +1425,27 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
 
   <footer>Soda Alchemy · an original teen-anime puzzle game · progress is kept for this visit</footer>
 </main>
+
+<!-- ============ HOTKEY SETTINGS (pre-game and in-game) ============ -->
+<div class="hotkey-overlay hidden" id="hotkeyOverlay">
+  <div class="hotkey-panel" role="dialog" aria-modal="true" aria-labelledby="hotkeyTitle">
+    <div class="hotkey-head">
+      <div>
+        <h2 id="hotkeyTitle">⌨ Hotkeys</h2>
+        <p class="hotkey-sub">Every flavor, every boost, hint and taunt. Tap a key, then press the new one.</p>
+      </div>
+      <button type="button" class="restart-btn" id="hotkeyCloseBtn" aria-label="Close hotkey settings" title="Close">✕</button>
+    </div>
+    <p class="hotkey-status" id="hotkeyStatus" aria-live="polite"></p>
+    <div class="hotkey-list" id="hotkeyList"></div>
+    <p class="hotkey-note">Defaults match the name where possible: Watermelon W, Lemon L, Pickle K (picKle), Pineapple N, Cream Soda Z for the fizz. Boosts are 1, 2, 3 and F for Fizz Shield; hint H, taunt T. Picking a key that is already used swaps the two. Backspace unbinds, Esc cancels. Keys follow the flavor, even when the shelf scrambles. Kept for this visit.</p>
+    <div class="hotkey-foot">
+      <button type="button" class="btn small" id="hotkeyResetBtn">Reset defaults</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn primary" id="hotkeyDoneBtn">Done</button>
+    </div>
+  </div>
+</div>
 <script src="assets/three.min.js"></script>
 <script>
 "use strict";
@@ -1307,14 +1669,48 @@ function voiceEmote(who, kind) {
   } catch (e) { /* voices are optional */ }
 }
 
-/* ----- suspense music: minor-key pulse that speeds up with pressure ----- */
-const MUSIC = { playing: false, step: 0, nextTime: 0, timer: null, intensity: 0.25 };
-const MUSIC_CHORDS = [ // Am · F · Dm · E(dominant), classic suspense loop
-  { root: 110.0,  tones: [220.0, 261.63, 329.63] },
-  { root: 87.31,  tones: [174.61, 220.0, 261.63] },
-  { root: 73.42,  tones: [146.83, 174.61, 220.0] },
-  { root: 82.41,  tones: [164.81, 207.65, 246.94] },
+/* ----- game music: four rotating themes, tempo rises with pressure -----
+   A new theme starts each level, and the theme also rotates every
+   8 bars during a long level, so it is never the same loop for long. */
+const MUSIC = { playing: false, step: 0, nextTime: 0, timer: null, intensity: 0.25, themeIdx: -1 };
+const MUSIC_THEMES = [
+  { name: "Suspense Pulse", bpm: [104, 54], arp: [0,1,2,1,2,1,0,1], arpWave: "triangle", arpMult: 2, arpGain: 0.016,
+    padWave: "sawtooth", padFilter: 640, kick: [0,8], snare: [4,12], hats: [1,3,5,7,9,11,13,15],
+    bass: [[0,1],[4,1],[8,1],[12,1],[14,1.5]], stabRatio: 4.24,
+    chords: [ // Am · F · Dm · E
+      { root: 110.0,  tones: [220.0, 261.63, 329.63] },
+      { root: 87.31,  tones: [174.61, 220.0, 261.63] },
+      { root: 73.42,  tones: [146.83, 174.61, 220.0] },
+      { root: 82.41,  tones: [164.81, 207.65, 246.94] } ] },
+  { name: "Soda Pop Bounce", bpm: [112, 40], arp: [0,2,1,2,0,2,1,2], arpWave: "square", arpMult: 2, arpGain: 0.009,
+    padWave: "triangle", padFilter: 1500, kick: [0,4,8,12], snare: [4,12], hats: [2,6,10,14],
+    bass: [[0,1],[3,1],[6,1.5],[8,1],[11,1],[14,2]], stabRatio: 4.5,
+    chords: [ // C · Am · F · G
+      { root: 65.41,  tones: [261.63, 329.63, 392.0] },
+      { root: 110.0,  tones: [220.0, 261.63, 329.63] },
+      { root: 87.31,  tones: [174.61, 220.0, 261.63] },
+      { root: 98.0,   tones: [196.0, 246.94, 293.66] } ] },
+  { name: "Nebula Drift", bpm: [92, 46], arp: [2,1,0,1,2,1,0,1], arpWave: "sine", arpMult: 3, arpGain: 0.02,
+    padWave: "sawtooth", padFilter: 900, kick: [0,10], snare: [8], hats: [4,12],
+    bass: [[0,1],[8,1],[11,1.5]], stabRatio: 4.24,
+    chords: [ // Dm · Bb · F · A
+      { root: 73.42,  tones: [146.83, 174.61, 220.0] },
+      { root: 116.54, tones: [233.08, 293.66, 349.23] },
+      { root: 87.31,  tones: [174.61, 220.0, 261.63] },
+      { root: 110.0,  tones: [220.0, 277.18, 329.63] } ] },
+  { name: "Bubble Groove", bpm: [118, 38], arp: [0,0,2,1,0,2,2,1], arpWave: "triangle", arpMult: 2, arpGain: 0.014,
+    padWave: "triangle", padFilter: 1100, kick: [0,7,8], snare: [4,12], hats: [0,2,4,6,8,10,12,14],
+    bass: [[0,1],[2,1],[3,2],[6,1],[8,1],[10,1],[11,1.5],[14,2]], stabRatio: 4.5,
+    chords: [ // Em · C · G · D
+      { root: 82.41,  tones: [164.81, 196.0, 246.94] },
+      { root: 65.41,  tones: [261.63, 329.63, 392.0] },
+      { root: 98.0,   tones: [196.0, 246.94, 293.66] },
+      { root: 73.42,  tones: [146.83, 185.0, 220.0] } ] },
 ];
+function musicTheme() { return MUSIC_THEMES[Math.max(0, MUSIC.themeIdx) % MUSIC_THEMES.length]; }
+function nextMusicTheme() {
+  MUSIC.themeIdx = MUSIC.themeIdx < 0 ? 0 : (MUSIC.themeIdx + 1) % MUSIC_THEMES.length;
+}
 function musicTone(freq, t, dur, type, gain, slideTo, filterFreq) {
   const ctx = audioCtx;
   const o = ctx.createOscillator(), g = ctx.createGain();
@@ -1348,44 +1744,48 @@ function musicNoise(t, dur, filterFreq, gain, type) {
   src.start(t);
 }
 function scheduleMusicStep(step, t) {
+  if (step > 0 && step % 128 === 0) nextMusicTheme(); // rotate every 8 bars
+  const theme = musicTheme();
   const bar = Math.floor(step / 16) % 4, s = step % 16;
-  const chord = MUSIC_CHORDS[bar];
+  const chord = theme.chords[bar];
   const inten = MUSIC.intensity;
-  const stepDur = 60 / (104 + inten * 54) / 4;
-  // heartbeat kick + driving bass pulse
-  if (s === 0 || s === 8 || (inten > 0.68 && s === 10)) musicTone(120, t, 0.16, "sine", 0.16, 44);
-  if (s % 4 === 0) musicTone(chord.root, t, stepDur * 3.4, "triangle", 0.11);
-  if (s === 14) musicTone(chord.root * 1.5, t, stepDur * 1.8, "triangle", 0.07);
-  if (inten > 0.45 && s % 2 === 0 && s % 4 !== 0) musicTone(chord.root * 2, t, stepDur * 1.4, "triangle", 0.035);
-  // ticking hats + snare as it heats up
-  if (inten > 0.3 && s % 2 === 1) musicNoise(t, 0.04, 6500, 0.018 + inten * 0.03);
-  if (inten > 0.55 && (s === 4 || s === 12)) musicNoise(t, 0.11, 1800, 0.05, "bandpass");
-  // creeping arpeggio
+  const stepDur = 60 / (theme.bpm[0] + inten * theme.bpm[1]) / 4;
+  // kick + this theme's bass pattern
+  if (theme.kick.includes(s) || (inten > 0.68 && s === 10)) musicTone(120, t, 0.16, "sine", 0.16, 44);
+  const bass = theme.bass.find(b => b[0] === s);
+  if (bass) musicTone(chord.root * bass[1], t, stepDur * 3.2, "triangle", 0.11);
+  if (inten > 0.45 && s % 2 === 0 && s % 4 !== 0) musicTone(chord.root * 2, t, stepDur * 1.4, "triangle", 0.032);
+  // hats + snare as it heats up
+  if (inten > 0.3 && theme.hats.includes(s)) musicNoise(t, 0.04, 6500, 0.018 + inten * 0.03);
+  if (inten > 0.55 && theme.snare.includes(s)) musicNoise(t, 0.11, 1800, 0.05, "bandpass");
+  // arpeggio melody, pattern and timbre per theme
   if (inten > 0.22) {
-    const arpIdx = [0, 1, 2, 1, 2, 1, 0, 1][s % 8];
-    musicTone(chord.tones[arpIdx] * 2, t, stepDur * 1.7, "triangle", 0.016 + inten * 0.02);
+    musicTone(chord.tones[theme.arp[s % 8]] * theme.arpMult, t, stepDur * 1.7,
+      theme.arpWave, theme.arpGain + inten * 0.02);
   }
-  // dark pad at bar start
-  if (s === 0) chord.tones.forEach(f => musicTone(f, t, stepDur * 16, "sawtooth", 0.011, null, 640));
+  // pad at bar start
+  if (s === 0) chord.tones.forEach(f =>
+    musicTone(f, t, stepDur * 16, theme.padWave, 0.011, null, theme.padFilter));
   // dissonant stab when the gauge screams
   if (inten > 0.84 && (s === 7 || s === 15)) {
     musicTone(chord.root * 4, t, 0.14, "square", 0.02, null, 2400);
-    musicTone(chord.root * 4.24, t, 0.14, "square", 0.02, null, 2400);
+    musicTone(chord.root * theme.stabRatio, t, 0.14, "square", 0.02, null, 2400);
   }
 }
 function musicTick() {
   if (!MUSIC.playing || !audioCtx) return;
   while (MUSIC.nextTime < audioCtx.currentTime + 0.14) {
-    const bpm = 104 + MUSIC.intensity * 54;
+    const bpm = musicTheme().bpm[0] + MUSIC.intensity * musicTheme().bpm[1];
     scheduleMusicStep(MUSIC.step, MUSIC.nextTime);
     MUSIC.nextTime += 60 / bpm / 4;
     MUSIC.step++;
   }
 }
-function startMusic() {
+function startMusic(nextTheme) {
   if (!soundOn || MUSIC.playing) return;
   try {
     ensureAudio();
+    if (nextTheme) nextMusicTheme(); // each level gets the next theme
     MUSIC.playing = true;
     MUSIC.step = 0;
     MUSIC.nextTime = audioCtx.currentTime + 0.07;
@@ -1398,7 +1798,9 @@ function stopMusic() {
 }
 
 /* ---------------- data ---------------- */
-const ART = { fiz: "assets/teen-fizman.webp", cosmos: "assets/teen-cosmos.webp", key: "assets/key-visual.webp" };
+const ART = { fiz: "assets/teen-fizman.webp", cosmos: "assets/teen-cosmos.webp",
+  cosmosVengeful: "assets/teen-cosmos-vengeful.webp", key: "assets/key-visual.webp" };
+new Image().src = ART.cosmosVengeful; // preload so the finale swap is instant
 const WHO = {
   fiz:    { name: "Finnegan the Fizzman", cls: "fiz",    art: ART.fiz,    alt: "Teen Fizzman manga panel" },
   cosmos: { name: "Doctor Cosmos",         cls: "cosmos", art: ART.cosmos, alt: "Teen Doctor Cosmos manga panel" },
@@ -1410,8 +1812,8 @@ const LEVELS = [
     id: 1, ep: "Free Play", title: "Soda Alchemy", genre: "Recipe race vs Cosmos",
     thumb: "assets/manga-finnegan-arms-crossed.webp",
     thumbAlt: "Black-and-white manga art of teen Finnegan the Fizzman with his arms crossed, a soda bubble floating beside him and soda bottles erupting below",
-    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, ? mystery mixes, a scrambled shelf, thick triple pours, and finally the 12-ingredient meltdown duel. Win a level to earn coins and unlock the next. HA HA!",
-    objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>×3</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn coins and unlock the next level!",
+    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, ? mystery mixes, a scrambled shelf, thick triple pours, and finally the 12-ingredient meltdown duel. Win a level to earn Progress Coins and unlock the next. HA HA!",
+    objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>×3</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn Progress Coins and unlock the next level!",
     introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
@@ -1496,13 +1898,30 @@ function nextUnfinishedLevel() {
 
 /* ---------------- view switching ---------------- */
 const VIEWS = ["home", "story", "game"];
-function showView(name) {
+function showView(name, opts) {
+  if (hotkeysOpen) closeHotkeys();
   if (name !== "game") exitGame();
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
   $$("[data-nav]").forEach(b => {
     if (b.closest(".nav-btns")) b.setAttribute("aria-current", String(b.dataset.nav === "home"));
   });
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!opts || opts.scroll !== false) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+/* Post-game "Levels" button (win and lose overlays, and its Esc
+   hotkey): land on the level select itself, the 3x3 grid with the
+   next level highlighted and the play row under it, not the top of
+   the home page. The grid heading's scroll-margin clears the nav. */
+function goToLevels() {
+  renderLevelCards();
+  showView("home", { scroll: false });
+  sfx.pick();
+  const head = $("#levelGridHead");
+  if (!head) return;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  requestAnimationFrame(() => {
+    head.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    head.focus({ preventScroll: true });
+  });
 }
 /* The header Play button starts the game itself, it used to just
    re-show the home view, so on the first screen it did nothing. */
@@ -1545,7 +1964,7 @@ function renderLevelCards() {
         <div class="genre">${lv.genre}</div>
         <h3>${lv.title}</h3>
         <p>${lv.blurb}</p>
-        <div class="level-grid-head">Levels</div>
+        <div class="level-grid-head" id="levelGridHead" tabindex="-1">Levels</div>
         <div class="level-grid">${grid}</div>
         <div class="card-play-row">
           <button type="button" class="btn play-icon" data-play-level="${selectedLevel}" aria-label="Play Level ${selectedLevel}, ${GAME_LEVELS[selectedLevel - 1].name}" title="Play Level ${selectedLevel}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
@@ -1639,7 +2058,7 @@ function launchLevel(gameLevel, carry) {
   showView("game");
   initLevel1(selectedLevel, carry);
 }
-$("#exitLevelBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); sfx.pick(); });
+$("#exitLevelBtn").addEventListener("click", () => { stopGrandCelebration(); renderLevelCards(); showView("home"); sfx.pick(); });
 function setMsg(html) { $("#gameMsg").innerHTML = html; }
 function setHud(html) { $("#gameHud").innerHTML = html; }
 function hudButtons(hintFn, restartFn) {
@@ -1660,6 +2079,82 @@ function celebrate(container) {
     setTimeout(() => b.remove(), 3800);
   }
 }
+/* Grand finale for clearing ALL 9 levels: a full-viewport rain of
+   P coins and confetti in waves, plus coin chimes. Winning the final
+   level on Hard DOUBLES everything: twice the confetti, twice the
+   coins, twice the waves, twice the champion coin bonus (see
+   roundWon). Decorative only: pointer-events none, aria-hidden, and
+   skipped entirely under prefers-reduced-motion (the grand card,
+   vengeful Cosmos and his parting line still show). */
+const CHAMPION_BONUS = 250; // doubled to 500 on Hard
+let grandRainEl = null, grandRainTimers = [];
+function stopGrandCelebration() {
+  grandRainTimers.forEach(clearTimeout);
+  grandRainTimers = [];
+  if (grandRainEl) { grandRainEl.remove(); grandRainEl = null; }
+}
+function grandCelebration(hard) {
+  stopGrandCelebration();
+  if (REDUCED_MOTION || !document.body.animate) return;
+  const mult = hard ? 2 : 1;
+  const layer = document.createElement("div");
+  layer.className = "grand-rain";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(layer);
+  grandRainEl = layer;
+  const colors = ["#ff4fa8", "#1fd8d2", "#ffc53d", "#8b5cf6", "#7ff5ea", "#ff8ac2", "#ffffff", "#2ee6a8"];
+  const W = window.innerWidth, H = window.innerHeight;
+  const spawn = (isCoin) => {
+    const el = document.createElement("span");
+    const size = isCoin ? 30 + Math.random() * 26 : 8 + Math.random() * 11;
+    el.className = "grand-piece " + (isCoin ? "coin-rain" : "confetti");
+    if (isCoin) {
+      el.textContent = "P";
+      el.style.fontSize = Math.round(size * 0.52) + "px";
+      el.style.width = el.style.height = size + "px";
+    } else {
+      el.style.width = size + "px";
+      el.style.height = (Math.random() < 0.4 ? size : size * 0.45) + "px";
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.borderRadius = Math.random() < 0.35 ? "50%" : "2px";
+    }
+    layer.appendChild(el);
+    const cannon = Math.random() < 0.38; // burst up from a bottom corner
+    const fromLeft = Math.random() < 0.5;
+    const x0 = cannon ? (fromLeft ? -20 : W + 20) : Math.random() * W;
+    const sway = (Math.random() - 0.5) * 260;
+    const spin = (Math.random() - 0.5) * 1080;
+    const dur = 3000 + Math.random() * 1800;
+    const flip = isCoin ? " scaleX(" + (Math.random() < 0.5 ? -1 : 1) + ")" : "";
+    const frames = cannon ? [
+      { transform: `translate(${x0}px,${H + 40}px) rotate(0deg)`, opacity: 1 },
+      { transform: `translate(${x0 + (fromLeft ? 1 : -1) * (W * (0.18 + Math.random() * 0.3))}px,${H * (0.08 + Math.random() * 0.3)}px) rotate(${spin * 0.55}deg)${flip}`, opacity: 1, offset: 0.42 },
+      { transform: `translate(${x0 + (fromLeft ? 1 : -1) * (W * (0.3 + Math.random() * 0.45)) + sway}px,${H + 70}px) rotate(${spin}deg)`, opacity: 0.9 },
+    ] : [
+      { transform: `translate(${x0}px,-60px) rotate(0deg)`, opacity: 1 },
+      { transform: `translate(${x0 + sway * 0.6}px,${H * 0.55}px) rotate(${spin * 0.6}deg)${flip}`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${x0 + sway}px,${H + 70}px) rotate(${spin}deg)`, opacity: 0.9 },
+    ];
+    const anim = el.animate(frames, { duration: dur, easing: cannon ? "cubic-bezier(.18,.7,.36,1)" : "cubic-bezier(.3,.6,.6,1)", fill: "forwards" });
+    anim.onfinish = () => el.remove();
+    grandRainTimers.push(setTimeout(() => el.remove(), dur + 400));
+  };
+  const waves = 3 * mult;               // Hard: 6 waves instead of 3
+  const confettiPerWave = 38;           // 114 pieces, Hard 228
+  const coinsPerWave = 14;              // 42 coins, Hard 84
+  for (let w = 0; w < waves; w++) {
+    grandRainTimers.push(setTimeout(() => {
+      if (grandRainEl !== layer) return;
+      for (let i = 0; i < confettiPerWave; i++)
+        grandRainTimers.push(setTimeout(() => { if (grandRainEl === layer) spawn(false); }, Math.random() * 420));
+      for (let i = 0; i < coinsPerWave; i++)
+        grandRainTimers.push(setTimeout(() => { if (grandRainEl === layer) spawn(true); }, Math.random() * 420));
+      // coin chimes ride each wave
+      [1319, 1568, 1976, 2637].forEach((f, i) => beep(f, 0.12, "triangle", null, i * 0.09));
+    }, w * 850));
+  }
+  grandRainTimers.push(setTimeout(stopGrandCelebration, waves * 850 + 5600));
+}
 /* Coin purse shown in the top bar: you start the visit with a purse of
    START_COINS, it carries across levels, and winning a level pays
    ROUND_COINS[tier] + 5 per star, tiers being Levels 1-3, 4-6, 7-9
@@ -1679,7 +2174,7 @@ function levelTier(level) { return Math.floor((level - 1) / 3); }
 function setCoinDisplay(n) {
   const counter = $("#coinCounter"), val = $("#coinVal");
   if (val) val.textContent = n;
-  if (counter) counter.setAttribute("aria-label", "Coins: " + n);
+  if (counter) counter.setAttribute("aria-label", "Progress Coins: " + n);
 }
 function headerIsHidden() {
   const header = document.querySelector("header.nav");
@@ -1706,7 +2201,7 @@ function awardCoins(amount) {
   const ty = cRect ? cRect.top + cRect.height / 2 : 0;
   const plus = document.createElement("span");
   plus.className = "coin-plus";
-  plus.textContent = "+" + amount + " coins";
+  plus.textContent = "+" + amount + " Progress Coins";
   plus.style.left = (cRect ? cRect.left + cRect.width / 2 : tx) + "px";
   plus.style.top = (cRect ? cRect.bottom + 8 : 34) + "px";
   document.body.appendChild(plus);
@@ -1727,7 +2222,7 @@ function awardCoins(amount) {
   for (let i = 0; i < count; i++) {
     const coin = document.createElement("span");
     coin.className = "coin-fly";
-    coin.textContent = "★";
+    coin.textContent = "P";
     coin.setAttribute("aria-hidden", "true");
     coin.style.left = ox + "px";
     coin.style.top = oy + "px";
@@ -1781,32 +2276,62 @@ function reportRoundWin(roundNumber, stars, gameLevel, allCleared) {
     }
   } catch (e) { /* coin reporting is best-effort */ }
 }
-function levelComplete(levelId, stars, headline, detail) {
+function levelComplete(levelId, stars, headline, detail, finale) {
   stopMusic();
   progress.done[levelId - 1] = true;
   progress.stars[levelId - 1] = Math.max(progress.stars[levelId - 1], stars);
   sfx.win();
-  $("#winMount").innerHTML = `
+  const buttons = `
+        <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga <span class="hotkey-tag" aria-hidden="true">(Enter)</span></button>
+        <button type="button" class="btn" id="winReplayBtn">↻ Replay final level <span class="hotkey-tag" aria-hidden="true">(Backspace)</span></button>
+        <button type="button" class="btn" id="winHomeBtn">Home <span class="hotkey-tag" aria-hidden="true">(Esc)</span></button>`;
+  if (finale) {
+    /* All 9 levels clear: the grand card. Hard doubles the bonus
+       shown here and the coin/confetti rain behind it. */
+    const hard = !!finale.hard;
+    $("#winMount").innerHTML = `
+    <div class="win-card grand${hard ? " hard" : ""}" id="winCard" role="status"
+         aria-label="${hard ? "Hard mode: " : ""}all 9 levels clear. Champion bonus ${finale.bonus} Progress Coins. Doctor Cosmos vows revenge in the next chapter.">
+      <div class="grand-banner">
+        <span class="grand-kicker">${hard ? "★ Hard mode · all 9 levels clear · ×2 ★" : "★ All 9 levels clear ★"}</span>
+        <h3>${headline}</h3>
+        <div class="big-stars" aria-hidden="true">${starRow(stars)}</div>
+      </div>
+      <div class="grand-body">
+        <div class="grand-main">
+          <div class="grand-bonus"><span class="coin-disc" aria-hidden="true">P</span>+${finale.bonus} champion Progress Coins${hard ? ' <span class="grand-x2">(Hard ×2!)</span>' : ""}</div>
+          <p>${detail}</p>
+          <div class="cta-row">${buttons}
+          </div>
+        </div>
+        <figure class="grand-cosmos">
+          <img src="${ART.cosmosVengeful}" alt="Doctor Cosmos looking vengeful: narrowed glowing violet eyes, clenched-teeth grin and a clenched gloved fist, crackling purple revenge energy around his starry top hat and elixir flask" />
+          <figcaption class="grand-quote"><span class="grand-who">Doctor Cosmos</span>“Until next chapter, Finnegan. You've won this time… but I'll get you in the next battle!”</figcaption>
+        </figure>
+      </div>
+    </div>`;
+    grandCelebration(hard);
+  } else {
+    $("#winMount").innerHTML = `
     <div class="win-card" id="winCard">
       <div class="big-stars">${starRow(stars)}</div>
       <h3>${headline}</h3>
       <p style="color:var(--muted);font-weight:700;margin:8px auto 16px;max-width:520px">${detail}</p>
-      <div class="cta-row" style="justify-content:center">
-        <button type="button" class="btn primary" id="winStoryBtn">Read the closing manga</button>
-        <button type="button" class="btn" id="winReplayBtn">↻ Replay final level</button>
-        <button type="button" class="btn" id="winHomeBtn">Home</button>
+      <div class="cta-row" style="justify-content:center">${buttons}
       </div>
     </div>`;
-  celebrate($("#winCard"));
-  $("#winCard").scrollIntoView({ behavior: "smooth", block: "center" });
+    celebrate($("#winCard"));
+  }
+  $("#winCard").scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "center" });
   $("#winStoryBtn").addEventListener("click", () => {
+    stopGrandCelebration();
     playStory(levelId, "outro", () => {
       renderLevelCards();
       showView("home");
     });
   });
-  $("#winReplayBtn").addEventListener("click", () => launchLevel(GAME_LEVELS.length));
-  $("#winHomeBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); });
+  $("#winReplayBtn").addEventListener("click", () => { stopGrandCelebration(); launchLevel(GAME_LEVELS.length); });
+  $("#winHomeBtn").addEventListener("click", () => { stopGrandCelebration(); renderLevelCards(); showView("home"); });
 }
 
 /* ============================================================
@@ -1832,7 +2357,7 @@ const FLAVORS = [
    recipe now, and the long recipes below actually call for them. */
 const ADDINS = [
   { id: "lime",    name: "Lime",                color: "#7cb518", taps: 1, short: "Li" },
-  { id: "acv",     name: "Cider Vinegar", color: "#c77400", taps: 2, short: "ACV" },
+  { id: "acv",     name: "Apple Cider Vgr", color: "#c77400", taps: 2, short: "ACV" },
   { id: "coconut", name: "Coconut",             color: "#b08968", taps: 3, short: "Co" },
   { id: "cherry",  name: "Cherry",              color: "#c9184a", taps: 1, short: "Ch" },
   { id: "vanilla", name: "Vanilla",             color: "#e0aa3e", taps: 2, short: "V" },
@@ -1848,8 +2373,39 @@ const ADDINS = [
 ];
 const ALL_INGREDIENTS = FLAVORS.concat(ADDINS);
 const flavorById = id => ALL_INGREDIENTS.find(f => f.id === id);
+/* Shelf order: a cross between alphabetical and rainbow. Buttons run
+   in rainbow color families (reds/pinks, oranges/browns, yellows,
+   greens, blues/purple) and A to Z inside each family, so an
+   ingredient is findable by its color or by its name. This only sets
+   the shelf layout; hotkeys stay bound to the flavor (SHELF_KEYS),
+   and the shelf still scrambles from Level 4 up. */
+const SHELF_ORDER = [
+  "cherry", "cottoncandy", "strawberry", "watermelon",   // reds / pinks
+  "acv", "coconut", "cola", "orange", "peach", "rootbeer", // oranges / browns
+  "cream", "lemon", "pineapple", "vanilla",              // yellows
+  "lime", "mint", "pickle",                              // greens
+  "blueraspberry", "grape", "ice",                       // blues / purple
+];
+/* One small icon per ingredient, shown on its button and matched in
+   the recipe in Easy mode, so similar colors (cola, coconut, peach,
+   root beer, the pinks and greens) are unique at a glance. */
+const INGREDIENT_ICONS = {
+  strawberry: "🍓", lemon: "🍋", grape: "🍇", mint: "🌿", cola: "🥤",
+  cream: "🍦", lime: "🍋‍🟩", acv: "🍎", coconut: "🥥", cherry: "🍒",
+  vanilla: "🌼", pickle: "🥒", orange: "🍊", blueraspberry: "🫐",
+  cottoncandy: "🍭", rootbeer: "🍺", pineapple: "🍍", peach: "🍑",
+  watermelon: "🍉", ice: "🧊",
+};
+const iconFor = id => INGREDIENT_ICONS[id] || "";
 const isAddin = id => ADDINS.some(f => f.id === id);
-const SHELF_KEYS = "1234567890qweryuiopa"; // 20 shelf slots, keyboard order (t = taunt, h = hint)
+/* Default hotkeys in ALL_INGREDIENTS order, matching the name where
+   possible: first letter for Strawberry S, Lemon L, Grape G, Mint M,
+   Cola C, Apple A, Vanilla V, Orange O, Blue Raspberry B, Root Beer R,
+   Peach P, Watermelon W, Ice I; a distinctive in-name letter where the
+   first is taken (Lime E, Coconut U, Cherry Y, Pickle K, Cotton Candy
+   D, Pineapple N); Cream Soda Z for the fizz, since C and S are taken.
+   Remappable, see HOTKEY_ACTIONS. */
+const SHELF_KEYS = "slgmczeauyvkobdrnpwi";
 const tapsFor = id => Math.min((flavorById(id) || {}).taps || 1,
   (l1 && l1.cfg) ? l1.cfg.maxTaps : 2);
 const tapPhrase = taps => taps === 1 ? "tap once" : "tap " + taps + " times";
@@ -1952,29 +2508,202 @@ function softSprite() {
   g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);
 }
+
+/* Procedural canvas textures: brushed brass, bubbly soda, banded
+   planet, nebula backdrop, tick-marked glass, paneled floor. */
+function canvasTexture(w, h, draw, srgb) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const tex = new THREE.CanvasTexture(c);
+  if (srgb && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+function makeFloorTexture() {
+  return canvasTexture(1024, 1024, g => {
+    const grad = g.createRadialGradient(512, 512, 30, 512, 512, 512);
+    grad.addColorStop(0, "#33206e"); grad.addColorStop(0.45, "#1c1249"); grad.addColorStop(1, "#0a0522");
+    g.fillStyle = grad; g.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 1400; i++) {
+      g.fillStyle = "rgba(255,255,255," + (Math.random() * 0.16) + ")";
+      g.fillRect(Math.random() * 1024, Math.random() * 1024, 2, 2);
+    }
+    g.strokeStyle = "rgba(120,220,235,.16)"; g.lineWidth = 2;
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2;
+      g.beginPath(); g.moveTo(512 + Math.cos(a) * 70, 512 + Math.sin(a) * 70);
+      g.lineTo(512 + Math.cos(a) * 512, 512 + Math.sin(a) * 512); g.stroke();
+    }
+    [110, 190, 290, 410].forEach((r, i) => {
+      g.strokeStyle = i % 2 ? "rgba(255,79,168,.4)" : "rgba(45,212,210,.42)";
+      g.lineWidth = i % 2 ? 5 : 7;
+      g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2); g.stroke();
+    });
+  }, true);
+}
+function makePlanetTexture() {
+  return canvasTexture(1024, 512, g => {
+    const grad = g.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, "#7c5cd6"); grad.addColorStop(0.35, "#4b2ea6");
+    grad.addColorStop(0.62, "#2b5ea8"); grad.addColorStop(1, "#5b2a86");
+    g.fillStyle = grad; g.fillRect(0, 0, 1024, 512);
+    const bands = ["rgba(255,158,208,.34)", "rgba(126,240,230,.28)", "rgba(255,233,61,.2)",
+      "rgba(167,139,250,.36)", "rgba(255,79,168,.26)"];
+    bands.forEach((color, i) => {
+      g.fillStyle = color;
+      const y = 46 + i * 92;
+      g.beginPath(); g.moveTo(0, y);
+      for (let x = 0; x <= 1024; x += 64) g.lineTo(x, y + Math.sin(x / 130 + i * 2) * 17);
+      for (let x = 1024; x >= 0; x -= 64) g.lineTo(x, y + 34 + Math.sin(x / 150 + i) * 13);
+      g.closePath(); g.fill();
+    });
+    g.fillStyle = "rgba(255,122,192,.55)";
+    g.beginPath(); g.ellipse(690, 318, 118, 44, -0.08, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(255,214,240,.5)";
+    g.beginPath(); g.ellipse(690, 318, 66, 24, -0.08, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = "rgba(255,255,255," + (0.1 + Math.random() * 0.5) + ")";
+      const r = Math.random() * 2.2 + 0.5;
+      g.beginPath(); g.arc(Math.random() * 1024, Math.random() * 512, r, 0, Math.PI * 2); g.fill();
+    }
+  }, true);
+}
+function makeBrassTexture() {
+  return canvasTexture(512, 512, g => {
+    const grad = g.createLinearGradient(0, 0, 512, 0);
+    grad.addColorStop(0, "#8a5a14"); grad.addColorStop(0.3, "#d99a2b");
+    grad.addColorStop(0.55, "#f2c14e"); grad.addColorStop(0.8, "#b57a1e"); grad.addColorStop(1, "#7c4d0e");
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 900; i++) {
+      const x = Math.random() * 512;
+      g.strokeStyle = Math.random() < 0.5 ? "rgba(255,240,190,.16)" : "rgba(80,46,4,.18)";
+      g.lineWidth = Math.random() * 1.6 + 0.4;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (Math.random() - 0.5) * 14, 512); g.stroke();
+    }
+    [70, 256, 442].forEach(y => {
+      g.fillStyle = "rgba(80,46,4,.34)"; g.fillRect(0, y, 512, 7);
+      g.fillStyle = "rgba(255,240,190,.3)"; g.fillRect(0, y + 7, 512, 3);
+    });
+  }, true);
+}
+function makeBubbleTexture() {
+  const tex = canvasTexture(256, 256, g => {
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, "#ffffff"); grad.addColorStop(1, "#d9d9d9");
+    g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 130; i++) {
+      const x = Math.random() * 256, y = Math.random() * 256, r = 3 + Math.random() * 13;
+      g.fillStyle = "rgba(255,255,255,.55)";
+      g.strokeStyle = "rgba(40,40,60,.2)"; g.lineWidth = 1.4;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = "rgba(255,255,255,.95)";
+      g.beginPath(); g.arc(x - r * 0.35, y - r * 0.35, Math.max(1, r * 0.24), 0, Math.PI * 2); g.fill();
+    }
+  }, true);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
+function makeGlassAlphaTexture() {
+  return canvasTexture(256, 512, g => {
+    g.fillStyle = "rgb(18,18,18)"; g.fillRect(0, 0, 256, 512);
+    const streak = g.createLinearGradient(28, 0, 84, 0);
+    streak.addColorStop(0, "rgba(255,255,255,0)");
+    streak.addColorStop(0.5, "rgba(255,255,255,.55)");
+    streak.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = streak; g.fillRect(28, 0, 56, 512);
+    const streak2 = g.createLinearGradient(178, 0, 206, 0);
+    streak2.addColorStop(0, "rgba(255,255,255,0)");
+    streak2.addColorStop(0.5, "rgba(255,255,255,.42)");
+    streak2.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = streak2; g.fillRect(178, 0, 28, 512);
+    g.fillStyle = "rgba(255,255,255,.72)";
+    for (let i = 0; i < 11; i++) g.fillRect(i % 2 ? 216 : 202, 42 + i * 42, i % 2 ? 22 : 36, 4);
+    for (let i = 0; i < 60; i++) {
+      g.fillStyle = "rgba(255,255,255," + (0.14 + Math.random() * 0.3) + ")";
+      g.beginPath(); g.arc(Math.random() * 256, Math.random() * 512, 1 + Math.random() * 3, 0, Math.PI * 2); g.fill();
+    }
+  }, false);
+}
+function makeNebulaTexture() {
+  return canvasTexture(1024, 512, g => {
+    const grad = g.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, "#150a38"); grad.addColorStop(0.55, "#0d0824"); grad.addColorStop(1, "#07031a");
+    g.fillStyle = grad; g.fillRect(0, 0, 1024, 512);
+    [[220, 130, 300, "rgba(45,212,210,.3)"], [800, 110, 330, "rgba(255,79,168,.28)"],
+     [520, 90, 280, "rgba(139,92,246,.34)"], [120, 380, 240, "rgba(59,130,246,.2)"],
+     [920, 390, 260, "rgba(255,197,61,.13)"]].forEach(([x, y, r, color]) => {
+      const blob = g.createRadialGradient(x, y, 0, x, y, r);
+      blob.addColorStop(0, color); blob.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = blob; g.fillRect(x - r, y - r, r * 2, r * 2);
+    });
+    for (let i = 0; i < 700; i++) {
+      g.fillStyle = "rgba(255,255,255," + (0.2 + Math.random() * 0.8) + ")";
+      const r = Math.random() < 0.06 ? 2.2 : 1.1;
+      g.fillRect(Math.random() * 1024, Math.random() * 512, r, r);
+    }
+  }, true);
+}
+function makeEnvTexture() {
+  const tex = canvasTexture(512, 256, g => {
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, "#1b2a5e"); grad.addColorStop(0.55, "#0d1b3a"); grad.addColorStop(1, "#2a1450");
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    [[110, 70, 90, "rgba(126,240,230,.95)"], [400, 66, 90, "rgba(255,122,192,.9)"],
+     [256, 42, 70, "rgba(196,181,253,.9)"], [256, 226, 150, "rgba(255,197,61,.55)"]].forEach(([x, y, r, color]) => {
+      const blob = g.createRadialGradient(x, y, 0, x, y, r);
+      blob.addColorStop(0, color); blob.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = blob; g.fillRect(x - r, y - r, r * 2, r * 2);
+    });
+  }, true);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  return tex;
+}
 function initStage(mount) {
   if (typeof THREE === "undefined") { mount.style.background = "radial-gradient(600px 300px at 50% 0%, #3b1470, #0d0824 70%)"; return; }
   if (STAGE.ready) { mount.appendChild(STAGE.renderer.domElement); resizeStage(); return; }
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = 1.12;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   if ("outputColorSpace" in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
   mount.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0d0824);
-  scene.fog = new THREE.FogExp2(0x140b33, 0.038);
+  scene.fog = new THREE.FogExp2(0x140b33, 0.03);
+  scene.environment = makeEnvTexture(); // reflections for brass + glass
+  const brassTexture = makeBrassTexture();
+  const liquidTexture = makeBubbleTexture();
+  const glassAlphaTexture = makeGlassAlphaTexture();
+  const backdrop = new THREE.Mesh(
+    new THREE.PlaneGeometry(52, 26),
+    new THREE.MeshBasicMaterial({ map: makeNebulaTexture(), fog: false, depthWrite: false }));
+  backdrop.position.set(0, 5.5, -16); backdrop.renderOrder = -1; scene.add(backdrop);
   const camera = new THREE.PerspectiveCamera(46, 1.6, 0.1, 80);
   camera.position.set(0, 2.6, 11.5);
 
-  scene.add(new THREE.AmbientLight(0x4455aa, 0.85));
-  const keyLight = new THREE.SpotLight(0x7ef0e6, 260, 40, 0.62, 0.55, 1.6);
-  keyLight.position.set(-6, 9, 5); scene.add(keyLight);
-  const rimLight = new THREE.SpotLight(0xff4fa8, 220, 40, 0.6, 0.6, 1.6);
-  rimLight.position.set(6.5, 8.5, 3.5); scene.add(rimLight);
-  const topLight = new THREE.SpotLight(0xa78bfa, 180, 40, 0.7, 0.7, 1.6);
-  topLight.position.set(0, 10, -2); scene.add(topLight);
+  scene.add(new THREE.HemisphereLight(0x9be8ff, 0x2a1450, 0.75));
+  scene.add(new THREE.AmbientLight(0x334488, 0.35));
+  const keyLight = new THREE.SpotLight(0x7ef0e6, 300, 42, 0.62, 0.55, 1.6);
+  keyLight.position.set(-6, 9, 5);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.bias = -0.0004;
+  keyLight.target.position.set(0, 0, 0);
+  scene.add(keyLight); scene.add(keyLight.target);
+  const rimLight = new THREE.SpotLight(0xff4fa8, 240, 42, 0.6, 0.6, 1.6);
+  rimLight.position.set(6.5, 8.5, 3.5); rimLight.target.position.set(0, 0.6, 0);
+  scene.add(rimLight); scene.add(rimLight.target);
+  const topLight = new THREE.SpotLight(0xa78bfa, 200, 42, 0.7, 0.7, 1.6);
+  topLight.position.set(0, 10, -2); topLight.target.position.set(0, 0, 0);
+  scene.add(topLight); scene.add(topLight.target);
+  const fillTeal = new THREE.PointLight(0x2dd4d2, 18, 20, 1.8);
+  fillTeal.position.set(-5.5, 2.4, 4.5); scene.add(fillTeal);
+  const fillPink = new THREE.PointLight(0xff4fa8, 14, 20, 1.8);
+  fillPink.position.set(5.5, 2.2, 4.5); scene.add(fillPink);
   const alarmLight = new THREE.PointLight(0xff2233, 0, 30, 1.4);
   alarmLight.position.set(0, 4.5, 3); scene.add(alarmLight);
   const flashLight = new THREE.PointLight(0xffe9a8, 0, 26, 1.5);
@@ -1982,39 +2711,56 @@ function initStage(mount) {
 
   // floor + glowing rings fading into fog
   const floor = new THREE.Mesh(
-    new THREE.CircleGeometry(17, 48),
-    new THREE.MeshStandardMaterial({ color: 0x1a1145, roughness: 0.35, metalness: 0.55 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.55; scene.add(floor);
+    new THREE.CircleGeometry(17, 96),
+    new THREE.MeshStandardMaterial({ map: makeFloorTexture(), roughness: 0.3, metalness: 0.55, envMapIntensity: 0.9 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.55; floor.receiveShadow = true; scene.add(floor);
   [3.4, 5.6, 8.4].forEach((r, i) => {
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(r - 0.07, r + 0.07, 72),
-      new THREE.MeshBasicMaterial({ color: i % 2 ? 0xe0218a : 0x2dd4d2, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
+      new THREE.RingGeometry(r - 0.07, r + 0.07, 128),
+      new THREE.MeshBasicMaterial({ color: i % 2 ? 0xe0218a : 0x2dd4d2, transparent: true, opacity: 0.65, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = -1.53; scene.add(ring);
   });
 
   // Bubble Planet looming in the fog
   const planet = new THREE.Group();
+  const planetTexture = makePlanetTexture();
   const planetBall = new THREE.Mesh(
-    new THREE.SphereGeometry(2.7, 40, 28),
-    new THREE.MeshStandardMaterial({ color: 0x5b3ea8, roughness: 0.32, metalness: 0.15, emissive: 0x2a1470, emissiveIntensity: 0.85 }));
+    new THREE.SphereGeometry(2.7, 64, 48),
+    new THREE.MeshStandardMaterial({ map: planetTexture, bumpMap: planetTexture, bumpScale: 0.035,
+      roughness: 0.38, metalness: 0.08, emissive: 0xffffff, emissiveMap: planetTexture, emissiveIntensity: 0.38, envMapIntensity: 0.7 }));
   planet.add(planetBall);
   const planetRing = new THREE.Mesh(
-    new THREE.TorusGeometry(4.1, 0.13, 12, 90),
-    new THREE.MeshStandardMaterial({ color: 0xf2a007, roughness: 0.3, metalness: 0.85, emissive: 0x6e4200, emissiveIntensity: 0.5 }));
+    new THREE.TorusGeometry(4.1, 0.13, 20, 128),
+    new THREE.MeshStandardMaterial({ map: brassTexture, color: 0xffd9a0, roughness: 0.28, metalness: 0.9,
+      emissive: 0x6e4200, emissiveIntensity: 0.35, envMapIntensity: 1.2 }));
   planetRing.rotation.x = Math.PI / 2.25; planetRing.rotation.y = 0.35; planet.add(planetRing);
+  const planetRing2 = new THREE.Mesh(
+    new THREE.TorusGeometry(3.52, 0.045, 12, 128),
+    new THREE.MeshStandardMaterial({ color: 0x2dd4d2, roughness: 0.25, metalness: 0.4,
+      emissive: 0x0a5e63, emissiveIntensity: 0.9, envMapIntensity: 1 }));
+  planetRing2.rotation.copy(planetRing.rotation); planet.add(planetRing2);
+  const moon = new THREE.Mesh(
+    new THREE.SphereGeometry(0.42, 32, 24),
+    new THREE.MeshStandardMaterial({ map: planetTexture, color: 0x9be8ff, roughness: 0.45,
+      metalness: 0.05, emissive: 0x9be8ff, emissiveMap: planetTexture, emissiveIntensity: 0.3, envMapIntensity: 0.7 }));
+  moon.position.set(4.6, 1.05, -0.6); planet.add(moon);
   planet.position.set(0, 4.9, -8.5); scene.add(planet);
 
-  // starfield
+  // starfield, mixed white / gold / teal
   const starGeo = new THREE.BufferGeometry();
-  const starPos = new Float32Array(420 * 3);
-  for (let i = 0; i < 420; i++) {
+  const starPos = new Float32Array(650 * 3), starCol = new Float32Array(650 * 3);
+  const starTints = [[1, 0.92, 0.7], [1, 1, 1], [0.62, 0.95, 1]];
+  for (let i = 0; i < 650; i++) {
     starPos[i * 3] = (Math.random() - 0.5) * 44;
     starPos[i * 3 + 1] = Math.random() * 15 - 1;
-    starPos[i * 3 + 2] = -6 - Math.random() * 16;
+    starPos[i * 3 + 2] = -6 - Math.random() * 9;
+    const tint = starTints[i % 3], dim = 0.45 + Math.random() * 0.55;
+    starCol[i * 3] = tint[0] * dim; starCol[i * 3 + 1] = tint[1] * dim; starCol[i * 3 + 2] = tint[2] * dim;
   }
   starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute("color", new THREE.BufferAttribute(starCol, 3));
   scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({
-    color: 0xffe9a8, size: 0.09, map: softSprite(), transparent: true, opacity: 0.85, depthWrite: false })));
+    size: 0.09, map: softSprite(), transparent: true, opacity: 0.92, depthWrite: false, vertexColors: true })));
 
   // volumetric light cones (additive fresnel-fade shader)
   const coneMat = color => new THREE.ShaderMaterial({
@@ -2032,7 +2778,7 @@ function initStage(mount) {
   });
   const cones = [];
   [[-5.6, 0x2dd4d2, 0.34], [5.6, 0xff4fa8, 0.34], [0, 0x8b5cf6, 0.26]].forEach(([x, color, tilt]) => {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(3.1, 10.5, 40, 1, true), coneMat(color));
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(3.1, 10.5, 48, 1, true), coneMat(color));
     cone.position.set(x * 0.72, 4.4, -0.6);
     cone.rotation.z = x === 0 ? 0 : (x < 0 ? -tilt : tilt);
     cone.renderOrder = 5;
@@ -2067,7 +2813,8 @@ function initStage(mount) {
   points.frustumCulled = false; scene.add(points);
 
   Object.assign(STAGE, {
-    ready: true, renderer, scene, camera, planet, cones, bubbles, alarmLight, flashLight,
+    ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight,
+    brassTexture, liquidTexture, glassAlphaTexture,
     tankGroup: new THREE.Group(), pool, pPos, pCol, points,
     pVel: new Float32Array(pool * 3), pLife: new Float32Array(pool), pCursor: 0,
   });
@@ -2098,7 +2845,12 @@ function buildStageTanks(count) {
     });
   }
   STAGE.tanks = [];
-  const brass = new THREE.MeshStandardMaterial({ color: 0xc98a1b, roughness: 0.32, metalness: 0.9 });
+  const brass = new THREE.MeshStandardMaterial({ map: STAGE.brassTexture, bumpMap: STAGE.brassTexture,
+    bumpScale: 0.012, roughness: 0.36, metalness: 0.85, envMapIntensity: 0.85 });
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x243447, roughness: 0.38,
+    metalness: 0.85, envMapIntensity: 1 });
+  const glassEdge = new THREE.MeshPhysicalMaterial({ color: 0xbdf3ff, roughness: 0.1, metalness: 0.1,
+    transparent: true, opacity: 0.55, clearcoat: 1, envMapIntensity: 1.5 });
   // long recipes get two staggered rows of tanks: first half of the
   // recipe in front, second half raised behind it
   const rows = count > 6 ? 2 : 1;
@@ -2114,25 +2866,46 @@ function buildStageTanks(count) {
     const baseY = row ? -0.5 : -1.5;
     g.position.set(baseX, baseY, row ? -1.8 : 0);
     g.scale.setScalar(scale);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.14, 0.34, 30), brass);
-    base.position.y = 0.17; g.add(base);
-    const liquidGeo = new THREE.CylinderGeometry(0.74, 0.8, 2.35, 26);
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.3, 0.18, 48), darkMetal);
+    pedestal.position.y = 0.09; pedestal.castShadow = true; pedestal.receiveShadow = true; g.add(pedestal);
+    const trim = new THREE.Mesh(new THREE.TorusGeometry(1.14, 0.045, 12, 64), brass);
+    trim.rotation.x = Math.PI / 2; trim.position.y = 0.19; g.add(trim);
+    for (let b = 0; b < 6; b++) {
+      const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), brass);
+      const ba = b / 6 * Math.PI * 2;
+      bolt.position.set(Math.cos(ba) * 1.08, 0.2, Math.sin(ba) * 1.08); g.add(bolt);
+    }
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.14, 0.26, 48), brass);
+    base.position.y = 0.3; base.castShadow = true; base.receiveShadow = true; g.add(base);
+    const liquidGeo = new THREE.CylinderGeometry(0.74, 0.8, 2.35, 48);
     liquidGeo.translate(0, 1.175, 0);
-    const liquid = new THREE.Mesh(liquidGeo, new THREE.MeshStandardMaterial({
-      color: 0x334155, roughness: 0.15, metalness: 0.05, emissive: 0x000000, emissiveIntensity: 0.55,
-      transparent: true, opacity: 0.94 }));
-    liquid.position.y = 0.36; liquid.scale.y = 0.03; g.add(liquid);
+    const liquid = new THREE.Mesh(liquidGeo, new THREE.MeshPhysicalMaterial({
+      color: 0x4a6b84, map: STAGE.liquidTexture, bumpMap: STAGE.liquidTexture, bumpScale: 0.02,
+      roughness: 0.12, metalness: 0.05, clearcoat: 0.65, clearcoatRoughness: 0.25,
+      emissive: 0x000000, emissiveIntensity: 0.55, envMapIntensity: 0.9,
+      transparent: true, opacity: 0.96 }));
+    liquid.position.y = 0.44; liquid.scale.y = 0.03; g.add(liquid);
+    const surface = new THREE.Mesh(new THREE.CircleGeometry(0.74, 48), liquid.material);
+    surface.rotation.x = -Math.PI / 2; surface.position.y = 2.36; liquid.add(surface);
     const glass = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.88, 0.94, 2.75, 30, 1, true),
-      new THREE.MeshPhysicalMaterial({ color: 0xcfefff, roughness: 0.08, metalness: 0, transparent: true,
-        opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
-    glass.position.y = 1.72; glass.renderOrder = 3; g.add(glass);
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.11, 12, 36), brass);
-    collar.rotation.x = Math.PI / 2; collar.position.y = 3.1; g.add(collar);
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 14), brass);
-    knob.position.y = 3.32; g.add(knob);
+      new THREE.CylinderGeometry(0.88, 0.94, 2.75, 48, 1, true),
+      new THREE.MeshPhysicalMaterial({ color: 0xd8f4ff, roughness: 0.05, metalness: 0, transparent: true,
+        opacity: 0.42, alphaMap: STAGE.glassAlphaTexture, clearcoat: 1, clearcoatRoughness: 0.06,
+        envMapIntensity: 1.7, side: THREE.FrontSide, depthWrite: false }));
+    glass.position.y = 1.82; glass.renderOrder = 3; g.add(glass);
+    [3.19, 0.46].forEach((rimY, rimI) => {
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(rimI ? 0.94 : 0.88, 0.035, 12, 64), glassEdge);
+      rim.rotation.x = Math.PI / 2; rim.position.y = rimY; rim.renderOrder = 4; g.add(rim);
+    });
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.11, 16, 64), brass);
+    collar.rotation.x = Math.PI / 2; collar.position.y = 3.2; collar.castShadow = true; g.add(collar);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.22, 20), brass);
+    stem.position.y = 3.32; g.add(stem);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.21, 32, 24), brass);
+    knob.position.y = 3.52; knob.castShadow = true; g.add(knob);
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.28, 0.055, 10, 48),
+      new THREE.TorusGeometry(1.34, 0.055, 12, 72),
       new THREE.MeshBasicMaterial({ color: 0xe0218a, transparent: true, opacity: 0.95 }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; ring.visible = false; g.add(ring);
     STAGE.tankGroup.add(g);
@@ -2157,9 +2930,9 @@ function syncStageTanks() {
       t.liquid.material.emissive.copy(c).multiplyScalar(0.55);
       t.targetFill = 0.12 + 0.62 * (l1.tapsDone / tapsFor(id));
     } else {
-      t.liquid.material.color.set(0x334155);
-      t.liquid.material.emissive.set(0x000000);
-      t.targetFill = id ? 0.12 : 0.03;
+      t.liquid.material.color.set(0x4a6b84);
+      t.liquid.material.emissive.set(0x0d2436);
+      t.targetFill = id ? 0.18 : 0.03;
     }
     t.ring.visible = i === l1.stepIdx && !l1.roundDone && !!id;
     t.ring.material.color.set(0xe0218a);
@@ -2185,7 +2958,7 @@ function spawnBurst(x, y, z, colorHex, count, speed, up) {
 function eruptTank(i, colorHex, power) {
   if (!STAGE.ready || !STAGE.tanks[i]) return;
   const p = STAGE.tanks[i].group.position;
-  spawnBurst(p.x, p.y + 3.35 * (STAGE.tanks[i].scale || 1), p.z, colorHex, Math.round(70 * power), 1.5 * power, 5.2 * power);
+  spawnBurst(p.x, p.y + 3.55 * (STAGE.tanks[i].scale || 1), p.z, colorHex, Math.round(70 * power), 1.5 * power, 5.2 * power);
   STAGE.flash = Math.min(1, STAGE.flash + 0.55 * power);
   if (!REDUCED_MOTION) STAGE.shake = Math.min(0.55, STAGE.shake + 0.22 * power);
 }
@@ -2201,6 +2974,7 @@ function stageLoop(now) {
   const pressure = l1 ? l1.pressure : 20;
   STAGE.planet.rotation.y += dt * 0.07;
   STAGE.planet.position.y = 4.9 + Math.sin(t * 0.5) * 0.16;
+  if (STAGE.liquidTexture) STAGE.liquidTexture.offset.y = -(t * 0.055 % 1); // bubbles climb
   STAGE.cones.forEach((cone, i) => {
     cone.material.uniforms.uIntensity.value =
       0.42 + Math.sin(t * 1.7 + i * 2.1) * 0.1 + (pressure > 75 ? 0.16 * Math.sin(t * 9) : 0);
@@ -2269,7 +3043,7 @@ function startStage() {
 function stopStage() { STAGE.active = false; STAGE.zoomTarget = 0; }
 
 /* ----- duel presentation: emotes, speech bubbles, explosions ----- */
-const MOODS = ["shock", "panic", "win", "smug", "flat", "laugh", "hurt", "dizzy", "taunt"];
+const MOODS = ["shock", "panic", "win", "smug", "flat", "laugh", "hurt", "dizzy", "taunt", "vengeful"];
 function setMood(who, mood, holdMs) {
   const el = $("#face-" + who);
   if (!el) return;
@@ -2461,17 +3235,252 @@ function renderSpecials() {
   wrap.classList.toggle("hidden", l1.specials.length === 0);
 }
 
-/* ----- game boosts: spend coins on special powers mid-brew -----
-   Four one-tap powers in a tray above the flavor grid. Each costs
+/* ----- game boosts: spend Progress Coins on special powers mid-brew -----
+   Four one-tap powers in a tray below the flavor grid. Each costs
    coins from the top-bar purse and then recharges, so they are a
    rescue button, not a replacement for brewing. Fizz Shield is a
    held charge instead: it stays up until it eats one wrong pick. */
+/* Boost keys: B, S and G belong to Blue Raspberry, Strawberry and
+   Grape, so Bubble Vent, Star Stun and Glove Surge take 1, 2, 3 in
+   tray order; Fizz Shield gets F. */
 const BOOSTS = [
-  { id: "vent",   name: "Bubble Vent", effect: "Pressure −30",      cost: 15, cooldown: 12, key: "z" },
-  { id: "stun",   name: "Star Stun",   effect: "Cosmos stops 6s",   cost: 20, cooldown: 15, key: "x" },
-  { id: "surge",  name: "Glove Surge", effect: "Auto-pour next",    cost: 25, cooldown: 10, key: "c" },
-  { id: "shield", name: "Fizz Shield", effect: "Blocks 1 mistake",  cost: 20, cooldown: 0,  key: "v" },
+  { id: "vent",   name: "Bubble Vent", effect: "Pressure −30",      cost: 15, cooldown: 12, key: "1" },
+  { id: "stun",   name: "Star Stun",   effect: "Cosmos stops 6s",   cost: 20, cooldown: 15, key: "2" },
+  { id: "surge",  name: "Glove Surge", effect: "Auto-pour next",    cost: 25, cooldown: 10, key: "3" },
+  { id: "shield", name: "Fizz Shield", effect: "Blocks 1 mistake",  cost: 20, cooldown: 0,  key: "f" },
 ];
+
+/* ----- hotkey mapping: every flavor, every boost, hint + taunt -----
+   One settings panel, opened from the home screen (pre-game) or the
+   ⌨ button in the recipe card (in-game, where it pauses pressure,
+   Cosmos and the combo clock). Keys bind to the FLAVOR, not the
+   shelf slot, so a scrambled shelf keeps your mapping. Defaults
+   match the item name where possible (see SHELF_KEYS and BOOSTS),
+   hint H, taunt T. Easy mode shows these keys in the recipe slots;
+   Hard mode shows ingredient labels there instead (difficultyMode
+   below). Kept in memory for this visit, like the rest of the
+   game's progress. */
+const BOOST_DOT = { vent: "#0e9594", stun: "#6d28c9", surge: "#e0218a", shield: "#ffc53d" };
+const HOTKEY_ACTIONS = ALL_INGREDIENTS.map((f, i) => ({
+    id: "ing-" + f.id, label: f.name, color: f.color, icon: iconFor(f.id), def: SHELF_KEYS[i],
+    group: isAddin(f.id) ? "Specialty flavors" : "Main flavors",
+  })).concat(
+  BOOSTS.map(b => ({ id: "boost-" + b.id, label: b.name, color: BOOST_DOT[b.id], def: b.key, group: "Game boosts" })),
+  [
+    { id: "hint",  label: "Hint (Finnegan)", color: "#1fd8d2", def: "h", group: "Actions" },
+    { id: "taunt", label: "Taunt Cosmos",    color: "#c9a7ff", def: "t", group: "Actions" },
+  ]);
+const hotkeyDefaults = () => {
+  const m = {};
+  HOTKEY_ACTIONS.forEach(a => { m[a.id] = a.def; });
+  return m;
+};
+let hotkeyMap = hotkeyDefaults();
+/* Easy / Hard mode: Easy shows each ingredient's icon in the recipe
+   slots, plus its hotkey there on desktop/keyboard (see
+   updateSlots). Hard shows neither icon nor hotkey in the recipe,
+   only the short label; hotkeys still work and their tags stay on
+   the ingredient, boost and face names. Kept for this visit. */
+let difficultyMode = "easy";
+const hasKeyboardPointer = () => !!(window.matchMedia &&
+  window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+function syncModeButtons() {
+  $$(".mode-btn").forEach(btn => {
+    const on = btn.dataset.mode === difficultyMode;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function setDifficultyMode(mode) {
+  if (mode !== "easy" && mode !== "hard") return;
+  difficultyMode = mode;
+  syncModeButtons();
+  sfx.pick();
+  if (l1 && l1.recipe && !$("#view-game").classList.contains("hidden")) updateSlots();
+}
+function bindModeButtons(root) {
+  $$(".mode-btn", root).forEach(btn =>
+    btn.addEventListener("click", () => setDifficultyMode(btn.dataset.mode)));
+  syncModeButtons();
+}
+let hotkeysOpen = false, hotkeyListening = null;
+let hotkeyReturnFocus = null, hotkeysOpenedAt = 0;
+function hotkeyLabel(key) {
+  if (!key) return "—";
+  if (key === " ") return "Space";
+  const arrows = { ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" };
+  return arrows[key] || key.toUpperCase();
+}
+/* label safe to drop into markup/attributes (a bound "<" or '"' key) */
+function hotkeyLabelHtml(key) {
+  return hotkeyLabel(key).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function normalizeHotkey(e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return null;
+  if (e.key && e.key.length === 1) return e.key.toLowerCase();
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return e.key;
+  return null;
+}
+function hotkeyActionFor(key) {
+  return HOTKEY_ACTIONS.find(a => hotkeyMap[a.id] === key) || null;
+}
+function renderHotkeyList() {
+  const list = $("#hotkeyList");
+  if (!list) return;
+  const scroll = list.scrollTop;
+  let html = "", group = "";
+  HOTKEY_ACTIONS.forEach(a => {
+    if (a.group !== group) {
+      if (group) html += "</div>";
+      group = a.group;
+      html += `<div class="hotkey-group">${group}</div><div class="hotkey-grid">`;
+    }
+    const key = hotkeyMap[a.id], listening = hotkeyListening === a.id;
+    html += `<div class="hotkey-row">
+      <span class="hotkey-dot" style="--dot:${a.color}" aria-hidden="true"></span>
+      ${a.icon ? `<span class="hotkey-icon" aria-hidden="true">${a.icon}</span>` : ""}
+      <span class="hotkey-name">${a.label}</span>
+      <button type="button" class="hotkey-key${listening ? " listening" : key ? "" : " unbound"}"
+        data-hotkey="${a.id}"
+        aria-label="${a.label}: ${listening ? "press a key now, Esc to cancel" : key ? "key " + hotkeyLabel(key) : "no key bound"}, activate to remap">${listening ? "Press…" : hotkeyLabel(key)}</button>
+    </div>`;
+  });
+  html += "</div>";
+  list.innerHTML = html;
+  list.scrollTop = scroll;
+  $$("#hotkeyList [data-hotkey]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      hotkeyListening = btn.dataset.hotkey;
+      const a = HOTKEY_ACTIONS.find(x => x.id === hotkeyListening);
+      $("#hotkeyStatus").textContent = "Press a key for " + a.label + "… (Esc cancels, Backspace unbinds)";
+      sfx.pick();
+      renderHotkeyList();
+      const again = $(`#hotkeyList [data-hotkey="${hotkeyListening}"]`);
+      if (again) again.focus();
+    }));
+}
+/* Refresh everything that names a key: boost tray note + labels,
+   shelf button titles, face titles. */
+function applyHotkeyUi() {
+  const note = $("#boostKeysNote");
+  if (note) note.innerHTML = 'pay with Progress Coins<span class="keys-note"> · keys ' +
+    BOOSTS.map(b => hotkeyLabelHtml(hotkeyMap["boost-" + b.id])).join(" ") + "</span>";
+  if (l1 && !$("#view-game").classList.contains("hidden")) {
+    renderBoosts();
+    if (l1.recipe) { renderShelf(); updateSlots(); }
+    const finn = $("#face-finn"), cosmos = $("#face-cosmos");
+    if (finn) {
+      finn.title = "Tap for a hint" + (hotkeyMap.hint ? " (key " + hotkeyLabel(hotkeyMap.hint) + ")" : "");
+      finn.setAttribute("aria-label", "Tap Finnegan for a hint: he flashes the next ingredient" +
+        (hotkeyMap.hint ? ", key " + hotkeyLabel(hotkeyMap.hint) : ""));
+    }
+    if (cosmos) {
+      cosmos.title = "Tap to taunt" + (hotkeyMap.taunt ? " (key " + hotkeyLabel(hotkeyMap.taunt) + ")" : "");
+      cosmos.setAttribute("aria-label", "Tap Cosmos to taunt him" +
+        (hotkeyMap.taunt ? ", key " + hotkeyLabel(hotkeyMap.taunt) : ""));
+    }
+    const hintTag = $("#hintKeyTag"), tauntTag = $("#tauntKeyTag");
+    if (hintTag) hintTag.textContent = hotkeyMap.hint ? "(" + hotkeyLabel(hotkeyMap.hint) + ")" : "";
+    if (tauntTag) tauntTag.textContent = hotkeyMap.taunt ? "(" + hotkeyLabel(hotkeyMap.taunt) + ")" : "";
+  }
+}
+function openHotkeys(opener) {
+  hotkeyReturnFocus = opener || document.activeElement;
+  hotkeysOpen = true;
+  hotkeyListening = null;
+  hotkeysOpenedAt = Date.now();
+  $("#hotkeyStatus").textContent =
+    (l1 && !$("#view-game").classList.contains("hidden") && !l1.roundDone)
+      ? "Game paused while you remap." : "";
+  renderHotkeyList();
+  $("#hotkeyOverlay").classList.remove("hidden");
+  sfx.pick();
+  $("#hotkeyDoneBtn").focus();
+}
+function closeHotkeys() {
+  if (!hotkeysOpen) return;
+  hotkeysOpen = false;
+  hotkeyListening = null;
+  $("#hotkeyOverlay").classList.add("hidden");
+  /* the duel clock froze in tickDuel; push wall-clock timers out by
+     the same amount so boosts don't recharge and banter doesn't
+     ambush the player the instant the panel closes */
+  if (l1 && hotkeysOpenedAt) {
+    const delta = Date.now() - hotkeysOpenedAt;
+    Object.keys(l1.boostReadyAt || {}).forEach(id => {
+      if (l1.boostReadyAt[id] > hotkeysOpenedAt) l1.boostReadyAt[id] += delta;
+    });
+    if (l1.banterAt > hotkeysOpenedAt) l1.banterAt += delta;
+  }
+  hotkeysOpenedAt = 0;
+  applyHotkeyUi();
+  sfx.pick();
+  if (hotkeyReturnFocus && document.contains(hotkeyReturnFocus)) hotkeyReturnFocus.focus();
+  hotkeyReturnFocus = null;
+}
+function assignHotkey(actionId, key) {
+  const action = HOTKEY_ACTIONS.find(a => a.id === actionId);
+  if (!action) return;
+  const holder = key ? hotkeyActionFor(key) : null;
+  if (holder && holder.id !== actionId) {
+    hotkeyMap[holder.id] = hotkeyMap[actionId] || "";
+    $("#hotkeyStatus").textContent = action.label + " → " + hotkeyLabel(key) +
+      " (swapped with " + holder.label + ")";
+  } else {
+    $("#hotkeyStatus").textContent = key
+      ? action.label + " → " + hotkeyLabel(key)
+      : action.label + " unbound";
+  }
+  hotkeyMap[actionId] = key || "";
+  hotkeyListening = null;
+  sfx.good();
+  renderHotkeyList();
+  const btn = $(`#hotkeyList [data-hotkey="${actionId}"]`);
+  if (btn) btn.focus();
+}
+document.addEventListener("keydown", e => {
+  if (!hotkeysOpen) return;
+  if (hotkeyListening) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "Escape") {
+      hotkeyListening = null;
+      $("#hotkeyStatus").textContent = "Cancelled.";
+      renderHotkeyList();
+    } else if (e.key === "Backspace" || e.key === "Delete") {
+      assignHotkey(hotkeyListening, "");
+    } else {
+      const key = normalizeHotkey(e);
+      if (key) assignHotkey(hotkeyListening, key);
+      else $("#hotkeyStatus").textContent = "That key can't be bound. Try a letter, number, symbol, Space or arrow.";
+    }
+    return;
+  }
+  if (e.key === "Escape") { e.preventDefault(); closeHotkeys(); return; }
+  if (e.key === "Tab") {
+    const focusables = $$("#hotkeyOverlay button").filter(b => !b.disabled);
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!focusables.includes(document.activeElement)) { e.preventDefault(); first.focus(); }
+  }
+}, true);
+$("#hotkeysBtnHome").addEventListener("click", e => openHotkeys(e.currentTarget));
+bindModeButtons(document); // home Easy/Hard toggle; the in-game one binds in initLevel1
+$("#hotkeyDoneBtn").addEventListener("click", closeHotkeys);
+$("#hotkeyCloseBtn").addEventListener("click", closeHotkeys);
+$("#hotkeyResetBtn").addEventListener("click", () => {
+  hotkeyMap = hotkeyDefaults();
+  hotkeyListening = null;
+  $("#hotkeyStatus").textContent = "Back to the default keys.";
+  sfx.good();
+  renderHotkeyList();
+});
+$("#hotkeyOverlay").addEventListener("click", e => {
+  if (e.target === e.currentTarget) closeHotkeys();
+});
 function resetBoosts() {
   if (!l1) return;
   l1.boostReadyAt = {};
@@ -2483,10 +3492,10 @@ function renderBoosts() {
   if (!grid) return;
   grid.innerHTML = BOOSTS.map(b => `
     <button type="button" class="boost-btn ${b.id}" data-boost="${b.id}"
-        aria-label="${b.name}: ${b.effect}, costs ${b.cost} coins, key ${b.key.toUpperCase()}">
-      <span class="boost-name">${b.name}</span>
+        aria-label="${b.name}: ${b.effect}, costs ${b.cost} Progress Coins${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}">
+      <span class="boost-name">${b.name}${hotkeyMap["boost-" + b.id] ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(hotkeyMap["boost-" + b.id])})</span>` : ""}</span>
       <span class="boost-effect">${b.effect}</span>
-      <span class="boost-cost">★ ${b.cost}</span>
+      <span class="boost-cost"><span class="mini-coin" aria-hidden="true">P</span>${b.cost}</span>
     </button>`).join("");
   $$("#boostGrid [data-boost]").forEach(btn =>
     btn.addEventListener("click", () => useBoost(btn.dataset.boost, btn)));
@@ -2511,15 +3520,21 @@ function updateBoosts() {
     btn.style.setProperty("--cd",
       b.cooldown && remainMs > 0 ? Math.min(100, remainMs / (b.cooldown * 1000) * 100) + "%" : "0%");
     const costEl = btn.querySelector(".boost-cost");
-    if (costEl) costEl.textContent =
-      shieldOn ? "ON" : remainMs > 0 ? remainS + "s" : "★ " + b.cost;
+    if (costEl) {
+      const costState = shieldOn ? "on" : remainMs > 0 ? "cd" + remainS : "cost" + b.cost;
+      if (costEl.dataset.state !== costState) {
+        costEl.dataset.state = costState;
+        costEl.innerHTML = shieldOn ? "ON" : remainMs > 0 ? remainS + "s"
+          : '<span class="mini-coin" aria-hidden="true">P</span>' + b.cost;
+      }
+    }
     const effectEl = btn.querySelector(".boost-effect");
     if (effectEl) effectEl.textContent = shieldOn ? "Shield is up!" : b.effect;
     btn.setAttribute("aria-label", shieldOn
       ? "Fizz Shield is up: it will block your next wrong pick"
       : remainMs > 0
         ? `${b.name} recharging, ready in ${remainS} seconds`
-        : `${b.name}: ${b.effect}, costs ${b.cost} coins${l1.coins < b.cost ? ", not enough coins" : ""}, key ${b.key.toUpperCase()}`);
+        : `${b.name}: ${b.effect}, costs ${b.cost} Progress Coins${l1.coins < b.cost ? ", not enough Progress Coins" : ""}${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}`);
   });
 }
 /* Report a boost purchase the same way round wins are reported, so
@@ -2556,7 +3571,7 @@ function spendCoins(boost, btn) {
   const r = btn ? btn.getBoundingClientRect() : null;
   const minus = document.createElement("span");
   minus.className = "coin-plus";
-  minus.textContent = "−" + boost.cost + " coins";
+  minus.textContent = "−" + boost.cost + " Progress Coins";
   minus.style.color = "#ff8ac2";
   minus.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + "px";
   minus.style.top = (r ? r.top - 6 : 40) + "px";
@@ -2574,17 +3589,17 @@ function boostDenied(btn, line) {
   emote("finn", "shock", "…", "cool", line, "ah", 1500);
 }
 function useBoost(id, btn) {
-  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || !l1.recipe) return;
+  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || !l1.recipe || hotkeysOpen) return;
   const boost = BOOSTS.find(b => b.id === id);
   if (!boost) return;
   if (id === "shield" && l1.shield) return;
   if (((l1.boostReadyAt || {})[id] || 0) > Date.now()) return;
   if (id === "vent" && l1.pressure <= 2) {
-    boostDenied(btn, "AH… pressure is already calm. Save the coins!");
+    boostDenied(btn, "AH… pressure is already calm. Save the Progress Coins!");
     return;
   }
   if (l1.coins < boost.cost) {
-    boostDenied(btn, "AH AH! Need " + boost.cost + " coins for " + boost.name + "!");
+    boostDenied(btn, "AH AH! Need " + boost.cost + " Progress Coins for " + boost.name + "!");
     return;
   }
   spendCoins(boost, btn);
@@ -2677,7 +3692,7 @@ function tickDuel(dt, now) {
   const gameVisible = !$("#view-game").classList.contains("hidden");
   if (!gameVisible || currentLevel !== 1) { stopStage(); stopMusic(); return; }
   const r = levelCfg();
-  const active = !l1.roundDone && !l1.inputLock && !document.hidden;
+  const active = !l1.roundDone && !l1.inputLock && !document.hidden && !hotkeysOpen;
   if (active) {
     // a ? phase breathes a little slower so the clue can be read
     l1.pressure = Math.min(100, l1.pressure + r.rise * (l1.recipe && l1.recipe.mystery ? 0.65 : 1) * dt);
@@ -2743,7 +3758,10 @@ function tickDuel(dt, now) {
     fill.style.width = l1.pressure + "%";
     fill.classList.toggle("hot", l1.pressure > 68);
   }
-  if (num) num.textContent = Math.round(l1.pressure) + "%";
+  if (num) {
+    num.textContent = Math.round(l1.pressure) + "%";
+    num.classList.toggle("hot", l1.pressure > 68);
+  }
   if (alarm) alarm.style.opacity = l1.pressure > 68 && !REDUCED_MOTION
     ? String(Math.min(0.9, (l1.pressure - 68) / 32) * (0.55 + 0.45 * Math.sin(now / 160))) : "0";
   const cf = $("#comboFill");
@@ -2778,7 +3796,7 @@ function initLevel1(gameLevel, carry) {
     boostReadyAt: {}, shield: false, boostUiAt: 0,
     pressure: cfg.startPressure, recipe: null, stepIdx: 0, tapsDone: 0, recipeCount: 0,
     brewsSinceMystery: 0, mysteryCount: 0, lastMysteryName: "", taughtMultiTap: false,
-    shelf: ALL_INGREDIENTS.map(f => f.id),
+    shelf: SHELF_ORDER.slice(),
     roundDone: false, inputLock: false, warned: {}, banterAt: Date.now() + 9000,
   };
   setCoinDisplay(l1.coins);
@@ -2793,12 +3811,12 @@ function initLevel1(gameLevel, carry) {
       <div class="duel-alarm" id="duelAlarm"></div>
       <div class="duel-flash" id="duelFlash"></div>
       <div class="duel-top">
-        <div class="duel-meter">
-          <div class="m-label"><span>★ Finnegan</span><span id="finnBrewNum">0 brews</span></div>
+        <div class="duel-meter finn">
+          <div class="m-label"><span class="m-name finn">★ Finnegan</span><span id="finnBrewNum">0 / 2 brews</span></div>
           <div class="m-track"><div class="m-fill nerve" id="finnBrewFill" style="width:0%"></div></div>
         </div>
-        <div class="duel-meter">
-          <div class="m-label"><span>Cosmos ✦</span><span id="cosmosBrewNum">0 brews</span></div>
+        <div class="duel-meter cosmos">
+          <div class="m-label"><span class="m-name cosmos">Cosmos ✦</span><span id="cosmosBrewNum">0 / 2 brews</span></div>
           <div class="m-track"><div class="m-fill composure" id="cosmosBrewFill" style="width:0%"></div></div>
         </div>
       </div>
@@ -2812,13 +3830,13 @@ function initLevel1(gameLevel, carry) {
            aria-label="Tap Finnegan for a hint: he flashes the next ingredient">
         <img src="${ART.fiz}" alt="Finnegan the Fizzman's face, goggles up, determined" />
         <span class="sweat"></span><span class="emote-badge" id="emote-finn"></span>
-        <div class="face-name">FINNEGAN THE FIZZMAN · tap = hint</div>
+        <div class="face-name">FINNEGAN THE FIZZMAN · tap = hint <span class="hotkey-tag" id="hintKeyTag" aria-hidden="true">${hotkeyMap.hint ? "(" + hotkeyLabelHtml(hotkeyMap.hint) + ")" : ""}</span></div>
       </div>
       <div class="face-cut cosmos" id="face-cosmos" role="button" tabindex="0"
            aria-label="Tap Cosmos to taunt him">
         <img src="${ART.cosmos}" alt="Doctor Cosmos's face, top hat and smug grin" />
         <span class="sweat"></span><span class="emote-badge" id="emote-cosmos"></span>
-        <div class="face-name">DOCTOR COSMOS · tap = taunt</div>
+        <div class="face-name">DOCTOR COSMOS · tap = taunt <span class="hotkey-tag" id="tauntKeyTag" aria-hidden="true">${hotkeyMap.taunt ? "(" + hotkeyLabelHtml(hotkeyMap.taunt) + ")" : ""}</span></div>
       </div>
       <div class="impact-word" id="impactWord" aria-hidden="true"></div>
       <div class="duel-overlay hidden" id="duelOverlay"></div>
@@ -2833,28 +3851,30 @@ function initLevel1(gameLevel, carry) {
           <div class="recipe-name" id="recipeName">Brew!</div>
           <div class="recipe-sub" id="recipeSub"></div>
         </div>
+        <button type="button" class="restart-btn" id="hotkeysBtnGame" aria-haspopup="dialog" aria-label="Hotkey settings, pauses the game" title="Hotkeys (pauses the game)">⌨</button>
         <button type="button" class="restart-btn" id="restartRoundBtn" aria-label="Restart round" title="Restart round">↻</button>
       </div>
       <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
     </div>
-    <div class="boost-tray" role="group" aria-label="Game boosts: spend coins on special powers">
-      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note">spend coins · keys Z X C V</span></div>
+    <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
+    <div class="boost-tray" role="group" aria-label="Game boosts: pay Progress Coins for special powers">
+      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with Progress Coins<span class="keys-note"> · keys 1 2 3 F</span></span></div>
       <div class="boost-grid" id="boostGrid"></div>
     </div>
-    <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
     <div class="special-list-wrap hidden" id="specialListWrap">
       <div class="special-list-head">Special recipes unlocked</div>
       <ul class="special-list" id="specialList" aria-label="Special recipes unlocked"></ul>
     </div>
-    <p class="battle-help"><b>${cfg.title}</b>: ${cfg.recipeLens[0]}–${cfg.recipeLens[cfg.recipeLens.length - 1]} ingredients per recipe, first to <b>${cfg.target} brews</b>, ${cfg.pressureLabel.toLowerCase()} pressure.
-      The ring on each recipe circle is the tap count: a <b>solid ring = one tap</b>, two arcs = two taps${cfg.maxTaps >= 3 ? ", three arcs = a thick triple pour" : ". No triple taps on this level"}.
-      Fresh ingredients like ice, lemon, mint and lime are single taps.
-      ${cfg.mysteryAfter ? "Every few brews a <b>❓ ? PHASE</b> hides a mystery mix: read the clue, build it right, reveal it." : "No ? mystery mixes yet, just brew the recipe you see."}
-      ${cfg.shuffleShelf ? "Cosmos scrambles the shelf after every brew." : "The shelf stays put on this level."}
-      Tap <b>Finnegan</b> for a hint, tap <b>Cosmos</b> to taunt him. Number and letter keys work too.
-      Spend coins on <b>game boosts</b> above the flavors: <b>Bubble Vent</b> drops pressure, <b>Star Stun</b> stops Cosmos,
-      <b>Glove Surge</b> auto-pours the next ingredient, and <b>Fizz Shield</b> blocks one wrong pick.
-      <b>Win the level to earn coins</b>${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.</p</p>`;
+    <p class="battle-help"><b>${cfg.title}</b> · First to <b>${cfg.target} brews</b>.<br>
+      Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew." : ""}<br>
+      Boosts below the flavors cost <b>Progress Coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.<span class="keyboard-help"><br>
+      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Easy</b> mode shows icons and keys in the recipe; <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> above to remap.</span></p>
+    <div class="mode-bottom">
+      <span class="mode-toggle" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
+        <button type="button" class="mode-btn" data-mode="easy" aria-pressed="true" title="Easy: icons and hotkeys shown in the recipe">Easy</button>
+        <button type="button" class="mode-btn" data-mode="hard" aria-pressed="false" title="Hard: no icons or hotkeys in the recipe">Hard</button>
+      </span>
+    </div>`;
   initStage($("#stageCanvas"));
   buildStageTanks(8);
   const finnFace = $("#face-finn"), cosmosFace = $("#face-cosmos");
@@ -2863,6 +3883,9 @@ function initLevel1(gameLevel, carry) {
   [finnFace, cosmosFace].forEach(el => el.addEventListener("keydown", e => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
   }));
+  $("#hotkeysBtnGame").addEventListener("click", e => openHotkeys(e.currentTarget));
+  bindModeButtons($("#levelMount"));
+  applyHotkeyUi();
   $("#restartRoundBtn").addEventListener("click", () => {
     if (!l1) return;
     l1.score = l1.roundStartScore;
@@ -2871,7 +3894,7 @@ function initLevel1(gameLevel, carry) {
   });
   renderBoosts();
   startStage();
-  startMusic();
+  startMusic(true);
   startGameLevel(gameLevel);
 }
 function shuffled(arr) {
@@ -2944,11 +3967,12 @@ function nextRecipe(first) {
   l1.recipeStart = Date.now();
   l1.recipeHidden = false;
   l1.hideTimer = cfg.hideAfter || 0;
-  // the whole shelf, all 20 ingredients in a 4x5 grid, every recipe;
+  // the whole shelf, all 20 ingredients in a 4x5 grid, every recipe,
+  // in SHELF_ORDER (rainbow families, A to Z inside each);
   // it only scrambles from Level 4 up
   l1.shelf = cfg.shuffleShelf
-    ? shuffled(ALL_INGREDIENTS.map(f => f.id))
-    : ALL_INGREDIENTS.map(f => f.id);
+    ? shuffled(SHELF_ORDER)
+    : SHELF_ORDER.slice();
   if (!STAGE.ready || STAGE.tanks.length !== l1.recipe.seq.length)
     buildStageTanks(l1.recipe.seq.length); // one tank per ingredient, however long
   renderRecipe();
@@ -2973,12 +3997,12 @@ function renderRecipe() {
     $("#recipeName").textContent = "❓ ??? Mystery Mix";
     $("#recipeSub").innerHTML =
       `<span class="mystery-clue">Clue: ${rec.clue}</span><br>` +
-      r.title + " · " + rec.seq.length + " ingredients · first to " + r.target + " brews · " + r.pressureLabel.toLowerCase() + " pressure · build it right to reveal it!";
+      "Level " + r.level + " · first to " + r.target;
     return;
   }
   $("#recipeName").textContent = (rec.mystery ? "❓ " : "🧪 ") + rec.name + (rec.mystery ? ", revealed!" : "");
-  $("#recipeSub").innerHTML = r.title + " · " + rec.seq.length + " ingredients · first to " + r.target + " brews · " + r.pressureLabel.toLowerCase() + " pressure" +
-    (rec.effect ? ` · <span class="special-tag">✦ SPECIAL: ${rec.effectText}</span>` : "");
+  $("#recipeSub").innerHTML = "Level " + r.level + " · first to " + r.target +
+    (rec.effect ? ` · <span class="special-tag">✦ ${rec.effectText}</span>` : "");
 }
 /* Segmented tap ring for a circle: one arc per required tap (a
    single tap is one solid ring), gaps between arcs, poured taps
@@ -3011,10 +4035,12 @@ function renderShelf() {
     const usedUp = seq.slice(0, l1.stepIdx).includes(id) && !seq.slice(l1.stepIdx).includes(id);
     const neededAgain = seq.slice(0, l1.stepIdx).includes(id) && seq.slice(l1.stepIdx).includes(id);
     const done = id === current ? l1.tapsDone : (usedUp ? taps : 0);
+    const key = hotkeyMap["ing-" + id];
     return `<button type="button" class="ingredient ${usedUp ? "used" : ""}"
         data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
-        aria-label="${f.name}, ${tapPhrase(taps)}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
-      <span class="ing-name ${f.name.length > 9 ? "long-name" : ""}">${f.name}</span>
+        title="${f.name}${key ? " · key " + hotkeyLabel(key) : ""}"
+        aria-label="${f.name}, ${tapPhrase(taps)}${key ? ", key " + hotkeyLabel(key) : ""}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
+      <span class="ing-icon" aria-hidden="true">${iconFor(id)}</span><span class="ing-name ${f.name.length > 8 ? "long-name" : ""}">${f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
     </button>`;
   }).join("");
   $$("#ingredients [data-ing]").forEach(b =>
@@ -3025,13 +4051,34 @@ function updateSlots() {
   const slotsEl = $("#seqSlots");
   slotsEl.classList.toggle("many", rec.seq.length > 6);
   slotsEl.classList.toggle("xmany", rec.seq.length > 9);
+  /* Easy mode: each recipe slot shows the ingredient's icon, matching
+     its button, over its hotkey on desktop/keyboard (so the recipe
+     reads as the keys to type) or its short label on touch. Hard
+     mode shows the short label only: no icon, no hotkey in the
+     recipe, though hotkeys still work and stay tagged on the
+     ingredient buttons. Mystery and memorized slots stay "?" either
+     way, so icon and key never leak the answer. An unbound key falls
+     back to the short label. */
+  const easyMode = difficultyMode === "easy";
+  const showKeys = easyMode && hasKeyboardPointer();
+  const hiddenSeq = rec.mystery || l1.recipeHidden;
+  slotsEl.setAttribute("aria-label", hiddenSeq ? "Recipe sequence, hidden"
+    : "Recipe sequence: " + rec.seq.map(id => flavorById(id).name +
+        (showKeys && hotkeyMap["ing-" + id] ? " (key " + hotkeyLabel(hotkeyMap["ing-" + id]) + ")" : "")
+      ).join(", "));
   $("#seqSlots").innerHTML = rec.seq.map((id, i) => {
     const f = flavorById(id);
-    const letter = f.short || f.name[0];
+    const key = hotkeyMap["ing-" + id];
+    const rawLetter = (showKeys && key) ? hotkeyLabel(key) : (f.short || f.name[0]);
+    const sub = (showKeys && key) ? hotkeyLabelHtml(key) : rawLetter;
+    const letter = easyMode
+      ? `<span class="slot-icon" aria-hidden="true">${iconFor(id)}</span><span class="slot-sub">${sub}</span>`
+      : sub;
+    const keyTitle = (easyMode && key) ? ", key " + hotkeyLabelHtml(key) : ""; // Hard: no hotkey on the recipe, tooltip included
     const taps = tapsFor(id);
-    const slotFont = letter.length > 2 ? "font-size:.6rem;" : "";
+    const slotFont = rawLetter.length > 2 ? "font-size:.6rem;" : "";
     if (i < l1.stepIdx)
-      return `<span class="seq-slot filled" style="background:${f.color};--ring:${tapRing(taps, taps, f.color)};${slotFont}" title="${f.name}, poured">${letter}</span>`;
+      return `<span class="seq-slot filled" style="background:${f.color};--ring:${tapRing(taps, taps, f.color)};${slotFont}" title="${f.name}${keyTitle}, poured">${letter}</span>`;
     if (rec.mystery || l1.recipeHidden) {
       // mystery slots stay "?" until that flavor is fully tapped in;
       // a partial pour fills purple so the color doesn't leak the answer,
@@ -3047,14 +4094,14 @@ function updateSlots() {
       const pct = Math.round(l1.tapsDone / taps * 100);
       return `<span class="seq-slot next"
         style="--ring:${tapRing(taps, l1.tapsDone, f.color)};color:var(--ink);${slotFont}background:linear-gradient(to top,${f.color} ${pct}%,var(--card2) ${pct}%)"
-        title="${f.name}, ${l1.tapsDone} of ${taps} taps">${letter}</span>`;
+        title="${f.name}${keyTitle}, ${l1.tapsDone} of ${taps} taps">${letter}</span>`;
     }
     return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}"
-      style="--ring:${tapRing(taps, 0, f.color)};color:${f.color};${slotFont}" title="${f.name}, ${tapPhrase(taps)}">${letter}</span>`;
+      style="--ring:${tapRing(taps, 0, f.color)};color:${f.color};${slotFont}" title="${f.name}${keyTitle}, ${tapPhrase(taps)}">${letter}</span>`;
   }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
 }
 function pickIngredient(id, btn) {
-  if (!l1 || l1.exited || l1.roundDone || l1.inputLock) return;
+  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen) return;
   const expected = l1.recipe.seq[l1.stepIdx];
   if (id !== expected) { wrongPick(id, btn); return; }
   const needed = tapsFor(expected);
@@ -3231,6 +4278,8 @@ function showOverlay(html) {
   const ov = $("#duelOverlay");
   ov.innerHTML = `<div class="panel-card">${html}</div>`;
   ov.classList.remove("hidden");
+  const primary = ov.querySelector(".btn.primary");
+  if (primary) primary.focus({ preventScroll: true });
 }
 function roundWon() {
   l1.roundDone = true;
@@ -3243,25 +4292,42 @@ function roundWon() {
   const allCleared = progress.cleared.every(Boolean);
   reportRoundWin(levelTier(level) + 1, roundStars, level, allCleared);
   const coinsEarned = roundCoinReward(levelTier(level), roundStars);
-  awardCoins(coinsEarned);
+  /* Clearing the final level = all 9 levels defeated: champion bonus
+     on top of the level coins, DOUBLED on Hard (250 -> 500), with a
+     doubled coin/confetti grand finale in levelComplete. */
+  const isFinale = level === GAME_LEVELS.length;
+  const hardFinale = isFinale && difficultyMode === "hard";
+  const championBonus = isFinale ? CHAMPION_BONUS * (hardFinale ? 2 : 1) : 0;
+  awardCoins(coinsEarned + championBonus);
   const bonus = 150 + Math.round(100 - l1.pressure);
   addScore(bonus);
-  explodeFX("gold", level === GAME_LEVELS.length ? "CORE SAVED!" : "LEVEL " + level + " CLEAR!", true);
+  explodeFX("gold", isFinale ? (hardFinale ? "HARD MODE CHAMPION!" : "CORE SAVED!") : "LEVEL " + level + " CLEAR!", true);
   sfx.win();
   emote("finn", "win", "♥", "love", "HA HA HA! YA YA YA! WE WIN!", "cheer", 2400);
-  later(() => emote("cosmos", "dizzy", "@", "cool", "NO NO… out-brewed… the drama…", "wah", 2400), 550);
+  if (isFinale) {
+    later(() => {
+      const img = document.querySelector("#face-cosmos img");
+      if (img) img.src = ART.cosmosVengeful;
+      emote("cosmos", "vengeful", "!", "rage",
+        hardFinale ? "HARD MODE TOO?! Until next chapter, Finnegan… I'll get you in the next battle!"
+                   : "Until next chapter, Finnegan. You've won this time… but I'll get you in the next battle!",
+        "no", 3200);
+    }, 550);
+  } else {
+    later(() => emote("cosmos", "dizzy", "@", "cool", "NO NO… out-brewed… the drama…", "wah", 2400), 550);
+  }
   updateRace();
   if (level < GAME_LEVELS.length) {
     const next = GAME_LEVELS[level];
     later(() => {
       showOverlay(`
         <h3>★ Level ${level} clear! ${"★".repeat(roundStars)}${"☆".repeat(3 - roundStars)}</h3>
-        <p>+${coinsEarned} coins · +${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
+        <p>+${coinsEarned} Progress Coins · +${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
         ${l1.specials.length ? "<br>Specials: " + l1.specials.join(" · ") : ""}<br>
         <b>Level ${next.level} · ${next.name}</b> unlocked: ${next.recipeLens[0]}–${next.recipeLens[next.recipeLens.length - 1]} ingredients, ${next.pressureLabel.toLowerCase()} pressure.</p>
-        <button type="button" class="btn primary" id="nextLevelBtn">Level ${next.level}: ${next.name} →</button><br>
-        <button type="button" class="btn small" id="replayLevelBtn">↻ Replay Level ${level}</button>
-        <button type="button" class="btn small" id="levelsBtn">Levels</button>`);
+        <button type="button" class="btn primary" id="nextLevelBtn">Level ${next.level}: ${next.name} → <span class="hotkey-tag" aria-hidden="true">(Enter)</span></button><br>
+        <button type="button" class="btn small" id="replayLevelBtn">↻ Replay Level ${level} <span class="hotkey-tag" aria-hidden="true">(Backspace)</span></button>
+        <button type="button" class="btn small" id="levelsBtn">Levels <span class="hotkey-tag" aria-hidden="true">(Esc)</span></button>`);
       $("#nextLevelBtn").addEventListener("click", () => {
         sfx.pick();
         launchLevel(next.level, {
@@ -3275,20 +4341,22 @@ function roundWon() {
         sfx.pick();
         startGameLevel(level);
       });
-      $("#levelsBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); sfx.pick(); });
+      $("#levelsBtn").addEventListener("click", goToLevels);
     }, 1100);
   } else {
     later(() => {
       $("#gameMsg").classList.remove("hidden");
-      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> +${coinsEarned} coins (purse <b>${l1.coins}</b>) · Final score <b>${l1.score}</b> · ` +
+      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> +${coinsEarned} level Progress Coins + <b>${championBonus} champion Progress Coins</b>${hardFinale ? " (Hard ×2!)" : ""} (purse <b>${l1.coins}</b>) · Final score <b>${l1.score}</b> · ` +
         `best combo <b>${l1.bestCombo}</b> · ${l1.perfectBrews} perfect brews` +
         (l1.specials.length ? ` · specials: <b>${l1.specials.join(", ")}</b>` : "") +
         (l1.meltdowns ? ` · survived ${l1.meltdowns} meltdown${l1.meltdowns === 1 ? "" : "s"}` : " · zero meltdowns") + ".");
       const stars = l1.meltdowns === 0 && l1.mistakes <= 3 ? 3
         : l1.meltdowns <= 1 && l1.mistakes <= 8 ? 2 : 1;
-      levelComplete(1, stars, "Alchemy champion! Core saved!",
-        `You cleared all 9 levels, out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe, and Cosmos is taking his bow beside you. Finnegan Fizzman Davy is now unlocked, and Dr. Cosmos Davy has arrived in the Coin Shop!`);
-    }, 1300);
+      levelComplete(1, stars,
+        hardFinale ? "Hard mode champion!" : "Alchemy champion! Core saved!",
+        `You cleared all 9 levels${hardFinale ? " on <b>Hard</b>, with no icons or hotkeys in the recipe" : ""}, out-brewed Doctor Cosmos ${l1.totalBrews} recipes to his best, chained a ${l1.bestCombo}-combo, and scored ${l1.score} points. The festival is safe… and Cosmos is already plotting his revenge. Finnegan Fizzman Davy is now unlocked, and Dr. Cosmos Davy has arrived in the Progress Coin Shop!`,
+        { hard: hardFinale, bonus: championBonus });
+    }, 1500);
   }
 }
 function roundLost() {
@@ -3302,14 +4370,14 @@ function roundLost() {
     showOverlay(`
       <h3>Cosmos takes Level ${level}!</h3>
       <p>He brewed ${cfg.target} first. The core is rattling, the crowd is gasping, run it back, Finnegan.</p>
-      <button type="button" class="btn primary" id="retryLevelBtn">↻ Rematch Level ${level}</button><br>
-      <button type="button" class="btn small" id="levelsBtn">Levels</button>`);
+      <button type="button" class="btn primary" id="retryLevelBtn">↻ Rematch Level ${level} <span class="hotkey-tag" aria-hidden="true">(Enter)</span></button><br>
+      <button type="button" class="btn small" id="levelsBtn">Levels <span class="hotkey-tag" aria-hidden="true">(Esc)</span></button>`);
     $("#retryLevelBtn").addEventListener("click", () => {
       l1.score = l1.roundStartScore;
       sfx.pick();
       startGameLevel(level);
     });
-    $("#levelsBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); sfx.pick(); });
+    $("#levelsBtn").addEventListener("click", goToLevels);
   }, 1200);
 }
 function peekHint() {
@@ -3358,18 +4426,48 @@ function tauntCosmos() {
     later(() => emote("finn", "shock", "!", "rage", "AH AH! Okay okay, brewing!", "ah", 1400), 450);
   }
 }
+/* End-of-level hotkeys, shown on the buttons on desktop: Enter takes
+   the primary action (next level / rematch / closing manga),
+   Backspace replays the level, Esc goes back to Levels/Home. Fixed
+   keys, not remappable: Enter, Backspace and Esc cannot be bound to
+   flavors, so they never clash with the hotkey map. */
 document.addEventListener("keydown", e => {
+  if (hotkeysOpen || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key !== "Enter" && e.key !== "Backspace" && e.key !== "Escape") return;
+  if ($("#view-game").classList.contains("hidden")) return;
+  const ov = $("#duelOverlay");
+  const inOverlay = ov && !ov.classList.contains("hidden");
+  const primary = inOverlay ? ov.querySelector(".btn.primary") : $("#winStoryBtn");
+  const replay = inOverlay ? ($("#replayLevelBtn") || $("#retryLevelBtn")) : $("#winReplayBtn");
+  const back = inOverlay ? $("#levelsBtn") : $("#winHomeBtn");
+  if (!primary && !replay && !back) return;
+  const target = e.key === "Enter" ? primary : e.key === "Backspace" ? replay : back;
+  if (!target) return;
+  /* Enter on a focused overlay button already clicks it natively;
+     don't also fire the primary action underneath it */
+  if (e.key === "Enter" && document.activeElement &&
+      document.activeElement.tagName === "BUTTON" &&
+      (inOverlay ? ov.contains(document.activeElement)
+                 : $("#winMount").contains(document.activeElement))) return;
+  e.preventDefault();
+  target.click();
+});
+document.addEventListener("keydown", e => {
+  if (hotkeysOpen) return;
   if (!l1 || $("#view-game").classList.contains("hidden") || currentLevel !== 1) return;
-  const shelfIdx = SHELF_KEYS.indexOf(e.key.toLowerCase());
-  if (shelfIdx >= 0) {
-    const id = l1.shelf[shelfIdx];
-    const btn = document.querySelector(`#ingredients [data-ing="${id}"]`);
-    if (id) pickIngredient(id, btn);
-  } else if (e.key === "t" || e.key === "T") tauntCosmos();
-  else if (e.key === "h" || e.key === "H") peekHint();
-  else {
-    const boost = BOOSTS.find(b => b.key === e.key.toLowerCase());
-    if (boost) useBoost(boost.id, document.querySelector(`#boostGrid [data-boost="${boost.id}"]`));
+  const key = normalizeHotkey(e);
+  if (!key) return;
+  const action = hotkeyActionFor(key);
+  if (!action) return;
+  e.preventDefault();
+  if (action.id.startsWith("ing-")) {
+    const id = action.id.slice(4);
+    pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`));
+  } else if (action.id === "taunt") tauntCosmos();
+  else if (action.id === "hint") peekHint();
+  else if (action.id.startsWith("boost-")) {
+    const id = action.id.slice(6);
+    useBoost(id, document.querySelector(`#boostGrid [data-boost="${id}"]`));
   }
 });
 
