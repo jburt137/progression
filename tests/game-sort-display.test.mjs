@@ -264,6 +264,68 @@ assert(fizz.includes('.duel-meter .m-name{font-size:1.08rem; font-weight:800; le
        fizz.includes('.duel-meter .m-name{font-size:.8rem; letter-spacing:.07em; word-spacing:.18em; padding:4px 8px}') &&
        !fizz.includes('.duel-meter .m-name{font-size:.64rem'),
   'nameplates: bigger, heavier, star spaced, never truncated, readable on phones');
+// Finnegan's nameplate (Jared: white or light gray on black, like
+// Cosmos): his pill leaves the cyan gradient for near-black with
+// light text, paralleling Cosmos's white-on-color plate (hers is
+// white on pink, unchanged). Size/weight/spacing pins above stay.
+assert(fizz.includes('.duel-meter .m-name.finn{color:#f4f8f9;') &&
+       fizz.includes('background:linear-gradient(180deg,#16282e,#04090b)') &&
+       !fizz.includes('.duel-meter .m-name.finn{color:#04323a') &&
+       !fizz.includes('background:linear-gradient(180deg,#7ff5ea,#1fd8d2)') &&
+       fizz.includes('.duel-meter .m-name.cosmos{color:#fff;'),
+  'finnegan plate: light text on near-black, cosmos plate untouched');
+// Completion rings in the main area too (Jared): the same
+// segmented tap ring rides OUTSIDE the shelf buttons' icon badges
+// for every flavor in the current recipe, fed by tapRing() via
+// shelfRingFor, refreshed per tap from updateSlots, and strictly
+// pointer-events:none so the ring never blocks an Easy-mode tap
+// (the whole button pours, as before). Hidden recipes (mystery /
+// memorized) get NO shelf rings: a ring would name a hidden
+// flavor and leak its tap count.
+assert(fizz.includes('function shelfRingFor(id)') &&
+       fizz.includes('function updateShelfRings()') &&
+       fizz.includes('if (l1.recipe.mystery || l1.recipeHidden) return null;') &&
+       fizz.includes('ing-icon ${ring ? "ringed" : ""}"') &&
+       fizz.includes('--ring:${tapRing(ring.taps, ring.done)}') &&
+       /\.ingredient \.ing-icon\.ringed::before\{[^}]*pointer-events:none/.test(fizz) &&
+       /\.ingredient \.ing-icon\.ringed::before\{[^}]*background:var\(--ring,transparent\)/.test(fizz) &&
+       fizz.includes('classList.toggle("ringed", !!ring)'),
+  'shelf rings: same tapRing segments on in-recipe flavor buttons, pointer-events none, none while hidden');
+{
+  // Execute shelfRingFor against stub state: the ring describes
+  // the flavor's current slot (poured count live), moves to its
+  // next call, reads full once every call is poured, stays off
+  // flavors outside the recipe, and vanishes while hidden.
+  const src = fizz.slice(fizz.indexOf('function shelfRingFor'), fizz.indexOf('function renderShelf'));
+  const load = (l1, tapsFor) => eval(src + '; shelfRingFor');
+  const tapsStub = (id, idx) => (idx != null ? cur.recipe.taps[idx] : 1);
+  let cur = { recipe: { seq: ['ice', 'cola', 'ice'], taps: [1, 3, 2] }, stepIdx: 1, tapsDone: 2, recipeHidden: false };
+  let ringFor = load(cur, tapsStub);
+  assert(JSON.stringify(ringFor('cola')) === JSON.stringify({ taps: 3, done: 2 }),
+    'shelf ring: current flavor shows its slot taps and live pour count');
+  assert(JSON.stringify(ringFor('ice')) === JSON.stringify({ taps: 2, done: 0 }),
+    'shelf ring: a flavor called again later rings its next slot, unfilled');
+  assert(ringFor('mint') === null, 'shelf ring: flavors outside the recipe get no ring');
+  cur = { recipe: { seq: ['ice', 'cola', 'ice'], taps: [1, 3, 2] }, stepIdx: 3, tapsDone: 0, recipeHidden: false };
+  ringFor = load(cur, tapsStub);
+  assert(JSON.stringify(ringFor('cola')) === JSON.stringify({ taps: 3, done: 3 }),
+    'shelf ring: fully poured flavor reads a full ring');
+  cur = { recipe: { seq: ['cola'], taps: [3], mystery: true }, stepIdx: 0, tapsDone: 1, recipeHidden: false };
+  ringFor = load(cur, tapsStub);
+  assert(ringFor('cola') === null, 'shelf ring: mystery recipes put no ring on any button (no flavor leak)');
+  cur = { recipe: { seq: ['cola'], taps: [3] }, stepIdx: 0, tapsDone: 1, recipeHidden: true };
+  ringFor = load(cur, tapsStub);
+  assert(ringFor('cola') === null, 'shelf ring: memorized (hidden) recipes put no ring on any button');
+}
+// Pumpkin label (Jared's screenshot: PUMPKI / N, no hyphen): the
+// 7-letter single-word names get soft hyphens AND the long-name
+// smaller font, so they fit on one line and any forced break
+// lands on the soft hyphen with its glyph showing.
+assert(fizz.includes('pumpkin: "Pump\\u00ADkin"') &&
+       fizz.includes('coconut: "Coco\\u00ADnut"') &&
+       fizz.includes('vanilla: "Van\\u00ADilla"') &&
+       fizz.includes('!f.name.includes(" ") && f.name.length >= 7'),
+  'pumpkin break: soft hyphen in Pumpkin/Coconut/Vanilla, 7+ letter single words take the smaller name font');
 // The disc interior fills with the liquid color, not pink: a
 // partial pour is a rising liquid gradient over the neutral disc,
 // a finished slot is solid liquid color.
