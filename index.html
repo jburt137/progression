@@ -323,7 +323,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="onboarding-tile" hidden></div>
 
   <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Soda Alchemy game">
-    <div class="free-play-bar"><strong>Soda Alchemy</strong><span class="fp-balance" role="img" aria-label="Progress Coins: 0"><span class="fp-coin" aria-hidden="true"></span><span id="fp-balance-overlay" aria-hidden="true">0</span></span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener" aria-label="Open game in new tab"><span class="ms" aria-hidden="true">open_in_new</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span></button></div>
+    <div class="free-play-bar"><strong>Soda Alchemy</strong><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener" aria-label="Open game in new tab"><span class="ms" aria-hidden="true">open_in_new</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span></button></div>
     <p class="fp-frame-fallback" id="fp-frame-fallback" hidden>Game did not load here. <a href="free-play/fizz-academy/index.html" target="_blank" rel="noopener">Open the game in a new tab</a> to play.</p>
     <iframe id="free-play-frame" title="Soda Alchemy" allow="autoplay"></iframe>
   </div>
@@ -2739,7 +2739,7 @@ function fpDrainPendingWins(){
 function renderFreePlay(){
   if(typeof document==='undefined'||!document.getElementById)return;
   var bal=fpCoinsBalance(typeof prefs!=='undefined'?prefs:null).toLocaleString();
-  ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=bal;if(el.parentNode&&el.parentNode.setAttribute)el.parentNode.setAttribute('aria-label','Progress Coins: '+bal)}});
+  ['fp-balance'].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=bal;if(el.parentNode&&el.parentNode.setAttribute)el.parentNode.setAttribute('aria-label','Progress Coins: '+bal)}});
 }
 var freePlayLoadTimer=null;
 function freePlayEnsureFrame(ov){
