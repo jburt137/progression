@@ -80,6 +80,14 @@
   .icon-btn{border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; width:40px; height:40px; font-size:1rem; padding:0}
   .nav-btns .icon-btn{padding:0; display:inline-grid; place-items:center; flex:none}
   .home-icon svg{display:block; width:19px; height:19px}
+  /* Home is two-step: on the home/story screen the button leaves the
+     game for Progression home, so there it wears Progression's
+     red/green/blue ring and a blue icon instead of the plain in-game
+     border. The face gradient matches the nav button skin; only the
+     border area shows the conic RGB ring. */
+  #exitLevelBtn.home-exit{border-color:transparent; color:#8ec9ff;
+    background:linear-gradient(180deg,#15506e,#0c354e) padding-box,
+      conic-gradient(from 210deg, #e5484d 0 33%, #46a758 33% 66%, #3e8ef7 66% 100%) border-box}
   @media(max-width:560px){
     .nav-btns button{padding:6px 10px; font-size:.86rem}
     .nav-btns .icon-btn{width:36px; height:36px; padding:0}
@@ -2207,6 +2215,14 @@ function showView(name, opts) {
   if (hotkeysOpen) closeHotkeys();
   if (name !== "game") exitGame();
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
+  /* Home button is two-step: in a level it quits to this home
+     screen; on this screen it exits to Progression home, so here it
+     gets the red/green/blue exit ring and a label that says so. */
+  const homeBtn = $("#exitLevelBtn");
+  const homeExit = name === "home";
+  homeBtn.classList.toggle("home-exit", homeExit);
+  homeBtn.title = homeExit ? "Back to Progression" : "Home";
+  homeBtn.setAttribute("aria-label", homeExit ? "Back to Progression home" : "Home");
   $$("[data-nav]").forEach(b => {
     if (b.closest(".nav-btns")) b.setAttribute("aria-current", String(b.dataset.nav === "home"));
   });
@@ -2367,7 +2383,32 @@ function launchLevel(gameLevel, carry) {
   showView("game");
   initLevel1(selectedLevel, carry);
 }
-$("#exitLevelBtn").addEventListener("click", () => { stopGrandCelebration(); renderLevelCards(); showView("home"); sfx.pick(); });
+/* Home button, two steps. During a level (or the manga reader) it
+   quits to this game's home/story screen: showView("home") runs the
+   full exitGame teardown, so music, timers and input stop, and an
+   in-progress story is cancelled rather than left hanging. Pressed
+   on the home screen itself it leaves the game for Progression home:
+   framed, it posts fizz-academy-go-home and the host closes the
+   overlay the way its Close button does; standalone (its own tab)
+   it goes to the app root on this origin, which is Progression home
+   because the game lives under /free-play/ on those domains. */
+function goToProgressionHome() {
+  stopGrandCelebration();
+  if (story) { stopAllVoices(); story = null; }
+  exitGame();
+  sfx.pick();
+  if (window.self !== window.top) {
+    try { window.parent.postMessage({ type: "fizz-academy-go-home", game: "fizz-academy" }, window.location.origin); } catch (e) { /* the host decides */ }
+  } else {
+    window.location.href = "/";
+  }
+}
+$("#exitLevelBtn").addEventListener("click", () => {
+  if (!$("#view-home").classList.contains("hidden")) { goToProgressionHome(); return; }
+  stopGrandCelebration();
+  if (story) { stopAllVoices(); story = null; }
+  renderLevelCards(); showView("home"); sfx.pick();
+});
 function setMsg(html) { $("#gameMsg").innerHTML = html; }
 function setHud(html) { $("#gameHud").innerHTML = html; }
 function hudButtons(hintFn, restartFn) {
