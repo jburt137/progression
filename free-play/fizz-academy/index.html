@@ -446,7 +446,8 @@
     display:grid; place-items:center; border-radius:50%;
     border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
-  .stage-now-name{font-family:"Baloo 2"; font-weight:800; font-size:.82rem; color:#eaf7ff}
+  .stage-now-name{font-family:"Baloo 2"; font-weight:800; font-size:.82rem; color:#eaf7ff;
+    -webkit-text-stroke:.35px rgba(255,244,214,.8); paint-order:stroke fill}
   .stage-now.mystery{border-color:#a78bfa}
   .stage-now.mystery .stage-now-icon{border-color:#a78bfa; color:#e9e2ff; font-family:"Baloo 2"; font-weight:800}
   /* Easy mode: recipe slots pour on tap, so they wear a pointer */
@@ -775,9 +776,34 @@
      plus its letter still fit the circle with clear air before
      the disc edge - the segment ring is outset beyond the disc,
      so it can never touch the icon at any of these sizes. */
+  /* readability halo (Jared): a THIN OFF-WHITE outline hugs every
+     flavor glyph itself - a stack of 1px drop-shadows in a warm
+     off-white (never bright pure white), following the glyph's
+     own silhouette. It is NOT a badge and NOT a ring: no filled
+     background, no colored circle, the tap segment rim is still
+     the only ring on a slot. Dark glyphs (licorice is a plain
+     black circle) vanished on the dark slot disc, on the dark
+     liquid fills and inside the dark icon badges; the halo gives
+     every glyph a light edge on any field. .slot-icon carries it
+     directly (the span holds nothing but the glyph); on the
+     badge surfaces (shelf .ing-icon, the stage-now badge, the
+     hotkey panel) the glyph is wrapped in .flav-glyph so the
+     halo hugs the glyph, not the badge box. */
+  .slot-icon, .flav-glyph{filter:
+    drop-shadow(1px 0 0 rgba(255,244,214,.92)) drop-shadow(-1px 0 0 rgba(255,244,214,.92))
+    drop-shadow(0 1px 0 rgba(255,244,214,.92)) drop-shadow(0 -1px 0 rgba(255,244,214,.92))
+    drop-shadow(.7px .7px 0 rgba(255,244,214,.92)) drop-shadow(-.7px .7px 0 rgba(255,244,214,.92))
+    drop-shadow(.7px -.7px 0 rgba(255,244,214,.92)) drop-shadow(-.7px -.7px 0 rgba(255,244,214,.92))}
   .slot-icon{font-size:1.65rem; font-size:44cqw; line-height:1; width:74%; height:auto; aspect-ratio:1; flex:none;
     display:grid; place-items:center}
-  .slot-sub{font-size:.66rem; line-height:1.05; font-weight:800}
+  /* the slot's letter gets the same readability idea as a
+     hairline off-white stroke (the game's display type already
+     strokes its letters this way): it fattens the letterform's
+     edge so the letter reads on the darkest fills - a filled
+     licorice slot is near-black - and stays invisible against
+     light fills, where the letter is dark or shadowed already. */
+  .slot-sub{font-size:.66rem; line-height:1.05; font-weight:800;
+    -webkit-text-stroke:.4px rgba(255,244,214,.8); paint-order:stroke fill}
   .seq-slots.many .slot-icon{font-size:1.45rem; font-size:40cqw; width:70%; height:auto}
   .seq-slots.many .slot-sub{font-size:.6rem}
   .seq-slots.xmany .slot-icon{font-size:1.28rem; font-size:37cqw; width:68%; height:auto}
@@ -959,7 +985,16 @@
   }
   .ingredient .ing-name{min-width:0; overflow-wrap:break-word; hyphens:manual}
   .ingredient:active{transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
-  .ingredient .ing-name{font-size:.78rem; line-height:1.05}
+  /* dark flavors' letters (Jared: licorice is hard to read, the
+     letters too): the name and its hotkey tag already take the
+     light ink inkFor() picks for dark buttons; a hairline
+     off-white stroke - same treatment as .slot-sub - gives the
+     letterforms a light edge of their own on the near-black
+     buttons (licorice, root beer, cola), and is invisible under
+     the dark ink on light buttons. The hotkey tag inherits the
+     stroke from the name span it sits in. */
+  .ingredient .ing-name{font-size:.78rem; line-height:1.05;
+    -webkit-text-stroke:.35px rgba(255,244,214,.8); paint-order:stroke fill}
   .ingredient .ing-name.long-name{font-size:.68rem; line-height:1.02}
   .ingredient.used{opacity:.32; filter:grayscale(.6); box-shadow:none}
   .ingredient.pop{animation:ingPop .3s cubic-bezier(.16,1.8,.36,1)}
@@ -5151,7 +5186,7 @@ function updateStageNowBadge() {
   if (STAGE.badgeKey !== key) {
     STAGE.badgeKey = key;
     el.classList.toggle("mystery", hidden);
-    el.querySelector(".stage-now-icon").textContent = hidden ? "?" : iconFor(id);
+    el.querySelector(".stage-now-icon").innerHTML = "<span class=\"flav-glyph\">" + (hidden ? "?" : iconFor(id)) + "</span>";
     el.querySelector(".stage-now-name").textContent = hidden ? "Mystery mix" : flavorById(id).name;
   }
   if (!STAGE_NOW_V.v) STAGE_NOW_V.v = new THREE.Vector3();
@@ -5637,7 +5672,7 @@ function renderHotkeyList() {
     const key = hotkeyMap[a.id], listening = hotkeyListening === a.id;
     html += `<div class="hotkey-row">
       <span class="hotkey-dot" style="--dot:${a.color}" aria-hidden="true"></span>
-      ${a.icon ? `<span class="hotkey-icon" aria-hidden="true">${a.icon}</span>` : ""}
+      ${a.icon ? `<span class="hotkey-icon" aria-hidden="true"><span class="flav-glyph">${a.icon}</span></span>` : ""}
       <span class="hotkey-name">${a.label}</span>
       <button type="button" class="hotkey-key${listening ? " listening" : key ? "" : " unbound"}"
         data-hotkey="${a.id}"
@@ -6953,7 +6988,7 @@ function renderShelf() {
         data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
         title="${f.name}${f.tag ? " · " + f.tag + " flavor" : ""}${key ? " · key " + hotkeyLabel(key) : ""}"
         aria-label="${f.name}, ${tapPhrase(taps)}${key ? ", key " + hotkeyLabel(key) : ""}${f.tag ? ", " + f.tag.toLowerCase() + " flavor" : ""}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
-      <span class="ing-icon ${ring ? "ringed" : ""}"${ring ? ` style="--ring:${tapRing(ring.taps, ring.done)}"` : ""} aria-hidden="true">${iconFor(id)}</span><span class="ing-name ${f.name.length > 8 || (!f.name.includes(" ") && f.name.length >= 7) ? "long-name" : ""}">${NAME_HYPH[f.id] || f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
+      <span class="ing-icon ${ring ? "ringed" : ""}"${ring ? ` style="--ring:${tapRing(ring.taps, ring.done)}"` : ""} aria-hidden="true"><span class="flav-glyph">${iconFor(id)}</span></span><span class="ing-name ${f.name.length > 8 || (!f.name.includes(" ") && f.name.length >= 7) ? "long-name" : ""}">${NAME_HYPH[f.id] || f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
     </button>`;
   }).join("");
   $$("#ingredients [data-ing]").forEach(b =>
