@@ -1603,8 +1603,10 @@
      flavor grid, together in the .recipes-below card (which
      also carries the recipe-card class, so the name/sub styling
      and the mystery tint follow it): flavor grid first, then
-     that card, then the boosts. Down there the text WRAPS in
-     full - no one-line ellipsis on the name, the level line or
+     the Game Boosts tray, then that card below the boosts
+     (Jared: boosts above the recipe details and options).
+     Down there the text WRAPS in full - no one-line ellipsis
+     on the name, the level line or
      the song label; the compact squeeze rules and the Now
      Playing width cap are overridden for this card only, and
      the full text still sits on the title tooltips as well.
@@ -6091,6 +6093,10 @@ function initLevel1(gameLevel, carry) {
     </div>
     <div class="game-scroll">
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
+    <div class="boost-tray" role="group" aria-label="Game boosts: pay Progress Coins for special powers">
+      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with Progress Coins<span class="keys-note"> · keys 1 2 3 4</span></span></div>
+      <div class="boost-grid" id="boostGrid"></div>
+    </div>
     <div class="recipe-card recipes-below" id="recipesBelow">
       <div class="recipe-head">
         <div class="recipe-title">
@@ -6124,10 +6130,6 @@ function initLevel1(gameLevel, carry) {
         <p class="sort-note" id="sortNote"></p>
         <button type="button" class="sort-reset hidden" id="sortResetBtn">Reset to level default</button>
       </div>
-    </div>
-    <div class="boost-tray" role="group" aria-label="Game boosts: pay Progress Coins for special powers">
-      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with Progress Coins<span class="keys-note"> · keys 1 2 3 4</span></span></div>
-      <div class="boost-grid" id="boostGrid"></div>
     </div>
     <div class="special-list-wrap hidden" id="specialListWrap">
       <div class="special-list-head">Special recipes unlocked</div>
