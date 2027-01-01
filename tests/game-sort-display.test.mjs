@@ -3,10 +3,14 @@
 //   (row / column / diagonal) = 12 combos, remappable sort hotkey,
 //   chosen sort survives scramble levels.
 // - Easy-mode recipe slot display toggle: icon only / letter only / both.
-// - Recipe slot tap indicator: the slot circle fills up — an
-//   empty dark-pink circle (slotFillBg) whose own soda color rises
-//   from the bottom as taps land, resolving to solid light pink
-//   when the slot completes; mystery slots fill mystery purple.
+// - Recipe slot tap indicator: a segmented ring around the slot
+//   circle, one arc per required tap, on a single pink scale for
+//   every flavor (slightly darker pink waiting, bright pink
+//   poured); the disc interior fills with the slot's own liquid
+//   color as it pours and is fully liquid on completion; mystery
+//   slots wear the same pink segments and fill mystery purple
+//   inside. No glow around the slots, and the sort button in the
+//   recipe head is icon-only (current sort lives on its tooltip).
 // - Phone-width flavor names use the stepped-down font (.51/.48rem)
 //   so long names fit with the soft-hyphen wrapping.
 // - Big coin wins stream coin-by-coin into the bank, counting up with
@@ -163,57 +167,74 @@ assert(fizz.includes('const showIcon = easyMode && slotDisplay !== "letter"') &&
        fizz.includes('const showLetter = !easyMode || slotDisplay !== "icon"'),
   'updateSlots honors icon / letter / both, Hard stays letter only');
 
-// Slot circles fill up: one dark-pink track for every flavor, the
-// flavor's own soda color rising in exact tap proportion, and
-// solid light pink on completion. The complementary segment-ring
-// helpers are gone. Executed against the game's real code below.
-assert(fizz.includes('function slotFillBg(fillColor, done, taps)') &&
-       fizz.includes('const SLOT_TRACK = "#ad1457"') &&
-       fizz.includes('const SLOT_DONE = "#ffb6c1"') &&
+// Slot tap rings are segmented again: one arc per required tap
+// on a single pink scale for every flavor (darker pink waiting,
+// bright pink poured), painted by the ::before rim mask from the
+// --ring conic-gradient. The disc interior fills with the slot's
+// own liquid color; a completed slot is solid liquid, never pink.
+// The fill-circle and complementary-ring systems stay out.
+assert(fizz.includes('function tapRing(taps, done)') &&
+       fizz.includes('const SEG_WAIT = "#e0218a"') &&
+       fizz.includes('const SEG_POURED = "#ff4fa8"') &&
        fizz.includes('const SLOT_MYSTERY_FILL = "#7c3aed"') &&
-       fizz.includes('slotFillBg(f.color, taps, taps)') &&
-       fizz.includes('slotFillBg(f.color, l1.tapsDone, taps)') &&
-       fizz.includes('slotFillBg(f.color, 0, taps)') &&
-       fizz.includes('slotFillBg(SLOT_MYSTERY_FILL,') &&
+       fizz.includes('.seq-slot::before{') &&
+       fizz.includes('background:var(--ring,transparent);') &&
+       fizz.includes('--ring:${tapRing(taps, taps)}') &&
+       fizz.includes('--ring:${tapRing(taps, l1.tapsDone)}') &&
+       fizz.includes('--ring:${tapRing(taps, 0)}') &&
+       fizz.includes('const ring = tapRing(taps, i === l1.stepIdx ? l1.tapsDone : 0);') &&
+       !fizz.includes('function slotFillBg') &&
        !fizz.includes('function ringColorsFor') &&
-       !fizz.includes('function tapRing') &&
-       !fizz.includes('--ring:'),
-  'slot circles fill up: dark-pink track, soda-color fill, light-pink completion');
+       !fizz.includes('SLOT_TRACK') &&
+       !fizz.includes('SLOT_DONE'),
+  'slot rims: pink segmented tap rings (darker waiting, bright poured) via tapRing + rim mask');
+// No glow around the recipe slots: the active slot keeps only the
+// scale pulse, with no drop-shadow filter halo.
+assert(fizz.includes('.seq-slot.next{animation:slotPulse .7s ease-in-out infinite}') &&
+       !fizz.includes('drop-shadow(0 0 6px rgba(255,79,168,.85))'),
+  'no glow: active slot pulses by scale only, the pink drop-shadow is gone');
+// The disc interior fills with the liquid color, not pink: a
+// partial pour is a rising liquid gradient over the neutral disc,
+// a finished slot is solid liquid color.
+assert(fizz.includes('style="background:${f.color};--ring:${tapRing(taps, taps)};') &&
+       fizz.includes('background:linear-gradient(to top,${f.color} ${pct}%,var(--card2) ${pct}%)') &&
+       fizz.includes('background:linear-gradient(to top,${SLOT_MYSTERY_FILL} ${pct}%,#3a2f73 ${pct}%)'),
+  'slot interiors fill with the liquid color (mystery purple inside mystery slots)');
 {
-  // Run the game's own helper: every flavor's empty circle is the
-  // dark-pink track, a partial fill rises with the flavor's own
-  // color at the poured/needed proportion, and a finished slot is
-  // solid light pink. The mystery fill is the mystery purple.
-  const grabArr = name => {
-    const i = fizz.indexOf(name), j = fizz.indexOf('];', i);
-    return fizz.slice(i, j + 2).replace(name, 'globalThis.__arr =');
-  };
-  eval(grabArr('const FLAVORS ='));
-  const flavorsSrc = globalThis.__arr;
-  eval(grabArr('const ADDINS ='));
-  const allFlavors = flavorsSrc.concat(globalThis.__arr);
-  const fnStart = fizz.indexOf('const SLOT_TRACK');
+  // Run the game's own helper: the ring is a conic-gradient whose
+  // arcs are exactly the two pinks - SEG_POURED for poured taps,
+  // SEG_WAIT for the rest - whatever the tap count.
+  const fnStart = fizz.indexOf('const SEG_WAIT');
   const fnEnd = fizz.indexOf('/* readable name ink');
-  const { slotFillBg, SLOT_TRACK, SLOT_DONE, SLOT_MYSTERY_FILL } =
-    eval(fizz.slice(fnStart, fnEnd) + '; ({ slotFillBg, SLOT_TRACK, SLOT_DONE, SLOT_MYSTERY_FILL })');
-  assert(SLOT_TRACK === '#ad1457', 'slot track is the dark pink #ad1457');
-  assert(SLOT_DONE === '#ffb6c1', 'slot completion is the light pink #ffb6c1');
-  assert(SLOT_MYSTERY_FILL === '#7c3aed', 'mystery fill is the mystery purple #7c3aed');
-  for (const f of allFlavors) {
-    assert(slotFillBg(f.color, 0, 4) === SLOT_TRACK,
-      'empty slot circle for ' + f.id + ' is the dark-pink track');
-    assert(slotFillBg(f.color, 4, 4) === SLOT_DONE,
-      'completed slot circle for ' + f.id + ' is light pink');
-    assert(slotFillBg(f.color, 1, 4) ===
-      'linear-gradient(to top, ' + f.color + ' 25%, ' + SLOT_TRACK + ' 25%)',
-      'partial fill for ' + f.id + ' rises with the flavor color at the tap proportion');
+  const { tapRing, SEG_WAIT, SEG_POURED, SLOT_MYSTERY_FILL } =
+    eval(fizz.slice(fnStart, fnEnd) + '; ({ tapRing, SEG_WAIT, SEG_POURED, SLOT_MYSTERY_FILL })');
+  assert(SEG_WAIT === '#e0218a', 'waiting segments are the darker pink #e0218a');
+  assert(SEG_POURED === '#ff4fa8', 'poured segments are the bright pink #ff4fa8');
+  assert(SLOT_MYSTERY_FILL === '#7c3aed', 'mystery interior fill is the mystery purple #7c3aed');
+  const count = (s, sub) => s.split(sub).length - 1;
+  for (const taps of [1, 2, 3, 5, 7]) {
+    for (let done = 0; done <= taps; done++) {
+      const ring = tapRing(taps, done);
+      assert(ring.startsWith('conic-gradient(from -90deg,'),
+        'ring is a conic-gradient for ' + done + '/' + taps);
+      assert(count(ring, SEG_POURED) === done,
+        'ring has ' + done + ' bright segments at ' + done + '/' + taps);
+      assert(count(ring, SEG_WAIT) === taps - done,
+        'ring has ' + (taps - done) + ' darker segments at ' + done + '/' + taps);
+    }
   }
-  assert(slotFillBg(SLOT_MYSTERY_FILL, 1, 2) ===
-    'linear-gradient(to top, #7c3aed 50%, ' + SLOT_TRACK + ' 50%)',
-    'mystery slot fills with the mystery purple, never the hidden flavor');
+  assert(tapRing(4, 1).startsWith('conic-gradient(from -90deg,#ff4fa8 8deg 82deg,'),
+    'first arc of a 4-tap ring is the poured segment (16deg gaps)');
 }
-assert(fizz.includes('slotFillBg(SLOT_MYSTERY_FILL, i === l1.stepIdx ? l1.tapsDone : 0, taps)'),
-  'mystery slot circle fills mystery purple so the hidden flavor does not leak');
+// Sort button in the recipe head is icon-only: no sort-name words,
+// no visible hotkey tag; the current sort still names itself on
+// the button's tooltip and aria-label, and Q still cycles.
+assert(fizz.includes('aria-label="Sort flavors" title="Sort flavors">⇅</button>') &&
+       !fizz.includes('id="sortLabel"') &&
+       !fizz.includes('id="sortKeyTag"') &&
+       fizz.includes('btn.title = "Sort flavors: " + sortLabel()') &&
+       fizz.includes('btn.setAttribute("aria-label", "Sort flavors, currently " + sortLabel()'),
+  'sort button: icon-only in the recipe head, current sort on tooltip/aria-label');
 
 // Phone-width flavor names sit one size smaller so long names fit
 // with the soft-hyphen wrapping instead of breaking mid-letter.
@@ -482,6 +503,13 @@ assert(fizz.includes('.recipe-zone{display:flex; gap:8px; align-items:stretch; m
        fizz.includes('.ps-fill{position:absolute; left:0; top:0; bottom:0; width:20%;') &&
        fizz.includes('.ps-fill.hot{background:'),
   'pressure: .pressure-stage CSS (horizontal left-anchored ps-fill, hot state)');
+// The stage pressure pill runs about a quarter wider than the
+// first pass, on desktop and on small screens alike.
+assert(fizz.includes('width:min(412px, calc(100% - 220px)); min-width:190px;') &&
+       fizz.includes('width:min(275px, calc(100% - 140px)); min-width:150px;') &&
+       !fizz.includes('width:min(330px, calc(100% - 250px))') &&
+       !fizz.includes('width:min(220px, calc(100% - 178px))'),
+  'pressure: .pressure-stage widened ~25% (412px desktop cap, 275px small-screen cap)');
 assert(fizz.includes('.recipe-card{padding:5px 9px 4px}') &&
        fizz.includes('.recipe-card .recipe-name{font-size:clamp(.94rem,3.3vw,1.16rem); line-height:1.05;') &&
        fizz.includes('.seq-slot{max-width:32px}'),
@@ -594,7 +622,7 @@ assert(fizz.includes('<span class="mystery-clue">Clue: ${rec.clue}</span>` +') &
 // pressure column slims (single-row tag, short track minimum).
 assert(fizz.includes('.slot-icon{width:22px; height:22px; font-size:1.02rem}') &&
        fizz.includes('.seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}') &&
-       fizz.includes('.sort-btn{min-height:28px; padding:3px 9px; font-size:.8rem}') &&
+       fizz.includes('.sort-btn{width:28px; height:28px; min-height:28px; padding:0; font-size:.95rem}') &&
        fizz.includes('.restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}') &&
        fizz.includes('.ps-track{position:relative; flex:1 1 auto; height:15px; min-width:60px;') &&
        fizz.includes('.pressure-stage .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px; flex:none;'),
