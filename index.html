@@ -2700,11 +2700,17 @@ function fpAwardWinUi(d){
   if(!res)return null;
   if(typeof savePrefs==='function')savePrefs();
   if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
-  if(typeof renderProfileCard==='function')renderProfileCard();
-  renderFreePlay();
+  /* The balance sync to the game and the toast are the payout's
+     outward signals, so they run BEFORE the heavy profile render:
+     a fault in renderProfileCard/renderFreePlay must never leave
+     the game's Progress meter showing a stale balance after an
+     award that already landed and saved (the meter-stuck-at-0
+     report). Renders still run, just after the signals. */
   freePlaySyncProgressCoins();
   var toast=document.getElementById('fp-toast');
   if(toast)toast.textContent=(res.awarded>0?('+'+res.awarded+' FP! Balance: '+res.balance.toLocaleString()+(res.newTitles&&res.newTitles.length?' New title: '+res.newTitles.join(', ')+'!':'')+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString()))+(res.unlockedFizzman?' Finnegan Fizzman Davy unlocked! Dr. Cosmos Davy is now in the Coin Shop!':'');
+  if(typeof renderProfileCard==='function')renderProfileCard();
+  renderFreePlay();
   return res;
 }
 function fpSpendUi(d){
@@ -2713,11 +2719,14 @@ function fpSpendUi(d){
   if(!res)return null;
   if(typeof savePrefs==='function')savePrefs();
   if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
-  if(typeof renderProfileCard==='function')renderProfileCard();
-  renderFreePlay();
+  /* Same ordering as fpAwardWinUi: sync the new balance to the
+     game before the heavy renders, so a render fault cannot
+     leave the game's Progress meter stale after a spend. */
   freePlaySyncProgressCoins();
   var toast=document.getElementById('fp-toast');
   if(toast&&res.deducted>0)toast.textContent='-'+res.deducted+' FP! Balance: '+res.balance.toLocaleString();
+  if(typeof renderProfileCard==='function')renderProfileCard();
+  renderFreePlay();
   return res;
 }
 function fpDrainPendingSpends(){
