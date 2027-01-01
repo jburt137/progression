@@ -2187,7 +2187,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
          !html.includes('<p>Soda alchemy</p>') &&
          html.includes('Win a round: 40, 50, then 60, +5 per star. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.') && !html.includes('Win a level:') &&
          html.includes('fpBalanceHtml(p,\'fp-balance-head\')') &&
-         html.includes('.fp-coin{') && html.includes('#f8cd5f') && html.includes('#cd7f32') && html.includes('transparent 60%') && html.includes("-webkit-text-stroke:1px rgba(166,102,24,.6)") && html.includes("content:'P'") && html.includes('color:rgba(122,72,10,.38)') && html.includes('width:1.9em'),
+         html.includes('.fp-coin{') && html.includes('conic-gradient(from 210deg,#fff0b3') && html.includes('#96620f') && html.includes('0 3px 0 #8a5a12') && html.includes("content:'P'") && html.includes('color:#9c6410') && html.includes('width:1.9em'),
     'Free Play Games header gold bronze raised-star faint-P coin balance, Soda Alchemy title');
   assert(html.includes('<strong>Soda Alchemy</strong>') && !html.includes('btn-label') && html.includes('aria-label="Open game in new tab"'),
     'single overlay bar Soda Alchemy, icon-only open/close');
@@ -2319,13 +2319,13 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     assert.equal(merged.fpCoins, 340, 'sync merge keeps max balance, never lowers');
     assert(merged.fpEarned.length >= fp.fpEarned.length, 'sync merge unions earned log');
     assert.equal(h.fpCoinsBalance({fpCoins:-5}), 0, 'bad balance floors at zero');
-    assert(h.fpCoinsHtml({fpCoins:1234}).includes('fp-coin') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-label="FP coins: 1,234"') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-hidden="true">1,234<'), 'profile summary gold bronze raised-star faint-P coin FP balance');
+    assert(h.fpCoinsHtml({fpCoins:1234}).includes('fp-coin') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-label="Progress Coins: 1,234"') && h.fpCoinsHtml({fpCoins:1234}).includes('aria-hidden="true">1,234<'), 'profile summary gold bronze raised-star faint-P coin FP balance');
     {
       const gs = h.gamesScoresHtml({fpCoins: 80});
       const head = gs.slice(0, gs.indexOf('</summary>'));
       const card = gs.slice(gs.indexOf('free-play-card'), gs.indexOf('coin-shop'));
-      assert(head.includes('fp-coin') && head.includes('aria-label="FP coins: 80"') && head.includes('aria-hidden="true">80<'), 'Free Play Games header shows gold bronze raised-star faint-P coin balance');
-      assert(!card.includes('fp-coin') && !card.includes('FP coins:'), 'game card tile shows no coins');
+      assert(head.includes('fp-coin') && head.includes('aria-label="Progress Coins: 80"') && head.includes('aria-hidden="true">80<'), 'Free Play Games header shows gold bronze raised-star faint-P coin balance');
+      assert(!card.includes('fp-coin') && !card.includes('Progress Coins:'), 'game card tile shows no coins');
     }
     assert(html.includes('id="fp-balance-overlay" aria-hidden="true">0<') && html.slice(html.indexOf('free-play-bar'), html.indexOf('fp-balance-overlay')).includes('fp-coin'),
       'overlay bar gold bronze raised-star faint-P coin icon plus number only');
@@ -2381,7 +2381,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     ['paperStraw','bottleCap','bubbleWand','tinySoda','windupDavy','glowIce','goldenStraw','tinyUmbrella','discoIce','invisibleSoda','cosmosIou'].forEach(function(id){assert(html.includes("id==='"+id+"'"),'unique toy sound for '+id)});
     assert(html.includes('prefs.mascotSound===false'),'toy sounds respect sound setting');
     assert(html.includes('.shop-icon{')&&html.includes('border-radius:8px')&&html.includes('.shop-icon{flex:0 0 26px;width:26px;height:26px'),'shop icon smaller rounded square css');
-    assert(h.coinShopHtml({fpCoins:500}).includes('Coin Shop')&&h.coinShopHtml({fpCoins:500}).includes('Pressure Freeze'),'shop html');
+    assert(h.coinShopHtml({fpCoins:500}).includes('Progress Coin Shop')&&h.coinShopHtml({fpCoins:500}).includes('Pressure Freeze'),'shop html');
     const shopMd3=h.coinShopHtml({fpCoins:500});
     assert(shopMd3.includes('>storefront</span>')&&shopMd3.includes('>toys</span>')&&shopMd3.includes('>bolt</span>')&&shopMd3.includes('>badge</span>')&&shopMd3.includes('>workspace_premium</span>')&&shopMd3.includes('>checkroom</span>')&&(shopMd3.match(/>chevron_right<\/span>/g)||[]).length>=6,'coin shop headings use Material Symbols icons and chevrons');
     // Coin titles auto-unlock by lifetime coins (balance + spent).
@@ -2419,7 +2419,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const aw={fpCoins:90}; const ar=h.fpAwardCoins(aw,1,0,'2026-12-31'); assert(ar.newTitles.includes('Fizz Finder'),'award crossing tier reports new title');
   }
   assert(html.includes('prefs.fpCoins=0;prefs.fpEarned=[]') && html.includes('prefs.shopOwnedCostumes=[]') && html.includes('localStorage.removeItem(SHOP_BOOSTS_KEY)'), 'reset clears FP coins and shop');
-  assert(html.includes('Coin Shop') && html.includes('data-shop-buy') && html.includes('confirmDanger(\'Buy ') && html.includes('Not enough coins') && html.includes('progression-boosts') && html.includes('profile-title'), 'coin shop UI, confirm, boosts key, profile title');
+  assert(html.includes('Progress Coin Shop') && html.includes('data-shop-buy') && html.includes('confirmDanger(\'Buy ') && html.includes('Not enough coins') && html.includes('progression-boosts') && html.includes('profile-title'), 'coin shop UI, confirm, boosts key, profile title');
   assert(html.includes('mergeFpCoins(_localFp,d.prefs)'), 'private sync merges FP coins');
   assert(html.includes('progression-fp-pending-wins') && html.includes('fpDrainPendingWins') &&
          html.includes("ev.key===FP_PENDING_KEY"),
