@@ -1307,9 +1307,9 @@ assert(fizz.includes('function boostOfferable(b)') &&
 assert(fizz.includes('function refreshShelfOffers()') &&
        fizz.includes('function clearShelfOffer(btn)') &&
        fizz.includes('const shelfOfferSaved = new WeakMap()') &&
-       fizz.includes('function shelfOfferFor(pos)') &&
+       fizz.includes('function shelfOfferFor(pos, prevShownId)') &&
        fizz.includes('BOOSTS[(pos + k) % BOOSTS.length]'),
-  'boost offers: offers pin to spaces (position-rotated through the four boosts); clearing restores the exact flavor button from its snapshot');
+  'boost offers: offers pin to spaces (one assigned boost per space position); clearing restores the exact flavor button from its snapshot');
 assert(fizz.includes('if (b.dataset.offerBoost) {') &&
        fizz.includes('icon.classList.remove("ringed");'),
   'boost offers: an offered space never wears a shelf completion ring');
@@ -1322,6 +1322,61 @@ assert(fizz.includes('if (b.dataset.offerBoost) {') &&
   const ra = fizz.slice(fizz.indexOf('function reportAccomplishment('), fizz.indexOf('function levelComplete('));
   assert(ra.indexOf('sendFpWinMessage({') >= 0 && ra.indexOf('sendFpWinMessage({') < ra.indexOf('showProgressAward(amount)'),
     'accomplishment payout: the payout message is sent before the decorative bronze pop, so decoration can never eat the send');
+}
+
+// Offer variety (Jared): the first version rotated forward from a
+// space's position to the first payable boost, so when Bubble Vent
+// was the only affordable boost every empty space offered Vent.
+// Now each space has ONE assigned boost (position mod 4) and offers
+// exactly that boost when it is offerable - no substitution - and
+// the only forward step is the variety nudge away from repeating
+// the previous shown offer.
+{
+  const sof = fizz.slice(fizz.indexOf('function shelfOfferFor(pos, prevShownId)'),
+                         fizz.indexOf('function paintShelfOffer('));
+  assert(sof.includes('const assigned = BOOSTS[pos % BOOSTS.length];') &&
+         sof.includes('if (!boostOfferable(assigned)) return null;') &&
+         sof.includes('if (assigned.id !== prevShownId) return assigned;'),
+    'boost offers: a space offers its one assigned boost (position mod 4) and stays plain empty when that boost is not offerable - no substitution cascade');
+  assert(!sof.includes('for (let k = 0;'),
+    'boost offers: the old scan-from-zero cascade (first offerable boost wins) is gone from shelfOfferFor');
+  assert(sof.includes('for (let k = 1; k < BOOSTS.length; k++)') &&
+         sof.includes('if (b.id !== prevShownId && boostOfferable(b)) return b;'),
+    'boost offers: the only forward step is the variety nudge - next offerable boost that differs from the previous shown offer');
+  const rso = fizz.slice(fizz.indexOf('function refreshShelfOffers()'),
+                         fizz.indexOf('function renderShelf()'));
+  assert(rso.includes('let lastShownId = null;') &&
+         rso.includes('shelfOfferFor(pos, lastShownId)') &&
+         rso.includes('lastShownId = boost.id;'),
+    'boost offers: refresh threads the previous shown offer through the spaces so the nudge can keep shown offers varied');
+  // execution: run the real shelfOfferFor against stub boost sets
+  const loadOffer = (offerableIds) => {
+    const BOOSTS = [{ id: 'vent' }, { id: 'stun' }, { id: 'surge' }, { id: 'shield' }];
+    const boostOfferable = (b) => offerableIds.includes(b.id);
+    return eval(sof + '; shelfOfferFor');
+  };
+  // walk a shelf the way refreshShelfOffers does, threading prev
+  const walk = (offerFor, emptied) => {
+    const shown = [];
+    let prev = null;
+    for (let pos = 0; pos < emptied.length; pos++) {
+      if (!emptied[pos]) continue;
+      const b = offerFor(pos, prev);
+      if (b) { shown.push(b.id); prev = b.id; }
+    }
+    return shown;
+  };
+  const all = loadOffer(['vent', 'stun', 'surge', 'shield']);
+  assert(walk(all, [true, true, true, true]).join(',') === 'vent,stun,surge,shield',
+    'boost offers: with everything offerable, four emptied spaces show all four boosts, one each');
+  assert(walk(all, [true, false, false, false, true]).join(',') === 'vent,stun',
+    'boost offers: a fifth space assigned the same boost as the previous shown offer nudges forward to a different boost');
+  const ventOnly = loadOffer(['vent']);
+  assert(walk(ventOnly, [true, true, true, true]).join(',') === 'vent',
+    'boost offers: when only Bubble Vent is payable, only its assigned space offers it - the other spaces stay empty instead of all showing Vent');
+  const ventStun = loadOffer(['vent', 'stun']);
+  assert(walk(ventStun, [true, true, true, true]).join(',') === 'vent,stun',
+    'boost offers: unpayable assigned boosts (Surge, Shield) leave their spaces empty rather than falling back to a cheaper boost');
 }
 
 // Top-bar next song + energetic songs (Jared): the skip lives
