@@ -1312,15 +1312,17 @@
   .duel-overlay p{color:#cfeaf2}
   .win-card .big-stars{text-shadow:0 3px 0 var(--edge)}
 
-  /* ===== Progress Coins, rounded portraits, roomier numbers, richer bars ===== */
+  /* ===== Coins, rounded portraits, roomier numbers, richer bars ===== */
   .face-cut{border-radius:22px; overflow:visible; clip-path:none; bottom:96px; width:clamp(104px,20%,148px);
     box-shadow:0 10px 24px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.14)}
   .face-cut.finn,.face-cut.cosmos{clip-path:none}
   .face-cut img{border-radius:19px}
   .face-cut .face-name{border-radius:0 0 19px 19px; padding:16px 8px 7px}
-  /* One consistent cartoon Progress Coin everywhere (top bar, boosts, flying
-     coins, finale rain) — chunky and beveled, not realistic, and gold/
-     bronze all the way through with no black. The coin is built like
+  /* One consistent cartoon coin design everywhere — chunky and
+     beveled, not realistic, and gold/bronze all the way through
+     with no black for the Progress Coin (P); the Fizz Coin below
+     reuses the exact same design in pink with an F. It shows in the
+     top bar, boosts, flying coins and the finale rain. The coin is built like
      the stamped star coin: a thick rounded rim whose bevel catches
      light at the top-left and falls into bronze shade at the
      bottom-right, a groove ring, a flatter gold face inside it, the P
@@ -1370,6 +1372,57 @@
   .coin-fly{width:38px; height:38px; margin:-19px 0 0 -19px; font-size:1.2rem}
   .mini-coin{width:24px; height:24px; border-radius:50%; flex:none;
     display:inline-grid; place-items:center; font-size:.82rem; line-height:1}
+  /* Fizz Coin: the SAME cartoon coin as the Progress Coin above -
+     same rim bevel, groove ring, stamped face and gloss - recolored
+     pink with an F in the face (Jared: same design, just pinkish).
+     It is the game's own purse currency: level wins pay it into the
+     top-bar purse, and boosts cost it first. */
+  .coin-disc.fizz-coin,.coin-fly.fizz-coin,.mini-coin.fizz-coin{
+    color:#a1125e;
+    text-shadow:0 2px 0 rgba(255,224,242,.95), 0 -1px 0 rgba(122,10,74,.45);
+    background:conic-gradient(from 210deg,
+      #ffe3f4 0deg, #ffb1dc 55deg, #ff7fbe 120deg, #ef4ba2 180deg,
+      #c21877 225deg, #e83e9c 290deg, #ff9fd0 335deg, #ffe3f4 360deg);
+    border-color:#9c1159;
+    box-shadow:
+      inset 2px 3px 3px rgba(255,240,250,.8),
+      inset -2px -3px 3px rgba(122,10,74,.35),
+      0 2px 5px rgba(74,0,44,.3);
+  }
+  .coin-disc.fizz-coin::before,.coin-fly.fizz-coin::before,.mini-coin.fizz-coin::before{
+    background:radial-gradient(circle at 36% 28%,
+      #ffe9f7 0 30%, #ff9fd0 62%, #f0569f 100%);
+    box-shadow:
+      0 0 0 1.5px rgba(156,17,89,.55),
+      inset 0 2px 3px rgba(146,8,80,.35),
+      inset 0 -2px 2px rgba(255,240,250,.8);
+  }
+  /* the finale rain celebrates the purse, so its coins are Fizz too */
+  .grand-piece.coin-rain.fizz-coin{
+    color:#a1125e;
+    text-shadow:0 1px 0 rgba(255,230,246,.95);
+    background:radial-gradient(circle at 32% 26%, #ffe9f7 0 20%, #ff8ac6 46%, #ef4ba2 78%, #c21877 100%);
+    border-color:rgba(122,10,74,.65);
+    box-shadow:inset 0 0 0 2px rgba(255,233,247,.55), inset -2px -3px 5px rgba(122,10,74,.5), 0 3px 8px rgba(0,0,0,.4);
+  }
+  /* "Pay with Progress Coins" fallback toggle in the boost tray head */
+  .boost-pay-row{display:flex; justify-content:flex-end; margin:0 2px 6px}
+  .pay-toggle{display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+    font-weight:700; font-size:.78rem; color:var(--muted);
+    background:rgba(6,35,54,.35); border:2px solid rgba(6,35,54,.55);
+    border-radius:999px; padding:4px 12px 4px 8px}
+  .pay-toggle input{accent-color:#e0218a; width:17px; height:17px; margin:0; cursor:pointer}
+  .pay-toggle:has(input:checked){color:var(--ink); border-color:#e0218a}
+  /* pay-with-Progress-Coins confirm dialog (mirrors the hotkey overlay) */
+  .pay-confirm{position:fixed; inset:0; z-index:320; display:flex; padding:16px;
+    background:rgba(4,20,32,.72); backdrop-filter:blur(4px);
+    padding-bottom:max(16px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+  .pay-confirm-card{margin:auto; width:100%; max-width:420px; text-align:center;
+    background:var(--panel); border:3.5px solid var(--edge); border-radius:18px;
+    box-shadow:var(--bevel), var(--shadow); padding:18px;
+    animation:panelIn .3s cubic-bezier(.16,1.5,.36,1) both}
+  .pay-confirm-card p{font-weight:700; line-height:1.55; margin:0}
+  .pay-confirm-btns{display:flex; gap:10px; justify-content:center; margin-top:14px}
   .boost-tray{margin:12px auto 0}
   .boost-btn .boost-cost{display:inline-flex; align-items:center; gap:5px; padding:1px 9px 1px 3px}
   .battle-help{max-width:680px; margin:14px auto 0; line-height:1.55; font-size:.95rem}
@@ -1708,8 +1761,8 @@
 </style>
 <!-- Embedded-copy note (Progression sync): this game's own header
      stays visible when framed in the Progression overlay, directly
-     below the host's slim strip, so the real bar (pink play, coin
-     purse, music, two-stage Home) is fully usable in the overlay
+     below the host's slim strip, so the real bar (pink play, Fizz
+     Coin purse, music, two-stage Home) is fully usable in the overlay
      too. The FP round-win queue+postMessage hook lives in the game
      source (reportRoundWin); do not add a second copy here. -->
 </head>
@@ -1717,7 +1770,7 @@
 <header class="nav">
   <div class="nav-in">
     <div class="brand"><span class="orb" aria-hidden="true"></span><span class="brand-name">Soda Alchemy</span></div>
-    <span class="coin-counter" id="coinCounter" role="status" aria-label="Progress Coins: 100"><span class="coin-disc" aria-hidden="true" title="Progress Coin">P</span><span id="coinVal">100</span></span>
+    <span class="coin-counter" id="coinCounter" role="status" aria-label="Fizz Coins: 100"><span class="coin-disc fizz-coin" aria-hidden="true" title="Fizz Coin">F</span><span id="coinVal">100</span></span>
     <nav class="nav-btns" aria-label="Sections">
       <button type="button" class="play-icon" id="navPlayBtn" data-nav="home" aria-current="true" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
@@ -1749,7 +1802,7 @@
           <span class="chip"><b>9 levels</b> · calm start, meltdown finale</span>
           <span class="chip"><b>Easy taps</b> · many single taps, thick pours later</span>
           <span class="chip"><b>Manga story</b> · before &amp; after the game</span>
-          <span class="chip"><b>Game boosts</b> · spend Progress Coins on special powers</span>
+          <span class="chip"><b>Game boosts</b> · spend Fizz Coins on special powers</span>
           <span class="chip"><b>Easy / Hard</b> · Easy shows icons + hotkeys in the recipe</span>
         </div>
       </div>
@@ -1758,7 +1811,7 @@
     <section class="block" aria-labelledby="gameH">
       <div class="sec-head">
         <h2 id="gameH">Free Play Games</h2>
-        <p>Pick a level. Win to unlock the next one, earn Progress Coins, and work up to the meltdown.</p>
+        <p>Pick a level. Win to unlock the next one, earn Fizz Coins, and work up to the meltdown.</p>
       </div>
       <div class="levels" id="levelCards"></div>
       <div class="progress-line">
@@ -1859,6 +1912,16 @@
       <button type="button" class="btn small" id="hotkeyResetBtn">Reset defaults</button>
       <span class="spacer"></span>
       <button type="button" class="btn primary" id="hotkeyDoneBtn">Done</button>
+    </div>
+  </div>
+</div>
+<!-- ============ PAY WITH PROGRESS COINS CONFIRM ============ -->
+<div class="pay-confirm hidden" id="payConfirmOverlay">
+  <div class="pay-confirm-card" role="dialog" aria-modal="true" aria-labelledby="payConfirmText">
+    <p id="payConfirmText"></p>
+    <div class="pay-confirm-btns">
+      <button type="button" class="btn primary" id="payConfirmYes">Pay</button>
+      <button type="button" class="btn" id="payConfirmNo">Cancel</button>
     </div>
   </div>
 </div>
@@ -2394,8 +2457,8 @@ const LEVELS = [
     id: 1, ep: "Free Play", title: "Soda Alchemy", genre: "Recipe race vs Cosmos",
     thumb: "assets/manga-finnegan-arms-crossed.webp",
     thumbAlt: "Black-and-white manga art of teen Finnegan the Fizzman with his arms crossed, a soda bubble floating beside him and soda bottles erupting below",
-    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, plus surprise flavors on the ends of the shelf (black licorice, seasonal pumpkin, ginger ale and maple), ? mystery mixes, a scrambled shelf, thick multi-tap pours, and finally the 12-ingredient meltdown duel. Win a level to earn Progress Coins and unlock the next.",
-    objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>multi-tap</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn Progress Coins and unlock the next level!",
+    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, plus surprise flavors on the ends of the shelf (black licorice, seasonal pumpkin, ginger ale and maple), ? mystery mixes, a scrambled shelf, thick multi-tap pours, and finally the 12-ingredient meltdown duel. Win a level to earn Fizz Coins and unlock the next.",
+    objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>multi-tap</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn Fizz Coins and unlock the next level!",
     introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
@@ -2703,7 +2766,7 @@ function celebrate(container) {
   }
 }
 /* Grand finale for clearing ALL 9 levels: a full-viewport rain of
-   P coins and confetti in waves, plus coin chimes. Winning the final
+   Fizz Coins and confetti in waves, plus coin chimes. Winning the final
    level on Hard DOUBLES everything: twice the confetti, twice the
    coins, twice the waves, twice the champion coin bonus (see
    roundWon). Decorative only: pointer-events none, aria-hidden, and
@@ -2730,9 +2793,9 @@ function grandCelebration(hard) {
   const spawn = (isCoin) => {
     const el = document.createElement("span");
     const size = isCoin ? 30 + Math.random() * 26 : 8 + Math.random() * 11;
-    el.className = "grand-piece " + (isCoin ? "coin-rain" : "confetti");
+    el.className = "grand-piece " + (isCoin ? "coin-rain fizz-coin" : "confetti");
     if (isCoin) {
-      el.textContent = "P";
+      el.textContent = "F";
       el.style.fontSize = Math.round(size * 0.52) + "px";
       el.style.width = el.style.height = size + "px";
     } else {
@@ -2778,10 +2841,13 @@ function grandCelebration(hard) {
   }
   grandRainTimers.push(setTimeout(stopGrandCelebration, waves * 850 + 5600));
 }
-/* Coin purse shown in the top bar: you start the visit with a purse of
-   START_COINS, it carries across levels, and winning a level pays
-   ROUND_COINS[tier] + 5 per star, tiers being Levels 1-3, 4-6, 7-9
-   (the same amounts Progression awards as FP coins per round). */
+/* Fizz Coin purse shown in the top bar: you start the visit with a
+   purse of START_COINS Fizz Coins, it carries across levels, and
+   winning a level pays ROUND_COINS[tier] + 5 per star into it, tiers
+   being Levels 1-3, 4-6, 7-9. (Progression separately awards the
+   same amounts as Progress Coins per round win via reportRoundWin;
+   Fizz Coins are the in-game currency layered on this purse, and
+   boosts spend them first.) */
 const START_COINS = 100;
 const ROUND_COINS = [40, 50, 60];
 let purseCoins = START_COINS;
@@ -2797,7 +2863,7 @@ function levelTier(level) { return Math.floor((level - 1) / 3); }
 function setCoinDisplay(n) {
   const counter = $("#coinCounter"), val = $("#coinVal");
   if (val) val.textContent = n;
-  if (counter) counter.setAttribute("aria-label", "Progress Coins: " + n);
+  if (counter) counter.setAttribute("aria-label", "Fizz Coins: " + n);
 }
 function headerIsHidden() {
   const header = document.querySelector("header.nav");
@@ -2828,7 +2894,7 @@ function awardCoins(amount) {
   const ty = cRect ? cRect.top + cRect.height / 2 : 0;
   const plus = document.createElement("span");
   plus.className = "coin-plus";
-  plus.textContent = "+" + amount + " Progress Coins";
+  plus.textContent = "+" + amount + " Fizz Coins";
   plus.style.left = (cRect ? cRect.left + cRect.width / 2 : tx) + "px";
   plus.style.top = (cRect ? cRect.bottom + 8 : 34) + "px";
   if (amount >= 50) plus.style.animationDuration = "3.2s";
@@ -2853,8 +2919,8 @@ function awardCoins(amount) {
   const flight = 900;                     // ms each coin is airborne
   for (let i = 0; i < count; i++) {
     const coin = document.createElement("span");
-    coin.className = "coin-fly";
-    coin.textContent = "P";
+    coin.className = "coin-fly fizz-coin";
+    coin.textContent = "F";
     coin.setAttribute("aria-hidden", "true");
     coin.style.left = ox + "px";
     coin.style.top = oy + "px";
@@ -2924,7 +2990,7 @@ function levelComplete(levelId, stars, headline, detail, finale) {
     const hard = !!finale.hard;
     $("#winMount").innerHTML = `
     <div class="win-card grand${hard ? " hard" : ""}" id="winCard" role="status"
-         aria-label="${hard ? "Hard mode: " : ""}all 9 levels clear. Champion bonus ${finale.bonus} Progress Coins. Doctor Cosmos vows revenge in the next chapter.">
+         aria-label="${hard ? "Hard mode: " : ""}all 9 levels clear. Champion bonus ${finale.bonus} Fizz Coins. Doctor Cosmos vows revenge in the next chapter.">
       <div class="grand-banner">
         <span class="grand-kicker">${hard ? "★ Hard mode · all 9 levels clear · ×2 ★" : "★ All 9 levels clear ★"}</span>
         <h3>${headline}</h3>
@@ -2932,7 +2998,7 @@ function levelComplete(levelId, stars, headline, detail, finale) {
       </div>
       <div class="grand-body">
         <div class="grand-main">
-          <div class="grand-bonus"><span class="coin-disc" aria-hidden="true">P</span>+${finale.bonus} champion Progress Coins${hard ? ' <span class="grand-x2">(Hard ×2!)</span>' : ""}</div>
+          <div class="grand-bonus"><span class="coin-disc fizz-coin" aria-hidden="true">F</span>+${finale.bonus} champion Fizz Coins${hard ? ' <span class="grand-x2">(Hard ×2!)</span>' : ""}</div>
           <p>${detail}</p>
           <div class="cta-row">${buttons}
           </div>
@@ -4997,7 +5063,7 @@ function updateStageNowBadge() {
    Hard mode keeps the bottles look-only. */
 function onStagePointerDown(e) {
   if (difficultyMode !== "easy" || gamePaused) return;
-  if (!STAGE.ready || !l1 || !l1.recipe || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || sortMenuOpen) return;
+  if (!STAGE.ready || !l1 || !l1.recipe || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || payConfirmOpen || sortMenuOpen) return;
   const rect = STAGE.renderer.domElement.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
   if (!STAGE.raycaster) { STAGE.raycaster = new THREE.Raycaster(); STAGE.pointerV = new THREE.Vector2(); }
@@ -5286,11 +5352,16 @@ function renderSpecials() {
   wrap.classList.toggle("hidden", l1.specials.length === 0);
 }
 
-/* ----- game boosts: spend Progress Coins on special powers mid-brew -----
+/* ----- game boosts: spend Fizz Coins on special powers mid-brew -----
    Four one-tap powers in a tray below the flavor grid. Each costs
-   coins from the top-bar purse and then recharges, so they are a
-   rescue button, not a replacement for brewing. Fizz Shield is a
-   held charge instead: it stays up until it eats one wrong pick. */
+   Fizz Coins from the top-bar purse first and then recharges, so
+   they are a rescue button, not a replacement for brewing. When the
+   purse cannot cover a boost, Progress Coins are the backup, but
+   only the player's way: the tray's "Pay with Progress Coins"
+   toggle pays with them automatically, otherwise a confirm dialog
+   asks first. A purchase is charged to exactly one currency, never
+   both, and Fizz is never part-paid. Fizz Shield is a held charge
+   instead: it stays up until it eats one wrong pick. */
 /* Boost keys: B, S and G belong to Blue Raspberry, Strawberry and
    Grape, so Bubble Vent, Star Stun and Glove Surge take 1, 2, 3 in
    tray order; Fizz Shield takes 4 (F belongs to Ginger Ale). */
@@ -5334,6 +5405,12 @@ let hotkeyMap = hotkeyDefaults();
    only the short label; hotkeys still work and their tags stay on
    the ingredient, boost and face names. Kept for this visit. */
 let difficultyMode = "easy";
+/* "Pay with Progress Coins" toggle (boost tray): when ON, a boost
+   the Fizz Coin purse cannot cover is paid in Progress Coins
+   automatically; when OFF, a confirm dialog asks first. Kept for
+   this visit, like the mode pick above. */
+let payWithProgress = false;
+let payConfirmOpen = false, payConfirmPending = null, payConfirmOpenedAt = 0;
 /* Easy-mode recipe slots can show the ingredient icon only, its
    letter only (hotkey on desktop, short label on touch), or both.
    The default depends on the device: letter only on desktop /
@@ -5452,7 +5529,7 @@ function renderHotkeyList() {
    shelf button titles, face titles. */
 function applyHotkeyUi() {
   const note = $("#boostKeysNote");
-  if (note) note.innerHTML = 'pay with Progress Coins<span class="keys-note"> · keys ' +
+  if (note) note.innerHTML = 'Fizz Coins first · Progress Coins as backup<span class="keys-note"> · keys ' +
     BOOSTS.map(b => hotkeyLabelHtml(hotkeyMap["boost-" + b.id])).join(" ") + "</span>";
   if (l1 && !$("#view-game").classList.contains("hidden")) {
     renderBoosts();
@@ -5570,6 +5647,14 @@ $("#hotkeyResetBtn").addEventListener("click", () => {
 $("#hotkeyOverlay").addEventListener("click", e => {
   if (e.target === e.currentTarget) closeHotkeys();
 });
+$("#payConfirmYes").addEventListener("click", confirmPayWithProgress);
+$("#payConfirmNo").addEventListener("click", () => { closePayConfirm(); sfx.pick(); });
+$("#payConfirmOverlay").addEventListener("click", e => {
+  if (e.target === e.currentTarget) closePayConfirm();
+});
+$("#payConfirmOverlay").addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.preventDefault(); closePayConfirm(); }
+});
 function resetBoosts() {
   if (!l1) return;
   l1.boostReadyAt = {};
@@ -5581,10 +5666,10 @@ function renderBoosts() {
   if (!grid) return;
   grid.innerHTML = BOOSTS.map(b => `
     <button type="button" class="boost-btn ${b.id}" data-boost="${b.id}"
-        aria-label="${b.name}: ${b.effect}, costs ${b.cost} Progress Coins${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}">
+        aria-label="${b.name}: ${b.effect}, costs ${b.cost} Fizz Coins${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}">
       <span class="boost-name">${b.name}${hotkeyMap["boost-" + b.id] ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(hotkeyMap["boost-" + b.id])})</span>` : ""}</span>
       <span class="boost-effect">${b.effect}</span>
-      <span class="boost-cost"><span class="mini-coin" aria-hidden="true">P</span>${b.cost}</span>
+      <span class="boost-cost"><span class="mini-coin fizz-coin" aria-hidden="true">F</span>${b.cost}</span>
     </button>`).join("");
   $$("#boostGrid [data-boost]").forEach(btn =>
     btn.addEventListener("click", () => useBoost(btn.dataset.boost, btn)));
@@ -5614,7 +5699,7 @@ function updateBoosts() {
       if (costEl.dataset.state !== costState) {
         costEl.dataset.state = costState;
         costEl.innerHTML = shieldOn ? "ON" : remainMs > 0 ? remainS + "s"
-          : '<span class="mini-coin" aria-hidden="true">P</span>' + b.cost;
+          : '<span class="mini-coin fizz-coin" aria-hidden="true">F</span>' + b.cost;
       }
     }
     const effectEl = btn.querySelector(".boost-effect");
@@ -5623,14 +5708,21 @@ function updateBoosts() {
       ? "Fizz Shield is up: it will block your next wrong pick"
       : remainMs > 0
         ? `${b.name} recharging, ready in ${remainS} seconds`
-        : `${b.name}: ${b.effect}, costs ${b.cost} Progress Coins${l1.coins < b.cost ? ", not enough Progress Coins" : ""}${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}`);
+        : `${b.name}: ${b.effect}, costs ${b.cost} Fizz Coins${l1.coins < b.cost ? (payWithProgress ? ", Fizz Coins short, will pay with Progress Coins" : ", not enough Fizz Coins, tap to pay with Progress Coins") : ""}${hotkeyMap["boost-" + b.id] ? ", key " + hotkeyLabel(hotkeyMap["boost-" + b.id]) : ""}`);
   });
 }
-/* Report a boost purchase the same way round wins are reported, so
-   an embedding host (Progression Free Play) can deduct the FP coins:
-   queued same-origin for new-tab play and postMessage for overlay
-   play, deduped by id. Standalone play just spends the local purse. */
+/* Report a Progress Coin boost purchase the same way round wins
+   are reported, so an embedding host (Progression Free Play) can
+   deduct the Progress Coins: queued same-origin for new-tab play
+   and postMessage for overlay play, deduped by id on the host side.
+   This is the ONLY Progress Coin spend path in the game, and it is
+   used solely when the Fizz Coin purse cannot cover a boost (the
+   toggle or the confirm dialog chose Progress Coins). Returns true
+   when the spend reached at least one channel (the queue or the
+   parent frame), false when neither is available, so the caller can
+   grant nothing and say so. */
 function reportBoostSpend(boost) {
+  let sent = false;
   try {
     var spendMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10),
       type: "fizz-academy-spend", game: "fizz-academy",
@@ -5640,32 +5732,50 @@ function reportBoostSpend(boost) {
       if (!Array.isArray(q)) q = [];
       q.push(spendMsg);
       localStorage.setItem("progression-fp-pending-spends", JSON.stringify(q.slice(-20)));
+      sent = true;
     } catch (e) {}
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(spendMsg, window.location.origin);
+      sent = true;
     }
   } catch (e) { /* spend reporting is best-effort */ }
+  return sent;
 }
-function spendCoins(boost, btn) {
+/* Floating "-N <currency>" pop over the tapped boost button. */
+function coinSpendPop(btn, text, color) {
+  const r = btn ? btn.getBoundingClientRect() : null;
+  const minus = document.createElement("span");
+  minus.className = "coin-plus";
+  minus.textContent = text;
+  minus.style.color = color;
+  minus.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + "px";
+  minus.style.top = (r ? r.top - 6 : 40) + "px";
+  document.body.appendChild(minus);
+  setTimeout(() => minus.remove(), 1450);
+}
+/* Pay a boost from the Fizz Coin purse: local only, no parent spend
+   event. Callers guarantee the purse covers the full price, so Fizz
+   is never part-paid. */
+function spendFizzCoins(boost, btn) {
   l1.coins -= boost.cost;
   purseCoins = l1.coins;
   setCoinDisplay(l1.coins);
-  reportBoostSpend(boost);
   const counter = headerIsHidden() ? null : $("#coinCounter");
   if (counter) {
     counter.classList.remove("pop");
     void counter.offsetWidth;
     counter.classList.add("pop");
   }
-  const r = btn ? btn.getBoundingClientRect() : null;
-  const minus = document.createElement("span");
-  minus.className = "coin-plus";
-  minus.textContent = "−" + boost.cost + " Progress Coins";
-  minus.style.color = "#ff8ac2";
-  minus.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + "px";
-  minus.style.top = (r ? r.top - 6 : 40) + "px";
-  document.body.appendChild(minus);
-  setTimeout(() => minus.remove(), 1450);
+  coinSpendPop(btn, "−" + boost.cost + " Fizz Coins", "#ff8ac2");
+}
+/* Pay a boost with Progress Coins through the single spend hook.
+   The purse is untouched, so one purchase is never charged to both
+   currencies. Returns false when the spend could not be sent at
+   all; the caller then grants nothing. */
+function spendProgressCoins(boost, btn) {
+  if (!reportBoostSpend(boost)) return false;
+  coinSpendPop(btn, "−" + boost.cost + " Progress Coins", "#ffd970");
+  return true;
 }
 function boostDenied(btn, line) {
   sfx.flat();
@@ -5678,7 +5788,7 @@ function boostDenied(btn, line) {
   emote("finn", "shock", "…", "cool", line, "ah", 1500);
 }
 function useBoost(id, btn) {
-  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || !l1.recipe || hotkeysOpen) return;
+  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || !l1.recipe || hotkeysOpen || payConfirmOpen) return;
   const boost = BOOSTS.find(b => b.id === id);
   if (!boost) return;
   if (id === "shield" && l1.shield) return;
@@ -5690,11 +5800,65 @@ function useBoost(id, btn) {
     ]));
     return;
   }
-  if (l1.coins < boost.cost) {
-    boostDenied(btn, "Short on Progress Coins—need " + boost.cost + " for " + boost.name + ".");
+  /* Fizz Coins first: a covered boost is a local purse spend and
+     nothing is reported to the host. */
+  if (l1.coins >= boost.cost) {
+    spendFizzCoins(boost, btn);
+    applyBoost(boost, btn);
     return;
   }
-  spendCoins(boost, btn);
+  /* Short on Fizz Coins: Progress Coins are the backup, the
+     player's way. Toggle ON pays automatically; toggle OFF asks
+     in the confirm dialog first. */
+  if (payWithProgress) {
+    if (spendProgressCoins(boost, btn)) applyBoost(boost, btn);
+    else boostDenied(btn, "Progress Coins did not go through, so " + boost.name + " was not bought.");
+    return;
+  }
+  openPayConfirm(boost, btn);
+}
+/* ----- pay-with-Progress-Coins confirm dialog -----
+   Shown when the purse cannot cover a boost and the tray toggle is
+   OFF. The duel clock freezes while it is up (tickDuel checks
+   payConfirmOpen, like hotkeysOpen), and closing shifts the boost
+   recharge and banter timers by the time it was open. */
+function openPayConfirm(boost, btn) {
+  payConfirmOpen = true;
+  payConfirmPending = { boost: boost, btn: btn };
+  payConfirmOpenedAt = Date.now();
+  $("#payConfirmText").textContent = "Not enough Fizz Coins. Pay " + boost.cost +
+    " Progress Coins for " + boost.name + "?";
+  $("#payConfirmOverlay").classList.remove("hidden");
+  sfx.pick();
+  $("#payConfirmYes").focus();
+}
+function closePayConfirm() {
+  if (!payConfirmOpen) return;
+  payConfirmOpen = false;
+  payConfirmPending = null;
+  $("#payConfirmOverlay").classList.add("hidden");
+  if (l1 && payConfirmOpenedAt) {
+    const delta = Date.now() - payConfirmOpenedAt;
+    Object.keys(l1.boostReadyAt || {}).forEach(id => {
+      if (l1.boostReadyAt[id] > payConfirmOpenedAt) l1.boostReadyAt[id] += delta;
+    });
+    if (l1.banterAt > payConfirmOpenedAt) l1.banterAt += delta;
+  }
+  payConfirmOpenedAt = 0;
+}
+function confirmPayWithProgress() {
+  const pending = payConfirmPending;
+  const btn = pending ? pending.btn : null;
+  closePayConfirm();
+  if (!pending) return;
+  if (spendProgressCoins(pending.boost, btn)) applyBoost(pending.boost, btn);
+  else boostDenied(btn, "Progress Coins did not go through, so " + pending.boost.name + " was not bought.");
+  if (btn && document.contains(btn)) btn.focus();
+}
+/* Apply a paid boost: recharge timer plus its effect. Payment is
+   settled by the caller (exactly one currency) before this runs. */
+function applyBoost(boost, btn) {
+  const id = boost.id;
   if (boost.cooldown) l1.boostReadyAt[id] = Date.now() + boost.cooldown * 1000;
   if (id === "vent") {
     const wasHot = l1.pressure >= 75;
@@ -5897,7 +6061,7 @@ function tickDuel(dt, now) {
   const gameVisible = !$("#view-game").classList.contains("hidden");
   if (!gameVisible || currentLevel !== 1) { stopStage(); stopMusic(); return; }
   const r = levelCfg();
-  const active = !l1.roundDone && !l1.inputLock && !document.hidden && !hotkeysOpen;
+  const active = !l1.roundDone && !l1.inputLock && !document.hidden && !hotkeysOpen && !payConfirmOpen;
   if (active) {
     // a ? phase breathes a little slower so the clue can be read
     l1.pressure = Math.min(100, l1.pressure + r.rise * (l1.recipe && l1.recipe.mystery ? 0.65 : 1) * dt);
@@ -6093,8 +6257,9 @@ function initLevel1(gameLevel, carry) {
     </div>
     <div class="game-scroll">
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
-    <div class="boost-tray" role="group" aria-label="Game boosts: pay Progress Coins for special powers">
-      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with Progress Coins<span class="keys-note"> · keys 1 2 3 4</span></span></div>
+    <div class="boost-tray" role="group" aria-label="Game boosts: pay Fizz Coins first, Progress Coins as backup">
+      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">Fizz Coins first · Progress Coins as backup<span class="keys-note"> · keys 1 2 3 4</span></span></div>
+      <div class="boost-pay-row"><label class="pay-toggle" title="When your Fizz Coins cannot cover a boost, pay with Progress Coins instead of asking each time"><input type="checkbox" id="payProgressToggle"><span>Pay with Progress Coins</span></label></div>
       <div class="boost-grid" id="boostGrid"></div>
     </div>
     <div class="recipe-card recipes-below" id="recipesBelow">
@@ -6137,7 +6302,7 @@ function initLevel1(gameLevel, carry) {
     </div>
     <p class="battle-help"><b>${cfg.title}</b> · First to <b>${cfg.target} brews</b>.<br>
       Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew unless you sort it." : ""}<br>
-      Boosts below the flavors cost <b>Progress Coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}. Sort the shelf with the <b>⇅</b> button by the recipe below the flavors: color, reverse color, A–Z or Z–A, by row, column or diagonal.<span class="keyboard-help"><br>
+      Boosts below the flavors cost <b>Fizz Coins</b> first. Short on Fizz Coins, the toggle pays with Progress Coins instead. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}. Sort the shelf with the <b>⇅</b> button by the recipe below the flavors: color, reverse color, A–Z or Z–A, by row, column or diagonal.<span class="keyboard-help"><br>
       Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Q</b> cycles the flavor sort. <b>Easy</b> mode shows icons and keys in the recipe (icon, letter or both, below); <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> by the recipe to remap.</span></p>
     <div class="mode-bottom">
       <span class="mode-toggle" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
@@ -6189,6 +6354,13 @@ function initLevel1(gameLevel, carry) {
   $("#songNextBtn").addEventListener("click", () => { cycleSongPref(); sfx.pick(); });
   updateNowPlaying();
   renderBoosts();
+  /* the tray is rebuilt per level: re-apply the visit's toggle
+     choice and rebind it */
+  const payTgl = $("#payProgressToggle");
+  if (payTgl) {
+    payTgl.checked = payWithProgress;
+    payTgl.addEventListener("change", () => { payWithProgress = payTgl.checked; sfx.pick(); });
+  }
   startStage();
   startMusic(true);
   startGameLevel(gameLevel);
@@ -6720,7 +6892,7 @@ function updateSlots() {
   updateShelfRings();
 }
 function pickIngredient(id, btn) {
-  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || sortMenuOpen) return;
+  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || payConfirmOpen || sortMenuOpen) return;
   const expected = l1.recipe.seq[l1.stepIdx];
   if (id !== expected) { wrongPick(id, btn); return; }
   const needed = tapsFor(expected, l1.stepIdx);
@@ -7164,7 +7336,7 @@ function roundWon() {
     later(() => {
       showOverlay(`
         <h3>★ Level ${level} clear! ${"★".repeat(roundStars)}${"☆".repeat(3 - roundStars)}</h3>
-        <p>+${coinsEarned} Progress Coins · +${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
+        <p>+${coinsEarned} Fizz Coins · +${bonus} bonus · Score ${l1.score} · Best combo ${l1.bestCombo}
         ${l1.specials.length ? "<br>Specials: " + l1.specials.join(" · ") : ""}<br>
         <b>Level ${next.level} · ${next.name}</b> unlocked: ${next.recipeLens[0]}–${next.recipeLens[next.recipeLens.length - 1]} ingredients, ${next.pressureLabel.toLowerCase()} pressure.</p>
         <button type="button" class="btn primary" id="nextLevelBtn">Level ${next.level}: ${next.name} → <span class="hotkey-tag" aria-hidden="true">(Enter)</span></button><br>
@@ -7188,7 +7360,7 @@ function roundWon() {
   } else {
     later(() => {
       $("#gameMsg").classList.remove("hidden");
-      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> +${coinsEarned} level Progress Coins + <b>${championBonus} champion Progress Coins</b>${hardFinale ? " (Hard ×2!)" : ""} (purse <b>${l1.coins}</b>) · Final score <b>${l1.score}</b> · ` +
+      setMsg(`🎉 <b>The Meltdown Duel is yours and the core is cooling!</b> +${coinsEarned} level Fizz Coins + <b>${championBonus} champion Fizz Coins</b>${hardFinale ? " (Hard ×2!)" : ""} (purse <b>${l1.coins}</b>) · Final score <b>${l1.score}</b> · ` +
         `best combo <b>${l1.bestCombo}</b> · ${l1.perfectBrews} perfect brews` +
         (l1.specials.length ? ` · specials: <b>${l1.specials.join(", ")}</b>` : "") +
         (l1.meltdowns ? ` · survived ${l1.meltdowns} meltdown${l1.meltdowns === 1 ? "" : "s"}` : " · zero meltdowns") + ".");
