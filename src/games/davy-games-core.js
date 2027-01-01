@@ -205,8 +205,107 @@ var DAVY_BATTLE_SPECIES=[
     'Wiggles its frills when a song slaps',
     'Zero stress, maximum sea-arena vibes',
     'Befriends every rival after the match',
-    'Cheering loudest even when losing']}
+    'Cheering loudest even when losing']},
+  /* 16 Exotic sea creatures (assets/battle/battle-creatures-exotic.webp, cells 100..115) */
+  {id:'anglerfish',name:'Lantern Angler',bio:'Lights up dark backlogs with its glowing lure',bios:[
+    'Lights up dark backlogs with its glowing lure',
+    'Reads late-night chapters by forehead bulb',
+    'Grins brightly before every plot twist',
+    'Guides lost travelers to the next episode',
+    'Never needs a flashlight in the deep']},
+  {id:'dumbo',name:'Dumbo Octopus',bio:'Flaps its floppy ear-fins to cheer on Davy',bios:[
+    'Flaps its floppy ear-fins to cheer on Davy',
+    'Bounces like a pastel dumpling in the current',
+    'Claps with all eight tiny arms at once',
+    'Floats calmly through huge watchlists',
+    'Too adorable to ever hold a grudge']},
+  {id:'vampiresquid',name:'Vampire Squid',bio:'Sweeps its velvet cape dramatically after every clash',bios:[
+    'Sweeps its velvet cape dramatically after every clash',
+    'Binge-watches midnight mysteries exclusively',
+    'Glows teal along the hem during finales',
+    'Gives theatrical five-star monologues',
+    'Loves gothic soundtracks and rainy nights']},
+  {id:'seaangel',name:'Sea Angel',bio:'Flutters through the arena with a glowing heart',bios:[
+    'Flutters through the arena with a glowing heart',
+    'Blesses every checklist with good vibes',
+    'Drifts on icy currents between genres',
+    'Hums crystalline melodies in the stands',
+    'Always roots for a wholesome ending']},
+  {id:'seadragon',name:'Leafy Sea Dragon',bio:'Blends into the kelp until the finale drops',bios:[
+    'Blends into the kelp until the finale drops',
+    'Glides with royal botanical elegance',
+    'Collects fantasy trilogies leaf by leaf',
+    'Sways to the rhythm of the battle music',
+    'Hides secret snacks in its leafy frills']},
+  {id:'mantisshrimp',name:'Mantis Boxer',bio:'Throws rainbow uppercuts at unfinished lists',bios:[
+    'Throws rainbow uppercuts at unfinished lists',
+    'Sees sixteen colors of spoiler warnings',
+    'Shadow-boxes between every single round',
+    'Knocks out ten-hour games in one sitting',
+    'Vibrates with pure championship hype']},
+  {id:'bluedragon',name:'Blue Glaucus',bio:'Electric sea dragon surfing the top waves',bios:[
+    'Electric sea dragon surfing the top waves',
+    'Sparks with neon energy on every win',
+    'Darts through playlists at lightning speed',
+    'Striped like cobalt lightning in the mist',
+    'Never misses a hype anime opening']},
+  {id:'leafsheep',name:'Leaf Sheep',bio:'Tiny sea bunny powered by pure sunshine',bios:[
+    'Tiny sea bunny powered by pure sunshine',
+    'Photosynthesizes while listening to albums',
+    'Wiggles its rosy cheeks when Davy scores',
+    'Coziest competitor in the entire ocean',
+    'Takes peaceful naps on soft coral beds']},
+  {id:'nautilus',name:'Nautilus',bio:'Peeks shyly from a golden spiral shell',bios:[
+    'Peeks shyly from a golden spiral shell',
+    'Organizes every saga in Fibonacci order',
+    'Has been tracking classics for 500 million years',
+    'Carries a tiny bookmark in each tentacle',
+    'Politely knocks before challenging Davy']},
+  {id:'ribboneel',name:'Ribbon Eel',bio:'Loops across the reef like a neon streamer',bios:[
+    'Loops across the reef like a neon streamer',
+    'Turns every victory into a ribbon dance',
+    'Weaves effortlessly through long series',
+    'Shows up wearing electric blue and gold',
+    'Keeps the arena crowd hyping nonstop']},
+  {id:'hammerhead',name:'Hammerhead',bio:'Spots great recommendations from both sides at once',bios:[
+    'Spots great recommendations from both sides at once',
+    'Wears a lucky red sweatband for focus',
+    'Nails every trivia question on the first try',
+    'Leads warm-up stretches before the duel',
+    'Wide-eyed enthusiast for action movies']},
+  {id:'hermitcrab',name:'Chest Hermit',bio:'Guards a tiny pirate chest full of gold coins',bios:[
+    'Guards a tiny pirate chest full of gold coins',
+    'Upgrades its shell every time a list hits 100%',
+    'Clacks its claws when treasure drops',
+    'Knows where all the hidden gem albums live',
+    'Refuses to share its shiny coin hoard']},
+  {id:'horseshoe',name:'Horseshoe Crab',bio:'Armored reef knight with a heart of bronze',bios:[
+    'Armored reef knight with a heart of bronze',
+    'Tanky defender of retro classics',
+    'Polishes its dome helmet before every match',
+    'Steady as a tide clock since the Jurassic',
+    'Salutes Davy with a tiny tail wiggle']},
+  {id:'lionfish',name:'Lionfish',bio:'Struts into the spotlight with a feathery mane',bios:[
+    'Struts into the spotlight with a feathery mane',
+    'Dramatic entrance specialist of the reef',
+    'Rates soundtracks strictly by flair',
+    'Fans out its stripes when the beat drops',
+    'Demands front-row seats to every duel']},
+  {id:'sunfish',name:'Mola Sunfish',bio:'Floats sideways in perpetual o_o amazement',bios:[
+    'Floats sideways in perpetual o_o amazement',
+    'Sunbathes at the surface between episodes',
+    'Surprised by every twist even on rewatch',
+    'Biggest pancake in the whole sea arena',
+    'Zero thoughts, maximum chill vibes']},
+  {id:'walrus',name:'Sailor Walrus',bio:'Sea-grandpa with tales of every classic saga',bios:[
+    'Sea-grandpa with tales of every classic saga',
+    'Tips his sailor cap after a good match',
+    'Brews warm kelp tea for the whole crew',
+    'Counts completions on his shiny tusks',
+    'Always has a wholesome story ready']}
 ];
+var DAVY_BATTLE_CLASSIC_CELLS=100;
+var DAVY_BATTLE_TOTAL_CELLS=DAVY_BATTLE_CLASSIC_CELLS+(DAVY_BATTLE_SPECIES.length-20);
 var DAVY_BATTLE_TITLES=[
   ['Sunny','Captain','Breezy','Tidal','Lucky'],
   ['Neon','Fizzy','Turbo','Coral','Zesty'],
@@ -215,32 +314,46 @@ var DAVY_BATTLE_TITLES=[
   ['Admiral','Cosmic','Noodle','Royal','Pixel']
 ];
 function davyBattleCellFor(speciesIdx,variant){
-  var s=((speciesIdx%20)+20)%20,v=((variant%5)+5)%5;
+  var total=DAVY_BATTLE_SPECIES.length;
+  var s=((speciesIdx%total)+total)%total;
+  if(s>=20)return 100+(s-20);
+  var v=((variant%5)+5)%5;
   return v*20+(((s-v*3)%20+20)%20);
 }
 function davyBattlePickCells(count,rand){
   var r=typeof rand==='function'?rand:Math.random;
-  var sp=[];for(var i=0;i<20;i++)sp.push(i);
+  var total=DAVY_BATTLE_SPECIES.length;
+  var sp=[];for(var i=0;i<total;i++)sp.push(i);
   for(var i2=sp.length-1;i2>0;i2--){
     var j=Math.floor(r()*(i2+1)),tmp=sp[i2];sp[i2]=sp[j];sp[j]=tmp;
   }
   var out=[];
   for(var k=0;k<count;k++){
-    out.push(davyBattleCellFor(sp[k%20],Math.floor(r()*5)));
+    out.push(davyBattleCellFor(sp[k%total],Math.floor(r()*5)));
   }
   return out;
 }
 function davyBattleCharacter(item,cellIdx,rand){
   var r=typeof rand==='function'?rand:Math.random;
-  var cell=typeof cellIdx==='number'&&cellIdx>=0?Math.floor(cellIdx)%100:Math.floor(r()*100);
+  var cell=typeof cellIdx==='number'&&cellIdx>=0?Math.floor(cellIdx)%DAVY_BATTLE_TOTAL_CELLS:Math.floor(r()*DAVY_BATTLE_TOTAL_CELLS);
+  var w=item&&Number(item.weight)||10;
+  var stars=w>=20?3:(w>=14?2:1);
+  if(cell>=100){
+    var exIdx=cell-100;
+    var exSp=DAVY_BATTLE_SPECIES[20+exIdx]||DAVY_BATTLE_SPECIES[20];
+    var exVar=Math.floor(r()*5);
+    var exPrefix=DAVY_BATTLE_TITLES[exVar][(20+exIdx)%5];
+    var exBio=(exSp.bios&&exSp.bios[exVar%exSp.bios.length])||exSp.bio;
+    return {id:exSp.id+'-'+cell,species:exSp.id,variant:exVar,sheet:'exotic',
+      name:exPrefix+' '+exSp.name,bio:exBio,stars:stars,
+      cell:cell,col:exIdx%4,row:Math.floor(exIdx/4)};
+  }
   var variant=Math.floor(cell/20);
   var speciesIdx=(cell+variant*3)%20;
   var base=DAVY_BATTLE_SPECIES[speciesIdx];
   var prefix=DAVY_BATTLE_TITLES[variant][speciesIdx%5];
   var bio=(base.bios&&base.bios[variant%base.bios.length])||base.bio;
-  var w=item&&Number(item.weight)||10;
-  var stars=w>=20?3:(w>=14?2:1);
-  return {id:base.id+'-'+cell,species:base.id,variant:variant,
+  return {id:base.id+'-'+cell,species:base.id,variant:variant,sheet:'classic',
     name:prefix+' '+base.name,bio:bio,stars:stars,
     cell:cell,col:cell%10,row:Math.floor(cell/10)};
 }
@@ -543,7 +656,7 @@ function normalizeBattleTeam(raw){
     out[sp.id]={count:count,
       firstWonAt:typeof e.firstWonAt==='string'?e.firstWonAt:'',
       lastWonAt:typeof e.lastWonAt==='string'?e.lastWonAt:'',
-      cell:Math.max(0,Math.min(99,Math.floor(Number(e.cell)||0)))};
+      cell:Math.max(0,Math.min(DAVY_BATTLE_TOTAL_CELLS-1,Math.floor(Number(e.cell)||0)))};
   });
   return out;
 }
@@ -565,6 +678,7 @@ function mergeBattleTeam(a,b){
 }
 function battleTeamCollectedCount(team){return Object.keys(normalizeBattleTeam(team)).length}
 function battleTeamSpeciesCell(speciesIdx){
+  if(speciesIdx>=20)return 100+(speciesIdx-20);
   for(var cell=0;cell<100;cell++){
     if((cell+Math.floor(cell/20)*3)%20===speciesIdx)return cell;
   }
@@ -609,7 +723,7 @@ function absorbPendingBattleTeam(){
     team[sp.id]={count:(prev?prev.count:0)+add,
       firstWonAt:[prev&&prev.firstWonAt,e.firstWonAt].filter(function(x){return typeof x==='string'&&x}).sort()[0]||'',
       lastWonAt:[prev&&prev.lastWonAt,e.lastWonAt].filter(function(x){return typeof x==='string'&&x}).sort().slice(-1)[0]||'',
-      cell:Math.max(0,Math.min(99,Math.floor(Number(e.cell)||0)))};
+      cell:Math.max(0,Math.min(DAVY_BATTLE_TOTAL_CELLS-1,Math.floor(Number(e.cell)||0)))};
     changed=true;
   });
   try{localStorage.removeItem(DAVY_BATTLE_TEAM_PENDING_KEY)}catch(e){}
@@ -626,6 +740,14 @@ function battleTeamDateLabel(iso){
   try{return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}
   catch(e){return String(iso).slice(0,10)}
 }
+function davyBattleCellObj(cell,name){
+  var c=Math.max(0,Math.min(DAVY_BATTLE_TOTAL_CELLS-1,Math.floor(Number(cell)||0)));
+  if(c>=100){
+    var ex=c-100;
+    return {cell:c,sheet:'exotic',col:ex%4,row:Math.floor(ex/4),name:name};
+  }
+  return {cell:c,sheet:'classic',col:c%10,row:Math.floor(c/10),name:name};
+}
 function battleTeamAwardHtml(awards){
   if(!awards||!awards.length)return '';
   var anyNew=awards.some(function(a){return a.isNew});
@@ -633,7 +755,7 @@ function battleTeamAwardHtml(awards){
     :(awards.length>1?'Teammates leveled up!':'Teammate leveled up!');
   return '<section class="davy-team-award" aria-label="'+esc(title)+'"><h5>'+esc(title)+'</h5>'
     +'<div class="davy-team-award-row">'+awards.map(function(a){
-      var ch={cell:a.cell,col:a.cell%10,row:Math.floor(a.cell/10),name:a.name};
+      var ch=davyBattleCellObj(a.cell,a.name);
       return '<div class="davy-team-award-item">'+davyBattleSpriteHtml(ch,'davy-team-award-sprite',a.name)
         +'<strong>'+esc(a.name)+'</strong><span class="muted">'
         +(a.isNew?'Joined the Battle Team!':'Teammate leveled up!')
@@ -648,7 +770,7 @@ function battleTeamHtml(team){
   var cards=DAVY_BATTLE_SPECIES.map(function(sp,i){
     var e=norm[sp.id];
     if(e){
-      var ch={cell:e.cell,col:e.cell%10,row:Math.floor(e.cell/10),name:sp.name};
+      var ch=davyBattleCellObj(e.cell,sp.name);
       var first=battleTeamDateLabel(e.firstWonAt);
       return '<article class="davy-team-card collected" aria-label="'+esc(sp.name)+', Battle Team teammate, Level '+e.count+'">'
         +davyBattleSpriteHtml(ch,'davy-team-sprite',sp.name)
@@ -657,7 +779,7 @@ function battleTeamHtml(team){
         +(first?'<br>First won '+esc(first):'')+'<br>'+esc(sp.bio)+'</div></article>';
     }
     var cell=battleTeamSpeciesCell(i);
-    var locked={cell:cell,col:cell%10,row:Math.floor(cell/10),name:'Unknown teammate'};
+    var locked=davyBattleCellObj(cell,'Unknown teammate');
     return '<article class="davy-team-card locked" aria-label="Unknown Battle Team teammate, not recruited yet">'
       +'<span class="davy-team-q" aria-hidden="true">?</span>'
       +davyBattleSpriteHtml(locked,'davy-team-sprite','Unknown teammate')
@@ -674,8 +796,12 @@ function battleTeamHtml(team){
 
 function davyBattleSpriteHtml(ch,cls,title){
   if(!ch)return '';
-  var x=((ch.col||0)*100/9).toFixed(4)+'%',y=((ch.row||0)*100/9).toFixed(4)+'%';
-  return '<span class="davy-battle-sprite '+(cls||'davy-battle-foe-sprite')+'" style="background-position:'+x+' '+y+'"'
+  var isExotic=ch.sheet==='exotic'||(typeof ch.cell==='number'&&ch.cell>=100);
+  var col=isExotic?(typeof ch.col==='number'?ch.col:(ch.cell-100)%4):(ch.col||0);
+  var row=isExotic?(typeof ch.row==='number'?ch.row:Math.floor((ch.cell-100)/4)):(ch.row||0);
+  var div=isExotic?3:9;
+  var x=(col*100/div).toFixed(4)+'%',y=(row*100/div).toFixed(4)+'%';
+  return '<span class="davy-battle-sprite'+(isExotic?' exotic':'')+' '+(cls||'davy-battle-foe-sprite')+'" style="background-position:'+x+' '+y+'"'
     +(title?' title="'+esc(title)+'"':'')+' aria-hidden="true"></span>';
 }
 function davyBattleSpectatorsHtml(specs){

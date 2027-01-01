@@ -55,7 +55,7 @@ function davyBattleOpen(weakest){
   el.hidden=false;
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.add('davy-battle-open');
-  var previewSpecs=[2,3,4,7,17,19].map(function(cell){return davyBattleCharacter(null,cell)});
+  var previewSpecs=[100,105,107,111,114,115].map(function(cell){return davyBattleCharacter(null,cell)});
   davyBattleState={phase:'setup',timeFilter:'any',weakest:weakest||'',pool:[],spectators:previewSpecs,
     idx:0,clash:'',statusText:'',stacks:{yes:[],maybe:[],no:[]},timer:null,outcome:null,musicMuted:false};
   renderDavyBattle();
@@ -127,7 +127,7 @@ function renderDavyBattle(){
   var el=davyBattleEl(),st=davyBattleState;if(!el||!st)return;
   var davyName=davyImgLabel();
   if(st.phase==='setup'){
-    var previewChar=davyBattleCharacter({weight:16},9);
+    var previewChar=davyBattleCharacter({weight:16},105);
     el.innerHTML='<div class="davy-battle" role="dialog" aria-modal="true" aria-label="Davy Battle">'
       +davyBattleTopHtml('Davy Battle \u2014 Sea Arena','')
       +'<div class="davy-battle-stage">'

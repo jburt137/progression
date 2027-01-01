@@ -829,15 +829,20 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     assert.equal(merged.clownfish.firstWonAt,'2026-12-29T00:00:00.000Z','sync merge keeps earliest first win');
     assert.equal(h.battleTeamCollectedCount(merged),2,'sync merge unions species');
     const teamHtml=h.battleTeamHtml(win2.team);
-    assert(teamHtml.includes('Battle Team 2/20') && teamHtml.includes('Level 2') &&
+    assert(teamHtml.includes('Battle Team 2/36') && teamHtml.includes('Level 2') &&
       teamHtml.includes('won x2') && teamHtml.includes('First won') &&
       teamHtml.includes('davy-team-card collected') && teamHtml.includes('davy-team-card locked') &&
+      teamHtml.includes('davy-battle-sprite exotic') &&
       teamHtml.includes('???') && teamHtml.includes('Not recruited yet'),
-      'collection renders collected cards, locked silhouettes, and 2/20 progress');
+      'collection renders collected cards, locked silhouettes, exotic sprites, and 2/36 progress');
     const emptyHtml=h.battleTeamHtml({});
-    assert(emptyHtml.includes('Battle Team 0/20') && emptyHtml.includes('No teammates yet') &&
+    assert(emptyHtml.includes('Battle Team 0/36') && emptyHtml.includes('No teammates yet') &&
       emptyHtml.includes('Win a Davy Battle'),
       'empty collection explains how to recruit');
+    const exChar=h.davyBattleCharacter({weight:20},105);
+    assert(exChar.species==='mantisshrimp' && exChar.sheet==='exotic' &&
+      h.davyBattleSpriteHtml(exChar).includes('davy-battle-sprite exotic'),
+      'exotic sea creatures (cells 100..115) resolve and render with exotic sheet');
     assert(h.battleTeamAwardHtml(win1.awards).includes('New teammates won!'),'victory banner lists new teammates');
     assert(h.battleTeamAwardHtml(win2.awards).includes('Teammates leveled up!'),'duplicate victory banner says leveled up');
     assert(html.includes('data-battle-team-open') && html.includes('Battle Team ('),
@@ -916,7 +921,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       '7 playable items: all games hidden, plain unlock line, no teaser');
     gc=gamesCard(8);
     assert(gc.includes('data-davy-battle-open') && gc.includes('davy-battle-3d.html') &&
-      gc.includes('data-battle-team-open') && gc.includes('Battle Team (0/20)') &&
+      gc.includes('data-battle-team-open') && gc.includes('Battle Team (0/36)') &&
       !gc.includes('data-davy-drop-open') && !gc.includes('data-glyph-drop2-open') &&
       !gc.includes('Please add more list items to play games'),
       '8 playable items: Battle, Battle 3D, Battle Team show; Drop/Glyph hidden');
@@ -932,7 +937,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       gc.includes('data-davy-battle-open'),'18 playable items: every game shows');
     // Battle Team stays visible with a collected teammate even at 0 items.
     gc=gamesCard(0,{battleTeam:{clownfish:{count:1,firstWonAt:'2026-12-30T00:00:00.000Z',lastWonAt:'2026-12-30T00:00:00.000Z',cell:0}}});
-    assert(gc.includes('data-battle-team-open') && gc.includes('Battle Team (1/20)') &&
+    assert(gc.includes('data-battle-team-open') && gc.includes('Battle Team (1/36)') &&
       gc.includes('Please add more list items to play games'),
       'collected teammate keeps Battle Team visible below battle threshold');
     // Count excludes checked, snoozed, hidden-dimension, disabled-list items.
