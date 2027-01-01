@@ -2334,6 +2334,32 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     r = h.fpAwardCoins(fp, 3, 3, '2026-12-31');
     assert.equal(r.awarded, 0, 'at cap pays nothing');
     assert.equal(r.capped, true, 'capped flagged');
+    {
+      // Accomplishment payouts (Soda Alchemy): a first-clear event
+      // run through the parent's award function pays its flat
+      // amount exactly once - the execution regression for the
+      // "not earning any gold" report (game meter stuck at 0).
+      const ap = { fpCoins: 0, fpEarned: [], fpSeenWins: [], fpSeenSpends: [], fpSpent: 0 };
+      const ev = { id: 'accomp-firstClear-1-test1', type: 'fizz-academy-win', game: 'fizz-academy', accomplishment: 'firstClear', amount: 25, level: 1, round: 0, gameLevel: 1, stars: 0, allCleared: false, score: 500 };
+      const ar = h.fpAwardWinOnce(ap, ev, '2027-01-01');
+      assert.equal(ar.awarded, 25, 'first clear accomplishment pays 25');
+      assert.equal(ar.accomplishment, 'firstClear', 'award marked as accomplishment');
+      assert.equal(ap.fpCoins, 25, 'fpCoins increases on first clear');
+      assert.equal(h.fpAwardWinOnce(ap, ev, '2027-01-01'), null, 'repeat accomplishment event does not double-pay');
+      assert.equal(ap.fpCoins, 25, 'balance unchanged after repeat event');
+      const ar3 = h.fpAwardWinOnce(ap, { ...ev, id: 'accomp-threeStar-1-test2', accomplishment: 'threeStar', amount: 15, stars: 3 }, '2027-01-01');
+      assert.equal(ar3.awarded, 15, 'three-star accomplishment pays 15');
+      assert.equal(ap.fpCoins, 40, 'accomplishments stack');
+      const arf = h.fpAwardWinOnce(ap, { ...ev, id: 'accomp-finale-9-test3', accomplishment: 'finale', amount: 100, gameLevel: 9, allCleared: true }, '2027-01-01');
+      assert.equal(arf.awarded, 100, 'finale accomplishment pays 100');
+      assert.equal(arf.unlockedFizzman, true, 'finale allCleared still unlocks Fizzman Davy');
+      // 25 + 15 + 100 = 140 of the 300 daily cap used, so one
+      // more 25 pays in full: the cap is a ceiling reached only
+      // after 300 earned TODAY, not a silent zero.
+      const ar2 = h.fpAwardWinOnce(ap, { ...ev, id: 'accomp-firstClear-2-test4', gameLevel: 2 }, '2027-01-01');
+      assert.equal(ar2.awarded, 25, 'cap leaves room until 300 earned today');
+      assert.equal(ap.fpCoins, 165, 'running accomplishment balance');
+    }
     const dg={fpCoins:0,fpEarned:[],fpSeenWins:[]};
     let gr=h.fpAwardGame(dg,'davy-drop',20,'drop-1','2026-12-31',1000000);
     assert.equal(gr.awarded,20,'Davy Drop pays 20');
