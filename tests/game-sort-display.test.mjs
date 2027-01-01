@@ -25,6 +25,12 @@
 // - v38 port: the pink play icon sits INSIDE the combined Game
 //   button as a small pink disc (.cta-play-disc), toned down - muted
 //   pink gradient, small soft highlight, no glossy blow-out or glow.
+// - v39 port: the vial pipework goes heavy industrial (Gas Works /
+//   reactor style, just the pipes): weathered rust-brown steel
+//   straight runs, hard 90-degree elbows and bolted flange rings,
+//   a riser + overhead run + gooseneck drop into a cross main that
+//   links the row, the fizz line strapped alongside, and a thick
+//   angled radial inlet. The old curved brass feed tube is gone.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -159,8 +165,21 @@ assert(fizz.includes('.cta-play-disc svg{width:11px; height:11px'), 'v38: play t
 // v36 port: icon badges, pipework, livelier Core.
 assert(fizz.includes('border:1.5px solid #4fc3f7'), 'v36: icons sit on dark badges with a thin blue outline');
 assert(fizz.includes('.ingredient .ing-icon{font-size:1.35rem'), 'v36: ingredient icons larger');
-assert(fizz.includes('const pipeCurve = new THREE.CatmullRomCurve3') && fizz.includes('const feedPipe'),
-  'v36: pipework feeds each vial');
+assert(fizz.includes('function pipeSeg(a, b, r, mat)') && fizz.includes('function pipeElbow(center, u, v, R, r, mat)') &&
+       fizz.includes('function pipeFlange(pos, dir, r)'),
+  'v39: pipework is built from straight runs, hard elbows and flange rings');
+assert(fizz.includes('const pipeMetal = new THREE.MeshStandardMaterial({ color: 0x8a4a24') &&
+       fizz.includes('const pipeDark = new THREE.MeshStandardMaterial({ color: 0x5c2e13'),
+  'v39: weathered rust-brown industrial steel');
+assert(fizz.includes('// riser') && fizz.includes('// overhead run') && fizz.includes('// gooseneck drop') &&
+       fizz.includes('// cross main along X, teeing off the drop'),
+  'v39: riser, overhead run, gooseneck drop and cross main per vial');
+assert(fizz.includes('const glow1 = pipeSeg') && fizz.includes('const glow2 = pipeElbow') && fizz.includes('const glow3 = pipeSeg'),
+  'v39: fizz line strapped alongside the riser and overhead run');
+assert(fizz.includes('const inA = V3(-1.42, 3.12, 0), inB = V3(-0.78, 2.5, 0)'),
+  'v39: thick angled radial inlet plugs into the upper glass');
+assert(!fizz.includes('pipeCurve') && !fizz.includes('CatmullRomCurve3'),
+  'v39: the old curved brass feed tube is gone');
 assert(fizz.includes('tank.valve') && fizz.includes('tank.glowMat'), 'v36: valve wheels and fizz lines animate');
 assert(fizz.includes('const coreHalo') && fizz.includes('const coreOrbit') && fizz.includes('const coreLight'),
   'v36: the Core has a halo, orbiting fizz orbs and its own light');
