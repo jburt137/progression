@@ -43,6 +43,15 @@
 //   flat circular base plate, side feed pipes, a knot of glowing
 //   orbs in the heart, a hot inner plasma ring and a swirling
 //   vortex bowl sheet.
+// - v43 port: the stage layout is matched to Jared's reference
+//   shot - the rival portraits become tall flanking cards pinned to
+//   the left/right edges (top/bottom anchored, aspect-ratio off,
+//   superseding the v42 floor rule), the bottle row tightens into a
+//   centred cluster (spacing 2.3 / span 11.2, clear of the
+//   portraits), and the Core shrinks and lowers to sit centred
+//   behind the bottle row (planet + rig at y 2.7, scale 0.82,
+//   superseding the v42 move to 4.55 / 1.24), with the stageLoop
+//   bob base moved to match.
 // - v40 port: the glass reads clearly (mid-grey alpha base, bright
 //   silhouette edges, stronger streaks/ticks, near-opaque edge
 //   material); heavy side pipeworks run off both stage edges behind
@@ -349,8 +358,34 @@ assert(fizz.includes('const coreOrbs = new THREE.Group();') &&
 assert(fizz.includes('coreOrbs, coreRingInner, coreBowl, coreArrows, coreRig, corePlateGlow,') &&
        fizz.includes('if (STAGE.coreRig) STAGE.coreRig.position.y = STAGE.planet.position.y;'),
   'v42: reactor parts are registered on STAGE and the rig bobs with the core in stageLoop');
-assert(fizz.includes('new THREE.SphereGeometry(0.98, 40, 28)') &&
-       fizz.includes('planet.position.set(0, 4.55, -6.9); planet.scale.setScalar(1.24);'),
-  'v42: bigger fusion heart and the planet/core moved closer and scaled up');
+assert(fizz.includes('new THREE.SphereGeometry(0.98, 40, 28)'),
+  'v42: bigger fusion heart (the v42 planet move/scale is superseded by v43 below)');
+
+// v43 port: stage layout matched to Jared's reference shot.
+// The rival portraits flank the stage as tall cards: pinned to the
+// edges and spanning the middle band via top/bottom anchors, with
+// the fixed aspect-ratio off so the art crops with object-fit.
+assert(fizz.includes('/* ===== Stage layout, matched to the reference shot =====') &&
+       fizz.includes('top:20%; bottom:15%; height:auto; aspect-ratio:auto;') &&
+       fizz.includes('width:clamp(118px,20%,178px);') &&
+       fizz.includes('.face-cut{top:19%; bottom:13%; width:clamp(84px,23%,104px)}'),
+  'v43: portraits are tall flanking cards (top/bottom anchored, aspect-ratio off, small-screen rule)');
+// The Core sits smaller and lower, centred behind the bottle row,
+// and the reactor rig moves/scales with it (supersedes v42 4.55/1.24).
+assert(fizz.includes('planet.position.set(0, 2.7, -6.9); planet.scale.setScalar(0.82);') &&
+       fizz.includes('coreRig.position.set(0, 2.7, -6.9); coreRig.scale.setScalar(0.82);') &&
+       !fizz.includes('planet.position.set(0, 4.55, -6.9); planet.scale.setScalar(1.24);') &&
+       !fizz.includes('coreRig.position.set(0, 4.55, -6.9); coreRig.scale.setScalar(1.24);'),
+  'v43: Core and rig lowered to y 2.7 and scaled 0.82, centred behind the bottle row');
+// The stageLoop bob base follows the lowered planet.
+assert(fizz.includes('STAGE.planet.position.y = 2.7 + Math.sin(t * 0.5) * 0.16;') &&
+       !fizz.includes('STAGE.planet.position.y = 4.55 + Math.sin(t * 0.5) * 0.16;'),
+  'v43: stageLoop planet bob base is 2.7, matching the lowered Core');
+// The bottle row tightens into a centred cluster, clear of the
+// flanking portraits (was spacing 2.45 over a span of 11.8).
+assert(fizz.includes('const spacing = Math.min(2.3, 11.2 / perRow);') &&
+       fizz.includes('const scale = Math.min(1, spacing / 2.3);') &&
+       !fizz.includes('const spacing = Math.min(2.45, 11.8 / perRow);'),
+  'v43: bottle row spacing tightened to 2.3 over a span of 11.2 (centred cluster)');
 
 console.log('game sort/display/coin-stream tests OK');
