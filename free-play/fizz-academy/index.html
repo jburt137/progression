@@ -55,7 +55,8 @@
   /* play = clear triangle inside a glossy pink bubble, no outline */
   .play-icon{
     display:inline-grid; place-items:center; line-height:1; flex:none;
-    border-radius:50%; color:#fff; border:none; outline:none;
+    border-radius:50%; color:#fff; border:none; outline:none; overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
     background:
       radial-gradient(circle at 31% 24%, rgba(255,255,255,.95) 0 13%, rgba(255,255,255,.38) 27%, transparent 44%),
       radial-gradient(circle at 50% 58%, #ff9fd0 0%, #ff4fa8 52%, #e0218a 100%);
@@ -77,7 +78,7 @@
     border-radius:999px; padding:6px 14px; font-weight:800; font-size:.92rem;
   }
   .nav-btns button[aria-current="true"]{background:var(--ink); color:var(--bg); border-color:var(--edge)}
-  .icon-btn{border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; width:40px; height:40px; font-size:1rem; padding:0}
+  .icon-btn{border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; width:40px; height:40px; font-size:1rem; padding:0; overflow:hidden; -webkit-tap-highlight-color:transparent}
   .nav-btns .icon-btn{padding:0; display:inline-grid; place-items:center; flex:none}
   .home-icon svg{display:block; width:19px; height:19px}
   /* Home is two-step: on the home/story screen the button leaves the
@@ -130,6 +131,10 @@
     box-shadow:inset -2px -3px 6px rgba(140,10,80,.28), inset 2px 3px 5px rgba(255,255,255,.22), 0 1px 3px rgba(6,35,54,.35);
   }
   .cta-play-disc svg{width:11px; height:11px; margin-left:2px}
+  /* No default tap-highlight rectangle on any button: every press state
+     in this game is a designed transform/shadow, and the UA highlight
+     paints the square button box (the blue square Jared saw on Play). */
+  button{-webkit-tap-highlight-color:transparent}
   .btn{
     border:3px solid var(--edge); border-radius:999px; padding:10px 20px;
     font-family:"Baloo 2"; font-weight:800; font-size:1rem;
@@ -151,7 +156,8 @@
   .nav-btns button.play-icon[aria-current="true"],
   .nav-btns button.play-icon[aria-current="false"]{
     display:inline-grid; place-items:center; padding:0; line-height:1; flex:none;
-    border-radius:50%; color:#fff; border:none; outline:none;
+    border-radius:50%; color:#fff; border:none; outline:none; overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
     background:
       radial-gradient(circle at 31% 24%, rgba(255,255,255,.95) 0 13%, rgba(255,255,255,.38) 27%, transparent 44%),
       radial-gradient(circle at 50% 58%, #ff9fd0 0%, #ff4fa8 52%, #e0218a 100%);
@@ -160,7 +166,15 @@
   .nav-btns button.play-icon{width:36px; height:36px}
   .btn.play-icon{width:48px; height:48px; min-width:48px; min-height:48px}
   button.play-icon:focus-visible{outline:3px solid var(--magenta); outline-offset:3px}
+  /* Pressed state stays the same pink CIRCLE (Jared bug: a blue square
+     showed on press - the default tap highlight painting the square
+     button box). The :active rule re-pins the circular bubble paint so
+     nothing rectangular can show through, on every play-icon variant. */
   button.play-icon:active{transform:translateY(3px);
+    border-radius:50%; overflow:hidden; -webkit-tap-highlight-color:transparent;
+    background:
+      radial-gradient(circle at 31% 24%, rgba(255,255,255,.95) 0 13%, rgba(255,255,255,.38) 27%, transparent 44%),
+      radial-gradient(circle at 50% 58%, #ff9fd0 0%, #ff4fa8 52%, #e0218a 100%);
     box-shadow:inset -5px -8px 14px rgba(140,10,80,.35), inset 4px 6px 10px rgba(255,255,255,.35), 0 2px 6px rgba(224,33,138,.35)}
   .howto{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
   .chip{border:2px solid var(--line); background:var(--card); border-radius:999px; padding:5px 12px; font-weight:700; font-size:.88rem}
@@ -414,6 +428,24 @@
     margin-bottom:12px; touch-action:manipulation; user-select:none; -webkit-user-select:none;
   }
   .duel-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+  /* current-item badge: the live flavor's 2D icon floating in front
+     of its 3D bottle, positioned per frame from the bottle's
+     projection (left/top set by updateStageNowBadge); same dark
+     badge language as the recipe slots' .slot-icon */
+  .stage-now{position:absolute; left:0; top:0; z-index:5; display:none; align-items:center; gap:6px;
+    transform:translate(-50%,-118%); pointer-events:none; white-space:nowrap;
+    background:rgba(4,32,54,.9); border:1.5px solid #4fc3f7; border-radius:999px; padding:3px 11px 3px 4px;
+    box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  .stage-now.show{display:flex}
+  .stage-now-icon{font-size:1.25rem; line-height:1; width:30px; height:30px; flex:none;
+    display:grid; place-items:center; border-radius:50%;
+    border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+  .stage-now-name{font-family:"Baloo 2"; font-weight:800; font-size:.82rem; color:#eaf7ff}
+  .stage-now.mystery{border-color:#a78bfa}
+  .stage-now.mystery .stage-now-icon{border-color:#a78bfa; color:#e9e2ff; font-family:"Baloo 2"; font-weight:800}
+  /* Easy mode: recipe slots pour on tap, so they wear a pointer */
+  .seq-slots.easy-tap .seq-slot{cursor:pointer}
   .duel-vignette{position:absolute; inset:0; pointer-events:none; z-index:4;
     background:radial-gradient(ellipse at center, transparent 52%, rgba(5,2,18,.55) 100%)}
   .duel-alarm{position:absolute; inset:0; pointer-events:none; z-index:5; opacity:0;
@@ -681,9 +713,9 @@
   .sort-reset{margin-top:10px; border:2px solid var(--line); background:transparent;
     color:var(--teal-d); border-radius:999px; padding:5px 13px; font-weight:800; font-size:.84rem}
   /* Easy-mode recipe slots: icon only, letter only, or both */
-  .seq-slots.icon-only .slot-icon{font-size:1.55rem; width:34px; height:34px}
-  .seq-slots.many.icon-only .slot-icon{font-size:1.32rem; width:29px; height:29px}
-  .seq-slots.xmany.icon-only .slot-icon{font-size:1.15rem; width:25px; height:25px}
+  .seq-slots.icon-only .slot-icon{font-size:1.55rem; font-size:39cqw; width:70%; height:auto}
+  .seq-slots.many.icon-only .slot-icon{font-size:1.32rem; font-size:39cqw; width:70%; height:auto}
+  .seq-slots.xmany.icon-only .slot-icon{font-size:1.15rem; font-size:39cqw; width:70%; height:auto}
   .seq-slots.letter-only .slot-sub{font-size:.92rem}
   .seq-slots.many.letter-only .slot-sub{font-size:.82rem}
   .seq-slots.xmany.letter-only .slot-sub{font-size:.72rem}
@@ -711,7 +743,7 @@
   .seq-slots.xmany .seq-arrow{font-size:.55rem}
   .seq-slot{
     flex:1 1 0; min-width:0; max-width:46px; aspect-ratio:1;
-    border-radius:50%; border:none; position:relative;
+    border-radius:50%; border:none; position:relative; container-type:inline-size;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; line-height:1;
     background:var(--card2); color:var(--muted); transition:transform .15s, background .15s;
@@ -721,35 +753,51 @@
      slots show the short label alone: no icon, no hotkey. */
   /* icons: larger, on a dark badge with a thin blue outline so the
      emoji reads at a glance on any ingredient color */
-  .slot-icon{font-size:1.3rem; line-height:1; width:28px; height:28px; flex:none;
+  .slot-icon{font-size:1.3rem; font-size:33cqw; line-height:1; width:60%; height:auto; aspect-ratio:1; flex:none;
     display:grid; place-items:center; border-radius:50%;
     border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
     box-shadow:0 0 0 1px rgba(79,195,247,.35), inset 0 1px 0 rgba(255,255,255,.28), 0 1px 3px rgba(0,0,0,.4)}
   .slot-sub{font-size:.66rem; line-height:1.05; font-weight:800}
-  .seq-slots.many .slot-icon{font-size:1.12rem; width:24px; height:24px}
+  .seq-slots.many .slot-icon{font-size:1.12rem; font-size:30cqw; width:56%; height:auto}
   .seq-slots.many .slot-sub{font-size:.6rem}
-  .seq-slots.xmany .slot-icon{font-size:.98rem; width:21px; height:21px}
+  .seq-slots.xmany .slot-icon{font-size:.98rem; font-size:28cqw; width:54%; height:auto}
   .seq-slots.xmany .slot-sub{font-size:.54rem}
   /* required taps are the rim itself: one arc segment per tap
      (2 segments = tap twice, 3 = thick pour), built by tapRing()
      as the --ring conic-gradient; the mask cuts it down to just
-     the rim. Segments are one pink scale for every flavor: a
-     slightly darker pink while waiting, bright pink once poured.
-     The disc interior fills with the slot's own liquid color as
-     it pours (see updateSlots). No x2 badges, no glow. */
+     the rim. Segments are one scheme for every flavor: light
+     gray while waiting, bright near-white green once poured
+     (green = that tap is done). The ring sits OUTSIDE the disc:
+     ::before is outset past the disc edge and the mask band only
+     starts beyond it, so the segments can never touch or cover
+     the icon - which is itself sized as a fraction of the slot
+     (see .slot-icon) and stays well inside the ring's inner
+     radius. The disc interior fills with the slot's own liquid
+     color as it pours (see updateSlots). No x2 badges. The only
+     glow here is the completed slot's slight white-green halo
+     (.seq-slot.filled below, Jared's explicit exception); the
+     active slot keeps its scale pulse and no glow. */
   .seq-slot::before{
     content:""; position:absolute; border-radius:50%; pointer-events:none;
     background:var(--ring,transparent);
     -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
     mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
   }
-  .seq-slot::before{inset:0}
-  .seq-slots.many .seq-slot::before{
+  .seq-slot::before{inset:-5px}
+  .seq-slots.many .seq-slot::before{inset:-4px;
     -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
     mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
   }
+  .seq-slots.xmany .seq-slot::before{inset:-4px;
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  }
   .seq-slot.next{animation:slotPulse .7s ease-in-out infinite}
-  .seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08)}
+  /* completed slot: a slight white-green glow OUTSIDE the slot,
+     in the poured segments' near-white green - the one glow
+     Jared asked for, completed state only */
+  .seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08);
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.35), 0 0 10px 2px rgba(140,255,197,.45), 0 0 24px 5px rgba(140,255,197,.15)}
   .seq-slot.hidden-slot{background:#3a2f73; color:#c4b5fd}
   @keyframes slotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
   .coin-counter{
@@ -932,8 +980,8 @@
     .ingredient .ing-icon{font-size:1.15rem; width:26px; height:26px}
     .ingredient .ing-name{font-size:.51rem}
     .ingredient .ing-name.long-name{font-size:.48rem}
-    .seq-slots.many .slot-icon{font-size:1rem; width:22px; height:22px}
-    .seq-slots.xmany .slot-icon{font-size:.88rem; width:19px; height:19px}
+    .seq-slots.many .slot-icon{font-size:1rem; font-size:30cqw; width:56%; height:auto}
+    .seq-slots.xmany .slot-icon{font-size:.88rem; font-size:28cqw; width:54%; height:auto}
     .battle-help{font-size:.82rem; margin-top:8px}
   }
 
@@ -1310,9 +1358,14 @@
   /* names are big colored plates at the outer edges; the brew count
      is a smaller, muted, lowercase pill toward the middle, so the
      two never read as one line of text */
-  .duel-meter .m-name{font-size:1.02rem; letter-spacing:.12em; line-height:1;
-    padding:4px 11px; border-radius:999px; border:2px solid var(--edge);
+  .duel-meter .m-name{font-size:1.08rem; font-weight:800; letter-spacing:.12em; line-height:1;
+    word-spacing:.22em;
+    padding:5px 12px; border-radius:999px; border:2px solid var(--edge);
     text-shadow:0 2px 0 rgba(4,26,40,.65)}
+  /* the name plate never truncates: it keeps its natural width and the
+     brew-count pill beside it is the one that yields (Jared: make
+     Finnegan easier to read) */
+  .duel-meter .m-label>span.m-name{flex:none; overflow:visible; text-overflow:clip}
   .duel-meter .m-name.finn{color:#04323a;
     background:linear-gradient(180deg,#7ff5ea,#1fd8d2);
     box-shadow:0 0 12px rgba(31,216,210,.55), inset 0 2px 0 rgba(255,255,255,.6)}
@@ -1384,8 +1437,8 @@
     .face-cut .face-name{border-radius:0 0 15px 15px}
     .duel-top{gap:12px; padding:10px 10px 0}
     .duel-meter .m-label{font-size:.64rem; gap:6px}
-    .duel-meter .m-name{font-size:.64rem; letter-spacing:.05em; padding:3px 6px}
-    #finnBrewNum,#cosmosBrewNum{min-width:52px; font-size:.58rem; padding:2px 5px}
+    .duel-meter .m-name{font-size:.8rem; letter-spacing:.07em; word-spacing:.18em; padding:4px 8px}
+    #finnBrewNum,#cosmosBrewNum{min-width:0; font-size:.56rem; padding:2px 6px}
     .duel-meter .m-track{height:15px}
     .pressure-wrap{padding:12px 10px 12px}
     .pressure-label{font-size:.74rem; gap:10px}
@@ -1460,7 +1513,7 @@
   .recipe-head{gap:6px; align-items:center}
   .seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}
   .seq-slot{max-width:32px}
-  .slot-icon{width:22px; height:22px; font-size:1.02rem}
+  .slot-icon{width:60%; height:auto; font-size:1.02rem; font-size:33cqw}
   .sort-btn{width:28px; height:28px; min-height:28px; padding:0; font-size:.95rem}
   .restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}
   .sort-menu{top:40px}
@@ -3031,7 +3084,12 @@ let l1 = null;
 const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ----- Three.js duel stage: fog, volumetric cones, erupting tanks ----- */
-const STAGE = { ready: false, active: false, tanks: [], shake: 0, zoom: 0, flash: 0, t: 0 };
+const STAGE = { ready: false, active: false, tanks: [], shake: 0, zoom: 0, flash: 0, t: 0,
+  // current-bottle focus: focusAmt eases 0..1 while a pour is live,
+  // focusX/Y/Z ease toward the current tank's position, badgeKey
+  // caches the 2D overlay badge's content so the DOM only changes
+  // when the current flavor does
+  focusAmt: 0, focusX: 0, focusY: 0, focusZ: 0, badgeKey: "", badgeEl: null, cursorMode: "" };
 function softSprite() {
   const c = document.createElement("canvas"); c.width = c.height = 64;
   const g = c.getContext("2d");
@@ -3298,11 +3356,15 @@ function initStage(mount) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   if ("outputColorSpace" in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
   mount.appendChild(renderer.domElement);
+  // Easy mode: tapping a 3D bottle pours it (see onStagePointerDown).
+  // Bound once here - the canvas element lives for the whole session
+  // and is only re-parented on later mounts.
+  renderer.domElement.addEventListener("pointerdown", onStagePointerDown);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0d0824);
@@ -3318,25 +3380,49 @@ function initStage(mount) {
   const camera = new THREE.PerspectiveCamera(46, 1.6, 0.1, 80);
   camera.position.set(0, 2.6, 11.5);
 
-  scene.add(new THREE.HemisphereLight(0x9be8ff, 0x2a1450, 0.75));
-  scene.add(new THREE.AmbientLight(0x334488, 0.35));
-  const keyLight = new THREE.SpotLight(0x7ef0e6, 300, 42, 0.62, 0.55, 1.6);
+  /* --- bottle lighting rig (refined): a pale key throws clean
+     white-mint speculars down the glass, two TRUE back rims (pink
+     right, teal left) graze the bottle edges so the flasks separate
+     from the dark stage, a soft frontal fill keeps the brass
+     nameplates legible, and the ambient wash is pulled down so the
+     highlights and rims carry the contrast instead of flat light.
+     All static except the focus spot, which stageLoop aims at the
+     current bottle. */
+  scene.add(new THREE.HemisphereLight(0x9be8ff, 0x2a1450, 0.6));
+  scene.add(new THREE.AmbientLight(0x334488, 0.28));
+  if ("environmentIntensity" in scene) scene.environmentIntensity = 0.85; // tamer reflections: liquid color stays rich
+  const keyLight = new THREE.SpotLight(0xd8f7ee, 330, 42, 0.62, 0.55, 1.6);
   keyLight.position.set(-6, 9, 5);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.bias = -0.0004;
+  keyLight.shadow.normalBias = 0.02; // curved glass + brass: fewer shadow acne speckles
+  keyLight.shadow.camera.near = 4; keyLight.shadow.camera.far = 30; // shadow map concentrated on the bottle cluster
   keyLight.target.position.set(0, 0, 0);
   scene.add(keyLight); scene.add(keyLight.target);
-  const rimLight = new THREE.SpotLight(0xff4fa8, 240, 42, 0.6, 0.6, 1.6);
-  rimLight.position.set(6.5, 8.5, 3.5); rimLight.target.position.set(0, 0.6, 0);
+  const rimLight = new THREE.SpotLight(0xff4fa8, 300, 42, 0.6, 0.65, 1.6);
+  rimLight.position.set(6.5, 8, -5.5); rimLight.target.position.set(0, 1.2, -0.5);
   scene.add(rimLight); scene.add(rimLight.target);
-  const topLight = new THREE.SpotLight(0xa78bfa, 200, 42, 0.7, 0.7, 1.6);
+  const rimTeal = new THREE.SpotLight(0x2dd4d2, 170, 42, 0.6, 0.7, 1.6);
+  rimTeal.position.set(-6.5, 7, -5.5); rimTeal.target.position.set(0, 1.2, -0.5);
+  scene.add(rimTeal); scene.add(rimTeal.target);
+  const topLight = new THREE.SpotLight(0xa78bfa, 170, 42, 0.7, 0.7, 1.6);
   topLight.position.set(0, 10, -2); topLight.target.position.set(0, 0, 0);
   scene.add(topLight); scene.add(topLight.target);
+  // soft frontal fill from the camera side: nameplate faces and the
+  // front of the glass read clearly without flattening the rims
+  const frontFill = new THREE.DirectionalLight(0xcfe8ff, 0.55);
+  frontFill.position.set(0, 3.5, 10); scene.add(frontFill);
   const fillTeal = new THREE.PointLight(0x2dd4d2, 18, 20, 1.8);
   fillTeal.position.set(-5.5, 2.4, 4.5); scene.add(fillTeal);
   const fillPink = new THREE.PointLight(0xff4fa8, 14, 20, 1.8);
   fillPink.position.set(5.5, 2.2, 4.5); scene.add(fillPink);
+  // current-bottle focus spot: warm white, parked dark (intensity 0)
+  // until stageLoop eases it up and walks it over the live bottle
+  const focusLight = new THREE.SpotLight(0xffe9c4, 0, 26, 0.5, 0.9, 1.4);
+  focusLight.position.set(0, 6, 3.2);
+  focusLight.target.position.set(0, 0, 0);
+  scene.add(focusLight); scene.add(focusLight.target);
   const alarmLight = new THREE.PointLight(0xff2233, 0, 30, 1.4);
   alarmLight.position.set(0, 4.5, 3); scene.add(alarmLight);
   const flashLight = new THREE.PointLight(0xffe9a8, 0, 26, 1.5);
@@ -3764,7 +3850,7 @@ function initStage(mount) {
   points.frustumCulled = false; scene.add(points);
 
   Object.assign(STAGE, {
-    ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight, sideValves,
+    ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight, focusLight, sideValves,
     coreHalo, coreLight, coreOrbit, coreRings: [coreRing3, coreRing5], planetRing, planetRing2, coreNebula,
     coreGroup, coreSphere, coreInner, coreCorona, coreDisc, coreDisc2, coreSparks, plasmaTexture,
     coreOrbs, coreRingInner, coreBowl, coreArrows, coreRig, corePlateGlow,
@@ -4000,14 +4086,14 @@ function buildStageTanks(count) {
     // --- the glass, toned down so it frames the rich liquid cleanly
     // without washing out the interior
     const glassMat = new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.08, metalness: 0, transparent: true,
-      opacity: 0.42, alphaMap: STAGE.glassAlphaTexture, clearcoat: 0.95, clearcoatRoughness: 0.1,
-      envMapIntensity: 1.1, side: THREE.FrontSide, depthWrite: false });
+      opacity: 0.42, alphaMap: STAGE.glassAlphaTexture, clearcoat: 0.95, clearcoatRoughness: 0.06,
+      envMapIntensity: 1.35, side: THREE.FrontSide, depthWrite: false });
     const glass = new THREE.Mesh(new THREE.LatheGeometry(bottlePts(1, 0.46), 48), glassMat);
     glass.renderOrder = 3; g.add(glass);
     const glassBack = new THREE.Mesh(
       new THREE.LatheGeometry(bottlePts(1, 0.46), 48),
       new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.1, metalness: 0, transparent: true,
-        opacity: 0.16, clearcoat: 0.5, envMapIntensity: 0.65, side: THREE.BackSide, depthWrite: false }));
+        opacity: 0.16, clearcoat: 0.5, envMapIntensity: 0.8, side: THREE.BackSide, depthWrite: false }));
     glassBack.renderOrder = 2; g.add(glassBack);
     const highlight = new THREE.Mesh(
       new THREE.LatheGeometry(bottlePts(1.015, 0.46), 10, -0.55, 0.36),
@@ -4055,7 +4141,7 @@ function buildStageTanks(count) {
     plateTex.anisotropy = 8;
     drawNameplate(plateCanvas.getContext("2d"), plateCanvas.width, plateCanvas.height, "idle");
     const labelMat = new THREE.MeshStandardMaterial({ map: plateTex, bumpMap: STAGE.brassTexture, bumpScale: 0.006,
-      roughness: 0.38, metalness: 0.85, envMapIntensity: 1.0 });
+      roughness: 0.38, metalness: 0.85, envMapIntensity: 1.15 });
     const labelY = 1.02 + (i % 3) * 0.14;
     const labelR = profileR((labelY - 0.46) / glassH) + 0.035; // sits proud of the belly curve, over the cage ribs
     const label = new THREE.Mesh(new THREE.CylinderGeometry(labelR, labelR, 0.34, 24, 1, true, -0.42, 0.84), labelMat);
@@ -4153,8 +4239,9 @@ function buildStageTanks(count) {
       new THREE.TorusGeometry(1.34, 0.055, 12, 72),
       new THREE.MeshBasicMaterial({ color: 0xe0218a, transparent: true, opacity: 0.95 }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; ring.visible = false; g.add(ring);
+    g.userData.tankIndex = i; // Easy-mode raycast taps resolve a hit mesh back to this tank
     STAGE.tankGroup.add(g);
-    STAGE.tanks.push({ group: g, liquid, ring, valve, glowMat, glowCore, glowCoreMat, fill: 0.03 + Math.max(0, fillVar), targetFill: 0.03, wobble: 0, baseX, baseY, scale, fillVar, topY,
+    STAGE.tanks.push({ group: g, liquid, ring, valve, glowMat, glowCore, glowCoreMat, fill: 0.03 + Math.max(0, fillVar), targetFill: 0.03, wobble: 0, focusS: 0, baseX, baseY, scale, fillVar, topY,
       hF, rF, liquidTex, foam, foamMat, iceGroup, bubbles: vialBubbles, bigBubbles: vialBigBubbles, sparkles: vialSparkles, profile: null,
       plateCanvas, plateTex, plateKey: "idle" });
   }
@@ -4587,6 +4674,11 @@ function stageLoop(now) {
     tank.wobble = Math.max(0, tank.wobble - dt * 1.6);
     const lift = l1 && l1.selected === i && !l1.roundDone ? 0.22 : 0;
     tank.group.position.y += ((tank.baseY + lift) - tank.group.position.y) * Math.min(1, dt * 8);
+    // current-bottle focus: the live vial swells a touch so it
+    // stands out of the row while the camera dollies toward it
+    const focusGoal = (l1 && i === l1.stepIdx && !l1.roundDone && l1.recipe) ? STAGE.focusAmt : 0;
+    tank.focusS = (tank.focusS || 0) + (focusGoal - (tank.focusS || 0)) * Math.min(1, dt * 6);
+    tank.group.scale.setScalar((tank.scale || 1) * (1 + 0.055 * tank.focusS));
     if (tank.ring.visible) { const s = 1 + Math.sin(t * 5) * 0.07; tank.ring.scale.set(s, s, 1); }
     // restrained emissive keeps tanks rich and deep instead of blown-out bright
     tank.liquid.material.emissiveIntensity = 0.14 + pressure / 420 + Math.sin(t * 4.5 + i * 1.7) * 0.035;
@@ -4655,20 +4747,49 @@ function stageLoop(now) {
   // side plant: its big valve wheels turn slowly, speeding up a
   // little with pressure, opposite directions on the two sides
   (STAGE.sideValves || []).forEach((v, vi) => { v.rotation.z += dt * (0.25 + pressure / 90) * (vi ? -1 : 1); });
-  // camera: slow sway, punch zoom, shake
+  // current-bottle focus: ease the focus amount and the focus point
+  // toward the live vial (the tank at the recipe's current step) and
+  // walk the warm focus spot over it. In a mystery phase the live
+  // vial is still just the next vial in the row - its plate wears the
+  // idle swirl or "?", never the hidden flavor - so the highlight
+  // and the dolly below reveal nothing about the flavor.
+  const focusTank = (l1 && !l1.exited && !l1.roundDone && l1.recipe && l1.stepIdx < l1.recipe.seq.length)
+    ? STAGE.tanks[l1.stepIdx] : null;
+  STAGE.focusAmt += ((focusTank ? 1 : 0) - STAGE.focusAmt) * Math.min(1, dt * 3.5);
+  if (!focusTank && STAGE.focusAmt < 0.01) STAGE.focusAmt = 0;
+  if (focusTank) {
+    const fp = focusTank.group.position, fk = Math.min(1, dt * 5);
+    STAGE.focusX += (fp.x - STAGE.focusX) * fk;
+    STAGE.focusY += (fp.y - STAGE.focusY) * fk;
+    STAGE.focusZ += (fp.z - STAGE.focusZ) * fk;
+  }
+  if (STAGE.focusLight) {
+    STAGE.focusLight.intensity = 150 * STAGE.focusAmt;
+    STAGE.focusLight.position.set(STAGE.focusX, STAGE.focusY + 7.5, STAGE.focusZ + 3.4);
+    STAGE.focusLight.target.position.set(STAGE.focusX, STAGE.focusY + 1.1, STAGE.focusZ);
+    STAGE.focusLight.target.updateMatrixWorld();
+  }
+  // camera: slow sway, punch zoom, shake, and a gentle dolly toward
+  // the focused bottle (partial x travel + a modest push-in, so the
+  // whole stage - portraits, Core, pressure pill - stays readable)
   STAGE.shake = Math.max(0, STAGE.shake - dt * 1.5);
   STAGE.zoom += ((STAGE.zoomTarget || 0) - STAGE.zoom) * Math.min(1, dt * 6);
   const sway = REDUCED_MOTION ? 0 : Math.sin(t * 0.45) * 0.35;
+  const fAmt = (STAGE.focusAmt || 0) * (REDUCED_MOTION ? 0.35 : 1); // reduced motion: highlight + badge stay, the dolly mostly rests
+  const fX = (STAGE.focusX || 0) * fAmt;
   STAGE.camera.position.set(
-    sway + (Math.random() - 0.5) * STAGE.shake,
-    2.32 + Math.sin(t * 0.6) * 0.12 + (Math.random() - 0.5) * STAGE.shake,
-    (STAGE.camZ || 11.5) - STAGE.zoom * 2.4);
-  STAGE.camera.fov = 46 - STAGE.zoom * 7;
+    sway + fX * 0.55 + (Math.random() - 0.5) * STAGE.shake,
+    2.32 + Math.sin(t * 0.6) * 0.12 - fAmt * 0.22 + (Math.random() - 0.5) * STAGE.shake,
+    (STAGE.camZ || 11.5) - STAGE.zoom * 2.4 - fAmt * 1.9 + (STAGE.focusZ || 0) * fAmt * 0.35);
+  STAGE.camera.fov = 46 - STAGE.zoom * 7 - fAmt * 3;
   STAGE.camera.updateProjectionMatrix();
   // look a touch higher than the old 0.72 framing: the whole stage
   // (vials included) rides a bit lower in frame, opening headroom
-  // above the pipework and the Core
-  STAGE.camera.lookAt(0, 0.86, 0);
+  // above the pipework and the Core; the focus blend tips the gaze
+  // partway toward the live bottle's mid-height
+  const lookY = 0.86 + ((STAGE.focusY || 0) + 1.55 - 0.86) * fAmt * 0.55;
+  STAGE.camera.lookAt(fX * 0.72, lookY, 0);
+  updateStageNowBadge();
   STAGE.renderer.render(STAGE.scene, STAGE.camera);
 }
 function startStage() {
@@ -4676,7 +4797,78 @@ function startStage() {
   STAGE.active = true; STAGE.last = 0;
   requestAnimationFrame(stageLoop);
 }
-function stopStage() { STAGE.active = false; STAGE.zoomTarget = 0; }
+function stopStage() {
+  STAGE.active = false; STAGE.zoomTarget = 0;
+  // focus state resets with the stage: no lit spot, swollen bottle
+  // or floating badge survives an exit
+  STAGE.focusAmt = 0; STAGE.badgeKey = "";
+  if (STAGE.focusLight) STAGE.focusLight.intensity = 0;
+  if (STAGE.badgeEl) STAGE.badgeEl.classList.remove("show");
+}
+/* ----- current-bottle 2D overlay badge -----
+   The current flavor's 2D icon (the same glyph the flavor buttons
+   and recipe slots use) floats in front of the live 3D bottle,
+   tracked from the bottle's projected position every frame. In a
+   mystery or memorized stretch it shows "?" - the badge never names
+   a flavor the recipe itself is hiding. Hidden whenever no pour is
+   live (menus, story beats, round end). */
+const STAGE_NOW_V = { v: null }; // projection scratch, built lazily once THREE exists
+function updateStageNowBadge() {
+  if (!STAGE.badgeEl || !STAGE.badgeEl.isConnected) { STAGE.badgeEl = document.getElementById("stageNow"); STAGE.badgeKey = ""; }
+  const el = STAGE.badgeEl;
+  if (!el) return;
+  const tank = (l1 && !l1.exited && !l1.roundDone && l1.recipe && l1.stepIdx < l1.recipe.seq.length)
+    ? STAGE.tanks[l1.stepIdx] : null;
+  // the canvas cursor advertises the Easy-mode bottle tap only while it works
+  const cm = (difficultyMode === "easy" && tank) ? "pointer" : "";
+  if (STAGE.cursorMode !== cm) { STAGE.cursorMode = cm; STAGE.renderer.domElement.style.cursor = cm; }
+  if (!tank || STAGE.focusAmt < 0.2) {
+    if (el.classList.contains("show")) el.classList.remove("show");
+    if (!tank) STAGE.badgeKey = "";
+    return;
+  }
+  const hidden = !!l1.recipe.mystery || !!l1.recipeHidden;
+  const id = l1.recipe.seq[l1.stepIdx];
+  const key = hidden ? "?" : id;
+  if (STAGE.badgeKey !== key) {
+    STAGE.badgeKey = key;
+    el.classList.toggle("mystery", hidden);
+    el.querySelector(".stage-now-icon").textContent = hidden ? "?" : iconFor(id);
+    el.querySelector(".stage-now-name").textContent = hidden ? "Mystery mix" : flavorById(id).name;
+  }
+  if (!STAGE_NOW_V.v) STAGE_NOW_V.v = new THREE.Vector3();
+  const v = STAGE_NOW_V.v, p = tank.group.position;
+  v.set(p.x, p.y + ((tank.topY || 3.2) + 0.8) * (tank.scale || 1), p.z).project(STAGE.camera);
+  const host = el.parentElement;
+  el.style.left = ((v.x * 0.5 + 0.5) * host.clientWidth) + "px";
+  el.style.top = ((-v.y * 0.5 + 0.5) * host.clientHeight) + "px";
+  el.classList.add("show");
+}
+/* Easy mode only: tapping a 3D bottle pours that bottle's flavor -
+   the current bottle pours, any other bottle is a wrong tap - both
+   through pickIngredient, the exact path the flavor buttons use, so
+   pressure, combo, Fizz Shield and dialogue behave identically.
+   Hard mode keeps the bottles look-only. */
+function onStagePointerDown(e) {
+  if (difficultyMode !== "easy" || gamePaused) return;
+  if (!STAGE.ready || !l1 || !l1.recipe || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || sortMenuOpen) return;
+  const rect = STAGE.renderer.domElement.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  if (!STAGE.raycaster) { STAGE.raycaster = new THREE.Raycaster(); STAGE.pointerV = new THREE.Vector2(); }
+  STAGE.pointerV.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  STAGE.raycaster.setFromCamera(STAGE.pointerV, STAGE.camera);
+  const hits = STAGE.raycaster.intersectObjects(STAGE.tankGroup.children, true);
+  for (const h of hits) {
+    if (h.object.type !== "Mesh") continue; // skip the bubble/sparkle point clouds inside the glass
+    let o = h.object;
+    while (o && o.userData.tankIndex === undefined) o = o.parent;
+    if (!o) continue;
+    const id = l1.recipe.seq[o.userData.tankIndex];
+    if (!id) return;
+    pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`));
+    return;
+  }
+}
 
 /* ----- duel presentation: emotes, speech bubbles, explosions ----- */
 const MOODS = ["shock", "panic", "win", "smug", "flat", "laugh", "hurt", "dizzy", "taunt", "vengeful"];
@@ -5679,6 +5871,7 @@ function initLevel1(gameLevel, carry) {
   $("#levelMount").innerHTML = `
     <div class="duel-stage" id="duelStage" aria-label="Alchemy battle stage: Finnegan and Cosmos face off over glowing brew tanks">
       <div id="stageCanvas" style="position:absolute;inset:0"></div>
+      <div class="stage-now" id="stageNow" aria-hidden="true"><span class="stage-now-icon"></span><span class="stage-now-name"></span></div>
       <div class="duel-speed" id="duelSpeed"></div>
       <div class="duel-vignette"></div>
       <div class="duel-alarm" id="duelAlarm"></div>
@@ -5792,6 +5985,18 @@ function initLevel1(gameLevel, carry) {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); el.click(); }
   }));
   bindSortUi();
+  // Easy mode: the recipe slots pour too. Tapping the current slot
+  // pours its flavor; tapping any other slot is a wrong tap - both go
+  // through pickIngredient, exactly like tapping the flavor buttons.
+  // Hard mode leaves the slots display-only.
+  $("#seqSlots").addEventListener("click", e => {
+    if (difficultyMode !== "easy" || !l1 || !l1.recipe) return;
+    const slot = e.target.closest(".seq-slot");
+    if (!slot || slot.dataset.slot === undefined) return;
+    const id = l1.recipe.seq[Number(slot.dataset.slot)];
+    if (!id) return;
+    pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`));
+  });
   $("#hotkeysBtnGame").addEventListener("click", e => openHotkeys(e.currentTarget));
   updateShelfSortBtn();
   bindModeButtons($("#levelMount"));
@@ -6141,20 +6346,23 @@ function renderRecipe() {
 }
 /* Recipe slot tap indicator: a segmented ring around the slot
    circle, one arc segment per required tap. Segments are a single
-   pink scale for every flavor: slightly darker pink while a tap
-   is still waiting, bright pink once it has been poured. The disc
-   interior is separate: it fills with the slot's own liquid color
-   as it pours (see updateSlots), so the pink lives only on the
-   rim. Mystery slots wear the same pink segments (the tap count
+   scheme for every flavor: light gray while a tap is still
+   waiting, bright near-white green once it has been poured
+   (green = done). The disc interior is separate: it fills with
+   the slot's own liquid color as it pours (see updateSlots).
+   Mystery slots wear the same gray/green segments (the tap count
    is public) and fill with the mystery purple inside, so the
    hidden flavor's color never leaks. */
-const SEG_WAIT = "#e0218a";   // slightly darker pink: a segment still to pour
-const SEG_POURED = "#ff4fa8"; // bright pink: a segment already poured
+const SEG_WAIT = "#c9d2de";   // light gray: a segment still to pour
+const SEG_POURED = "#8cffc5"; // bright near-white green (spring green lightened toward white): that tap is done
 const SLOT_MYSTERY_FILL = "#7c3aed"; // mystery purple interior fill (no flavor leak)
 /* Segmented tap ring for a circle: one arc per required tap (a
    single tap is one solid ring), gaps between arcs, poured arcs
-   in bright pink, waiting arcs in the darker pink. Returned as
-   the --ring conic-gradient the slot rim mask paints. */
+   in the near-white green, waiting arcs in light gray - green
+   means the tap is done, on every flavor. Returned as the --ring
+   conic-gradient the slot rim mask paints OUTSIDE the disc (see
+   .seq-slot::before: the ring is outset past the disc edge, so it
+   can never touch the icon inside). */
 function tapRing(taps, done) {
   const gap = taps > 1 ? 16 : 0, step = 360 / taps, parts = [];
   for (let i = 0; i < taps; i++) {
@@ -6230,6 +6438,9 @@ function updateSlots() {
   const showLetter = !easyMode || slotDisplay !== "icon";
   slotsEl.classList.toggle("icon-only", showIcon && !showLetter);
   slotsEl.classList.toggle("letter-only", showLetter && !showIcon);
+  // Easy mode: the slots themselves are tap targets (see the click
+  // binding in initLevel1), so they get a pointer cursor
+  slotsEl.classList.toggle("easy-tap", easyMode);
   const hiddenSeq = rec.mystery || l1.recipeHidden;
   slotsEl.setAttribute("aria-label", hiddenSeq ? "Recipe sequence, hidden"
     : "Recipe sequence: " + rec.seq.map(id => flavorById(id).name +
@@ -6247,26 +6458,26 @@ function updateSlots() {
     const taps = tapsFor(id, i); // this slot's rolled count for this brew
     const slotFont = rawLetter.length > 2 ? "font-size:.6rem;" : "";
     if (i < l1.stepIdx)
-      return `<span class="seq-slot filled" style="background:${f.color};--ring:${tapRing(taps, taps)};${slotFont}" title="${f.name}${keyTitle}, poured">${letter}</span>`;
+      return `<span class="seq-slot filled" data-slot="${i}" style="background:${f.color};--ring:${tapRing(taps, taps)};${slotFont}" title="${f.name}${keyTitle}, poured">${letter}</span>`;
     if (rec.mystery || l1.recipeHidden) {
       // mystery slots stay "?" until that flavor is fully tapped in;
-      // the rim segments turn bright pink as taps land (the tap
+      // the rim segments turn bright green as taps land (the tap
       // count is public), while a partial pour fills the interior
       // with the mystery purple so the color doesn't leak the answer
       const partial = i === l1.stepIdx && l1.tapsDone > 0;
       const pct = Math.round(l1.tapsDone / taps * 100);
       const ring = tapRing(taps, i === l1.stepIdx ? l1.tapsDone : 0);
-      return `<span class="seq-slot hidden-slot ${i === l1.stepIdx ? "next" : ""}"
+      return `<span class="seq-slot hidden-slot ${i === l1.stepIdx ? "next" : ""}" data-slot="${i}"
         style="--ring:${ring}${partial ? `;background:linear-gradient(to top,${SLOT_MYSTERY_FILL} ${pct}%,#3a2f73 ${pct}%);color:#fff` : ""}"
         title="${rec.mystery ? "Mystery ingredient" : "Memorized ingredient"}, ${tapPhrase(taps)}">?</span>`;
     }
     if (i === l1.stepIdx && l1.tapsDone > 0) {
       const pct = Math.round(l1.tapsDone / taps * 100);
-      return `<span class="seq-slot next"
+      return `<span class="seq-slot next" data-slot="${i}"
         style="--ring:${tapRing(taps, l1.tapsDone)};color:var(--ink);${slotFont}background:linear-gradient(to top,${f.color} ${pct}%,var(--card2) ${pct}%)"
         title="${f.name}${keyTitle}, ${l1.tapsDone} of ${taps} taps">${letter}</span>`;
     }
-    return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}"
+    return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}" data-slot="${i}"
       style="--ring:${tapRing(taps, 0)};color:${f.color};${slotFont}" title="${f.name}${keyTitle}, ${tapPhrase(taps)}">${letter}</span>`;
   }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
 }
