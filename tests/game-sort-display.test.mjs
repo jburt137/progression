@@ -45,6 +45,11 @@
 //   so long names fit with the soft-hyphen wrapping.
 // - Big coin wins stream coin-by-coin into the bank, counting up with
 //   a chime per landed coin.
+// - Fizz Coins: the purse is its own currency (the Progress Coin
+//   design in pink, F stamped), shown in the top bar and paid by
+//   wins; boosts spend Fizz first (local only), and Progress Coins
+//   are the player-chosen backup (tray toggle = automatic, otherwise
+//   a confirm dialog) through the single spend hook, never both.
 // - The Progression hooks stay intact and single: one coin spend
 //   hook, the allCleared win report, the game's own header staying
 //   visible when embedded in the Progression overlay (real bar below
@@ -609,6 +614,63 @@ assert(fizz.includes('const stagger = amount >= 50 ? 95 : 70'), 'coins leave one
 assert(fizz.includes('setCoinDisplay(from + Math.round(amount * (landed + 1) / count))'),
   'bank counts up as each coin lands');
 assert(fizz.includes('beep(880 + landed * 28'), 'chime per landed coin, rising pitch');
+
+// Fizz Coins (Jared, Jan 1 2027): the purse is its own currency -
+// the Progress Coin cartoon design recolored pink with an F - shown
+// in the top bar (the header counter IS the purse display, in the
+// coin spot of the mobile header too) and credited by every win.
+// Boosts pay Fizz first (local only, no parent spend event); short
+// on Fizz, Progress Coins are the backup via the tray toggle
+// (automatic) or the confirm dialog, through the single spend hook.
+assert(fizz.includes('.coin-disc.fizz-coin,.coin-fly.fizz-coin,.mini-coin.fizz-coin{') &&
+       fizz.includes('#ff7fbe') && fizz.includes('border-color:#9c1159'),
+  'fizz coin: same coin design as the P coin, pink palette override');
+assert(fizz.includes('<span class="coin-disc fizz-coin" aria-hidden="true" title="Fizz Coin">F</span><span id="coinVal">'),
+  'top bar purse shows the pink F coin in the coin counter');
+assert(fizz.includes('counter.setAttribute("aria-label", "Fizz Coins: " + n)'),
+  'counter aria-label names Fizz Coins');
+assert(fizz.includes('plus.textContent = "+" + amount + " Fizz Coins"') &&
+       fizz.includes('coin.className = "coin-fly fizz-coin"') && fizz.includes('coin.textContent = "F"'),
+  'win earnings fly pink F coins and pop as Fizz Coins');
+assert(fizz.includes('el.className = "grand-piece " + (isCoin ? "coin-rain fizz-coin" : "confetti")'),
+  'finale rain coins are Fizz Coins too');
+{
+  const fizzSpend = fizz.slice(fizz.indexOf('function spendFizzCoins'), fizz.indexOf('function spendProgressCoins'));
+  assert(fizzSpend.includes('l1.coins -= boost.cost') && fizzSpend.includes('setCoinDisplay(l1.coins)') &&
+         !fizzSpend.includes('reportBoostSpend'),
+    'fizz-first: purse deduction is local only, no parent spend event');
+  const progSpend = fizz.slice(fizz.indexOf('function spendProgressCoins'), fizz.indexOf('function boostDenied'));
+  assert(progSpend.includes('if (!reportBoostSpend(boost)) return false') &&
+         !progSpend.includes('l1.coins -='),
+    'progress fallback: single spend hook, purse untouched (never both currencies)');
+}
+assert.equal(fizz.split('reportBoostSpend(boost)').length - 1, 2,
+  'reportBoostSpend defined once and called once (inside spendProgressCoins)');
+assert.equal(fizz.split('spendFizzCoins(boost, btn)').length - 1, 2,
+  'fizz spend defined once, called once from useBoost');
+assert.equal(fizz.split('spendProgressCoins(').length - 1, 3,
+  'progress spend defined once, called from useBoost (toggle) and the confirm dialog only');
+{
+  const ub = fizz.slice(fizz.indexOf('function useBoost'), fizz.indexOf('function openPayConfirm'));
+  assert(ub.indexOf('l1.coins >= boost.cost') > -1 &&
+         ub.indexOf('l1.coins >= boost.cost') < ub.indexOf('if (payWithProgress)') &&
+         ub.indexOf('if (payWithProgress)') < ub.indexOf('openPayConfirm(boost, btn)'),
+    'useBoost order: Fizz first, then toggle auto-pay, then confirm dialog');
+  assert(ub.includes('applyBoost(boost, btn)'), 'a settled payment applies the boost');
+}
+assert(fizz.includes('let payWithProgress = false') && fizz.includes('id="payProgressToggle"') &&
+       fizz.includes('payTgl.checked = payWithProgress') &&
+       fizz.includes('payWithProgress = payTgl.checked'),
+  'pay-with-Progress toggle: session state, re-applied and rebound per level');
+assert(fizz.includes('id="payConfirmOverlay"') && fizz.includes('id="payConfirmText"') &&
+       fizz.includes('"Not enough Fizz Coins. Pay " + boost.cost +') &&
+       fizz.includes('" Progress Coins for " + boost.name + "?"') &&
+       fizz.includes('id="payConfirmYes"') && fizz.includes('id="payConfirmNo"'),
+  'confirm dialog: names the price in Progress Coins and the boost, Pay / Cancel');
+assert(fizz.includes('Fizz Coins first · Progress Coins as backup'),
+  'boost tray note states the payment order');
+assert(fizz.includes('aria-label="Game boosts: pay Fizz Coins first, Progress Coins as backup"'),
+  'boost tray aria-label matches the flow');
 
 // Progression hooks preserved, exactly once.
 assert.equal(fizz.split('fizz-academy-spend').length - 1, 1, 'single coin spend hook');
