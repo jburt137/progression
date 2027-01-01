@@ -911,7 +911,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       'Davy section toggles persist to prefs with 44px headers');
   }
   assert(html.includes('data-davy-battle-open') && html.includes('Play Davy Battle') &&
-    card.includes('id="davy-battle"') && html.includes('assets/battle/battle-creatures-sprites.webp') &&
+    card.includes('id="davy-battle"') && html.includes('assets/battle/battle-creatures-lv2.webp') &&
     html.includes('function davyBattleChoose') &&
     html.includes('function startDavyBattleMusic') && html.includes('function stopDavyBattleMusic') &&
     html.includes('function playDavyBattleEndJingle') && html.includes('function playDavyBattleSfx') &&

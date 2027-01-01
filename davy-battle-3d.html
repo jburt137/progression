@@ -93,8 +93,9 @@
   .roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
   .choice-card{border:1.5px solid var(--border);border-radius:14px;padding:10px;background:var(--panel);min-width:0;display:flex;flex-direction:column;gap:8px}
   .choice-head{display:flex;align-items:center;gap:10px}
-  .choice-sprite{width:52px;height:52px;flex:none;background-image:url('assets/battle/battle-creatures-sprites.webp');background-size:1000% 1000%;background-repeat:no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+  .choice-sprite{width:52px;height:52px;flex:none;background-image:url('assets/battle/battle-creatures-lv2.webp');background-size:1000% 1000%;background-repeat:no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
 .choice-sprite.lv1{background-image:url('assets/battle/battle-creatures-lv1.webp')}
+.choice-sprite.lv2{background-image:url('assets/battle/battle-creatures-lv2.webp')}
 .choice-sprite.lv3{background-image:url('assets/battle/battle-creatures-lv3.webp')}
 .choice-sprite.lv4{background-image:url('assets/battle/battle-creatures-lv4.webp')}
 .choice-sprite.exotic{background-image:url('assets/battle/battle-creatures-exotic.webp');background-size:400% 400%}
@@ -1161,10 +1162,11 @@ davySprite.scale.set(2.85, 2.85, 1);
 scene.add(davySprite);
 
 /* Sea creature sprite-sheet slicer (loads Lv1-Lv4 + Exotic WebP sprite sheets) */
-const creaturesSrc = (window.EMBEDDED_ART && window.EMBEDDED_ART.creatures) || 'assets/battle/battle-creatures-sprites.webp';
+const creaturesSrc = (window.EMBEDDED_ART && window.EMBEDDED_ART.creatures) || 'assets/battle/battle-creatures-lv2.webp';
 const exoticCreaturesSrc = (window.EMBEDDED_ART && window.EMBEDDED_ART.exoticCreatures) || 'assets/battle/battle-creatures-exotic.webp';
 const sheetSrcMap = {
   lv1: 'assets/battle/battle-creatures-lv1.webp',
+  lv2: creaturesSrc,
   classic: creaturesSrc,
   lv3: 'assets/battle/battle-creatures-lv3.webp',
   lv4: 'assets/battle/battle-creatures-lv4.webp',

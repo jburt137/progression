@@ -81,7 +81,7 @@ function davyDropFinalists(stacks){
   return [];
 }
 /* ---- Davy Battle: underwater sea-creature duels for Next Choices ----
-   Uses assets/battle/battle-creatures-sprites.webp (10x10 grid = 100 sea creature
+   Uses assets/battle/battle-creatures-lv1..lv4.webp (10x10 grid = 100 sea creature
    sprites cycling across 20 species) for both challengers and cheering
    underwater spectators. Yes = Davy wins & adds to Next Choices;
    Maybe = tie clash; No = challenger hits Davy & downweights item. */

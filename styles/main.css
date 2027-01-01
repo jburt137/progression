@@ -799,8 +799,9 @@ body.davy-battle-open{overflow:hidden}
 .davy-battle-stage.clash-yes .davy-battle-spec,.davy-battle-stage.outcome-win .davy-battle-spec{animation:db-spec-cheer .55s ease infinite}
 @keyframes db-spec-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes db-spec-cheer{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.08)}}
-.davy-battle-sprite{display:inline-block;background-image:url('../assets/battle/battle-creatures-sprites.webp');background-size:1000% 1000%;background-repeat:no-repeat;flex:none}
+.davy-battle-sprite{display:inline-block;background-image:url('../assets/battle/battle-creatures-lv2.webp');background-size:1000% 1000%;background-repeat:no-repeat;flex:none}
 .davy-battle-sprite.lv1{background-image:url('../assets/battle/battle-creatures-lv1.webp')}
+.davy-battle-sprite.lv2{background-image:url('../assets/battle/battle-creatures-lv2.webp')}
 .davy-battle-sprite.lv3{background-image:url('../assets/battle/battle-creatures-lv3.webp')}
 .davy-battle-sprite.lv4{background-image:url('../assets/battle/battle-creatures-lv4.webp')}
 .davy-battle-stage.boss-round{box-shadow:0 0 0 2px #ff3864,0 0 26px rgba(255,56,100,.38),inset 0 0 40px rgba(124,58,237,.35)}
