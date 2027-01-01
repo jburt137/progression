@@ -163,7 +163,10 @@
   .stars .off{color:var(--bad)}
   /* level select: 3x3, teal starter tier, pink middle, purple finale.
      Locked levels stay visible so the road ahead is clear. */
-  .level-grid-head{font-family:"Baloo 2"; font-weight:800; font-size:1rem; margin-top:4px}
+  /* scroll-margin clears the sticky nav when the post-game Levels
+     button lands here, so the whole 3x3 grid is in view */
+  .level-grid-head{font-family:"Baloo 2"; font-weight:800; font-size:1rem; margin-top:4px; scroll-margin-top:72px}
+  .level-grid-head:focus{outline:none}
   .level-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
   .level-btn{
     border:3px solid var(--edge); border-radius:14px; color:var(--ink);
@@ -1894,14 +1897,30 @@ function nextUnfinishedLevel() {
 
 /* ---------------- view switching ---------------- */
 const VIEWS = ["home", "story", "game"];
-function showView(name) {
+function showView(name, opts) {
   if (hotkeysOpen) closeHotkeys();
   if (name !== "game") exitGame();
   VIEWS.forEach(v => $("#view-" + v).classList.toggle("hidden", v !== name));
   $$("[data-nav]").forEach(b => {
     if (b.closest(".nav-btns")) b.setAttribute("aria-current", String(b.dataset.nav === "home"));
   });
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!opts || opts.scroll !== false) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+/* Post-game "Levels" button (win and lose overlays, and its Esc
+   hotkey): land on the level select itself, the 3x3 grid with the
+   next level highlighted and the play row under it, not the top of
+   the home page. The grid heading's scroll-margin clears the nav. */
+function goToLevels() {
+  renderLevelCards();
+  showView("home", { scroll: false });
+  sfx.pick();
+  const head = $("#levelGridHead");
+  if (!head) return;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  requestAnimationFrame(() => {
+    head.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    head.focus({ preventScroll: true });
+  });
 }
 /* The header Play button starts the game itself, it used to just
    re-show the home view, so on the first screen it did nothing. */
@@ -1944,7 +1963,7 @@ function renderLevelCards() {
         <div class="genre">${lv.genre}</div>
         <h3>${lv.title}</h3>
         <p>${lv.blurb}</p>
-        <div class="level-grid-head">Levels</div>
+        <div class="level-grid-head" id="levelGridHead" tabindex="-1">Levels</div>
         <div class="level-grid">${grid}</div>
         <div class="card-play-row">
           <button type="button" class="btn play-icon" data-play-level="${selectedLevel}" aria-label="Play Level ${selectedLevel}, ${GAME_LEVELS[selectedLevel - 1].name}" title="Play Level ${selectedLevel}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
@@ -4305,7 +4324,7 @@ function roundWon() {
         sfx.pick();
         startGameLevel(level);
       });
-      $("#levelsBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); sfx.pick(); });
+      $("#levelsBtn").addEventListener("click", goToLevels);
     }, 1100);
   } else {
     later(() => {
@@ -4341,7 +4360,7 @@ function roundLost() {
       sfx.pick();
       startGameLevel(level);
     });
-    $("#levelsBtn").addEventListener("click", () => { renderLevelCards(); showView("home"); sfx.pick(); });
+    $("#levelsBtn").addEventListener("click", goToLevels);
   }, 1200);
 }
 function peekHint() {
