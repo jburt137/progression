@@ -188,8 +188,8 @@ for (const name of ['Licorice Pumpkin Surprise', 'Pumpkin Patch Surprise',
 }
 assert(fizz.includes('RECIPE("Berry Glacier Pop", ["ice", "strawberry", "blueraspberry", "cherry", "lemon", "cream", "grape"])'),
   'grape moved to the end of Berry Glacier Pop');
-assert(fizz.includes('RECIPE("Eclipse Prime", ["ice", "grape", "cream", "mint", "vanilla", "cherry", "coconut", "lime", "strawberry", "orange", "rootbeer"]'),
-  'root beer moved to the end of Eclipse Prime');
+assert(fizz.includes('RECIPE("Eclipse Prime", ["grape", "cream", "mint", "vanilla", "ice", "cherry", "coconut", "lime", "strawberry", "orange", "rootbeer"]'),
+  'root beer moved to the end of Eclipse Prime, ice mid-recipe (not first)');
 assert(fizz.includes('rows = Math.ceil(base.length / cols)'), 'sort fills use dynamic rows for 24');
 
 // v37 port: hero buttons combined, flatter, Story reads.
