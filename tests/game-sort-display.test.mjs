@@ -246,11 +246,51 @@ for (const name of ['Licorice Pumpkin Surprise', 'Pumpkin Patch Surprise',
                     'Licorice Midnight Twist', 'Ginger Maple Meltdown']) {
   assert(fizz.includes(name), 'new recipe present: ' + name);
 }
-assert(fizz.includes('RECIPE("Berry Glacier Pop", ["ice", "strawberry", "blueraspberry", "cherry", "lemon", "cream", "grape"])'),
-  'grape moved to the end of Berry Glacier Pop');
+assert(fizz.includes('RECIPE("Berry Glacier Pop", ["ice", "blueraspberry", "licorice", "acv", "lemon", "cream", "grape"])'),
+  'grape at the end of Berry Glacier Pop, licorice + acv front-loaded for the early levels');
 assert(fizz.includes('RECIPE("Eclipse Prime", ["grape", "cream", "mint", "vanilla", "ice", "cherry", "coconut", "lime", "strawberry", "orange", "rootbeer"]'),
   'root beer moved to the end of Eclipse Prime, ice mid-recipe (not first)');
 assert(fizz.includes('rows = Math.ceil(base.length / cols)'), 'sort fills use dynamic rows for 24');
+
+// Rare flavors early (Jared, Jan 1 2027): the rare pours are
+// front-loaded in the recipe sequences, so even the short Level 1-3
+// cuts of pool 0 serve them, and no early recipe is all-basic.
+{
+  const block = fizz.slice(fizz.indexOf('const L1_ROUNDS'), fizz.indexOf('let l1 = null'));
+  const RECIPE = (name, seq, effect, effectText) => ({ name, seq });
+  const pools = eval(block.replace('const L1_ROUNDS =', '').replace(/;\s*$/, ''));
+  const BASIC = new Set(['strawberry', 'lemon', 'grape', 'cola', 'cream', 'cherry',
+    'orange', 'peach', 'watermelon', 'pineapple', 'ice', 'vanilla']);
+  const seenL1 = new Set();
+  for (const r of pools[0].recipes) {
+    r.seq.slice(0, 5).forEach(f => seenL1.add(f));
+    assert(r.seq.slice(0, 5).some(f => !BASIC.has(f)),
+      'pool 0 recipe opens with a rare/specialty flavor: ' + r.name);
+  }
+  assert.equal(seenL1.size, 24, 'all 24 flavors appear within the first 5 slots of pool 0 (Level 1 cuts)');
+  for (const rare of ['licorice', 'maple', 'pickle', 'gingerale', 'acv'])
+    assert(pools[0].recipes.filter(r => r.seq.slice(0, 5).includes(rare)).length >= 2,
+      rare + ' is front-loaded in at least two pool 0 recipes');
+  for (const p of pools)
+    for (const r of p.recipes)
+      assert.equal(new Set(r.seq).size, r.seq.length, 'no duplicate flavor inside a recipe: ' + r.name);
+}
+
+// Generative soda-shop music (ported pattern from Davy Battle 3D,
+// PR #96): a seeded engine with a 12-mood catalog replaces the four
+// fixed MUSIC_THEMES loops.
+assert(!fizz.includes('const MUSIC_THEMES'), 'fixed MUSIC_THEMES loops replaced by the generative engine');
+assert(fizz.includes('const SODA_SONGS = [') && fizz.includes('function composeMusicTrack') &&
+       fizz.includes('function musicFamilyWanted') && fizz.includes('function noteMusicLevel'),
+  'generative engine: catalog, composer, context families, per-level seeding');
+for (const song of ['Bubbly Pop Parade', 'Sweet Shop Swing', 'Tangy Citrus Funk', 'Midnight Cola Blues',
+                    'Cotton Candy Dream', 'Fizzy Fountain Rag', 'Root Beer Saloon', 'Peach Sorbet Waltz',
+                    'Pickle Brine Curiosity', 'Licorice Shadow Waltz', 'Cosmos Duel Overture', 'Meltdown Reactor Rush'])
+  assert(fizz.includes(song), 'soda-shop mood in catalog: ' + song);
+assert(fizz.includes('id="nowPlaying"') && fizz.includes('id="songNextBtn"') && fizz.includes('function cycleSongPref'),
+  'now playing label + next-song control in the recipe head');
+assert(fizz.includes('l1.recipe.mystery') && fizz.includes('MUSIC.intensity >= 0.8'),
+  'mystery phase and high pressure switch music families');
 
 // v37 port: hero buttons combined, flatter, Story reads.
 assert(fizz.includes('class="btn teal cta-combo" id="playBtn"') &&
