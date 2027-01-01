@@ -1354,43 +1354,49 @@
      zone stands roughly a third shorter than the first pass. */
   .recipe-zone{display:flex; gap:8px; align-items:stretch; margin-bottom:12px}
   .recipe-zone .recipe-card{flex:1 1 auto; min-width:0; margin-bottom:0}
-  .pressure-side{
-    flex:none; width:54px; display:flex; flex-direction:column; align-items:center; gap:4px;
-    padding:5px 4px; border:3px solid var(--edge); border-radius:14px;
-    background:var(--inset); box-shadow:inset 0 2px 6px rgba(0,0,0,.5), var(--shadow);
+  /* Horizontal CORE pressure gauge overlaid in the open floor space
+     at the bottom-center of the 3D duel stage, clear of both portraits */
+  .pressure-stage{
+    position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:9;
+    width:min(330px, calc(100% - 250px)); min-width:170px;
+    display:flex; flex-direction:row; align-items:center; gap:8px;
+    padding:5px 10px; border:2.5px solid var(--edge); border-radius:999px;
+    background:rgba(6,28,46,.82); backdrop-filter:blur(4px);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.55), 0 4px 16px rgba(0,0,0,.45);
+    pointer-events:none;
   }
-  .pressure-side .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px;
-    font-family:"Baloo 2"; font-weight:800; font-size:.56rem; letter-spacing:.06em;
-    text-transform:uppercase; color:#ffe08a; line-height:1; text-align:center; white-space:nowrap}
-  .ps-track{position:relative; flex:1 1 auto; width:24px; min-height:30px;
-    border:2.5px solid var(--edge); border-radius:999px; overflow:hidden;
-    background:linear-gradient(to top, rgba(20,90,60,.9) 0 52%, rgba(120,86,8,.92) 52% 76%, rgba(140,18,38,.95) 76% 100%);
-    box-shadow:inset 0 3px 8px rgba(0,0,0,.75)}
+  .pressure-stage .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px; flex:none;
+    font-family:"Baloo 2"; font-weight:800; font-size:.66rem; letter-spacing:.06em;
+    text-transform:uppercase; color:#ffe08a; line-height:1; white-space:nowrap}
+  .ps-track{position:relative; flex:1 1 auto; height:15px; min-width:60px;
+    border:2px solid var(--edge); border-radius:999px; overflow:hidden;
+    background:linear-gradient(to right, rgba(20,90,60,.88) 0 52%, rgba(120,86,8,.9) 52% 76%, rgba(140,18,38,.94) 76% 100%);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.75)}
   .ps-track::after{content:""; position:absolute; inset:0; pointer-events:none;
-    background:repeating-linear-gradient(0deg, transparent 0 10px, rgba(6,35,54,.55) 10px 12px)}
-  .ps-fill{position:absolute; left:0; right:0; bottom:0; height:20%;
+    background:repeating-linear-gradient(90deg, transparent 0 14px, rgba(6,35,54,.55) 14px 16px)}
+  .ps-fill{position:absolute; left:0; top:0; bottom:0; width:20%;
     background:
-      radial-gradient(circle at 6px 7px,rgba(255,255,255,.85) 0 2.4px,transparent 3.4px),
-      radial-gradient(circle at 17px 15px,rgba(255,255,255,.6) 0 1.8px,transparent 2.8px),
-      repeating-linear-gradient(115deg,rgba(255,255,255,.3) 0 9px,transparent 9px 22px),
-      linear-gradient(0deg,#2ee6a8,#ffd23d 48%,#ff8a00 78%,#ff5a3d);
-    background-size:24px 100%,24px 100%,30px 100%,100% 100%;
-    box-shadow:0 0 14px rgba(255,180,0,.65), inset 0 2px 0 rgba(255,255,255,.6);
-    transition:height .18s linear;
+      radial-gradient(circle at 7px 5px,rgba(255,255,255,.85) 0 2px,transparent 3px),
+      radial-gradient(circle at 18px 10px,rgba(255,255,255,.6) 0 1.6px,transparent 2.5px),
+      repeating-linear-gradient(115deg,rgba(255,255,255,.28) 0 9px,transparent 9px 22px),
+      linear-gradient(90deg,#2ee6a8,#ffd23d 48%,#ff8a00 78%,#ff5a3d);
+    background-size:26px 100%,26px 100%,30px 100%,100% 100%;
+    box-shadow:0 0 12px rgba(255,180,0,.6), inset 0 2px 0 rgba(255,255,255,.5);
+    transition:width .18s linear;
     animation:pressureBubbles 1.2s linear infinite}
   .ps-fill.hot{background:
-      radial-gradient(circle at 6px 7px,rgba(255,255,255,.9) 0 2.4px,transparent 3.4px),
-      radial-gradient(circle at 17px 15px,rgba(255,255,255,.65) 0 1.8px,transparent 2.8px),
+      radial-gradient(circle at 7px 5px,rgba(255,255,255,.9) 0 2px,transparent 3px),
+      radial-gradient(circle at 18px 10px,rgba(255,255,255,.65) 0 1.6px,transparent 2.5px),
       repeating-linear-gradient(115deg,rgba(255,255,255,.32) 0 9px,transparent 9px 22px),
-      linear-gradient(0deg,#ff8a00,#ff5a7a 55%,#d90429);
-    background-size:24px 100%,24px 100%,30px 100%,100% 100%;
-    box-shadow:0 0 18px rgba(255,46,62,.8), inset 0 2px 0 rgba(255,255,255,.55)}
-  .pressure-side .p-num{flex:none; min-width:46px; text-align:center;
+      linear-gradient(90deg,#ff8a00,#ff5a7a 55%,#d90429);
+    background-size:26px 100%,26px 100%,30px 100%,100% 100%;
+    box-shadow:0 0 16px rgba(255,46,62,.8), inset 0 2px 0 rgba(255,255,255,.5)}
+  .pressure-stage .p-num{flex:none; min-width:44px; text-align:center;
     font-family:"Baloo 2"; font-weight:800; font-size:.82rem; font-variant-numeric:tabular-nums;
-    line-height:1.1; padding:1px 4px; border-radius:999px; color:#ffe08a;
+    line-height:1.1; padding:1px 6px; border-radius:999px; color:#ffe08a;
     background:rgba(6,35,54,.88); border:2px solid rgba(255,197,61,.65);
     box-shadow:inset 0 2px 6px rgba(0,0,0,.6), 0 0 10px rgba(255,197,61,.25)}
-  .pressure-side .p-num.hot{color:#ffb3c8; border-color:#ff5a7a;
+  .pressure-stage .p-num.hot{color:#ffb3c8; border-color:#ff5a7a;
     box-shadow:inset 0 2px 6px rgba(0,0,0,.6), 0 0 14px rgba(255,46,62,.6)}
   .recipe-card{padding:5px 9px 4px}
   .recipe-card .recipe-name{font-size:clamp(.94rem,3.3vw,1.16rem); line-height:1.05;
@@ -1408,10 +1414,10 @@
   .face-cut{bottom:14px}
   @media(max-width:560px){
     .recipe-zone{gap:6px; margin-bottom:8px}
-    .pressure-side{width:44px; padding:4px 3px; border-radius:12px}
-    .pressure-side .ps-tag{font-size:.5rem}
-    .ps-track{width:18px; min-height:24px}
-    .pressure-side .p-num{min-width:38px; font-size:.74rem; padding:1px 3px}
+    .pressure-stage{bottom:7px; width:min(220px, calc(100% - 178px)); min-width:132px; gap:5px; padding:3px 7px}
+    .pressure-stage .ps-tag{font-size:.54rem}
+    .ps-track{height:12px; min-width:40px}
+    .pressure-stage .p-num{min-width:36px; font-size:.72rem; padding:1px 4px}
     .recipe-card{padding:4px 7px 3px}
     .recipe-head .hotkey-tag{display:none}
     .seq-slot{max-width:29px}
@@ -1667,36 +1673,50 @@ function trackSource(src) {
   return src;
 }
 const activeVoices = {};
-function stopAllVoices() {
+let dialogueSeq = 0;
+let replyTimer = null;
+function cancelDialogueQueue() {
+  dialogueSeq++;
+  if (replyTimer) { clearTimeout(replyTimer); replyTimer = null; }
+}
+function isVoiceSpeaking() {
+  return Object.values(activeVoices).some(a => a && !a.paused && !a.ended);
+}
+function stopAllVoices(keepQueue) {
+  if (!keepQueue) cancelDialogueQueue();
   Object.keys(activeVoices).forEach(k => {
     const a = activeVoices[k];
     if (a) {
+      a.onended = null; a.onerror = null;
       try { a.pause(); a.currentTime = 0; } catch (e) {}
     }
     delete activeVoices[k];
   });
 }
-function playVoiceLine(who, text, exclusive) {
+function playVoiceLine(who, text, exclusive, onDone) {
   if (!soundOn || !text) return false;
   const manifest = window.SODA_VOICE_MANIFEST;
   if (!manifest) return false;
   const speaker = who === "fiz" ? "finn" : who;
   const src = manifest[speaker + "|" + text];
   if (!src) return false;
-  if (exclusive) {
-    stopAllVoices();
-  } else if (activeVoices[speaker]) {
-    try { activeVoices[speaker].pause(); activeVoices[speaker].currentTime = 0; } catch (e) {}
-    delete activeVoices[speaker];
-  }
+  // Always stop any other character's active clip so voices never talk over each other
+  stopAllVoices(!exclusive);
   try {
     const a = new Audio(src);
     a.volume = 0.92;
     activeVoices[speaker] = a;
-    a.onended = () => { if (activeVoices[speaker] === a) delete activeVoices[speaker]; };
-    a.onerror = () => { if (activeVoices[speaker] === a) delete activeVoices[speaker]; };
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (activeVoices[speaker] === a) delete activeVoices[speaker];
+      if (onDone) onDone();
+    };
+    a.onended = finish;
+    a.onerror = finish;
     const p = a.play();
-    if (p && p.catch) p.catch(() => { if (activeVoices[speaker] === a) delete activeVoices[speaker]; });
+    if (p && p.catch) p.catch(finish);
     return true;
   } catch (e) {
     return false;
@@ -2932,16 +2952,29 @@ function makeBrassTexture() {
 }
 function makeBubbleTexture() {
   const tex = canvasTexture(256, 256, g => {
+    // Richer mid-tone viscous base so liquids stay deep and saturated instead of blowing out white
     const grad = g.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, "#ffffff"); grad.addColorStop(1, "#d9d9d9");
+    grad.addColorStop(0, "#b8b8c2"); grad.addColorStop(0.5, "#9c9ca8"); grad.addColorStop(1, "#7c7c8a");
     g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 130; i++) {
-      const x = Math.random() * 256, y = Math.random() * 256, r = 3 + Math.random() * 13;
-      g.fillStyle = "rgba(255,255,255,.55)";
-      g.strokeStyle = "rgba(40,40,60,.2)"; g.lineWidth = 1.4;
+    // Soft syrupy swirl bands for viscous depth and bump relief
+    for (let s = 0; s < 14; s++) {
+      const y0 = (s / 14) * 256;
+      g.strokeStyle = s % 2 ? "rgba(255,255,255,.16)" : "rgba(20,18,35,.18)";
+      g.lineWidth = 6 + (s % 4) * 3;
+      g.beginPath();
+      g.moveTo(0, y0);
+      g.bezierCurveTo(85, y0 - 14, 170, y0 + 14, 256, y0);
+      g.stroke();
+    }
+    // Layered carbonation bubbles: dark recessed rims + bright specular pinpoints
+    for (let i = 0; i < 185; i++) {
+      const x = Math.random() * 256, y = Math.random() * 256;
+      const r = i < 40 ? (6 + Math.random() * 10) : (1.8 + Math.random() * 5.2);
+      g.fillStyle = i < 40 ? "rgba(235,245,255,.34)" : "rgba(245,250,255,.45)";
+      g.strokeStyle = "rgba(18,22,38,.36)"; g.lineWidth = i < 40 ? 1.8 : 1.1;
       g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.fillStyle = "rgba(255,255,255,.95)";
-      g.beginPath(); g.arc(x - r * 0.35, y - r * 0.35, Math.max(1, r * 0.24), 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgba(255,255,255,.88)";
+      g.beginPath(); g.arc(x - r * 0.34, y - r * 0.34, Math.max(0.9, r * 0.25), 0, Math.PI * 2); g.fill();
     }
   }, true);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -3701,80 +3734,82 @@ function buildStageTanks(count) {
       [0.84, 0.58], [0.76, 0.7], [0.65, 0.8], [0.57, 0.9], [0.53, 1.0]];
     const liquidGeo = new THREE.LatheGeometry(
       LIQ_PROFILE.map(([rf, yf]) => new THREE.Vector2(Math.max(0.01, rf * rF), yf * 2.35 * hF)), 48);
-    // fizzy liquid: this vial gets its own clone of the bubble
-    // texture so its fizz scrolls at its own speed in stageLoop, and
-    // the material picks up iridescent shimmer over a richer base
+    // fizzy viscous liquid: each vial clones the bubble/swirl texture
+    // and gets tailored material & bubble physics per flavor in syncStageTanks
     const liquidTex = STAGE.liquidTexture.clone();
     liquidTex.needsUpdate = true; liquidTex.userData.clone = true;
     const liquid = new THREE.Mesh(liquidGeo, new THREE.MeshPhysicalMaterial({
-      color: 0x2e7ea6, map: liquidTex, bumpMap: liquidTex, bumpScale: 0.03,
-      roughness: 0.08, metalness: 0.05, clearcoat: 0.9, clearcoatRoughness: 0.18,
-      iridescence: 0.35, iridescenceIOR: 1.3,
-      emissive: 0x0d3a4a, emissiveIntensity: 0.55, envMapIntensity: 1.15,
-      transparent: true, opacity: 0.97 }));
+      color: 0x1d5b7a, map: liquidTex, bumpMap: liquidTex, bumpScale: 0.075,
+      roughness: 0.16, metalness: 0.04, clearcoat: 0.92, clearcoatRoughness: 0.14,
+      iridescence: 0.22, iridescenceIOR: 1.33,
+      emissive: 0x07202c, emissiveIntensity: 0.16, envMapIntensity: 0.62,
+      transparent: true, opacity: 0.95 }));
     liquid.position.y = 0.5; liquid.scale.y = 0.03 + Math.max(0, fillVar); g.add(liquid);
     const surface = new THREE.Mesh(new THREE.CircleGeometry(0.53 * rF, 48), liquid.material);
     surface.rotation.x = -Math.PI / 2; surface.position.y = 2.36 * hF; liquid.add(surface);
-    // the elixir's glowing heart: a soft additive core low in the
-    // belly, like the fire burning inside each reference flask.
-    // Its color follows the brew in syncStageTanks and it throbs
-    // with the fill in stageLoop.
-    const glowCoreMat = new THREE.MeshBasicMaterial({ color: 0xbfefff, transparent: true, opacity: 0.3,
+    // subtle internal glow: gives viscous depth without blowing out the tank
+    const glowCoreMat = new THREE.MeshBasicMaterial({ color: 0x5ab8d8, transparent: true, opacity: 0.1,
       blending: THREE.AdditiveBlending, depthWrite: false });
-    const glowCore = new THREE.Mesh(new THREE.SphereGeometry(0.34 * rF, 20, 14), glowCoreMat);
+    const glowCore = new THREE.Mesh(new THREE.SphereGeometry(0.32 * rF, 20, 14), glowCoreMat);
     glowCore.position.y = 0.98; glowCore.renderOrder = 2; g.add(glowCore);
-    // foam head: a frothy disc and meniscus ring that ride the
-    // liquid surface (repositioned every frame in stageLoop), tinted
-    // with the brew color in syncStageTanks
-    const foamMat = new THREE.MeshStandardMaterial({ color: 0xdff4ff, map: STAGE.liquidTexture,
-      bumpMap: STAGE.liquidTexture, bumpScale: 0.05, roughness: 0.55, metalness: 0,
-      transparent: true, opacity: 0.92, emissive: 0x9be8ff, emissiveIntensity: 0.22, envMapIntensity: 0.7 });
+    // foam head: a frothy meniscus disc and ring riding the liquid surface
+    const foamMat = new THREE.MeshStandardMaterial({ color: 0xcbe8f5, map: STAGE.liquidTexture,
+      bumpMap: STAGE.liquidTexture, bumpScale: 0.065, roughness: 0.65, metalness: 0,
+      transparent: true, opacity: 0.82, emissive: 0x3b7a94, emissiveIntensity: 0.06, envMapIntensity: 0.45 });
     const foam = new THREE.Group();
     const foamDisc = new THREE.Mesh(new THREE.CircleGeometry(0.8 * rF, 40), foamMat);
     foamDisc.rotation.x = -Math.PI / 2; foam.add(foamDisc);
-    const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.75 * rF, 0.055, 10, 48), foamMat);
-    foamRing.rotation.x = Math.PI / 2; foamRing.position.y = 0.012; foam.add(foamRing);
+    const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.75 * rF, 0.062, 10, 48), foamMat);
+    foamRing.rotation.x = Math.PI / 2; foamRing.position.y = 0.015; foam.add(foamRing);
     foam.position.y = 0.52; foam.renderOrder = 3; g.add(foam);
-    // carbonation inside the vial: two point clouds in the liquid
-    // volume — fine bubbles streaming up, and a few larger sparkle
-    // motes drifting for shimmer. Y is stored as a 0..1 fraction of
-    // the liquid column and expanded against the live fill level
-    // every frame in stageLoop.
-    const mkMotes = (n, size, color, opacity) => {
+    // floating ice cubes (shown when this tank holds "ice")
+    const iceGroup = new THREE.Group();
+    const iceMat = new THREE.MeshPhysicalMaterial({ color: 0xbef0ff, roughness: 0.08, metalness: 0.02,
+      clearcoat: 1, transparent: true, opacity: 0.72, envMapIntensity: 1.1 });
+    for (let ic = 0; ic < 3; ic++) {
+      const sz = 0.21 + (ic % 2) * 0.05;
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(sz, sz * 0.92, sz), iceMat);
+      const ia = ic * 2.1 + i * 0.7;
+      cube.position.set(Math.cos(ia) * 0.24 * rF, -0.05 - ic * 0.04, Math.sin(ia) * 0.24 * rF);
+      cube.rotation.set(0.35 + ic, 0.5 * ic, 0.25);
+      cube.userData.icePhase = ia;
+      iceGroup.add(cube);
+    }
+    iceGroup.visible = false; iceGroup.renderOrder = 3; g.add(iceGroup);
+    // carbonation inside the vial: fine fast bubbles, larger plump
+    // viscous bubbles, and subtle sparkle motes
+    const mkMotes = (n, size, color, opacity, radScale) => {
       const pos = new Float32Array(n * 3), frac = new Float32Array(n), seed = new Float32Array(n);
       for (let b = 0; b < n; b++) {
-        const ba = Math.random() * Math.PI * 2, br = Math.sqrt(Math.random()) * 0.56 * rF;
+        const ba = Math.random() * Math.PI * 2, br = Math.sqrt(Math.random()) * (radScale || 0.62) * rF;
         pos[b * 3] = Math.cos(ba) * br; pos[b * 3 + 1] = 0.5; pos[b * 3 + 2] = Math.sin(ba) * br;
-        frac[b] = Math.random(); seed[b] = 0.5 + Math.random();
+        frac[b] = Math.random(); seed[b] = 0.45 + Math.random() * 0.95;
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, map: softSprite(),
-        transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
+        transparent: true, opacity, depthWrite: false, blending: THREE.NormalBlending }));
       pts.frustumCulled = false; pts.renderOrder = 3; g.add(pts);
       return { pts, frac, seed };
     };
-    const vialBubbles = mkMotes(30, 0.085, 0xffffff, 0.85);
-    const vialSparkles = mkMotes(9, 0.17, 0xfff3b0, 0.55);
-    // --- the glass, made to read clearly: the lathe-turned flask
-    // in this vial's own pale tint — a brighter front wall, a dimmer
-    // back wall so the belly has visible depth, a glossy highlight
-    // strip following the curve down the front, a bright rim at the
-    // lip, and this vial's own count of thin etched bands around
-    // the belly (they follow the silhouette now, not a tube)
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.05, metalness: 0, transparent: true,
-      opacity: 0.66, alphaMap: STAGE.glassAlphaTexture, clearcoat: 1, clearcoatRoughness: 0.06,
-      envMapIntensity: 2.1, side: THREE.FrontSide, depthWrite: false });
+    const vialBubbles = mkMotes(54, 0.08, 0xeef9ff, 0.85, 0.64);
+    const vialBigBubbles = mkMotes(18, 0.165, 0xffffff, 0.62, 0.54);
+    const vialSparkles = mkMotes(10, 0.14, 0xfff3b0, 0.4, 0.58);
+    // --- the glass, toned down so it frames the rich liquid cleanly
+    // without washing out the interior
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.08, metalness: 0, transparent: true,
+      opacity: 0.42, alphaMap: STAGE.glassAlphaTexture, clearcoat: 0.95, clearcoatRoughness: 0.1,
+      envMapIntensity: 1.1, side: THREE.FrontSide, depthWrite: false });
     const glass = new THREE.Mesh(new THREE.LatheGeometry(bottlePts(1, 0.46), 48), glassMat);
     glass.renderOrder = 3; g.add(glass);
     const glassBack = new THREE.Mesh(
       new THREE.LatheGeometry(bottlePts(1, 0.46), 48),
-      new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.08, metalness: 0, transparent: true,
-        opacity: 0.3, clearcoat: 0.7, envMapIntensity: 1.2, side: THREE.BackSide, depthWrite: false }));
+      new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.1, metalness: 0, transparent: true,
+        opacity: 0.16, clearcoat: 0.5, envMapIntensity: 0.65, side: THREE.BackSide, depthWrite: false }));
     glassBack.renderOrder = 2; g.add(glassBack);
     const highlight = new THREE.Mesh(
       new THREE.LatheGeometry(bottlePts(1.015, 0.46), 10, -0.55, 0.36),
-      new THREE.MeshBasicMaterial({ color: 0xeafcff, transparent: true, opacity: 0.34, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.16, depthWrite: false }));
     highlight.renderOrder = 4; g.add(highlight);
     const lipRim = new THREE.Mesh(new THREE.TorusGeometry(topR, 0.045, 12, 64), glassEdge);
     lipRim.rotation.x = Math.PI / 2; lipRim.position.y = topY - 0.01; lipRim.renderOrder = 4; g.add(lipRim);
@@ -3916,37 +3951,78 @@ function buildStageTanks(count) {
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; ring.visible = false; g.add(ring);
     STAGE.tankGroup.add(g);
     STAGE.tanks.push({ group: g, liquid, ring, valve, glowMat, glowCore, glowCoreMat, fill: 0.03 + Math.max(0, fillVar), targetFill: 0.03, wobble: 0, baseX, baseY, scale, fillVar, topY,
-      hF, rF, liquidTex, foam, foamMat, bubbles: vialBubbles, sparkles: vialSparkles });
+      hF, rF, liquidTex, foam, foamMat, iceGroup, bubbles: vialBubbles, bigBubbles: vialBigBubbles, sparkles: vialSparkles, profile: null });
   }
   resizeStage();
+}
+// Distinct physical look & fizz behavior per ingredient family so every liquid feels unique
+function liquidProfileFor(id) {
+  if (id === "ice") return { roughness: 0.06, clearcoat: 1.0, opacity: 0.84, bumpScale: 0.045, iridescence: 0.38,
+    emissiveMult: 0.22, darkShift: -0.05, bubbleSpeed: 0.55, bigOpacity: 0.35, swirl: 0.35, viscosity: 0.8,
+    foamTint: 0xdff5ff, bubbleTint: 0xe6f9ff, sparkleTint: 0xffffff, showIce: true };
+  if (id === "cola" || id === "rootbeer" || id === "gingerale") return { roughness: 0.12, clearcoat: 0.96, opacity: 0.96,
+    bumpScale: 0.065, iridescence: 0.12, emissiveMult: 0.2, darkShift: -0.15, bubbleSpeed: 1.75, bigOpacity: 0.78,
+    swirl: 1.35, viscosity: 0.85, foamTint: 0xe5cca8, bubbleTint: 0xffe8c2, sparkleTint: 0xffd27a, showIce: false };
+  if (id === "cream" || id === "vanilla" || id === "coconut") return { roughness: 0.36, clearcoat: 0.45, opacity: 0.99,
+    bumpScale: 0.095, iridescence: 0.08, emissiveMult: 0.18, darkShift: -0.09, bubbleSpeed: 0.44, bigOpacity: 0.85,
+    swirl: 0.42, viscosity: 1.9, foamTint: 0xfbf0dc, bubbleTint: 0xfff8eb, sparkleTint: 0xffe8c8, showIce: false };
+  if (id === "maple" || id === "licorice" || id === "pumpkin" || id === "cottoncandy") return { roughness: 0.14, clearcoat: 1.0,
+    opacity: 0.98, bumpScale: 0.11, iridescence: id === "cottoncandy" ? 0.55 : 0.2, emissiveMult: 0.22, darkShift: -0.13,
+    bubbleSpeed: 0.38, bigOpacity: 0.92, swirl: 0.38, viscosity: 2.3, foamTint: null, bubbleTint: 0xfff2de,
+    sparkleTint: id === "cottoncandy" ? 0xffc6f0 : 0xffcc70, showIce: false };
+  if (id === "acv" || id === "pickle") return { roughness: 0.08, clearcoat: 0.95, opacity: 0.87, bumpScale: 0.055,
+    iridescence: 0.22, emissiveMult: 0.22, darkShift: -0.11, bubbleSpeed: 1.38, bigOpacity: 0.5, swirl: 1.1,
+    viscosity: 0.92, foamTint: null, bubbleTint: 0xe8ffd6, sparkleTint: 0xd9ff7a, showIce: false };
+  if (id === "lemon" || id === "lime" || id === "orange" || id === "pineapple") return { roughness: 0.14, clearcoat: 0.88,
+    opacity: 0.92, bumpScale: 0.072, iridescence: 0.18, emissiveMult: 0.24, darkShift: -0.1, bubbleSpeed: 1.42,
+    bigOpacity: 0.72, swirl: 1.15, viscosity: 1.08, foamTint: null, bubbleTint: 0xfffbe0, sparkleTint: 0xfff08a, showIce: false };
+  if (id === "mystery") return { roughness: 0.12, clearcoat: 1.0, opacity: 0.95, bumpScale: 0.09, iridescence: 0.62,
+    emissiveMult: 0.26, darkShift: -0.12, bubbleSpeed: 0.88, bigOpacity: 0.88, swirl: 0.9, viscosity: 1.5,
+    foamTint: 0xd3c2ff, bubbleTint: 0xe6d6ff, sparkleTint: 0xffe97a, showIce: false };
+  // Berry, stone fruit, and mint soda syrups
+  return { roughness: 0.16, clearcoat: 0.9, opacity: 0.95, bumpScale: 0.082, iridescence: 0.2,
+    emissiveMult: 0.23, darkShift: -0.12, bubbleSpeed: 1.08, bigOpacity: 0.82, swirl: 0.85, viscosity: 1.35,
+    foamTint: null, bubbleTint: 0xf4f9ff, sparkleTint: 0xfff3c4, showIce: false };
+}
+function applyLiquidStyle(t, colorHex, profileId) {
+  const prof = liquidProfileFor(profileId);
+  t.profile = prof;
+  const c = new THREE.Color(colorHex);
+  c.offsetHSL(0, 0.16, prof.darkShift);
+  const m = t.liquid.material;
+  m.color.copy(c);
+  m.emissive.copy(c).multiplyScalar(prof.emissiveMult);
+  m.roughness = prof.roughness;
+  m.clearcoat = prof.clearcoat;
+  m.opacity = prof.opacity;
+  m.bumpScale = prof.bumpScale;
+  m.iridescence = prof.iridescence;
+  if (t.glowCoreMat) t.glowCoreMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.18);
+  if (t.foamMat) {
+    if (prof.foamTint) t.foamMat.color.set(prof.foamTint);
+    else t.foamMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.42);
+    t.foamMat.emissive.copy(c).multiplyScalar(0.18);
+  }
+  if (t.bubbles) t.bubbles.pts.material.color.set(prof.bubbleTint);
+  if (t.bigBubbles) t.bigBubbles.pts.material.color.set(prof.bubbleTint);
+  if (t.sparkles) t.sparkles.pts.material.color.set(prof.sparkleTint);
+  if (t.iceGroup) t.iceGroup.visible = !!prof.showIce;
 }
 function syncStageTanks() {
   if (!STAGE.ready || !l1 || !l1.recipe) return;
   STAGE.tanks.forEach((t, i) => {
     const id = l1.recipe.seq[i];
     if (id && i < l1.stepIdx) {
-      const c = new THREE.Color(flavorById(id).color);
-      c.offsetHSL(0, 0.12, 0.03); // richer than the raw flavor swatch
-      t.liquid.material.color.copy(c);
-      t.liquid.material.emissive.copy(c).multiplyScalar(0.6);
-      if (t.glowCoreMat) t.glowCoreMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.55);
-      if (t.foamMat) t.foamMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.62);
+      applyLiquidStyle(t, flavorById(id).color, id);
       t.targetFill = 0.84 + (t.fillVar || 0); // each vial tops out at its own level
     } else if (id && i === l1.stepIdx && l1.tapsDone > 0) {
       // half-poured: the tank fills a splash at a time (purple in a ? phase,
       // so the color doesn't give the mystery flavor away)
-      const c = new THREE.Color(l1.recipe.mystery ? "#7c3aed" : flavorById(id).color);
-      c.offsetHSL(0, 0.12, 0.03);
-      t.liquid.material.color.copy(c);
-      t.liquid.material.emissive.copy(c).multiplyScalar(0.6);
-      if (t.glowCoreMat) t.glowCoreMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.55);
-      if (t.foamMat) t.foamMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.62);
+      const isMyst = !!l1.recipe.mystery;
+      applyLiquidStyle(t, isMyst ? "#7c3aed" : flavorById(id).color, isMyst ? "mystery" : id);
       t.targetFill = 0.12 + 0.62 * (l1.tapsDone / tapsFor(id, i));
     } else {
-      t.liquid.material.color.set(0x2e7ea6); // idle vials hold a rich soda-teal, not dull grey-blue
-      t.liquid.material.emissive.set(0x0d3a4a);
-      if (t.glowCoreMat) t.glowCoreMat.color.set(0xbfefff);
-      if (t.foamMat) t.foamMat.color.set(0xdff4ff);
+      applyLiquidStyle(t, "#1e6386", "idle");
       t.targetFill = id ? 0.16 + (t.fillVar || 0) : 0.03; // idle vials rest at slightly different levels
     }
     t.ring.visible = i === l1.stepIdx && !l1.roundDone && !!id;
@@ -4122,9 +4198,11 @@ function stageLoop(now) {
     STAGE.points.geometry.attributes.position.needsUpdate = true;
     STAGE.points.geometry.attributes.color.needsUpdate = true;
   }
-  // tanks: fill, wobble, selected lift, pressure shudder
+  // tanks: fill, viscous slosh, wobble, selected lift, pressure shudder
   STAGE.tanks.forEach((tank, i) => {
-    tank.fill += (tank.targetFill - tank.fill) * Math.min(1, dt * 7);
+    const prof = tank.profile || { bubbleSpeed: 1, bigOpacity: 0.72, swirl: 0.85, viscosity: 1.2 };
+    const fillRate = 7 / Math.max(0.75, prof.viscosity);
+    tank.fill += (tank.targetFill - tank.fill) * Math.min(1, dt * fillRate);
     tank.liquid.scale.y = Math.max(0.03, tank.fill);
     const shudder = pressure > 72 && !REDUCED_MOTION ? (pressure - 72) / 28 * 0.035 : 0;
     tank.group.position.x = (tank.baseX || 0) +
@@ -4133,48 +4211,62 @@ function stageLoop(now) {
     const lift = l1 && l1.selected === i && !l1.roundDone ? 0.22 : 0;
     tank.group.position.y += ((tank.baseY + lift) - tank.group.position.y) * Math.min(1, dt * 8);
     if (tank.ring.visible) { const s = 1 + Math.sin(t * 5) * 0.07; tank.ring.scale.set(s, s, 1); }
-    tank.liquid.material.emissiveIntensity = 0.5 + pressure / 130 + Math.sin(t * 6 + i * 1.7) * 0.12;
-    // fizz: this vial's bubble texture scrolls at its own speed,
-    // bubbles stream up through the liquid column (faster for the
-    // active vial and as pressure climbs), sparkle motes shimmer,
-    // and the foam head rides and breathes on the surface
+    // restrained emissive keeps tanks rich and deep instead of blown-out bright
+    tank.liquid.material.emissiveIntensity = 0.14 + pressure / 420 + Math.sin(t * 4.5 + i * 1.7) * 0.035;
+    // viscous liquid swirl + dual-size rising carbonation bubbles
     const colH = Math.max(0.06, 2.35 * (tank.hF || 1) * tank.fill - 0.05);
     if (tank.liquidTex) {
-      tank.liquidTex.offset.y = -((t * (0.09 + (i % 4) * 0.025) * (1 + pressure / 90)) % 1);
-      tank.liquidTex.offset.x = Math.sin(t * 0.6 + i * 1.3) * 0.04;
+      tank.liquidTex.offset.y = -((t * (0.075 + (i % 4) * 0.018) * prof.swirl * (1 + pressure / 110)) % 1);
+      tank.liquidTex.offset.x = Math.sin(t * (0.55 / prof.viscosity) + i * 1.3) * 0.065;
     }
-    const fizzBoost = (l1 && i === l1.stepIdx && !l1.roundDone ? 1.7 : 1) * (0.7 + pressure / 110) * (REDUCED_MOTION ? 0.25 : 1);
-    const advect = (set, speed) => {
+    const fizzBoost = (l1 && i === l1.stepIdx && !l1.roundDone ? 1.65 : 1) * (0.75 + pressure / 115) * (REDUCED_MOTION ? 0.25 : 1);
+    const advect = (set, speed, drift) => {
       if (!set) return;
       const attr = set.pts.geometry.attributes.position;
       for (let b = 0; b < set.frac.length; b++) {
         set.frac[b] += dt * speed * set.seed[b] * fizzBoost / Math.max(0.25, colH);
         if (set.frac[b] > 1) set.frac[b] -= 1;
         attr.setY(b, 0.48 + set.frac[b] * colH);
-        attr.setX(b, attr.getX(b) + Math.sin(t * 3 + b * 1.7 + i) * dt * 0.05);
+        attr.setX(b, attr.getX(b) + Math.sin(t * 2.6 + b * 1.7 + i) * dt * (drift || 0.045));
       }
       attr.needsUpdate = true;
     };
-    advect(tank.bubbles, 0.34);
-    advect(tank.sparkles, 0.12);
-    if (tank.sparkles) tank.sparkles.pts.material.opacity = 0.3 + 0.3 * (0.5 + 0.5 * Math.sin(t * 3.2 + i * 2.4));
-    if (tank.bubbles) tank.bubbles.pts.material.opacity = tank.fill > 0.05 ? 0.85 : 0;
+    advect(tank.bubbles, 0.36 * prof.bubbleSpeed, 0.05);
+    advect(tank.bigBubbles, 0.2 * prof.bubbleSpeed, 0.035);
+    advect(tank.sparkles, 0.11 * Math.max(0.6, prof.swirl), 0.03);
+    if (tank.sparkles) tank.sparkles.pts.material.opacity = tank.fill > 0.06 ? 0.22 + 0.22 * (0.5 + 0.5 * Math.sin(t * 3.2 + i * 2.4)) : 0;
+    if (tank.bubbles) tank.bubbles.pts.material.opacity = tank.fill > 0.05 ? 0.88 : 0;
+    if (tank.bigBubbles) tank.bigBubbles.pts.material.opacity = tank.fill > 0.08 ? prof.bigOpacity : 0;
+    const surfY = 0.5 + 2.35 * (tank.hF || 1) * Math.max(0.03, tank.fill);
     if (tank.foam) {
       tank.foam.visible = tank.fill > 0.045;
-      tank.foam.position.y = 0.5 + 2.35 * (tank.hF || 1) * Math.max(0.03, tank.fill) + 0.035 + Math.sin(t * 5.2 + i * 1.9) * 0.012;
-      const fs = 1 + Math.sin(t * 6.4 + i * 2.2) * 0.045 + pressure / 100 * 0.03;
+      tank.foam.position.y = surfY + 0.03 + Math.sin(t * (4.4 / prof.viscosity) + i * 1.9) * 0.014;
+      const slosh = (0.045 + tank.wobble * 0.16) / Math.sqrt(prof.viscosity);
+      tank.foam.rotation.z = Math.sin(t * (3.2 / prof.viscosity) + i * 1.5) * slosh;
+      tank.foam.rotation.x = Math.cos(t * (2.6 / prof.viscosity) + i * 2.1) * slosh * 0.7;
+      const fs = 1 + Math.sin(t * 5.2 + i * 2.2) * 0.04 + pressure / 100 * 0.025;
       // the flask narrows into the shoulder as the pour climbs, so
       // the foam head shrinks to stay inside the glass
       const fShrink = tank.fill < 0.45 ? 1 : Math.max(0.5, 1 - (tank.fill - 0.45) * 1.15);
       tank.foam.scale.set(fs * fShrink, 1, fs * fShrink);
-      if (tank.foamMat) tank.foamMat.opacity = 0.78 + 0.18 * Math.sin(t * 7.3 + i * 1.4);
+      if (tank.foamMat) tank.foamMat.opacity = 0.72 + 0.12 * Math.sin(t * 6.2 + i * 1.4);
     }
-    // the elixir's glowing heart throbs with the fill and pressure
+    if (tank.iceGroup && tank.iceGroup.visible) {
+      tank.iceGroup.position.y = Math.max(0.68, surfY - 0.08);
+      const iShrink = tank.fill < 0.45 ? 1 : Math.max(0.58, 1 - (tank.fill - 0.45) * 0.9);
+      tank.iceGroup.scale.setScalar(iShrink);
+      tank.iceGroup.children.forEach(c => {
+        const ph = c.userData.icePhase || 0;
+        c.rotation.y += dt * 0.35;
+        c.rotation.z = Math.sin(t * 1.7 + ph) * 0.25;
+      });
+    }
+    // restrained internal core glow so tanks keep rich contrast
     if (tank.glowCore) {
-      const gs = (0.55 + Math.min(1, tank.fill) * 0.75) * (1 + Math.sin(t * 3.4 + i * 2.1) * 0.1 + pressure / 100 * 0.12);
-      tank.glowCore.scale.set(gs, gs * 1.25, gs);
+      const gs = (0.5 + Math.min(1, tank.fill) * 0.65) * (1 + Math.sin(t * 3.0 + i * 2.1) * 0.08 + pressure / 100 * 0.08);
+      tank.glowCore.scale.set(gs, gs * 1.2, gs);
       if (tank.glowCoreMat) tank.glowCoreMat.opacity = tank.fill > 0.05
-        ? 0.22 + Math.min(1, tank.fill) * 0.3 + pressure / 100 * 0.14 : 0.1;
+        ? 0.07 + Math.min(1, tank.fill) * 0.1 + pressure / 100 * 0.05 : 0.04;
     }
     // pipework: valve wheels spin faster as pressure climbs, and the
     // fizz line beside each feed pipe pulses (lit while it's the
@@ -4219,13 +4311,18 @@ function setMood(who, mood, holdMs) {
   el.dataset.moodUntil = String(Date.now() + (holdMs || 1400));
 }
 const bubbleTimers = {}, badgeTimers = {};
+function hideBubble(who) {
+  const el = $("#speech-" + who);
+  if (el) el.classList.remove("show");
+  if (bubbleTimers[who]) { clearTimeout(bubbleTimers[who]); delete bubbleTimers[who]; }
+}
 function showBubble(who, text, holdMs) {
   const el = $("#speech-" + who);
   if (!el || !text) return;
   el.textContent = text;
   el.classList.add("show");
   clearTimeout(bubbleTimers[who]);
-  bubbleTimers[who] = setTimeout(() => el.classList.remove("show"), holdMs || 3600);
+  bubbleTimers[who] = setTimeout(() => el.classList.remove("show"), holdMs || 3800);
 }
 function showBadge(who, badge, cls, holdMs) {
   const el = $("#emote-" + who);
@@ -4300,15 +4397,64 @@ window.addEventListener("message", e => {
   else if (/^(fizz-academy|free-play|game)[-_](open|resume|show)$/.test(t)) resumeGame();
 });
 
-/* One call = face animation + emote badge + speech bubble + voice clip (or synth fallback). */
-function emote(who, mood, badge, badgeCls, text, voice, holdMs) {
-  setMood(who, mood, holdMs || 1600);
-  showBadge(who, badge, badgeCls, holdMs || 1500);
-  if (text) showBubble(who, text, Math.max(3200, (holdMs || 0) + 1100));
-  const spoke = text ? playVoiceLine(who, text, false) : false;
-  if (!spoke && voice) voiceEmote(who, voice);
+/* One call = face animation + emote badge + speech bubble + exclusive voice clip (or synth fallback). */
+function emote(who, mood, badge, badgeCls, text, voice, holdMs, opts) {
+  opts = opts || {};
+  if (opts.lowPriority && (isVoiceSpeaking() || replyTimer)) return false;
+  if (!opts.keepQueue) cancelDialogueQueue();
+  const other = who === "finn" ? "cosmos" : "finn";
+  if (text) hideBubble(other);
+  setMood(who, mood, holdMs || 1800);
+  showBadge(who, badge, badgeCls, holdMs || 1600);
+  const mySeq = dialogueSeq;
+  const finishBubble = () => {
+    if (dialogueSeq !== mySeq) return;
+    if (text) {
+      clearTimeout(bubbleTimers[who]);
+      bubbleTimers[who] = setTimeout(() => {
+        const el = $("#speech-" + who);
+        if (el) el.classList.remove("show");
+      }, 850);
+    }
+    if (opts.onDone) {
+      replyTimer = setTimeout(() => {
+        replyTimer = null;
+        if (dialogueSeq === mySeq) opts.onDone();
+      }, 220);
+    }
+  };
+  if (text) showBubble(who, text, Math.max(4200, (holdMs || 0) + 1800));
+  const spoke = text ? playVoiceLine(who, text, false, finishBubble) : false;
+  if (!spoke) {
+    if (voice) voiceEmote(who, voice);
+    if (opts.onDone) {
+      const readMs = Math.max(1500, Math.min(3400, (text ? text.length : 20) * 42));
+      replyTimer = setTimeout(() => {
+        replyTimer = null;
+        if (dialogueSeq === mySeq) opts.onDone();
+      }, readMs);
+    }
+  }
   // any spoken line buys a long quiet stretch before idle banter resumes
   if (l1) l1.banterAt = Date.now() + 26000;
+  return true;
+}
+/* Sequential two-beat call-and-response: speaker 2 waits until speaker 1 finishes talking. */
+function exchange(first, reply, opts) {
+  opts = opts || {};
+  if (opts.lowPriority && (isVoiceSpeaking() || replyTimer)) return false;
+  cancelDialogueQueue();
+  const mySeq = dialogueSeq;
+  const session = l1 ? l1.session : 0;
+  emote(first.who, first.mood, first.badge, first.badgeCls, first.text, first.voice, first.holdMs, {
+    keepQueue: true,
+    onDone: reply ? () => {
+      if (dialogueSeq !== mySeq || !l1 || l1.session !== session || l1.exited) return;
+      if ($("#view-game").classList.contains("hidden") || currentLevel !== 1) return;
+      emote(reply.who, reply.mood, reply.badge, reply.badgeCls, reply.text, reply.voice, reply.holdMs, { keepQueue: true });
+    } : null,
+  });
+  return true;
 }
 function setDuelLine(who, text) { // kept for compatibility; now a speech bubble
   if (who === "finn" || who === "cosmos") showBubble(who, text, 4200);
@@ -4812,20 +4958,22 @@ function useBoost(id, btn) {
     explodeFX("", "VENTED!", false);
     scorePop("−30 pressure", 50, "#7ef0e6");
     sfx.ventOk();
-    emote("finn", "laugh", "★", "hot", pickLine(wasHot ? "ventHot" : "ventOk", wasHot ? [
-      "Bubble Vent just in time! Dropped thirty points off the redline!",
-      "Phew—Bubble Vent pulled us right back from the brink!",
-      "Emergency vent hit! You can actually hear the pipes sigh.",
-    ] : [
-      "Bubble Vent open! Nice and cool again.",
-      "Thirty points vented—plenty of breathing room now.",
-      "Pressure dropped. Back to brewing on our terms.",
-    ]), "cheer", 1800);
-    later(() => emote("cosmos", "shock", "!", "rage", pickLine("cosmosVent", [
-      "Hey! I spent three minutes building up that pressure!",
-      "Stop cooling my finale! Drama requires atmospheric tension!",
-      "My meticulously pressurized gauges—ruined!",
-    ]), "no", 1600), 450);
+    exchange(
+      { who: "finn", mood: "laugh", badge: "★", badgeCls: "hot", text: pickLine(wasHot ? "ventHot" : "ventOk", wasHot ? [
+        "Bubble Vent just in time! Dropped thirty points off the redline!",
+        "Phew—Bubble Vent pulled us right back from the brink!",
+        "Emergency vent hit! You can actually hear the pipes sigh.",
+      ] : [
+        "Bubble Vent open! Nice and cool again.",
+        "Thirty points vented—plenty of breathing room now.",
+        "Pressure dropped. Back to brewing on our terms.",
+      ]), voice: "cheer", holdMs: 1800 },
+      { who: "cosmos", mood: "shock", badge: "!", badgeCls: "rage", text: pickLine("cosmosVent", [
+        "Hey! I spent three minutes building up that pressure!",
+        "Stop cooling my finale! Drama requires atmospheric tension!",
+        "My meticulously pressurized gauges—ruined!",
+      ]), voice: "no", holdMs: 1600 }
+    );
   } else if (id === "stun") {
     const nearDone = l1.cosmosProgress >= 0.6;
     l1.stun = Math.max(l1.stun, 6);
@@ -4834,32 +4982,37 @@ function useBoost(id, btn) {
     explodeFX("purple", "STUNNED!", false);
     scorePop("Cosmos stopped!", 62, "#c4b5fd");
     sfx.hiss();
-    emote("cosmos", "dizzy", "@", "cool", pickLine(nearDone ? "stunClose" : "stunNorm", nearDone ? [
-      "Right before I finished?! Everything is spinning…",
-      "My batch was almost done! Why are there three shelves?!",
-    ] : [
-      "Stars… constellations… who dimmed the planetarium?",
-      "A Star Stun?! My depth perception is entirely decorative now…",
-      "Whoa—since when do my bottles orbit the ceiling?",
-    ]), "wah", 2100);
-    later(() => emote("finn", "taunt", "★", "hot", pickLine(nearDone ? "finnStunClose" : "finnStun", nearDone ? [
-      "Stopped him right at the finish line! Pour while he's dizzy!",
-      "Cut off his brew just in time—now push the lead!",
-    ] : [
-      "Star Stun landed! Six seconds of free runway—move!",
-      "Cosmos is seeing constellations. Time to sprint!",
-      "He's out cold for a beat—pour like crazy!",
-    ]), "laugh", 1700), 450);
+    exchange(
+      { who: "cosmos", mood: "dizzy", badge: "@", badgeCls: "cool", text: pickLine(nearDone ? "stunClose" : "stunNorm", nearDone ? [
+        "Right before I finished?! Everything is spinning…",
+        "My batch was almost done! Why are there three shelves?!",
+      ] : [
+        "Stars… constellations… who dimmed the planetarium?",
+        "A Star Stun?! My depth perception is entirely decorative now…",
+        "Whoa—since when do my bottles orbit the ceiling?",
+      ]), voice: "wah", holdMs: 2100 },
+      { who: "finn", mood: "taunt", badge: "★", badgeCls: "hot", text: pickLine(nearDone ? "finnStunClose" : "finnStun", nearDone ? [
+        "Stopped him right at the finish line! Pour while he's dizzy!",
+        "Cut off his brew just in time—now push the lead!",
+      ] : [
+        "Star Stun landed! Six seconds of free runway—move!",
+        "Cosmos is seeing constellations. Time to sprint!",
+        "He's out cold for a beat—pour like crazy!",
+      ]), voice: "laugh", holdMs: 1700 }
+    );
     updateRace();
   } else if (id === "shield") {
     l1.shield = true;
     explodeFX("gold", "SHIELD UP!", false);
     sfx.good();
-    emote("finn", "taunt", "★", "hot", pickLine("shieldUp", [
-      "Fizz Shield online. One bad tap gets forgiven—no stress.",
-      "Safety bubble active. Now I can pour at full speed.",
-      "Fizz Shield up—a little insurance never hurts under pressure.",
-    ]), "ya", 1800);
+    exchange(
+      { who: "finn", mood: "taunt", badge: "★", badgeCls: "hot", text: pickLine("shieldUp", [
+        "Fizz Shield online. One bad tap gets forgiven—no stress.",
+        "Safety bubble active. Now I can pour at full speed.",
+        "Fizz Shield up—a little insurance never hurts under pressure.",
+      ]), voice: "ya", holdMs: 1800 },
+      { who: "cosmos", mood: "shock", badge: "!", badgeCls: "rage", text: "A safety bubble?! True alchemists embrace catastrophic failure!", voice: "no", holdMs: 1600 }
+    );
   } else if (id === "surge") {
     const expected = l1.recipe.seq[l1.stepIdx];
     const remaining = Math.max(1, tapsFor(expected, l1.stepIdx) - l1.tapsDone);
@@ -4867,11 +5020,17 @@ function useBoost(id, btn) {
     explodeFX("gold", "SURGE!", false);
     for (let i = 0; i < remaining; i++) pickIngredient(expected, ingBtn);
     if (!l1.inputLock && !l1.roundDone)
-      emote("finn", "laugh", "★", "hot", pickLine("surgeUsed", [
-        "Glove Surge auto-poured that ingredient—clean!",
-        "Glove Surge handled that thick pour in a flash.",
-        "Instant pour—love these gloves.",
-      ]), "laugh", 1700);
+      exchange(
+        { who: "finn", mood: "laugh", badge: "★", badgeCls: "hot", text: pickLine("surgeUsed", [
+          "Glove Surge auto-poured that ingredient—clean!",
+          "Glove Surge handled that thick pour in a flash.",
+          "Instant pour—love these gloves.",
+        ]), voice: "laugh", holdMs: 1700 },
+        { who: "cosmos", mood: "smug", badge: "✦", badgeCls: "cool", text: pickLine("cosmosSurge", [
+          "Fine, that was clean. Let's see you repeat it.",
+          "Padding your score while the fountain rattles? Typical Finnegan.",
+        ]), voice: "heh", holdMs: 1600 }
+      );
   }
   updateBoosts();
 }
@@ -4899,19 +5058,21 @@ function meltdown() {
   updateCombo(false);
   explodeFX("bad", "MELTDOWN!", true);
   sfx.klaxon();
-  emote("finn", "panic", "!", "rage", pickLine("meltFinn", l1.roundMeltdowns > 1 ? [
-    "Not again—duck behind the counter!",
-    "Second blowout! Brace for the foam!",
-  ] : [
-    "Core's blowing! Shields up—duck!",
-    "Too much pressure! Everybody cover your snacks!",
-    "Valve's gone! Watch out for the foam wave!",
-  ]), "ah", 2200);
-  later(() => emote("cosmos", "panic", "!", "rage", pickLine("meltCosmos", [
-    "My core! My velvet coat! My impeccably styled hair!",
-    "Foam in the planetarium dome?! Do you know the dry-cleaning bill on this cape?!",
-    "A full blowout! Quick, pretend it's a planned pyrotechnic cue!",
-  ]), "no", 2200), 350);
+  exchange(
+    { who: "finn", mood: "panic", badge: "!", badgeCls: "rage", text: pickLine("meltFinn", l1.roundMeltdowns > 1 ? [
+      "Not again—duck behind the counter!",
+      "Second blowout! Brace for the foam!",
+    ] : [
+      "Core's blowing! Shields up—duck!",
+      "Too much pressure! Everybody cover your snacks!",
+      "Valve's gone! Watch out for the foam wave!",
+    ]), voice: "ah", holdMs: 2000 },
+    { who: "cosmos", mood: "panic", badge: "!", badgeCls: "rage", text: pickLine("meltCosmos", [
+      "My core! My velvet coat! My impeccably styled hair!",
+      "Foam in the planetarium dome?! Do you know the dry-cleaning bill on this cape?!",
+      "A full blowout! Quick, pretend it's a planned pyrotechnic cue!",
+    ]), voice: "no", holdMs: 2200 }
+  );
   later(() => {
     l1.pressure = levelCfg().meltdownReset;
     l1.stepIdx = 0;
@@ -4920,15 +5081,17 @@ function meltdown() {
     l1.inputLock = false;
     l1.warned = {};
     renderShelf(); updateSlots(); syncStageTanks();
-    emote("finn", "win", "★", "hot", pickLine("meltRecover", [
-      "Still standing, goggles wiped. Fresh batch—let's go.",
-      "Core's reset. Shake off the foam and brew smarter.",
-      "Okay, lesson learned. Keep the gauge down this time.",
-    ]), "ya", 1800);
+    if (!isVoiceSpeaking()) {
+      emote("finn", "win", "★", "hot", pickLine("meltRecover", [
+        "Still standing, goggles wiped. Fresh batch—let's go.",
+        "Core's reset. Shake off the foam and brew smarter.",
+        "Okay, lesson learned. Keep the gauge down this time.",
+      ]), "ya", 1800, { lowPriority: true });
+    }
   }, 1700);
 }
 
-/* ----- dialogue helpers & context-aware banter ----- */
+/* ----- dialogue helpers & context-aware paired banter ----- */
 const recentLines = {};
 function pickLine(key, list) {
   if (!list || !list.length) return "";
@@ -4942,34 +5105,35 @@ function pickLine(key, list) {
   while (hist.length > maxHist) hist.shift();
   return pick;
 }
+// Every idle banter entry is a true call-and-response / jab + comeback pair
 const BANTER_POOLS = {
   hot: [
-    ["finn", "Gauge is climbing—good thing I work best under carbonation.", "cheer"],
-    ["cosmos", "Hear that rattle? That's the sound of high-stakes science.", "ooh"],
-    ["finn", "If this fountain blows, I'm telling the crowd it was your idea.", "giggle"],
-    ["cosmos", "Relax, Finnegan. A little redline builds character.", "heh"],
+    [["finn", "Gauge is climbing—good thing I work best under carbonation.", "cheer"],
+     ["cosmos", "Hear that rattle? That's the sound of high-stakes science.", "ooh"]],
+    [["finn", "If this fountain blows, I'm telling the crowd it was your idea.", "giggle"],
+     ["cosmos", "Relax, Finnegan. A little redline builds character.", "heh"]],
   ],
   finnAhead: [
-    ["finn", "Looking good from the lead. Need me to slow down, Doctor?", "giggle"],
-    ["cosmos", "Savor that tiny lead—my best work happens in the third act.", "heh"],
-    ["finn", "Soda craft: one. Over-engineered villainy: zero.", "cheer"],
-    ["cosmos", "I'm merely giving the audience a suspenseful comeback arc.", "ooh"],
+    [["finn", "Looking good from the lead. Need me to slow down, Doctor?", "giggle"],
+     ["cosmos", "Savor that tiny lead—my best work happens in the third act.", "heh"]],
+    [["finn", "Soda craft: one. Over-engineered villainy: zero.", "cheer"],
+     ["cosmos", "I'm merely giving the audience a suspenseful comeback arc.", "ooh"]],
   ],
   cosmosAhead: [
-    ["cosmos", "Comfortable back there, Finnegan? The view from first is splendid.", "heh"],
-    ["finn", "Don't get cozy up there—I'm one clean pour from catching you.", "ya"],
-    ["cosmos", "Precision, posture, poise. Take notes while you trail.", "ooh"],
-    ["finn", "Less monologuing, more brewing—I'm closing the gap.", "cheer"],
+    [["cosmos", "Comfortable back there, Finnegan? The view from first is splendid.", "heh"],
+     ["finn", "Don't get cozy up there—I'm one clean pour from catching you.", "ya"]],
+    [["cosmos", "Precision, posture, poise. Take notes while you trail.", "ooh"],
+     ["finn", "Less monologuing, more brewing—I'm closing the gap.", "cheer"]],
   ],
   even: [
-    ["finn", "Triple carbonation? You basically built a giant shaken soda can.", "giggle"],
-    ["cosmos", "I prefer 'pressurized culinary symphony,' thank you very much.", "ooh"],
-    ["finn", "My soda sparkles with actual flavor balance, not just stage fog.", "cheer"],
-    ["cosmos", "Stage fog is essential to the scientific method. Look it up.", "heh"],
-    ["finn", "Goggles down, hands steady—let's see what you've got.", "ya"],
-    ["cosmos", "Cape pressed, formulas memorized. Try not to blink.", "ooh"],
-    ["finn", "You really locked the safety valve behind your own drink menu, huh?", "giggle"],
-    ["cosmos", "Naturally. A crisis without standards is just a mess.", "heh"],
+    [["finn", "Triple carbonation? You basically built a giant shaken soda can.", "giggle"],
+     ["cosmos", "I prefer 'pressurized culinary symphony,' thank you very much.", "ooh"]],
+    [["finn", "My soda sparkles with actual flavor balance, not just stage fog.", "cheer"],
+     ["cosmos", "Stage fog is essential to the scientific method. Look it up.", "heh"]],
+    [["finn", "Goggles down, hands steady—let's see what you've got.", "ya"],
+     ["cosmos", "Cape pressed, formulas memorized. Try not to blink.", "ooh"]],
+    [["finn", "You really locked the safety valve behind your own drink menu, huh?", "giggle"],
+     ["cosmos", "Naturally. A crisis without standards is just a mess.", "heh"]],
   ],
 };
 const PRESSURE_LINES = [
@@ -5042,37 +5206,44 @@ function tickDuel(dt, now) {
       if (l1.hideTimer <= 0) {
         l1.recipeHidden = true;
         updateSlots();
-        emote("cosmos", "laugh", "★", "hot", pickLine("cardFadeCosmos", [
-          "Recipe card faded! Let's see how sharp your memory really is.",
-          "Lights out on the cheat sheet, Finnegan. Pour from memory!",
-          "Formula hidden! True alchemists keep it in their heads.",
-        ]), "laugh", 1800);
-        later(() => emote("finn", "shock", "!", "rage", pickLine("cardFadeFinn", [
-          "Good thing I already memorized it. Mostly.",
-          "No card, no problem—I remember the flavor order.",
-          "Faded right on cue. Let's trust the memory bank!",
-        ]), "ah", 1600), 500);
+        exchange(
+          { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: pickLine("cardFadeCosmos", [
+            "Recipe card faded! Let's see how sharp your memory really is.",
+            "Lights out on the cheat sheet, Finnegan. Pour from memory!",
+            "Formula hidden! True alchemists keep it in their heads.",
+          ]), voice: "laugh", holdMs: 1800 },
+          { who: "finn", mood: "shock", badge: "!", badgeCls: "rage", text: pickLine("cardFadeFinn", [
+            "Good thing I already memorized it. Mostly.",
+            "No card, no problem—I remember the flavor order.",
+            "Faded right on cue. Let's trust the memory bank!",
+          ]), voice: "ah", holdMs: 1600 }
+        );
       }
     }
-    // idle banter: rare, quiet, and aware of who's leading or how hot the core is.
-    if (now > l1.banterAt && l1.pressure < 80) {
+    // idle banter: rare, quiet, non-overlapping call-and-response aware of lead & pressure
+    if (now > l1.banterAt && l1.pressure < 80 && !isVoiceSpeaking() && !replyTimer) {
       l1.banterAt = now + 36000 + Math.random() * 18000;
       const bucket = l1.pressure >= 55 ? "hot"
         : l1.brews > l1.cosmosBrews ? "finnAhead"
         : l1.cosmosBrews > l1.brews ? "cosmosAhead" : "even";
       const pool = BANTER_POOLS[bucket].concat(BANTER_POOLS.even);
-      let pick = pool[Math.floor(Math.random() * pool.length)];
-      for (let tries = 0; pick[1] === l1.lastBanterLine && tries < 6; tries++)
-        pick = pool[Math.floor(Math.random() * pool.length)];
-      l1.lastBanterLine = pick[1];
-      emote(pick[0], pick[0] === "finn" ? "taunt" : "smug", pick[0] === "finn" ? "♪" : "✦", "cool", pick[1], pick[2], 1800);
+      let pair = pool[Math.floor(Math.random() * pool.length)];
+      for (let tries = 0; pair[0][1] === l1.lastBanterLine && tries < 6; tries++)
+        pair = pool[Math.floor(Math.random() * pool.length)];
+      l1.lastBanterLine = pair[0][1];
+      const [a, b] = pair;
+      exchange(
+        { who: a[0], mood: a[0] === "finn" ? "taunt" : "smug", badge: a[0] === "finn" ? "♪" : "✦", badgeCls: "cool", text: a[1], voice: a[2], holdMs: 1800 },
+        { who: b[0], mood: b[0] === "finn" ? "taunt" : "smug", badge: b[0] === "finn" ? "♪" : "✦", badgeCls: "cool", text: b[1], voice: b[2], holdMs: 1800 },
+        { lowPriority: true }
+      );
     }
   }
   if (l1.roundDone) l1.pressure += (8 - l1.pressure) * Math.min(1, dt * 1.4);
   MUSIC.intensity = Math.max(0.12, Math.min(levelCfg().intensityCap, l1.pressure / 100));
   const fill = $("#pressureFill"), num = $("#pressureNum"), alarm = $("#duelAlarm");
   if (fill) {
-    fill.style.height = l1.pressure + "%";
+    fill.style.width = l1.pressure + "%";
     fill.classList.toggle("hot", l1.pressure > 68);
   }
   if (num) {
@@ -5155,15 +5326,15 @@ function initLevel1(gameLevel, carry) {
         <span class="sweat"></span><span class="emote-badge" id="emote-cosmos"></span>
         <div class="face-name">DOCTOR COSMOS · tap = taunt <span class="hotkey-tag" id="tauntKeyTag" aria-hidden="true">${hotkeyMap.taunt ? "(" + hotkeyLabelHtml(hotkeyMap.taunt) + ")" : ""}</span></div>
       </div>
+      <div class="pressure-stage">
+        <span class="ps-tag" aria-hidden="true">⚠<span>Core</span></span>
+        <div class="ps-track" role="img" aria-label="Core pressure gauge: fills across as pressure climbs"><div class="ps-fill" id="pressureFill" style="width:${cfg.startPressure}%"></div></div>
+        <span class="p-num" id="pressureNum">${cfg.startPressure}%</span>
+      </div>
       <div class="impact-word" id="impactWord" aria-hidden="true"></div>
       <div class="duel-overlay hidden" id="duelOverlay"></div>
     </div>
     <div class="recipe-zone">
-      <div class="pressure-side">
-        <span class="ps-tag" aria-hidden="true">⚠<span>Core</span></span>
-        <div class="ps-track" role="img" aria-label="Core pressure gauge: fills upward as pressure climbs"><div class="ps-fill" id="pressureFill"></div></div>
-        <span class="p-num" id="pressureNum">${cfg.startPressure}%</span>
-      </div>
       <div class="recipe-card" id="recipeCard">
       <div class="recipe-head">
         <div class="recipe-title">
@@ -5456,7 +5627,6 @@ function startGameLevel(levelNum) {
   updateRace();
   impactWord(levelNum === GAME_LEVELS.length ? "FINAL LEVEL!" : "LEVEL " + levelNum + "!");
   sfx.shake();
-  emote("cosmos", "laugh", "★", "hot", cfg.intro, "laugh", 2500);
   const finnStartReply = levelNum === 1 ? "Easy start or not, let's get this fountain calmed down."
     : levelNum === 4 ? "Scramble the shelf all you want—I know these bottles by heart."
     : levelNum === 7 ? "Fading cards? Good thing I've got a photographic palate."
@@ -5467,7 +5637,10 @@ function startGameLevel(levelNum) {
         "Goggles locked, shelf scanned. Let's brew.",
         "Challenge accepted. Try not to spill on that cape.",
       ]);
-  later(() => emote("finn", "taunt", "♥", "love", finnStartReply, "ya", 1900), 1900);
+  exchange(
+    { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: cfg.intro, voice: "laugh", holdMs: 2500 },
+    { who: "finn", mood: "taunt", badge: "♥", badgeCls: "love", text: finnStartReply, voice: "ya", holdMs: 1900 }
+  );
 }
 function nextRecipe(first) {
   const cfg = levelCfg();
@@ -5521,24 +5694,33 @@ function nextRecipe(first) {
     later(() => {
       impactWord("? PHASE!", "mystery");
       sfx.hiss();
-      emote("cosmos", "shock", "?", "cool", pickLine("mysteryCosmos", [
-        "Mystery formula! Read the tasting notes carefully—one guess wrong and it bites.",
-        "Hidden recipe time. Let's see if your palate matches your speed.",
-        "No labels on this one, Finnegan. Decode the clue or drown in foam.",
-      ]), "ah", 2400);
-      later(() => emote("finn", "taunt", "★", "hot", pickLine("mysteryFinn", [
-        "Read the notes, trace the flavors… I've got this.",
-        "Clues instead of labels? Feels like real alchemy now.",
-        "Follow the tasting notes step by step—no guessing needed.",
-      ]), "ya", 2000), 1700);
+      exchange(
+        { who: "cosmos", mood: "shock", badge: "?", badgeCls: "cool", text: pickLine("mysteryCosmos", [
+          "Mystery formula! Read the tasting notes carefully—one guess wrong and it bites.",
+          "Hidden recipe time. Let's see if your palate matches your speed.",
+          "No labels on this one, Finnegan. Decode the clue or drown in foam.",
+        ]), voice: "ah", holdMs: 2400 },
+        { who: "finn", mood: "taunt", badge: "★", badgeCls: "hot", text: pickLine("mysteryFinn", [
+          "Read the notes, trace the flavors… I've got this.",
+          "Clues instead of labels? Feels like real alchemy now.",
+          "Follow the tasting notes step by step—no guessing needed.",
+        ]), voice: "ya", holdMs: 2000 }
+      );
     }, 650);
   } else if (!first && cfg.shuffleShelf && Math.random() < 0.55) {
-    emote("cosmos", "smug", "✦", "cool", pickLine("shelfScramble", [
-      "Shelf reshuffled! Hope you weren't relying on habit.",
-      "New bottle order. Let's see how fast those eyes adjust.",
-      "I re-indexed your rack. Purely for scientific rigor, of course.",
-      "Everything moved. Good luck finding the lime now.",
-    ]), "heh", 1600);
+    exchange(
+      { who: "cosmos", mood: "smug", badge: "✦", badgeCls: "cool", text: pickLine("shelfScramble", [
+        "Shelf reshuffled! Hope you weren't relying on habit.",
+        "New bottle order. Let's see how fast those eyes adjust.",
+        "I re-indexed your rack. Purely for scientific rigor, of course.",
+        "Everything moved. Good luck finding the lime now.",
+      ]), voice: "heh", holdMs: 1600 },
+      { who: "finn", mood: "taunt", badge: "♪", badgeCls: "cool", text: pickLine("shelfScrambleReply", [
+        "Scramble the shelf all you want—I know these bottles by heart.",
+        "Goggles locked, shelf scanned. Let's brew.",
+      ]), voice: "ya", holdMs: 1500 },
+      { lowPriority: true }
+    );
   }
 }
 function renderRecipe() {
@@ -5731,16 +5913,24 @@ function pickIngredient(id, btn) {
       "A twenty-combo?! That's not alchemy, that's a statistical anomaly!",
       "Twenty straight?! Nobody has hands that steady under this pressure!",
     ]);
-    emote("cosmos", "shock", "!", "rage", comboLine, "ah", 1700);
+    exchange(
+      { who: "cosmos", mood: "shock", badge: "!", badgeCls: "rage", text: comboLine, voice: "ah", holdMs: 1700 },
+      { who: "finn", mood: "taunt", badge: "♪", badgeCls: "cool", text: pickLine("comboReply", [
+        "In the zone.",
+        "Smooth as cream soda.",
+        "Can't miss right now.",
+      ]), voice: "ya", holdMs: 1300 },
+      { lowPriority: true }
+    );
   } else if (Math.random() < 0.12 && Date.now() - (l1.lastQuipAt || 0) > 14000) {
-    // correct-tap quips: occasional, context-aware, and never more than one per 14s
+    // correct-tap quips: occasional, context-aware, and never interrupts an active line
     l1.lastQuipAt = Date.now();
     const quipPool = l1.combo >= 6
       ? ["In the zone.", "Clean pour, next!", "Smooth as cream soda.", "Can't miss right now."]
       : l1.pressure >= 70
       ? ["Steady hands, keep pouring.", "Eyes on the next bottle.", "Hold the rhythm!"]
       : ["Right on the mark.", "Clean pour.", "Dialed in.", "That's the blend.", "Crisp."];
-    emote("finn", "taunt", "♪", "cool", pickLine("tapQuip", quipPool), "ya", 1200);
+    emote("finn", "taunt", "♪", "cool", pickLine("tapQuip", quipPool), "ya", 1200, { lowPriority: true });
   }
   if (l1.stepIdx >= l1.recipe.seq.length) completeRecipe();
 }
@@ -5757,8 +5947,10 @@ function fizzFrenzy() {
     ["Eight-chain Fizz Frenzy! That's how you vent a core!", "Too much foam! I can't even see my own beaker!"],
     ["Fizz Frenzy online! Watch that gauge fall!", "Unfair! Since when does soda have a shockwave?!"],
   ]);
-  emote("finn", "laugh", "★", "hot", frenzyPair[0], "laugh", 1900);
-  later(() => emote("cosmos", "dizzy", "@", "cool", frenzyPair[1], "no", 1900), 450);
+  exchange(
+    { who: "finn", mood: "laugh", badge: "★", badgeCls: "hot", text: frenzyPair[0], voice: "laugh", holdMs: 1900 },
+    { who: "cosmos", mood: "dizzy", badge: "@", badgeCls: "cool", text: frenzyPair[1], voice: "no", holdMs: 1900 }
+  );
 }
 function wrongPick(id, btn) {
   // Fizz Shield eats one wrong pick whole: no pressure, no lost
@@ -5772,16 +5964,18 @@ function wrongPick(id, btn) {
     explodeFX("gold", "SHIELD BLOCK!", false);
     scorePop("BLOCKED!", 46, "#ffe93d");
     sfx.good();
-    emote("finn", "laugh", "★", "hot", pickLine("shieldBlockFinn", [
-      "Fizz Shield caught that slip—streak intact!",
-      "Good thing the Fizz Shield was up. Not even a scratch on the combo.",
-      "Shield absorbed that mispour. Clean save!",
-    ]), "laugh", 1800);
-    later(() => emote("cosmos", "shock", "!", "rage", pickLine("shieldBlockCosmos", [
-      "That should have blown your whole batch! Unsporting!",
-      "A safety bubble?! True alchemists embrace catastrophic failure!",
-      "You walked away from a mistake unscathed?! Outrageous.",
-    ]), "no", 1700), 450);
+    exchange(
+      { who: "finn", mood: "laugh", badge: "★", badgeCls: "hot", text: pickLine("shieldBlockFinn", [
+        "Fizz Shield caught that slip—streak intact!",
+        "Good thing the Fizz Shield was up. Not even a scratch on the combo.",
+        "Shield absorbed that mispour. Clean save!",
+      ]), voice: "laugh", holdMs: 1800 },
+      { who: "cosmos", mood: "shock", badge: "!", badgeCls: "rage", text: pickLine("shieldBlockCosmos", [
+        "That should have blown your whole batch! Unsporting!",
+        "A safety bubble?! True alchemists embrace catastrophic failure!",
+        "You walked away from a mistake unscathed?! Outrageous.",
+      ]), voice: "no", holdMs: 1700 }
+    );
     updateBoosts();
     return;
   }
@@ -5797,39 +5991,78 @@ function wrongPick(id, btn) {
   if (btn) btn.classList.add("wrong");
   explodeFX("bad", "WRONG!", false);
   scorePop("−" + (8 + l1.level * 2), 46, "#ff8a7a");
-  const finnWrong = lostCombo >= 6 ? pickLine("wrongComboFinn", [
-    "Ouch—there goes a huge streak. Reset and lock back in.",
-    "Dropped a big chain on one bad tap. Shake it off.",
-  ]) : l1.recipe.mystery ? pickLine("wrongMysteryFinn", [
-    "That wasn't what the clue meant—re-read the tasting note.",
-    "Wrong read on the clue. Let me check that note again.",
-  ]) : l1.recipeHidden ? pickLine("wrongHiddenFinn", [
-    "Blanked on that slot. Good thing the earlier pours stayed.",
-    "Memory slipped for a second—back to the formula.",
-  ]) : l1.pressure >= 75 ? pickLine("wrongHotFinn", [
-    "Bad time for a mispour—the gauge just jumped!",
-    "Wrong tap at high pressure. Steady hands, Finnegan.",
-  ]) : pickLine("wrongGenFinn", [
-    "Wrong bottle! Good thing the rest of the batch held.",
-    "Oops, that flavor doesn't belong there. Back on track.",
-    "Slipped onto the wrong bottle—resetting that pour.",
-  ]);
-  const cosmosWrong = lostCombo >= 6 ? pickLine("wrongComboCosmos", [
-    "A massive combo, vaporized in a single tap. Tragic.",
-    "And just like that, your precious streak is flat.",
-  ]) : l1.recipe.mystery ? pickLine("wrongMysteryCosmos", [
-    "Clearly you didn't read my tasting notes closely enough.",
-    "Guessing blindly on a mystery blend? Bold, and completely wrong.",
-  ]) : l1.recipeHidden ? pickLine("wrongHiddenCosmos", [
-    "Memory already failing? That fade timer is worth its weight in gold.",
-    "Forgot the order already? Try writing it on your goggles.",
-  ]) : pickLine("wrongGenCosmos", [
-    "That flavor in this formula? Bold choice, Finnegan—and completely wrong.",
-    "Wrong ingredient, Finnegan. My pressure gauges thank you.",
-    "Sloppy tap! Every mistake buys my elixir another second.",
-  ]);
-  emote("finn", "hurt", "!", "rage", finnWrong, "no", 1800);
-  later(() => emote("cosmos", "laugh", "★", "hot", cosmosWrong, "laugh", 1900), 420);
+  // Alternate who speaks first so both characters never repeat "wrong bottle" together;
+  // each turn is either a Cosmos rude jab -> Finnegan comeback, or a Finnegan reaction -> Cosmos zinger.
+  l1.wrongTurn = (l1.wrongTurn || 0) + 1;
+  const cosmosFirst = l1.wrongTurn % 2 === 1;
+  if (lostCombo >= 6) {
+    exchange(
+      { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: pickLine("wrongComboCosmos", [
+        "A massive combo, vaporized in a single tap. Tragic.",
+        "And just like that, your precious streak is flat.",
+      ]), voice: "laugh", holdMs: 1800 },
+      { who: "finn", mood: "hurt", badge: "!", badgeCls: "rage", text: pickLine("wrongComboFinn", [
+        "Ouch—there goes a huge streak. Reset and lock back in.",
+        "Dropped a big chain on one bad tap. Shake it off.",
+      ]), voice: "no", holdMs: 1700 }
+    );
+  } else if (l1.recipe.mystery) {
+    exchange(
+      { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: pickLine("wrongMysteryCosmos", [
+        "Clearly you didn't read my tasting notes closely enough.",
+        "Guessing blindly on a mystery blend? Bold, and completely wrong.",
+      ]), voice: "laugh", holdMs: 1800 },
+      { who: "finn", mood: "hurt", badge: "!", badgeCls: "rage", text: pickLine("wrongMysteryFinn", [
+        "That wasn't what the clue meant—re-read the tasting note.",
+        "Wrong read on the clue. Let me check that note again.",
+      ]), voice: "no", holdMs: 1700 }
+    );
+  } else if (l1.recipeHidden) {
+    exchange(
+      { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: pickLine("wrongHiddenCosmos", [
+        "Memory already failing? That fade timer is worth its weight in gold.",
+        "Forgot the order already? Try writing it on your goggles.",
+      ]), voice: "laugh", holdMs: 1800 },
+      { who: "finn", mood: "hurt", badge: "!", badgeCls: "rage", text: pickLine("wrongHiddenFinn", [
+        "Blanked on that slot. Good thing the earlier pours stayed.",
+        "Memory slipped for a second—back to the formula.",
+      ]), voice: "no", holdMs: 1700 }
+    );
+  } else if (l1.pressure >= 75) {
+    exchange(
+      { who: "finn", mood: "hurt", badge: "!", badgeCls: "rage", text: pickLine("wrongHotFinn", [
+        "Bad time for a mispour—the gauge just jumped!",
+        "Wrong tap at high pressure. Steady hands, Finnegan.",
+      ]), voice: "no", holdMs: 1700 },
+      { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: "Sloppy tap! Every mistake buys my elixir another second.", voice: "laugh", holdMs: 1800 }
+    );
+  } else if (cosmosFirst) {
+    exchange(
+      { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: pickLine("wrongGenCosmos", [
+        "That flavor in this formula? Bold choice, Finnegan—and completely wrong.",
+        "Wrong ingredient, Finnegan. My pressure gauges thank you.",
+        "Sloppy tap! Every mistake buys my elixir another second.",
+      ]), voice: "laugh", holdMs: 1800 },
+      { who: "finn", mood: "taunt", badge: "♪", badgeCls: "cool", text: pickLine("wrongComebackFinn", [
+        "Message received. Back to the bottles!",
+        "Fair point. Less talking, more pouring.",
+        "Steady hands, keep pouring.",
+      ]), voice: "ya", holdMs: 1500 }
+    );
+  } else {
+    exchange(
+      { who: "finn", mood: "hurt", badge: "!", badgeCls: "rage", text: pickLine("wrongGenFinn", [
+        "Wrong bottle! Good thing the rest of the batch held.",
+        "Oops, that flavor doesn't belong there. Back on track.",
+        "Slipped onto the wrong bottle—resetting that pour.",
+      ]), voice: "no", holdMs: 1700 },
+      { who: "cosmos", mood: "smug", badge: "✦", badgeCls: "cool", text: pickLine("wrongComebackCosmos", [
+        "And just like that, your precious streak is flat.",
+        "Relax, Finnegan. A little redline builds character.",
+        "Precision, posture, poise. Take notes while you trail.",
+      ]), voice: "heh", holdMs: 1700 }
+    );
+  }
   later(() => {
     // forgiving: the explosion costs the current ingredient's taps,
     // not the flavors already brewed in (so ?-phase deduction can retry)
@@ -5922,10 +6155,12 @@ function completeRecipe() {
         "Lucky pour. My next elixir will bury that lead.",
         "One batch doesn't win the festival, Finnegan.",
       ]));
-  emote("finn", "laugh", "♥", "love", finnDoneLine,
-    perfect || isMystery ? "laugh" : "cheer", isMystery ? 2400 : 1900);
-  later(() => emote("cosmos", rec.effect ? "dizzy" : "hurt", rec.effect ? "@" : "!", "rage",
-    cosmosDoneLine, "no", 1900), 480);
+  exchange(
+    { who: "finn", mood: "laugh", badge: "♥", badgeCls: "love", text: finnDoneLine,
+      voice: perfect || isMystery ? "laugh" : "cheer", holdMs: isMystery ? 2400 : 1900 },
+    { who: "cosmos", mood: rec.effect ? "dizzy" : "hurt", badge: rec.effect ? "@" : "!", badgeCls: "rage",
+      text: cosmosDoneLine, voice: "no", holdMs: 1900 }
+  );
   updateRace();
   later(() => {
     l1.inputLock = false;
@@ -5968,8 +6203,10 @@ function cosmosBrew() {
       "Still ahead, but he's gaining. Keep pouring clean!",
       "Not letting him catch up—stay sharp!",
     ]);
-  emote("cosmos", "laugh", "★", "hot", cosLine, "laugh", 2000);
-  later(() => emote("finn", "hurt", "!", "rage", finnLine, "no", 1700), 450);
+  exchange(
+    { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: cosLine, voice: "laugh", holdMs: 2000 },
+    { who: "finn", mood: "hurt", badge: "!", badgeCls: "rage", text: finnLine, voice: "no", holdMs: 1700 }
+  );
   updateRace();
   later(() => {
     l1.inputLock = false;
@@ -6022,18 +6259,14 @@ function roundWon() {
         "Level cleared! That's how you out-brew a meltdown.",
         "Core stabilized. Ready for whatever you throw next, Doctor.",
       ]);
-  emote("finn", "win", "♥", "love", finnWinLine, "cheer", 2400);
-  if (isFinale) {
-    later(() => {
-      const img = document.querySelector("#face-cosmos img");
-      if (img) img.src = ART.cosmosVengeful;
-      emote("cosmos", "vengeful", "!", "rage",
-        hardFinale ? "Hard mode too?! Enjoy your victory, Finnegan… next chapter, I'm not holding anything back!"
-                   : "You've won this duel, Finnegan… but mark my words, the next chapter belongs to Doctor Cosmos!",
-        "no", 3200);
-    }, 550);
-  } else {
-    const cosLoseLine = closeWin ? pickLine("cosLoseClose", [
+  const cosWinReply = isFinale ? {
+    who: "cosmos", mood: "vengeful", badge: "!", badgeCls: "rage",
+    text: hardFinale ? "Hard mode too?! Enjoy your victory, Finnegan… next chapter, I'm not holding anything back!"
+                     : "You've won this duel, Finnegan… but mark my words, the next chapter belongs to Doctor Cosmos!",
+    voice: "no", holdMs: 3200
+  } : {
+    who: "cosmos", mood: "dizzy", badge: "@", badgeCls: "cool",
+    text: closeWin ? pickLine("cosLoseClose", [
         "One brew behind?! A single second decided that! Unacceptable.",
         "You edged me out at the buzzer… my rematch will be merciless.",
       ]) : cleanSweep ? pickLine("cosLoseClean", [
@@ -6043,9 +6276,17 @@ function roundWon() {
         "Out-brewed again… my theatrical timing is in shambles.",
         "Enjoy this round, Finnegan. The next formula won't be so forgiving.",
         "A minor statistical setback. Wait until you see the next tier.",
-      ]);
-    later(() => emote("cosmos", "dizzy", "@", "cool", cosLoseLine, "wah", 2400), 550);
+      ]),
+    voice: "wah", holdMs: 2400
+  };
+  if (isFinale) {
+    const img = document.querySelector("#face-cosmos img");
+    if (img) img.src = ART.cosmosVengeful;
   }
+  exchange(
+    { who: "finn", mood: "win", badge: "♥", badgeCls: "love", text: finnWinLine, voice: "cheer", holdMs: 2400 },
+    cosWinReply
+  );
   updateRace();
   if (level < GAME_LEVELS.length) {
     const next = GAME_LEVELS[level];
@@ -6095,20 +6336,22 @@ function roundLost() {
   explodeFX("bad", "COSMOS WINS!", true);
   sfx.klaxon();
   const closeLoss = l1.brews === cfg.target - 1;
-  emote("cosmos", "laugh", "★", "hot", closeLoss ? pickLine("cosWinClose", [
-    "Barely beat you to the finish—which still counts as absolute triumph!",
-    "One brew ahead at the wire! Precision always wins the finale.",
-  ]) : pickLine("cosWinNorm", [
-    "The Doctor claims this round! Take notes for the rematch.",
-    "Elixir triumphant! That is how real alchemy handles pressure.",
-  ]), "laugh", 2400);
-  later(() => emote("finn", "dizzy", "@", "cool", closeLoss ? pickLine("finnLoseClose", [
-    "One brew short! Run it back, Cosmos—I've got your rhythm now.",
-    "So close. Give me one rematch and this level's mine.",
-  ]) : pickLine("finnLoseNorm", [
-    "Alright, you took that round—but I'm not leaving the core in your hands. Rematch!",
-    "Shaking off the foam. Run this round back, Doctor.",
-  ]), "wah", 2200), 550);
+  exchange(
+    { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: closeLoss ? pickLine("cosWinClose", [
+      "Barely beat you to the finish—which still counts as absolute triumph!",
+      "One brew ahead at the wire! Precision always wins the finale.",
+    ]) : pickLine("cosWinNorm", [
+      "The Doctor claims this round! Take notes for the rematch.",
+      "Elixir triumphant! That is how real alchemy handles pressure.",
+    ]), voice: "laugh", holdMs: 2400 },
+    { who: "finn", mood: "dizzy", badge: "@", badgeCls: "cool", text: closeLoss ? pickLine("finnLoseClose", [
+      "One brew short! Run it back, Cosmos—I've got your rhythm now.",
+      "So close. Give me one rematch and this level's mine.",
+    ]) : pickLine("finnLoseNorm", [
+      "Alright, you took that round—but I'm not leaving the core in your hands. Rematch!",
+      "Shaking off the foam. Run this round back, Doctor.",
+    ]), voice: "wah", holdMs: 2200 }
+  );
   later(() => {
     showOverlay(`
       <h3>Cosmos takes Level ${level}!</h3>
@@ -6177,8 +6420,10 @@ function tauntCosmos() {
       ["For a grand finale, your side of the counter sure looks quiet.", "Quiet?! It's called suspense—and now you broke my concentration!"],
       ["Careful, Doctor, your triple carbonation is losing to plain old soda craft.", "Plain?! Nothing about my elixir is plain—wait, did I add the lime?!"],
     ]);
-    emote("finn", "laugh", "★", "hot", pair[0], "laugh", 1900);
-    later(() => emote("cosmos", "dizzy", "@", "cool", pair[1], "ah", 2100), 420);
+    exchange(
+      { who: "finn", mood: "laugh", badge: "★", badgeCls: "hot", text: pair[0], voice: "laugh", holdMs: 1900 },
+      { who: "cosmos", mood: "dizzy", badge: "@", badgeCls: "cool", text: pair[1], voice: "ah", holdMs: 2100 }
+    );
     updateRace();
   } else {
     addPressure(Math.max(1, levelCfg().wrongPressure - 2));
@@ -6187,8 +6432,10 @@ function tauntCosmos() {
       ["Trash talk with a cold streak? Bold strategy, zero impact.", "Okay, okay—earning my combo first."],
       ["Is that a taunt or a cry for help? Watch your pressure gauge.", "Message received. Back to the bottles!"],
     ]);
-    emote("cosmos", "laugh", "★", "hot", pair[0], "laugh", 1900);
-    later(() => emote("finn", "shock", "!", "rage", pair[1], "ah", 1600), 450);
+    exchange(
+      { who: "cosmos", mood: "laugh", badge: "★", badgeCls: "hot", text: pair[0], voice: "laugh", holdMs: 1900 },
+      { who: "finn", mood: "shock", badge: "!", badgeCls: "rage", text: pair[1], voice: "ah", holdMs: 1600 }
+    );
   }
 }
 /* End-of-level hotkeys, shown on the buttons on desktop: Enter takes
