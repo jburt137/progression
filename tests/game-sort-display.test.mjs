@@ -500,13 +500,13 @@ assert(fizz.includes('.recipes-below .recipe-name{display:block;') &&
 }
 // Readability halo (Jared: "thin off white outline on all soda
 // flavor icons will help with readability. Licorice is very dark
-// hard to read both the icon and letters"): a thin warm off-white
+// hard to read both the icon and letters"): a thin soft light-gray
 // drop-shadow stack hugs each flavor GLYPH's own silhouette -
 // not a badge, not a ring, no filled background, no blue. The
 // slot icon carries it directly; on the badge surfaces (shelf
 // icon, stage-now badge, hotkey panel) the glyph is wrapped in
 // .flav-glyph so the halo hugs the glyph, not the badge box.
-// The letters get the same idea as a hairline off-white stroke:
+// The letters get the same idea as a hairline light-gray stroke:
 // the slot's .slot-sub, the shelf .ing-name (its hotkey tag
 // inherits the stroke), and the stage-now flavor name.
 {
@@ -514,20 +514,21 @@ assert(fizz.includes('.recipes-below .recipe-name{display:block;') &&
   const haloRule = fizz.slice(haloStart, fizz.indexOf('}', haloStart));
   assert(haloStart >= 0 &&
          (haloRule.match(/drop-shadow\(/g) || []).length === 8 &&
-         haloRule.includes('rgba(255,244,214,.92)') &&
+         haloRule.includes('rgba(198,206,214,.55)') &&
+         haloRule.includes('drop-shadow(.6px 0 0') &&
          !haloRule.includes('#ffffff') && !haloRule.includes('#fff)') &&
          !haloRule.includes('background') && !haloRule.includes('border'),
-    'readability halo: thin off-white drop-shadow outline on .slot-icon and .flav-glyph, no badge fill or ring');
+    'readability halo: thin light-gray drop-shadow outline on .slot-icon and .flav-glyph, no badge fill or ring');
   assert(fizz.includes('<span class="flav-glyph">${iconFor(id)}</span></span><span class="ing-name') &&
          fizz.includes('<span class="hotkey-icon" aria-hidden="true"><span class="flav-glyph">${a.icon}</span></span>') &&
          fizz.includes('el.querySelector(".stage-now-icon").innerHTML = "<span class=\\"flav-glyph\\">" + (hidden ? "?" : iconFor(id)) + "</span>"'),
     'readability halo: glyph wrapped in .flav-glyph on the shelf, hotkey panel and stage-now badge');
   const subRule = fizz.slice(fizz.indexOf('\n  .slot-sub{'), fizz.indexOf('.seq-slots.many .slot-sub{'));
-  assert(subRule.includes('-webkit-text-stroke:.4px rgba(255,244,214,.8)') && subRule.includes('paint-order:stroke fill'),
-    'readability letters: slot letter carries the hairline off-white stroke');
-  assert(fizz.includes('.ingredient .ing-name{font-size:.78rem; line-height:1.05;\n    -webkit-text-stroke:.35px rgba(255,244,214,.8); paint-order:stroke fill}') &&
-         fizz.includes('-webkit-text-stroke:.35px rgba(255,244,214,.8); paint-order:stroke fill}\n  .stage-now.mystery'),
-    'readability letters: shelf name and stage-now name carry the hairline off-white stroke');
+  assert(subRule.includes('-webkit-text-stroke:.3px rgba(198,206,214,.6)') && subRule.includes('paint-order:stroke fill'),
+    'readability letters: slot letter carries the hairline light-gray stroke');
+  assert(fizz.includes('.ingredient .ing-name{font-size:.78rem; line-height:1.05;\n    -webkit-text-stroke:.25px rgba(198,206,214,.6); paint-order:stroke fill}') &&
+         fizz.includes('-webkit-text-stroke:.25px rgba(198,206,214,.6); paint-order:stroke fill}\n  .stage-now.mystery'),
+    'readability letters: shelf name and stage-now name carry the hairline light-gray stroke');
 }
 // Integrated layout (Jared): the recipe card docks onto the
 // stage - the stage's bottom margin is zeroed inside
@@ -762,8 +763,8 @@ assert(fizz.includes('function showProgressAward(amount)') &&
 // interrupted by the next line; ambient banter is gated while
 // informational bubbles (denials, hints, warnings, win/lose,
 // story) carry no ambient flag and always show.
-assert(fizz.includes('const VOICE_LINE_CHANCE = 0.45') &&
-       fizz.includes('const VOICE_MIN_GAP_MS = 9000') &&
+assert(fizz.includes('const VOICE_LINE_CHANCE = 0.30') &&
+       fizz.includes('const VOICE_MIN_GAP_MS = 15000') &&
        fizz.includes('const BANTER_BUBBLE_CHANCE = 0.4') &&
        fizz.includes('const BANTER_GAP_MIN_MS = 45000') &&
        fizz.includes('const BANTER_GAP_SPAN_MS = 30000') &&
