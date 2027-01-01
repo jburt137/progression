@@ -2234,8 +2234,8 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const fizz = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
     assert(!/future levels|pressure panic|constellation bottles|backstage escape|valve duet|rhythm fizz|supporting cast \(future\)|costume unlocks/i.test(fizz),
       'embedded Fizz Academy has no unmade-game references');
-    assert(fizz.includes('.embedded header.nav{display:none}') && fizz.includes('window.self!==window.top'),
-      'embedded game hides its own header bar, single overlay bar');
+    assert(!fizz.includes('.embedded header.nav{display:none}') && fizz.includes('window.self !== window.top'),
+      'embedded game keeps its own header bar below the slim overlay strip');
   }
   assert(html.indexOf("data-profile-subtile=\"scores\"") > 0 &&
          html.indexOf('gamesScoresHtml(typeof prefs') > html.indexOf("data-profile-subtile=\"scores\"") &&

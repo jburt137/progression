@@ -6,7 +6,9 @@
 // - Big coin wins stream coin-by-coin into the bank, counting up with
 //   a chime per landed coin.
 // - The Progression hooks stay intact and single: one coin spend
-//   hook, the allCleared win report, the embedded header hide, and
+//   hook, the allCleared win report, the game's own header staying
+//   visible when embedded in the Progression overlay (real bar below
+//   the host's slim strip), and
 //   the signed-in flavor/recipe request form (kinds flavor/recipe).
 // - v35 flavor port: surprise/seasonal flavors (licorice, pumpkin,
 //   ginger ale, maple) on the shelf, dark/neutral pours and Grape
@@ -166,7 +168,10 @@ assert(fizz.includes('beep(880 + landed * 28'), 'chime per landed coin, rising p
 // Progression hooks preserved, exactly once.
 assert.equal(fizz.split('fizz-academy-spend').length - 1, 1, 'single coin spend hook');
 assert(fizz.includes('allCleared: !!allCleared'), 'allCleared win report kept');
-assert(fizz.includes('.embedded header.nav{display:none}'), 'embedded header hide kept');
+assert(!fizz.includes('.embedded header.nav{display:none}') && !fizz.includes('classList.add("embedded")'),
+  'embedded header stays visible in the overlay, real bar below the host strip');
+assert(fizz.includes('id="coinCounter"') && fizz.includes('headerIsHidden()'),
+  'coin flights target the game counter, top-edge fallback only if a host hides the header');
 assert(fizz.includes('data-req-kind="flavor"') && fizz.includes('data-req-kind="recipe"'),
   'request form kinds flavor/recipe kept');
 assert(!fizz.includes('"soda-flavor"') && !fizz.includes('"soda-recipe"'),
