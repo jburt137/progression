@@ -12,6 +12,10 @@
 //   ginger ale, maple) on the shelf, dark/neutral pours and Grape
 //   owning the shelf ends, grape/root beer at recipe starts or ends,
 //   and the four new surprise recipes.
+// - Mobile default: on touch devices (coarse pointer, no hover)
+//   recipe slots default to icon only instead of letter only; the
+//   desktop default stays letter only, and a manual Icon/Letter/
+//   Both pick wins over either default for the visit.
 // - v36 port: recipe slots default to letter only (no icons unless
 //   the player picks Icon or Both), ingredient/slot/hotkey icons are
 //   larger on dark badges with a thin blue outline, and the 3D stage
@@ -140,11 +144,13 @@ assert(fizz.includes('function sortedShelfIds(order, fill)'), 'generalized order
 for (const d of ['icon', 'letter', 'both']) {
   assert(fizz.includes(`data-display="${d}"`), 'slot display option ' + d);
 }
-assert(fizz.includes('let slotDisplay = "letter"') && fizz.includes('function setSlotDisplay(display)'),
-  'slot display state + setter (v36: default letter only, no icons)');
-assert(fizz.includes('data-display="letter" aria-pressed="true"') &&
-       fizz.includes('data-display="both" aria-pressed="false"'),
-  'v36: Letter is the pressed default in the slot display toggle');
+assert(fizz.includes('const slotDisplayDefault = () => hasKeyboardPointer() ? "letter" : "icon"') &&
+       fizz.includes('let slotDisplay = slotDisplayDefault()') &&
+       fizz.includes('function setSlotDisplay(display)'),
+  'slot display state + setter (device default: letter on keyboard pointers, icon on touch)');
+assert(fizz.includes('slotDisplayPick = display') &&
+       fizz.includes('slotDisplay = slotDisplayPick || slotDisplayDefault()'),
+  'a manual slot display pick wins over the device default for the visit');
 assert(fizz.includes('const showIcon = easyMode && slotDisplay !== "letter"') &&
        fizz.includes('const showLetter = !easyMode || slotDisplay !== "icon"'),
   'updateSlots honors icon / letter / both, Hard stays letter only');
