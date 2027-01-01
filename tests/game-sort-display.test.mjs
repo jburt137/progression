@@ -672,6 +672,40 @@ assert(fizz.includes('Fizz Coins first · Progress Coins as backup'),
 assert(fizz.includes('aria-label="Game boosts: pay Fizz Coins first, Progress Coins as backup"'),
   'boost tray aria-label matches the flow');
 
+// Progress Coins meter + accomplishments (Jared, Jan 1 2027):
+// the top bar shows BOTH coins - the pink Fizz purse the game owns
+// and a bronze Progress meter whose balance belongs to the host.
+// Rounds pay Fizz only; Progress Coins come from accomplishments,
+// once per visit each, through the same deduped win channel.
+assert(fizz.includes('id="progressCoinCounter"') && fizz.includes('id="progressCoinVal"') &&
+       fizz.includes('<span class="coin-disc" aria-hidden="true" title="Progress Coin">P</span>'),
+  'top bar: bronze Progress Coins meter beside the Fizz purse');
+assert(fizz.includes('function setProgressCoinDisplay(n)') &&
+       fizz.includes('counter.setAttribute("aria-label", "Progress Coins: " + progressCoinsKnown.toLocaleString())') &&
+       fizz.includes('sessionStorage.getItem("fizz-progress-coins")') &&
+       fizz.includes('t === "progression-progress-coins" && typeof e.data.balance === "number"'),
+  'progress meter: host balance pushes update it, last known value kept in sessionStorage for the visit');
+assert(fizz.includes('const PROGRESS_ACCOMPLISHMENTS = { firstClear: 25, threeStar: 15, hardClear: 15, finale: 100 }') &&
+       fizz.includes('const paidAccomplishments = new Set()') &&
+       fizz.includes('const hardClearedLevels = new Set()') &&
+       fizz.includes('function reportAccomplishment(kind, level, allCleared)') &&
+       fizz.includes('accomplishment: kind') && fizz.includes('amount: amount') &&
+       fizz.includes('"accomp-" + kind + "-" + level + "-"'),
+  'accomplishments: one tunable table, per-visit paid set, distinct dedupe ids per accomplishment');
+{
+  const rw = fizz.slice(fizz.indexOf('function roundWon()'), fizz.indexOf('function roundLost()'));
+  assert(!fizz.includes('reportRoundWin') && !rw.includes('fizz-academy-win') &&
+         rw.includes('if (firstClear) reportAccomplishment("firstClear", level, allCleared)') &&
+         rw.includes('if (firstThreeStar) reportAccomplishment("threeStar", level, allCleared)') &&
+         rw.includes('if (firstHardClear) reportAccomplishment("hardClear", level, allCleared)') &&
+         rw.includes('if (isFinale) reportAccomplishment("finale", level, allCleared)') &&
+         rw.includes('awardCoins(coinsEarned + championBonus)'),
+    'round wins pay Fizz Coins only; Progress Coins fire once per accomplishment (first clear / 3 stars / Hard clear / finale)');
+}
+assert(fizz.includes('function showProgressAward(amount)') &&
+       fizz.includes('plus.innerHTML = \'<span class="coin-disc" aria-hidden="true">P</span>+\' + amount + " Progress Coins"'),
+  'accomplishment payout pops "+N Progress Coins" in bronze at the Progress meter');
+
 // Progression hooks preserved, exactly once.
 assert.equal(fizz.split('fizz-academy-spend').length - 1, 1, 'single coin spend hook');
 assert(fizz.includes('allCleared: !!allCleared'), 'allCleared win report kept');
