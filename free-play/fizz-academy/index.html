@@ -2373,6 +2373,19 @@ const ADDINS = [
 ];
 const ALL_INGREDIENTS = FLAVORS.concat(ADDINS);
 const flavorById = id => ALL_INGREDIENTS.find(f => f.id === id);
+/* Shelf order: a cross between alphabetical and rainbow. Buttons run
+   in rainbow color families (reds/pinks, oranges/browns, yellows,
+   greens, blues/purple) and A to Z inside each family, so an
+   ingredient is findable by its color or by its name. This only sets
+   the shelf layout; hotkeys stay bound to the flavor (SHELF_KEYS),
+   and the shelf still scrambles from Level 4 up. */
+const SHELF_ORDER = [
+  "cherry", "cottoncandy", "strawberry", "watermelon",   // reds / pinks
+  "acv", "coconut", "cola", "orange", "peach", "rootbeer", // oranges / browns
+  "cream", "lemon", "pineapple", "vanilla",              // yellows
+  "lime", "mint", "pickle",                              // greens
+  "blueraspberry", "grape", "ice",                       // blues / purple
+];
 /* One small icon per ingredient, shown on its button and matched in
    the recipe in Easy mode, so similar colors (cola, coconut, peach,
    root beer, the pinks and greens) are unique at a glance. */
@@ -3783,7 +3796,7 @@ function initLevel1(gameLevel, carry) {
     boostReadyAt: {}, shield: false, boostUiAt: 0,
     pressure: cfg.startPressure, recipe: null, stepIdx: 0, tapsDone: 0, recipeCount: 0,
     brewsSinceMystery: 0, mysteryCount: 0, lastMysteryName: "", taughtMultiTap: false,
-    shelf: ALL_INGREDIENTS.map(f => f.id),
+    shelf: SHELF_ORDER.slice(),
     roundDone: false, inputLock: false, warned: {}, banterAt: Date.now() + 9000,
   };
   setCoinDisplay(l1.coins);
@@ -3954,11 +3967,12 @@ function nextRecipe(first) {
   l1.recipeStart = Date.now();
   l1.recipeHidden = false;
   l1.hideTimer = cfg.hideAfter || 0;
-  // the whole shelf, all 20 ingredients in a 4x5 grid, every recipe;
+  // the whole shelf, all 20 ingredients in a 4x5 grid, every recipe,
+  // in SHELF_ORDER (rainbow families, A to Z inside each);
   // it only scrambles from Level 4 up
   l1.shelf = cfg.shuffleShelf
-    ? shuffled(ALL_INGREDIENTS.map(f => f.id))
-    : ALL_INGREDIENTS.map(f => f.id);
+    ? shuffled(SHELF_ORDER)
+    : SHELF_ORDER.slice();
   if (!STAGE.ready || STAGE.tanks.length !== l1.recipe.seq.length)
     buildStageTanks(l1.recipe.seq.length); // one tank per ingredient, however long
   renderRecipe();
