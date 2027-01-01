@@ -2052,24 +2052,24 @@ const LEVELS = [
     id: 1, ep: "Free Play", title: "Soda Alchemy", genre: "Recipe race vs Cosmos",
     thumb: "assets/manga-finnegan-arms-crossed.webp",
     thumbAlt: "Black-and-white manga art of teen Finnegan the Fizzman with his arms crossed, a soda bubble floating beside him and soda bottles erupting below",
-    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, plus surprise flavors on the ends of the shelf (black licorice, seasonal pumpkin, ginger ale and maple), ? mystery mixes, a scrambled shelf, thick triple pours, and finally the 12-ingredient meltdown duel. Win a level to earn Progress Coins and unlock the next. HA HA!",
-    objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>×3</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn Progress Coins and unlock the next level!",
+    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, plus surprise flavors on the ends of the shelf (black licorice, seasonal pumpkin, ginger ale and maple), ? mystery mixes, a scrambled shelf, thick multi-tap pours, and finally the 12-ingredient meltdown duel. Win a level to earn Progress Coins and unlock the next.",
+    objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>multi-tap</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn Progress Coins and unlock the next level!",
     introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
-      { who: "fiz",    text: "COSMOS! The pressure gauges are in the red! What did you DO?!" },
-      { who: "cosmos", text: "I improved the formula. Triple carbonation. For the grand finale. I may have… improved it three times." },
-      { who: "fiz",    text: "The core's going to erupt all over the festival! Shut it down!" },
-      { who: "cosmos", text: "HA HA! The safety lock only releases when my recipes are brewed in exact order, by a true alchemist. Which is me. Obviously." },
-      { who: "fiz",    text: "Then it's an alchemy duel! Same recipes, both of us brewing, first to finish saves the core. YA YA, goggles DOWN!" },
-      { who: "narr",   text: "Nine levels. One pressure gauge, starting sleepy and ending at meltdown. Two rivals laughing, screaming, and brewing for their lives…" },
+      { who: "fiz",    text: "COSMOS! Every pressure gauge is pinned in the red. What did you put in the core?!" },
+      { who: "cosmos", text: "A modest refinement. Triple carbonation for the grand finale. Admittedly, I may have refined it three separate times." },
+      { who: "fiz",    text: "You're about to turn the whole festival into a geyser! Hit the kill switch!" },
+      { who: "cosmos", text: "If only it were that pedestrian. The safety lock only yields when my recipes are brewed in exact sequence by a master alchemist—which is, transparently, me." },
+      { who: "fiz",    text: "Then it's an alchemy duel! Same formulas, two stations, first to clear the lock saves the core. Goggles DOWN, Doctor." },
+      { who: "narr",   text: "Nine levels. One pressure gauge, starting sleepy and ending at meltdown. Two rivals trading barbs, dodging foam, and brewing for the fate of the festival…" },
     ],
     outro: [
-      { who: "fiz",    text: "FINAL RECIPE PERFECT! HA HA! Pressure dropping… dropping… WE'RE SAFE!" },
-      { who: "cosmos", text: "NO NO… out-brewed under meltdown conditions. My hands are shaking and I am furious that I'm impressed." },
-      { who: "fiz",    text: "You okay? You look like you saw your whole dramatic life flash by." },
-      { who: "cosmos", text: "I am fine. And I shall graciously allow the crowd to believe this was all part of my grand finale." },
-      { who: "fiz",    text: "Deal. Ladies and gentlemen, Doctor Cosmos, co-hero of the festival!" },
+      { who: "fiz",    text: "FINAL POUR LOCKED IN! Gauges are dropping… thirty, twenty, steady. We actually pulled it off!" },
+      { who: "cosmos", text: "Out-brewed under meltdown conditions. My gloves are trembling and I resent how deeply impressed I am." },
+      { who: "fiz",    text: "Take a breath, Cosmos. You look like you just watched your entire dramatic monologue evaporate." },
+      { who: "cosmos", text: "I am composed. And I shall generously permit the crowd to assume this entire crisis was my choreographed finale." },
+      { who: "fiz",    text: "Fair enough. Ladies and gentlemen—Doctor Cosmos, co-hero of the festival!" },
       { who: "narr",   text: "The fountain settles into a happy fizz, the crowd cheers for both rivals, and somewhere a bendy straw falls out of a cap. The end. ★" },
     ],
   },
@@ -2098,39 +2098,39 @@ const GAME_LEVELS = [
   { name: "First Fizz",        pool: 0, target: 2, startPressure: 10, rise: 0.35, cosmosInterval: 45,
     recipeLens: [4, 5],   maxTaps: 7, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 0, mysteryLen: 0,
     wrongPressure: 3, cosmosPressure: 3, meltdownReset: 30, comboWindow: 9,   ventFactor: 0.35, intensityCap: 0.38, pressureLabel: "Calm",
-    intro: "Level 1, Finnegan! Short recipes, plenty of single taps, and the pressure is barely awake. HA HA… gently!" },
+    intro: "Level 1, Finnegan. Short formulas, sleepy gauges—watch the ring arcs, because thick pours still take multiple taps." },
   { name: "Berry Basics",      pool: 0, target: 2, startPressure: 12, rise: 0.45, cosmosInterval: 42,
     recipeLens: [5, 6],   maxTaps: 7, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 0, mysteryLen: 0,
     wrongPressure: 3, cosmosPressure: 3, meltdownReset: 32, comboWindow: 9,   ventFactor: 0.40, intensityCap: 0.42, pressureLabel: "Calm",
-    intro: "Level 2! A touch longer, still no triple taps. Warm up those gloves, YA… I mean, HA HA!" },
+    intro: "Level 2. Longer pours, livelier pipes. Let's see if your wrists survive more than a warm-up." },
   { name: "Citrus Steps",      pool: 0, target: 3, startPressure: 15, rise: 0.55, cosmosInterval: 38,
     recipeLens: [6, 7],   maxTaps: 7, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 2, mysteryLen: 6,
     wrongPressure: 4, cosmosPressure: 4, meltdownReset: 35, comboWindow: 8.5, ventFactor: 0.50, intensityCap: 0.48, pressureLabel: "Breezy",
-    intro: "Level 3! Three brews to win, and somewhere in here a little ? mystery is hiding. HEH HEH!" },
+    intro: "Level 3—three brews to take it, and I tucked a ? mystery formula into the mix. Hope you read clues." },
   { name: "Shelf Scramble",    pool: 1, target: 3, startPressure: 18, rise: 0.70, cosmosInterval: 34,
     recipeLens: [7, 8],   maxTaps: 7, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 7,
     wrongPressure: 5, cosmosPressure: 5, meltdownReset: 40, comboWindow: 8,   ventFactor: 0.65, intensityCap: 0.58, pressureLabel: "Fizzy",
-    intro: "Level 4! Thick pours now take THREE taps, and I scramble your shelf after every brew. NO NO, don't look so worried!" },
+    intro: "Level 4! Now I scramble your shelf after every brew. Muscle memory won't save you anymore." },
   { name: "Nebula Mixes",      pool: 1, target: 3, startPressure: 22, rise: 0.85, cosmosInterval: 31,
     recipeLens: [8, 9],   maxTaps: 7, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 8,
     wrongPressure: 5, cosmosPressure: 5, meltdownReset: 42, comboWindow: 7.5, ventFactor: 0.75, intensityCap: 0.66, pressureLabel: "Fizzy",
-    intro: "Level 5! Longer nebula mixes, faster pressure. My elixir sparkles with destiny!" },
+    intro: "Level 5. Deeper blends, faster pressure, and zero patience from the core. Keep those goggles fog-free." },
   { name: "Dirty Soda Dash",   pool: 1, target: 3, startPressure: 26, rise: 1.00, cosmosInterval: 28,
     recipeLens: [9, 10],  maxTaps: 7, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 8,
     wrongPressure: 6, cosmosPressure: 6, meltdownReset: 45, comboWindow: 7,   ventFactor: 0.85, intensityCap: 0.74, pressureLabel: "Spicy",
-    intro: "Level 6! The full long recipes at last, dirty soda and all. Keep up, Finnegan!" },
+    intro: "Level 6—full-length recipes at last, dirty sodas included. Let's see if your craft holds up at scale." },
   { name: "Comet Rush",        pool: 2, target: 4, startPressure: 30, rise: 1.15, cosmosInterval: 25,
     recipeLens: [10, 11], maxTaps: 7, shuffleShelf: true,  hideAfter: 18, mysteryAfter: 2, mysteryLen: 9,
     wrongPressure: 7, cosmosPressure: 6, meltdownReset: 48, comboWindow: 6.5, ventFactor: 0.90, intensityCap: 0.84, pressureLabel: "Spicy",
-    intro: "Level 7! Four brews, and the recipe fades if you dawdle. Memorize it! HA HA!" },
+    intro: "Level 7! Four brews to clear, and the recipe card fades if you stall. Study fast or pour blind." },
   { name: "Eclipse Duel",      pool: 2, target: 4, startPressure: 34, rise: 1.30, cosmosInterval: 23,
     recipeLens: [11, 12], maxTaps: 7, shuffleShelf: true,  hideAfter: 15, mysteryAfter: 2, mysteryLen: 10,
     wrongPressure: 7, cosmosPressure: 7, meltdownReset: 52, comboWindow: 6.5, ventFactor: 0.95, intensityCap: 0.92, pressureLabel: "Hot",
-    intro: "Level 8! Nearly meltdown, Finnegan. The pipes are singing my favorite song!" },
+    intro: "Level 8. One hair shy of meltdown, Finnegan—listen to those pipes harmonizing." },
   { name: "THE MELTDOWN DUEL", pool: 2, target: 4, startPressure: 38, rise: 1.50, cosmosInterval: 21,
     recipeLens: [11, 12], maxTaps: 7, shuffleShelf: true,  hideAfter: 12, mysteryAfter: 2, mysteryLen: 10,
     wrongPressure: 8, cosmosPressure: 7, meltdownReset: 55, comboWindow: 6.5, ventFactor: 1,    intensityCap: 1,    pressureLabel: "Meltdown",
-    intro: "FINAL LEVEL! The LONGEST recipes, ice at both ends, and the recipe fades fast. Memorize it, Finnegan! HA HA HA!" },
+    intro: "FINAL LEVEL! Twelve-part formulas, rapid fade, and a core on the brink. Show me everything you've got!" },
 ];
 GAME_LEVELS.forEach((cfg, i) => { cfg.level = i + 1; cfg.title = "Level " + (i + 1) + " · " + cfg.name; });
 function levelCfg() { return GAME_LEVELS[(l1 ? l1.level : selectedLevel) - 1]; }
@@ -2719,44 +2719,44 @@ const tapPhrase = taps => taps === 1 ? "tap once" : "tap " + taps + " times";
 const MYSTERY_RECIPES = [
   { name: "Dirty Soda, Long Pour", seq: ["ice", "rootbeer", "coconut", "lime", "cream", "vanilla", "cherry", "peach"], effect: "mega", effectText: "big vent + stuns Cosmos",
     clue: "frozen cubes → dark root-beer bubbles → a creamy tropical swirl → a green citrus wedge → a creamy float top → a warm vanilla bean → a red stone fruit → a soft fuzzy peach",
-    reveal: "YA YA YA! DIRTY SODA, LONG POUR! HA HA, that's the one!",
-    cosmosLine: "NO NO… wait. That actually looks delicious." },
+    reveal: "Dirty Soda, Long Pour! Root beer, coconut, cream, and lime—unstoppable.",
+    cosmosLine: "Wait… hold on. Why does that actually smell phenomenal?" },
   { name: "Strawberry Shrub Cooler", seq: ["ice", "acv", "strawberry", "lemon", "lime", "mint", "orange", "vanilla"], effect: "vent", effectText: "vents extra pressure",
     clue: "frozen cubes → a tangy apple-vinegar splash → sweet red berries → a yellow citrus squeeze → a green citrus wedge → cool green leaves → a round orange citrus → a warm vanilla bean",
-    reveal: "HA HA! Strawberry Shrub Cooler! Tangy YA YA!",
-    cosmosLine: "AH AH! Vinegar?! …Why is it working?!" },
+    reveal: "Strawberry Shrub Cooler! Sharp vinegar, sweet berries—that balance is dialed in.",
+    cosmosLine: "Apple cider vinegar in a soda duel?! And worse—it's working?!" },
   { name: "Cherry Cola Float Supreme", seq: ["ice", "cola", "cherry", "cream", "cottoncandy", "strawberry", "coconut", "lime"], effect: "points", effectText: "+150 points",
     clue: "frozen cubes → dark cola bubbles → a red stone fruit → a creamy float top → fluffy pink cotton candy → sweet red berries → a creamy tropical swirl → a green citrus wedge",
-    reveal: "YA YA! Cherry Cola Float Supreme! Classic, but LONG!",
-    cosmosLine: "NO NO NO! A float?! At MY meltdown?!" },
+    reveal: "Cherry Cola Float Supreme! Old-school diner magic at meltdown speed.",
+    cosmosLine: "You stopped to build a luxury float during MY catastrophe?!" },
   { name: "Lime Rickey Glacier", seq: ["ice", "lime", "mint", "lemon", "blueraspberry", "acv", "cherry", "cream"], effect: "stun", effectText: "stuns Cosmos",
     clue: "frozen cubes → a green citrus wedge → cool green leaves → a yellow citrus squeeze → electric-blue raspberry → a tangy apple-vinegar splash → a red stone fruit → a creamy float top",
-    reveal: "HA HA! Lime Rickey Glacier! So fresh, YA!",
-    cosmosLine: "AH AH! The freshness! It burns!" },
+    reveal: "Lime Rickey Glacier! Crisp citrus, cold mint, zero wasted motion.",
+    cosmosLine: "The sheer brightness of that pour is personally offensive." },
   { name: "Coconut Lime Beach Fizz", seq: ["ice", "coconut", "pineapple", "lime", "mint", "lemon", "strawberry", "cream"], effect: "steal", effectText: "spills Cosmos's brew",
     clue: "frozen cubes → a creamy tropical swirl → golden pineapple chunks → a green citrus wedge → cool green leaves → a yellow citrus squeeze → sweet red berries → a creamy float top",
-    reveal: "YA YA! Coconut Lime Beach Fizz! Beach day!",
-    cosmosLine: "NO NO… I spilled. The drama is ruined." },
+    reveal: "Coconut Lime Beach Fizz! Vacation in a beaker—and you just dropped yours.",
+    cosmosLine: "I lost my grip on the flask. Do you know what that does to my mystique?" },
   { name: "Vanilla Berry Glacier Cream", seq: ["ice", "cream", "vanilla", "strawberry", "cherry", "blueraspberry", "coconut", "lime", "mint"], effect: "points", effectText: "+150 points",
     clue: "frozen cubes → a creamy float top → a warm vanilla bean → sweet red berries → a red stone fruit → electric-blue raspberry → a creamy tropical swirl → a green citrus wedge → cool green leaves",
-    reveal: "HA HA HA! Vanilla Berry Glacier Cream! YA!",
-    cosmosLine: "AH AH… that one is just unfairly pretty." },
+    reveal: "Vanilla Berry Glacier Cream! Smooth, layered, and not a single drop out of place.",
+    cosmosLine: "That gradient is unfairly photogenic. I demand a recount." },
   { name: "Pickle Pop Meltdown", seq: ["ice", "pickle", "watermelon", "lemon", "lime", "mint", "cola", "cherry", "cream"], effect: "mega", effectText: "big vent + stuns Cosmos",
     clue: "frozen cubes → a briny green crunch → juicy watermelon → a yellow citrus squeeze → a green citrus wedge → cool green leaves → dark cola bubbles → a red stone fruit → a creamy float top",
-    reveal: "YA YA?! PICKLE POP MELTDOWN! HA HA HA, it works!",
-    cosmosLine: "NO NO NO! PICKLE?! I respect it. I hate that." },
+    reveal: "Pickle Pop Meltdown! Brine, watermelon, and cola—weird science wins again.",
+    cosmosLine: "Pickle brine?! I want to condemn it, yet the chemistry is infuriatingly sound." },
   { name: "ACV Citrus Sparkler Supreme", seq: ["ice", "acv", "lime", "orange", "mint", "strawberry", "peach", "coconut", "vanilla"], effect: "mega", effectText: "big vent + stuns Cosmos",
     clue: "frozen cubes → a tangy apple-vinegar splash → a green citrus wedge → a round orange citrus → cool green leaves → sweet red berries → a soft fuzzy peach → a creamy tropical swirl → a warm vanilla bean",
-    reveal: "HA HA! ACV Citrus Sparkler Supreme! YA YA YA!",
-    cosmosLine: "AH AH AH! So tangy! So dramatic!" },
+    reveal: "ACV Citrus Sparkler Supreme! Bright, tart, and pressurized to perfection.",
+    cosmosLine: "That tang could wake the whole planetarium. Disturbingly theatrical." },
   { name: "Licorice Pumpkin Surprise", seq: ["licorice", "pumpkin", "gingerale", "ice", "maple", "cream", "cherry", "grape"], effect: "mega", effectText: "big vent + stuns Cosmos",
     clue: "a black licorice twist → a seasonal pumpkin scoop → pale-gold ginger ale bubbles → frozen cubes → a thick maple syrup ribbon → a creamy float top → a red stone fruit → deep purple grapes on the end",
-    reveal: "HA HA! LICORICE PUMPKIN SURPRISE! Seasonal YA YA!",
-    cosmosLine: "AH AH! Licorice?! Pumpkin?! …It is almost autumn in a glass." },
+    reveal: "Licorice Pumpkin Surprise! Bold spice, smooth maple—autumn in a pressure tank.",
+    cosmosLine: "Licorice AND pumpkin?! …Fine. It tastes like an October plot twist." },
   { name: "Cosmos Kitchen Sink", seq: ["ice", "rootbeer", "pickle", "acv", "coconut", "cherry", "lime", "cottoncandy", "cream", "mint"], effect: "mega", effectText: "big vent + stuns Cosmos",
     clue: "frozen cubes → dark root-beer bubbles → a briny green crunch → a tangy apple-vinegar splash → a creamy tropical swirl → a red stone fruit → a green citrus wedge → fluffy pink cotton candy → a creamy float top → cool green leaves",
-    reveal: "YA YA YA! THE KITCHEN SINK! HA HA HA!",
-    cosmosLine: "NO NO NO! Everything?! Even the pickle?! …Genius." },
+    reveal: "The Cosmos Kitchen Sink! Ten wild flavors, one clean pour—nailed every clue.",
+    cosmosLine: "You deduced the entire vault—even the pickle?! Infuriatingly brilliant." },
 ];
 const RECIPE = (name, seq, effect, effectText) => ({ name, seq, effect: effect || null, effectText: effectText || "" });
 /* Recipe pools, one per tier of levels. Ice opens every brew, lime
@@ -4794,37 +4794,72 @@ function useBoost(id, btn) {
   if (id === "shield" && l1.shield) return;
   if (((l1.boostReadyAt || {})[id] || 0) > Date.now()) return;
   if (id === "vent" && l1.pressure <= 2) {
-    boostDenied(btn, "AH… pressure is already calm. Save the Progress Coins!");
+    boostDenied(btn, pickLine("ventCalm", [
+      "Gauges are already flat—save those Progress Coins for when it heats up.",
+      "Core's calm right now. Hold onto those coins for a real spike.",
+    ]));
     return;
   }
   if (l1.coins < boost.cost) {
-    boostDenied(btn, "AH AH! Need " + boost.cost + " Progress Coins for " + boost.name + "!");
+    boostDenied(btn, "Short on Progress Coins—need " + boost.cost + " for " + boost.name + ".");
     return;
   }
   spendCoins(boost, btn);
   if (boost.cooldown) l1.boostReadyAt[id] = Date.now() + boost.cooldown * 1000;
   if (id === "vent") {
+    const wasHot = l1.pressure >= 75;
     addPressure(-30);
     explodeFX("", "VENTED!", false);
     scorePop("−30 pressure", 50, "#7ef0e6");
     sfx.ventOk();
-    emote("finn", "laugh", "★", "hot", "YA YA! Bubble Vent! Feel that pressure drop!", "cheer", 1800);
-    later(() => emote("cosmos", "shock", "!", "rage", "NO NO! My beautiful pressure!", "no", 1600), 450);
+    emote("finn", "laugh", "★", "hot", pickLine(wasHot ? "ventHot" : "ventOk", wasHot ? [
+      "Bubble Vent just in time! Dropped thirty points off the redline!",
+      "Phew—Bubble Vent pulled us right back from the brink!",
+      "Emergency vent hit! You can actually hear the pipes sigh.",
+    ] : [
+      "Bubble Vent open! Nice and cool again.",
+      "Thirty points vented—plenty of breathing room now.",
+      "Pressure dropped. Back to brewing on our terms.",
+    ]), "cheer", 1800);
+    later(() => emote("cosmos", "shock", "!", "rage", pickLine("cosmosVent", [
+      "Hey! I spent three minutes building up that pressure!",
+      "Stop cooling my finale! Drama requires atmospheric tension!",
+      "My meticulously pressurized gauges—ruined!",
+    ]), "no", 1600), 450);
   } else if (id === "stun") {
+    const nearDone = l1.cosmosProgress >= 0.6;
     l1.stun = Math.max(l1.stun, 6);
     l1.wasStunned = true;
     l1.cosmosProgress = Math.max(0, l1.cosmosProgress - 0.4);
     explodeFX("purple", "STUNNED!", false);
     scorePop("Cosmos stopped!", 62, "#c4b5fd");
     sfx.hiss();
-    emote("cosmos", "dizzy", "@", "cool", "NO NO NO… stars… so many stars…", "wah", 2100);
-    later(() => emote("finn", "taunt", "★", "hot", "HA HA! Star Stun! Brew, brew, brew!", "laugh", 1700), 450);
+    emote("cosmos", "dizzy", "@", "cool", pickLine(nearDone ? "stunClose" : "stunNorm", nearDone ? [
+      "Right before I finished?! Everything is spinning…",
+      "My batch was almost done! Why are there three shelves?!",
+    ] : [
+      "Stars… constellations… who dimmed the planetarium?",
+      "A Star Stun?! My depth perception is entirely decorative now…",
+      "Whoa—since when do my bottles orbit the ceiling?",
+    ]), "wah", 2100);
+    later(() => emote("finn", "taunt", "★", "hot", pickLine(nearDone ? "finnStunClose" : "finnStun", nearDone ? [
+      "Stopped him right at the finish line! Pour while he's dizzy!",
+      "Cut off his brew just in time—now push the lead!",
+    ] : [
+      "Star Stun landed! Six seconds of free runway—move!",
+      "Cosmos is seeing constellations. Time to sprint!",
+      "He's out cold for a beat—pour like crazy!",
+    ]), "laugh", 1700), 450);
     updateRace();
   } else if (id === "shield") {
     l1.shield = true;
     explodeFX("gold", "SHIELD UP!", false);
     sfx.good();
-    emote("finn", "taunt", "★", "hot", "YA! Fizz Shield up. One mistake, forgiven!", "ya", 1800);
+    emote("finn", "taunt", "★", "hot", pickLine("shieldUp", [
+      "Fizz Shield online. One bad tap gets forgiven—no stress.",
+      "Safety bubble active. Now I can pour at full speed.",
+      "Fizz Shield up—a little insurance never hurts under pressure.",
+    ]), "ya", 1800);
   } else if (id === "surge") {
     const expected = l1.recipe.seq[l1.stepIdx];
     const remaining = Math.max(1, tapsFor(expected, l1.stepIdx) - l1.tapsDone);
@@ -4832,7 +4867,11 @@ function useBoost(id, btn) {
     explodeFX("gold", "SURGE!", false);
     for (let i = 0; i < remaining; i++) pickIngredient(expected, ingBtn);
     if (!l1.inputLock && !l1.roundDone)
-      emote("finn", "laugh", "★", "hot", "HA HA! Glove Surge poured it for me!", "laugh", 1700);
+      emote("finn", "laugh", "★", "hot", pickLine("surgeUsed", [
+        "Glove Surge auto-poured that ingredient—clean!",
+        "Glove Surge handled that thick pour in a flash.",
+        "Instant pour—love these gloves.",
+      ]), "laugh", 1700);
   }
   updateBoosts();
 }
@@ -4860,8 +4899,19 @@ function meltdown() {
   updateCombo(false);
   explodeFX("bad", "MELTDOWN!", true);
   sfx.klaxon();
-  emote("finn", "panic", "!", "rage", "AH AH AH! NO NO NO!", "ah", 2200);
-  later(() => emote("cosmos", "panic", "!", "rage", "NO NO NO! MY CORE! MY HAIR!", "no", 2200), 350);
+  emote("finn", "panic", "!", "rage", pickLine("meltFinn", l1.roundMeltdowns > 1 ? [
+    "Not again—duck behind the counter!",
+    "Second blowout! Brace for the foam!",
+  ] : [
+    "Core's blowing! Shields up—duck!",
+    "Too much pressure! Everybody cover your snacks!",
+    "Valve's gone! Watch out for the foam wave!",
+  ]), "ah", 2200);
+  later(() => emote("cosmos", "panic", "!", "rage", pickLine("meltCosmos", [
+    "My core! My velvet coat! My impeccably styled hair!",
+    "Foam in the planetarium dome?! Do you know the dry-cleaning bill on this cape?!",
+    "A full blowout! Quick, pretend it's a planned pyrotechnic cue!",
+  ]), "no", 2200), 350);
   later(() => {
     l1.pressure = levelCfg().meltdownReset;
     l1.stepIdx = 0;
@@ -4870,21 +4920,69 @@ function meltdown() {
     l1.inputLock = false;
     l1.warned = {};
     renderShelf(); updateSlots(); syncStageTanks();
-    emote("finn", "win", "★", "hot", "Still standing! YA YA, brew again!", "ya", 1800);
+    emote("finn", "win", "★", "hot", pickLine("meltRecover", [
+      "Still standing, goggles wiped. Fresh batch—let's go.",
+      "Core's reset. Shake off the foam and brew smarter.",
+      "Okay, lesson learned. Keep the gauge down this time.",
+    ]), "ya", 1800);
   }, 1700);
 }
 
-/* ----- banter: occasional rival chatter, kept sparse ----- */
-const BANTER = [
-  [["finn", "YA YA YA! Feel that fizz?", "ya"], ["cosmos", "HEH HEH. Feel that pressure?", "heh"]],
-  [["cosmos", "HA HA! Tick, tock, Finnegan…", "laugh"], ["finn", "AH AH! Mixing, mixing!", "ah"]],
-  [["finn", "Taste the fizz, Cosmos!", "cheer"], ["cosmos", "NO NO. Taste the COSMOS.", "no"]],
-  [["cosmos", "My elixir sparkles with destiny.", "ooh"], ["finn", "My soda sparkles with SODA!", "giggle"]],
-  [["finn", "Goggles down, combo up!", "ya"], ["cosmos", "Hat on. Drama up. HA!", "laugh"]],
-];
+/* ----- dialogue helpers & context-aware banter ----- */
+const recentLines = {};
+function pickLine(key, list) {
+  if (!list || !list.length) return "";
+  if (list.length === 1) return list[0];
+  const hist = recentLines[key] || (recentLines[key] = []);
+  const pool = list.filter(x => !hist.includes(x));
+  const choices = pool.length ? pool : list;
+  const pick = choices[Math.floor(Math.random() * choices.length)];
+  hist.push(pick);
+  const maxHist = Math.min(2, list.length - 1);
+  while (hist.length > maxHist) hist.shift();
+  return pick;
+}
+const BANTER_POOLS = {
+  hot: [
+    ["finn", "Gauge is climbing—good thing I work best under carbonation.", "cheer"],
+    ["cosmos", "Hear that rattle? That's the sound of high-stakes science.", "ooh"],
+    ["finn", "If this fountain blows, I'm telling the crowd it was your idea.", "giggle"],
+    ["cosmos", "Relax, Finnegan. A little redline builds character.", "heh"],
+  ],
+  finnAhead: [
+    ["finn", "Looking good from the lead. Need me to slow down, Doctor?", "giggle"],
+    ["cosmos", "Savor that tiny lead—my best work happens in the third act.", "heh"],
+    ["finn", "Soda craft: one. Over-engineered villainy: zero.", "cheer"],
+    ["cosmos", "I'm merely giving the audience a suspenseful comeback arc.", "ooh"],
+  ],
+  cosmosAhead: [
+    ["cosmos", "Comfortable back there, Finnegan? The view from first is splendid.", "heh"],
+    ["finn", "Don't get cozy up there—I'm one clean pour from catching you.", "ya"],
+    ["cosmos", "Precision, posture, poise. Take notes while you trail.", "ooh"],
+    ["finn", "Less monologuing, more brewing—I'm closing the gap.", "cheer"],
+  ],
+  even: [
+    ["finn", "Triple carbonation? You basically built a giant shaken soda can.", "giggle"],
+    ["cosmos", "I prefer 'pressurized culinary symphony,' thank you very much.", "ooh"],
+    ["finn", "My soda sparkles with actual flavor balance, not just stage fog.", "cheer"],
+    ["cosmos", "Stage fog is essential to the scientific method. Look it up.", "heh"],
+    ["finn", "Goggles down, hands steady—let's see what you've got.", "ya"],
+    ["cosmos", "Cape pressed, formulas memorized. Try not to blink.", "ooh"],
+    ["finn", "You really locked the safety valve behind your own drink menu, huh?", "giggle"],
+    ["cosmos", "Naturally. A crisis without standards is just a mess.", "heh"],
+  ],
+};
 const PRESSURE_LINES = [
-  [70, "cosmos", "AH AH… the pipes are singing. I am calm. THIS IS MY CALM FACE.", "ah"],
-  [88, "finn", "NO NO NO, brew faster or we paint the festival!", "no"],
+  [70, "cosmos", [
+    "The pipes are rattling in B-flat. I am calm. This is my calm face.",
+    "Seventy percent pressure—notice how I'm not sweating. That's condensation.",
+    "The core is humming a little aggressively. Purely for dramatic acoustics.",
+  ], "ah"],
+  [88, "finn", [
+    "Eighty-eight percent! Finish this pour or the whole plaza gets a soda shower!",
+    "Redline! Vent the core or lock in this brew—now!",
+    "The gauges are screaming! One clean finish brings it down!",
+  ], "no"],
 ];
 function tickDuel(dt, now) {
   if (!l1 || l1.exited) return;
@@ -4896,10 +4994,10 @@ function tickDuel(dt, now) {
     // a ? phase breathes a little slower so the clue can be read
     l1.pressure = Math.min(100, l1.pressure + r.rise * (l1.recipe && l1.recipe.mystery ? 0.65 : 1) * dt);
     if (l1.pressure >= 100) meltdown();
-    PRESSURE_LINES.forEach(([mark, who, text, voice]) => {
+    PRESSURE_LINES.forEach(([mark, who, lines, voice]) => {
       if (l1.pressure >= mark && !l1.warned[mark]) {
         l1.warned[mark] = true;
-        emote(who, "panic", "!", "rage", text, voice, 2000);
+        emote(who, "panic", "!", "rage", pickLine("warn" + mark, lines), voice, 2100);
         if (mark >= 88) sfx.klaxon();
       }
       if (l1.pressure < mark - 16) l1.warned[mark] = false;
@@ -4915,7 +5013,11 @@ function tickDuel(dt, now) {
       l1.stun = Math.max(0, l1.stun - dt);
       if (l1.stun === 0 && l1.wasStunned) {
         l1.wasStunned = false;
-        emote("cosmos", "shock", "?", "cool", "AH AH! Where was I? My brew!", "ah", 1500);
+        emote("cosmos", "shock", "?", "cool", pickLine("stunWake", [
+          "Wait—what ingredient was I on?! My rhythm!",
+          "Focus, Cosmos… shake off the stars and get back to the beaker.",
+          "Back online! Don't think that stun bought you the match.",
+        ]), "ah", 1600);
       }
     } else {
       l1.cosmosProgress += dt / r.cosmosInterval;
@@ -4925,7 +5027,11 @@ function tickDuel(dt, now) {
     if (l1.combo > 0) {
       l1.comboTimer -= dt;
       if (l1.comboTimer <= 0) {
-        if (l1.combo >= 6) emote("finn", "shock", "…", "cool", "AH… combo gone. YA YA, rebuild it!", "ah", 1500);
+        if (l1.combo >= 6) emote("finn", "shock", "…", "cool", pickLine("comboDecay", [
+          "Let the timer slip—there goes that streak. Time to build a bigger one.",
+          "Combo cooled off. Back on the bottles!",
+          "Dawdled a second too long. No problem—starting fresh.",
+        ]), "ah", 1600);
         l1.combo = 0;
         updateCombo(false);
       }
@@ -4936,22 +5042,30 @@ function tickDuel(dt, now) {
       if (l1.hideTimer <= 0) {
         l1.recipeHidden = true;
         updateSlots();
-        emote("cosmos", "laugh", "★", "hot", "HA HA! Recipe scrambled!", "laugh", 1700);
-        later(() => emote("finn", "shock", "!", "rage", "AH AH! I memorized it. Probably!", "ah", 1500), 500);
+        emote("cosmos", "laugh", "★", "hot", pickLine("cardFadeCosmos", [
+          "Recipe card faded! Let's see how sharp your memory really is.",
+          "Lights out on the cheat sheet, Finnegan. Pour from memory!",
+          "Formula hidden! True alchemists keep it in their heads.",
+        ]), "laugh", 1800);
+        later(() => emote("finn", "shock", "!", "rage", pickLine("cardFadeFinn", [
+          "Good thing I already memorized it. Mostly.",
+          "No card, no problem—I remember the flavor order.",
+          "Faded right on cue. Let's trust the memory bank!",
+        ]), "ah", 1600), 500);
       }
     }
-    // idle banter: rare and quiet. One single line every ~36–54s
-    // (it used to be a two-line exchange every ~12–16s), never the
-    // same line twice in a row, and any event-driven line pushes the
-    // next idle line further out via emote().
+    // idle banter: rare, quiet, and aware of who's leading or how hot the core is.
     if (now > l1.banterAt && l1.pressure < 80) {
       l1.banterAt = now + 36000 + Math.random() * 18000;
-      const flat = BANTER.flat();
-      let pick = flat[Math.floor(Math.random() * flat.length)];
+      const bucket = l1.pressure >= 55 ? "hot"
+        : l1.brews > l1.cosmosBrews ? "finnAhead"
+        : l1.cosmosBrews > l1.brews ? "cosmosAhead" : "even";
+      const pool = BANTER_POOLS[bucket].concat(BANTER_POOLS.even);
+      let pick = pool[Math.floor(Math.random() * pool.length)];
       for (let tries = 0; pick[1] === l1.lastBanterLine && tries < 6; tries++)
-        pick = flat[Math.floor(Math.random() * flat.length)];
+        pick = pool[Math.floor(Math.random() * pool.length)];
       l1.lastBanterLine = pick[1];
-      emote(pick[0], pick[0] === "finn" ? "taunt" : "smug", pick[0] === "finn" ? "♪" : "✦", "cool", pick[1], pick[2], 1600);
+      emote(pick[0], pick[0] === "finn" ? "taunt" : "smug", pick[0] === "finn" ? "♪" : "✦", "cool", pick[1], pick[2], 1800);
     }
   }
   if (l1.roundDone) l1.pressure += (8 - l1.pressure) * Math.min(1, dt * 1.4);
@@ -5342,8 +5456,18 @@ function startGameLevel(levelNum) {
   updateRace();
   impactWord(levelNum === GAME_LEVELS.length ? "FINAL LEVEL!" : "LEVEL " + levelNum + "!");
   sfx.shake();
-  emote("cosmos", "laugh", "★", "hot", cfg.intro, "laugh", 2400);
-  later(() => emote("finn", "taunt", "♥", "love", "YA YA YA! You're on, Cosmos!", "ya", 1800), 1900);
+  emote("cosmos", "laugh", "★", "hot", cfg.intro, "laugh", 2500);
+  const finnStartReply = levelNum === 1 ? "Easy start or not, let's get this fountain calmed down."
+    : levelNum === 4 ? "Scramble the shelf all you want—I know these bottles by heart."
+    : levelNum === 7 ? "Fading cards? Good thing I've got a photographic palate."
+    : levelNum === GAME_LEVELS.length ? "Twelve ingredients, redlined core—let's end this crisis for good!"
+    : pickLine("levelStartFinn", [
+        "Bring it on, Cosmos. Same core, sharper hands.",
+        "Talk less, pour faster—the festival's watching.",
+        "Goggles locked, shelf scanned. Let's brew.",
+        "Challenge accepted. Try not to spill on that cape.",
+      ]);
+  later(() => emote("finn", "taunt", "♥", "love", finnStartReply, "ya", 1900), 1900);
 }
 function nextRecipe(first) {
   const cfg = levelCfg();
@@ -5397,11 +5521,24 @@ function nextRecipe(first) {
     later(() => {
       impactWord("? PHASE!", "mystery");
       sfx.hiss();
-      emote("cosmos", "shock", "?", "cool", "AH AH! A ? PHASE! Read the clue, build it right!", "ah", 2400);
-      later(() => emote("finn", "taunt", "★", "hot", "Ice first, then deduce it… YA YA!", "ya", 2000), 1700);
+      emote("cosmos", "shock", "?", "cool", pickLine("mysteryCosmos", [
+        "Mystery formula! Read the tasting notes carefully—one guess wrong and it bites.",
+        "Hidden recipe time. Let's see if your palate matches your speed.",
+        "No labels on this one, Finnegan. Decode the clue or drown in foam.",
+      ]), "ah", 2400);
+      later(() => emote("finn", "taunt", "★", "hot", pickLine("mysteryFinn", [
+        "Read the notes, trace the flavors… I've got this.",
+        "Clues instead of labels? Feels like real alchemy now.",
+        "Follow the tasting notes step by step—no guessing needed.",
+      ]), "ya", 2000), 1700);
     }, 650);
   } else if (!first && cfg.shuffleShelf && Math.random() < 0.55) {
-    emote("cosmos", "smug", "✦", "cool", "HEH HEH! Shelf scrambled!", "heh", 1400);
+    emote("cosmos", "smug", "✦", "cool", pickLine("shelfScramble", [
+      "Shelf reshuffled! Hope you weren't relying on habit.",
+      "New bottle order. Let's see how fast those eyes adjust.",
+      "I re-indexed your rack. Purely for scientific rigor, of course.",
+      "Everything moved. Good luck finding the lime now.",
+    ]), "heh", 1600);
   }
 }
 function renderRecipe() {
@@ -5555,7 +5692,8 @@ function pickIngredient(id, btn) {
     }
     if (!l1.taughtMultiTap) {
       l1.taughtMultiTap = true;
-      emote("finn", "taunt", "♪", "cool", "YA! Again, tap it ×" + needed + "!", "ya", 1600);
+      emote("finn", "taunt", "♪", "cool",
+        "Thick pour—keep tapping until all " + needed + " segments fill!", "ya", 1800);
     }
     return;
   }
@@ -5583,11 +5721,26 @@ function pickIngredient(id, btn) {
   }
   if (l1.combo > 0 && l1.combo % 8 === 0) fizzFrenzy();
   else if (l1.combo === 5 || l1.combo === 12 || l1.combo === 20) {
-    emote("cosmos", "shock", "!", "rage", "AH AH! NO NO! That combo!", "ah", 1500);
+    const comboLine = l1.combo === 5 ? pickLine("combo5", [
+      "Five straight without a blink? Beginner's rhythm.",
+      "A five-streak already? Don't get comfortable.",
+    ]) : l1.combo === 12 ? pickLine("combo12", [
+      "Twelve in a row?! Are you even looking at the shelf?!",
+      "Twelve clean pours—slow down, you're making my station look sluggish!",
+    ]) : pickLine("combo20", [
+      "A twenty-combo?! That's not alchemy, that's a statistical anomaly!",
+      "Twenty straight?! Nobody has hands that steady under this pressure!",
+    ]);
+    emote("cosmos", "shock", "!", "rage", comboLine, "ah", 1700);
   } else if (Math.random() < 0.12 && Date.now() - (l1.lastQuipAt || 0) > 14000) {
-    // correct-tap quips: occasional, and never more than one per 14s
+    // correct-tap quips: occasional, context-aware, and never more than one per 14s
     l1.lastQuipAt = Date.now();
-    emote("finn", "taunt", "♪", "cool", ["YA!", "YA YA!", "HA! Got it!", "Fizz-tastic!"][Math.floor(Math.random() * 4)], "ya", 1100);
+    const quipPool = l1.combo >= 6
+      ? ["In the zone.", "Clean pour, next!", "Smooth as cream soda.", "Can't miss right now."]
+      : l1.pressure >= 70
+      ? ["Steady hands, keep pouring.", "Eyes on the next bottle.", "Hold the rhythm!"]
+      : ["Right on the mark.", "Clean pour.", "Dialed in.", "That's the blend.", "Crisp."];
+    emote("finn", "taunt", "♪", "cool", pickLine("tapQuip", quipPool), "ya", 1200);
   }
   if (l1.stepIdx >= l1.recipe.seq.length) completeRecipe();
 }
@@ -5599,8 +5752,13 @@ function fizzFrenzy() {
   l1.wasStunned = true;
   explodeFX("gold", "FIZZ FRENZY!", false);
   scorePop("+75", 44, "#ffe93d");
-  emote("finn", "laugh", "★", "hot", "HA HA HA! FIZZ FRENZY!", "laugh", 1900);
-  later(() => emote("cosmos", "dizzy", "@", "cool", "NO NO NO… so many bubbles…", "no", 1900), 450);
+  const frenzyPair = pickLine("frenzy", [
+    ["Fizz Frenzy! Pressure dropping and Cosmos is frozen!", "Whoa—the carbonation wave just fogged my glasses!"],
+    ["Eight-chain Fizz Frenzy! That's how you vent a core!", "Too much foam! I can't even see my own beaker!"],
+    ["Fizz Frenzy online! Watch that gauge fall!", "Unfair! Since when does soda have a shockwave?!"],
+  ]);
+  emote("finn", "laugh", "★", "hot", frenzyPair[0], "laugh", 1900);
+  later(() => emote("cosmos", "dizzy", "@", "cool", frenzyPair[1], "no", 1900), 450);
 }
 function wrongPick(id, btn) {
   // Fizz Shield eats one wrong pick whole: no pressure, no lost
@@ -5614,8 +5772,16 @@ function wrongPick(id, btn) {
     explodeFX("gold", "SHIELD BLOCK!", false);
     scorePop("BLOCKED!", 46, "#ffe93d");
     sfx.good();
-    emote("finn", "laugh", "★", "hot", "HA HA! The Fizz Shield ate that mistake!", "laugh", 1800);
-    later(() => emote("cosmos", "shock", "!", "rage", "AH AH! NO NO! That should have exploded!", "no", 1700), 450);
+    emote("finn", "laugh", "★", "hot", pickLine("shieldBlockFinn", [
+      "Fizz Shield caught that slip—streak intact!",
+      "Good thing the Fizz Shield was up. Not even a scratch on the combo.",
+      "Shield absorbed that mispour. Clean save!",
+    ]), "laugh", 1800);
+    later(() => emote("cosmos", "shock", "!", "rage", pickLine("shieldBlockCosmos", [
+      "That should have blown your whole batch! Unsporting!",
+      "A safety bubble?! True alchemists embrace catastrophic failure!",
+      "You walked away from a mistake unscathed?! Outrageous.",
+    ]), "no", 1700), 450);
     updateBoosts();
     return;
   }
@@ -5631,9 +5797,39 @@ function wrongPick(id, btn) {
   if (btn) btn.classList.add("wrong");
   explodeFX("bad", "WRONG!", false);
   scorePop("−" + (8 + l1.level * 2), 46, "#ff8a7a");
-  emote("finn", "hurt", "!", "rage", "AH AH! NO NO NO!", "no", 1700);
-  later(() => emote("cosmos", "laugh", "★", "hot",
-    lostCombo >= 6 ? "HA HA HA! Combo CRUSHED!" : l1.recipe.mystery ? "HA HA! Not that flavor, Finnegan!" : "HA HA! Wrong ingredient, Finnegan!", "laugh", 1900), 420);
+  const finnWrong = lostCombo >= 6 ? pickLine("wrongComboFinn", [
+    "Ouch—there goes a huge streak. Reset and lock back in.",
+    "Dropped a big chain on one bad tap. Shake it off.",
+  ]) : l1.recipe.mystery ? pickLine("wrongMysteryFinn", [
+    "That wasn't what the clue meant—re-read the tasting note.",
+    "Wrong read on the clue. Let me check that note again.",
+  ]) : l1.recipeHidden ? pickLine("wrongHiddenFinn", [
+    "Blanked on that slot. Good thing the earlier pours stayed.",
+    "Memory slipped for a second—back to the formula.",
+  ]) : l1.pressure >= 75 ? pickLine("wrongHotFinn", [
+    "Bad time for a mispour—the gauge just jumped!",
+    "Wrong tap at high pressure. Steady hands, Finnegan.",
+  ]) : pickLine("wrongGenFinn", [
+    "Wrong bottle! Good thing the rest of the batch held.",
+    "Oops, that flavor doesn't belong there. Back on track.",
+    "Slipped onto the wrong bottle—resetting that pour.",
+  ]);
+  const cosmosWrong = lostCombo >= 6 ? pickLine("wrongComboCosmos", [
+    "A massive combo, vaporized in a single tap. Tragic.",
+    "And just like that, your precious streak is flat.",
+  ]) : l1.recipe.mystery ? pickLine("wrongMysteryCosmos", [
+    "Clearly you didn't read my tasting notes closely enough.",
+    "Guessing blindly on a mystery blend? Bold, and completely wrong.",
+  ]) : l1.recipeHidden ? pickLine("wrongHiddenCosmos", [
+    "Memory already failing? That fade timer is worth its weight in gold.",
+    "Forgot the order already? Try writing it on your goggles.",
+  ]) : pickLine("wrongGenCosmos", [
+    "That flavor in this formula? Bold choice, Finnegan—and completely wrong.",
+    "Wrong ingredient, Finnegan. My pressure gauges thank you.",
+    "Sloppy tap! Every mistake buys my elixir another second.",
+  ]);
+  emote("finn", "hurt", "!", "rage", finnWrong, "no", 1800);
+  later(() => emote("cosmos", "laugh", "★", "hot", cosmosWrong, "laugh", 1900), 420);
   later(() => {
     // forgiving: the explosion costs the current ingredient's taps,
     // not the flavors already brewed in (so ?-phase deduction can retry)
@@ -5644,6 +5840,7 @@ function wrongPick(id, btn) {
 }
 function completeRecipe() {
   const rec = l1.recipe;
+  const r = levelCfg();
   l1.inputLock = true;
   l1.brews++;
   l1.totalBrews++;
@@ -5660,14 +5857,13 @@ function completeRecipe() {
     pts += 50;
     if (l1.perfectStreak >= 2) addSpecial("Perfect Streak");
   } else l1.perfectStreak = 0;
-  addPressure(-(6 + rec.seq.length) * levelCfg().ventFactor); // longer brew, bigger vent
+  addPressure(-(6 + rec.seq.length) * r.ventFactor); // longer brew, bigger vent
   // special recipe effects
-  let effectNote = "";
-  if (rec.effect === "vent") { addPressure(-8 * levelCfg().ventFactor); effectNote = "Extra vented!"; }
-  if (rec.effect === "stun") { l1.stun = Math.max(l1.stun, 4); l1.wasStunned = true; effectNote = "Cosmos stunned!"; }
-  if (rec.effect === "mega") { addPressure(-15 * levelCfg().ventFactor); l1.stun = Math.max(l1.stun, 4); l1.wasStunned = true; effectNote = "MEGA vent + stun!"; }
-  if (rec.effect === "points") { pts += 150; effectNote = "+150 bonus!"; }
-  if (rec.effect === "steal") { l1.cosmosProgress = Math.max(0, l1.cosmosProgress - 0.55); effectNote = "Cosmos spilled his brew!"; }
+  if (rec.effect === "vent") { addPressure(-8 * r.ventFactor); }
+  if (rec.effect === "stun") { l1.stun = Math.max(l1.stun, 4); l1.wasStunned = true; }
+  if (rec.effect === "mega") { addPressure(-15 * r.ventFactor); l1.stun = Math.max(l1.stun, 4); l1.wasStunned = true; }
+  if (rec.effect === "points") { pts += 150; }
+  if (rec.effect === "steal") { l1.cosmosProgress = Math.max(0, l1.cosmosProgress - 0.55); }
   if (rec.effect || isMystery) addSpecial(rec.name);
   addScore(pts);
   scorePop("+" + pts, 42, "#ffe93d");
@@ -5676,13 +5872,61 @@ function completeRecipe() {
     !!rec.effect || isMystery);
   sfx.ventOk();
   if (isMystery) sfx.win();
-  emote("finn", "laugh", "♥", "love",
-    isMystery ? rec.reveal : perfect ? "HA HA! YA YA YA! Perfect!" : "YA YA! Brewed it!",
+  const finMatchPoint = l1.brews === r.target - 1;
+  const tiedUp = l1.brews === l1.cosmosBrews;
+  const fastBrew = elapsed < rec.seq.length * 1.6;
+  const finnDoneLine = isMystery ? rec.reveal
+    : (perfect && finMatchPoint) ? "Flawless pour—one more brew and the level is ours."
+    : (perfect && l1.perfectStreak >= 2) ? pickLine("brewStreak", [
+        "Back-to-back perfect brews! That's pure craft.",
+        "Another spotless pour—the streak keeps rolling.",
+      ])
+    : perfect ? pickLine("brewPerf", [
+        "Flawless pour! Not a single wasted tap.",
+        "Poured clean—the gauge is already breathing easier.",
+        "Zero mistakes on that batch. Dialed in.",
+      ])
+    : finMatchPoint ? "Batch locked in—one more brew to take the level!"
+    : tiedUp ? "Formula locked in—and we're all tied up, Cosmos."
+    : fastBrew ? "Speed-brewed! Try matching that pace, Doctor."
+    : pickLine("brewNorm", [
+        "Formula's in the tank! Next up.",
+        "Locked that batch in—feel the pressure drop.",
+        "Clean finish. Keep the momentum rolling.",
+      ]);
+  const cosmosEffectLine = rec.effect === "vent" ? pickLine("effVent", [
+      "Extra pressure vented?! You're ruining my dramatic tension!",
+      "That cooled the core way too fast. Unacceptable.",
+    ]) : rec.effect === "stun" ? pickLine("effStun", [
+      "Whoa—that shockwave locked up my entire station!",
+      "Stunned by a soda?! My gloves won't even move!",
+    ]) : rec.effect === "mega" ? pickLine("effMega", [
+      "A mega vent AND a stun?! That formula should be illegal!",
+      "Pressure down and my station jammed—how did you pull that off?!",
+    ]) : rec.effect === "points" ? pickLine("effPts", [
+      "A 150-point bonus on top of it? Show-off.",
+      "Padding your score while the fountain rattles? Typical Finnegan.",
+    ]) : rec.effect === "steal" ? pickLine("effSteal", [
+      "My beaker! You just splashed my entire batch!",
+      "Hey! That shockwave spilled half my elixir!",
+    ]) : "";
+  const cosmosDoneLine = isMystery ? rec.cosmosLine
+    : cosmosEffectLine || (finMatchPoint ? pickLine("cosMatchPt", [
+        "One brew from winning?! Not if I finish first!",
+        "Match point already? Fine—time to stop holding back.",
+      ]) : perfect ? pickLine("cosPerf", [
+        "Not even one mispour on that batch? Irritatingly tidy.",
+        "Fine, that was clean. Let's see you repeat it.",
+      ]) : pickLine("cosBrewed", [
+        "You finished that formula already? Pick up the pace, Cosmos…",
+        "Lucky pour. My next elixir will bury that lead.",
+        "One batch doesn't win the festival, Finnegan.",
+      ]));
+  emote("finn", "laugh", "♥", "love", finnDoneLine,
     perfect || isMystery ? "laugh" : "cheer", isMystery ? 2400 : 1900);
   later(() => emote("cosmos", rec.effect ? "dizzy" : "hurt", rec.effect ? "@" : "!", "rage",
-    isMystery ? rec.cosmosLine : effectNote ? "NO NO NO! " + effectNote : "AH AH! He brewed it?!", "no", 1900), 480);
+    cosmosDoneLine, "no", 1900), 480);
   updateRace();
-  const r = levelCfg();
   later(() => {
     l1.inputLock = false;
     if (l1.brews >= r.target) roundWon();
@@ -5694,12 +5938,39 @@ function cosmosBrew() {
   l1.inputLock = true;
   l1.cosmosBrews++;
   l1.cosmosProgress = 0;
-  addPressure(levelCfg().cosmosPressure);
-  explodeFX("purple", "COSMOS BREWS!", false);
-  emote("cosmos", "laugh", "★", "hot", "HA HA HA! YA YA, elixir triumphs!", "laugh", 2000);
-  later(() => emote("finn", "hurt", "!", "rage", "NO NO NO! Faster, faster!", "no", 1700), 450);
-  updateRace();
   const r = levelCfg();
+  addPressure(r.cosmosPressure);
+  explodeFX("purple", "COSMOS BREWS!", false);
+  const cosMatchPt = l1.cosmosBrews === r.target - 1;
+  const cosLine = cosMatchPt ? pickLine("cosBrewMP", [
+      "One brew away from victory! Prepare your concession speech, Finnegan.",
+      "Match point for the Doctor! The core answers to precision.",
+    ]) : l1.cosmosBrews > l1.brews ? pickLine("cosBrewLead", [
+      "Elixir complete—and the Doctor takes the lead.",
+      "Another flawless brew. Try watching my technique from behind.",
+    ]) : l1.cosmosBrews === l1.brews ? pickLine("cosBrewTie", [
+      "Dead even, Finnegan. Let's see who blinks first.",
+      "Elixir locked in—consider your lead officially erased.",
+    ]) : pickLine("cosBrewTrail", [
+      "Don't celebrate yet—the Doctor is closing the gap!",
+      "One step closer. Your lead is purely temporary.",
+    ]);
+  const finnLine = cosMatchPt ? pickLine("finnCosMP", [
+      "One more and he takes it—hands in overdrive!",
+      "No room for mistakes now—gotta out-pour him on this batch!",
+    ]) : l1.cosmosBrews > l1.brews ? pickLine("finnCosLead", [
+      "He's pulling ahead—time to pick up the tempo!",
+      "Can't let him run away with this. Eyes on the sequence!",
+    ]) : l1.cosmosBrews === l1.brews ? pickLine("finnCosTie", [
+      "Neck and neck! Next brew breaks the tie.",
+      "Right on my heels—time to kick it up a gear!",
+    ]) : pickLine("finnCosTrail", [
+      "Still ahead, but he's gaining. Keep pouring clean!",
+      "Not letting him catch up—stay sharp!",
+    ]);
+  emote("cosmos", "laugh", "★", "hot", cosLine, "laugh", 2000);
+  later(() => emote("finn", "hurt", "!", "rage", finnLine, "no", 1700), 450);
+  updateRace();
   later(() => {
     l1.inputLock = false;
     if (l1.cosmosBrews >= r.target) roundLost();
@@ -5734,18 +6005,46 @@ function roundWon() {
   addScore(bonus);
   explodeFX("gold", isFinale ? (hardFinale ? "HARD MODE CHAMPION!" : "CORE SAVED!") : "LEVEL " + level + " CLEAR!", true);
   sfx.win();
-  emote("finn", "win", "♥", "love", "HA HA HA! YA YA YA! WE WIN!", "cheer", 2400);
+  const closeWin = l1.cosmosBrews === cfg.target - 1;
+  const cleanSweep = roundStars === 3;
+  const finnWinLine = isFinale
+    ? (hardFinale ? "Hard mode meltdown cleared! Not even hidden keys could stop us!"
+                  : "Meltdown averted! The core is safe and the festival rolls on!")
+    : closeWin ? pickLine("winClose", [
+        "Photo finish! Beat you to the last pour, Cosmos.",
+        "By a hair! That last batch sealed the round.",
+      ])
+    : cleanSweep ? pickLine("winClean", [
+        "Three-star clean sweep! Pure soda science.",
+        "Flawless run. Pressure's down and this level is ours.",
+      ])
+    : pickLine("winNorm", [
+        "Level cleared! That's how you out-brew a meltdown.",
+        "Core stabilized. Ready for whatever you throw next, Doctor.",
+      ]);
+  emote("finn", "win", "♥", "love", finnWinLine, "cheer", 2400);
   if (isFinale) {
     later(() => {
       const img = document.querySelector("#face-cosmos img");
       if (img) img.src = ART.cosmosVengeful;
       emote("cosmos", "vengeful", "!", "rage",
-        hardFinale ? "HARD MODE TOO?! Until next chapter, Finnegan… I'll get you in the next battle!"
-                   : "Until next chapter, Finnegan. You've won this time… but I'll get you in the next battle!",
+        hardFinale ? "Hard mode too?! Enjoy your victory, Finnegan… next chapter, I'm not holding anything back!"
+                   : "You've won this duel, Finnegan… but mark my words, the next chapter belongs to Doctor Cosmos!",
         "no", 3200);
     }, 550);
   } else {
-    later(() => emote("cosmos", "dizzy", "@", "cool", "NO NO… out-brewed… the drama…", "wah", 2400), 550);
+    const cosLoseLine = closeWin ? pickLine("cosLoseClose", [
+        "One brew behind?! A single second decided that! Unacceptable.",
+        "You edged me out at the buzzer… my rematch will be merciless.",
+      ]) : cleanSweep ? pickLine("cosLoseClean", [
+        "Three stars?! Fine—that was infuriatingly competent.",
+        "Out-brewed without a scratch… I need to recalibrate my dramatic entrance.",
+      ]) : pickLine("cosLoseNorm", [
+        "Out-brewed again… my theatrical timing is in shambles.",
+        "Enjoy this round, Finnegan. The next formula won't be so forgiving.",
+        "A minor statistical setback. Wait until you see the next tier.",
+      ]);
+    later(() => emote("cosmos", "dizzy", "@", "cool", cosLoseLine, "wah", 2400), 550);
   }
   updateRace();
   if (level < GAME_LEVELS.length) {
@@ -5795,8 +6094,21 @@ function roundLost() {
   const level = l1.level, cfg = levelCfg();
   explodeFX("bad", "COSMOS WINS!", true);
   sfx.klaxon();
-  emote("cosmos", "laugh", "★", "hot", "HA HA HA! The Doctor reigns! YA YA!", "laugh", 2400);
-  later(() => emote("finn", "dizzy", "@", "cool", "AH AH… no no… encore, Cosmos. ENCORE!", "wah", 2200), 550);
+  const closeLoss = l1.brews === cfg.target - 1;
+  emote("cosmos", "laugh", "★", "hot", closeLoss ? pickLine("cosWinClose", [
+    "Barely beat you to the finish—which still counts as absolute triumph!",
+    "One brew ahead at the wire! Precision always wins the finale.",
+  ]) : pickLine("cosWinNorm", [
+    "The Doctor claims this round! Take notes for the rematch.",
+    "Elixir triumphant! That is how real alchemy handles pressure.",
+  ]), "laugh", 2400);
+  later(() => emote("finn", "dizzy", "@", "cool", closeLoss ? pickLine("finnLoseClose", [
+    "One brew short! Run it back, Cosmos—I've got your rhythm now.",
+    "So close. Give me one rematch and this level's mine.",
+  ]) : pickLine("finnLoseNorm", [
+    "Alright, you took that round—but I'm not leaving the core in your hands. Rematch!",
+    "Shaking off the foam. Run this round back, Doctor.",
+  ]), "wah", 2200), 550);
   later(() => {
     showOverlay(`
       <h3>Cosmos takes Level ${level}!</h3>
@@ -5820,7 +6132,11 @@ function peekHint() {
     l1.recipeHidden = false;
     l1.hideTimer = 2.5;
     updateSlots();
-    emote("finn", "taunt", "★", "hot", "YA! Look quick, memorize it!", "ya", 1500);
+    emote("finn", "taunt", "★", "hot", pickLine("peekCard", [
+      "Quick peek at the card—lock the order in!",
+      "There it is—snapshot taken, back to pouring!",
+      "Flashed the formula back up. Got it!",
+    ]), "ya", 1600);
   } else {
     const nextId = l1.recipe.seq[l1.stepIdx];
     const btn = document.querySelector(`#ingredients [data-ing="${nextId}"]`);
@@ -5829,16 +6145,23 @@ function peekHint() {
       setTimeout(() => btn.classList.remove("flash-next"), 1600);
     }
     const taps = tapsFor(nextId, l1.stepIdx);
-    emote("finn", "taunt", "♪", "cool",
-      taps === 1 ? "That one! YA YA, just one tap!"
-        : (l1.tapsDone > 0 ? "Again! YA YA, tap it ×" + taps + "!" : "That one! YA YA, tap it ×" + taps + "!"), "ya", 1400);
+    const hintLine = taps === 1 ? pickLine("hintOne", [
+        "There's the next bottle—just one tap.",
+        "Grab that highlighted bottle—single tap and keep moving.",
+      ]) : l1.tapsDone > 0 ? ("Keep tapping that bottle—needs " + taps + " total.")
+      : ("That bottle next—thick pour, " + taps + " taps.");
+    emote("finn", "taunt", "♪", "cool", hintLine, "ya", 1600);
   }
   sfx.good();
 }
 function tauntCosmos() {
   if (!l1 || l1.roundDone || l1.inputLock) return;
   if (l1.taunted) {
-    emote("cosmos", "smug", "✦", "cool", "HEH. Once per recipe, Finnegan.", "heh", 1400);
+    emote("cosmos", "smug", "✦", "cool", pickLine("tauntDup", [
+      "One taunt per recipe, Finnegan. Read the tournament bylaws.",
+      "Recycling heckling already? Focus on your beaker.",
+      "I'm ignoring you until the next formula. Professional boundaries.",
+    ]), "heh", 1600);
     return;
   }
   l1.taunted = true;
@@ -5848,13 +6171,24 @@ function tauntCosmos() {
     addScore(25);
     impactWord("TAUNTED!");
     scorePop("+25", 62, "#c4b5fd");
-    emote("finn", "laugh", "★", "hot", "HA HA! Nice hat, Cosmos!", "laugh", 1700);
-    later(() => emote("cosmos", "dizzy", "@", "cool", "AH AH! NO NO! My hat is PERFECT!", "ah", 1900), 420);
+    const pair = pickLine("tauntWin", [
+      ["Nice cape, Cosmos—does it come with a spill guard?", "This cape is hand-tailored velvet! Wait—what was my next pour?!"],
+      ["Your goggles are crooked—oh right, you only wear a dramatic hat.", "My hat is an architectural triumph! Stop distracting me!"],
+      ["For a grand finale, your side of the counter sure looks quiet.", "Quiet?! It's called suspense—and now you broke my concentration!"],
+      ["Careful, Doctor, your triple carbonation is losing to plain old soda craft.", "Plain?! Nothing about my elixir is plain—wait, did I add the lime?!"],
+    ]);
+    emote("finn", "laugh", "★", "hot", pair[0], "laugh", 1900);
+    later(() => emote("cosmos", "dizzy", "@", "cool", pair[1], "ah", 2100), 420);
     updateRace();
   } else {
     addPressure(Math.max(1, levelCfg().wrongPressure - 2));
-    emote("cosmos", "laugh", "★", "hot", "HA! Is that all? Brew first, taunt later!", "laugh", 1800);
-    later(() => emote("finn", "shock", "!", "rage", "AH AH! Okay okay, brewing!", "ah", 1400), 450);
+    const pair = pickLine("tauntFail", [
+      ["Build a real combo before you start heckling, Finnegan.", "Fair point. Less talking, more pouring."],
+      ["Trash talk with a cold streak? Bold strategy, zero impact.", "Okay, okay—earning my combo first."],
+      ["Is that a taunt or a cry for help? Watch your pressure gauge.", "Message received. Back to the bottles!"],
+    ]);
+    emote("cosmos", "laugh", "★", "hot", pair[0], "laugh", 1900);
+    later(() => emote("finn", "shock", "!", "rage", pair[1], "ah", 1600), 450);
   }
 }
 /* End-of-level hotkeys, shown on the buttons on desktop: Enter takes
