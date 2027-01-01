@@ -1120,8 +1120,9 @@
      the stamped star coin: a thick rounded rim whose bevel catches
      light at the top-left and falls into bronze shade at the
      bottom-right, a groove ring, a flatter gold face inside it, the P
-     stamped into that face, a cartoon gloss shine, and a solid bronze
-     edge underneath so it reads as a thick token, not a flat disc. */
+     stamped into that face, and a cartoon gloss shine. All shading
+     stays inside the one circle — no offset solid edge underneath,
+     which read as a second coin stacked below the first. */
   .coin-disc,.coin-fly,.mini-coin,.grand-piece.coin-rain{
     isolation:isolate;
     font-family:"Baloo 2"; font-weight:800; color:#9c6410;
@@ -1134,10 +1135,9 @@
       #a96a17 225deg, #d99a2e 290deg, #ffdf7e 335deg, #fff0b3 360deg);
     border:2px solid #96620f;
     box-shadow:
-      inset 2px 3px 3px rgba(255,250,220,.85),
-      inset -3px -4px 4px rgba(122,74,0,.5),
-      0 3px 0 #8a5a12,
-      0 5px 8px rgba(74,44,0,.35);
+      inset 2px 3px 3px rgba(255,250,220,.8),
+      inset -2px -3px 3px rgba(122,74,0,.35),
+      0 2px 5px rgba(74,44,0,.3);
   }
   .coin-disc,.mini-coin{position:relative}
   /* the face: flatter, lighter gold set inside the rim, with a groove
@@ -1149,11 +1149,9 @@
     background:radial-gradient(circle at 36% 28%,
       #ffefa8 0 30%, #ffd35c 62%, #f0aa2e 100%);
     box-shadow:
-      0 0 0 2px rgba(150,98,15,.65),
-      inset 0 3px 4px rgba(146,90,8,.55),
-      inset 0 -3px 3px rgba(255,246,200,.95),
-      inset 3px 0 4px rgba(255,240,190,.5),
-      inset -3px 0 4px rgba(170,108,16,.35);
+      0 0 0 1.5px rgba(150,98,15,.55),
+      inset 0 2px 3px rgba(146,90,8,.35),
+      inset 0 -2px 2px rgba(255,246,200,.8);
   }
   /* cartoon gloss: one soft shine blob on the upper-left of the rim */
   .coin-disc::after,.coin-fly::after,.mini-coin::after,
