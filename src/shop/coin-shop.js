@@ -80,7 +80,7 @@ function fpAwardWinOnce(prefsObj,d,dateStr){
   var id=typeof d.id==='string'&&d.id?d.id:'';
   if(id&&seen.indexOf(id)>=0)return null;
   var res=fpAwardCoins(prefsObj,d.round||3,d.stars,dateStr,!!d.doubleCoins); /* legacy level-win queue counts as final round */
-  var clearedAll=!!(d.allCleared||Number(d.gameLevel)>=9);
+  var clearedAll=!!d.allCleared;
   if(clearedAll){
     var wasCleared=!!prefsObj.fizzAcademyCleared;
     prefsObj.fizzAcademyCleared=true;
@@ -125,10 +125,10 @@ function fpCoinIconHtml(){
   return '<span class="fp-coin" aria-hidden="true"></span>';
 }
 function fpBalanceHtml(p,cls){
-  var n=fpCoinsBalance(p).toLocaleString();return '<span class="fp-balance'+(cls?' '+cls:'')+'" role="img" aria-label="FP coins: '+n+'">'+fpCoinIconHtml()+'<span aria-hidden="true">'+n+'</span></span>';
+  var n=fpCoinsBalance(p).toLocaleString();return '<span class="fp-balance'+(cls?' '+cls:'')+'" role="img" aria-label="Progress Coins: '+n+'">'+fpCoinIconHtml()+'<span aria-hidden="true">'+n+'</span></span>';
 }
 function fpCoinsHtml(p){
-  var n=fpCoinsBalance(p).toLocaleString();return '<p class="fp-balance" role="img" aria-label="FP coins: '+n+'">'+fpCoinIconHtml()+'<span aria-hidden="true">'+n+'</span></p>';
+  var n=fpCoinsBalance(p).toLocaleString();return '<p class="fp-balance" role="img" aria-label="Progress Coins: '+n+'">'+fpCoinIconHtml()+'<span aria-hidden="true">'+n+'</span></p>';
 }
 
 /* Coin titles: auto-unlock by lifetime coins earned (balance + spent,
@@ -203,7 +203,7 @@ function coinShopHtml(p){p=shopNormalize(p||{});var bal=fpCoinsBalance(p);
  var coinTitles='<p class="muted">Lifetime coins: '+life.toLocaleString()+(nextT?' \u00b7 Next: '+nextT.label+' at '+nextT.coins.toLocaleString()+' ('+(nextT.coins-life).toLocaleString()+' to go)':' \u00b7 Top title reached')+'</p><ul class="shop-list">'+COIN_TITLES.map(function(x){var un=life>=x.coins;return '<li class="shop-row"><div class="shop-main"><h4>'+x.label+'</h4><p class="muted">'+(x.coins?x.coins.toLocaleString()+' lifetime coins':'Starting title')+'</p>'+(un?'<button class="btn" type="button" data-shop-equip-title="'+x.id+'"'+(p.equippedTitle===x.id?' disabled':'')+'>'+(p.equippedTitle===x.id?'Equipped':'Equip')+'</button>':'<button class="btn" type="button" disabled>Locked</button>')+'</div></li>'}).join('')+'</ul>';
  var prizes=Object.keys(SHOP_PRIZES).map(function(id){var it=SHOP_PRIZES[id],owned=p.shopPrizes.indexOf(id)>=0;return '<li class="shop-row">'+shopIconHtml(id)+'<div class="shop-main"><h4>'+it.label+'</h4><p class="muted">'+it.desc+'</p>'+btn('prize',id,it.price,owned)+'</div></li>'}).join('');
  function sec(icon,t,body,open){return '<details class="shop-section"'+(open?' open':'')+'><summary><span class="ms" aria-hidden="true">'+icon+'</span><span>'+t+'</span><span class="secchev" aria-hidden="true">chevron_right</span></summary>'+body+'</details>'}
- return '<details class="coin-shop" aria-label="Coin Shop"><summary><span class="ms" aria-hidden="true">storefront</span><strong>Coin Shop</strong> '+fpBalanceHtml(p)+'<span class="secchev" aria-hidden="true">chevron_right</span></summary><p class="muted">Entry items from 5 coins. Costumes early, boosts, level toys, titles.</p>'+sec('toys','Funny prize toys (level toys)','<ul class="shop-list">'+prizes+'</ul>',true)+sec('bolt','Game boosts','<ul class="shop-list">'+boosts+'</ul>')+sec('badge','Buy titles','<ul class="shop-list">'+titles+'</ul>')+sec('workspace_premium','Coin titles',coinTitles)+sec('checkroom','Davy costumes','<ul class="shop-list">'+costumes+'</ul>')+'<p class="fp-toast" id="shop-toast" role="status" aria-live="polite"></p></details>'}
+ return '<details class="coin-shop" aria-label="Progress Coin Shop"><summary><span class="ms" aria-hidden="true">storefront</span><strong>Progress Coin Shop</strong> '+fpBalanceHtml(p)+'<span class="secchev" aria-hidden="true">chevron_right</span></summary><p class="muted">Entry items from 5 coins. Costumes early, boosts, level toys, titles.</p>'+sec('toys','Funny prize toys (level toys)','<ul class="shop-list">'+prizes+'</ul>',true)+sec('bolt','Game boosts','<ul class="shop-list">'+boosts+'</ul>')+sec('badge','Buy titles','<ul class="shop-list">'+titles+'</ul>')+sec('workspace_premium','Coin titles',coinTitles)+sec('checkroom','Davy costumes','<ul class="shop-list">'+costumes+'</ul>')+'<p class="fp-toast" id="shop-toast" role="status" aria-live="polite"></p></details>'}
 
 function playerInventoryHtml(p){p=shopNormalize(p||{});
  var costumes=p.shopOwnedCostumes.filter(function(id){return typeof DAVY_VERSIONS!=='undefined'&&DAVY_VERSIONS[id]}).map(function(id){return '<li class="shop-row subitem inventory-subitem"><div class="shop-main"><h4>'+String(DAVY_VERSIONS[id].label)+'</h4><p class="muted">Costume</p><button class="btn" type="button" data-shop-wear="'+id+'">Wear</button></div></li>'}).join('')||'<p class="muted">No bought costumes yet. Level costumes still unlock free.</p>';

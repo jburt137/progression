@@ -323,7 +323,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="onboarding-tile" hidden></div>
 
   <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Soda Alchemy game">
-    <div class="free-play-bar"><strong>Soda Alchemy</strong><span class="fp-balance" role="img" aria-label="FP coins: 0"><span class="fp-coin" aria-hidden="true"></span><span id="fp-balance-overlay" aria-hidden="true">0</span></span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener" aria-label="Open game in new tab"><span class="ms" aria-hidden="true">open_in_new</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span></button></div>
+    <div class="free-play-bar"><strong>Soda Alchemy</strong><span class="fp-balance" role="img" aria-label="Progress Coins: 0"><span class="fp-coin" aria-hidden="true"></span><span id="fp-balance-overlay" aria-hidden="true">0</span></span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener" aria-label="Open game in new tab"><span class="ms" aria-hidden="true">open_in_new</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span></button></div>
     <p class="fp-frame-fallback" id="fp-frame-fallback" hidden>Game did not load here. <a href="free-play/fizz-academy/index.html" target="_blank" rel="noopener">Open the game in a new tab</a> to play.</p>
     <iframe id="free-play-frame" title="Soda Alchemy" allow="autoplay"></iframe>
   </div>
@@ -4326,7 +4326,7 @@ function fpDrainPendingWins(){
 function renderFreePlay(){
   if(typeof document==='undefined'||!document.getElementById)return;
   var bal=fpCoinsBalance(typeof prefs!=='undefined'?prefs:null).toLocaleString();
-  ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=bal;if(el.parentNode&&el.parentNode.setAttribute)el.parentNode.setAttribute('aria-label','FP coins: '+bal)}});
+  ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=bal;if(el.parentNode&&el.parentNode.setAttribute)el.parentNode.setAttribute('aria-label','Progress Coins: '+bal)}});
 }
 var freePlayLoadTimer=null;
 function freePlayEnsureFrame(ov){
@@ -4384,7 +4384,7 @@ function freePlayClose(){
 if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('click',function(ev){
     var t=ev.target;if(!t||!t.closest)return;
-    var buyBtn=t.closest('[data-shop-buy]');if(buyBtn){var parts=buyBtn.getAttribute('data-shop-buy').split(':'),kind=parts[0],id=parts[1],it=shopItem(kind,id);if(!it)return;shopReadBoosts(prefs);if(fpCoinsBalance(prefs)<it.price){var st=document.getElementById('shop-toast');if(st)st.textContent='Not enough coins.';return}confirmDanger('Buy '+it.label+'?','Spend '+it.price+' FP coins? Balance after: '+(fpCoinsBalance(prefs)-it.price)+'.','Buy',function(){var r=shopBuy(prefs,kind,id);if(r.ok){shopWriteBoosts(prefs);savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard()}var st2=document.getElementById('shop-toast');if(st2)st2.textContent=r.ok?('Bought '+r.label+'. Balance: '+r.balance):'Not enough coins.'});return}
+    var buyBtn=t.closest('[data-shop-buy]');if(buyBtn){var parts=buyBtn.getAttribute('data-shop-buy').split(':'),kind=parts[0],id=parts[1],it=shopItem(kind,id);if(!it)return;shopReadBoosts(prefs);if(fpCoinsBalance(prefs)<it.price){var st=document.getElementById('shop-toast');if(st)st.textContent='Not enough coins.';return}confirmDanger('Buy '+it.label+'?','Spend '+it.price+' Progress Coins? Balance after: '+(fpCoinsBalance(prefs)-it.price)+'.','Buy',function(){var r=shopBuy(prefs,kind,id);if(r.ok){shopWriteBoosts(prefs);savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard()}var st2=document.getElementById('shop-toast');if(st2)st2.textContent=r.ok?('Bought '+r.label+'. Balance: '+r.balance):'Not enough coins.'});return}
     var eq=t.closest('[data-shop-equip-title]');if(eq){var _tid=eq.getAttribute('data-shop-equip-title');if(!titleUnlocked(prefs,_tid))return;prefs.equippedTitle=_tid;savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard();return}
     var toyBtn=t.closest('[data-toy-play]');if(toyBtn){playToyAnimation(toyBtn.getAttribute('data-toy-play'));return}
     var wear=t.closest('[data-shop-wear]');if(wear){prefs.mascotVersion=wear.getAttribute('data-shop-wear');savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard();return}
