@@ -261,11 +261,12 @@ assert(fizz.includes('button{-webkit-tap-highlight-color:transparent}') &&
   'play press: no tap-highlight square; :active stays the pink circle (header round buttons too)');
 // Nameplate legibility (Jared: make Finnegan easier to read): the
 // duel-meter name plates get bigger/heavier type, the star gets
-// breathing room via word-spacing, the plate never truncates (the
-// brew pill yields), and the phone size stops shrinking to .64rem.
+// breathing room via word-spacing, the plate never truncates (as
+// the integrated bar's end segment it keeps its natural width and
+// the track yields), and the phone size stops shrinking to .64rem.
 assert(fizz.includes('.duel-meter .m-name{font-size:1.08rem; font-weight:800; letter-spacing:.12em; line-height:1;') &&
        fizz.includes('word-spacing:.22em') &&
-       fizz.includes('.duel-meter .m-label>span.m-name{flex:none; overflow:visible; text-overflow:clip}') &&
+       fizz.includes('.duel-meter .m-bar>.m-name{flex:none; overflow:visible; text-overflow:clip}') &&
        fizz.includes('.duel-meter .m-name{font-size:.8rem; letter-spacing:.07em; word-spacing:.18em; padding:4px 8px}') &&
        !fizz.includes('.duel-meter .m-name{font-size:.64rem'),
   'nameplates: bigger, heavier, star spaced, never truncated, readable on phones');
@@ -281,22 +282,27 @@ assert(fizz.includes('.duel-meter .m-name.finn{color:#04323a;') &&
        !fizz.includes('background:linear-gradient(180deg,#16282e,#04090b)') &&
        fizz.includes('.duel-meter .m-name.cosmos{color:#fff;'),
   'finnegan plate: dark text on turquoise, cosmos plate untouched');
-// Brew bars (Jared's overlap screenshot): the two "N / T brews"
-// pills sat in the label row toward the middle and collided on
-// phones. Each pill now lives in its own .m-count row BELOW its
-// racer's progress bar (above their head), pushed to that racer's
-// side: Finnegan's left, Cosmos's right. The counts still update
-// by id, so the live text behavior is untouched.
-assert(fizz.includes('<div class="m-count"><span id="finnBrewNum">') &&
-       fizz.includes('<div class="m-count"><span id="cosmosBrewNum">') &&
-       !fizz.includes('<span class="m-name finn">★ Finnegan</span><span id="finnBrewNum">') &&
-       !fizz.includes('<span class="m-name cosmos">Cosmos ✦</span><span id="cosmosBrewNum">') &&
-       fizz.includes('.duel-meter .m-count{display:flex; margin-top:5px}') &&
-       fizz.includes('.duel-meter.finn .m-count{justify-content:flex-start}') &&
-       fizz.includes('.duel-meter.cosmos .m-count{justify-content:flex-end}') &&
+// Brew bars (Jared: combine player name and bar into one thing):
+// each racer's name plate, progress bar and "N / T brews" count
+// are ONE integrated pill (.m-bar) - name segment first, the fill
+// running through the middle, the count as the far-end segment.
+// Cosmos's bar is row-reversed so her name stays at her (right)
+// edge. This supersedes the split layouts (stacked plate/bar/
+// pill, then the count in its own row under the bar). The counts
+// and fills still update by the same ids, STUNNED suffix and all.
+assert(fizz.includes('<div class="m-bar">') &&
+       fizz.includes('<span class="m-num" id="finnBrewNum">0 / 2 brews</span>') &&
+       fizz.includes('<span class="m-num" id="cosmosBrewNum">0 / 2 brews</span>') &&
+       !fizz.includes('<div class="m-count">') &&
+       !fizz.includes('<div class="m-label">') &&
+       fizz.includes('.duel-meter .m-bar{display:flex; align-items:stretch; min-height:30px;') &&
+       fizz.includes('.duel-meter .m-bar .m-track{flex:1 1 auto; min-width:0; height:auto; margin-top:0;') &&
+       fizz.includes('.duel-meter.cosmos .m-bar{flex-direction:row-reverse}') &&
+       fizz.indexOf('class="m-name finn"') < fizz.indexOf('id="finnBrewFill"') &&
        fizz.indexOf('id="finnBrewFill"') < fizz.indexOf('id="finnBrewNum"') &&
+       fizz.indexOf('class="m-name cosmos"') < fizz.indexOf('id="cosmosBrewFill"') &&
        fizz.indexOf('id="cosmosBrewFill"') < fizz.indexOf('id="cosmosBrewNum"'),
-  'brew counts: own row under each progress bar, finn left, cosmos right, never centered');
+  'brew bars: name + fill + count in one .m-bar pill per racer, cosmos mirrored, same update ids');
 // Completion rings in the main area too (Jared): the same
 // segmented tap ring rides OUTSIDE the shelf buttons' icon badges
 // for every flavor in the current recipe, fed by tapRing() via
@@ -465,6 +471,23 @@ assert(fizz.includes('.recipe-title{min-width:0; flex:1 1 auto}') &&
   assert(ingIconRule.includes('border:1.5px solid #4fc3f7') && ingIconRule.includes('background:rgba(4,32,54,.92)'),
     'scope: shelf .ing-icon keeps its own separate badge rule (Jared named the recipe bar only)');
 }
+// Integrated layout (Jared: move text in here to bottom, push
+// the recipe row up tighter to the main screen, make it more
+// integrated): inside the recipe card the slots row comes FIRST
+// and the text row (name, level line, Now Playing, icon buttons)
+// sits under it; the sort popover opens up from its button in
+// that bottom row. The card docks onto the stage: the stage's
+// bottom margin is zeroed inside #levelMount, its bottom
+// corners square off, and the card drops its top border and
+// top corners so the stage's bottom border is the one shared
+// frame line - no gap, no double border.
+assert(fizz.indexOf('id="seqSlots"') < fizz.indexOf('class="recipe-head"') &&
+       fizz.includes('#recipeCard .seq-slots{margin-top:0}') &&
+       fizz.includes('#recipeCard .recipe-head{margin-top:4px}') &&
+       fizz.includes('#recipeCard .sort-menu{top:auto; bottom:44px}') &&
+       fizz.includes('#levelMount .duel-stage{margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0}') &&
+       fizz.includes('.recipe-zone .recipe-card{border-top:none; border-top-left-radius:0; border-top-right-radius:0}'),
+  'integrated layout: slots on top, text row below, sort opens up, recipe card docked flush to the stage');
 // Peach vs Orange, told apart in the drawn plate glyphs and the
 // liquid color: Peach wears its cleft crease, a squatter
 // silhouette, a leaf leaning the opposite way, and a pinker
