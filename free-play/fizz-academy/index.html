@@ -101,6 +101,10 @@
     .nav-btns{display:contents}
     #navPlayBtn{order:1}
     header.nav .coin-counter{order:2}
+    /* two coin counters share the coin spot on phones: shrink
+       both so play, Fizz, Progress, music and home still fit */
+    header.nav .coin-counter{font-size:.8rem; padding:1px 7px 1px 2px; gap:4px}
+    header.nav .coin-disc{width:18px; height:18px; font-size:.6rem}
     #soundBtn{order:3; margin-left:auto}
     #exitLevelBtn{order:4}
   }
@@ -845,6 +849,10 @@
     text-shadow:2px 2px 0 var(--edge), 0 0 14px rgba(255,197,61,.55);
     animation:coinPlusRise 1.35s ease-out both;
   }
+  /* accomplishment payouts pop in bronze next to the Progress
+     meter, distinct from the pink Fizz coin stream */
+  .coin-plus .coin-disc{width:22px; height:22px; font-size:.7rem;
+    display:inline-grid; vertical-align:-5px; margin-right:5px}
   @keyframes coinPlusRise{
     0%{transform:translate(-50%,0) scale(.6) rotate(-4deg); opacity:0}
     18%{transform:translate(-50%,-14px) scale(1.18) rotate(2deg); opacity:1}
@@ -1762,15 +1770,17 @@
 <!-- Embedded-copy note (Progression sync): this game's own header
      stays visible when framed in the Progression overlay, directly
      below the host's slim strip, so the real bar (pink play, Fizz
-     Coin purse, music, two-stage Home) is fully usable in the overlay
-     too. The FP round-win queue+postMessage hook lives in the game
-     source (reportRoundWin); do not add a second copy here. -->
+     Coin purse, Progress Coins meter, music, two-stage Home) is
+     fully usable in the overlay too. The FP accomplishment
+     queue+postMessage hook lives in the game source
+     (reportAccomplishment); do not add a second copy here. -->
 </head>
 <body>
 <header class="nav">
   <div class="nav-in">
     <div class="brand"><span class="orb" aria-hidden="true"></span><span class="brand-name">Soda Alchemy</span></div>
     <span class="coin-counter" id="coinCounter" role="status" aria-label="Fizz Coins: 100"><span class="coin-disc fizz-coin" aria-hidden="true" title="Fizz Coin">F</span><span id="coinVal">100</span></span>
+    <span class="coin-counter progress-counter" id="progressCoinCounter" role="status" aria-label="Progress Coins: 0"><span class="coin-disc" aria-hidden="true" title="Progress Coin">P</span><span id="progressCoinVal">0</span></span>
     <nav class="nav-btns" aria-label="Sections">
       <button type="button" class="play-icon" id="navPlayBtn" data-nav="home" aria-current="true" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       <button type="button" class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
@@ -2844,10 +2854,11 @@ function grandCelebration(hard) {
 /* Fizz Coin purse shown in the top bar: you start the visit with a
    purse of START_COINS Fizz Coins, it carries across levels, and
    winning a level pays ROUND_COINS[tier] + 5 per star into it, tiers
-   being Levels 1-3, 4-6, 7-9. (Progression separately awards the
-   same amounts as Progress Coins per round win via reportRoundWin;
-   Fizz Coins are the in-game currency layered on this purse, and
-   boosts spend them first.) */
+   being Levels 1-3, 4-6, 7-9. Fizz Coins are the easy-earn in-game
+   currency: rounds pay them, boosts spend them first. Progress
+   Coins (the bronze meter beside the purse) are the scarce ones:
+   they are NOT paid per round - Soda Alchemy earns them only for
+   accomplishments, via reportAccomplishment below. */
 const START_COINS = 100;
 const ROUND_COINS = [40, 50, 60];
 let purseCoins = START_COINS;
@@ -2865,6 +2876,24 @@ function setCoinDisplay(n) {
   if (val) val.textContent = n;
   if (counter) counter.setAttribute("aria-label", "Fizz Coins: " + n);
 }
+/* Progress Coins meter in the top bar, beside the Fizz purse. The
+   balance belongs to the host (Progression's fpCoins), so the game
+   only DISPLAYS it: the host pushes
+   {type:"progression-progress-coins", balance} when the game opens
+   and whenever the balance changes while it is open (a Progress
+   boost spend, an accomplishment payout). Until a push arrives -
+   and in standalone play, where there is no host - the meter shows
+   the last value it was told this visit. */
+let progressCoinsKnown = 0;
+try { progressCoinsKnown = Math.max(0, Math.floor(Number(sessionStorage.getItem("fizz-progress-coins")) || 0)); } catch (e) {}
+function setProgressCoinDisplay(n) {
+  progressCoinsKnown = Math.max(0, Math.floor(Number(n) || 0));
+  try { sessionStorage.setItem("fizz-progress-coins", String(progressCoinsKnown)); } catch (e) {}
+  const counter = $("#progressCoinCounter"), val = $("#progressCoinVal");
+  if (val) val.textContent = progressCoinsKnown.toLocaleString();
+  if (counter) counter.setAttribute("aria-label", "Progress Coins: " + progressCoinsKnown.toLocaleString());
+}
+setProgressCoinDisplay(progressCoinsKnown);
 function headerIsHidden() {
   const header = document.querySelector("header.nav");
   if (!header) return true;
@@ -2948,22 +2977,30 @@ function awardCoins(amount) {
     }, i * stagger + flight);
   }
 }
-/* Free Play in Progression: report each ROUND win so FP coins are
-   counted per round (40 / 50 / 60 base + 5 per star, repeats today half, daily cap,
-   all applied by the parent), not only at level end. One message
-   with a unique id per round win, queued same-origin for new-tab
-   play AND sent once via postMessage for overlay play; parent
-   dedupes by id, so each round counts exactly once either way.
-   This hook lives in the game source so every sync carries it;
-   do not add a second copy when embedding. Standalone play has
-   no same-origin parent listener and is unaffected. */
-function reportRoundWin(roundNumber, stars, gameLevel, allCleared) {
+/* Free Play in Progression: Progress Coins are earned in Soda
+   Alchemy for ACCOMPLISHMENTS only, each once per visit - Fizz
+   Coins are the easy-earn currency and rounds pay those instead.
+   The table is the one place the amounts live, easy to tune:
+     firstClear  first clear of a level                25
+     threeStar   first 3-star clear of a level         15
+     hardClear   first Hard-mode clear of a level      15
+     finale      grand finale clear (level 9)          100
+   (The finale's +250 champion bonus stays Fizz Coins.) Each
+   accomplishment rides the same win channel the old round wins
+   used: queued same-origin for new-tab play AND sent once via
+   postMessage for overlay play, one unique id per accomplishment,
+   parent dedupes by id and applies the shared 300/day cap, so
+   each pays exactly once either way. This hook lives in the game
+   source so every sync carries it; do not add a second copy when
+   embedding. Standalone play has no same-origin parent listener
+   and is unaffected. "Per visit" matches the game's session
+   progress: the paid set and the Hard-clear set live in memory
+   (plus the sessionStorage meter cache), nothing longer. */
+const PROGRESS_ACCOMPLISHMENTS = { firstClear: 25, threeStar: 15, hardClear: 15, finale: 100 };
+const paidAccomplishments = new Set();
+const hardClearedLevels = new Set();
+function sendFpWinMessage(winMsg) {
   try {
-    var winMsg = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 10),
-      type: "fizz-academy-win", game: "fizz-academy", level: 1,
-      round: roundNumber, gameLevel: gameLevel || roundNumber, stars: stars,
-      allCleared: !!allCleared,
-      score: (typeof l1 !== "undefined" && l1) ? l1.score : 0 };
     try {
       var q = JSON.parse(localStorage.getItem("progression-fp-pending-wins") || "[]");
       if (!Array.isArray(q)) q = [];
@@ -2974,6 +3011,41 @@ function reportRoundWin(roundNumber, stars, gameLevel, allCleared) {
       window.parent.postMessage(winMsg, window.location.origin);
     }
   } catch (e) { /* coin reporting is best-effort */ }
+}
+/* Bronze "+N Progress Coins" pop at the Progress meter - the
+   accomplishment feedback, visually distinct from the pink Fizz
+   coin stream that flies into the purse. The meter number itself
+   is the host's to update: it pushes the new balance right after
+   paying, and setProgressCoinDisplay renders it. */
+function showProgressAward(amount) {
+  const counter = headerIsHidden() ? null : $("#progressCoinCounter");
+  const cRect = counter ? counter.getBoundingClientRect() : null;
+  const plus = document.createElement("span");
+  plus.className = "coin-plus progress-plus";
+  plus.innerHTML = '<span class="coin-disc" aria-hidden="true">P</span>+' + amount + " Progress Coins";
+  plus.style.left = (cRect ? cRect.left + cRect.width / 2 : Math.round(window.innerWidth * 0.7)) + "px";
+  plus.style.top = (cRect ? cRect.bottom + 8 : 34) + "px";
+  document.body.appendChild(plus);
+  setTimeout(() => plus.remove(), 1800);
+  if (counter && counter.isConnected) {
+    counter.classList.remove("pop");
+    void counter.offsetWidth;
+    counter.classList.add("pop");
+  }
+}
+function reportAccomplishment(kind, level, allCleared) {
+  const amount = PROGRESS_ACCOMPLISHMENTS[kind] || 0;
+  const key = kind + "-" + level;
+  if (!amount || paidAccomplishments.has(key)) return;
+  paidAccomplishments.add(key);
+  showProgressAward(amount);
+  sendFpWinMessage({
+    id: "accomp-" + kind + "-" + level + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10),
+    type: "fizz-academy-win", game: "fizz-academy", accomplishment: kind,
+    amount: amount, level: 1, round: 0, gameLevel: level,
+    stars: kind === "threeStar" ? 3 : 0, allCleared: !!allCleared,
+    score: (typeof l1 !== "undefined" && l1) ? l1.score : 0,
+  });
 }
 function levelComplete(levelId, stars, headline, detail, finale) {
   stopMusic();
@@ -5176,6 +5248,7 @@ window.addEventListener("message", e => {
   const t = String(e.data.type || "");
   if (/^(fizz-academy|free-play|game)[-_](close|exit|stop|pause|hide)$/.test(t) || t === "close" || t === "pause") pauseGame();
   else if (/^(fizz-academy|free-play|game)[-_](open|resume|show)$/.test(t)) resumeGame();
+  else if (t === "progression-progress-coins" && typeof e.data.balance === "number") setProgressCoinDisplay(e.data.balance);
 });
 
 /* One call = face animation + emote badge + speech bubble + exclusive voice clip (or synth fallback). */
@@ -7268,11 +7341,14 @@ function roundWon() {
   const level = l1.level, cfg = levelCfg();
   const roundStars = l1.roundMeltdowns === 0 && l1.roundMistakes <= 1 ? 3
     : l1.roundMeltdowns <= 1 && l1.roundMistakes <= 3 ? 2 : 1;
+  const firstClear = !progress.cleared[level - 1];
+  const firstThreeStar = roundStars === 3 && progress.levelStars[level - 1] < 3;
+  const firstHardClear = difficultyMode === "hard" && !hardClearedLevels.has(level);
   progress.cleared[level - 1] = true;
   progress.levelStars[level - 1] = Math.max(progress.levelStars[level - 1], roundStars);
   progress.unlocked = Math.max(progress.unlocked, Math.min(GAME_LEVELS.length, level + 1));
+  if (difficultyMode === "hard") hardClearedLevels.add(level);
   const allCleared = progress.cleared.every(Boolean);
-  reportRoundWin(levelTier(level) + 1, roundStars, level, allCleared);
   const coinsEarned = roundCoinReward(levelTier(level), roundStars);
   /* Clearing the final level = all 9 levels defeated: champion bonus
      on top of the level coins, DOUBLED on Hard (250 -> 500), with a
@@ -7280,6 +7356,12 @@ function roundWon() {
   const isFinale = level === GAME_LEVELS.length;
   const hardFinale = isFinale && difficultyMode === "hard";
   const championBonus = isFinale ? CHAMPION_BONUS * (hardFinale ? 2 : 1) : 0;
+  /* Progress Coins pay for this clear's accomplishments only, once
+     per visit each; the clear itself pays Fizz Coins just below. */
+  if (firstClear) reportAccomplishment("firstClear", level, allCleared);
+  if (firstThreeStar) reportAccomplishment("threeStar", level, allCleared);
+  if (firstHardClear) reportAccomplishment("hardClear", level, allCleared);
+  if (isFinale) reportAccomplishment("finale", level, allCleared);
   awardCoins(coinsEarned + championBonus);
   const bonus = 150 + Math.round(100 - l1.pressure);
   addScore(bonus);
