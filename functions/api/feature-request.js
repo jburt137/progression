@@ -164,9 +164,20 @@ export async function onRequestPost({ request, env }) {
     return json(400, { ok: false, error: e.message });
   }
 
+  /* The daily limit is shared with every other request area and is
+     counted in D1 (see _request-gate.js); without the binding the
+     limit cannot be checked, so fail closed instead of filing. */
+  if (!env || !env.DB) {
+    return json(503, {
+      ok: false,
+      code: 'request_gate_not_configured',
+      error: 'Request limit check is not configured yet, so nothing was submitted.'
+    });
+  }
+
   const accountId = await userFileId(user.sub);
   const day = utcDay();
-  const used = await countToday(env && env.DB, accountId, day);
+  const used = await countToday(env.DB, accountId, day);
   if (used >= DAILY_REQUEST_LIMIT) {
     return json(429, {
       ok: false,

@@ -2,10 +2,14 @@
    API List Add automatically files one GitHub issue per add batch so the
    maintainer can approve adding those items to the shared catalog. The
    items stay local/group-only until approved; nothing here edits catalog
-   data. No profile, account, or personal fields are accepted. */
+   data. No profile, account, or personal fields are accepted. Signed-in
+   only, shared 3-per-day request budget across all request areas
+   (see _request-gate.js); signed-out adds stay local in the client and
+   file no approval issue. */
 import {
   bad, cleanSlug, cleanText, createApiAddIssue, isObject, json, readProposalBody
 } from './_proposals.js';
+import { gateRequest } from './_request-gate.js';
 
 const SOURCES = new Set([
   'movie', 'tv', 'book', 'comic', 'shortstory', 'videogame', 'boardgame',
@@ -21,6 +25,8 @@ function soft(value) {
 }
 
 export async function onRequestPost({ request, env }) {
+  const gate = await gateRequest(env, request);
+  if (gate.response) return gate.response;
   const { config, body, response } = await readProposalBody(request, env);
   if (response) return response;
   let record;
@@ -58,7 +64,16 @@ export async function onRequestPost({ request, env }) {
       items
     };
   } catch (e) { return bad(e.message); }
-  return createApiAddIssue(config, record);
+  const slot = await gate.reserve('api-add', record.targetName);
+  if (slot.response) return slot.response;
+  const result = await createApiAddIssue(config, record);
+  /* A duplicate batch files nothing new, and a failed filing files
+     nothing at all: neither spends the shared budget. */
+  if (result.status >= 400 || result.status === 200) { await slot.release(); return result; }
+  let filedUrl = '';
+  try { filedUrl = (await result.clone().json()).url || ''; } catch { /* bookkeeping only */ }
+  await slot.complete(filedUrl);
+  return result;
 }
 
 export async function onRequest() {
