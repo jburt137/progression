@@ -55,7 +55,7 @@ function davyBattleOpen(weakest){
   el.hidden=false;
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.add('davy-battle-open');
-  var previewSpecs=[2,3,4,7,17,19].map(function(cell){return davyBattleCharacter(null,cell)});
+  var previewSpecs=[2,3,4,7,17,19].map(function(cell,i){return davyBattleCharacter(null,cell,null,{evo:(i%4)+1})});
   davyBattleState={phase:'setup',timeFilter:'any',weakest:weakest||'',pool:[],spectators:previewSpecs,
     idx:0,clash:'',statusText:'',stacks:{yes:[],maybe:[],no:[]},timer:null,outcome:null,musicMuted:false};
   renderDavyBattle();
@@ -72,11 +72,11 @@ function davyBattleStart(){
   var pickedCells=davyBattlePickCells(raw.length+6,null,{bossAt:raw.length>0?raw.length-1:-1});
   st.pool=raw.map(function(item,k){
     var copy=Object.assign({},item);
-    copy.character=davyBattleCharacter(item,pickedCells[k]);
+    copy.character=davyBattleCharacter(item,pickedCells[k],null,{evo:davyBattleRoundEvo(k,raw.length)});
     return copy;
   });
-  st.spectators=pickedCells.slice(st.pool.length,st.pool.length+6).map(function(cell){
-    return davyBattleCharacter(null,cell);
+  st.spectators=pickedCells.slice(st.pool.length,st.pool.length+6).map(function(cell,i){
+    return davyBattleCharacter(null,cell,null,{evo:(i%4)+1});
   });
   st.idx=0;st.clash='';st.statusText='';st.outcome=null;
   st.stacks={yes:[],maybe:[],no:[]};
@@ -178,7 +178,7 @@ function renderDavyBattle(){
       +'</div>'
       +'<div class="davy-battle-status" role="status" aria-live="polite">'+esc(st.statusText||(isBoss?('WARNING: Abyssal Boss '+ch.name+' emerged!'):('A wild '+ch.name+' swam up!')))+'</div>'
       +'<div class="davy-battle-banner">'
-      +'<div class="davy-battle-banner-top">'+(isBoss?'<span class="davy-battle-boss-badge">FINAL BOSS</span>':'')+'<span class="davy-battle-stars">'+davyBattleStars(ch.stars)+'</span><span class="davy-battle-charname">'+esc(ch.name)+'</span></div>'
+      +'<div class="davy-battle-banner-top">'+(isBoss?'<span class="davy-battle-boss-badge">FINAL BOSS</span>':(ch.evo?'<span class="davy-battle-evo-badge evo-'+ch.evo+'">Lv.'+ch.evo+'</span>':''))+'<span class="davy-battle-stars">'+davyBattleStars(ch.stars)+'</span><span class="davy-battle-charname">'+esc(ch.name)+'</span></div>'
       +'<div class="davy-battle-bio">'+esc(ch.bio)+'</div>'
       +'</div></div>'
       +'<div class="davy-battle-itemcard">'

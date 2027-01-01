@@ -86,121 +86,121 @@ function davyDropFinalists(stacks){
    underwater spectators. Yes = Davy wins & adds to Next Choices;
    Maybe = tie clash; No = challenger hits Davy & downweights item. */
 var DAVY_BATTLE_SPECIES=[
-  {id:'clownfish',name:'Reef Dart',bio:'Cuts sharp neon loops through the trench',bios:[
+  {id:'clownfish',name:'Reef Dart',evolutions:['Coral Fish','Reef Dart','Plasma Dart','Solaris Fin'],bio:'Cuts sharp neon loops through the trench',bios:[
     'Cuts sharp neon loops through the trench',
     'Never skips the opening credits',
     'Collects rare relics by release year',
     'First to arrive at every reef premiere',
     'Knows every trivia question by heart']},
-  {id:'pufferfish',name:'Spike Orb',bio:'Puffs its plasma spines when hype peaks',bios:[
+  {id:'pufferfish',name:'Spike Orb',evolutions:['Puffer','Spike Orb','Plasma Mine','Supernova Orb'],bio:'Puffs its plasma spines when hype peaks',bios:[
     'Puffs its plasma spines when hype peaks',
     'Ricochets off coral like a sea-mine',
     'Gasps dramatically at every plot twist',
     'Hides secret bookmarks in its spikes',
     'Looks spiky, still roots for Davy']},
-  {id:'octopus',name:'Inkling Shade',bio:'Juggles eight shadow lists at once',bios:[
+  {id:'octopus',name:'Inkling Shade',evolutions:['Octopus','Inkling Shade','Void Kraken','Astral Cephalon'],bio:'Juggles eight shadow lists at once',bios:[
     'Juggles eight shadow lists at once',
     'High-fives the whole arena in one go',
     'Reads three chapters in pitch darkness',
     'Keeps a different playlist per tentacle',
     'Never drops a single collectible']},
-  {id:'jellyfish',name:'Neon Drift',bio:'Pulses with electric pink light in the fog',bios:[
+  {id:'jellyfish',name:'Neon Drift',evolutions:['Jelly','Neon Drift','Pulse Medusa','Nebula Sovereign'],bio:'Pulses with electric pink light in the fog',bios:[
     'Pulses with electric pink light in the fog',
     'Glows brighter during boss battles',
     'Hums synthwave beats under the waves',
     'Drifts smoothly through huge backlogs',
     'Always makes a glowing late entrance']},
-  {id:'crab',name:'Claw-Bit',bio:'Clacks armored pincers to the battle beat',bios:[
+  {id:'crab',name:'Claw-Bit',evolutions:['Crab','Claw-Bit','Siege Carapace','Titan Crusher'],bio:'Clacks armored pincers to the battle beat',bios:[
     'Clacks armored pincers to the battle beat',
     'Strafes sideways straight to the finale',
     'Guards the arena perimeter with honor',
     'Rates everything five out of five claws',
     'Throws a sharp victory pinch salute']},
-  {id:'starfish',name:'Nova Star',bio:'Davy\'s edgy cosmic reef rival',bios:[
+  {id:'starfish',name:'Nova Star',evolutions:['Starfish','Nova Star','Quasar Star','Celestial Pentarch'],bio:'Davy\'s edgy cosmic reef rival',bios:[
     'Davy\'s edgy cosmic reef rival',
     'Spins like a shuriken across the seabed',
     'Tracks every falling deep-sea comet',
     'Practices heroic poses in the mist',
     'Brings extra star power to every duel']},
-  {id:'whale',name:'Trench Levi',bio:'Sings deep bass ballads heard for miles',bios:[
+  {id:'whale',name:'Trench Levi',evolutions:['Whale','Trench Levi','Abyssal Dreadnought','Cosmic Leviathan'],bio:'Sings deep bass ballads heard for miles',bios:[
     'Sings deep bass ballads heard for miles',
     'Loves three-hour director\'s cuts',
     'Makes a seismic entrance every round',
     'Remembers every classic from 1974',
     'Armored giant of the deep backlog']},
-  {id:'turtle',name:'Hex-Shell',bio:'Unstoppable rune-shell strategist',bios:[
+  {id:'turtle',name:'Hex-Shell',evolutions:['Turtle','Hex-Shell','Rune Bastion','Citadel Titan'],bio:'Unstoppable rune-shell strategist',bios:[
     'Unstoppable rune-shell strategist',
     'Steady pace, 100% completion rate',
     'Deflects spoilers with hexagonal armor',
     'Keeps vintage classics locked in its shell',
     'Always finishes what it starts']},
-  {id:'seahorse',name:'Crest Rider',bio:'Dashes through timelines with a glowing crest',bios:[
+  {id:'seahorse',name:'Crest Rider',evolutions:['Seahorse','Crest Rider','Rift Lancer','Astral Hippokamp'],bio:'Dashes through timelines with a glowing crest',bios:[
     'Dashes through timelines with a glowing crest',
     'Gallops proudly through saga lore',
     'Polite rival with a sharp battle bow',
     'Curates only the finest soundtracks',
     'Never breaks stride in a tough duel']},
-  {id:'shark',name:'Fin-Blade',bio:'Looks fierce, secretly loves soundtracks',bios:[
+  {id:'shark',name:'Fin-Blade',evolutions:['Shark','Fin-Blade','Razor Megalodon','Apex Void-Jaws'],bio:'Looks fierce, secretly loves soundtracks',bios:[
     'Looks fierce, secretly loves soundtracks',
     'Grooves to every end-credits song',
     'Ranks sequels in a waterproof log',
     'Chomps through trilogies in one weekend',
     'Grins wide whenever a boss shows up']},
-  {id:'stingray',name:'Volt Ray',bio:'Skims the wet floor on electric wings',bios:[
+  {id:'stingray',name:'Volt Ray',evolutions:['Ray','Volt Ray','Storm Wing','Tempest Manta'],bio:'Skims the wet floor on electric wings',bios:[
     'Skims the wet floor on electric wings',
     'Glides effortlessly between genres',
     'Crackles with cyan sparks when cheering',
     'Leaves a trail of neon static sand',
     'Smoothest drifter in the tide pool']},
-  {id:'snail',name:'Spiral Pod',bio:'Carries a glowing crystal archive on its back',bios:[
+  {id:'snail',name:'Spiral Pod',evolutions:['Snail','Spiral Pod','Crystal Spire','Nebula Spire'],bio:'Carries a glowing crystal archive on its back',bios:[
     'Carries a glowing crystal archive on its back',
     'Savors every single bonus episode',
     'Leaves a neon trail of lore notes',
     'Takes the scenic route to 100%',
     'Never loses its place in a chapter']},
-  {id:'shrimp',name:'Zap Skitter',bio:'Zips across the reef with energy claws',bios:[
+  {id:'shrimp',name:'Zap Skitter',evolutions:['Shrimp','Zap Skitter','Bolt Dasher','Thunder Scythe'],bio:'Zips across the reef with energy claws',bios:[
     'Zips across the reef with energy claws',
     'Always first in line for plot twists',
     'Small in size, huge in battle voltage',
     'Finishes short arcs before breakfast',
     'Sparks confetti out of nowhere']},
-  {id:'otter',name:'Reef Prowler',bio:'Sharp-eyed scout of the glowing kelp',bios:[
+  {id:'otter',name:'Reef Prowler',evolutions:['Otter','Reef Prowler','Kelp Stalker','Phantom Vanguard'],bio:'Sharp-eyed scout of the glowing kelp',bios:[
     'Sharp-eyed scout of the glowing kelp',
     'Tracks hidden gems nobody else spotted',
     'Hosts late-night marathon watch parties',
     'Claps fiercely when the bass drops',
     'Never leaves a teammate behind']},
-  {id:'squid',name:'Phantom Dart',bio:'Writes glowing reviews in void ink',bios:[
+  {id:'squid',name:'Phantom Dart',evolutions:['Squid','Phantom Dart','Void Torpedo','Abyssal Architeuth'],bio:'Writes glowing reviews in void ink',bios:[
     'Writes glowing reviews in void ink',
     'Zooms backward in a flash of violet',
     'Sketches fan art on cavern walls',
     'Tracks lore theories across ten tabs',
     'Master of dramatic smoke-screen exits']},
-  {id:'clam',name:'Glimmer Maw',bio:'Guards a hovering neon pearl inside',bios:[
+  {id:'clam',name:'Glimmer Maw',evolutions:['Clam','Glimmer Maw','Pearl Citadel','Astral Oracle'],bio:'Guards a hovering neon pearl inside',bios:[
     'Guards a hovering neon pearl inside',
     'Opens up only for worthy challengers',
     'Polishes its glowing core all day',
     'Whispers spoiler-free hints to Davy',
     'Snaps shut on weak filler episodes']},
-  {id:'urchin',name:'Thorn-Core',bio:'Spiky neon crystal outside, chill inside',bios:[
+  {id:'urchin',name:'Thorn-Core',evolutions:['Urchin','Thorn-Core','Crystal Pulsar','Star-Burst Core'],bio:'Spiky neon crystal outside, chill inside',bios:[
     'Spiky neon crystal outside, chill inside',
     'Rocks the sharpest spines in the sea',
     'Rolls into battle like a plasma orb',
     'Collects indie albums and rare vinyl',
     'Gives surprisingly careful high-fives']},
-  {id:'narwhal',name:'Lance Fin',bio:'Pierces the mist with a glowing crystal horn',bios:[
+  {id:'narwhal',name:'Lance Fin',evolutions:['Narwhal','Lance Fin','Prism Impale','Starlight Sovereign'],bio:'Pierces the mist with a glowing crystal horn',bios:[
     'Pierces the mist with a glowing crystal horn',
     'Uses its lance as a conductor baton',
     'Sparkles under every volumetric beam',
     'Targets the exact next item on your list',
     'Believes every saga deserves a sequel']},
-  {id:'angelfish',name:'Prism Fin',bio:'Slices through the spotlight on angular fins',bios:[
+  {id:'angelfish',name:'Prism Fin',evolutions:['Tang','Prism Fin','Laser Wing','Radiant Empress'],bio:'Slices through the spotlight on angular fins',bios:[
     'Slices through the spotlight on angular fins',
     'Twirls through the coral laser beams',
     'Knows every director\'s filmography',
     'Matches its stripes to the arena lights',
     'Never forgets a classic soundtrack']},
-  {id:'axolotl',name:'Frill-Spark',bio:'Crackles with neon frills during boss fights',bios:[
+  {id:'axolotl',name:'Frill-Spark',evolutions:['Axolotl','Frill-Spark','Surge Frill','Plasma Drake'],bio:'Crackles with neon frills during boss fights',bios:[
     'Crackles with neon frills during boss fights',
     'Smirks through every single arena clash',
     'Zero stress, maximum sea-arena voltage',
@@ -306,6 +306,32 @@ var DAVY_BATTLE_SPECIES=[
 ];
 var DAVY_BATTLE_CLASSIC_CELLS=100;
 var DAVY_BATTLE_TOTAL_CELLS=DAVY_BATTLE_CLASSIC_CELLS+(DAVY_BATTLE_SPECIES.length-20);
+var DAVY_BATTLE_EVO_MAX=4;
+function davyBattleEvoStage(level){
+  var n=Math.floor(Number(level)||1);
+  return Math.max(1,Math.min(DAVY_BATTLE_EVO_MAX,n));
+}
+function davyBattleEvoName(sp,stage){
+  if(!sp)return '';
+  if(Array.isArray(sp.evolutions)&&sp.evolutions.length){
+    var idx=Math.max(0,Math.min(sp.evolutions.length-1,davyBattleEvoStage(stage)-1));
+    return sp.evolutions[idx]||sp.name;
+  }
+  return sp.name;
+}
+function davyBattleSheetForStage(stage){
+  var s=davyBattleEvoStage(stage);
+  if(s===1)return 'lv1';
+  if(s===3)return 'lv3';
+  if(s===4)return 'lv4';
+  return 'classic';
+}
+function davyBattleRoundEvo(roundIdx,totalRounds){
+  var tot=Math.max(1,Number(totalRounds)||8);
+  var nonBoss=Math.max(1,tot-1);
+  var frac=Math.max(0,Math.min(0.999,(Number(roundIdx)||0)/nonBoss));
+  return davyBattleEvoStage(Math.floor(frac*DAVY_BATTLE_EVO_MAX)+1);
+}
 var DAVY_BATTLE_TITLES=[
   ['Abyssal','Vortex','Cobalt','Tidal','Phantom'],
   ['Neon','Plasma','Turbo','Razor','Hyper'],
@@ -339,7 +365,7 @@ function davyBattlePickCells(count,rand,opts){
   }
   return out;
 }
-function davyBattleCharacter(item,cellIdx,rand){
+function davyBattleCharacter(item,cellIdx,rand,opts){
   var r=typeof rand==='function'?rand:Math.random;
   var cell=typeof cellIdx==='number'&&cellIdx>=0?Math.floor(cellIdx)%DAVY_BATTLE_TOTAL_CELLS:Math.floor(r()*DAVY_BATTLE_TOTAL_CELLS);
   var w=item&&Number(item.weight)||10;
@@ -350,17 +376,20 @@ function davyBattleCharacter(item,cellIdx,rand){
     var exVar=Math.floor(r()*5);
     var exPrefix=DAVY_BATTLE_TITLES[exVar][(20+exIdx)%5];
     var exBio=(exSp.bios&&exSp.bios[exVar%exSp.bios.length])||exSp.bio;
-    return {id:exSp.id+'-'+cell,species:exSp.id,variant:exVar,sheet:'exotic',isBoss:true,
+    return {id:exSp.id+'-'+cell,species:exSp.id,variant:exVar,sheet:'exotic',isBoss:true,evo:null,evoName:exSp.name,
       name:exPrefix+' '+exSp.name,bio:exBio,stars:3,
       cell:cell,col:exIdx%4,row:Math.floor(exIdx/4)};
   }
   var variant=Math.floor(cell/20);
   var speciesIdx=(cell+variant*3)%20;
   var base=DAVY_BATTLE_SPECIES[speciesIdx];
+  var evo=opts&&opts.evo!=null?davyBattleEvoStage(opts.evo):2;
+  var evoName=davyBattleEvoName(base,evo);
+  var sheet=davyBattleSheetForStage(evo);
   var prefix=DAVY_BATTLE_TITLES[variant][speciesIdx%5];
   var bio=(base.bios&&base.bios[variant%base.bios.length])||base.bio;
-  return {id:base.id+'-'+cell,species:base.id,variant:variant,sheet:'classic',isBoss:false,
-    name:prefix+' '+base.name,bio:bio,stars:stars,
+  return {id:base.id+'-'+cell,species:base.id,variant:variant,sheet:sheet,isBoss:false,evo:evo,evoName:evoName,
+    name:prefix+' '+evoName,bio:bio,stars:stars,
     cell:cell,col:cell%10,row:Math.floor(cell/10)};
 }
 function davyBattleOutcome(stacks){
@@ -703,11 +732,20 @@ function davyBattleTeamAwards(team,outcome,stacks,nowIso){
     if(!sp)return;
     seen[ch.species]=1;
     var prev=next[sp.id];
-    var entry={count:(prev?prev.count:0)+1,
+    var spIdx=DAVY_BATTLE_SPECIES.indexOf(sp);
+    var isBossSp=spIdx>=20;
+    var nextCount=(prev?prev.count:0)+1;
+    var evo=isBossSp?null:davyBattleEvoStage(nextCount);
+    var prevEvo=(!isBossSp&&prev)?davyBattleEvoStage(prev.count):0;
+    var evolved=!!(!isBossSp&&prevEvo>0&&evo>prevEvo);
+    var displayName=isBossSp?sp.name:davyBattleEvoName(sp,evo);
+    var prevName=evolved?davyBattleEvoName(sp,prevEvo):'';
+    var entry={count:nextCount,
       firstWonAt:(prev&&prev.firstWonAt)||now,lastWonAt:now,
-      cell:typeof ch.cell==='number'?ch.cell:(prev?prev.cell:battleTeamSpeciesCell(DAVY_BATTLE_SPECIES.indexOf(sp)))};
+      cell:typeof ch.cell==='number'?ch.cell:(prev?prev.cell:battleTeamSpeciesCell(spIdx))};
     next[sp.id]=entry;
-    awards.push({species:sp.id,name:sp.name,cell:entry.cell,count:entry.count,isNew:!prev});
+    awards.push({species:sp.id,name:displayName,cell:entry.cell,count:entry.count,isNew:!prev,
+      evo:evo,evolved:evolved,prevName:prevName,sheet:isBossSp?'exotic':davyBattleSheetForStage(evo)});
   });
   return {team:next,awards:awards};
 }
@@ -746,13 +784,14 @@ function battleTeamDateLabel(iso){
   try{return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}
   catch(e){return String(iso).slice(0,10)}
 }
-function davyBattleCellObj(cell,name){
+function davyBattleCellObj(cell,name,evo){
   var c=Math.max(0,Math.min(DAVY_BATTLE_TOTAL_CELLS-1,Math.floor(Number(cell)||0)));
   if(c>=100){
     var ex=c-100;
-    return {cell:c,sheet:'exotic',col:ex%4,row:Math.floor(ex/4),name:name};
+    return {cell:c,sheet:'exotic',col:ex%4,row:Math.floor(ex/4),name:name,evo:null};
   }
-  return {cell:c,sheet:'classic',col:c%10,row:Math.floor(c/10),name:name};
+  var stage=evo!=null?davyBattleEvoStage(evo):2;
+  return {cell:c,sheet:davyBattleSheetForStage(stage),col:c%10,row:Math.floor(c/10),name:name,evo:stage};
 }
 function battleTeamAwardHtml(awards){
   if(!awards||!awards.length)return '';
@@ -761,10 +800,10 @@ function battleTeamAwardHtml(awards){
     :(awards.length>1?'Teammates leveled up!':'Teammate leveled up!');
   return '<section class="davy-team-award" aria-label="'+esc(title)+'"><h5>'+esc(title)+'</h5>'
     +'<div class="davy-team-award-row">'+awards.map(function(a){
-      var ch=davyBattleCellObj(a.cell,a.name);
+      var ch=davyBattleCellObj(a.cell,a.name,a.evo);
       return '<div class="davy-team-award-item">'+davyBattleSpriteHtml(ch,'davy-team-award-sprite',a.name)
         +'<strong>'+esc(a.name)+'</strong><span class="muted">'
-        +(a.isNew?'Joined the Battle Team!':'Teammate leveled up!')
+        +(a.isNew?'Joined the Battle Team!':(a.evolved?('Evolved from '+esc(a.prevName)+'!'):'Teammate leveled up!'))
         +' Level '+a.count+' \u00b7 won x'+a.count+'</span></div>';
     }).join('')+'</div>'
     +'<p class="muted">See them in Davy companion &gt; Battle Team.</p></section>';
@@ -777,16 +816,22 @@ function battleTeamHtml(team){
     var e=norm[sp.id];
     var isBossSp=i>=20;
     if(e){
-      var ch=davyBattleCellObj(e.cell,sp.name);
+      var evo=isBossSp?null:davyBattleEvoStage(e.count);
+      var displayName=isBossSp?sp.name:davyBattleEvoName(sp,evo);
+      var ch=davyBattleCellObj(e.cell,displayName,evo);
       var first=battleTeamDateLabel(e.firstWonAt);
-      return '<article class="davy-team-card collected'+(isBossSp?' boss':'')+'" aria-label="'+esc(sp.name)+', '+(isBossSp?'Boss ':'')+'Battle Team teammate, Level '+e.count+'">'
-        +davyBattleSpriteHtml(ch,'davy-team-sprite',sp.name)
-        +'<div class="davy-team-name">'+esc(sp.name)+(isBossSp?'<span class="davy-team-boss-tag">BOSS</span>':'')+'</div>'
+      var evoChainHtml=(!isBossSp&&Array.isArray(sp.evolutions))?('<div class="davy-team-evo-chain">'
+        +sp.evolutions.map(function(en,ei){
+          return '<span class="'+(ei+1===evo?'cur':(ei+1<evo?'done':'next'))+'">'+esc(en)+'</span>';
+        }).join(' \u2192 ')+'</div>'):'';
+      return '<article class="davy-team-card collected'+(isBossSp?' boss':(' evo-'+evo))+'" aria-label="'+esc(displayName)+', '+(isBossSp?'Boss ':'')+'Battle Team teammate, Level '+e.count+'">'
+        +davyBattleSpriteHtml(ch,'davy-team-sprite',displayName)
+        +'<div class="davy-team-name">'+esc(displayName)+(isBossSp?'<span class="davy-team-boss-tag">BOSS</span>':'<span class="davy-team-evo-tag evo-'+evo+'">Lv.'+evo+(evo>=DAVY_BATTLE_EVO_MAX?' MAX':'')+'</span>')+'</div>'
         +'<div class="davy-team-meta">Level '+e.count+' \u00b7 won x'+e.count
-        +(first?'<br>First won '+esc(first):'')+'<br>'+esc(sp.bio)+'</div></article>';
+        +(first?'<br>First won '+esc(first):'')+'<br>'+esc(sp.bio)+'</div>'+evoChainHtml+'</article>';
     }
     var cell=battleTeamSpeciesCell(i);
-    var locked=davyBattleCellObj(cell,'Unknown teammate');
+    var locked=davyBattleCellObj(cell,'Unknown teammate',isBossSp?null:1);
     return '<article class="davy-team-card locked'+(isBossSp?' boss':'')+'" aria-label="Unknown '+(isBossSp?'Boss ':'')+'Battle Team teammate, not recruited yet">'
       +'<span class="davy-team-q" aria-hidden="true">?</span>'
       +davyBattleSpriteHtml(locked,'davy-team-sprite','Unknown teammate')
@@ -795,7 +840,7 @@ function battleTeamHtml(team){
   }).join('');
   return '<div class="davy-team">'
     +'<p><strong>Battle Team '+collected+'/'+total+'</strong> \u00b7 '
-    +(collected?'Davy recruits every distinct creature he defeats in a winning battle. Win one again to level that teammate up.'
+    +(collected?'Davy recruits every distinct creature he defeats in a winning battle. Win one again to level up and evolve it through Levels 1\u20134!'
       :'No teammates yet. Win a Davy Battle and every distinct creature Davy defeats joins the Battle Team.')
     +'</p><div class="davy-team-progress" role="progressbar" aria-label="Battle Team collected" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+collected+'"><i style="width:'+pct+'%"></i></div>'
     +'<div class="davy-team-grid">'+cards+'</div></div>';
@@ -808,7 +853,8 @@ function davyBattleSpriteHtml(ch,cls,title){
   var row=isExotic?(typeof ch.row==='number'?ch.row:Math.floor((ch.cell-100)/4)):(ch.row||0);
   var div=isExotic?3:9;
   var x=(col*100/div).toFixed(4)+'%',y=(row*100/div).toFixed(4)+'%';
-  return '<span class="davy-battle-sprite'+(isExotic?' exotic':'')+' '+(cls||'davy-battle-foe-sprite')+'" style="background-position:'+x+' '+y+'"'
+  var sheetCls=isExotic?' exotic':(ch.sheet==='lv1'?' lv1':(ch.sheet==='lv3'?' lv3':(ch.sheet==='lv4'?' lv4':'')));
+  return '<span class="davy-battle-sprite'+sheetCls+' '+(cls||'davy-battle-foe-sprite')+'" style="background-position:'+x+' '+y+'"'
     +(title?' title="'+esc(title)+'"':'')+' aria-hidden="true"></span>';
 }
 function davyBattleSpectatorsHtml(specs){

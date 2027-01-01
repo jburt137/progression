@@ -843,6 +843,27 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     assert(exChar.species==='mantisshrimp' && exChar.sheet==='exotic' &&
       h.davyBattleSpriteHtml(exChar).includes('davy-battle-sprite exotic'),
       'exotic sea creatures (cells 100..115) resolve and render with exotic sheet');
+    // 4-stage alien reef evolutions (Lv.1 original -> Lv.2 alien reef -> Lv.3 evolved -> Lv.4 apex)
+    const lv1Char=h.davyBattleCharacter({weight:12},0,null,{evo:1});
+    const lv2Char=h.davyBattleCharacter({weight:12},0,null,{evo:2});
+    const lv3Char=h.davyBattleCharacter({weight:12},0,null,{evo:3});
+    const lv4Char=h.davyBattleCharacter({weight:12},0,null,{evo:4});
+    assert.deepEqual(
+      [lv1Char.evoName,lv2Char.evoName,lv3Char.evoName,lv4Char.evoName],
+      ['Coral Fish','Reef Dart','Plasma Dart','Solaris Fin'],
+      'reef species resolve distinct names for all 4 evolution stages');
+    assert(lv1Char.sheet==='lv1' && lv2Char.sheet==='classic' && lv3Char.sheet==='lv3' && lv4Char.sheet==='lv4' &&
+      h.davyBattleSpriteHtml(lv1Char).includes('davy-battle-sprite lv1') &&
+      h.davyBattleSpriteHtml(lv3Char).includes('davy-battle-sprite lv3') &&
+      h.davyBattleSpriteHtml(lv4Char).includes('davy-battle-sprite lv4'),
+      'evolution stages map to lv1/classic/lv3/lv4 sprite sheets');
+    assert(win2.awards[0].evolved && win2.awards[0].prevName==='Coral Fish' && win2.awards[0].name==='Reef Dart' &&
+      h.battleTeamAwardHtml(win2.awards).includes('Evolved from Coral Fish!'),
+      'leveling up from Lv.1 to Lv.2 triggers evolution announcement');
+    const lv4Html=h.battleTeamHtml({clownfish:{count:4,firstWonAt:'2026-12-30T00:00:00.000Z',lastWonAt:'2026-12-31T00:00:00.000Z',cell:0}});
+    assert(lv4Html.includes('Solaris Fin') && lv4Html.includes('Lv.4 MAX') && lv4Html.includes('davy-battle-sprite lv4') &&
+      lv4Html.includes('davy-team-evo-chain'),
+      'Battle Team renders Lv.4 MAX apex evolution sprite, name, and evolution chain');
     assert(h.battleTeamAwardHtml(win1.awards).includes('New teammates won!'),'victory banner lists new teammates');
     assert(h.battleTeamAwardHtml(win2.awards).includes('Teammates leveled up!'),'duplicate victory banner says leveled up');
     assert(html.includes('data-battle-team-open') && html.includes('Battle Team ('),

@@ -94,6 +94,9 @@
   .choice-card{border:1.5px solid var(--border);border-radius:14px;padding:10px;background:var(--panel);min-width:0;display:flex;flex-direction:column;gap:8px}
   .choice-head{display:flex;align-items:center;gap:10px}
   .choice-sprite{width:52px;height:52px;flex:none;background-image:url('assets/battle/battle-creatures-sprites.webp');background-size:1000% 1000%;background-repeat:no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+.choice-sprite.lv1{background-image:url('assets/battle/battle-creatures-lv1.webp')}
+.choice-sprite.lv3{background-image:url('assets/battle/battle-creatures-lv3.webp')}
+.choice-sprite.lv4{background-image:url('assets/battle/battle-creatures-lv4.webp')}
 .choice-sprite.exotic{background-image:url('assets/battle/battle-creatures-exotic.webp');background-size:400% 400%}
   .choice-info{min-width:0;flex:1}
   .choice-info strong{display:block;font-size:14px;color:var(--text);overflow-wrap:anywhere}
@@ -210,26 +213,26 @@ import * as THREE from 'three';
    1. PROGRESSION DATA & SEA CREATURE ROSTER (100 sprites across 20 species)
    ========================================================================= */
 const SPECIES = [
-  {id:'clownfish',name:'Reef Dart',bios:['Cuts sharp neon loops through the trench','Never skips the opening credits','Collects rare relics by release year','First to arrive at every reef premiere','Knows every trivia question by heart']},
-  {id:'pufferfish',name:'Spike Orb',bios:['Puffs its plasma spines when hype peaks','Ricochets off coral like a sea-mine','Gasps dramatically at every plot twist','Hides secret bookmarks in its spikes','Looks spiky, still roots for Davy']},
-  {id:'octopus',name:'Inkling Shade',bios:['Juggles eight shadow lists at once','High-fives the whole arena in one go','Reads three chapters in pitch darkness','Keeps a different playlist per tentacle','Never drops a single collectible']},
-  {id:'jellyfish',name:'Neon Drift',bios:['Pulses with electric pink light in the fog','Glows brighter during boss battles','Hums synthwave beats under the waves','Drifts smoothly through huge backlogs','Always makes a glowing late entrance']},
-  {id:'crab',name:'Claw-Bit',bios:['Clacks armored pincers to the battle beat','Strafes sideways straight to the finale','Guards the arena perimeter with honor','Rates everything five out of five claws','Throws a sharp victory pinch salute']},
-  {id:'starfish',name:'Nova Star',bios:["Davy's edgy cosmic reef rival",'Spins like a shuriken across the seabed','Tracks every falling deep-sea comet','Practices heroic poses in the mist','Brings extra star power to every duel']},
-  {id:'whale',name:'Trench Levi',bios:['Sings deep bass ballads heard for miles',"Loves three-hour director's cuts",'Makes a seismic entrance every round','Remembers every classic from 1974','Armored giant of the deep backlog']},
-  {id:'turtle',name:'Hex-Shell',bios:['Unstoppable rune-shell strategist','Steady pace, 100% completion rate','Deflects spoilers with hexagonal armor','Keeps vintage classics locked in its shell','Always finishes what it starts']},
-  {id:'seahorse',name:'Crest Rider',bios:['Dashes through timelines with a glowing crest','Gallops proudly through saga lore','Polite rival with a sharp battle bow','Curates only the finest soundtracks','Never breaks stride in a tough duel']},
-  {id:'shark',name:'Fin-Blade',bios:['Looks fierce, secretly loves soundtracks','Grooves to every end-credits song','Ranks sequels in a waterproof log','Chomps through trilogies in one weekend','Grins wide whenever a boss shows up']},
-  {id:'stingray',name:'Volt Ray',bios:['Skims the wet floor on electric wings','Glides effortlessly between genres','Crackles with cyan sparks when cheering','Leaves a trail of neon static sand','Smoothest drifter in the tide pool']},
-  {id:'snail',name:'Spiral Pod',bios:['Carries a glowing crystal archive on its back','Savors every single bonus episode','Leaves a neon trail of lore notes','Takes the scenic route to 100%','Never loses its place in a chapter']},
-  {id:'shrimp',name:'Zap Skitter',bios:['Zips across the reef with energy claws','Always first in line for plot twists','Small in size, huge in battle voltage','Finishes short arcs before breakfast','Sparks confetti out of nowhere']},
-  {id:'otter',name:'Reef Prowler',bios:['Sharp-eyed scout of the glowing kelp','Tracks hidden gems nobody else spotted','Hosts late-night marathon watch parties','Claps fiercely when the bass drops','Never leaves a teammate behind']},
-  {id:'squid',name:'Phantom Dart',bios:['Writes glowing reviews in void ink','Zooms backward in a flash of violet','Sketches fan art on cavern walls','Tracks lore theories across ten tabs','Master of dramatic smoke-screen exits']},
-  {id:'clam',name:'Glimmer Maw',bios:['Guards a hovering neon pearl inside','Opens up only for worthy challengers','Polishes its glowing core all day','Whispers spoiler-free hints to Davy','Snaps shut on weak filler episodes']},
-  {id:'urchin',name:'Thorn-Core',bios:['Spiky neon crystal outside, chill inside','Rocks the sharpest spines in the sea','Rolls into battle like a plasma orb','Collects indie albums and rare vinyl','Gives surprisingly careful high-fives']},
-  {id:'narwhal',name:'Lance Fin',bios:['Pierces the mist with a glowing crystal horn','Uses its lance as a conductor baton','Sparkles under every volumetric beam','Targets the exact next item on your list','Believes every saga deserves a sequel']},
-  {id:'angelfish',name:'Prism Fin',bios:['Slices through the spotlight on angular fins','Twirls through the coral laser beams',"Knows every director's filmography",'Matches its stripes to the arena lights','Never forgets a classic soundtrack']},
-  {id:'axolotl',name:'Frill-Spark',bios:['Crackles with neon frills during boss fights','Smirks through every single arena clash','Zero stress, maximum sea-arena voltage','Recruits rivals after every rematch','Cheering loudest when the boss arrives']},
+  {id:'clownfish',name:'Reef Dart',evolutions:['Coral Fish','Reef Dart','Plasma Dart','Solaris Fin'],bios:['Cuts sharp neon loops through the trench','Never skips the opening credits','Collects rare relics by release year','First to arrive at every reef premiere','Knows every trivia question by heart']},
+  {id:'pufferfish',name:'Spike Orb',evolutions:['Puffer','Spike Orb','Plasma Mine','Supernova Orb'],bios:['Puffs its plasma spines when hype peaks','Ricochets off coral like a sea-mine','Gasps dramatically at every plot twist','Hides secret bookmarks in its spikes','Looks spiky, still roots for Davy']},
+  {id:'octopus',name:'Inkling Shade',evolutions:['Octopus','Inkling Shade','Void Kraken','Astral Cephalon'],bios:['Juggles eight shadow lists at once','High-fives the whole arena in one go','Reads three chapters in pitch darkness','Keeps a different playlist per tentacle','Never drops a single collectible']},
+  {id:'jellyfish',name:'Neon Drift',evolutions:['Jelly','Neon Drift','Pulse Medusa','Nebula Sovereign'],bios:['Pulses with electric pink light in the fog','Glows brighter during boss battles','Hums synthwave beats under the waves','Drifts smoothly through huge backlogs','Always makes a glowing late entrance']},
+  {id:'crab',name:'Claw-Bit',evolutions:['Crab','Claw-Bit','Siege Carapace','Titan Crusher'],bios:['Clacks armored pincers to the battle beat','Strafes sideways straight to the finale','Guards the arena perimeter with honor','Rates everything five out of five claws','Throws a sharp victory pinch salute']},
+  {id:'starfish',name:'Nova Star',evolutions:['Starfish','Nova Star','Quasar Star','Celestial Pentarch'],bios:["Davy's edgy cosmic reef rival",'Spins like a shuriken across the seabed','Tracks every falling deep-sea comet','Practices heroic poses in the mist','Brings extra star power to every duel']},
+  {id:'whale',name:'Trench Levi',evolutions:['Whale','Trench Levi','Abyssal Dreadnought','Cosmic Leviathan'],bios:['Sings deep bass ballads heard for miles',"Loves three-hour director's cuts",'Makes a seismic entrance every round','Remembers every classic from 1974','Armored giant of the deep backlog']},
+  {id:'turtle',name:'Hex-Shell',evolutions:['Turtle','Hex-Shell','Rune Bastion','Citadel Titan'],bios:['Unstoppable rune-shell strategist','Steady pace, 100% completion rate','Deflects spoilers with hexagonal armor','Keeps vintage classics locked in its shell','Always finishes what it starts']},
+  {id:'seahorse',name:'Crest Rider',evolutions:['Seahorse','Crest Rider','Rift Lancer','Astral Hippokamp'],bios:['Dashes through timelines with a glowing crest','Gallops proudly through saga lore','Polite rival with a sharp battle bow','Curates only the finest soundtracks','Never breaks stride in a tough duel']},
+  {id:'shark',name:'Fin-Blade',evolutions:['Shark','Fin-Blade','Razor Megalodon','Apex Void-Jaws'],bios:['Looks fierce, secretly loves soundtracks','Grooves to every end-credits song','Ranks sequels in a waterproof log','Chomps through trilogies in one weekend','Grins wide whenever a boss shows up']},
+  {id:'stingray',name:'Volt Ray',evolutions:['Ray','Volt Ray','Storm Wing','Tempest Manta'],bios:['Skims the wet floor on electric wings','Glides effortlessly between genres','Crackles with cyan sparks when cheering','Leaves a trail of neon static sand','Smoothest drifter in the tide pool']},
+  {id:'snail',name:'Spiral Pod',evolutions:['Snail','Spiral Pod','Crystal Spire','Nebula Spire'],bios:['Carries a glowing crystal archive on its back','Savors every single bonus episode','Leaves a neon trail of lore notes','Takes the scenic route to 100%','Never loses its place in a chapter']},
+  {id:'shrimp',name:'Zap Skitter',evolutions:['Shrimp','Zap Skitter','Bolt Dasher','Thunder Scythe'],bios:['Zips across the reef with energy claws','Always first in line for plot twists','Small in size, huge in battle voltage','Finishes short arcs before breakfast','Sparks confetti out of nowhere']},
+  {id:'otter',name:'Reef Prowler',evolutions:['Otter','Reef Prowler','Kelp Stalker','Phantom Vanguard'],bios:['Sharp-eyed scout of the glowing kelp','Tracks hidden gems nobody else spotted','Hosts late-night marathon watch parties','Claps fiercely when the bass drops','Never leaves a teammate behind']},
+  {id:'squid',name:'Phantom Dart',evolutions:['Squid','Phantom Dart','Void Torpedo','Abyssal Architeuth'],bios:['Writes glowing reviews in void ink','Zooms backward in a flash of violet','Sketches fan art on cavern walls','Tracks lore theories across ten tabs','Master of dramatic smoke-screen exits']},
+  {id:'clam',name:'Glimmer Maw',evolutions:['Clam','Glimmer Maw','Pearl Citadel','Astral Oracle'],bios:['Guards a hovering neon pearl inside','Opens up only for worthy challengers','Polishes its glowing core all day','Whispers spoiler-free hints to Davy','Snaps shut on weak filler episodes']},
+  {id:'urchin',name:'Thorn-Core',evolutions:['Urchin','Thorn-Core','Crystal Pulsar','Star-Burst Core'],bios:['Spiky neon crystal outside, chill inside','Rocks the sharpest spines in the sea','Rolls into battle like a plasma orb','Collects indie albums and rare vinyl','Gives surprisingly careful high-fives']},
+  {id:'narwhal',name:'Lance Fin',evolutions:['Narwhal','Lance Fin','Prism Impale','Starlight Sovereign'],bios:['Pierces the mist with a glowing crystal horn','Uses its lance as a conductor baton','Sparkles under every volumetric beam','Targets the exact next item on your list','Believes every saga deserves a sequel']},
+  {id:'angelfish',name:'Prism Fin',evolutions:['Tang','Prism Fin','Laser Wing','Radiant Empress'],bios:['Slices through the spotlight on angular fins','Twirls through the coral laser beams',"Knows every director's filmography",'Matches its stripes to the arena lights','Never forgets a classic soundtrack']},
+  {id:'axolotl',name:'Frill-Spark',evolutions:['Axolotl','Frill-Spark','Surge Frill','Plasma Drake'],bios:['Crackles with neon frills during boss fights','Smirks through every single arena clash','Zero stress, maximum sea-arena voltage','Recruits rivals after every rematch','Cheering loudest when the boss arrives']},
   {id:'anglerfish',name:'Void Lure',bios:['Stalks unfinished backlogs with a hovering rune eye','Grins through the abyssal fog before every twist','Hunts down forgotten seasons at 2 AM','Draws challengers in with neon-cyan starlight','Never blinks during a boss marathon']},
   {id:'dumbo',name:'Hexa-Drift',bios:['Three-eyed shadow drifter phasing through the arena','Watches three timelines at once without breaking stride','Leaves magenta static trails across the seabed','Floats silently until the soundtrack drops','Reads spoiler-heavy wikis for fun']},
   {id:'vampiresquid',name:'Eclipse Wraith',bios:['Hooded void-phantom commanding eight shadow tendrils','Binge-watches dark sci-fi mysteries exclusively','Vanishes into ink portals whenever defeated','Gives dramatic monologues before every round','Collects cursed collector-edition box sets']},
@@ -321,7 +324,23 @@ const davyInfo = DAVY_FORMS[davyFormKey];
 const doneCount = Object.keys(savedProgress).filter(k => savedProgress[k]).length;
 const davyLevel = Math.max(1, Math.floor(Math.sqrt(doneCount * 10 / 25)) + 1);
 
-function creatureForCell(cell, weight = 14){
+function evoStage(level){ return Math.max(1, Math.min(4, Math.floor(Number(level) || 1))); }
+function evoNameFor(sp, stage){
+  if(!sp) return '';
+  if(Array.isArray(sp.evolutions) && sp.evolutions.length){
+    return sp.evolutions[Math.max(0, Math.min(sp.evolutions.length - 1, evoStage(stage) - 1))] || sp.name;
+  }
+  return sp.name;
+}
+function sheetForStage(stage){
+  const s = evoStage(stage);
+  return s === 1 ? 'lv1' : (s === 3 ? 'lv3' : (s === 4 ? 'lv4' : 'classic'));
+}
+function roundEvo(idx, total){
+  const nonBoss = Math.max(1, (Number(total) || 8) - 1);
+  return evoStage(Math.floor(Math.max(0, Math.min(0.999, idx / nonBoss)) * 4) + 1);
+}
+function creatureForCell(cell, weight = 14, evo = 2){
   const c = ((cell % TOTAL_CELLS) + TOTAL_CELLS) % TOTAL_CELLS;
   if(c >= 100){
     const exIdx = c - 100;
@@ -329,7 +348,7 @@ function creatureForCell(cell, weight = 14){
     const variant = Math.floor(Math.random() * 5);
     const prefix = VARIANT_TITLES[variant][(20 + exIdx) % 5];
     return {
-      cell: c, sheet: 'exotic', isBoss: true, col: exIdx % 4, row: Math.floor(exIdx / 4),
+      cell: c, sheet: 'exotic', isBoss: true, evo: null, evoName: sp.name, col: exIdx % 4, row: Math.floor(exIdx / 4),
       species: sp.id, variant,
       name: `${prefix} ${sp.name}`, bio: sp.bios[variant % sp.bios.length],
       stars: 3
@@ -338,11 +357,13 @@ function creatureForCell(cell, weight = 14){
   const variant = Math.floor(c / 20);
   const spIdx = (c + variant * 3) % 20;
   const sp = SPECIES[spIdx];
+  const st = evoStage(evo);
+  const eName = evoNameFor(sp, st);
   const prefix = VARIANT_TITLES[variant][spIdx % 5];
   return {
-    cell: c, sheet: 'classic', isBoss: false, col: c % 10, row: Math.floor(c / 10),
+    cell: c, sheet: sheetForStage(st), isBoss: false, evo: st, evoName: eName, col: c % 10, row: Math.floor(c / 10),
     species: sp.id, variant,
-    name: `${prefix} ${sp.name}`, bio: sp.bios[variant % sp.bios.length],
+    name: `${prefix} ${eName}`, bio: sp.bios[variant % sp.bios.length],
     stars: weight >= 20 ? 3 : (weight >= 14 ? 2 : 1)
   };
 }
@@ -379,6 +400,14 @@ function awardBattleTeam(stacks, outcome){
     if(!ch || !ch.species || seen.has(ch.species)) return;
     seen.add(ch.species);
     const prevCount = known[ch.species] || 0;
+    const nextCount = prevCount + 1;
+    const spObj = SPECIES.find(x => x.id === ch.species);
+    const isBossSp = !!ch.isBoss;
+    const evo = isBossSp ? null : evoStage(nextCount);
+    const prevEvo = (!isBossSp && prevCount > 0) ? evoStage(prevCount) : 0;
+    const evolved = !isBossSp && prevEvo > 0 && evo > prevEvo;
+    const dispName = isBossSp ? (spObj ? spObj.name : ch.name) : evoNameFor(spObj, evo);
+    const prevName = evolved ? evoNameFor(spObj, prevEvo) : '';
     const prevPending = pending[ch.species] || {};
     pending[ch.species] = {
       count: Math.max(0, Math.floor(Number(prevPending.count) || 0)) + 1,
@@ -386,8 +415,9 @@ function awardBattleTeam(stacks, outcome){
       lastWonAt: now,
       cell: ch.cell
     };
-    awards.push({ species: ch.species, name: ch.name, cell: ch.cell, col: ch.col, row: ch.row,
-      count: prevCount + 1, isNew: prevCount === 0 });
+    awards.push({ species: ch.species, name: dispName, cell: ch.cell, col: ch.col, row: ch.row,
+      sheet: isBossSp ? 'exotic' : sheetForStage(evo), evo, evolved, prevName,
+      count: nextCount, isNew: prevCount === 0 });
   });
   if(awards.length){
     try{ localStorage.setItem(BATTLE_TEAM_PENDING_KEY, JSON.stringify(pending)); }catch(e){}
@@ -399,8 +429,10 @@ function choiceSpriteHtml(ch){
   const div = isEx ? 3 : 9;
   const x = (ch.col * 100 / div).toFixed(4) + '%';
   const y = (ch.row * 100 / div).toFixed(4) + '%';
-  const src = isEx ? exoticCreaturesSrc : creaturesSrc;
-  return `<span class="choice-sprite${isEx ? ' exotic' : ''}" style="background-image:url('${src}');background-position:${x} ${y}" aria-hidden="true"></span>`;
+  const sheet = isEx ? 'exotic' : (ch.sheet || 'classic');
+  const src = sheetSrcMap[sheet] || creaturesSrc;
+  const cls = isEx ? ' exotic' : (sheet === 'lv1' ? ' lv1' : (sheet === 'lv3' ? ' lv3' : (sheet === 'lv4' ? ' lv4' : '')));
+  return `<span class="choice-sprite${cls}" style="background-image:url('${src}');background-position:${x} ${y}" aria-hidden="true"></span>`;
 }
 function battleTeamAwardHtml(awards){
   if(!awards || !awards.length) return '';
@@ -413,7 +445,7 @@ function battleTeamAwardHtml(awards){
       <div class="team-award-item">
         ${choiceSpriteHtml(a)}
         <strong>${esc(a.name)}</strong>
-        <span>${a.isNew ? 'Joined the Battle Team!' : 'Teammate leveled up!'} Level ${a.count} · won x${a.count}</span>
+        <span>${a.isNew ? 'Joined the Battle Team!' : (a.evolved ? `Evolved from ${esc(a.prevName)}!` : 'Teammate leveled up!')} Level ${a.count} · won x${a.count}</span>
       </div>`).join('')}</div></section>`;
 }
 function drawFallback(limit){
@@ -1128,32 +1160,42 @@ davySprite.position.set(-3.2, 2.05, -0.6);
 davySprite.scale.set(2.85, 2.85, 1);
 scene.add(davySprite);
 
-/* Sea creature sprite-sheet slicer (loads embedded WebP sprite sheet so
-   CanvasTexture never hits file:// CORS tainting) */
-let sheetImg = null;
+/* Sea creature sprite-sheet slicer (loads Lv1-Lv4 + Exotic WebP sprite sheets) */
+const creaturesSrc = (window.EMBEDDED_ART && window.EMBEDDED_ART.creatures) || 'assets/battle/battle-creatures-sprites.webp';
+const exoticCreaturesSrc = (window.EMBEDDED_ART && window.EMBEDDED_ART.exoticCreatures) || 'assets/battle/battle-creatures-exotic.webp';
+const sheetSrcMap = {
+  lv1: 'assets/battle/battle-creatures-lv1.webp',
+  classic: creaturesSrc,
+  lv3: 'assets/battle/battle-creatures-lv3.webp',
+  lv4: 'assets/battle/battle-creatures-lv4.webp',
+  exotic: exoticCreaturesSrc
+};
+const sheetImgs = {};
 const cellTexCache = new Map();
-let exoticSheetImg = null;
-function getCreatureTexture(cell){
+function getCreatureTexture(cell, sheet = 'classic'){
   const c = ((cell % TOTAL_CELLS) + TOTAL_CELLS) % TOTAL_CELLS;
-  if(cellTexCache.has(c)) return cellTexCache.get(c);
+  const sKey = c >= 100 ? 'exotic' : (sheetSrcMap[sheet] ? sheet : 'classic');
+  const cacheKey = `${sKey}:${c}`;
+  if(cellTexCache.has(cacheKey)) return cellTexCache.get(cacheKey);
   const cv = document.createElement('canvas'); cv.width = cv.height = 160;
   const ctx2 = cv.getContext('2d');
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex._drawCell = () => {
     ctx2.clearRect(0, 0, 160, 160);
+    const img = sheetImgs[sKey];
     if(c >= 100){
       const ex = c - 100;
-      if(exoticSheetImg && exoticSheetImg.complete && exoticSheetImg.naturalWidth){
-        const cw = exoticSheetImg.naturalWidth / 4, ch = exoticSheetImg.naturalHeight / 4;
-        ctx2.drawImage(exoticSheetImg, (ex % 4) * cw, Math.floor(ex / 4) * ch, cw, ch, 0, 0, 160, 160);
+      if(img && img.complete && img.naturalWidth){
+        const cw = img.naturalWidth / 4, ch = img.naturalHeight / 4;
+        ctx2.drawImage(img, (ex % 4) * cw, Math.floor(ex / 4) * ch, cw, ch, 0, 0, 160, 160);
       }else{
         ctx2.fillStyle = '#2f8cff';
         ctx2.beginPath(); ctx2.arc(80, 80, 58, 0, Math.PI * 2); ctx2.fill();
       }
-    }else if(sheetImg && sheetImg.complete && sheetImg.naturalWidth){
-      const cw = sheetImg.naturalWidth / 10, ch = sheetImg.naturalHeight / 10;
-      ctx2.drawImage(sheetImg, (c % 10) * cw, Math.floor(c / 10) * ch, cw, ch, 0, 0, 160, 160);
+    }else if(img && img.complete && img.naturalWidth){
+      const cw = img.naturalWidth / 10, ch = img.naturalHeight / 10;
+      ctx2.drawImage(img, (c % 10) * cw, Math.floor(c / 10) * ch, cw, ch, 0, 0, 160, 160);
     }else{
       ctx2.fillStyle = '#2f8cff';
       ctx2.beginPath(); ctx2.arc(80, 80, 58, 0, Math.PI * 2); ctx2.fill();
@@ -1161,18 +1203,16 @@ function getCreatureTexture(cell){
     tex.needsUpdate = true;
   };
   tex._drawCell();
-  cellTexCache.set(c, tex);
+  cellTexCache.set(cacheKey, tex);
   return tex;
 }
 
-const creaturesSrc = (window.EMBEDDED_ART && window.EMBEDDED_ART.creatures) || 'assets/battle/battle-creatures-sprites.webp';
-const exoticCreaturesSrc = (window.EMBEDDED_ART && window.EMBEDDED_ART.exoticCreatures) || 'assets/battle/battle-creatures-exotic.webp';
-sheetImg = new Image();
-sheetImg.onload = () => { cellTexCache.forEach(t => t._drawCell()); };
-sheetImg.src = creaturesSrc;
-exoticSheetImg = new Image();
-exoticSheetImg.onload = () => { cellTexCache.forEach(t => t._drawCell()); };
-exoticSheetImg.src = exoticCreaturesSrc;
+Object.keys(sheetSrcMap).forEach(k => {
+  const im = new Image();
+  im.onload = () => { cellTexCache.forEach(t => t._drawCell()); };
+  im.src = sheetSrcMap[k];
+  sheetImgs[k] = im;
+});
 
 /* Challenger 3D sprite */
 const foeMat = new THREE.SpriteMaterial({ map: getCreatureTexture(105), transparent: true, depthWrite: false, alphaTest: 0.05 });
@@ -1376,14 +1416,15 @@ function updateBattleHud(){
   if(!cur) return;
   const isBoss = !!cur.creature.isBoss;
   hudRound.textContent = isBoss ? `FINAL BOSS · Round ${state.idx + 1} / ${state.pool.length}` : `Round ${state.idx + 1} / ${state.pool.length}`;
-  document.getElementById('char-stars').textContent = (isBoss ? '⚠ BOSS ' : '') + starsStr(cur.creature.stars);
+  document.getElementById('char-stars').textContent = (isBoss ? '⚠ BOSS ' : (cur.creature.evo ? `Lv.${cur.creature.evo} ` : '')) + starsStr(cur.creature.stars);
   document.getElementById('char-name').textContent = cur.creature.name;
   document.getElementById('char-bio').textContent = cur.creature.bio;
   document.getElementById('item-title').textContent = cur.title;
   document.getElementById('item-meta').textContent = `${cur.catalog} · ${cur.dim}${cur.year ? ' · ' + cur.year : ''}${cur.wildcard ? ' · wildcard' : ''}`;
-  foeMat.map = getCreatureTexture(cur.creature.cell);
+  foeMat.map = getCreatureTexture(cur.creature.cell, cur.creature.sheet);
   foeMat.needsUpdate = true;
-  foeSprite.scale.set(isBoss ? 3.55 : 2.95, isBoss ? 3.55 : 2.95, 1);
+  const sc = isBoss ? 3.55 : (cur.creature.evo === 4 ? 3.3 : (cur.creature.evo === 3 ? 3.1 : 2.95));
+  foeSprite.scale.set(sc, sc, 1);
   if(isBoss && !state.clash){
     toastEl.textContent = `⚠ FINAL BOSS: ${cur.creature.name} emerged from the abyss!`;
   }
@@ -1423,10 +1464,10 @@ function renderSetupModal(){
 function startBattle(){
   const items = buildItemPool(state.timeFilter, 8);
   const cells = pickUniqueSpeciesCells(items.length + spectators.length, items.length > 0 ? items.length - 1 : -1);
-  state.pool = items.map((it, k) => ({ ...it, creature: creatureForCell(cells[k], it.weight) }));
+  state.pool = items.map((it, k) => ({ ...it, creature: creatureForCell(cells[k], it.weight, roundEvo(k, items.length)) }));
   spectators.forEach((sp, i) => {
-    const ch = creatureForCell(cells[items.length + i]);
-    sp.mat.map = getCreatureTexture(ch.cell);
+    const ch = creatureForCell(cells[items.length + i], 14, (i % 4) + 1);
+    sp.mat.map = getCreatureTexture(ch.cell, ch.sheet);
     sp.mat.needsUpdate = true;
   });
   state.idx = 0;
