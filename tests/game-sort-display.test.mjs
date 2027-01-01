@@ -656,8 +656,11 @@ assert(fizz.includes('data-slot="${i}"') &&
        fizz.includes('const slot = e.target.closest(".seq-slot");') &&
        fizz.includes('const id = l1.recipe.seq[Number(slot.dataset.slot)];'),
   'easy taps: recipe slots carry their index, pointer in Easy, click pours via pickIngredient');
-assert.equal(fizz.split('pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`))').length - 1, 3,
-  'hotkey, bottle and slot taps all route through pickIngredient with the flavor button as the anim target');
+assert.equal(fizz.split('pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`))').length - 1, 2,
+  'bottle and slot taps route through pickIngredient with the flavor button as the anim target');
+assert(fizz.includes('const ingBtn = document.querySelector(`#ingredients [data-ing="${id}"]`);') &&
+       fizz.includes('else pickIngredient(id, ingBtn);'),
+  'hotkey taps route through pickIngredient with the same flavor button (unless the space shows a boost offer - see the offer pins)');
 // Refined bottle lighting: pale key with a tightened shadow
 // camera, true back rims (pink + teal), a frontal plate fill, a
 // tamer environment, and sharper glass clearcoat.
@@ -790,11 +793,12 @@ assert(fizz.includes('const VOICE_LINE_CHANCE = 0.25') &&
          pv.indexOf('if (!exclusive && isVoiceSpeaking()) return false') < pv.indexOf('stopAllVoices(!exclusive)'),
     'no cutoffs: a non-story line never interrupts a playing clip; story (exclusive) still takes over');
   const em = fizz.slice(fizz.indexOf('function emote('), fizz.indexOf('function exchange('));
-  assert(em.includes('if (opts.ambient && !opts.paced && Math.random() >= BANTER_BUBBLE_CHANCE) return false') &&
+  assert(em.includes('if (opts.ambient && !opts.paced) {') &&
+         em.includes('if (Math.random() >= BANTER_BUBBLE_CHANCE) return false;') &&
          em.includes('tryVoice = voiceGapAllows() && Math.random() < VOICE_LINE_CHANCE') &&
          em.includes('if (spoke) lastVoiceAt = Date.now()') &&
          em.includes('if (text && !isVoiceSpeaking()) hideBubble(other)'),
-    'emote: ambient bubbles roll the bubble chance; ambient voice rolls chance + min gap; voiced lines stamp the gap clock');
+    'emote: ambient bubbles pass the global gate, then roll the bubble chance; ambient voice rolls chance + min gap; voiced lines stamp the gap clock');
   const ex = fizz.slice(fizz.indexOf('function exchange('), fizz.indexOf('function setDuelLine'));
   assert(ex.includes('if (Math.random() >= BANTER_BUBBLE_CHANCE) return false') &&
          ex.includes('pairVoice = voiceGapAllows() && Math.random() < VOICE_LINE_CHANCE') &&
@@ -1256,6 +1260,89 @@ assert(fizz.includes('l1.spectatorAt = now + SPECTATOR_GAP_MIN_MS + Math.random(
          fizz.includes('if (fizziteSide === "finn") return;') &&
          fizz.includes('if (fizziteSide === "cosmos") return;'),
     'spectators: swap cancels on exit and on hide/pause; hint and taunt taps pause while their slot is swapped');
+}
+
+// Global ambient talk gate (Jared: "they are still talking way
+// too often" - per-trigger chances were not enough because every
+// pour/brew/combo is an event). ONE shared cooldown caps ALL
+// ambient talk at one event per AMBIENT_TALK_GAP_MS across every
+// trigger; a closed gate drops the line, never queues it.
+// Essential beats carry no ambient flag and never consult it.
+assert(fizz.includes('const AMBIENT_TALK_GAP_MS = 40000') &&
+       fizz.includes('function ambientTalkAllows()') &&
+       fizz.includes('let lastAmbientTalkAt = 0'),
+  'ambient gate: one named constant, one shared clock');
+{
+  const em = fizz.slice(fizz.indexOf('function emote('), fizz.indexOf('function exchange('));
+  assert(em.includes('if (!ambientTalkAllows()) return false;') &&
+         em.includes('lastAmbientTalkAt = Date.now();'),
+    'emote: standalone ambient lines pass the gate (dropped while closed), then stamp it shut');
+  const ex = fizz.slice(fizz.indexOf('function exchange('), fizz.indexOf('function setDuelLine'));
+  assert(ex.includes('if (!ambientTalkAllows()) return false;') &&
+         ex.includes('lastAmbientTalkAt = Date.now();'),
+    'exchange: ambient pairs pass the gate once as a pair, before any other roll');
+  assert((fizz.match(/ambientTalkAllows\(\)/g) || []).length === 3,
+    'ambient gate: exactly three uses - the definition plus the emote and exchange checks; essential paths never consult it');
+  const fz = fizz.slice(fizz.indexOf('function fizzFrenzy()'), fizz.indexOf('function roundWon()'));
+  assert(fz.includes('{ lowPriority: true, ambient: true }'),
+    'ambient split: the Fizz Frenzy callout is ambient like the other combo exchanges (its effects still always land)');
+}
+
+// Empty-space boost offers (Jared): a shelf space whose flavor
+// is fully poured for the current recipe (the .used dim state)
+// temporarily offers a boost in that space - only while the
+// player can actually pay - and buying runs the exact useBoost
+// flow. The tray below is untouched; offers pin to spaces.
+assert(fizz.includes('.ingredient.boost-offer') &&
+       fizz.includes('.ingredient.boost-offer.vent') && fizz.includes('.ingredient.boost-offer.stun') &&
+       fizz.includes('.ingredient.boost-offer.surge') && fizz.includes('.ingredient.boost-offer.shield') &&
+       fizz.includes('.ingredient .offer-cost'),
+  'boost offers: offered spaces restyle per boost (tray colors) with a cost row, never flavor-styled');
+assert(fizz.includes('function shelfSpaceUsedUp(id)') &&
+       fizz.includes('seq.slice(0, l1.stepIdx).includes(id) && !seq.slice(l1.stepIdx).includes(id)'),
+  'boost offers: the empty state is the shelf used-up state (poured earlier, not needed again this recipe)');
+assert(fizz.includes('function boostOfferable(b)') &&
+       fizz.includes('l1.coins >= b.cost || progressCoinsKnown >= b.cost'),
+  'boost offers: affordability gate - an offer exists only when Fizz Coins cover it, or Progress Coins could via the toggle/confirm flow');
+assert(fizz.includes('function refreshShelfOffers()') &&
+       fizz.includes('function clearShelfOffer(btn)') &&
+       fizz.includes('const shelfOfferSaved = new WeakMap()') &&
+       fizz.includes('function shelfOfferFor(pos)') &&
+       fizz.includes('BOOSTS[(pos + k) % BOOSTS.length]'),
+  'boost offers: offers pin to spaces (position-rotated through the four boosts); clearing restores the exact flavor button from its snapshot');
+assert(fizz.includes('if (b.dataset.offerBoost) {') &&
+       fizz.includes('icon.classList.remove("ringed");'),
+  'boost offers: an offered space never wears a shelf completion ring');
+{
+  const rs = fizz.slice(fizz.indexOf('function renderShelf()'), fizz.indexOf('function updateSlots()'));
+  assert(rs.includes('if (b.dataset.offerBoost) useBoost(b.dataset.offerBoost, b);'),
+    'boost offers: tapping an offered space buys the shown boost through the exact useBoost flow');
+  assert(fizz.includes('if (ingBtn && ingBtn.dataset.offerBoost) useBoost(ingBtn.dataset.offerBoost, ingBtn);'),
+    'boost offers: a flavor hotkey on an offered space buys the shown boost too - it can never pour a hidden flavor');
+  const ra = fizz.slice(fizz.indexOf('function reportAccomplishment('), fizz.indexOf('function levelComplete('));
+  assert(ra.indexOf('sendFpWinMessage({') >= 0 && ra.indexOf('sendFpWinMessage({') < ra.indexOf('showProgressAward(amount)'),
+    'accomplishment payout: the payout message is sent before the decorative bronze pop, so decoration can never eat the send');
+}
+
+// Top-bar next song + energetic songs (Jared): the skip lives
+// in the top bar's music cluster too, sharing cycleSongPref with
+// the recipe-details skip; four new energy moods are appended
+// in their own family so seeded picks from the existing family
+// pools never move.
+assert(fizz.includes('id="songNextBtnTop"') &&
+       fizz.includes('getElementById("songNextBtnTop")') &&
+       (fizz.match(/cycleSongPref\(\); sfx\.pick\(\);/g) || []).length === 2 &&
+       fizz.includes('#songNextBtnTop{order:3}'),
+  'next song: top-bar skip beside the sound toggle, one shared action for both skip buttons, mobile order keeps home far right');
+{
+  const songs = fizz.slice(fizz.indexOf('const SODA_SONGS = ['), fizz.indexOf('];', fizz.indexOf('const SODA_SONGS = [')));
+  const ids = [...songs.matchAll(/id: "([^"]+)"/g)].map(m => m[1]);
+  assert(ids.length === 16, 'songs: sixteen moods now (was twelve)');
+  assert(ids.indexOf('meltdown-rush') === 11 && ids.slice(12).join(',') === 'turbo-fizz,sparkle-sprint,rocket-pop,bubble-dance',
+    'songs: the four energetic moods are appended at the end; existing order untouched');
+  assert((songs.match(/family: "energy"/g) || []).length === 4 &&
+         fizz.includes('if (MUSIC.intensity >= 0.5) return "energy";'),
+    'songs: energy is its own family (existing seeded pools unchanged); Auto asks for it at mid pressure');
 }
 
 console.log('game sort/display/coin-stream tests OK');
