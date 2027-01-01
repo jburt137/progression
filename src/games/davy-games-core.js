@@ -1,0 +1,721 @@
+'use strict';
+/* ---- Davy Drop: block matching that picks What's Next ----
+   Pool = next unchecked entry in each started sublist (in order, so
+   no spoilers) plus a few wildcards from unstarted enabled lists.
+   Weighted toward Davy's weakest stat; snoozed items are excluded
+   and Not-now items are down-weighted. Pure given opts, for tests. */
+var DAVY_DROP_TIME={
+  short:{label:'15 min',cats:['tv-streaming','albums','short-stories','comic-books']},
+  tonight:{label:'Tonight',cats:['movies','albums','books','plays']},
+  any:{label:'Any',cats:null}
+};
+function davyStatForCategory(cat){
+  for(var i=0;i<DAVY_STATS.length;i++)if(DAVY_STATS[i].cats.indexOf(cat)!==-1)return DAVY_STATS[i].id;
+  return '';
+}
+function davyDropPool(opts){
+  opts=opts||{};
+  var lists=opts.universes||[],prog=opts.progress||{},enabled=opts.enabled||null;
+  var hidden=opts.hiddenDimensions||{},snoozed=opts.snoozed||{},down=opts.downweighted||{};
+  var now=Number(opts.now)||Date.now(),limit=Math.max(1,Number(opts.limit)||12);
+  var rand=typeof opts.random==='function'?opts.random:Math.random;
+  var time=DAVY_DROP_TIME[opts.timeFilter]||DAVY_DROP_TIME.any;
+  var started=[],wild=[];
+  lists.forEach(function(u){
+    if(enabled&&enabled.indexOf(u.id)===-1)return;
+    (u.dimensions||[]).forEach(function(dim){
+      if(hidden[u.id+'/'+dim.id])return;
+      var entries=(dim.entries||[]).slice().sort(function(a,b){return (a.order||0)-(b.order||0)});
+      if(!entries.length)return;
+      var done=0,upcoming=[];
+      var depth=Math.max(1,Number(opts.depth)||1);
+      entries.forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k])done++;else if(upcoming.length<depth)upcoming.push({e:e,k:k});
+      });
+      if(!upcoming.length)return;
+      upcoming.forEach(function(next,depthIdx){
+        var cat=scoreCategory(dim,next.e);
+        if(time.cats&&time.cats.indexOf(cat)===-1)return;
+        if(Number(snoozed[next.k])>now)return;
+        var stat=davyStatForCategory(cat);
+        var weight=opts.battle?10+(done>0?2:0)-depthIdx-Math.min(6,(Number(down[next.k])||0)*2)
+          :10+(done>0?6:0)+(opts.weakestStat&&stat===opts.weakestStat?7:0)
+          +Math.round(done/entries.length*4)-Math.min(8,(Number(down[next.k])||0)*3)-depthIdx*2;
+        var cand={key:next.k,catalogId:u.id,catalog:u.name,dimId:next.e._dimId||dim.id,dim:dim.name,
+          title:next.e.title,year:next.e.year||'',category:cat,stat:stat,weight:Math.max(1,weight),
+          wildcard:done===0,reason:done>0?('Next in '+u.name+' - '+dim.name+' ('+done+' of '+entries.length+' done)')
+            :('Wildcard from '+u.name+' - '+dim.name)};
+        (done>0?started:wild).push(cand);
+      });
+    });
+  });
+  /* A few wildcards keep it surprising; started lists do the deciding. */
+  var pool=started.slice();
+  var wildTake=Math.min(wild.length,Math.max(1,Math.ceil(limit/(opts.battle?2:4))));
+  var wildCopy=wild.slice();
+  for(var w=0;w<wildTake&&wildCopy.length;w++){
+    pool.push(wildCopy.splice(Math.floor(rand()*wildCopy.length),1)[0]);
+  }
+  if(pool.length<limit){ /* small libraries: fill from remaining wildcards */
+    while(pool.length<limit&&wildCopy.length)pool.push(wildCopy.splice(Math.floor(rand()*wildCopy.length),1)[0]);
+  }
+  /* Weighted draw without replacement, at most 2 blocks per catalog. */
+  var out=[],perCatalog={};
+  while(out.length<limit&&pool.length){
+    var total=pool.reduce(function(a,c){return a+c.weight},0),roll=rand()*total,pick=0;
+    for(var i=0;i<pool.length;i++){roll-=pool[i].weight;if(roll<=0){pick=i;break}}
+    var cand2=pool.splice(pick,1)[0];
+    if((perCatalog[cand2.catalogId]||0)>=2&&pool.length)continue;
+    perCatalog[cand2.catalogId]=(perCatalog[cand2.catalogId]||0)+1;
+    out.push(cand2);
+  }
+  return out;
+}
+function davyDropFinalists(stacks){
+  stacks=stacks||{};
+  var yes=stacks.yes||[],maybe=stacks.maybe||[];
+  if(yes.length>=2)return yes.slice(-2); /* top two Yes blocks */
+  if(yes.length===1)return yes.slice();
+  if(maybe.length)return maybe.slice(-1);
+  return [];
+}
+/* ---- Davy Battle: underwater sea-creature duels for Next Choices ----
+   Uses assets/battle/battle-creatures-sprites.webp (10x10 grid = 100 sea creature
+   sprites cycling across 20 species) for both challengers and cheering
+   underwater spectators. Yes = Davy wins & adds to Next Choices;
+   Maybe = tie clash; No = challenger hits Davy & downweights item. */
+var DAVY_BATTLE_SPECIES=[
+  {id:'clownfish',name:'Coral Fish',bio:'Swims in neat little loops',bios:[
+    'Swims in neat little loops',
+    'Never skips the opening credits',
+    'Collects shiny seashells by release year',
+    'Brings popcorn to every reef premiere',
+    'Knows every trivia question by heart']},
+  {id:'pufferfish',name:'Puffer',bio:'Puffs up when excited for snacks',bios:[
+    'Puffs up when excited for snacks',
+    'Bounces off coral like a beach ball',
+    'Gasps dramatically at every plot twist',
+    'Hides tiny bookmarks in its spikes',
+    'Swears it is just big-boned']},
+  {id:'octopus',name:'Octopus',bio:'Juggles eight lists at once',bios:[
+    'Juggles eight lists at once',
+    'High-fives the whole arena in one go',
+    'Reads three chapters while making tea',
+    'Keeps a different playlist per tentacle',
+    'Never drops a single collectible']},
+  {id:'jellyfish',name:'Jelly',bio:'Floats wherever the vibe goes',bios:[
+    'Floats wherever the vibe goes',
+    'Glows brighter during boss battles',
+    'Hums lo-fi beats under the waves',
+    'Drifts smoothly through huge backlogs',
+    'Always fashionably late to the party']},
+  {id:'crab',name:'Crab',bio:'Clicks its claws to the beat',bios:[
+    'Clicks its claws to the beat',
+    'Walks sideways straight to the finale',
+    'Guards the snack table with honor',
+    'Rates everything five out of five claws',
+    'Does a tiny victory pinch dance']},
+  {id:'starfish',name:'Starfish',bio:'Davy\'s distant reef cousin',bios:[
+    'Davy\'s distant reef cousin',
+    'Cartwheels across the sandy seabed',
+    'Wishes on every falling sea bubble',
+    'Practices heroic poses in the mirror',
+    'Brings extra gold stars for everyone']},
+  {id:'whale',name:'Whale',bio:'Sings ballads you can hear for miles',bios:[
+    'Sings ballads you can hear for miles',
+    'Loves three-hour director\'s cuts',
+    'Makes a splashy entrance every round',
+    'Remembers every lyric from 1974',
+    'Gentle giant of the deep backlog']},
+  {id:'turtle',name:'Turtle',bio:'Never rushes a good story',bios:[
+    'Never rushes a good story',
+    'Steady pace, 100% completion rate',
+    'Naps inside a cozy kelp blanket',
+    'Keeps vintage classics in its shell',
+    'Always finishes what it starts']},
+  {id:'seahorse',name:'Seahorse',bio:'Keeps impeccable posture',bios:[
+    'Keeps impeccable posture',
+    'Gallops proudly through saga timelines',
+    'Wears an invisible tiny monocle',
+    'Polite rival with a dramatic bow',
+    'Curates only the finest soundtracks']},
+  {id:'shark',name:'Shark',bio:'Looks fierce, actually loves naps',bios:[
+    'Looks fierce, actually loves naps',
+    'Grooves to every end-credits song',
+    'Ranks sequels in a waterproof notebook',
+    'Chomps through trilogies in one weekend',
+    'Secretly cries at happy endings']},
+  {id:'stingray',name:'Ray',bio:'Skims the seabed like a pancake',bios:[
+    'Skims the seabed like a pancake',
+    'Glides effortlessly between genres',
+    'Flaps its wings to cheer on Davy',
+    'Leaves a trail of sparkly sand',
+    'Smoothest dancer in the tide pool']},
+  {id:'snail',name:'Snail',bio:'Carries a cozy library on its back',bios:[
+    'Carries a cozy library on its back',
+    'Savors every single bonus episode',
+    'Leaves a glittery trail of notes',
+    'Takes the scenic route to 100%',
+    'Never loses its place in a chapter']},
+  {id:'shrimp',name:'Shrimp',bio:'Always first in line for plot twists',bios:[
+    'Always first in line for plot twists',
+    'Zips across the reef at turbo speed',
+    'Small in size, huge in enthusiasm',
+    'Finishes short stories before breakfast',
+    'Throws confetti out of nowhere']},
+  {id:'otter',name:'Otter',bio:'Holds hands so nobody drifts away',bios:[
+    'Holds hands so nobody drifts away',
+    'Balances a favorite pebble on its nose',
+    'Hosts cozy weekend watch parties',
+    'Claps enthusiastically after every song',
+    'Brings warm cocoa to the sea arena']},
+  {id:'squid',name:'Squid',bio:'Writes glowing reviews in sea ink',bios:[
+    'Writes glowing reviews in sea ink',
+    'Zooms backward when surprised',
+    'Sketches fan art on cave walls',
+    'Tracks lore theories across ten tabs',
+    'Master of dramatic smoke-screen exits']},
+  {id:'clam',name:'Clam',bio:'Hides a shiny surprise inside',bios:[
+    'Hides a shiny surprise inside',
+    'Opens up once you get to know it',
+    'Polishes its favorite pearl all day',
+    'Whispers spoiler-free hints to Davy',
+    'Snaps shut when it hears a bad pun']},
+  {id:'urchin',name:'Urchin',bio:'Prickly outside, marshmallow inside',bios:[
+    'Prickly outside, marshmallow inside',
+    'Rocks the spikiest hairdo in the sea',
+    'Rolls into battle like a bowling ball',
+    'Collects indie albums and rare vinyl',
+    'Gives surprisingly gentle high-fives']},
+  {id:'narwhal',name:'Narwhal',bio:'The unicorn of the deep blue',bios:[
+    'The unicorn of the deep blue',
+    'Uses its horn as a tiny conductor baton',
+    'Sparkles under every volumetric beam',
+    'Spears the exact next item on your list',
+    'Believes every saga deserves a sequel']},
+  {id:'angelfish',name:'Tang',bio:'Always dressed for the premiere',bios:[
+    'Always dressed for the premiere',
+    'Twirls through the coral spotlight',
+    'Knows every actor\'s filmography',
+    'Matches its stripes to the arena lights',
+    'Never forgets a classic soundtrack']},
+  {id:'axolotl',name:'Axolotl',bio:'Smiles through every single boss fight',bios:[
+    'Smiles through every single boss fight',
+    'Wiggles its frills when a song slaps',
+    'Zero stress, maximum sea-arena vibes',
+    'Befriends every rival after the match',
+    'Cheering loudest even when losing']}
+];
+var DAVY_BATTLE_TITLES=[
+  ['Sunny','Captain','Breezy','Tidal','Lucky'],
+  ['Neon','Fizzy','Turbo','Coral','Zesty'],
+  ['Professor','Velvet','Mystic','Starlight','Bubble'],
+  ['Disco','Pocket','Biscuit','Gilded','Jazzy'],
+  ['Admiral','Cosmic','Noodle','Royal','Pixel']
+];
+function davyBattleCellFor(speciesIdx,variant){
+  var s=((speciesIdx%20)+20)%20,v=((variant%5)+5)%5;
+  return v*20+(((s-v*3)%20+20)%20);
+}
+function davyBattlePickCells(count,rand){
+  var r=typeof rand==='function'?rand:Math.random;
+  var sp=[];for(var i=0;i<20;i++)sp.push(i);
+  for(var i2=sp.length-1;i2>0;i2--){
+    var j=Math.floor(r()*(i2+1)),tmp=sp[i2];sp[i2]=sp[j];sp[j]=tmp;
+  }
+  var out=[];
+  for(var k=0;k<count;k++){
+    out.push(davyBattleCellFor(sp[k%20],Math.floor(r()*5)));
+  }
+  return out;
+}
+function davyBattleCharacter(item,cellIdx,rand){
+  var r=typeof rand==='function'?rand:Math.random;
+  var cell=typeof cellIdx==='number'&&cellIdx>=0?Math.floor(cellIdx)%100:Math.floor(r()*100);
+  var variant=Math.floor(cell/20);
+  var speciesIdx=(cell+variant*3)%20;
+  var base=DAVY_BATTLE_SPECIES[speciesIdx];
+  var prefix=DAVY_BATTLE_TITLES[variant][speciesIdx%5];
+  var bio=(base.bios&&base.bios[variant%base.bios.length])||base.bio;
+  var w=item&&Number(item.weight)||10;
+  var stars=w>=20?3:(w>=14?2:1);
+  return {id:base.id+'-'+cell,species:base.id,variant:variant,
+    name:prefix+' '+base.name,bio:bio,stars:stars,
+    cell:cell,col:cell%10,row:Math.floor(cell/10)};
+}
+function davyBattleOutcome(stacks){
+  stacks=stacks||{};
+  var yes=stacks.yes||[],maybe=stacks.maybe||[],no=stacks.no||[];
+  if(yes.length>0)return {result:'win',title:'Davy Wins!',
+    subtitle:'Davy won over '+yes.length+' sea challenger'+(yes.length===1?'':'s')+' - pick your next thing to work on!',
+    choices:yes.slice()};
+  if(maybe.length>0)return {result:'tie',title:'It\'s a Tie!',
+    subtitle:'No clear winner - Davy and '+maybe.length+' sea challenger'+(maybe.length===1?'':'s')+' clashed to a friendly draw.',
+    choices:maybe.slice()};
+  return {result:'defeat',title:'Davy is Defeated!',
+    subtitle:'All '+no.length+' sea challenger'+(no.length===1?'':'s')+' pushed Davy back! Fair enough - try a rematch for fresh picks.',
+    choices:[]};
+}
+/* Draw one battle's challengers: shuffle the wider candidate pool,
+   prefer items that were not in the previous battle, and only reuse
+   previous items when the pool is too small to fill the roster. */
+var DAVY_BATTLE_RECENT_KEY='progression-davy-battle-recent-v1';
+var DAVY_BATTLE_RECENT_MAX=100;
+function davyBattleRecentKeys(){
+  try{var v=JSON.parse(localStorage.getItem(DAVY_BATTLE_RECENT_KEY)||'[]');
+    return Array.isArray(v)?v.filter(function(k){return typeof k==='string'}).slice(-DAVY_BATTLE_RECENT_MAX):[]}
+  catch(e){return[]}
+}
+function davyBattleRememberKeys(keys){
+  var merged=davyBattleRecentKeys().concat(keys||[]);
+  var seen={},out=[];
+  for(var i=merged.length-1;i>=0;i--){if(!seen[merged[i]]){seen[merged[i]]=1;out.unshift(merged[i])}}
+  out=out.slice(-DAVY_BATTLE_RECENT_MAX);
+  try{localStorage.setItem(DAVY_BATTLE_RECENT_KEY,JSON.stringify(out))}catch(e){}
+  return out;
+}
+var lastDavyBattleKeys=[];
+/* Battle selection: near-uniform across ALL unchecked items in enabled
+   catalogs (not just the next few per dimension, which made the same
+   small slice cycle). Stratified by catalog: catalogs are shuffled and
+   dealt round-robin, one random item per catalog per round, so a huge
+   catalog cannot dominate and one battle spans many lists. The last
+   ~100 battle items (persisted, shared with 3D) are excluded first;
+   repeats only fill in, oldest-seen first, when fresh items run out.
+   No started/weakest/depth weighting. Davy Drop keeps its own pool. */
+function davyBattlePool(opts){
+  opts=opts||{};
+  var lists=opts.universes||[],prog=opts.progress||{},enabled=opts.enabled||null;
+  var hidden=opts.hiddenDimensions||{},snoozed=opts.snoozed||{};
+  var now=Number(opts.now)||Date.now(),limit=Math.max(1,Number(opts.limit)||8);
+  var rand=typeof opts.random==='function'?opts.random:Math.random;
+  var time=DAVY_DROP_TIME[opts.timeFilter]||DAVY_DROP_TIME.any;
+  var recentRank={};(opts.recent||[]).forEach(function(k,i){recentRank[k]=i+1});
+  var byCatalog={},catalogOrder=[],seenKey={};
+  lists.forEach(function(u){
+    if(enabled&&enabled.indexOf(u.id)===-1)return;
+    (u.dimensions||[]).forEach(function(dim){
+      if(hidden[u.id+'/'+dim.id])return;
+      var entries=(dim.entries||[]).slice().sort(function(a,b){return (a.order||0)-(b.order||0)});
+      var done=0,nextKey=null;
+      entries.forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k])done++;else if(!nextKey)nextKey=k;
+      });
+      entries.forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k]||seenKey[k])return;
+        var cat=scoreCategory(dim,e);
+        if(time.cats&&time.cats.indexOf(cat)===-1)return;
+        if(Number(snoozed[k])>now)return;
+        seenKey[k]=1;
+        if(!byCatalog[u.id]){byCatalog[u.id]=[];catalogOrder.push(u.id)}
+        byCatalog[u.id].push({key:k,catalogId:u.id,catalog:u.name,dimId:e._dimId||dim.id,dim:dim.name,
+          title:e.title,year:e.year||'',category:cat,stat:davyStatForCategory(cat),
+          weight:k===nextKey?14:10,wildcard:done===0,
+          reason:(k===nextKey?'Next in ':'From ')+u.name+' - '+dim.name});
+      });
+    });
+  });
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(rand()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  var freshByCat={},repeats=[];
+  catalogOrder.forEach(function(id){
+    freshByCat[id]=shuffle(byCatalog[id].filter(function(c){return !recentRank[c.key]}));
+    byCatalog[id].forEach(function(c){if(recentRank[c.key])repeats.push(c)});
+  });
+  repeats.sort(function(a,b){return recentRank[a.key]-recentRank[b.key]});
+  var out=[],round=0;
+  while(out.length<limit){
+    var cats=shuffle(catalogOrder.filter(function(id){return freshByCat[id].length>round}));
+    if(!cats.length)break;
+    for(var i=0;i<cats.length&&out.length<limit;i++)out.push(freshByCat[cats[i]][round]);
+    round++;
+  }
+  for(var r=0;out.length<limit&&r<repeats.length;r++)out.push(repeats[r]);
+  return shuffle(out);
+}
+function davyBattleDraw(candidates,limit,prevKeys,rand){
+  var r=typeof rand==='function'?rand:Math.random;
+  var prev={};(prevKeys||[]).forEach(function(k,i){prev[k]=i+1});
+  var shuffled=(candidates||[]).slice();
+  for(var i=shuffled.length-1;i>0;i--){
+    var j=Math.floor(r()*(i+1)),tmp=shuffled[i];shuffled[i]=shuffled[j];shuffled[j]=tmp;
+  }
+  var fresh=shuffled.filter(function(c){return !prev[c.key]});
+  /* Repeats only when fresh run out, oldest-seen first. */
+  var repeats=shuffled.filter(function(c){return prev[c.key]})
+    .sort(function(a,b){return prev[a.key]-prev[b.key]});
+  return fresh.concat(repeats).slice(0,Math.max(1,Number(limit)||8));
+}
+
+/* ---- Glyph Drop 2: falling glyph blocks, Tetris-style sorting ----
+   18 unchecked items fall one at a time into six decision columns:
+   Yes, Near future, Maybe, Snooze a week, Distant future, Not now.
+   Landing sorts the item; matching the color+shape glyph on top of
+   that column stack clears both blocks and builds a combo. A column
+   stacked 6 high ends the round. Pure logic for tests. */
+var GLYPH_DROP2_COLS=['yes','near','maybe','snoozeweek','distant','notnow'];
+var GLYPH_DROP2_LABELS={yes:'Yes',near:'Near future',maybe:'Maybe',
+  snoozeweek:'Snooze a week',distant:'Distant future',notnow:'Not now'};
+var GLYPH_DROP2_SHORT={yes:'Yes',near:'Near',maybe:'Maybe',
+  snoozeweek:'Snooze 7d',distant:'Distant',notnow:'Not now'};
+var GLYPH_DROP2_ROWS=9,GLYPH_DROP2_MAX_STACK=6,GLYPH_DROP2_ROUND=18;
+var GLYPH_DROP2_SPEEDS={slow:{label:'Slow',base:1050,step:120,floor:500},medium:{label:'Medium',base:700,step:140,floor:260},fast:{label:'Fast',base:450,step:80,floor:200}};
+function glyphDrop2Pool(opts){
+  opts=opts||{};opts.limit=opts.limit||GLYPH_DROP2_ROUND;
+  return davyBattlePool(opts);
+}
+function glyphDrop2Glyph(stacks,rand,history){
+  var r=typeof rand==='function'?rand:Math.random;
+  var hist=Array.isArray(history)?history:[];
+  var prev=hist[hist.length-1],prev2=hist[hist.length-2];
+  var toneCounts=[0,0,0,0,0,0,0];
+  hist.forEach(function(g){if(g&&toneCounts[g.color]!=null)toneCounts[g.color]++});
+  /* No tone may take over a round: at most 7 of 18 blocks (~39%). */
+  var toneCap=Math.ceil(GLYPH_DROP2_ROUND*0.4)-1;
+  function allowed(g,allowPrevRepeat){
+    if(!g||toneCounts[g.color]>=toneCap)return false;
+    if(prev&&g.color===prev.color&&g.shape===prev.shape){
+      /* A copied stack top may repeat the previous block once so the
+         player can match it, but never a third identical block. */
+      if(!allowPrevRepeat)return false;
+      if(prev2&&prev2.color===g.color&&prev2.shape===g.shape)return false;
+    }
+    return true;
+  }
+  var seen={},tops=[];
+  GLYPH_DROP2_COLS.forEach(function(c){
+    var a=(stacks&&stacks[c])||[],t=a[a.length-1];
+    if(!t||typeof t._ddColor!=='number')return;
+    var g={color:t._ddColor,shape:t._ddShape},k=g.color+'/'+g.shape;
+    /* Dedupe tops: identical stacks must not multiply the copy odds,
+       which is how one glyph used to chain across every column. */
+    if(!seen[k]&&allowed(g,true)){seen[k]=1;tops.push(g)}
+  });
+  /* Bias: about a quarter of the time copy a stack top so a match is
+     possible if the player lands there; the rest is a fresh glyph. */
+  if(tops.length&&r()<0.28)
+    return tops[Math.min(tops.length-1,Math.floor(r()*tops.length))];
+  /* Fresh glyphs favor the least-used tones and shapes so a round
+     spreads across the palette instead of clustering by chance. */
+  var minTone=Math.min.apply(null,toneCounts);
+  var tones=[];
+  for(var color=0;color<7;color++)
+    if(toneCounts[color]<=minTone+1&&toneCounts[color]<toneCap)tones.push(color);
+  var pickTone=tones[Math.min(tones.length-1,Math.floor(r()*tones.length))];
+  var shapeCounts=[0,0,0,0];
+  hist.forEach(function(g){if(g&&shapeCounts[g.shape]!=null)shapeCounts[g.shape]++});
+  var shapes=[0,1,2,3].filter(function(shape){
+    return allowed({color:pickTone,shape:shape},false);
+  }).sort(function(a,b){return shapeCounts[a]-shapeCounts[b]});
+  var minShape=shapeCounts[shapes[0]];
+  shapes=shapes.filter(function(shape){return shapeCounts[shape]<=minShape+1});
+  var pickShape=shapes[Math.min(shapes.length-1,Math.floor(r()*shapes.length))];
+  return {color:pickTone,shape:pickShape};
+}
+function glyphDrop2MoveCol(col,dir){
+  return Math.max(0,Math.min(GLYPH_DROP2_COLS.length-1,(Number(col)||0)+(dir<0?-1:1)));
+}
+function glyphDrop2SpeedName(speed,reduced){
+  if(speed&&GLYPH_DROP2_SPEEDS[speed])return speed;
+  return reduced?'slow':'medium';
+}
+function glyphDrop2FallMs(idx,reduced,speed){
+  var cfg=GLYPH_DROP2_SPEEDS[glyphDrop2SpeedName(speed,reduced)];
+  var level=Math.floor(Math.max(0,Number(idx)||0)/6);
+  return Math.max(cfg.floor,cfg.base-level*cfg.step);
+}
+function glyphDrop2ApplyChoice(prefsObj,c,choice,now){
+  if(!prefsObj||!c)return prefsObj;
+  var t=Number(now)||Date.now(),day=24*60*60*1000;
+  function snooze(days,down){
+    prefsObj.nextSnoozed=prefsObj.nextSnoozed||{};
+    prefsObj.nextSnoozed[c.key]=t+days*day;
+    if(down){prefsObj.nextDownweighted=prefsObj.nextDownweighted||{};
+      prefsObj.nextDownweighted[c.key]=(Number(prefsObj.nextDownweighted[c.key])||0)+down;}
+  }
+  function dropNear(){
+    if(Array.isArray(prefsObj.nextNearFuture))
+      prefsObj.nextNearFuture=prefsObj.nextNearFuture.filter(function(x){return x&&x.key!==c.key});
+  }
+  function dropPin(){if(prefsObj.nextUp&&prefsObj.nextUp.key===c.key)delete prefsObj.nextUp;}
+  if(choice==='yes'){
+    prefsObj.nextUp={key:c.key,title:c.title,catalogId:c.catalogId,catalog:c.catalog,dim:c.dim};
+    if(prefsObj.nextSnoozed)delete prefsObj.nextSnoozed[c.key];
+    dropNear();
+  }else if(choice==='near'){
+    dropNear();
+    prefsObj.nextNearFuture=Array.isArray(prefsObj.nextNearFuture)?prefsObj.nextNearFuture:[];
+    prefsObj.nextNearFuture.push({key:c.key,title:c.title,catalogId:c.catalogId,catalog:c.catalog,dim:c.dim});
+    if(prefsObj.nextNearFuture.length>12)prefsObj.nextNearFuture=prefsObj.nextNearFuture.slice(-12);
+    snooze(3,0);dropPin();
+  }else if(choice==='maybe'){
+    snooze(1,1);dropNear();
+  }else if(choice==='snoozeweek'){
+    snooze(7,1);dropNear();dropPin();
+  }else if(choice==='distant'){
+    snooze(30,2);dropNear();dropPin();
+  }else if(choice==='notnow'){
+    snooze(14,2);dropNear();dropPin();
+  }
+  return prefsObj;
+}
+function glyphDrop2Land(st,choice){
+  if(!st||GLYPH_DROP2_COLS.indexOf(choice)===-1)return null;
+  var c=st.pool[st.idx];if(!c)return null;
+  var stack=st.stacks[choice],top=stack[stack.length-1];
+  var matched=!!(top&&top._ddColor===c._ddColor&&top._ddShape===c._ddShape);
+  st.sorted[choice].push(c);
+  var points;
+  if(matched){
+    stack.pop();st.combo++;st.matches++;
+    points=100*st.combo;
+  }else{
+    st.combo=0;stack.push(c);points=10;
+  }
+  st.bestCombo=Math.max(st.bestCombo,st.combo);
+  st.score+=points;st.idx++;
+  var columnFull=stack.length>=GLYPH_DROP2_MAX_STACK;
+  var done=columnFull||st.idx>=st.pool.length;
+  return {item:c,choice:choice,matched:matched,points:points,combo:st.combo,
+    columnFull:columnFull,done:done};
+}
+function glyphDrop2EmptyCols(){
+  var o={};GLYPH_DROP2_COLS.forEach(function(c){o[c]=[]});return o;
+}
+function glyphDrop2Winner(sorted){
+  sorted=sorted||{};
+  var yes=sorted.yes||[],near=sorted.near||[],maybe=sorted.maybe||[];
+  return yes[yes.length-1]||near[near.length-1]||maybe[maybe.length-1]||null;
+}
+/* ---- Davy game gating: a game only shows once the player has
+   enough playable items for a full round (Jared: don't show a game
+   until they have enough items to play it). Playable = unchecked,
+   in an enabled list, in a shown sublist, not snoozed. Thresholds
+   are the full round sizes. Battle Team shows once a teammate is
+   collected or battles are unlocked. Pure, for tests. */
+var DAVY_GAME_MIN_ITEMS={drop:12,glyph:18,battle:8,battle3d:8};
+function davyPlayableItemCount(opts){
+  opts=opts||{};
+  var lists=opts.universes||[],prog=opts.progress||{},enabled=opts.enabled||null;
+  var hidden=opts.hiddenDimensions||{},snoozed=opts.snoozed||{};
+  var now=Number(opts.now)||Date.now(),seen={},count=0;
+  lists.forEach(function(u){
+    if(enabled&&enabled.indexOf(u.id)===-1)return;
+    (u.dimensions||[]).forEach(function(dim){
+      if(hidden[u.id+'/'+dim.id])return;
+      (dim.entries||[]).forEach(function(e){
+        var k=u.id+'/'+(e._dimId||dim.id)+'/'+e.id;
+        if(prog[k]||seen[k])return;
+        if(Number(snoozed[k])>now)return;
+        seen[k]=1;count++;
+      });
+    });
+  });
+  return count;
+}
+function davyGamesUnlocked(count,battleTeamCount){
+  var n=Math.max(0,Number(count)||0);
+  var battle=n>=DAVY_GAME_MIN_ITEMS.battle;
+  return {count:n,
+    drop:n>=DAVY_GAME_MIN_ITEMS.drop,
+    glyph:n>=DAVY_GAME_MIN_ITEMS.glyph,
+    battle:battle,
+    battle3d:n>=DAVY_GAME_MIN_ITEMS.battle3d,
+    battleTeam:(Number(battleTeamCount)||0)>0||battle};
+}
+/* ---- Battle Team: win a battle, recruit the defeated creatures ----
+   Collection lives in prefs.battleTeam (private-synced, per account):
+   {speciesId:{count,firstWonAt,lastWonAt,cell}}. Each distinct species
+   defeated in a winning battle is recruited once; winning it again
+   levels that teammate up (count = level). Davy Battle 3D is a separate
+   page, so it writes increments to a pending localStorage key and the
+   main app absorbs them into prefs on next render. */
+var DAVY_BATTLE_TEAM_PENDING_KEY='progression-davy-battle-team-pending-v1';
+function normalizeBattleTeam(raw){
+  var out={};
+  if(!raw||typeof raw!=='object')return out;
+  DAVY_BATTLE_SPECIES.forEach(function(sp){
+    var e=raw[sp.id];if(!e||typeof e!=='object')return;
+    var count=Math.max(0,Math.floor(Number(e.count)||0));
+    if(!count)return;
+    out[sp.id]={count:count,
+      firstWonAt:typeof e.firstWonAt==='string'?e.firstWonAt:'',
+      lastWonAt:typeof e.lastWonAt==='string'?e.lastWonAt:'',
+      cell:Math.max(0,Math.min(99,Math.floor(Number(e.cell)||0)))};
+  });
+  return out;
+}
+function mergeBattleTeam(a,b){
+  /* Sync merge: union of species, max count, earliest first win,
+     latest last win. Never loses a teammate to a stale device. */
+  var left=normalizeBattleTeam(a),right=normalizeBattleTeam(b),out={};
+  DAVY_BATTLE_SPECIES.forEach(function(sp){
+    var x=left[sp.id],y=right[sp.id];
+    if(!x&&!y)return;
+    if(!x){out[sp.id]=y;return}
+    if(!y){out[sp.id]=x;return}
+    var first=[x.firstWonAt,y.firstWonAt].filter(Boolean).sort()[0]||'';
+    var last=[x.lastWonAt,y.lastWonAt].filter(Boolean).sort().slice(-1)[0]||'';
+    out[sp.id]={count:Math.max(x.count,y.count),firstWonAt:first,lastWonAt:last,
+      cell:(y.lastWonAt>x.lastWonAt?y:x).cell};
+  });
+  return out;
+}
+function battleTeamCollectedCount(team){return Object.keys(normalizeBattleTeam(team)).length}
+function battleTeamSpeciesCell(speciesIdx){
+  for(var cell=0;cell<100;cell++){
+    if((cell+Math.floor(cell/20)*3)%20===speciesIdx)return cell;
+  }
+  return 0;
+}
+function davyBattleTeamAwards(team,outcome,stacks,nowIso){
+  /* Only a win recruits, and only the Yes (defeated) challengers.
+     Tie/defeat recruit nobody. Returns {team,awards} without mutating
+     the input team. */
+  var next=normalizeBattleTeam(team),awards=[];
+  if(!outcome||outcome.result!=='win')return {team:next,awards:awards};
+  var now=nowIso||new Date().toISOString(),seen={};
+  ((stacks&&stacks.yes)||[]).forEach(function(c){
+    var ch=c&&c.character;if(!ch||!ch.species||seen[ch.species])return;
+    var sp=DAVY_BATTLE_SPECIES.filter(function(x){return x.id===ch.species})[0];
+    if(!sp)return;
+    seen[ch.species]=1;
+    var prev=next[sp.id];
+    var entry={count:(prev?prev.count:0)+1,
+      firstWonAt:(prev&&prev.firstWonAt)||now,lastWonAt:now,
+      cell:typeof ch.cell==='number'?ch.cell:(prev?prev.cell:battleTeamSpeciesCell(DAVY_BATTLE_SPECIES.indexOf(sp)))};
+    next[sp.id]=entry;
+    awards.push({species:sp.id,name:sp.name,cell:entry.cell,count:entry.count,isNew:!prev});
+  });
+  return {team:next,awards:awards};
+}
+function absorbPendingBattleTeam(){
+  /* 3D page pending increments -> prefs.battleTeam (additive, then the
+     pending key is cleared so a reload cannot double-count). */
+  if(typeof prefs==='undefined'||!prefs)return false;
+  var pending=null;
+  try{
+    if(typeof localStorage==='undefined'||!localStorage.getItem)return false;
+    pending=JSON.parse(localStorage.getItem(DAVY_BATTLE_TEAM_PENDING_KEY)||'null');
+  }catch(e){return false}
+  if(!pending||typeof pending!=='object'||!Object.keys(pending).length)return false;
+  var team=normalizeBattleTeam(prefs.battleTeam),changed=false;
+  DAVY_BATTLE_SPECIES.forEach(function(sp){
+    var e=pending[sp.id];if(!e||typeof e!=='object')return;
+    var add=Math.max(0,Math.floor(Number(e.count)||0));if(!add)return;
+    var prev=team[sp.id];
+    team[sp.id]={count:(prev?prev.count:0)+add,
+      firstWonAt:[prev&&prev.firstWonAt,e.firstWonAt].filter(function(x){return typeof x==='string'&&x}).sort()[0]||'',
+      lastWonAt:[prev&&prev.lastWonAt,e.lastWonAt].filter(function(x){return typeof x==='string'&&x}).sort().slice(-1)[0]||'',
+      cell:Math.max(0,Math.min(99,Math.floor(Number(e.cell)||0)))};
+    changed=true;
+  });
+  try{localStorage.removeItem(DAVY_BATTLE_TEAM_PENDING_KEY)}catch(e){}
+  if(!changed)return false;
+  prefs.battleTeam=team;
+  if(typeof savePrefs==='function')savePrefs();
+  if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
+  return true;
+}
+function battleTeamDateLabel(iso){
+  if(!iso)return '';
+  var d=new Date(iso);
+  if(isNaN(d.getTime()))return '';
+  try{return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}
+  catch(e){return String(iso).slice(0,10)}
+}
+function battleTeamAwardHtml(awards){
+  if(!awards||!awards.length)return '';
+  var anyNew=awards.some(function(a){return a.isNew});
+  var title=anyNew?(awards.filter(function(a){return a.isNew}).length>1?'New teammates won!':'New teammate won!')
+    :(awards.length>1?'Teammates leveled up!':'Teammate leveled up!');
+  return '<section class="davy-team-award" aria-label="'+esc(title)+'"><h5>'+esc(title)+'</h5>'
+    +'<div class="davy-team-award-row">'+awards.map(function(a){
+      var ch={cell:a.cell,col:a.cell%10,row:Math.floor(a.cell/10),name:a.name};
+      return '<div class="davy-team-award-item">'+davyBattleSpriteHtml(ch,'davy-team-award-sprite',a.name)
+        +'<strong>'+esc(a.name)+'</strong><span class="muted">'
+        +(a.isNew?'Joined the Battle Team!':'Teammate leveled up!')
+        +' Level '+a.count+' \u00b7 won x'+a.count+'</span></div>';
+    }).join('')+'</div>'
+    +'<p class="muted">See them in Davy companion &gt; Battle Team.</p></section>';
+}
+function battleTeamHtml(team){
+  var norm=normalizeBattleTeam(team);
+  var collected=battleTeamCollectedCount(norm),total=DAVY_BATTLE_SPECIES.length;
+  var pct=total?Math.round(collected/total*100):0;
+  var cards=DAVY_BATTLE_SPECIES.map(function(sp,i){
+    var e=norm[sp.id];
+    if(e){
+      var ch={cell:e.cell,col:e.cell%10,row:Math.floor(e.cell/10),name:sp.name};
+      var first=battleTeamDateLabel(e.firstWonAt);
+      return '<article class="davy-team-card collected" aria-label="'+esc(sp.name)+', Battle Team teammate, Level '+e.count+'">'
+        +davyBattleSpriteHtml(ch,'davy-team-sprite',sp.name)
+        +'<div class="davy-team-name">'+esc(sp.name)+'</div>'
+        +'<div class="davy-team-meta">Level '+e.count+' \u00b7 won x'+e.count
+        +(first?'<br>First won '+esc(first):'')+'<br>'+esc(sp.bio)+'</div></article>';
+    }
+    var cell=battleTeamSpeciesCell(i);
+    var locked={cell:cell,col:cell%10,row:Math.floor(cell/10),name:'Unknown teammate'};
+    return '<article class="davy-team-card locked" aria-label="Unknown Battle Team teammate, not recruited yet">'
+      +'<span class="davy-team-q" aria-hidden="true">?</span>'
+      +davyBattleSpriteHtml(locked,'davy-team-sprite','Unknown teammate')
+      +'<div class="davy-team-name">???</div>'
+      +'<div class="davy-team-meta">Not recruited yet<br>Win a battle against this creature to recruit it.</div></article>';
+  }).join('');
+  return '<div class="davy-team">'
+    +'<p><strong>Battle Team '+collected+'/'+total+'</strong> \u00b7 '
+    +(collected?'Davy recruits every distinct creature he defeats in a winning battle. Win one again to level that teammate up.'
+      :'No teammates yet. Win a Davy Battle and every distinct creature Davy defeats joins the Battle Team.')
+    +'</p><div class="davy-team-progress" role="progressbar" aria-label="Battle Team collected" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+collected+'"><i style="width:'+pct+'%"></i></div>'
+    +'<div class="davy-team-grid">'+cards+'</div></div>';
+}
+
+function davyBattleSpriteHtml(ch,cls,title){
+  if(!ch)return '';
+  var x=((ch.col||0)*100/9).toFixed(4)+'%',y=((ch.row||0)*100/9).toFixed(4)+'%';
+  return '<span class="davy-battle-sprite '+(cls||'davy-battle-foe-sprite')+'" style="background-position:'+x+' '+y+'"'
+    +(title?' title="'+esc(title)+'"':'')+' aria-hidden="true"></span>';
+}
+function davyBattleSpectatorsHtml(specs){
+  if(!specs||!specs.length)return '';
+  var left=specs.slice(0,3),right=specs.slice(3,6);
+  return '<div class="davy-battle-spectators" aria-hidden="true">'
+    +'<div class="davy-battle-spec-group">'+left.map(function(s){return davyBattleSpriteHtml(s,'davy-battle-spec',s.name)}).join('')+'</div>'
+    +'<div class="davy-battle-spec-group">'+right.map(function(s){return davyBattleSpriteHtml(s,'davy-battle-spec',s.name)}).join('')+'</div>'
+    +'</div>';
+}
+function davyBattleSeaSvg(confettiOn){
+  return '<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+    /* Sunbeams streaming from ocean surface */
+    +'<g opacity=".22">'
+    +'<polygon points="30,0 85,0 135,165 65,165" fill="#e0f2fe"/>'
+    +'<polygon points="150,0 215,0 250,165 170,165" fill="#e0f2fe"/>'
+    +'<polygon points="280,0 345,0 375,165 305,165" fill="#e0f2fe"/>'
+    +'</g>'
+    /* Water surface ripples at top */
+    +'<path d="M0 14 Q25 6 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 L400 0 L0 0 Z" fill="#7db4ff" opacity=".55"/>'
+    /* Distant underwater reef hills */
+    +'<path d="M0 150 Q65 112 135 142 T275 136 T400 148 L400 165 L0 165 Z" fill="#0c4a6e" opacity=".55"/>'
+    /* Swaying kelp & coral */
+    +'<path d="M22 158 Q12 128 24 102 Q34 82 22 64" fill="none" stroke="#30d158" stroke-width="7" stroke-linecap="round"/>'
+    +'<path d="M40 160 Q50 134 38 110 Q28 92 40 76" fill="none" stroke="#7ee2a0" stroke-width="6" stroke-linecap="round"/>'
+    +'<path d="M362 158 Q372 128 360 100 Q350 82 362 66" fill="none" stroke="#30d158" stroke-width="7" stroke-linecap="round"/>'
+    +'<path d="M380 160 Q370 134 382 112" fill="none" stroke="#7ee2a0" stroke-width="6" stroke-linecap="round"/>'
+    /* Coral clusters */
+    +'<path d="M74 156 L74 128 M74 142 L64 132 M74 138 L84 128" stroke="#ff8a80" stroke-width="7" stroke-linecap="round"/>'
+    +'<path d="M322 156 L322 126 M322 140 L311 130 M322 136 L333 128" stroke="#ff453a" stroke-width="7" stroke-linecap="round"/>'
+    +'<circle cx="195" cy="154" r="10" fill="#ff8a80" opacity=".85"/><circle cx="208" cy="156" r="7" fill="#d6e9ff" opacity=".85"/>'
+    /* Sandy seabed wave */
+    +'<path d="M0 152 Q100 142 200 152 T400 150 L400 220 L0 220 Z" fill="#d4a359"/>'
+    +'<path d="M0 160 Q110 152 210 162 T400 158 L400 220 L0 220 Z" fill="#c28e42" opacity=".7"/>'
+    /* Sea bubbles */
+    +'<g fill="rgba(224,242,254,.45)" stroke="rgba(255,255,255,.7)" stroke-width="1.5">'
+    +'<circle cx="52" cy="48" r="5"/><circle cx="64" cy="32" r="3"/><circle cx="132" cy="54" r="4"/>'
+    +'<circle cx="268" cy="44" r="5"/><circle cx="280" cy="28" r="3"/><circle cx="342" cy="52" r="4"/>'
+    +'</g>'
+    /* Celebratory sea confetti & extra bubbles on win */
+    +(confettiOn?'<g opacity=".92"><rect x="44" y="18" width="9" height="9" fill="#ff453a" transform="rotate(20 48 22)"/><rect x="122" y="26" width="8" height="8" fill="#2f8cff" transform="rotate(-15 126 30)"/><rect x="210" y="14" width="9" height="9" fill="#30d158" transform="rotate(35 214 18)"/><rect x="292" y="24" width="8" height="8" fill="#ff8a80" transform="rotate(15 296 28)"/><rect x="352" y="18" width="9" height="9" fill="#7db4ff" transform="rotate(-25 356 22)"/><circle cx="172" cy="38" r="5" fill="#e0f2fe"/><circle cx="246" cy="42" r="4" fill="#e0f2fe"/></g>':'')
+    +'</svg>';
+}

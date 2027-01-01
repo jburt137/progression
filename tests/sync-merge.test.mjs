@@ -86,7 +86,10 @@ const context = {
 context.window = context; context.window.location = context.location; context.window.crypto = globalThis.crypto;
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(new URL('../data.js', import.meta.url), 'utf8'), context);
+const srcMods = [...html.matchAll(/<script src="(src\/[^"]+)"><\/script>/g)]
+  .map(m => fs.readFileSync(new URL('../' + m[1], import.meta.url), 'utf8')).join('\n');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+scripts[1] = srcMods + '\n' + scripts[1];
 vm.runInContext(scripts[1], context);
 await new Promise(resolve => setTimeout(resolve, 20));
 assert.equal(posts, 0);

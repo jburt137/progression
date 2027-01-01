@@ -1,12 +1,74 @@
 import assert from 'node:assert/strict';
+import { signSession } from '../functions/_auth.js';
 import { onRequestPost as proposeItem } from '../functions/api/propose-item.js';
 import { onRequestPost as proposeProgression } from '../functions/api/propose-progression.js';
 import { onRequestPost as apiAddIssue } from '../functions/api/api-add-issue.js';
 
-const env = { GITHUB_TOKEN: 'test-token-not-real' };
-function req(path, body) {
+/* The proposal endpoints are gated: signed-in only, one shared
+   3-per-day budget in the feature_requests D1 table (see
+   tests/request-gate.test.mjs for the cross-endpoint budget).
+   This fake D1 implements just the statements the gate and the
+   feature-request log use. */
+function makeFakeDb() {
+  const rows = [];
+  function stmt(sql, args) {
+    return {
+      async first() {
+        if (sql.includes('SELECT COUNT(*)')) {
+          const [a, d] = args;
+          return { cnt: rows.filter(r => r.account_id === a && r.created_day === d).length };
+        }
+        return null;
+      },
+      async run() {
+        if (sql.startsWith('CREATE')) return { success: true, meta: { changes: 0 } };
+        if (sql.includes('INSERT INTO feature_requests') && sql.includes('SELECT')) {
+          const [a, kind, title, day, ts, , , limit] = args;
+          const cnt = rows.filter(r => r.account_id === a && r.created_day === day).length;
+          if (cnt >= limit) return { success: true, meta: { changes: 0 } };
+          rows.push({ id: rows.length + 1, account_id: a, kind, title, body: '', issue_url: '', created_day: day, created_at: ts });
+          return { success: true, meta: { changes: 1 } };
+        }
+        if (sql.includes('INSERT INTO feature_requests')) {
+          const [account_id, kind, title, body, issue_url, created_day, created_at] = args;
+          rows.push({ id: rows.length + 1, account_id, kind, title, body, issue_url, created_day, created_at });
+          return { success: true, meta: { changes: 1 } };
+        }
+        if (sql.includes('DELETE FROM feature_requests')) {
+          const [a, kind, ts] = args;
+          let best = -1;
+          rows.forEach((r, i) => { if (r.account_id === a && r.kind === kind && r.created_at === ts) best = i; });
+          if (best >= 0) rows.splice(best, 1);
+          return { success: true, meta: { changes: best >= 0 ? 1 : 0 } };
+        }
+        if (sql.includes('UPDATE feature_requests')) {
+          const [url, a, kind, ts] = args;
+          let best = null;
+          rows.forEach(r => { if (r.account_id === a && r.kind === kind && r.created_at === ts) best = r; });
+          if (best) best.issue_url = url;
+          return { success: true, meta: { changes: best ? 1 : 0 } };
+        }
+        return { success: true, meta: { changes: 0 } };
+      }
+    };
+  }
+  return {
+    rows,
+    prepare(sql) {
+      return { bind(...args) { return stmt(sql, args); }, ...stmt(sql, []) };
+    }
+  };
+}
+const db = makeFakeDb();
+const SECRET_ENV = { SESSION_SECRET: 'test-secret', DB: db };
+const env = { GITHUB_TOKEN: 'test-token-not-real', ...SECRET_ENV };
+const tokA = await signSession(env, { sub: 'proposal-user-a', exp: Math.floor(Date.now() / 1000) + 3600 });
+const tokB = await signSession(env, { sub: 'proposal-user-b', exp: Math.floor(Date.now() / 1000) + 3600 });
+function req(path, body, tok = tokA) {
+  const headers = { 'content-type': 'application/json', origin: 'https://example.test' };
+  if (tok) headers.cookie = `prog_session=${encodeURIComponent(tok)}`;
   return new Request('https://example.test' + path, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+    method: 'POST', headers, body: JSON.stringify(body)
   });
 }
 async function body(res) { return JSON.parse(await res.text()); }
@@ -24,9 +86,28 @@ const progression = {
   dimensions: ['Plays', 'Poems'], starterItems: ['Hamlet'], why: 'A definable body of work.'
 };
 
-// Not configured: no token, no GitHub call.
+// Signed out: every proposal endpoint refuses with 401 before any
+// GitHub call (signed-out API adds stay local, no approval issue).
 globalThis.fetch = async () => { throw new Error('fetch should not run'); };
-let res = await proposeItem({ request: req('/api/propose-item', item), env: {} });
+for (const call of [
+  () => proposeItem({ request: req('/api/propose-item', item, null), env }),
+  () => proposeProgression({ request: req('/api/propose-progression', {
+    title: 'Shakespeare', category: 'Topic', description: 'Plays.',
+    dimensions: ['Plays'], starterItems: [], why: ''
+  }, null), env }),
+  () => apiAddIssue({ request: req('/api/api-add-issue', {
+    source: 'album', targetKind: 'new-list', targetName: 'X',
+    items: [{ title: 'Y', year: 2000, type: 'album' }]
+  }, null), env })
+]) {
+  const r = await call();
+  assert.equal(r.status, 401, 'signed-out proposal rejected');
+  assert.equal((await body(r)).code, 'sign_in_required');
+}
+
+// Not configured: signed in, but no GitHub token, no GitHub call.
+globalThis.fetch = async () => { throw new Error('fetch should not run'); };
+let res = await proposeItem({ request: req('/api/propose-item', item), env: SECRET_ENV });
 assert.equal(res.status, 503);
 assert.equal((await body(res)).code, 'backend_not_configured');
 
@@ -140,13 +221,13 @@ const apiAdd = {
     { title: 'What a Wonderful World', year: 1968, type: 'album', artist: 'Louis Armstrong', genre: 'Jazz', apiId: 'apple-2' }
   ]
 };
-res = await apiAddIssue({ request: req('/api/api-add-issue', apiAdd), env: {} });
+res = await apiAddIssue({ request: req('/api/api-add-issue', apiAdd, tokB), env: SECRET_ENV });
 assert.equal(res.status, 503, 'no token, no issue');
-res = await apiAddIssue({ request: req('/api/api-add-issue', { ...apiAdd, items: [] }), env });
+res = await apiAddIssue({ request: req('/api/api-add-issue', { ...apiAdd, items: [] }, tokB), env });
 assert.equal(res.status, 400, 'empty batch rejected');
-res = await apiAddIssue({ request: req('/api/api-add-issue', { ...apiAdd, source: 'nope' }), env });
+res = await apiAddIssue({ request: req('/api/api-add-issue', { ...apiAdd, source: 'nope' }, tokB), env });
 assert.equal(res.status, 400, 'bad source rejected');
-res = await apiAddIssue({ request: req('/api/api-add-issue', { ...apiAdd, email: 'a@example.com' }), env });
+res = await apiAddIssue({ request: req('/api/api-add-issue', { ...apiAdd, email: 'a@example.com' }, tokB), env });
 assert.equal(res.status, 400, 'personal fields rejected');
 
 calls = [];
@@ -158,7 +239,7 @@ globalThis.fetch = async (url, options = {}) => {
   }
   return new Response('not found', { status: 404 });
 };
-res = await apiAddIssue({ request: req('/api/api-add-issue', apiAdd), env });
+res = await apiAddIssue({ request: req('/api/api-add-issue', apiAdd, tokB), env });
 assert.equal(res.status, 201);
 out = await body(res);
 assert.equal(out.kind, 'issue');
@@ -182,7 +263,7 @@ globalThis.fetch = async (url, options = {}) => {
   }
   throw new Error('must not create a duplicate issue');
 };
-res = await apiAddIssue({ request: req('/api/api-add-issue', apiAdd), env });
+res = await apiAddIssue({ request: req('/api/api-add-issue', apiAdd, tokB), env });
 assert.equal(res.status, 200);
 out = await body(res);
 assert.equal(out.duplicate, true);

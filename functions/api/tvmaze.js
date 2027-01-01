@@ -23,6 +23,8 @@
    fixed TVmaze lookups below are made. Responses cache a day
    (ongoing shows gain episodes); the client also caches locally. */
 
+import { withEdgeCache } from './_edge-cache.js';
+
 const TVMAZE_BASE = 'https://api.tvmaze.com';
 const USER_AGENT = 'Progression/0.1.12 ( https://progressionapp.pages.dev/ )';
 const DEFAULT_MIN_INTERVAL_MS = 550; // TVmaze: >=20 calls / 10s per IP
@@ -178,7 +180,7 @@ function tvmazeFetch(url, minIntervalMs) {
   return run;
 }
 
-export async function onRequestGet(context) {
+async function handleTvmazeGet(context) {
   const url = new URL(context.request.url);
   const show = cleanText(url.searchParams.get('show') || '', 120);
   const year = Number(url.searchParams.get('year')) || null;
@@ -211,4 +213,8 @@ export async function onRequestGet(context) {
   } catch (err) {
     return json(502, { ok: false, error: 'upstream_failed' });
   }
+}
+
+export function onRequestGet(context) {
+  return withEdgeCache(context, handleTvmazeGet);
 }
