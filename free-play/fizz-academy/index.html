@@ -692,6 +692,7 @@
   .mode-bottom .mode-label{font-family:"Baloo 2"; font-weight:800; font-size:.8rem;
     letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
   .recipe-card .recipe-name{font-family:"Baloo 2"; font-weight:800; font-size:clamp(1.15rem,4vw,1.5rem); line-height:1.1}
+  .now-playing{flex:1 1 auto; min-width:0; align-self:center; font-size:.66rem; font-weight:800; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .recipe-card .recipe-sub{font-size:.82rem; font-weight:800; color:var(--muted)}
   .recipe-card .recipe-sub .special-tag{color:var(--magenta)}
   .recipe-card.mystery{border-color:var(--magenta);
@@ -1976,49 +1977,122 @@ function voiceEmote(who, kind) {
   } catch (e) { /* voices are optional */ }
 }
 
-/* ----- game music: four rotating themes, tempo rises with pressure -----
-   A new theme starts each level, and the theme also rotates every
-   8 bars during a long level, so it is never the same loop for long. */
-const MUSIC = { playing: false, step: 0, nextTime: 0, timer: null, intensity: 0.25, themeIdx: -1 };
-const MUSIC_THEMES = [
-  { name: "Suspense Pulse", bpm: [104, 54], arp: [0,1,2,1,2,1,0,1], arpWave: "triangle", arpMult: 2, arpGain: 0.016,
-    padWave: "sawtooth", padFilter: 640, kick: [0,8], snare: [4,12], hats: [1,3,5,7,9,11,13,15],
-    bass: [[0,1],[4,1],[8,1],[12,1],[14,1.5]], stabRatio: 4.24,
-    chords: [ // Am · F · Dm · E
-      { root: 110.0,  tones: [220.0, 261.63, 329.63] },
-      { root: 87.31,  tones: [174.61, 220.0, 261.63] },
-      { root: 73.42,  tones: [146.83, 174.61, 220.0] },
-      { root: 82.41,  tones: [164.81, 207.65, 246.94] } ] },
-  { name: "Soda Pop Bounce", bpm: [112, 40], arp: [0,2,1,2,0,2,1,2], arpWave: "square", arpMult: 2, arpGain: 0.009,
-    padWave: "triangle", padFilter: 1500, kick: [0,4,8,12], snare: [4,12], hats: [2,6,10,14],
-    bass: [[0,1],[3,1],[6,1.5],[8,1],[11,1],[14,2]], stabRatio: 4.5,
-    chords: [ // C · Am · F · G
-      { root: 65.41,  tones: [261.63, 329.63, 392.0] },
-      { root: 110.0,  tones: [220.0, 261.63, 329.63] },
-      { root: 87.31,  tones: [174.61, 220.0, 261.63] },
-      { root: 98.0,   tones: [196.0, 246.94, 293.66] } ] },
-  { name: "Nebula Drift", bpm: [92, 46], arp: [2,1,0,1,2,1,0,1], arpWave: "sine", arpMult: 3, arpGain: 0.02,
-    padWave: "sawtooth", padFilter: 900, kick: [0,10], snare: [8], hats: [4,12],
-    bass: [[0,1],[8,1],[11,1.5]], stabRatio: 4.24,
-    chords: [ // Dm · Bb · F · A
-      { root: 73.42,  tones: [146.83, 174.61, 220.0] },
-      { root: 116.54, tones: [233.08, 293.66, 349.23] },
-      { root: 87.31,  tones: [174.61, 220.0, 261.63] },
-      { root: 110.0,  tones: [220.0, 277.18, 329.63] } ] },
-  { name: "Bubble Groove", bpm: [118, 38], arp: [0,0,2,1,0,2,2,1], arpWave: "triangle", arpMult: 2, arpGain: 0.014,
-    padWave: "triangle", padFilter: 1100, kick: [0,7,8], snare: [4,12], hats: [0,2,4,6,8,10,12,14],
-    bass: [[0,1],[2,1],[3,2],[6,1],[8,1],[10,1],[11,1.5],[14,2]], stabRatio: 4.5,
-    chords: [ // Em · C · G · D
-      { root: 82.41,  tones: [164.81, 196.0, 246.94] },
-      { root: 65.41,  tones: [261.63, 329.63, 392.0] },
-      { root: 98.0,   tones: [196.0, 246.94, 293.66] },
-      { root: 73.42,  tones: [146.83, 185.0, 220.0] } ] },
+/* ----- game music: generative soda-shop engine -----
+   Ported pattern from Davy Battle 3D Free Play (PR #96): a seeded
+   generative WebAudio engine instead of fixed loops. Twelve named
+   soda-shop moods in SODA_SONGS; each level + attempt seeds a fresh
+   composition (a 64-step loop: seeded motif, bar-by-bar variation,
+   harmony stabs, bass, kick and hats through a warm low-pass bus).
+   Context picks the family: shop moods for normal brewing, the two
+   eerie brine moods while a ? mystery recipe is up, and the duel
+   moods when Core Pressure screams (intensity >= 0.8) or on the
+   Level 9 finale; the family is re-checked at every loop boundary
+   and a fresh song is composed every two loops. The four fixed
+   MUSIC_THEMES loops are REPLACED by this engine (not kept as
+   fallbacks - two schedulers would fight over the same toggle).
+   The win/lose jingles stay as they were: sfx.win / sfx.flat
+   beeps, deliberately not folded into the engine. Music stays at
+   background level under the character voices, the sound toggle
+   gates the whole engine, and exitGame's stopMusic +
+   stopAllSounds teardown silences it (genTone sources register in
+   liveSources via trackSource, so stopAllSounds cuts them too). */
+const MUSIC = { playing: false, step: 0, nextTime: 0, timer: null, intensity: 0.25,
+  level: 0, attempt: 0, attempts: {}, pref: "auto", track: null, family: "", loops: 0,
+  bus: null, filter: null };
+const SODA_SONGS = [
+  // shop family: everyday soda-fountain moods
+  { id: "bubbly-pop",      name: "Bubbly Pop Parade",      family: "shop",    scale: [0, 2, 4, 7, 9],          roots: [60, 62, 65, 67], step: 0.150, wave: "triangle", harm: "sine",     bass: "triangle", groove: 0 },
+  { id: "sweet-swing",     name: "Sweet Shop Swing",       family: "shop",    scale: [0, 2, 4, 5, 7, 9, 11],   roots: [58, 60, 64, 65], step: 0.168, wave: "sine",     harm: "triangle", bass: "sine",     groove: 3 },
+  { id: "citrus-funk",     name: "Tangy Citrus Funk",      family: "shop",    scale: [0, 2, 4, 5, 7, 9, 10],   roots: [55, 57, 60, 62], step: 0.138, wave: "triangle", harm: "square",   bass: "triangle", groove: 1 },
+  { id: "cola-blues",      name: "Midnight Cola Blues",    family: "shop",    scale: [0, 3, 5, 6, 7, 10],      roots: [55, 58, 60, 62], step: 0.152, wave: "triangle", harm: "sine",     bass: "triangle", groove: 1 },
+  { id: "cotton-dream",    name: "Cotton Candy Dream",     family: "shop",    scale: [0, 2, 4, 6, 7, 9, 11],   roots: [60, 62, 65, 67], step: 0.172, wave: "sine",     harm: "sine",     bass: "triangle", groove: 0 },
+  { id: "fountain-rag",    name: "Fizzy Fountain Rag",     family: "shop",    scale: [0, 2, 4, 5, 7, 9, 11],   roots: [60, 62, 65, 67], step: 0.132, wave: "square",   harm: "triangle", bass: "triangle", groove: 2 },
+  { id: "rootbeer-saloon", name: "Root Beer Saloon",       family: "shop",    scale: [0, 3, 5, 7, 10],         roots: [57, 60, 62, 64], step: 0.158, wave: "triangle", harm: "triangle", bass: "sine",     groove: 1 },
+  { id: "sorbet-waltz",    name: "Peach Sorbet Waltz",     family: "shop",    scale: [0, 2, 4, 5, 7, 9, 11],   roots: [62, 65, 67, 69], step: 0.160, wave: "sine",     harm: "sine",     bass: "sine",     groove: 4 },
+  // mystery family: ? phase moods, slower, sparser, stranger
+  { id: "pickle-brine",    name: "Pickle Brine Curiosity", family: "mystery", scale: [0, 1, 3, 5, 7, 8, 10],   roots: [52, 55, 57, 59], step: 0.185, wave: "sine",     harm: "triangle", bass: "sine",     groove: 5 },
+  { id: "licorice-waltz",  name: "Licorice Shadow Waltz",  family: "mystery", scale: [0, 2, 3, 5, 7, 8, 11],   roots: [50, 53, 55, 57], step: 0.195, wave: "triangle", harm: "sine",     bass: "sawtooth", groove: 5 },
+  // duel family: high pressure and the finale
+  { id: "cosmos-duel",     name: "Cosmos Duel Overture",   family: "duel",    scale: [0, 2, 3, 5, 7, 8, 11],   roots: [57, 60, 64, 65], step: 0.126, wave: "square",   harm: "sawtooth", bass: "sawtooth", groove: 2 },
+  { id: "meltdown-rush",   name: "Meltdown Reactor Rush",  family: "duel",    scale: [0, 1, 3, 4, 6, 7, 9, 10], roots: [55, 58, 60, 62], step: 0.118, wave: "square",   harm: "sawtooth", bass: "sawtooth", groove: 2 },
 ];
-function musicTheme() { return MUSIC_THEMES[Math.max(0, MUSIC.themeIdx) % MUSIC_THEMES.length]; }
-function nextMusicTheme() {
-  MUSIC.themeIdx = MUSIC.themeIdx < 0 ? 0 : (MUSIC.themeIdx + 1) % MUSIC_THEMES.length;
+function musicRng(seed) {
+  let s = ((Math.floor(seed) || 1) * 2654435761) >>> 0;
+  return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
 }
-function musicTone(freq, t, dur, type, gain, slideTo, filterFreq) {
+/* Which family the moment calls for. A player-picked song (the
+   next-song button) wins over context until it is cycled back to
+   Auto. */
+function musicFamilyWanted() {
+  if (MUSIC.pref !== "auto") {
+    const s = SODA_SONGS.find(x => x.id === MUSIC.pref);
+    if (s) return s.family;
+  }
+  if (typeof l1 !== "undefined" && l1 && l1.recipe && l1.recipe.mystery) return "mystery";
+  if (MUSIC.level >= 9 || MUSIC.intensity >= 0.8) return "duel";
+  return "shop";
+}
+function composeMusicTrack(family) {
+  const rnd = musicRng(MUSIC.level * 100003 + MUSIC.attempt * 7919 + MUSIC.loops * 104729 + family.length * 131);
+  let song;
+  if (MUSIC.pref !== "auto") song = SODA_SONGS.find(x => x.id === MUSIC.pref) || SODA_SONGS[0];
+  else {
+    const pool = SODA_SONGS.filter(x => x.family === family);
+    song = pool[Math.floor(rnd() * pool.length)];
+  }
+  const sparse = song.family === "mystery";
+  const root = song.roots[Math.floor(rnd() * song.roots.length)];
+  const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const scaleHz = (deg, oct) => {
+    const len = song.scale.length;
+    const o = Math.floor(deg / len) + (oct || 0);
+    const idx = ((deg % len) + len) % len;
+    return midiHz(root + song.scale[idx] + o * 12);
+  };
+  const progOptions = sparse
+    ? [[0, 1, 0, 3], [0, 3, 1, 0], [0, 1, 4, 1]]
+    : [[0, 3, 4, 0], [0, 5, 3, 4], [0, 2, 3, 4], [0, 4, 5, 3], [0, 3, 1, 4]];
+  const chords = progOptions[Math.floor(rnd() * progOptions.length)];
+  // 16-step motif by seeded random walk, sparser in the brine moods
+  const motif = [];
+  let deg = Math.floor(rnd() * 4);
+  for (let i = 0; i < 16;) {
+    const wantLong = (i === 0 || i === 8 || i === 12) ? rnd() < (sparse ? 0.6 : 0.45) : rnd() < (sparse ? 0.3 : 0.2);
+    const len = wantLong ? 3 + Math.floor(rnd() * 4) : (rnd() < 0.35 ? 2 : 1);
+    const play = i === 0 || rnd() < (sparse ? 0.55 : 0.78);
+    if (play) {
+      deg = Math.max(0, Math.min(song.scale.length + 2, deg + Math.floor(rnd() * 5) - 2));
+      motif.push({ deg, len: Math.min(len, 16 - i) });
+    } else motif.push(null);
+    for (let k = 1; k < Math.min(len, 16 - i); k++) motif.push(null);
+    i += Math.min(len, 16 - i);
+  }
+  // expand to a 64-step / 4-bar loop: bar 2 shifts, bar 3 lifts,
+  // bar 4 resolves home (same variation scheme as Battle 3D)
+  const lead = [], leadLen = [], harm = [], bass = [];
+  for (let bar = 0; bar < 4; bar++) {
+    const cRoot = chords[bar];
+    for (let i = 0; i < 16; i++) {
+      const idx = bar * 16 + i, m = motif[i];
+      let d = m ? m.deg : null, len = m ? m.len : 1;
+      if (bar === 1 && i >= 10 && d !== null) d += sparse ? -1 : 1;
+      else if (bar === 2 && d !== null) { d = Math.min(song.scale.length + 3, d + 2); if (i === 0) len = Math.max(len, 4); }
+      else if (bar === 3 && i === 12) { d = 0; len = 4; }
+      else if (bar === 3 && i > 12) d = null;
+      lead[idx] = d !== null ? scaleHz(d, sparse ? 1 : 0) : 0;
+      leadLen[idx] = len;
+      harm[idx] = (i === 0 || i === 8) ? scaleHz(cRoot + (i === 8 ? 2 : 0), sparse ? 0 : -1) : 0;
+      bass[idx] = sparse
+        ? (i % 8 === 0 ? scaleHz(cRoot, -1) : 0)
+        : (i % 4 === 0 ? scaleHz(cRoot, -2) : (i % 4 === 2 ? scaleHz(cRoot + 2, -2) : 0));
+    }
+  }
+  MUSIC.track = { song, lead, leadLen, harm, bass };
+  MUSIC.family = song.family;
+  updateNowPlaying();
+}
+function genTone(freq, t, dur, type, gain, slideTo) {
+  if (!freq || !MUSIC.bus) return;
   const ctx = audioCtx;
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type || "sine";
@@ -2027,72 +2101,113 @@ function musicTone(freq, t, dur, type, gain, slideTo, filterFreq) {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(gain, t + 0.015);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  if (filterFreq) {
-    const f = ctx.createBiquadFilter();
-    f.type = "lowpass"; f.frequency.value = filterFreq;
-    o.connect(f).connect(g).connect(ctx.destination);
-  } else o.connect(g).connect(ctx.destination);
+  o.connect(g).connect(MUSIC.bus);
   trackSource(o);
   o.start(t); o.stop(t + dur + 0.03);
 }
-function musicNoise(t, dur, filterFreq, gain, type) {
+function genNoise(t, dur, filterFreq, gain) {
+  if (!MUSIC.bus) return;
   const ctx = audioCtx;
   const n = Math.max(1, Math.floor(ctx.sampleRate * dur));
   const buf = ctx.createBuffer(1, n, ctx.sampleRate);
   const data = buf.getChannelData(0);
   for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n);
   const src = ctx.createBufferSource(); src.buffer = buf;
-  const f = ctx.createBiquadFilter(); f.type = type || "highpass"; f.frequency.value = filterFreq;
+  const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = filterFreq;
   const g = ctx.createGain();
   g.gain.setValueAtTime(gain, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  src.connect(f).connect(g).connect(ctx.destination);
+  src.connect(f).connect(g).connect(MUSIC.bus);
   trackSource(src);
   src.start(t);
 }
+function genKick(t, deep) { genTone(deep ? 86 : 120, t, deep ? 0.2 : 0.13, "sine", deep ? 0.11 : 0.09, deep ? 30 : 44); }
+function musicStepDur() {
+  const tr = MUSIC.track;
+  if (!tr) return 0.15;
+  if (tr.song.family === "mystery") return tr.song.step;              // brine stays eerie, pressure or not
+  if (tr.song.family === "duel") return tr.song.step * (1 - 0.12 * MUSIC.intensity);
+  return tr.song.step * (1 - 0.22 * MUSIC.intensity);                  // shop moods hurry as pressure climbs
+}
 function scheduleMusicStep(step, t) {
-  if (step > 0 && step % 128 === 0) nextMusicTheme(); // rotate every 8 bars
-  const theme = musicTheme();
-  const bar = Math.floor(step / 16) % 4, s = step % 16;
-  const chord = theme.chords[bar];
-  const inten = MUSIC.intensity;
-  const stepDur = 60 / (theme.bpm[0] + inten * theme.bpm[1]) / 4;
-  // kick + this theme's bass pattern
-  if (theme.kick.includes(s) || (inten > 0.68 && s === 10)) musicTone(120, t, 0.16, "sine", 0.16, 44);
-  const bass = theme.bass.find(b => b[0] === s);
-  if (bass) musicTone(chord.root * bass[1], t, stepDur * 3.2, "triangle", 0.11);
-  if (inten > 0.45 && s % 2 === 0 && s % 4 !== 0) musicTone(chord.root * 2, t, stepDur * 1.4, "triangle", 0.032);
-  // hats + snare as it heats up
-  if (inten > 0.3 && theme.hats.includes(s)) musicNoise(t, 0.04, 6500, 0.018 + inten * 0.03);
-  if (inten > 0.55 && theme.snare.includes(s)) musicNoise(t, 0.11, 1800, 0.05, "bandpass");
-  // arpeggio melody, pattern and timbre per theme
-  if (inten > 0.22) {
-    musicTone(chord.tones[theme.arp[s % 8]] * theme.arpMult, t, stepDur * 1.7,
-      theme.arpWave, theme.arpGain + inten * 0.02);
+  const tr = MUSIC.track;
+  if (!tr) return;
+  const s = step % 64, song = tr.song, stepDur = musicStepDur(), inten = MUSIC.intensity;
+  if (tr.bass[s]) genTone(tr.bass[s], t, stepDur * (song.family === "mystery" ? 6.5 : 1.6), song.bass, 0.075);
+  if (tr.harm[s]) genTone(tr.harm[s], t, stepDur * 6.8, song.harm, 0.026);
+  if (tr.lead[s]) {
+    const nLen = tr.leadLen[s] || 1;
+    genTone(tr.lead[s], t, stepDur * Math.max(1.15, nLen * 1.05), song.wave, song.wave === "square" ? 0.03 : 0.05);
+    if (song.family === "mystery") genTone(tr.lead[s], t + stepDur * 1.5, stepDur * 2.2, "sine", 0.016); // brine echo
   }
-  // pad at bar start
-  if (s === 0) chord.tones.forEach(f =>
-    musicTone(f, t, stepDur * 16, theme.padWave, 0.011, null, theme.padFilter));
-  // dissonant stab when the gauge screams
-  if (inten > 0.84 && (s === 7 || s === 15)) {
-    musicTone(chord.root * 4, t, 0.14, "square", 0.02, null, 2400);
-    musicTone(chord.root * theme.stabRatio, t, 0.14, "square", 0.02, null, 2400);
-  }
+  const g = song.groove;
+  if (g === 0) { if (s % 8 === 0 || s % 8 === 6) genKick(t); else if (s % 8 === 4) genNoise(t, 0.04, 6500, 0.016); }
+  else if (g === 1) { if (s % 4 === 0) genKick(t); else if (s % 4 === 2) genNoise(t, 0.04, 6500, 0.02); else if (s % 8 === 7) genNoise(t, 0.03, 7000, 0.009); }
+  else if (g === 2) { if (s % 4 === 0) genKick(t); else if (s % 4 === 2) genNoise(t, 0.04, 6500, 0.022); else if (inten > 0.5) genNoise(t, 0.03, 7000, 0.008); }
+  else if (g === 3) { if (s % 8 === 0) genKick(t); if (s % 16 === 6 || s % 16 === 14) genNoise(t + stepDur * 0.35, 0.04, 6500, 0.014); } // swing off-beats
+  else if (g === 4) { if (s % 16 === 0) genKick(t); if (s % 16 === 5 || s % 16 === 11) genNoise(t, 0.04, 6500, 0.011); } // waltz lilt
+  else if (s % 16 === 0) genKick(t, true); // groove 5, mystery: one deep kick a bar, otherwise near-silence
 }
 function musicTick() {
   if (!MUSIC.playing || !audioCtx) return;
+  if (MUSIC.filter && MUSIC.track) {
+    const base = MUSIC.track.song.family === "mystery" ? 1250 : MUSIC.track.song.family === "duel" ? 2600 : 2100;
+    MUSIC.filter.frequency.value = base + MUSIC.intensity * 900; // the bus opens up as pressure climbs
+  }
   while (MUSIC.nextTime < audioCtx.currentTime + 0.14) {
-    const bpm = musicTheme().bpm[0] + MUSIC.intensity * musicTheme().bpm[1];
     scheduleMusicStep(MUSIC.step, MUSIC.nextTime);
-    MUSIC.nextTime += 60 / bpm / 4;
+    MUSIC.nextTime += musicStepDur();
     MUSIC.step++;
+    if (MUSIC.step % 64 === 0) {
+      MUSIC.loops++;
+      if (musicFamilyWanted() !== MUSIC.family || MUSIC.loops % 2 === 0)
+        composeMusicTrack(musicFamilyWanted());
+    }
   }
 }
+function musicBusSetup() {
+  MUSIC.bus = audioCtx.createGain();
+  MUSIC.bus.gain.value = 0.9;
+  MUSIC.filter = audioCtx.createBiquadFilter();
+  MUSIC.filter.type = "lowpass";
+  MUSIC.filter.frequency.value = 2100;
+  MUSIC.bus.connect(MUSIC.filter).connect(audioCtx.destination);
+}
+function updateNowPlaying() {
+  const el = document.getElementById("nowPlaying");
+  if (el && MUSIC.track) el.textContent = "♪ " + MUSIC.track.song.name + (MUSIC.pref === "auto" ? "" : " · picked");
+  const btn = document.getElementById("songNextBtn");
+  if (btn) btn.title = "Song: " + (MUSIC.pref === "auto" ? "Auto" : (SODA_SONGS.find(s => s.id === MUSIC.pref) || {}).name || "Auto") + " - tap for next";
+}
+function cycleSongPref() {
+  const order = ["auto"].concat(SODA_SONGS.map(s => s.id));
+  MUSIC.pref = order[(order.indexOf(MUSIC.pref) + 1) % order.length];
+  MUSIC.loops = 0;
+  if (MUSIC.playing) composeMusicTrack(musicFamilyWanted());
+  updateNowPlaying();
+}
+/* startGameLevel reports each level here: a new level means a new
+   attempt seed, so replays of the same level compose differently. */
+function noteMusicLevel(levelNum) {
+  if (MUSIC.level === levelNum) return;
+  MUSIC.level = levelNum;
+  MUSIC.attempt = (MUSIC.attempts[levelNum] = (MUSIC.attempts[levelNum] || 0) + 1);
+  MUSIC.loops = 0;
+  if (MUSIC.playing) composeMusicTrack(musicFamilyWanted());
+}
 function startMusic(nextTheme) {
-  if (!soundOn || MUSIC.playing) return;
+  if (!soundOn) return;
   try {
     ensureAudio();
-    if (nextTheme) nextMusicTheme(); // each level gets the next theme
+    const lv = (typeof l1 !== "undefined" && l1 && l1.level) || selectedLevel || 1;
+    if (lv !== MUSIC.level) MUSIC.level = lv;
+    if (nextTheme) { // fresh level launch: bump the attempt so the seed (and song) changes
+      MUSIC.attempt = (MUSIC.attempts[MUSIC.level] = (MUSIC.attempts[MUSIC.level] || 0) + 1);
+      MUSIC.loops = 0;
+      composeMusicTrack(musicFamilyWanted());
+    } else if (!MUSIC.track) composeMusicTrack(musicFamilyWanted());
+    if (MUSIC.playing) return;
+    if (!MUSIC.bus) musicBusSetup();
     MUSIC.playing = true;
     MUSIC.step = 0;
     MUSIC.nextTime = audioCtx.currentTime + 0.07;
@@ -2860,46 +2975,50 @@ const MYSTERY_RECIPES = [
     cosmosLine: "You deduced the entire vault—even the pickle?! Infuriatingly brilliant." },
 ];
 const RECIPE = (name, seq, effect, effectText) => ({ name, seq, effect: effect || null, effectText: effectText || "" });
-/* Recipe pools, one per tier of levels. Ice opens every brew, lime
-   and the rest of the specialty shelf are in regular rotation, and
-   the finale pool bookends ice at both ends. Early levels serve a
-   shorter cut of these (recipeLens in GAME_LEVELS); by Levels 6 and
-   9 you brew them at full 10 to 12 ingredient length. */
+/* Recipe pools, one per tier of levels. Ice is scattered through
+   the sequences (never the automatic opener), lime and the rest of
+   the specialty shelf are in regular rotation, and the rare pours
+   (licorice, maple, pickle, pumpkin, ginger ale, apple cider
+   vinegar, coconut, cotton candy, blue raspberry) are front-loaded:
+   they turn up in the first few slots of most recipes, so even the
+   short early-level cuts (recipeLens in GAME_LEVELS) serve them
+   from Level 1 on instead of saving them for the deep pools. By
+   Levels 6 and 9 you brew the pools at full 10 to 12 length. */
 const L1_ROUNDS = [
   {
     recipes: [
-      RECIPE("Festival Sunrise", ["orange", "strawberry", "ice", "lemon", "lime", "mint", "cream", "cherry"], "vent", "vents extra pressure"),
-      RECIPE("Berry Glacier Pop", ["ice", "strawberry", "blueraspberry", "cherry", "lemon", "cream", "grape"]),
-      RECIPE("Minty Comet Tail", ["mint", "pineapple", "lime", "ice", "coconut", "cream", "vanilla", "strawberry"], "points", "+150 points"),
-      RECIPE("Grape Glacier Fizz", ["grape", "blueraspberry", "lemon", "lime", "ice", "mint", "rootbeer", "cherry"]),
-      RECIPE("Cola Cloud Nine", ["cola", "cream", "cottoncandy", "cherry", "ice", "coconut", "strawberry", "lime"]),
-      RECIPE("Citrus Ice Spark", ["orange", "ice", "lemon", "lime", "mint", "acv", "peach", "cream"]),
-      RECIPE("Coconut Lime Cooler", ["coconut", "pineapple", "lime", "mint", "ice", "lemon", "cream"], "steal", "spills Cosmos's brew"),
-      RECIPE("Pickle Ice Pop", ["pickle", "watermelon", "lemon", "ice", "lime", "mint", "cherry"], "stun", "stuns Cosmos"),
-      RECIPE("Pumpkin Patch Surprise", ["pumpkin", "orange", "cream", "ice", "maple", "gingerale", "peach"], "points", "+150 points"),
+      RECIPE("Festival Sunrise", ["orange", "maple", "strawberry", "ice", "gingerale", "lime", "cream", "cherry"], "vent", "vents extra pressure"),
+      RECIPE("Berry Glacier Pop", ["ice", "blueraspberry", "licorice", "acv", "lemon", "cream", "grape"]),
+      RECIPE("Minty Comet Tail", ["mint", "cottoncandy", "vanilla", "pineapple", "lime", "ice", "coconut", "strawberry"], "points", "+150 points"),
+      RECIPE("Grape Glacier Fizz", ["grape", "pickle", "blueraspberry", "lemon", "lime", "ice", "mint", "cherry"]),
+      RECIPE("Cola Cloud Nine", ["cola", "rootbeer", "cottoncandy", "cream", "coconut", "ice", "cherry", "pumpkin"]),
+      RECIPE("Citrus Ice Spark", ["acv", "orange", "ice", "peach", "lemon", "lime", "mint", "cream"]),
+      RECIPE("Coconut Lime Cooler", ["coconut", "lime", "gingerale", "mint", "ice", "lemon", "cream"], "steal", "spills Cosmos's brew"),
+      RECIPE("Pickle Ice Pop", ["pickle", "licorice", "cherry", "watermelon", "lemon", "ice", "lime"], "stun", "stuns Cosmos"),
+      RECIPE("Pumpkin Patch Surprise", ["pumpkin", "maple", "orange", "cream", "ice", "gingerale", "peach"], "points", "+150 points"),
     ],
   },
   {
     recipes: [
-      RECIPE("Cosmic Eclipse", ["grape", "rootbeer", "cream", "ice", "vanilla", "cherry", "coconut", "lime", "blueraspberry"], "stun", "stuns Cosmos"),
-      RECIPE("Berry Blackout", ["strawberry", "blueraspberry", "cola", "cherry", "ice", "acv", "cream", "vanilla", "grape"], "steal", "spills Cosmos's brew"),
-      RECIPE("Sunset Glacier", ["orange", "peach", "strawberry", "lemon", "ice", "lime", "cherry", "mint", "coconut", "cream"]),
-      RECIPE("Nebula Nectar", ["grape", "cottoncandy", "coconut", "lemon", "lime", "vanilla", "ice", "cream", "strawberry", "cherry"]),
-      RECIPE("Solar Flare Freeze", ["orange", "pineapple", "mint", "cola", "lime", "acv", "ice", "cherry", "cream"]),
+      RECIPE("Cosmic Eclipse", ["grape", "rootbeer", "licorice", "cream", "ice", "vanilla", "cherry", "coconut", "lime"], "stun", "stuns Cosmos"),
+      RECIPE("Berry Blackout", ["strawberry", "blueraspberry", "maple", "cola", "cherry", "ice", "acv", "cream", "grape"], "steal", "spills Cosmos's brew"),
+      RECIPE("Sunset Glacier", ["orange", "peach", "pumpkin", "strawberry", "lemon", "ice", "lime", "cherry", "mint", "cream"]),
+      RECIPE("Nebula Nectar", ["grape", "cottoncandy", "gingerale", "coconut", "lemon", "lime", "vanilla", "ice", "cream", "cherry"]),
+      RECIPE("Solar Flare Freeze", ["orange", "pineapple", "pickle", "mint", "cola", "lime", "acv", "ice", "cream"]),
       RECIPE("Dirty Soda Deluxe", ["rootbeer", "coconut", "lime", "cream", "vanilla", "cherry", "ice", "peach", "mint"], "points", "+150 points"),
-      RECIPE("ACV Orchard Sparkler", ["acv", "peach", "lemon", "lime", "mint", "orange", "ice", "coconut", "vanilla"], "vent", "vents extra pressure"),
-      RECIPE("Pickle Rickey Riot", ["pickle", "watermelon", "lime", "lemon", "mint", "cola", "ice", "cherry", "cream"], "stun", "stuns Cosmos"),
-      RECIPE("Licorice Midnight Twist", ["licorice", "cola", "cherry", "ice", "cream", "gingerale", "mint", "grape"], "stun", "stuns Cosmos"),
+      RECIPE("ACV Orchard Sparkler", ["acv", "gingerale", "peach", "lemon", "lime", "mint", "orange", "ice", "coconut"], "vent", "vents extra pressure"),
+      RECIPE("Pickle Rickey Riot", ["pickle", "maple", "watermelon", "lime", "lemon", "mint", "cola", "ice", "cream"], "stun", "stuns Cosmos"),
+      RECIPE("Licorice Midnight Twist", ["licorice", "pumpkin", "cola", "cherry", "ice", "cream", "gingerale", "grape"], "stun", "stuns Cosmos"),
     ],
   },
   {
     recipes: [
       RECIPE("Rainbow Meltdown", ["orange", "lemon", "blueraspberry", "mint", "strawberry", "ice", "lime", "cherry", "cottoncandy", "cola", "cream", "grape"], "mega", "big vent + stuns Cosmos"),
       RECIPE("Eclipse Prime", ["grape", "cream", "mint", "vanilla", "ice", "cherry", "coconut", "lime", "strawberry", "orange", "rootbeer"], "stun", "stuns Cosmos"),
-      RECIPE("Berry Blackout Deluxe", ["strawberry", "blueraspberry", "cola", "cream", "cherry", "acv", "ice", "lime", "cottoncandy", "coconut", "watermelon", "grape"], "steal", "spills Cosmos's brew"),
-      RECIPE("Minty Comet Rush", ["mint", "watermelon", "cream", "strawberry", "lime", "coconut", "ice", "pineapple", "cherry", "grape", "cola"], "points", "+150 points"),
-      RECIPE("Festival Sunrise Supreme", ["orange", "strawberry", "lemon", "peach", "lime", "cherry", "ice", "vanilla", "coconut", "cream", "acv", "pineapple"], "vent", "vents extra pressure"),
-      RECIPE("Nebula Nectar Prime", ["grape", "cottoncandy", "cream", "peach", "coconut", "lime", "cherry", "vanilla", "ice", "strawberry", "cola"]),
+      RECIPE("Berry Blackout Deluxe", ["strawberry", "blueraspberry", "cola", "cream", "cherry", "acv", "ice", "lime", "cottoncandy", "coconut", "maple", "grape"], "steal", "spills Cosmos's brew"),
+      RECIPE("Minty Comet Rush", ["mint", "watermelon", "cream", "strawberry", "lime", "coconut", "ice", "gingerale", "cherry", "grape", "cola"], "points", "+150 points"),
+      RECIPE("Festival Sunrise Supreme", ["orange", "strawberry", "lemon", "peach", "lime", "cherry", "ice", "vanilla", "coconut", "cream", "acv", "pumpkin"], "vent", "vents extra pressure"),
+      RECIPE("Nebula Nectar Prime", ["grape", "cottoncandy", "cream", "peach", "coconut", "lime", "cherry", "vanilla", "ice", "licorice", "cola"]),
       RECIPE("Solar Flare Meltdown", ["orange", "pineapple", "mint", "cola", "lime", "acv", "cherry", "watermelon", "ice", "cream", "pickle", "grape"]),
       RECIPE("Pickle Cosmos Special", ["rootbeer", "pickle", "watermelon", "lime", "lemon", "mint", "cherry", "coconut", "ice", "vanilla", "cream", "strawberry"], "mega", "big vent + stuns Cosmos"),
       RECIPE("Ginger Maple Meltdown", ["gingerale", "maple", "pumpkin", "licorice", "lemon", "ice", "cream", "peach", "mint", "cherry", "rootbeer"], "mega", "big vent + stuns Cosmos"),
@@ -5605,7 +5724,9 @@ function initLevel1(gameLevel, carry) {
           <div class="recipe-name" id="recipeName">Brew!</div>
           <div class="recipe-sub" id="recipeSub"></div>
         </div>
+        <span class="now-playing" id="nowPlaying" role="status" aria-label="Now playing"></span>
         <button type="button" class="sort-btn" id="shelfSortBtn" aria-haspopup="true" aria-expanded="false" aria-label="Sort flavors">⇅ <span id="sortLabel">Color →</span><span class="hotkey-tag" id="sortKeyTag" aria-hidden="true">(Q)</span></button>
+        <button type="button" class="restart-btn" id="songNextBtn" aria-label="Next song" title="Song: Auto - tap for next">⏭</button>
         <button type="button" class="restart-btn" id="hotkeysBtnGame" aria-haspopup="dialog" aria-label="Hotkey settings, pauses the game" title="Hotkeys (pauses the game)">⌨</button>
         <button type="button" class="restart-btn" id="restartRoundBtn" aria-label="Restart round" title="Restart round">↻</button>
       </div>
@@ -5679,6 +5800,8 @@ function initLevel1(gameLevel, carry) {
     sfx.flat();
     startGameLevel(l1.level);
   });
+  $("#songNextBtn").addEventListener("click", () => { cycleSongPref(); sfx.pick(); });
+  updateNowPlaying();
   renderBoosts();
   startStage();
   startMusic(true);
@@ -5873,6 +5996,7 @@ function startGameLevel(levelNum) {
   const cfg = GAME_LEVELS[levelNum - 1];
   l1.session++;
   l1.level = levelNum;
+  noteMusicLevel(levelNum); // new level = new generative-music seed
   l1.cfg = cfg;
   selectedLevel = levelNum;
   l1.roundStartScore = l1.score;
