@@ -800,6 +800,9 @@
     background:linear-gradient(180deg,#ff9fd0 0%,#ff4fa8 52%,#e0218a 100%);
     box-shadow:inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.25)}
   .mode-toggle.compact .mode-btn{font-size:.72rem; padding:4px 9px; min-height:28px}
+  /* in-game Easy/Hard lives at the bottom, out of the recipe header */
+  .mode-bottom{display:flex; justify-content:center; margin:18px 0 6px;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))}
   @media (hover:none), (pointer:coarse){
     .hotkey-tag,.keys-note,.keyboard-help,
     #hotkeysBtnHome,#hotkeysBtnGame{display:none}
@@ -3837,10 +3840,6 @@ function initLevel1(gameLevel, carry) {
           <div class="recipe-name" id="recipeName">Brew!</div>
           <div class="recipe-sub" id="recipeSub"></div>
         </div>
-        <span class="mode-toggle compact" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
-          <button type="button" class="mode-btn" data-mode="easy" aria-pressed="true" title="Easy: icons and hotkeys shown in the recipe">Easy</button>
-          <button type="button" class="mode-btn" data-mode="hard" aria-pressed="false" title="Hard: no icons or hotkeys in the recipe">Hard</button>
-        </span>
         <button type="button" class="restart-btn" id="hotkeysBtnGame" aria-haspopup="dialog" aria-label="Hotkey settings, pauses the game" title="Hotkeys (pauses the game)">⌨</button>
         <button type="button" class="restart-btn" id="restartRoundBtn" aria-label="Restart round" title="Restart round">↻</button>
       </div>
@@ -3858,7 +3857,13 @@ function initLevel1(gameLevel, carry) {
     <p class="battle-help"><b>${cfg.title}</b> · First to <b>${cfg.target} brews</b>.<br>
       Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew." : ""}<br>
       Boosts below the flavors cost <b>Progress Coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.<span class="keyboard-help"><br>
-      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Easy</b> mode shows icons and keys in the recipe; <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> above to remap.</span></p>`;
+      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Easy</b> mode shows icons and keys in the recipe; <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> above to remap.</span></p>
+    <div class="mode-bottom">
+      <span class="mode-toggle" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
+        <button type="button" class="mode-btn" data-mode="easy" aria-pressed="true" title="Easy: icons and hotkeys shown in the recipe">Easy</button>
+        <button type="button" class="mode-btn" data-mode="hard" aria-pressed="false" title="Hard: no icons or hotkeys in the recipe">Hard</button>
+      </span>
+    </div>`;
   initStage($("#stageCanvas"));
   buildStageTanks(8);
   const finnFace = $("#face-finn"), cosmosFace = $("#face-cosmos");
@@ -3868,7 +3873,7 @@ function initLevel1(gameLevel, carry) {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
   }));
   $("#hotkeysBtnGame").addEventListener("click", e => openHotkeys(e.currentTarget));
-  bindModeButtons($("#recipeCard"));
+  bindModeButtons($("#levelMount"));
   applyHotkeyUi();
   $("#restartRoundBtn").addEventListener("click", () => {
     if (!l1) return;
@@ -3980,12 +3985,12 @@ function renderRecipe() {
     $("#recipeName").textContent = "❓ ??? Mystery Mix";
     $("#recipeSub").innerHTML =
       `<span class="mystery-clue">Clue: ${rec.clue}</span><br>` +
-      r.title + " · " + rec.seq.length + " ingredients · first to " + r.target + " brews · " + r.pressureLabel.toLowerCase() + " pressure · build it right to reveal it!";
+      "Level " + r.level + " · first to " + r.target;
     return;
   }
   $("#recipeName").textContent = (rec.mystery ? "❓ " : "🧪 ") + rec.name + (rec.mystery ? ", revealed!" : "");
-  $("#recipeSub").innerHTML = r.title + " · " + rec.seq.length + " ingredients · first to " + r.target + " brews · " + r.pressureLabel.toLowerCase() + " pressure" +
-    (rec.effect ? ` · <span class="special-tag">✦ SPECIAL: ${rec.effectText}</span>` : "");
+  $("#recipeSub").innerHTML = "Level " + r.level + " · first to " + r.target +
+    (rec.effect ? ` · <span class="special-tag">✦ ${rec.effectText}</span>` : "");
 }
 /* Segmented tap ring for a circle: one arc per required tap (a
    single tap is one solid ring), gaps between arcs, poured taps
