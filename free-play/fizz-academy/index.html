@@ -1950,46 +1950,50 @@ const progress = {
 let currentLevel = 1;                // the episode (Soda Alchemy)
 let selectedLevel = 1;               // the game level Play launches
 
-/* Nine levels, gentle first. Early levels: short recipes, no triple
-   taps, no shelf scramble, no ? phases, slow pressure, slow Cosmos.
-   Each step up adds one new wrinkle at a time, and the finale is the
-   old meltdown duel. pool picks the recipe list in L1_ROUNDS below;
+/* Nine levels, gentle first. Early levels: short recipes, no shelf
+   scramble, no ? phases, slow pressure, slow Cosmos. Taps are NOT
+   ramped by level any more (Antigravity branch, PR #87): maxTaps is
+   7 on ALL nine levels and every recipe rolls its own tap counts
+   when it starts (see rollRecipeTaps) - any slot can be a single
+   tap or a thick seven-tap pour, on any level. Each step up still
+   adds one new wrinkle at a time, and the finale is the old
+   meltdown duel. pool picks the recipe list in L1_ROUNDS below;
    recipeLens is the ingredient count per brew, cycling. */
 const GAME_LEVELS = [
   { name: "First Fizz",        pool: 0, target: 2, startPressure: 10, rise: 0.35, cosmosInterval: 45,
-    recipeLens: [4, 5],   maxTaps: 2, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 0, mysteryLen: 0,
+    recipeLens: [4, 5],   maxTaps: 7, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 0, mysteryLen: 0,
     wrongPressure: 3, cosmosPressure: 3, meltdownReset: 30, comboWindow: 9,   ventFactor: 0.35, intensityCap: 0.38, pressureLabel: "Calm",
     intro: "Level 1, Finnegan! Short recipes, plenty of single taps, and the pressure is barely awake. HA HA… gently!" },
   { name: "Berry Basics",      pool: 0, target: 2, startPressure: 12, rise: 0.45, cosmosInterval: 42,
-    recipeLens: [5, 6],   maxTaps: 2, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 0, mysteryLen: 0,
+    recipeLens: [5, 6],   maxTaps: 7, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 0, mysteryLen: 0,
     wrongPressure: 3, cosmosPressure: 3, meltdownReset: 32, comboWindow: 9,   ventFactor: 0.40, intensityCap: 0.42, pressureLabel: "Calm",
     intro: "Level 2! A touch longer, still no triple taps. Warm up those gloves, YA… I mean, HA HA!" },
   { name: "Citrus Steps",      pool: 0, target: 3, startPressure: 15, rise: 0.55, cosmosInterval: 38,
-    recipeLens: [6, 7],   maxTaps: 2, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 2, mysteryLen: 6,
+    recipeLens: [6, 7],   maxTaps: 7, shuffleShelf: false, hideAfter: 0,  mysteryAfter: 2, mysteryLen: 6,
     wrongPressure: 4, cosmosPressure: 4, meltdownReset: 35, comboWindow: 8.5, ventFactor: 0.50, intensityCap: 0.48, pressureLabel: "Breezy",
     intro: "Level 3! Three brews to win, and somewhere in here a little ? mystery is hiding. HEH HEH!" },
   { name: "Shelf Scramble",    pool: 1, target: 3, startPressure: 18, rise: 0.70, cosmosInterval: 34,
-    recipeLens: [7, 8],   maxTaps: 3, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 7,
+    recipeLens: [7, 8],   maxTaps: 7, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 7,
     wrongPressure: 5, cosmosPressure: 5, meltdownReset: 40, comboWindow: 8,   ventFactor: 0.65, intensityCap: 0.58, pressureLabel: "Fizzy",
     intro: "Level 4! Thick pours now take THREE taps, and I scramble your shelf after every brew. NO NO, don't look so worried!" },
   { name: "Nebula Mixes",      pool: 1, target: 3, startPressure: 22, rise: 0.85, cosmosInterval: 31,
-    recipeLens: [8, 9],   maxTaps: 3, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 8,
+    recipeLens: [8, 9],   maxTaps: 7, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 8,
     wrongPressure: 5, cosmosPressure: 5, meltdownReset: 42, comboWindow: 7.5, ventFactor: 0.75, intensityCap: 0.66, pressureLabel: "Fizzy",
     intro: "Level 5! Longer nebula mixes, faster pressure. My elixir sparkles with destiny!" },
   { name: "Dirty Soda Dash",   pool: 1, target: 3, startPressure: 26, rise: 1.00, cosmosInterval: 28,
-    recipeLens: [9, 10],  maxTaps: 3, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 8,
+    recipeLens: [9, 10],  maxTaps: 7, shuffleShelf: true,  hideAfter: 0,  mysteryAfter: 2, mysteryLen: 8,
     wrongPressure: 6, cosmosPressure: 6, meltdownReset: 45, comboWindow: 7,   ventFactor: 0.85, intensityCap: 0.74, pressureLabel: "Spicy",
     intro: "Level 6! The full long recipes at last, dirty soda and all. Keep up, Finnegan!" },
   { name: "Comet Rush",        pool: 2, target: 4, startPressure: 30, rise: 1.15, cosmosInterval: 25,
-    recipeLens: [10, 11], maxTaps: 3, shuffleShelf: true,  hideAfter: 18, mysteryAfter: 2, mysteryLen: 9,
+    recipeLens: [10, 11], maxTaps: 7, shuffleShelf: true,  hideAfter: 18, mysteryAfter: 2, mysteryLen: 9,
     wrongPressure: 7, cosmosPressure: 6, meltdownReset: 48, comboWindow: 6.5, ventFactor: 0.90, intensityCap: 0.84, pressureLabel: "Spicy",
     intro: "Level 7! Four brews, and the recipe fades if you dawdle. Memorize it! HA HA!" },
   { name: "Eclipse Duel",      pool: 2, target: 4, startPressure: 34, rise: 1.30, cosmosInterval: 23,
-    recipeLens: [11, 12], maxTaps: 3, shuffleShelf: true,  hideAfter: 15, mysteryAfter: 2, mysteryLen: 10,
+    recipeLens: [11, 12], maxTaps: 7, shuffleShelf: true,  hideAfter: 15, mysteryAfter: 2, mysteryLen: 10,
     wrongPressure: 7, cosmosPressure: 7, meltdownReset: 52, comboWindow: 6.5, ventFactor: 0.95, intensityCap: 0.92, pressureLabel: "Hot",
     intro: "Level 8! Nearly meltdown, Finnegan. The pipes are singing my favorite song!" },
   { name: "THE MELTDOWN DUEL", pool: 2, target: 4, startPressure: 38, rise: 1.50, cosmosInterval: 21,
-    recipeLens: [11, 12], maxTaps: 3, shuffleShelf: true,  hideAfter: 12, mysteryAfter: 2, mysteryLen: 10,
+    recipeLens: [11, 12], maxTaps: 7, shuffleShelf: true,  hideAfter: 12, mysteryAfter: 2, mysteryLen: 10,
     wrongPressure: 8, cosmosPressure: 7, meltdownReset: 55, comboWindow: 6.5, ventFactor: 1,    intensityCap: 1,    pressureLabel: "Meltdown",
     intro: "FINAL LEVEL! The LONGEST recipes, ice at both ends, and the recipe fades fast. Memorize it, Finnegan! HA HA HA!" },
 ];
@@ -2453,35 +2457,38 @@ function levelComplete(levelId, stars, headline, detail, finale) {
    LEVEL 1 · ALCHEMY BATTLE (the polished flagship level)
    Tap each recipe's ingredients in order, faster than Cosmos brews.
    ============================================================ */
-/* Mixed taps, not everything multi-tap: fresh squeezes and drops
-   (lemon, mint, lime, cherry, orange, peach, watermelon, ice) take
-   ONE tap, regular flavors take two, and only thick pours (cola,
-   cream, coconut, pickle, root beer) take three, and those triple
-   taps only arrive from Level 4 (see maxTaps in GAME_LEVELS).
-   The ring around each recipe slot shows the count: a solid ring is
-   one tap, two arcs is two, three arcs is a thick pour. */
+/* Fixed tap counts are only the FALLBACK now (Antigravity branch,
+   PR #87): when a recipe starts, rollRecipeTaps rolls a fresh count
+   for every slot from a weighted pool, so any flavor can pour thin
+   or thick on any level. These fixed values are what tapsFor falls
+   back to when no rolled count exists for the slot (and they set
+   the shelf's generic tap label): cola 6, cream soda and root beer
+   a full 7, pickle 6, coconut and cotton candy 5, grape and apple
+   cider vinegar 4.
+   The ring around each recipe slot shows the rolled count for
+   that brew: one arc segment per tap, a solid ring for one tap. */
 const FLAVORS = [
   { id: "strawberry", name: "Strawberry", color: "#ef2b5c", taps: 2 },
   { id: "lemon",      name: "Lemon",      color: "#f7c948", taps: 1 },
-  { id: "grape",      name: "Grape",       color: "#7c3aed", taps: 2 },
+  { id: "grape",      name: "Grape",       color: "#7c3aed", taps: 4 },
   { id: "mint",       name: "Mint",       color: "#22b573", taps: 1 },
-  { id: "cola",       name: "Cola",       color: "#8a4b2a", taps: 3 },
-  { id: "cream",      name: "Cream Soda", color: "#f3e3c2", taps: 3, short: "Cr" },
+  { id: "cola",       name: "Cola",       color: "#8a4b2a", taps: 6 },
+  { id: "cream",      name: "Cream Soda", color: "#f3e3c2", taps: 7, short: "Cr" },
 ];
 /* Specialty shelf: lime, ice and friends live on the shelf for EVERY
    recipe now, and the long recipes below actually call for them. */
 const ADDINS = [
   { id: "lime",    name: "Lime",                color: "#7cb518", taps: 1, short: "Li" },
-  { id: "acv",     name: "Apple Cider Vgr", color: "#c77400", taps: 2, short: "ACV" },
-  { id: "coconut", name: "Coconut",             color: "#b08968", taps: 3, short: "Co" },
+  { id: "acv",     name: "Apple Cider Vgr", color: "#c77400", taps: 4, short: "ACV" },
+  { id: "coconut", name: "Coconut",             color: "#b08968", taps: 5, short: "Co" },
   { id: "cherry",  name: "Cherry",              color: "#c9184a", taps: 1, short: "Ch" },
-  { id: "vanilla", name: "Vanilla",             color: "#e0aa3e", taps: 2, short: "V" },
-  { id: "pickle",  name: "Pickle",              color: "#558b2f", taps: 3, short: "Pi" },
+  { id: "vanilla", name: "Vanilla",             color: "#e0aa3e", taps: 3, short: "V" },
+  { id: "pickle",  name: "Pickle",              color: "#558b2f", taps: 6, short: "Pi" },
   { id: "orange",  name: "Orange",              color: "#f97316", taps: 1, short: "Or" },
   { id: "blueraspberry", name: "Blue Raspberry", color: "#1d7bff", taps: 2, short: "BR" },
-  { id: "cottoncandy", name: "Cotton Candy",  color: "#ff8ac2", taps: 2, short: "CC" },
-  { id: "rootbeer", name: "Root Beer",          color: "#4a2c17", taps: 3, short: "RB" },
-  { id: "pineapple", name: "Pineapple",         color: "#eab308", taps: 2, short: "Pa" },
+  { id: "cottoncandy", name: "Cotton Candy",  color: "#ff8ac2", taps: 5, short: "CC" },
+  { id: "rootbeer", name: "Root Beer",          color: "#4a2c17", taps: 7, short: "RB" },
+  { id: "pineapple", name: "Pineapple",         color: "#eab308", taps: 3, short: "Pa" },
   { id: "peach",   name: "Peach",               color: "#ffb38a", taps: 1, short: "Pe" },
   { id: "watermelon", name: "Watermelon",       color: "#ff5964", taps: 1, short: "Wm" },
   { id: "ice",     name: "Ice",                 color: "#38a3c8", taps: 1, short: "Ice" },
@@ -2541,8 +2548,33 @@ const isAddin = id => ADDINS.some(f => f.id === id);
    dark twist), Pumpkin J (jack-o'-lantern), Ginger Ale F (fizzy),
    Maple T (tree sap). */
 const SHELF_KEYS = "slgmczeauyvkobdrnpwixjft";
-const tapsFor = id => Math.min((flavorById(id) || {}).taps || 1,
-  (l1 && l1.cfg) ? l1.cfg.maxTaps : 2);
+/* Random taps per brew (Antigravity branch, PR #87): when each
+   recipe starts, every slot independently rolls from the weighted
+   pool [1,1,2,2,3,3,4,4,5,6,7] filtered to <= the level cap (7 on
+   every level now), and if no slot rolled >= 4, one random slot is
+   forced to 4-7 so every brew has at least one thick pour. The
+   rolls are stored on l1.recipe.taps and read back slot by slot. */
+function rollRecipeTaps(seq, maxTaps) {
+  const cap = Math.max(1, maxTaps || 7);
+  const pool = [1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7].filter(n => n <= cap);
+  const taps = seq.map(() => pool[Math.floor(Math.random() * pool.length)]);
+  if (taps.length && !taps.some(n => n >= 4)) {
+    const hi = Math.min(7, cap);
+    taps[Math.floor(Math.random() * taps.length)] =
+      4 + Math.floor(Math.random() * (hi - 3));
+  }
+  return taps;
+}
+/* Slot-index-aware: tapsFor(id, idx) reads the rolled count for
+   that slot of the current brew when one is available, and falls
+   back to the flavor's fixed taps otherwise. */
+const tapsFor = (id, idx) => {
+  if (idx != null && l1 && l1.recipe && Array.isArray(l1.recipe.taps)) {
+    const rolled = l1.recipe.taps[idx];
+    if (rolled) return rolled;
+  }
+  return (flavorById(id) || {}).taps || 1;
+};
 const tapPhrase = taps => taps === 1 ? "tap once" : "tap " + taps + " times";
 /* ? phase mixes: long mystery recipes, the clue describes each of the
    8 to 10 flavors in order, build it right and the drink is revealed. */
@@ -2709,6 +2741,38 @@ function makePlanetTexture() {
       g.beginPath(); g.arc(Math.random() * 1024, Math.random() * 512, r, 0, Math.PI * 2); g.fill();
     }
   }, true);
+}
+/* Swirling plasma for the fusion Core's accretion disc: hot orange
+   and gold streaks braided with magenta, violet and electric blue,
+   flecked with white sparks. Painted wide and short so it wraps
+   around the torus tube and reads as flowing plasma, not stripes. */
+function makePlasmaTexture() {
+  const tex = canvasTexture(1024, 256, g => {
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, "#2a0a5e"); grad.addColorStop(0.3, "#7c1d95");
+    grad.addColorStop(0.52, "#ff6a00"); grad.addColorStop(0.72, "#c2185b");
+    grad.addColorStop(1, "#1d4ed8");
+    g.fillStyle = grad; g.fillRect(0, 0, 1024, 256);
+    const streaks = ["rgba(255,170,40,.75)", "rgba(255,80,180,.65)", "rgba(140,90,255,.7)",
+      "rgba(60,160,255,.6)", "rgba(255,230,150,.8)", "rgba(255,90,40,.7)"];
+    for (let i = 0; i < 90; i++) {
+      const y0 = Math.random() * 256, len = 120 + Math.random() * 420, x0 = Math.random() * 1024;
+      g.strokeStyle = streaks[i % streaks.length];
+      g.lineWidth = 2 + Math.random() * 9;
+      g.beginPath(); g.moveTo(x0, y0);
+      g.bezierCurveTo(x0 + len * 0.3, y0 + (Math.random() - 0.5) * 46,
+        x0 + len * 0.7, y0 + (Math.random() - 0.5) * 46, x0 + len, y0 + (Math.random() - 0.5) * 22);
+      g.stroke();
+    }
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = "rgba(255,255,255," + (0.25 + Math.random() * 0.7) + ")";
+      const r = Math.random() < 0.08 ? 2.6 : 1.2;
+      g.beginPath(); g.arc(Math.random() * 1024, Math.random() * 256, r, 0, Math.PI * 2); g.fill();
+    }
+  }, true);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 1);
+  return tex;
 }
 function makeBrassTexture() {
   return canvasTexture(512, 512, g => {
@@ -2951,13 +3015,18 @@ function initStage(mount) {
   }
   scene.add(sidePipes);
 
-  // Bubble Planet looming in the fog
+  // Bubble Planet shell looming in the fog — now the translucent
+  // outer plasma shell of the fusion Core (see coreGroup below):
+  // the swirly planet skin stays, but thinned right back so the
+  // glowing heart inside burns through it
   const planet = new THREE.Group();
   const planetTexture = makePlanetTexture();
   const planetBall = new THREE.Mesh(
     new THREE.SphereGeometry(2.7, 64, 48),
     new THREE.MeshStandardMaterial({ map: planetTexture, bumpMap: planetTexture, bumpScale: 0.035,
-      roughness: 0.38, metalness: 0.08, emissive: 0xffffff, emissiveMap: planetTexture, emissiveIntensity: 0.38, envMapIntensity: 0.7 }));
+      roughness: 0.38, metalness: 0.08, emissive: 0xffffff, emissiveMap: planetTexture, emissiveIntensity: 0.5,
+      envMapIntensity: 0.7, transparent: true, opacity: 0.42, depthWrite: false }));
+  planetBall.renderOrder = 3;
   planet.add(planetBall);
   const planetRing = new THREE.Mesh(
     new THREE.TorusGeometry(4.1, 0.13, 20, 128),
@@ -2974,23 +3043,96 @@ function initStage(mount) {
     new THREE.MeshStandardMaterial({ map: planetTexture, color: 0x9be8ff, roughness: 0.45,
       metalness: 0.05, emissive: 0x9be8ff, emissiveMap: planetTexture, emissiveIntensity: 0.3, envMapIntensity: 0.7 }));
   moon.position.set(4.6, 1.05, -0.6); planet.add(moon);
-  // --- the Core, livelier: pulsing halo, extra tilted energy rings,
-  // orbiting fizz orbs and its own light, which heats up with pressure
+  // --- THE CORE, rebuilt as a fusion core (Jared's reference: the
+  // stellarator / fusion diagrams): a blinding white-violet heart,
+  // layered violet-pink-blue coronas, concentric plasma rings
+  // tilted on crossing axes, a fat swirling orange-purple plasma
+  // disc around the middle, sparks streaming outward, and its own
+  // light. Everything pulses faster and heats violet -> pink ->
+  // orange-red as core pressure climbs (see stageLoop).
+  const coreGroup = new THREE.Group(); planet.add(coreGroup);
+  const coreSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(0.82, 40, 28),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }));
+  coreGroup.add(coreSphere);
+  const coreInner = new THREE.Mesh(
+    new THREE.SphereGeometry(1.18, 40, 28),
+    new THREE.MeshBasicMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.55,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  coreGroup.add(coreInner);
+  const coreCorona = new THREE.Mesh(
+    new THREE.SphereGeometry(1.62, 48, 32),
+    new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.3,
+      blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false, fog: false }));
+  coreGroup.add(coreCorona);
   const coreHalo = new THREE.Mesh(
     new THREE.SphereGeometry(3.15, 48, 32),
     new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.16,
       blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false, fog: false }));
   planet.add(coreHalo);
+  // swirling plasma disc / torus around the centre, tilted like the
+  // planet ring so it reads as an accretion disc, not a hula hoop
+  const plasmaTexture = makePlasmaTexture();
+  const coreDisc = new THREE.Mesh(
+    new THREE.TorusGeometry(2.05, 0.52, 24, 96),
+    new THREE.MeshBasicMaterial({ map: plasmaTexture, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  coreDisc.rotation.x = Math.PI / 2.25; coreDisc.rotation.y = 0.35; coreDisc.renderOrder = 2;
+  coreGroup.add(coreDisc);
+  const coreDisc2 = new THREE.Mesh(
+    new THREE.TorusGeometry(2.62, 0.13, 14, 128),
+    new THREE.MeshStandardMaterial({ color: 0xff8a3d, roughness: 0.3, metalness: 0.3,
+      emissive: 0xff5a00, emissiveIntensity: 1.5, envMapIntensity: 1,
+      transparent: true, opacity: 0.95 }));
+  coreDisc2.rotation.copy(coreDisc.rotation); coreGroup.add(coreDisc2);
+  // concentric plasma rings on crossing tilts, each with its own
+  // spin speed (stageLoop speeds them all up with pressure)
   const coreRing3 = new THREE.Mesh(
     new THREE.TorusGeometry(3.85, 0.05, 12, 128),
     new THREE.MeshStandardMaterial({ color: 0xff4fa8, roughness: 0.3, metalness: 0.4,
       emissive: 0xe0218a, emissiveIntensity: 1.1, envMapIntensity: 1 }));
-  coreRing3.rotation.set(1.05, 0.2, 0.55); planet.add(coreRing3);
+  coreRing3.rotation.set(1.05, 0.2, 0.55); coreRing3.userData.spin = 0.3; planet.add(coreRing3);
   const coreRing4 = new THREE.Mesh(
     new THREE.TorusGeometry(4.45, 0.035, 10, 128),
     new THREE.MeshStandardMaterial({ color: 0xffc53d, roughness: 0.3, metalness: 0.5,
       emissive: 0xf09c00, emissiveIntensity: 0.9, envMapIntensity: 1 }));
-  coreRing4.rotation.set(2.15, -0.4, 0.9); planet.add(coreRing4);
+  coreRing4.rotation.set(2.15, -0.4, 0.9); coreRing4.userData.spin = -0.22; planet.add(coreRing4);
+  const coreRing5 = new THREE.Mesh(
+    new THREE.TorusGeometry(3.25, 0.04, 10, 128),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.4,
+      emissive: 0x0369a1, emissiveIntensity: 1.3, envMapIntensity: 1 }));
+  coreRing5.rotation.set(0.45, 1.1, 0.2); coreRing5.userData.spin = 0.48; planet.add(coreRing5);
+  const coreRing6 = new THREE.Mesh(
+    new THREE.TorusGeometry(2.9, 0.028, 10, 128),
+    new THREE.MeshStandardMaterial({ color: 0xa78bfa, roughness: 0.3, metalness: 0.4,
+      emissive: 0x7c3aed, emissiveIntensity: 1.4, envMapIntensity: 1 }));
+  coreRing6.rotation.set(2.7, 0.5, 1.3); coreRing6.userData.spin = -0.6; planet.add(coreRing6);
+  // sparks streaming outward from the heart: each particle owns a
+  // fixed direction and a distance that stageLoop advances (faster
+  // and brighter as pressure climbs), wrapping back to the centre
+  const SPARKS = 220;
+  const sparkGeo = new THREE.BufferGeometry();
+  const sparkPos = new Float32Array(SPARKS * 3), sparkCol = new Float32Array(SPARKS * 3);
+  const sparkDir = new Float32Array(SPARKS * 3), sparkDist = new Float32Array(SPARKS), sparkSeed = new Float32Array(SPARKS);
+  const sparkTints = [[1, 1, 1], [0.77, 0.71, 1], [1, 0.48, 0.78], [1, 0.62, 0.25], [0.45, 0.75, 1]];
+  for (let s = 0; s < SPARKS; s++) {
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    sparkDir[s * 3] = Math.sin(ph) * Math.cos(th);
+    sparkDir[s * 3 + 1] = Math.cos(ph) * 0.72; // flattened a touch, disc-like
+    sparkDir[s * 3 + 2] = Math.sin(ph) * Math.sin(th);
+    sparkDist[s] = 1.1 + Math.random() * 2.5;
+    sparkSeed[s] = 0.5 + Math.random();
+    const tint = sparkTints[s % sparkTints.length], dim = 0.5 + Math.random() * 0.5;
+    sparkCol[s * 3] = tint[0] * dim; sparkCol[s * 3 + 1] = tint[1] * dim; sparkCol[s * 3 + 2] = tint[2] * dim;
+  }
+  sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3));
+  sparkGeo.setAttribute("color", new THREE.BufferAttribute(sparkCol, 3));
+  const coreSparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({
+    size: 0.15, map: softSprite(), transparent: true, opacity: 0.75, depthWrite: false,
+    vertexColors: true, blending: THREE.AdditiveBlending }));
+  coreSparks.frustumCulled = false;
+  coreSparks.userData = { dir: sparkDir, dist: sparkDist, seed: sparkSeed };
+  coreGroup.add(coreSparks);
   const coreOrbit = new THREE.Group();
   [[3.9, 0.16, 0x2dd4d2, 0x0a5e63], [4.3, 0.12, 0xff4fa8, 0xe0218a], [3.6, 0.1, 0xffc53d, 0xf09c00], [4.6, 0.08, 0xa78bfa, 0x7c3aed]]
     .forEach(([radius, size, color, emissive], oi) => {
@@ -3074,7 +3216,8 @@ function initStage(mount) {
 
   Object.assign(STAGE, {
     ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight, sideValves,
-    coreHalo, coreLight, coreOrbit, coreRings: [coreRing3, coreRing4], planetRing, planetRing2,
+    coreHalo, coreLight, coreOrbit, coreRings: [coreRing3, coreRing4, coreRing5, coreRing6], planetRing, planetRing2,
+    coreGroup, coreSphere, coreInner, coreCorona, coreDisc, coreDisc2, coreSparks, plasmaTexture,
     brassTexture, liquidTexture, glassAlphaTexture,
     tankGroup: new THREE.Group(), pool, pPos, pCol, points,
     pVel: new Float32Array(pool * 3), pLife: new Float32Array(pool), pCursor: 0,
@@ -3182,13 +3325,38 @@ function buildStageTanks(count) {
     g.scale.setScalar(scale);
     // this vial's own dimensions and details (see the VIAL_ tables)
     const hF = VIAL_H[i % VIAL_H.length], rF = VIAL_R[i % VIAL_R.length];
-    const glassH = 2.75 * hF, topR = 0.88 * rF, botR = 0.94 * rF;
-    const glassY = 0.46 + glassH / 2, topY = 0.46 + glassH;
+    const glassH = 2.75 * hF, topR = 0.4 * rF, botR = 1.05 * rF; // neck radius / widest belly radius of the flask profile
+    const topY = 0.46 + glassH;
     const fillVar = VIAL_FILL[i % VIAL_FILL.length];
     const capStyle = i % 3;              // 0 round knob, 1 squat dome, 2 tall finial
     const valveSide = i % 2 ? -1 : 1;    // valve wheel alternates sides of the riser
     const inletSide = i % 3 === 2 ? 1 : -1; // most inlets plug in from the left, every third from the right
     const tickCount = 3 + (i % 4);       // measurement bands: 3 to 6 etched rings
+    // --- ornate potion-bottle build (Jared's reference: the three
+    // glowing elixir flasks): a rounded, lathe-turned flask body —
+    // plump belly, curving shoulder, narrow neck and flared lip —
+    // instead of the old straight tube, wrapped in an antique-brass
+    // filigree cage (vertical ribs that follow the curve, a tilted
+    // sash band, a belly ring), on a flared brass foot, with a
+    // domed brass stopper for a lid and a bright glow at the heart
+    // of the liquid. Antique brass is darker and moodier than the
+    // bright pipe brass so the cage reads as old metalwork.
+    const antiqueBrass = new THREE.MeshStandardMaterial({ map: STAGE.brassTexture, bumpMap: STAGE.brassTexture,
+      bumpScale: 0.014, color: 0xc99a4a, roughness: 0.38, metalness: 0.9, envMapIntensity: 1.05 });
+    // bottle silhouette: [radius factor, height fraction of glassH]
+    const PROFILE = [[0.03, 0], [0.55, 0.005], [0.8, 0.03], [0.95, 0.12], [1.03, 0.3], [1.05, 0.45],
+      [1.0, 0.6], [0.88, 0.72], [0.66, 0.81], [0.44, 0.87], [0.36, 0.9], [0.34, 0.96], [0.38, 0.985], [0.4, 1.0]];
+    const profileR = f => {
+      for (let p = 1; p < PROFILE.length; p++) {
+        if (f <= PROFILE[p][1]) {
+          const [r0, y0] = PROFILE[p - 1], [r1, y1] = PROFILE[p];
+          return (r0 + (r1 - r0) * (f - y0) / Math.max(0.0001, y1 - y0)) * rF;
+        }
+      }
+      return 0.4 * rF;
+    };
+    const bottlePts = (rScale, yBase) => PROFILE.map(([rf, yf]) =>
+      new THREE.Vector2(Math.max(0.012, rf * rF * rScale), yBase + yf * glassH));
     const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.3, 0.18, 48), darkMetal);
     pedestal.position.y = 0.09; pedestal.castShadow = true; pedestal.receiveShadow = true; g.add(pedestal);
     const trim = new THREE.Mesh(new THREE.TorusGeometry(1.14, 0.045, 12, 64), brass);
@@ -3198,10 +3366,20 @@ function buildStageTanks(count) {
       const ba = b / 6 * Math.PI * 2;
       bolt.position.set(Math.cos(ba) * 1.08, 0.2, Math.sin(ba) * 1.08); g.add(bolt);
     }
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.14, 0.26, 48), brass);
-    base.position.y = 0.3; base.castShadow = true; base.receiveShadow = true; g.add(base);
-    const liquidGeo = new THREE.CylinderGeometry(0.74 * rF, 0.8 * rF, 2.35 * hF, 48);
-    liquidGeo.translate(0, 1.175 * hF, 0);
+    // flared brass foot cupping the flask's round bottom, like the
+    // heavy stepped bases in the reference
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.18, 0.3, 48), antiqueBrass);
+    base.position.y = 0.32; base.castShadow = true; base.receiveShadow = true; g.add(base);
+    const footLip = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.04, 12, 64), antiqueBrass);
+    footLip.rotation.x = Math.PI / 2; footLip.position.y = 0.46; g.add(footLip);
+    // liquid in the flask's own shape: same belly-and-shoulder
+    // silhouette, a touch smaller, its full height still 2.35*hF
+    // so the fill scale and foam ride in stageLoop stay calibrated;
+    // the top narrows as the pour climbs into the shoulder
+    const LIQ_PROFILE = [[0.02, 0], [0.52, 0.005], [0.72, 0.04], [0.82, 0.14], [0.87, 0.3], [0.88, 0.44],
+      [0.84, 0.58], [0.76, 0.7], [0.65, 0.8], [0.57, 0.9], [0.53, 1.0]];
+    const liquidGeo = new THREE.LatheGeometry(
+      LIQ_PROFILE.map(([rf, yf]) => new THREE.Vector2(Math.max(0.01, rf * rF), yf * 2.35 * hF)), 48);
     // fizzy liquid: this vial gets its own clone of the bubble
     // texture so its fizz scrolls at its own speed in stageLoop, and
     // the material picks up iridescent shimmer over a richer base
@@ -3213,9 +3391,17 @@ function buildStageTanks(count) {
       iridescence: 0.35, iridescenceIOR: 1.3,
       emissive: 0x0d3a4a, emissiveIntensity: 0.55, envMapIntensity: 1.15,
       transparent: true, opacity: 0.97 }));
-    liquid.position.y = 0.44; liquid.scale.y = 0.03 + Math.max(0, fillVar); g.add(liquid);
-    const surface = new THREE.Mesh(new THREE.CircleGeometry(0.74 * rF, 48), liquid.material);
+    liquid.position.y = 0.5; liquid.scale.y = 0.03 + Math.max(0, fillVar); g.add(liquid);
+    const surface = new THREE.Mesh(new THREE.CircleGeometry(0.53 * rF, 48), liquid.material);
     surface.rotation.x = -Math.PI / 2; surface.position.y = 2.36 * hF; liquid.add(surface);
+    // the elixir's glowing heart: a soft additive core low in the
+    // belly, like the fire burning inside each reference flask.
+    // Its color follows the brew in syncStageTanks and it throbs
+    // with the fill in stageLoop.
+    const glowCoreMat = new THREE.MeshBasicMaterial({ color: 0xbfefff, transparent: true, opacity: 0.3,
+      blending: THREE.AdditiveBlending, depthWrite: false });
+    const glowCore = new THREE.Mesh(new THREE.SphereGeometry(0.34 * rF, 20, 14), glowCoreMat);
+    glowCore.position.y = 0.98; glowCore.renderOrder = 2; g.add(glowCore);
     // foam head: a frothy disc and meniscus ring that ride the
     // liquid surface (repositioned every frame in stageLoop), tinted
     // with the brew color in syncStageTanks
@@ -3223,9 +3409,9 @@ function buildStageTanks(count) {
       bumpMap: STAGE.liquidTexture, bumpScale: 0.05, roughness: 0.55, metalness: 0,
       transparent: true, opacity: 0.92, emissive: 0x9be8ff, emissiveIntensity: 0.22, envMapIntensity: 0.7 });
     const foam = new THREE.Group();
-    const foamDisc = new THREE.Mesh(new THREE.CircleGeometry(0.74 * rF, 40), foamMat);
+    const foamDisc = new THREE.Mesh(new THREE.CircleGeometry(0.8 * rF, 40), foamMat);
     foamDisc.rotation.x = -Math.PI / 2; foam.add(foamDisc);
-    const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.69 * rF, 0.055, 10, 48), foamMat);
+    const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.75 * rF, 0.055, 10, 48), foamMat);
     foamRing.rotation.x = Math.PI / 2; foamRing.position.y = 0.012; foam.add(foamRing);
     foam.position.y = 0.52; foam.renderOrder = 3; g.add(foam);
     // carbonation inside the vial: two point clouds in the liquid
@@ -3249,63 +3435,105 @@ function buildStageTanks(count) {
     };
     const vialBubbles = mkMotes(30, 0.085, 0xffffff, 0.85);
     const vialSparkles = mkMotes(9, 0.17, 0xfff3b0, 0.55);
-    // --- the glass, made to read clearly: a brighter front wall in
-    // this vial's own pale tint, a dimmer back wall so the tube has
-    // visible depth, a glossy highlight strip down the front, thick
-    // bright rims top and bottom, and this vial's own count of thin
-    // etched measurement bands up the wall
+    // --- the glass, made to read clearly: the lathe-turned flask
+    // in this vial's own pale tint — a brighter front wall, a dimmer
+    // back wall so the belly has visible depth, a glossy highlight
+    // strip following the curve down the front, a bright rim at the
+    // lip, and this vial's own count of thin etched bands around
+    // the belly (they follow the silhouette now, not a tube)
     const glassMat = new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.05, metalness: 0, transparent: true,
       opacity: 0.66, alphaMap: STAGE.glassAlphaTexture, clearcoat: 1, clearcoatRoughness: 0.06,
       envMapIntensity: 2.1, side: THREE.FrontSide, depthWrite: false });
-    const glass = new THREE.Mesh(new THREE.CylinderGeometry(topR, botR, glassH, 48, 1, true), glassMat);
-    glass.position.y = glassY; glass.renderOrder = 3; g.add(glass);
+    const glass = new THREE.Mesh(new THREE.LatheGeometry(bottlePts(1, 0.46), 48), glassMat);
+    glass.renderOrder = 3; g.add(glass);
     const glassBack = new THREE.Mesh(
-      new THREE.CylinderGeometry(topR, botR, glassH, 48, 1, true),
+      new THREE.LatheGeometry(bottlePts(1, 0.46), 48),
       new THREE.MeshPhysicalMaterial({ color: VIAL_TINTS[i % VIAL_TINTS.length], roughness: 0.08, metalness: 0, transparent: true,
         opacity: 0.3, clearcoat: 0.7, envMapIntensity: 1.2, side: THREE.BackSide, depthWrite: false }));
-    glassBack.position.y = glassY; glassBack.renderOrder = 2; g.add(glassBack);
+    glassBack.renderOrder = 2; g.add(glassBack);
     const highlight = new THREE.Mesh(
-      new THREE.CylinderGeometry(topR + 0.012, botR + 0.012, glassH * 0.94, 12, 1, true, -0.5, 0.34),
+      new THREE.LatheGeometry(bottlePts(1.015, 0.46), 10, -0.55, 0.36),
       new THREE.MeshBasicMaterial({ color: 0xeafcff, transparent: true, opacity: 0.34, depthWrite: false }));
-    highlight.position.y = glassY; highlight.renderOrder = 4; g.add(highlight);
-    [[topY - 0.01, topR], [0.47, botR]].forEach(([rimY, rimR]) => {
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(rimR, 0.052, 12, 64), glassEdge);
-      rim.rotation.x = Math.PI / 2; rim.position.y = rimY; rim.renderOrder = 4; g.add(rim);
-    });
+    highlight.renderOrder = 4; g.add(highlight);
+    const lipRim = new THREE.Mesh(new THREE.TorusGeometry(topR, 0.045, 12, 64), glassEdge);
+    lipRim.rotation.x = Math.PI / 2; lipRim.position.y = topY - 0.01; lipRim.renderOrder = 4; g.add(lipRim);
     for (let tk = 0; tk < tickCount; tk++) {
-      const tick = new THREE.Mesh(new THREE.TorusGeometry(botR - (botR - topR) * ((tk + 1) / (tickCount + 1)) + 0.006, 0.012, 8, 64),
+      const tf = 0.16 + 0.58 * (tk + 1) / (tickCount + 1);
+      const tick = new THREE.Mesh(new THREE.TorusGeometry(profileR(tf) + 0.006, 0.012, 8, 64),
         new THREE.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.5 }));
       tick.rotation.x = Math.PI / 2;
-      tick.position.y = 0.46 + glassH * (tk + 1) / (tickCount + 1);
+      tick.position.y = 0.46 + glassH * tf;
       tick.renderOrder = 4; g.add(tick);
     }
+    // --- the brass filigree cage from the reference flasks: four
+    // vine ribs climb the silhouette from foot to neck (each bottle
+    // starts them at its own angle), a belly ring girdles the widest
+    // point, and one broad sash band wraps diagonally across the
+    // belly and shoulder, tilting the other way on every other
+    // bottle — hand-wrapped metalwork, not a stamped cage
+    for (let rib = 0; rib < 4; rib++) {
+      const ra = i * 0.37 + rib * Math.PI / 2;
+      const ribPts = [0.03, 0.2, 0.45, 0.65, 0.8, 0.9, 0.97].map(f => {
+        const rr = profileR(f) + 0.028;
+        return new THREE.Vector3(Math.cos(ra) * rr, 0.46 + f * glassH, Math.sin(ra) * rr);
+      });
+      const ribMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribPts), 32, 0.028, 8), antiqueBrass);
+      ribMesh.castShadow = true; g.add(ribMesh);
+    }
+    const bellyRing = new THREE.Mesh(new THREE.TorusGeometry(profileR(0.3) + 0.024, 0.032, 10, 64), antiqueBrass);
+    bellyRing.rotation.x = Math.PI / 2; bellyRing.position.y = 0.46 + glassH * 0.3; bellyRing.castShadow = true; g.add(bellyRing);
+    const sash = new THREE.Mesh(new THREE.TorusGeometry(profileR(0.6) + 0.03, 0.05, 12, 72), antiqueBrass);
+    sash.rotation.x = Math.PI / 2 + (i % 2 ? -0.42 : 0.42);
+    sash.position.y = 0.46 + glassH * 0.58; sash.castShadow = true; g.add(sash);
     // label plate riveted to the front of the glass: this vial's own
     // color, one or two stripes, a brass rivet each side
     const labelMat = new THREE.MeshStandardMaterial({ color: VIAL_LABEL[i % VIAL_LABEL.length],
       roughness: 0.42, metalness: 0.35, emissive: VIAL_LABEL[i % VIAL_LABEL.length], emissiveIntensity: 0.22, envMapIntensity: 0.8 });
-    const label = new THREE.Mesh(new THREE.CylinderGeometry(botR + 0.015, botR + 0.015, 0.34, 24, 1, true, -0.42, 0.84), labelMat);
-    label.position.y = 1.02 + (i % 3) * 0.14; label.renderOrder = 5; g.add(label);
+    const labelY = 1.02 + (i % 3) * 0.14;
+    const labelR = profileR((labelY - 0.46) / glassH) + 0.035; // sits proud of the belly curve, over the cage ribs
+    const label = new THREE.Mesh(new THREE.CylinderGeometry(labelR, labelR, 0.34, 24, 1, true, -0.42, 0.84), labelMat);
+    label.position.y = labelY; label.renderOrder = 5; g.add(label);
     const stripes = 1 + (i % 2);
     for (let st = 0; st < stripes; st++) {
-      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(botR + 0.02, botR + 0.02, 0.045, 24, 1, true, -0.42, 0.84),
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(labelR + 0.005, labelR + 0.005, 0.045, 24, 1, true, -0.42, 0.84),
         new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }));
       stripe.position.y = label.position.y - 0.08 + st * 0.13; stripe.renderOrder = 6; g.add(stripe);
     }
     [-0.36, 0.36].forEach(off => {
       const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), brass);
-      rivet.position.set(Math.sin(off) * (botR + 0.02), label.position.y + 0.12, Math.cos(off) * (botR + 0.02));
+      rivet.position.set(Math.sin(off) * (labelR + 0.005), label.position.y + 0.12, Math.cos(off) * (labelR + 0.005));
       g.add(rivet);
     });
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(topR, 0.1 + (i % 3) * 0.018, 16, 64), brass);
-    collar.rotation.x = Math.PI / 2; collar.position.y = topY + 0.01; collar.castShadow = true; g.add(collar);
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.22, 20), brass);
-    stem.position.y = topY + 0.13; g.add(stem);
-    // cap finial in one of three styles, cycling down the row
+    // neck collar + the domed brass stopper from the reference:
+    // a wide brim disc on the lip, a rounded dome above it and a
+    // small finial on top; the feed riser rises out of the dome's
+    // centre, so the pipe reads as part of the stopper
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(topR + 0.02, 0.055 + (i % 3) * 0.01, 14, 48), antiqueBrass);
+    collar.rotation.x = Math.PI / 2; collar.position.y = topY - 0.1; collar.castShadow = true; g.add(collar);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.46 * rF, 0.42 * rF, 0.08, 32), antiqueBrass);
+    brim.position.y = topY + 0.03; brim.castShadow = true; g.add(brim);
+    // stopper dome in one of three styles, cycling down the row
     let knob;
-    if (capStyle === 1) { knob = new THREE.Mesh(new THREE.SphereGeometry(0.24, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), brass); knob.position.y = topY + 0.22; }
-    else if (capStyle === 2) { knob = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.17, 0.3, 20), brass); knob.position.y = topY + 0.36; }
-    else { knob = new THREE.Mesh(new THREE.SphereGeometry(0.21, 32, 24), brass); knob.position.y = topY + 0.33; }
-    knob.castShadow = true; g.add(knob);
+    if (capStyle === 1) { // squat, wide dome
+      knob = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), antiqueBrass);
+      knob.scale.y = 0.72; knob.position.y = topY + 0.07;
+    } else if (capStyle === 2) { // dome + tall finial spike
+      knob = new THREE.Group();
+      const dome2 = new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), antiqueBrass);
+      dome2.position.y = topY + 0.07; knob.add(dome2);
+      const spike = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.11, 0.3, 16), antiqueBrass);
+      spike.position.y = topY + 0.42; knob.add(spike);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), antiqueBrass);
+      tip.position.y = topY + 0.6; knob.add(tip);
+    } else { // classic dome + ball finial
+      knob = new THREE.Group();
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.31, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), antiqueBrass);
+      dome.position.y = topY + 0.07; knob.add(dome);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), antiqueBrass);
+      ball.position.y = topY + 0.42; knob.add(ball);
+    }
+    knob.traverse(o => { o.castShadow = true; }); g.add(knob);
     // --- pipework feeding the vial, heavy plant style: a thick
     // rust-steel riser climbs straight off the collar, makes a hard
     // 90° elbow, runs level toward the Core, then drops in a gooseneck
@@ -3335,7 +3563,7 @@ function buildStageTanks(count) {
     const glowMat = new THREE.MeshStandardMaterial({ color: glowPair[0], roughness: 0.3, metalness: 0.2,
       emissive: glowPair[1], emissiveIntensity: 1.2, envMapIntensity: 1 });
     const GX = -0.21, GR = 0.042;
-    const glow1 = pipeSeg(V3(GX, topY + 0.12, 0), V3(GX, 4.55, 0), GR, glowMat); glow1.castShadow = false; g.add(glow1);
+    const glow1 = pipeSeg(V3(GX, topY + 0.34, 0), V3(GX, 4.55, 0), GR, glowMat); glow1.castShadow = false; g.add(glow1);
     const glow2 = pipeElbow(V3(GX, 4.55, -RB), V3(0, 0, 1), V3(0, 1, 0), RB, GR, glowMat); glow2.castShadow = false; g.add(glow2);
     const glow3 = pipeSeg(V3(GX, 4.55 + RB, -RB), V3(GX, 4.55 + RB, -1.55), GR, glowMat); glow3.castShadow = false; g.add(glow3);
     // valve wheel on the riser, on a short stem: it alternates sides
@@ -3355,7 +3583,7 @@ function buildStageTanks(count) {
     // thick angled inlet plugging into the upper glass, twin flange
     // rings and a capped outer end (reactor-style radial feed);
     // every third vial takes its inlet from the right instead
-    const inA = V3(1.42 * inletSide, topY - 0.08, 0), inB = V3(topR * 0.88 * inletSide, topY - 0.7, 0);
+    const inA = V3(1.42 * inletSide, topY - 0.08, 0), inB = V3(0.82 * rF * inletSide, topY - 0.62, 0); // plugs into the flask's shoulder now, not the old tube wall
     g.add(pipeSeg(inA, inB, 0.1, pipeMetal));
     const inDir = new THREE.Vector3().subVectors(inB, inA).normalize();
     [0.2, 0.64].forEach(f => g.add(pipeFlange(new THREE.Vector3().lerpVectors(inA, inB, f), inDir, 0.15)));
@@ -3366,7 +3594,7 @@ function buildStageTanks(count) {
       new THREE.MeshBasicMaterial({ color: 0xe0218a, transparent: true, opacity: 0.95 }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; ring.visible = false; g.add(ring);
     STAGE.tankGroup.add(g);
-    STAGE.tanks.push({ group: g, liquid, ring, valve, glowMat, fill: 0.03 + Math.max(0, fillVar), targetFill: 0.03, wobble: 0, baseX, baseY, scale, fillVar, topY,
+    STAGE.tanks.push({ group: g, liquid, ring, valve, glowMat, glowCore, glowCoreMat, fill: 0.03 + Math.max(0, fillVar), targetFill: 0.03, wobble: 0, baseX, baseY, scale, fillVar, topY,
       hF, rF, liquidTex, foam, foamMat, bubbles: vialBubbles, sparkles: vialSparkles });
   }
   resizeStage();
@@ -3380,6 +3608,7 @@ function syncStageTanks() {
       c.offsetHSL(0, 0.12, 0.03); // richer than the raw flavor swatch
       t.liquid.material.color.copy(c);
       t.liquid.material.emissive.copy(c).multiplyScalar(0.6);
+      if (t.glowCoreMat) t.glowCoreMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.55);
       if (t.foamMat) t.foamMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.62);
       t.targetFill = 0.84 + (t.fillVar || 0); // each vial tops out at its own level
     } else if (id && i === l1.stepIdx && l1.tapsDone > 0) {
@@ -3389,11 +3618,13 @@ function syncStageTanks() {
       c.offsetHSL(0, 0.12, 0.03);
       t.liquid.material.color.copy(c);
       t.liquid.material.emissive.copy(c).multiplyScalar(0.6);
+      if (t.glowCoreMat) t.glowCoreMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.55);
       if (t.foamMat) t.foamMat.color.copy(c).lerp(new THREE.Color(0xffffff), 0.62);
-      t.targetFill = 0.12 + 0.62 * (l1.tapsDone / tapsFor(id));
+      t.targetFill = 0.12 + 0.62 * (l1.tapsDone / tapsFor(id, i));
     } else {
       t.liquid.material.color.set(0x2e7ea6); // idle vials hold a rich soda-teal, not dull grey-blue
       t.liquid.material.emissive.set(0x0d3a4a);
+      if (t.glowCoreMat) t.glowCoreMat.color.set(0xbfefff);
       if (t.foamMat) t.foamMat.color.set(0xdff4ff);
       t.targetFill = id ? 0.16 + (t.fillVar || 0) : 0.03; // idle vials rest at slightly different levels
     }
@@ -3437,22 +3668,69 @@ function stageLoop(now) {
   const pressure = l1 ? l1.pressure : 20;
   STAGE.planet.rotation.y += dt * 0.07;
   STAGE.planet.position.y = 4.9 + Math.sin(t * 0.5) * 0.16;
-  // the Core: halo breathes, energy rings counter-rotate, fizz orbs
-  // orbit, and its light heats from violet toward red with pressure
+  // the fusion Core: the white-violet heart throbs, coronas breathe,
+  // the plasma disc swirls, rings counter-rotate, sparks stream
+  // outward — all of it faster, bigger and hotter (violet -> pink
+  // -> orange-red) as core pressure climbs
+  const heat = pressure / 100;
+  const heatHue = 0.76 - Math.min(1, Math.max(0, (pressure - 25) / 75)) * 0.74;
+  if (STAGE.plasmaTexture) STAGE.plasmaTexture.offset.x = -(t * (0.05 + heat * 0.16) % 1);
+  if (STAGE.coreGroup) STAGE.coreGroup.rotation.y += dt * (0.22 + heat * 0.85) * (REDUCED_MOTION ? 0.3 : 1);
+  if (STAGE.coreSphere) {
+    const throb = 1 + Math.sin(t * (2.1 + heat * 5.5)) * (0.05 + heat * 0.05) + heat * 0.16;
+    STAGE.coreSphere.scale.setScalar(throb);
+  }
+  if (STAGE.coreInner) {
+    STAGE.coreInner.scale.setScalar(1 + Math.sin(t * (2.6 + heat * 6) + 1.2) * 0.09 + heat * 0.2);
+    STAGE.coreInner.material.color.setHSL(heatHue, 0.85, 0.78);
+    STAGE.coreInner.material.opacity = 0.45 + heat * 0.3;
+  }
+  if (STAGE.coreCorona) {
+    STAGE.coreCorona.scale.setScalar(1 + Math.sin(t * (1.8 + heat * 4.5)) * 0.07 + heat * 0.22);
+    STAGE.coreCorona.material.color.setHSL(heatHue, 0.9, 0.62);
+    STAGE.coreCorona.material.opacity = 0.24 + heat * 0.3 + Math.sin(t * 3.1) * 0.04;
+  }
+  if (STAGE.coreDisc) {
+    STAGE.coreDisc.rotation.z += dt * (0.55 + heat * 1.9) * (REDUCED_MOTION ? 0.3 : 1);
+    STAGE.coreDisc.material.opacity = 0.62 + heat * 0.36;
+    const ds = 1 + Math.sin(t * (2.2 + heat * 5)) * 0.03 + heat * 0.07;
+    STAGE.coreDisc.scale.set(ds, ds, 1);
+  }
+  if (STAGE.coreDisc2) {
+    STAGE.coreDisc2.rotation.z -= dt * (0.85 + heat * 2.4) * (REDUCED_MOTION ? 0.3 : 1);
+    STAGE.coreDisc2.material.emissiveIntensity = 1.2 + heat * 1.6 + Math.sin(t * 4.2) * 0.25;
+  }
+  if (STAGE.coreSparks) {
+    const sp = STAGE.coreSparks, ud = sp.userData, attr = sp.geometry.attributes.position;
+    const flow = dt * (0.45 + heat * 2.3) * (REDUCED_MOTION ? 0.3 : 1);
+    for (let s = 0; s < ud.dist.length; s++) {
+      ud.dist[s] += flow * ud.seed[s];
+      if (ud.dist[s] > 3.6) ud.dist[s] = 1.05 + Math.random() * 0.3;
+      attr.setXYZ(s, ud.dir[s * 3] * ud.dist[s], ud.dir[s * 3 + 1] * ud.dist[s], ud.dir[s * 3 + 2] * ud.dist[s]);
+    }
+    attr.needsUpdate = true;
+    sp.material.opacity = 0.55 + heat * 0.45;
+    sp.material.size = 0.13 + heat * 0.09;
+  }
   if (STAGE.coreHalo) {
     const pulse = 1 + Math.sin(t * 2.2) * 0.03 + pressure / 100 * 0.05;
     STAGE.coreHalo.scale.setScalar(pulse);
+    STAGE.coreHalo.material.color.setHSL(heatHue, 0.9, 0.62);
     STAGE.coreHalo.material.opacity = 0.13 + pressure / 100 * 0.14 + Math.sin(t * 3.1) * 0.03;
   }
-  (STAGE.coreRings || []).forEach((r, ri) => { r.rotation.z += dt * (ri ? -0.22 : 0.3); });
+  (STAGE.coreRings || []).forEach(r => {
+    r.rotation.z += dt * (r.userData.spin || 0.3) * (1 + heat * 2.3) * (REDUCED_MOTION ? 0.3 : 1);
+    if (r.material && "emissiveIntensity" in r.material)
+      r.material.emissiveIntensity = 0.9 + heat * 1.1 + Math.sin(t * 3.6) * 0.18;
+  });
   if (STAGE.planetRing) STAGE.planetRing.rotation.z += dt * 0.05;
   if (STAGE.coreOrbit) STAGE.coreOrbit.children.forEach(orb => {
-    const o = orb.userData.orbit, a = t * o.speed + o.phase;
+    const o = orb.userData.orbit, a = t * o.speed * (1 + heat * 1.4) + o.phase;
     orb.position.set(Math.cos(a) * o.radius, Math.sin(a * 0.9) * o.tilt * 2.2, Math.sin(a) * o.radius * 0.42);
   });
   if (STAGE.coreLight) {
-    STAGE.coreLight.intensity = 42 + pressure * 0.85 + Math.sin(t * 3.4) * 9 + STAGE.flash * 60;
-    STAGE.coreLight.color.setHSL(0.78 - Math.max(0, pressure - 45) / 55 * 0.78, 0.85, 0.62);
+    STAGE.coreLight.intensity = 50 + pressure * 1.15 + Math.sin(t * (3.2 + heat * 5)) * 10 + STAGE.flash * 60;
+    STAGE.coreLight.color.setHSL(heatHue, 0.88, 0.64);
   }
   if (STAGE.liquidTexture) STAGE.liquidTexture.offset.y = -(t * 0.055 % 1); // bubbles climb
   STAGE.cones.forEach((cone, i) => {
@@ -3528,10 +3806,20 @@ function stageLoop(now) {
     if (tank.bubbles) tank.bubbles.pts.material.opacity = tank.fill > 0.05 ? 0.85 : 0;
     if (tank.foam) {
       tank.foam.visible = tank.fill > 0.045;
-      tank.foam.position.y = 0.44 + 2.35 * (tank.hF || 1) * Math.max(0.03, tank.fill) + 0.035 + Math.sin(t * 5.2 + i * 1.9) * 0.012;
+      tank.foam.position.y = 0.5 + 2.35 * (tank.hF || 1) * Math.max(0.03, tank.fill) + 0.035 + Math.sin(t * 5.2 + i * 1.9) * 0.012;
       const fs = 1 + Math.sin(t * 6.4 + i * 2.2) * 0.045 + pressure / 100 * 0.03;
-      tank.foam.scale.set(fs, 1, fs);
+      // the flask narrows into the shoulder as the pour climbs, so
+      // the foam head shrinks to stay inside the glass
+      const fShrink = tank.fill < 0.45 ? 1 : Math.max(0.5, 1 - (tank.fill - 0.45) * 1.15);
+      tank.foam.scale.set(fs * fShrink, 1, fs * fShrink);
       if (tank.foamMat) tank.foamMat.opacity = 0.78 + 0.18 * Math.sin(t * 7.3 + i * 1.4);
+    }
+    // the elixir's glowing heart throbs with the fill and pressure
+    if (tank.glowCore) {
+      const gs = (0.55 + Math.min(1, tank.fill) * 0.75) * (1 + Math.sin(t * 3.4 + i * 2.1) * 0.1 + pressure / 100 * 0.12);
+      tank.glowCore.scale.set(gs, gs * 1.25, gs);
+      if (tank.glowCoreMat) tank.glowCoreMat.opacity = tank.fill > 0.05
+        ? 0.22 + Math.min(1, tank.fill) * 0.3 + pressure / 100 * 0.14 : 0.1;
     }
     // pipework: valve wheels spin faster as pressure climbs, and the
     // fizz line beside each feed pipe pulses (lit while it's the
@@ -4180,7 +4468,7 @@ function useBoost(id, btn) {
     emote("finn", "taunt", "★", "hot", "YA! Fizz Shield up. One mistake, forgiven!", "ya", 1800);
   } else if (id === "surge") {
     const expected = l1.recipe.seq[l1.stepIdx];
-    const remaining = Math.max(1, tapsFor(expected) - l1.tapsDone);
+    const remaining = Math.max(1, tapsFor(expected, l1.stepIdx) - l1.tapsDone);
     const ingBtn = document.querySelector(`#ingredients [data-ing="${expected}"]`);
     explodeFX("gold", "SURGE!", false);
     for (let i = 0; i < remaining; i++) pickIngredient(expected, ingBtn);
@@ -4720,6 +5008,10 @@ function nextRecipe(first) {
     l1.recipeCount++;
     l1.recipe = Object.assign({}, base, { seq: base.seq.slice(0, Math.min(len, base.seq.length)) });
   }
+  // every brew rolls its own tap counts (branch PR #87): stored on
+  // the recipe so slots, rings, hints, boosts and tank fills all
+  // read the same rolled number for each slot
+  l1.recipe.taps = rollRecipeTaps(l1.recipe.seq, cfg.maxTaps);
   l1.stepIdx = 0;
   l1.tapsDone = 0;
   l1.recipePerfect = true;
@@ -4789,7 +5081,9 @@ function renderShelf() {
   const current = seq[l1.stepIdx];
   $("#ingredients").innerHTML = l1.shelf.map(id => {
     const f = flavorById(id);
-    const taps = tapsFor(id);
+    // the current slot shows this brew's rolled count; every other
+    // button falls back to the flavor's fixed taps
+    const taps = id === current ? tapsFor(id, l1.stepIdx) : tapsFor(id);
     // long recipes can call for an ingredient twice (ice at both ends):
     // it only grays out once every appearance is brewed in
     const usedUp = seq.slice(0, l1.stepIdx).includes(id) && !seq.slice(l1.stepIdx).includes(id);
@@ -4841,7 +5135,7 @@ function updateSlots() {
       (showIcon ? `<span class="slot-icon" aria-hidden="true">${iconFor(id)}</span>` : "") +
       (showLetter ? `<span class="slot-sub">${sub}</span>` : "");
     const keyTitle = (easyMode && key) ? ", key " + hotkeyLabelHtml(key) : ""; // Hard: no hotkey on the recipe, tooltip included
-    const taps = tapsFor(id);
+    const taps = tapsFor(id, i); // this slot's rolled count for this brew
     const slotFont = rawLetter.length > 2 ? "font-size:.6rem;" : "";
     if (i < l1.stepIdx)
       return `<span class="seq-slot filled" style="background:${f.color};--ring:${tapRing(taps, taps, f.color)};${slotFont}" title="${f.name}${keyTitle}, poured">${letter}</span>`;
@@ -4870,7 +5164,7 @@ function pickIngredient(id, btn) {
   if (!l1 || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || sortMenuOpen) return;
   const expected = l1.recipe.seq[l1.stepIdx];
   if (id !== expected) { wrongPick(id, btn); return; }
-  const needed = tapsFor(expected);
+  const needed = tapsFor(expected, l1.stepIdx);
   l1.tapsDone++;
   l1.comboTimer = levelCfg().comboWindow;
   if (l1.tapsDone < needed) {
@@ -5165,7 +5459,7 @@ function peekHint() {
       btn.classList.add("flash-next");
       setTimeout(() => btn.classList.remove("flash-next"), 1600);
     }
-    const taps = tapsFor(nextId);
+    const taps = tapsFor(nextId, l1.stepIdx);
     emote("finn", "taunt", "♪", "cool",
       taps === 1 ? "That one! YA YA, just one tap!"
         : (l1.tapsDone > 0 ? "Again! YA YA, tap it ×" + taps + "!" : "That one! YA YA, tap it ×" + taps + "!"), "ya", 1400);
