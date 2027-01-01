@@ -63,6 +63,16 @@
 //   mist (makeCoreNebulaTexture, 9 tinted sprite puffs registered
 //   as coreNebula, breathing/thickening in stageLoop) wraps the
 //   heart instead.
+// - v45 port: the recipe zone gets a second squeeze - the recipe
+//   name and the level line are each held to ONE line (nowrap +
+//   ellipsis, full text kept on a title tooltip set by
+//   renderRecipe; the mystery clue moves inline, clue first, so
+//   the ellipsis cuts the tail and never the clue), the sequence
+//   circles shrink again (slot max-width 40px -> 32px, mobile
+//   36px -> 29px; slot icon 25px -> 22px), the pressure column
+//   slims (single-row tag, track min-height 64px -> 30px), and
+//   the card chrome tightens (padding 5px 9px 4px, sort/restart
+//   28px), superseding the v42 first-pass values.
 // - v40 port: the glass reads clearly (mid-grey alpha base, bright
 //   silhouette edges, stronger streaks/ticks, near-opaque edge
 //   material); heavy side pipeworks run off both stage edges behind
@@ -334,10 +344,10 @@ assert(fizz.includes('.recipe-zone{display:flex; gap:8px; align-items:stretch; m
        fizz.includes('.ps-fill{position:absolute; left:0; right:0; bottom:0; height:20%;') &&
        fizz.includes('.ps-fill.hot{background:'),
   'v42: pressure-side CSS (flex recipe zone, bottom-anchored ps-fill, hot state)');
-assert(fizz.includes('.recipe-card{padding:7px 10px 5px}') &&
-       fizz.includes('.recipe-card .recipe-name{font-size:clamp(1.02rem,3.6vw,1.3rem)}') &&
-       fizz.includes('.seq-slot{max-width:40px}'),
-  'v42: recipe card squeezed (tighter padding, smaller title, narrower slots)');
+assert(fizz.includes('.recipe-card{padding:5px 9px 4px}') &&
+       fizz.includes('.recipe-card .recipe-name{font-size:clamp(.94rem,3.3vw,1.16rem); line-height:1.05;') &&
+       fizz.includes('.seq-slot{max-width:32px}'),
+  'v42+v45: recipe card squeezed (tighter padding, smaller title, narrower slots; v45 values supersede the v42 first pass)');
 // The pressure JS actually drives the vertical fill: it sets the
 // fill HEIGHT from l1.pressure (the old code set the width).
 assert(fizz.includes('fill.style.height = l1.pressure + "%";') &&
@@ -428,5 +438,35 @@ assert(fizz.includes('function makeCoreNebulaTexture()') &&
        fizz.includes('coreNebula,') &&
        fizz.includes('nebula mist: the puff cloud drifts'),
   'v44: nebula mist around the Core (texture, 9 puffs, STAGE registration, stageLoop breathing)');
+
+// v45 port: second squeeze - name and level line held to one line.
+// Both the name and the sub get nowrap + ellipsis (two occurrences
+// of the nowrap trio), and renderRecipe parks the full text on the
+// elements' title tooltips.
+assert((fizz.match(/white-space:nowrap; overflow:hidden; text-overflow:ellipsis/g) || []).length >= 2 &&
+       fizz.includes('$("#recipeName").title = rec.name;') &&
+       fizz.includes('$("#recipeSub").title = "Level " + r.level + " · first to " + r.target +'),
+  'v45: recipe name and sub are one-line ellipsized, full text on title tooltips');
+// v45 port: the mystery line is one line, clue first - no <br> split,
+// so the ellipsis can only cut the tail; full text on the tooltip.
+assert(fizz.includes('<span class="mystery-clue">Clue: ${rec.clue}</span>` +') &&
+       fizz.includes('$("#recipeSub").title = "Clue: " + rec.clue + " · Level " + r.level + " · first to " + r.target;') &&
+       !fizz.includes('</span><br>'),
+  'v45: mystery clue inline on one line, clue first, full text on the sub title');
+// v45 port: sequence circles and card chrome shrink again, and the
+// pressure column slims (single-row tag, short track minimum).
+assert(fizz.includes('.slot-icon{width:22px; height:22px; font-size:1.02rem}') &&
+       fizz.includes('.seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}') &&
+       fizz.includes('.sort-btn{min-height:28px; padding:3px 9px; font-size:.8rem}') &&
+       fizz.includes('.restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}') &&
+       fizz.includes('.ps-track{position:relative; flex:1 1 auto; width:24px; min-height:30px;') &&
+       fizz.includes('.pressure-side .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px;'),
+  'v45: smaller slots/buttons and a slimmer pressure column (30px track minimum, one-row tag)');
+// v45 port: small screens follow (narrower slots, shorter track,
+// and the recipe head hotkey tag hides to save height).
+assert(fizz.includes('.seq-slot{max-width:29px}') &&
+       fizz.includes('.ps-track{width:18px; min-height:24px}') &&
+       fizz.includes('.recipe-head .hotkey-tag{display:none}'),
+  'v45: small-screen squeeze (29px slots, 24px track minimum, hotkey tag hidden)');
 
 console.log('game sort/display/coin-stream tests OK');
