@@ -784,10 +784,10 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert(deepPool.every(c=>c.catalogId==='cat35'),'battle pool respects enabled catalogs');
   const bChar0=h.davyBattleCharacter({weight:16},0);
   const bChar20=h.davyBattleCharacter({weight:22},20);
-  assert.equal(bChar0.name,'Sunny Coral Fish','cell 0 maps to Sunny Coral Fish');
+  assert.equal(bChar0.name,'Abyssal Reef Dart','cell 0 maps to Abyssal Reef Dart');
   assert.equal(bChar0.stars,2,'star rank reflects candidate weight');
-  assert.deepEqual([bChar20.name,bChar20.stars,bChar20.row,bChar20.col],['Coral Jelly',3,2,0],
-    'cell 20 wraps species offset to Coral Jelly at row 2 col 0');
+  assert.deepEqual([bChar20.name,bChar20.stars,bChar20.row,bChar20.col],['Razor Neon Drift',3,2,0],
+    'cell 20 wraps species offset to Razor Neon Drift at row 2 col 0');
   assert(h.davyBattleSpriteHtml(bChar0).includes('davy-battle-sprite') &&
     h.davyBattleSpectatorsHtml([bChar0,bChar20]).includes('davy-battle-spectators') &&
     h.davyBattleSeaSvg(true).includes('<svg'),

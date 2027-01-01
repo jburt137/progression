@@ -86,126 +86,126 @@ function davyDropFinalists(stacks){
    underwater spectators. Yes = Davy wins & adds to Next Choices;
    Maybe = tie clash; No = challenger hits Davy & downweights item. */
 var DAVY_BATTLE_SPECIES=[
-  {id:'clownfish',name:'Coral Fish',bio:'Swims in neat little loops',bios:[
-    'Swims in neat little loops',
+  {id:'clownfish',name:'Reef Dart',bio:'Cuts sharp neon loops through the trench',bios:[
+    'Cuts sharp neon loops through the trench',
     'Never skips the opening credits',
-    'Collects shiny seashells by release year',
-    'Brings popcorn to every reef premiere',
+    'Collects rare relics by release year',
+    'First to arrive at every reef premiere',
     'Knows every trivia question by heart']},
-  {id:'pufferfish',name:'Puffer',bio:'Puffs up when excited for snacks',bios:[
-    'Puffs up when excited for snacks',
-    'Bounces off coral like a beach ball',
+  {id:'pufferfish',name:'Spike Orb',bio:'Puffs its plasma spines when hype peaks',bios:[
+    'Puffs its plasma spines when hype peaks',
+    'Ricochets off coral like a sea-mine',
     'Gasps dramatically at every plot twist',
-    'Hides tiny bookmarks in its spikes',
-    'Swears it is just big-boned']},
-  {id:'octopus',name:'Octopus',bio:'Juggles eight lists at once',bios:[
-    'Juggles eight lists at once',
+    'Hides secret bookmarks in its spikes',
+    'Looks spiky, still roots for Davy']},
+  {id:'octopus',name:'Inkling Shade',bio:'Juggles eight shadow lists at once',bios:[
+    'Juggles eight shadow lists at once',
     'High-fives the whole arena in one go',
-    'Reads three chapters while making tea',
+    'Reads three chapters in pitch darkness',
     'Keeps a different playlist per tentacle',
     'Never drops a single collectible']},
-  {id:'jellyfish',name:'Jelly',bio:'Floats wherever the vibe goes',bios:[
-    'Floats wherever the vibe goes',
+  {id:'jellyfish',name:'Neon Drift',bio:'Pulses with electric pink light in the fog',bios:[
+    'Pulses with electric pink light in the fog',
     'Glows brighter during boss battles',
-    'Hums lo-fi beats under the waves',
+    'Hums synthwave beats under the waves',
     'Drifts smoothly through huge backlogs',
-    'Always fashionably late to the party']},
-  {id:'crab',name:'Crab',bio:'Clicks its claws to the beat',bios:[
-    'Clicks its claws to the beat',
-    'Walks sideways straight to the finale',
-    'Guards the snack table with honor',
+    'Always makes a glowing late entrance']},
+  {id:'crab',name:'Claw-Bit',bio:'Clacks armored pincers to the battle beat',bios:[
+    'Clacks armored pincers to the battle beat',
+    'Strafes sideways straight to the finale',
+    'Guards the arena perimeter with honor',
     'Rates everything five out of five claws',
-    'Does a tiny victory pinch dance']},
-  {id:'starfish',name:'Starfish',bio:'Davy\'s distant reef cousin',bios:[
-    'Davy\'s distant reef cousin',
-    'Cartwheels across the sandy seabed',
-    'Wishes on every falling sea bubble',
-    'Practices heroic poses in the mirror',
-    'Brings extra gold stars for everyone']},
-  {id:'whale',name:'Whale',bio:'Sings ballads you can hear for miles',bios:[
-    'Sings ballads you can hear for miles',
+    'Throws a sharp victory pinch salute']},
+  {id:'starfish',name:'Nova Star',bio:'Davy\'s edgy cosmic reef rival',bios:[
+    'Davy\'s edgy cosmic reef rival',
+    'Spins like a shuriken across the seabed',
+    'Tracks every falling deep-sea comet',
+    'Practices heroic poses in the mist',
+    'Brings extra star power to every duel']},
+  {id:'whale',name:'Trench Levi',bio:'Sings deep bass ballads heard for miles',bios:[
+    'Sings deep bass ballads heard for miles',
     'Loves three-hour director\'s cuts',
-    'Makes a splashy entrance every round',
-    'Remembers every lyric from 1974',
-    'Gentle giant of the deep backlog']},
-  {id:'turtle',name:'Turtle',bio:'Never rushes a good story',bios:[
-    'Never rushes a good story',
+    'Makes a seismic entrance every round',
+    'Remembers every classic from 1974',
+    'Armored giant of the deep backlog']},
+  {id:'turtle',name:'Hex-Shell',bio:'Unstoppable rune-shell strategist',bios:[
+    'Unstoppable rune-shell strategist',
     'Steady pace, 100% completion rate',
-    'Naps inside a cozy kelp blanket',
-    'Keeps vintage classics in its shell',
+    'Deflects spoilers with hexagonal armor',
+    'Keeps vintage classics locked in its shell',
     'Always finishes what it starts']},
-  {id:'seahorse',name:'Seahorse',bio:'Keeps impeccable posture',bios:[
-    'Keeps impeccable posture',
-    'Gallops proudly through saga timelines',
-    'Wears an invisible tiny monocle',
-    'Polite rival with a dramatic bow',
-    'Curates only the finest soundtracks']},
-  {id:'shark',name:'Shark',bio:'Looks fierce, actually loves naps',bios:[
-    'Looks fierce, actually loves naps',
+  {id:'seahorse',name:'Crest Rider',bio:'Dashes through timelines with a glowing crest',bios:[
+    'Dashes through timelines with a glowing crest',
+    'Gallops proudly through saga lore',
+    'Polite rival with a sharp battle bow',
+    'Curates only the finest soundtracks',
+    'Never breaks stride in a tough duel']},
+  {id:'shark',name:'Fin-Blade',bio:'Looks fierce, secretly loves soundtracks',bios:[
+    'Looks fierce, secretly loves soundtracks',
     'Grooves to every end-credits song',
-    'Ranks sequels in a waterproof notebook',
+    'Ranks sequels in a waterproof log',
     'Chomps through trilogies in one weekend',
-    'Secretly cries at happy endings']},
-  {id:'stingray',name:'Ray',bio:'Skims the seabed like a pancake',bios:[
-    'Skims the seabed like a pancake',
+    'Grins wide whenever a boss shows up']},
+  {id:'stingray',name:'Volt Ray',bio:'Skims the wet floor on electric wings',bios:[
+    'Skims the wet floor on electric wings',
     'Glides effortlessly between genres',
-    'Flaps its wings to cheer on Davy',
-    'Leaves a trail of sparkly sand',
-    'Smoothest dancer in the tide pool']},
-  {id:'snail',name:'Snail',bio:'Carries a cozy library on its back',bios:[
-    'Carries a cozy library on its back',
+    'Crackles with cyan sparks when cheering',
+    'Leaves a trail of neon static sand',
+    'Smoothest drifter in the tide pool']},
+  {id:'snail',name:'Spiral Pod',bio:'Carries a glowing crystal archive on its back',bios:[
+    'Carries a glowing crystal archive on its back',
     'Savors every single bonus episode',
-    'Leaves a glittery trail of notes',
+    'Leaves a neon trail of lore notes',
     'Takes the scenic route to 100%',
     'Never loses its place in a chapter']},
-  {id:'shrimp',name:'Shrimp',bio:'Always first in line for plot twists',bios:[
+  {id:'shrimp',name:'Zap Skitter',bio:'Zips across the reef with energy claws',bios:[
+    'Zips across the reef with energy claws',
     'Always first in line for plot twists',
-    'Zips across the reef at turbo speed',
-    'Small in size, huge in enthusiasm',
-    'Finishes short stories before breakfast',
-    'Throws confetti out of nowhere']},
-  {id:'otter',name:'Otter',bio:'Holds hands so nobody drifts away',bios:[
-    'Holds hands so nobody drifts away',
-    'Balances a favorite pebble on its nose',
-    'Hosts cozy weekend watch parties',
-    'Claps enthusiastically after every song',
-    'Brings warm cocoa to the sea arena']},
-  {id:'squid',name:'Squid',bio:'Writes glowing reviews in sea ink',bios:[
-    'Writes glowing reviews in sea ink',
-    'Zooms backward when surprised',
-    'Sketches fan art on cave walls',
+    'Small in size, huge in battle voltage',
+    'Finishes short arcs before breakfast',
+    'Sparks confetti out of nowhere']},
+  {id:'otter',name:'Reef Prowler',bio:'Sharp-eyed scout of the glowing kelp',bios:[
+    'Sharp-eyed scout of the glowing kelp',
+    'Tracks hidden gems nobody else spotted',
+    'Hosts late-night marathon watch parties',
+    'Claps fiercely when the bass drops',
+    'Never leaves a teammate behind']},
+  {id:'squid',name:'Phantom Dart',bio:'Writes glowing reviews in void ink',bios:[
+    'Writes glowing reviews in void ink',
+    'Zooms backward in a flash of violet',
+    'Sketches fan art on cavern walls',
     'Tracks lore theories across ten tabs',
     'Master of dramatic smoke-screen exits']},
-  {id:'clam',name:'Clam',bio:'Hides a shiny surprise inside',bios:[
-    'Hides a shiny surprise inside',
-    'Opens up once you get to know it',
-    'Polishes its favorite pearl all day',
+  {id:'clam',name:'Glimmer Maw',bio:'Guards a hovering neon pearl inside',bios:[
+    'Guards a hovering neon pearl inside',
+    'Opens up only for worthy challengers',
+    'Polishes its glowing core all day',
     'Whispers spoiler-free hints to Davy',
-    'Snaps shut when it hears a bad pun']},
-  {id:'urchin',name:'Urchin',bio:'Prickly outside, marshmallow inside',bios:[
-    'Prickly outside, marshmallow inside',
-    'Rocks the spikiest hairdo in the sea',
-    'Rolls into battle like a bowling ball',
+    'Snaps shut on weak filler episodes']},
+  {id:'urchin',name:'Thorn-Core',bio:'Spiky neon crystal outside, chill inside',bios:[
+    'Spiky neon crystal outside, chill inside',
+    'Rocks the sharpest spines in the sea',
+    'Rolls into battle like a plasma orb',
     'Collects indie albums and rare vinyl',
-    'Gives surprisingly gentle high-fives']},
-  {id:'narwhal',name:'Narwhal',bio:'The unicorn of the deep blue',bios:[
-    'The unicorn of the deep blue',
-    'Uses its horn as a tiny conductor baton',
+    'Gives surprisingly careful high-fives']},
+  {id:'narwhal',name:'Lance Fin',bio:'Pierces the mist with a glowing crystal horn',bios:[
+    'Pierces the mist with a glowing crystal horn',
+    'Uses its lance as a conductor baton',
     'Sparkles under every volumetric beam',
-    'Spears the exact next item on your list',
+    'Targets the exact next item on your list',
     'Believes every saga deserves a sequel']},
-  {id:'angelfish',name:'Tang',bio:'Always dressed for the premiere',bios:[
-    'Always dressed for the premiere',
-    'Twirls through the coral spotlight',
-    'Knows every actor\'s filmography',
+  {id:'angelfish',name:'Prism Fin',bio:'Slices through the spotlight on angular fins',bios:[
+    'Slices through the spotlight on angular fins',
+    'Twirls through the coral laser beams',
+    'Knows every director\'s filmography',
     'Matches its stripes to the arena lights',
     'Never forgets a classic soundtrack']},
-  {id:'axolotl',name:'Axolotl',bio:'Smiles through every single boss fight',bios:[
-    'Smiles through every single boss fight',
-    'Wiggles its frills when a song slaps',
-    'Zero stress, maximum sea-arena vibes',
-    'Befriends every rival after the match',
-    'Cheering loudest even when losing']},
+  {id:'axolotl',name:'Frill-Spark',bio:'Crackles with neon frills during boss fights',bios:[
+    'Crackles with neon frills during boss fights',
+    'Smirks through every single arena clash',
+    'Zero stress, maximum sea-arena voltage',
+    'Recruits rivals after every rematch',
+    'Cheering loudest when the boss arrives']},
   /* 16 Alien abyssal sea monsters (assets/battle/battle-creatures-exotic.webp, cells 100..115) */
   {id:'anglerfish',name:'Void Lure',bio:'Stalks unfinished backlogs with a hovering rune eye',bios:[
     'Stalks unfinished backlogs with a hovering rune eye',
@@ -307,11 +307,11 @@ var DAVY_BATTLE_SPECIES=[
 var DAVY_BATTLE_CLASSIC_CELLS=100;
 var DAVY_BATTLE_TOTAL_CELLS=DAVY_BATTLE_CLASSIC_CELLS+(DAVY_BATTLE_SPECIES.length-20);
 var DAVY_BATTLE_TITLES=[
-  ['Sunny','Captain','Breezy','Tidal','Lucky'],
-  ['Neon','Fizzy','Turbo','Coral','Zesty'],
-  ['Professor','Velvet','Mystic','Starlight','Bubble'],
-  ['Disco','Pocket','Biscuit','Gilded','Jazzy'],
-  ['Admiral','Cosmic','Noodle','Royal','Pixel']
+  ['Abyssal','Vortex','Cobalt','Tidal','Phantom'],
+  ['Neon','Plasma','Turbo','Razor','Hyper'],
+  ['Shadow','Velvet','Mystic','Astral','Pulse'],
+  ['Crimson','Chrome','Rift','Gilded','Apex'],
+  ['Cosmic','Obsidian','Nova','Void','Cyber']
 ];
 function davyBattleCellFor(speciesIdx,variant){
   var total=DAVY_BATTLE_SPECIES.length;
@@ -320,16 +320,22 @@ function davyBattleCellFor(speciesIdx,variant){
   var v=((variant%5)+5)%5;
   return v*20+(((s-v*3)%20+20)%20);
 }
-function davyBattlePickCells(count,rand){
+function davyBattlePickCells(count,rand,opts){
   var r=typeof rand==='function'?rand:Math.random;
-  var total=DAVY_BATTLE_SPECIES.length;
-  var sp=[];for(var i=0;i<total;i++)sp.push(i);
-  for(var i2=sp.length-1;i2>0;i2--){
-    var j=Math.floor(r()*(i2+1)),tmp=sp[i2];sp[i2]=sp[j];sp[j]=tmp;
+  var bossAt=opts&&typeof opts.bossAt==='number'?opts.bossAt:-1;
+  var reg=[];for(var i=0;i<20;i++)reg.push(i);
+  for(var i2=reg.length-1;i2>0;i2--){
+    var j=Math.floor(r()*(i2+1)),tmp=reg[i2];reg[i2]=reg[j];reg[j]=tmp;
   }
-  var out=[];
+  var bossCount=Math.max(0,DAVY_BATTLE_SPECIES.length-20);
+  var out=[],regIdx=0;
   for(var k=0;k<count;k++){
-    out.push(davyBattleCellFor(sp[k%total],Math.floor(r()*5)));
+    if(k===bossAt&&bossCount>0){
+      out.push(100+Math.floor(r()*bossCount));
+    }else{
+      out.push(davyBattleCellFor(reg[regIdx%20],Math.floor(r()*5)));
+      regIdx++;
+    }
   }
   return out;
 }
@@ -344,8 +350,8 @@ function davyBattleCharacter(item,cellIdx,rand){
     var exVar=Math.floor(r()*5);
     var exPrefix=DAVY_BATTLE_TITLES[exVar][(20+exIdx)%5];
     var exBio=(exSp.bios&&exSp.bios[exVar%exSp.bios.length])||exSp.bio;
-    return {id:exSp.id+'-'+cell,species:exSp.id,variant:exVar,sheet:'exotic',
-      name:exPrefix+' '+exSp.name,bio:exBio,stars:stars,
+    return {id:exSp.id+'-'+cell,species:exSp.id,variant:exVar,sheet:'exotic',isBoss:true,
+      name:exPrefix+' '+exSp.name,bio:exBio,stars:3,
       cell:cell,col:exIdx%4,row:Math.floor(exIdx/4)};
   }
   var variant=Math.floor(cell/20);
@@ -353,7 +359,7 @@ function davyBattleCharacter(item,cellIdx,rand){
   var base=DAVY_BATTLE_SPECIES[speciesIdx];
   var prefix=DAVY_BATTLE_TITLES[variant][speciesIdx%5];
   var bio=(base.bios&&base.bios[variant%base.bios.length])||base.bio;
-  return {id:base.id+'-'+cell,species:base.id,variant:variant,sheet:'classic',
+  return {id:base.id+'-'+cell,species:base.id,variant:variant,sheet:'classic',isBoss:false,
     name:prefix+' '+base.name,bio:bio,stars:stars,
     cell:cell,col:cell%10,row:Math.floor(cell/10)};
 }
@@ -769,22 +775,23 @@ function battleTeamHtml(team){
   var pct=total?Math.round(collected/total*100):0;
   var cards=DAVY_BATTLE_SPECIES.map(function(sp,i){
     var e=norm[sp.id];
+    var isBossSp=i>=20;
     if(e){
       var ch=davyBattleCellObj(e.cell,sp.name);
       var first=battleTeamDateLabel(e.firstWonAt);
-      return '<article class="davy-team-card collected" aria-label="'+esc(sp.name)+', Battle Team teammate, Level '+e.count+'">'
+      return '<article class="davy-team-card collected'+(isBossSp?' boss':'')+'" aria-label="'+esc(sp.name)+', '+(isBossSp?'Boss ':'')+'Battle Team teammate, Level '+e.count+'">'
         +davyBattleSpriteHtml(ch,'davy-team-sprite',sp.name)
-        +'<div class="davy-team-name">'+esc(sp.name)+'</div>'
+        +'<div class="davy-team-name">'+esc(sp.name)+(isBossSp?'<span class="davy-team-boss-tag">BOSS</span>':'')+'</div>'
         +'<div class="davy-team-meta">Level '+e.count+' \u00b7 won x'+e.count
         +(first?'<br>First won '+esc(first):'')+'<br>'+esc(sp.bio)+'</div></article>';
     }
     var cell=battleTeamSpeciesCell(i);
     var locked=davyBattleCellObj(cell,'Unknown teammate');
-    return '<article class="davy-team-card locked" aria-label="Unknown Battle Team teammate, not recruited yet">'
+    return '<article class="davy-team-card locked'+(isBossSp?' boss':'')+'" aria-label="Unknown '+(isBossSp?'Boss ':'')+'Battle Team teammate, not recruited yet">'
       +'<span class="davy-team-q" aria-hidden="true">?</span>'
       +davyBattleSpriteHtml(locked,'davy-team-sprite','Unknown teammate')
-      +'<div class="davy-team-name">???</div>'
-      +'<div class="davy-team-meta">Not recruited yet<br>Win a battle against this creature to recruit it.</div></article>';
+      +'<div class="davy-team-name">???'+(isBossSp?'<span class="davy-team-boss-tag">BOSS</span>':'')+'</div>'
+      +'<div class="davy-team-meta">Not recruited yet<br>'+(isBossSp?'Defeat this Final Boss to recruit it.':'Win a battle against this creature to recruit it.')+'</div></article>';
   }).join('');
   return '<div class="davy-team">'
     +'<p><strong>Battle Team '+collected+'/'+total+'</strong> \u00b7 '

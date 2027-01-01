@@ -55,7 +55,7 @@ function davyBattleOpen(weakest){
   el.hidden=false;
   if(typeof document!=='undefined'&&document.body&&document.body.classList)
     document.body.classList.add('davy-battle-open');
-  var previewSpecs=[100,105,107,111,114,115].map(function(cell){return davyBattleCharacter(null,cell)});
+  var previewSpecs=[2,3,4,7,17,19].map(function(cell){return davyBattleCharacter(null,cell)});
   davyBattleState={phase:'setup',timeFilter:'any',weakest:weakest||'',pool:[],spectators:previewSpecs,
     idx:0,clash:'',statusText:'',stacks:{yes:[],maybe:[],no:[]},timer:null,outcome:null,musicMuted:false};
   renderDavyBattle();
@@ -68,8 +68,8 @@ function davyBattleStart(){
     timeFilter:st.timeFilter,limit:8,recent:davyBattleRecentKeys()});
   lastDavyBattleKeys=raw.map(function(c){return c.key});
   davyBattleRememberKeys(lastDavyBattleKeys);
-  /* Guarantee distinct species across all challengers & spectators in a battle. */
-  var pickedCells=davyBattlePickCells(raw.length+6);
+  /* Guarantee distinct regular species across rounds 1..N-1 & spectators, with a Final Boss on the last round! */
+  var pickedCells=davyBattlePickCells(raw.length+6,null,{bossAt:raw.length>0?raw.length-1:-1});
   st.pool=raw.map(function(item,k){
     var copy=Object.assign({},item);
     copy.character=davyBattleCharacter(item,pickedCells[k]);
@@ -162,9 +162,10 @@ function renderDavyBattle(){
   if(st.phase==='playing'){
     var c=st.pool[st.idx],ch=c.character;
     var busy=!!st.clash;
+    var isBoss=!!ch.isBoss;
     el.innerHTML='<div class="davy-battle" role="dialog" aria-modal="true" aria-label="Davy Battle arena">'
-      +davyBattleTopHtml('Davy Battle','Round '+(st.idx+1)+' of '+st.pool.length)
-      +'<div class="davy-battle-stage'+(st.clash?' clash-'+st.clash:'')+'">'
+      +davyBattleTopHtml('Davy Battle',isBoss?('FINAL BOSS \u00b7 Round '+(st.idx+1)+' of '+st.pool.length):('Round '+(st.idx+1)+' of '+st.pool.length))
+      +'<div class="davy-battle-stage'+(isBoss?' boss-round':'')+(st.clash?' clash-'+st.clash:'')+'">'
       +'<div class="davy-battle-bg">'+davyBattleSeaSvg(st.clash==='yes')+'</div>'
       +davyBattleSpectatorsHtml(st.spectators)
       +'<div class="davy-battle-hud">'
@@ -175,9 +176,9 @@ function renderDavyBattle(){
       +'<div class="davy-battle-fighter">'+davyArtHtml(davyVersion(),'davy-battle-davy-img')+'<div class="davy-battle-pad"></div></div>'
       +'<div class="davy-battle-fighter">'+davyBattleSpriteHtml(ch)+'<div class="davy-battle-pad foe"></div></div>'
       +'</div>'
-      +'<div class="davy-battle-status" role="status" aria-live="polite">'+esc(st.statusText||('A wild '+ch.name+' swam up!'))+'</div>'
+      +'<div class="davy-battle-status" role="status" aria-live="polite">'+esc(st.statusText||(isBoss?('WARNING: Abyssal Boss '+ch.name+' emerged!'):('A wild '+ch.name+' swam up!')))+'</div>'
       +'<div class="davy-battle-banner">'
-      +'<div class="davy-battle-banner-top"><span class="davy-battle-stars">'+davyBattleStars(ch.stars)+'</span><span class="davy-battle-charname">'+esc(ch.name)+'</span></div>'
+      +'<div class="davy-battle-banner-top">'+(isBoss?'<span class="davy-battle-boss-badge">FINAL BOSS</span>':'')+'<span class="davy-battle-stars">'+davyBattleStars(ch.stars)+'</span><span class="davy-battle-charname">'+esc(ch.name)+'</span></div>'
       +'<div class="davy-battle-bio">'+esc(ch.bio)+'</div>'
       +'</div></div>'
       +'<div class="davy-battle-itemcard">'

@@ -800,6 +800,10 @@ body.davy-battle-open{overflow:hidden}
 @keyframes db-spec-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes db-spec-cheer{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.08)}}
 .davy-battle-sprite{display:inline-block;background-image:url('../assets/battle/battle-creatures-sprites.webp');background-size:1000% 1000%;background-repeat:no-repeat;flex:none}
+.davy-battle-stage.boss-round{box-shadow:0 0 0 2px #ff3864,0 0 26px rgba(255,56,100,.38),inset 0 0 40px rgba(124,58,237,.35)}
+.davy-battle-stage.boss-round .davy-battle-foe-sprite{transform:scale(1.18);filter:drop-shadow(0 0 12px rgba(255,56,100,.7)) drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.davy-battle-boss-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(135deg,#ff2e63,#7c3aed);color:#fff;box-shadow:0 0 10px rgba(255,46,99,.55)}
+.davy-team-boss-tag{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:6px;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(135deg,#ff2e63,#7c3aed);color:#fff;vertical-align:middle}
 .davy-battle-sprite.exotic{background-image:url('../assets/battle/battle-creatures-exotic.webp');background-size:400% 400%}
 .davy-battle-hud{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 8px;padding:8px 10px 0}
 .davy-battle-pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;max-width:100%;border-radius:999px;background:rgba(7,35,64,.74);color:#fff;font-size:.82rem;font-weight:800;border:2px solid rgba(186,230,253,.4)}
