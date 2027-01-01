@@ -53,9 +53,14 @@
     100%{opacity:0;transform:translate(-50%,-155%) scale(.96)}
   }
 
-  /* Top HUD */
-  .hud-top{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));z-index:20;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+  /* Top HUD - one coherent bar: zone + run stats on the left, menu buttons right;
+     wraps to a second row inside the same bar on narrow screens instead of
+     scattering loose pills over the scene. */
+  .hud-top{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 8px;border-radius:16px;background:var(--panel);border:1.5px solid var(--border);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.28);pointer-events:none}
   .hud-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:auto}
+  .hud-group:last-child{margin-left:auto}
+  .hud-top .pill{box-shadow:none}
+  .hud-top .btn{box-shadow:none}
   .pill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;max-width:100%;border-radius:999px;background:var(--panel);border:1.5px solid var(--border);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;font-weight:800;color:var(--text);box-shadow:0 6px 16px rgba(0,0,0,.28)}
   .pill.gold{border-color:rgba(245,184,46,.75);color:var(--gold-deep)}
   :root[data-theme='dark'] .pill.gold{color:#ffd66b}
@@ -69,7 +74,7 @@
   .btn-green{background:linear-gradient(145deg,var(--game-g),var(--game-g-deep));border-color:var(--game-g-soft);color:#fff}
   .btn-purple{background:linear-gradient(145deg,var(--purple),var(--purple-deep));border-color:#c9b0ff;color:#fff}
 
-  .controls-hint{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 48px);z-index:15;padding:6px 11px;border-radius:12px;background:var(--panel);border:1px solid var(--border);font-size:11.5px;color:var(--muted);pointer-events:none;line-height:1.45}
+  .controls-hint{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 62px);z-index:15;padding:6px 11px;border-radius:12px;background:var(--panel);border:1px solid var(--border);font-size:11.5px;color:var(--muted);pointer-events:none;line-height:1.45}
   .controls-hint kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--panel-solid);border:1px solid var(--border);color:var(--text);font-size:10.5px;font-weight:800}
 
   /* Bottom Combat HUD */
@@ -269,9 +274,14 @@
   @media (max-width:560px){
     .battle-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
     .battle-btn.surge{grid-column:1 / -1;min-height:44px}
+    .battle-btn{font-size:12.5px}
+    .battle-btn small{font-size:9.5px}
+    .beats-ind .pwr-icon{width:11px;height:11px}
     .combat-bars{grid-template-columns:1fr 1fr}
     .vs-badge{display:none}
     .pill,.btn{font-size:12px;padding:5px 10px;min-height:34px}
+    .hud-top{padding:5px 6px;border-radius:14px;gap:5px 8px}
+    .hud-group{gap:5px}
     .char-name{font-size:16px}
   }
 </style>
