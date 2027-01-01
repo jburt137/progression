@@ -53,9 +53,18 @@
     100%{opacity:0;transform:translate(-50%,-155%) scale(.96)}
   }
 
-  /* Top HUD */
-  .hud-top{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));z-index:20;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+  /* Top HUD - one coherent bar: zone + run stats on the left, menu buttons right;
+     wraps to a second row inside the same bar on narrow screens instead of
+     scattering loose pills over the scene. */
+  .hud-top{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 8px;border-radius:16px;background:var(--panel);border:1.5px solid var(--border);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.28);pointer-events:none}
   .hud-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:auto}
+  .hud-group:last-child{margin-left:auto}
+  .hud-top .pill{box-shadow:none}
+  .hud-top .btn{box-shadow:none}
+  /* Header buttons are icon-only (labels live in title/aria-label) */
+  .hud-top .btn{font-size:17px;line-height:1;padding:6px 9px;min-width:36px}
+  #btn-music{position:relative}
+  #btn-music.is-muted::after{content:'';position:absolute;left:4px;right:4px;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:#ff453a;transform:rotate(-36deg);box-shadow:0 0 0 1.5px rgba(255,255,255,.75);pointer-events:none}
   .pill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;max-width:100%;border-radius:999px;background:var(--panel);border:1.5px solid var(--border);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;font-weight:800;color:var(--text);box-shadow:0 6px 16px rgba(0,0,0,.28)}
   .pill.gold{border-color:rgba(245,184,46,.75);color:var(--gold-deep)}
   :root[data-theme='dark'] .pill.gold{color:#ffd66b}
@@ -69,7 +78,7 @@
   .btn-green{background:linear-gradient(145deg,var(--game-g),var(--game-g-deep));border-color:var(--game-g-soft);color:#fff}
   .btn-purple{background:linear-gradient(145deg,var(--purple),var(--purple-deep));border-color:#c9b0ff;color:#fff}
 
-  .controls-hint{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 48px);z-index:15;padding:6px 11px;border-radius:12px;background:var(--panel);border:1px solid var(--border);font-size:11.5px;color:var(--muted);pointer-events:none;line-height:1.45}
+  .controls-hint{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 62px);z-index:15;padding:6px 11px;border-radius:12px;background:var(--panel);border:1px solid var(--border);font-size:11.5px;color:var(--muted);pointer-events:none;line-height:1.45}
   .controls-hint kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--panel-solid);border:1px solid var(--border);color:var(--text);font-size:10.5px;font-weight:800}
 
   /* Bottom Combat HUD */
@@ -80,8 +89,8 @@
 
   /* Fighter HP & Surge Strip */
   .combat-bars{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
-  .bar-card{background:var(--panel);border:1.5px solid var(--border);border-radius:14px;padding:7px 11px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
-  .bar-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:800;margin-bottom:4px}
+  .bar-card{background:var(--panel);border:1.5px solid var(--border);border-radius:14px;padding:5px 10px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+  .bar-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:800;margin-bottom:3px}
   .hearts-row{display:flex;flex-wrap:wrap;gap:3px;font-size:15px;line-height:1;align-items:center}
   .hearts-row.danger{font-size:21px;animation:dangerPulse .68s infinite ease-in-out}
   @keyframes dangerPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(255,40,40,.4))}50%{transform:scale(1.16);filter:drop-shadow(0 0 12px rgba(255,40,40,1))}}
@@ -92,14 +101,15 @@
   .hp-track{height:10px;border-radius:999px;background:rgba(128,128,128,.25);overflow:hidden;border:1px solid var(--border)}
   .hp-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--game-r),#ff7b54);transition:width .24s ease}
   .hp-fill.boss{background:linear-gradient(90deg,#a855f7,#ec4899,#f59e0b)}
-  .surge-dots{display:flex;gap:4px;margin-top:5px;align-items:center;font-size:11px;font-weight:800;color:var(--muted)}
-  .surge-pip{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold-deep);background:rgba(245,184,46,.15);transition:transform .2s ease,background .2s ease}
+  .surge-dots{display:flex;gap:4px;margin-top:3px;align-items:center;font-size:11px;font-weight:800;color:var(--muted)}
+  .surge-dots .pwr-icon{width:15px;height:15px;vertical-align:0}
+  .surge-pip{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--gold-deep);background:rgba(245,184,46,.15);transition:transform .2s ease,background .2s ease}
   .surge-pip.on{background:radial-gradient(circle at 35% 35%,#fff7cc,var(--gold));box-shadow:0 0 8px var(--gold);transform:scale(1.1)}
   .vs-badge{padding:5px 10px;border-radius:12px;background:var(--panel);border:1.5px solid var(--border);font-size:12px;font-weight:900;text-align:center;line-height:1.2}
   .vs-badge small{display:block;font-size:10px;color:var(--muted);font-weight:700}
 
   /* Monster Telegraph Banner */
-  .rpg-banner{border-radius:15px;padding:9px 14px;background:var(--panel);border:2px solid var(--game-b);box-shadow:0 8px 22px rgba(0,0,0,.32);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-align:center;transition:border-color .2s ease}
+  .rpg-banner{border-radius:15px;padding:7px 12px;background:var(--panel);border:2px solid var(--game-b);box-shadow:0 8px 22px rgba(0,0,0,.32);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-align:center;transition:border-color .2s ease}
   .rpg-banner.tell-heart{border-color:var(--game-r)}
   .rpg-banner.tell-rhythm{border-color:var(--game-g)}
   .rpg-banner.tell-mind{border-color:var(--game-b)}
@@ -113,12 +123,16 @@
   .tell-pill.rhythm{background:linear-gradient(145deg,var(--game-g),var(--game-g-deep))}
   .tell-pill.mind{background:linear-gradient(145deg,var(--game-b),var(--game-b-deep))}
   .tell-pill.feint{background:linear-gradient(145deg,#eab308,#a16207)}
-  .tell-text{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .tell-text{font-size:11.5px;color:var(--muted);margin-top:2px}
 
   /* Battle Action Buttons */
   .battle-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;padding:4px 6px}
-  .battle-btn{min-height:58px;text-shadow:0 1px 3px rgba(0,0,0,.5);touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:6px 8px;border-radius:14px;border:2px solid rgba(255,255,255,.28);color:#fff;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 16px rgba(0,0,0,.38);transition:transform .12s ease,filter .15s ease,box-shadow .15s ease}
+  .battle-btn{min-height:52px;text-shadow:0 1px 3px rgba(0,0,0,.5);touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:5px 8px;border-radius:14px;border:2px solid rgba(255,255,255,.28);color:#fff;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 16px rgba(0,0,0,.38);transition:transform .12s ease,filter .15s ease,box-shadow .15s ease}
   .battle-btn-top{display:inline-flex;align-items:center;gap:6px}
+  .battle-btn-top .pwr-icon{width:31px;height:31px;vertical-align:0}
+  .beats-ind{display:inline-flex;align-items:center;gap:3px}
+  .beats-ind .pwr-icon{width:13px;height:13px;vertical-align:0}
+  .beats-ind .hk{margin-left:2px}
   .pwr-icon{display:inline-block;width:26px;height:26px;flex:none;vertical-align:-6px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
   .pwr-icon.sm{width:20px;height:20px;vertical-align:-4px}
   .perk-head{display:flex;align-items:center;gap:9px;margin-bottom:4px}
@@ -136,8 +150,10 @@
 
   /* Dodge / Block / Equipped Specials Row */
   .tactical-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 6px}
-  .tac-btn{min-height:44px;padding:5px 8px;border-radius:12px;border:1.5px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 4px 12px rgba(0,0,0,.28);transition:transform .1s ease,filter .15s ease,border-color .15s ease}
+  .tac-btn{min-height:40px;padding:5px 8px;border-radius:12px;border:1.5px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 12px rgba(0,0,0,.28);transition:transform .1s ease,filter .15s ease,border-color .15s ease}
   .tac-btn small{font-size:10px;font-weight:700;opacity:.85}
+  .dmg-chip{flex:none;font-size:10.5px;font-weight:900;line-height:1.5;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.4)}
+  .dmg-chip.used{background:rgba(0,0,0,.16);opacity:.85}
   .tac-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
   .tac-btn:active:not(:disabled){transform:scale(.95)}
   .tac-btn:disabled{opacity:.36;cursor:default;transform:none}
@@ -179,6 +195,19 @@
   .sidekick-btn{border:1.5px solid var(--border);border-radius:12px;padding:5px 9px 5px 5px;background:var(--panel);color:var(--text);cursor:pointer;font:inherit;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
   .sidekick-btn[aria-pressed="true"]{border-color:var(--game-g);background:rgba(48,209,88,.16)}
   .sidekick-btn small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+  .sidekick-btn:disabled{opacity:.55;cursor:not-allowed}
+  .sidekick-btn:disabled .sprite-thumb{filter:grayscale(.75)}
+
+  /* Setup nesting: zones as a stepped unlock chain, long lists in collapsible groups */
+  .zone-chain{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:flex-start}
+  .zone-step{display:flex;align-items:flex-start;gap:5px}
+  .zone-step .zone-card{min-width:112px}
+  .step-badge{flex:none;width:17px;height:17px;margin-top:9px;border-radius:50%;background:var(--game-b);color:#fff;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+  .zone-arrow{align-self:center;color:var(--muted);font-weight:900;font-size:15px}
+  .nest-hint{margin-top:6px!important;font-size:11.5px}
+  .nest{margin-top:8px;border:1.5px dashed var(--border);border-radius:12px;padding:7px 9px;background:var(--panel)}
+  .nest summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--muted)}
+  .nest .sidekick-row{margin-top:7px}
 
   .sprite-thumb{width:38px;height:38px;flex:none;background-image:url('../../assets/battle/battle-creatures-lv2.webp');background-size:1000% 1000%;background-repeat:no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
   .sprite-thumb.lv1{background-image:url('../../assets/battle/battle-creatures-lv1.webp')}
@@ -189,10 +218,20 @@
   .sprite-thumb.lg{width:54px;height:54px}
   .sprite-thumb.locked{filter:brightness(0) opacity(.32)}
 
-  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-  .perk-card{border:1.5px solid var(--border);border-radius:14px;padding:11px;background:var(--panel);display:flex;flex-direction:column;gap:6px;justify-content:space-between}
-  .perk-card strong{font-size:14px}
-  .perk-card p{font-size:12px}
+  .shop-wrap{display:flex;flex-direction:column;gap:8px}
+  .shop-status{display:flex;align-items:center;gap:7px 16px;flex-wrap:wrap;border:1.5px solid var(--border);border-radius:12px;padding:6px 12px;background:var(--panel)}
+  .shop-status small{font-size:11px;color:var(--muted);font-weight:700}
+  .ss-hearts{display:inline-flex;align-items:center;gap:3px;font-size:15px;line-height:1}
+  .ss-item{display:inline-flex;align-items:baseline;gap:5px;font-size:14px}
+  .shop-list{display:flex;flex-direction:column;gap:6px}
+  .perk-row{border:1.5px solid var(--border);border-radius:12px;padding:7px 9px;background:var(--panel);display:flex;align-items:center;gap:9px}
+  .perk-row .pwr-icon{width:30px;height:30px}
+  .perk-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .perk-info strong{font-size:13.5px;line-height:1.2}
+  .perk-info span{font-size:11.5px;color:var(--muted);line-height:1.3}
+  .perk-buy{flex:none;min-height:36px;padding:5px 12px;font-size:12.5px}
+  .bought-chip{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--game-g);background:rgba(48,209,88,.16);font-size:12.5px;font-weight:800}
+  .shop-actions{gap:6px}
 
   .stat-row{display:flex;flex-wrap:wrap;gap:8px}
   .stat-box{flex:1 1 110px;border:1.5px solid var(--border);border-radius:12px;padding:8px 10px;background:var(--panel);text-align:center}
@@ -252,9 +291,14 @@
   @media (max-width:560px){
     .battle-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
     .battle-btn.surge{grid-column:1 / -1;min-height:44px}
+    .battle-btn{font-size:12.5px}
+    .battle-btn small{font-size:9.5px}
+    .beats-ind .pwr-icon{width:11px;height:11px}
     .combat-bars{grid-template-columns:1fr 1fr}
     .vs-badge{display:none}
     .pill,.btn{font-size:12px;padding:5px 10px;min-height:34px}
+    .hud-top{padding:5px 6px;border-radius:14px;gap:5px 8px}
+    .hud-group{gap:5px}
     .char-name{font-size:16px}
   }
 </style>
@@ -282,12 +326,12 @@
     <div class="pill gold" id="hud-dollars">0</div>
   </div>
   <div class="hud-group">
-    <button class="btn" id="btn-compendium" type="button">Compendium</button>
-    <button class="btn" id="btn-songs" type="button">🎵 Songs</button>
-    <button class="btn pc-only" id="btn-keys" type="button">Hotkeys</button>
-    <button class="btn" id="btn-pointer-lock" type="button">Explore 3D</button>
-    <button class="btn" id="btn-music" type="button" aria-pressed="true">Music: On</button>
-    <button class="btn" id="btn-menu" type="button">Menu</button>
+    <button class="btn" id="btn-compendium" type="button" title="Compendium" aria-label="Compendium">📖</button>
+    <button class="btn" id="btn-songs" type="button" title="Songs" aria-label="Songs">🎶</button>
+    <button class="btn pc-only" id="btn-keys" type="button" title="Hotkeys" aria-label="Hotkeys">⌨️</button>
+    <button class="btn" id="btn-pointer-lock" type="button" title="Explore 3D" aria-label="Explore 3D">🧭</button>
+    <button class="btn" id="btn-music" type="button" aria-pressed="true" title="Music: On" aria-label="Music: On">🎵</button>
+    <button class="btn" id="btn-menu" type="button" title="Menu" aria-label="Menu">☰</button>
   </div>
 </div>
 
@@ -307,8 +351,8 @@
       </div>
       <div class="hearts-row" id="hud-davy-hearts" aria-label="Davy Hearts"></div>
       <div class="drain-wrap" id="hud-drain-wrap" hidden><div class="drain-fill" id="hud-drain-fill" style="width:100%"></div></div>
-      <div class="surge-dots" id="hud-surge-dots">
-        <span>Surge</span>
+      <div class="surge-dots" id="hud-surge-dots" role="img" aria-label="Surge charge">
+        <svg class="pwr-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3L22 9.2l-5.2 4.7 1.4 7-6.2-3.5-6.2 3.5 1.4-7L2 9.2l7.1-.9z" fill="#fff" stroke="#78350f" stroke-width="1.7" stroke-linejoin="round"/></svg>
         <span class="surge-pip" id="pip-0"></span>
         <span class="surge-pip" id="pip-1"></span>
         <span class="surge-pip" id="pip-2"></span>
@@ -341,17 +385,17 @@
   </div>
 
   <div class="battle-actions">
-    <button class="battle-btn heart" id="btn-heart" type="button"><span class="battle-btn-top"><svg class="pwr-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9.2C1 8.4 3.2 4.5 7 4.5c2.1 0 3.7 1.1 5 2.8 1.3-1.7 2.9-2.8 5-2.8 3.8 0 6 3.9 4.5 7.3C19.5 16.3 12 21 12 21z" fill="#fff3c4" stroke="#7f1d1d" stroke-width="1.8"/><path d="M13 6l-3 6h3.5L11 18" stroke="#ff453a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Heart Strike</span><small>Beats Rhythm (1)</small></button>
-    <button class="battle-btn rhythm" id="btn-rhythm" type="button"><span class="battle-btn-top"><svg class="pwr-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l11-2v11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3" fill="#fff3c4" stroke="#14532d" stroke-width="1.6"/><circle cx="17.5" cy="15.5" r="3" fill="#fff3c4" stroke="#14532d" stroke-width="1.6"/></svg>Rhythm Groove</span><small>Beats Mind (2)</small></button>
-    <button class="battle-btn mind" id="btn-mind" type="button"><span class="battle-btn-top"><svg class="pwr-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5z" fill="#bae6fd" stroke="#1e3a8a" stroke-width="1.8"/><path d="M9.5 15.5a3 3 0 0 0 3 2.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Mind Splash</span><small>Beats Heart (3)</small></button>
+    <button class="battle-btn heart" id="btn-heart" type="button" title="Heart Strike — beats Rhythm" aria-label="Heart Strike, beats Rhythm"><span class="battle-btn-top"><svg class="pwr-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9.2C1 8.4 3.2 4.5 7 4.5c2.1 0 3.7 1.1 5 2.8 1.3-1.7 2.9-2.8 5-2.8 3.8 0 6 3.9 4.5 7.3C19.5 16.3 12 21 12 21z" fill="#fff3c4" stroke="#7f1d1d" stroke-width="1.8"/><path d="M13 6l-3 6h3.5L11 18" stroke="#ff453a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Heart Strike</span><small class="beats-ind"></small></button>
+    <button class="battle-btn rhythm" id="btn-rhythm" type="button" title="Rhythm Groove — beats Mind" aria-label="Rhythm Groove, beats Mind"><span class="battle-btn-top"><svg class="pwr-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l11-2v11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3" fill="#fff3c4" stroke="#14532d" stroke-width="1.6"/><circle cx="17.5" cy="15.5" r="3" fill="#fff3c4" stroke="#14532d" stroke-width="1.6"/></svg>Rhythm Groove</span><small class="beats-ind"></small></button>
+    <button class="battle-btn mind" id="btn-mind" type="button" title="Mind Splash — beats Heart" aria-label="Mind Splash, beats Heart"><span class="battle-btn-top"><svg class="pwr-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5z" fill="#bae6fd" stroke="#1e3a8a" stroke-width="1.8"/><path d="M9.5 15.5a3 3 0 0 0 3 2.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Mind Splash</span><small class="beats-ind"></small></button>
     <button class="battle-btn surge" id="btn-surge" type="button" disabled><span class="battle-btn-top"><svg class="pwr-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3L22 9.2l-5.2 4.7 1.4 7-6.2-3.5-6.2 3.5 1.4-7L2 9.2l7.1-.9z" fill="#fff" stroke="#78350f" stroke-width="1.7" stroke-linejoin="round"/></svg>Surge</span><small>0 / 3 (Space)</small></button>
   </div>
 
   <div class="tactical-row" id="tactical-row">
-    <button class="tac-btn dodge" id="btn-dodge" type="button">💨 Dodge<small>Timed evade (Q)</small></button>
-    <button class="tac-btn block" id="btn-block" type="button">🛡️ Block<small>Guard spin-up (E)</small></button>
-    <button class="tac-btn special" id="btn-spec-0" type="button" disabled>⚡ Special 1<small>Empty (Z)</small></button>
-    <button class="tac-btn special" id="btn-spec-1" type="button" disabled>⚡ Special 2<small>Empty (X)</small></button>
+    <button class="tac-btn dodge" id="btn-dodge" type="button" title="Dodge — timed evade" aria-label="Dodge, timed evade">💨 Dodge</button>
+    <button class="tac-btn block" id="btn-block" type="button" title="Block — guard spin-up" aria-label="Block, guard spin-up">🛡️ Block</button>
+    <button class="tac-btn special" id="btn-spec-0" type="button" disabled title="Empty special slot">⚡ Slot 1</button>
+    <button class="tac-btn special" id="btn-spec-1" type="button" disabled title="Empty special slot">⚡ Slot 2</button>
   </div>
 
   <div class="perks-strip" id="perks-strip"></div>
@@ -589,6 +633,15 @@ const CREATURE_SPECIALS = {
   axolotl:   { name:'Regen Nova',       dmg:2, effect:'heal',   color:0x34d399, desc:'2 dmg + Heal 1 ♥' }
 };
 
+/* Each special gets its own icon (buttons, setup list, popups) instead of one shared ⚡ */
+const SPEC_ICONS = {
+  clownfish:'🌀', pufferfish:'💥', octopus:'🌪️', jellyfish:'🪼', crab:'🦀',
+  starfish:'🌟', whale:'🌊', turtle:'🐚', seahorse:'🔱', shark:'🦈',
+  stingray:'〰️', snail:'🌈', shrimp:'🦐', otter:'🫧', squid:'🦑',
+  clam:'🦪', urchin:'🦔', narwhal:'❄️', angelfish:'🔆', axolotl:'💚'
+};
+function specIcon(spId){ return SPEC_ICONS[spId] || '⚡'; }
+
 const DEFAULT_KEYBINDS = {
   heart:   'Digit1',
   rhythm:  'Digit2',
@@ -775,6 +828,7 @@ function awardProgressCoins(baseCoins){
    ========================================================================= */
 const AudioEngine = (() => {
   let ctx = null, noiseBuf = null, muted = false, active = false, timer = null, nodes = [], currentTrackName = 'Auto';
+  let musicBus = null, lastMusicArgs = null, musicWasActive = false, audioShutdown = false;
   function ensureCtx(){
     const AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return null;
@@ -795,17 +849,62 @@ const AudioEngine = (() => {
     if(timer){ clearTimeout(timer); timer = null; }
     nodes.forEach(n => { try{ n.stop(); }catch(e){} });
     nodes = [];
+    /* Silence + tear down this session's master bus too. schedule() prunes
+       the nodes array once it grows, so a few already-scheduled oscillators
+       (e.g. the full-loop Abyss drone, created first each loop) can outlive
+       their node refs and would ring on after a plain node stop. Ramping the
+       bus to zero and disconnecting it guarantees the stop is total. */
+    if(musicBus && ctx){
+      const bus = musicBus; musicBus = null;
+      try{
+        const t = ctx.currentTime;
+        bus.gain.cancelScheduledValues(t);
+        bus.gain.setValueAtTime(bus.gain.value, t);
+        bus.gain.linearRampToValueAtTime(0, t + 0.05);
+        setTimeout(() => { try{ bus.disconnect(); }catch(e){} }, 150);
+      }catch(e){ try{ bus.disconnect(); }catch(e2){} }
+    }
+  }
+  /* Full audio teardown for leaving / hiding the game (mirrors Soda
+     Alchemy's pauseGame): stop the music, then suspend the shared
+     AudioContext so nothing - music or SFX - can sound in the background.
+     ensureCtx() revives the context on the next startMusic/sfx call, and
+     resumeAudio() restarts the track that was playing, so re-entry and
+     bfcache restores come back clean instead of hitting a dead context. */
+  function shutdownAudio(){
+    if(!audioShutdown){ musicWasActive = active; audioShutdown = true; }
+    stopMusic();
+    if(ctx && ctx.state === 'running'){
+      const p = ctx.suspend();
+      if(p && p.catch) p.catch(() => {});
+    }
+  }
+  function resumeAudio(){
+    audioShutdown = false;
+    if(ctx){
+      /* Unconditional: a suspend() from a just-fired shutdown may still be
+         in flight (state not yet flipped); queueing resume() after it lands
+         the context back at running instead of leaving it suspended. */
+      const p = ctx.resume();
+      if(p && p.catch) p.catch(() => {});
+    }
+    if(musicWasActive && !muted && lastMusicArgs){
+      startMusic(lastMusicArgs[0], lastMusicArgs[1], lastMusicArgs[2], lastMusicArgs[3]);
+    }
+    musicWasActive = false;
   }
   function startMusic(isBoss = false, seed = 1, zoneId = 'tide-pool', forceSongId = null){
     if(muted) return;
     const c = ensureCtx(); if(!c) return;
     stopMusic(); active = true;
+    lastMusicArgs = [isBoss, seed, zoneId, forceSongId];
 
     const pickedId = forceSongId || (meta && meta.songPref) || 'auto';
     const forced = pickedId !== 'auto' ? SONG_CATALOG.find(x => x.id === pickedId) : null;
     const isAbyss = forced ? forced.abyss : (zoneId === 'abyssal-trench');
     /* Warm low-pass master bus (extra dark & muffled in Abyssal Trench) */
     const master = c.createGain(); master.gain.value = isAbyss ? 0.11 : 0.095;
+    musicBus = master;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = isAbyss ? (isBoss ? 1650 : 1250) : (isBoss ? 2800 : 2100);
     lp.connect(master); master.connect(c.destination);
 
@@ -1058,7 +1157,7 @@ const AudioEngine = (() => {
     }
   }
   return {
-    startMusic, stopMusic, sfx,
+    startMusic, stopMusic, sfx, shutdownAudio, resumeAudio,
     getCurrentTrack: () => currentTrackName,
     toggleMute(playing, isBoss, seed, zoneId){
       muted = !muted;
@@ -1068,6 +1167,23 @@ const AudioEngine = (() => {
     }
   };
 })();
+
+/* Leaving / hiding the game silences it for real (same teardown pattern as
+   Soda Alchemy). The parent free-play overlay closing navigates this iframe
+   to about:blank and removes it, which fires pagehide here; tab/app
+   switches fire visibilitychange; losing focus fires blur. Each one runs
+   the full audio shutdown (scheduler cancelled, music bus silenced, shared
+   AudioContext suspended) so the generative music cannot keep playing over
+   Progression. Coming back (pageshow / focus / visible again) resumes the
+   context and restarts the track that was playing. */
+window.addEventListener('pagehide', () => AudioEngine.shutdownAudio());
+window.addEventListener('pageshow', () => AudioEngine.resumeAudio());
+window.addEventListener('blur', () => AudioEngine.shutdownAudio());
+window.addEventListener('focus', () => AudioEngine.resumeAudio());
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden) AudioEngine.shutdownAudio();
+  else AudioEngine.resumeAudio();
+});
 
 /* =========================================================================
    4. THREE.JS WET SEA ARENA + DYNAMIC ZONES + 3D BUBBLE ORBS + TELEGRAPH HALO
@@ -1496,6 +1612,620 @@ function castPowerVisual(fromX, fromY, fromZ, toX, toY, toZ, moveId, isStrong = 
   }
 }
 
+/* =========================================================================
+   DISTINCT 3D FX PER SPECIAL ATTACK
+   Every creature special has its own geometry, motion and behaviour - not a
+   recolored beam. Star Surge keeps castMegaSpecial; creature specials (the
+   player's equipped ones and the foe's spin-up unleash) route through
+   castSpecialVisual. All objects are transient: shared geometries are never
+   disposed, per-cast materials are disposed when the effect ends.
+   ========================================================================= */
+const needleGeo = new THREE.ConeGeometry(0.085, 1.05, 6);
+const lanceGeo = new THREE.ConeGeometry(0.17, 2.7, 8);
+const iceSpearGeo = new THREE.OctahedronGeometry(0.55);
+const fxBubbleGeo = new THREE.SphereGeometry(0.21, 10, 10);
+const pearlGeo = new THREE.SphereGeometry(0.42, 14, 14);
+const spikeGeo = new THREE.ConeGeometry(0.16, 1.2, 6);
+const toothGeo = new THREE.ConeGeometry(0.11, 0.44, 5);
+const waveGeo = new THREE.BoxGeometry(0.55, 3.0, 3.8);
+const rayGeo = new THREE.ConeGeometry(0.09, 1.8, 5);
+const boltGeo = new THREE.CylinderGeometry(0.055, 0.055, 1, 5, 1, true);
+const clawPalmGeo = new THREE.SphereGeometry(0.85, 12, 10);
+const clawPincerGeo = new THREE.TorusGeometry(0.95, 0.24, 8, 18, Math.PI * 0.8);
+const slashGeo = new THREE.TorusGeometry(1.7, 0.13, 8, 26, Math.PI * 0.75);
+const jawGeo = new THREE.TorusGeometry(1.25, 0.17, 8, 22, Math.PI);
+
+function fxMat(color, opacity = 1, additive = true, extra = {}){
+  return new THREE.MeshBasicMaterial(Object.assign({
+    color, transparent: true, opacity,
+    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    depthWrite: false
+  }, extra));
+}
+function makeSparkTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.translate(64, 64); g.fillStyle = '#fff';
+  g.beginPath();
+  g.moveTo(0, -60); g.quadraticCurveTo(8, -8, 60, 0); g.quadraticCurveTo(8, 8, 0, 60);
+  g.quadraticCurveTo(-8, 8, -60, 0); g.quadraticCurveTo(-8, -8, 0, -60);
+  g.fill();
+  return new THREE.CanvasTexture(c);
+}
+function makePlusTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.beginPath(); g.roundRect(46, 14, 36, 100, 16); g.fill();
+  g.beginPath(); g.roundRect(14, 46, 100, 36, 16); g.fill();
+  return new THREE.CanvasTexture(c);
+}
+const sparkTexture = makeSparkTexture();
+const plusTexture = makePlusTexture();
+
+/* One-off custom effects: step(dt, life, root) returns false when finished. */
+let fxCustom = [];
+function addCustomFx(root, mats, step){
+  fxGroup.add(root);
+  fxCustom.push({ root, mats, step, life: 0 });
+}
+function fxTimer(delay, fn){
+  let fired = false;
+  addCustomFx(new THREE.Group(), [], (dt, life) => {
+    if(!fired && life >= delay){ fired = true; fn(); }
+    return life < delay + 0.05;
+  });
+}
+
+/* Oriented projectiles (needles, lances, spears, pearls, bubbles...).
+   Cone/spear local +Y is the travel axis; the updater aims it along the path. */
+let fxProj = [];
+const _ppA = new THREE.Vector3(), _ppB = new THREE.Vector3(), _ppUp = new THREE.Vector3(0, 1, 0);
+function spawnProj(geo, mat, o){
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.visible = false;
+  fxGroup.add(mesh);
+  fxProj.push({
+    mesh, mat,
+    sx: o.sx, sy: o.sy, sz: o.sz, tx: o.tx, ty: o.ty, tz: o.tz,
+    arc: o.arc || 0, wob: o.wob || 0, wobFreq: o.wobFreq || 9,
+    stretch: o.stretch || 1, scaleVec: o.scaleVec || null,
+    scale: o.scale || 1, baseOp: (o.opacity !== undefined ? o.opacity : 1),
+    life: -(o.delay || 0), maxLife: o.maxLife || 0.45
+  });
+}
+function projPoint(p, t, out){
+  out.set(
+    p.sx + (p.tx - p.sx) * t,
+    p.sy + (p.ty - p.sy) * t + Math.sin(t * Math.PI) * p.arc,
+    p.sz + (p.tz - p.sz) * t
+  );
+  if(p.wob) out.y += Math.sin(t * p.wobFreq) * p.wob * Math.sin(t * Math.PI);
+  return out;
+}
+
+/* Thin helpers that reuse the existing stream/beam/ring updaters. */
+function pushStream(kind, geo, mat, o){
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.visible = false;
+  fxGroup.add(mesh);
+  fxStreams.push({
+    mesh, mat, kind,
+    sx: o.sx, sy: o.sy, sz: o.sz, tx: o.tx, ty: o.ty, tz: o.tz,
+    arc: (o.arc !== undefined ? o.arc : 1.1), waveFreq: o.waveFreq || 10, phase: o.phase || 0,
+    life: -(o.delay || 0), maxLife: o.maxLife || 0.4, scale: o.scale || 1
+  });
+}
+function pushBeam(x0, y0, z0, x1, y1, z1, color, maxLife = 0.5, opacity = 0.85){
+  const mat = fxMat(color, opacity);
+  const beam = new THREE.Mesh(beamGeo, mat);
+  const dist = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+  beam.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  beam.scale.set(1, dist * 1.05, 1);
+  beam.rotation.z = Math.PI / 2;
+  fxGroup.add(beam);
+  fxBeams.push({ mesh: beam, mat, life: 0, maxLife });
+}
+function pushRing(x, y, z, color, opts = {}){
+  const mat = fxMat(color, 0.95, true, { side: THREE.DoubleSide });
+  const ring = new THREE.Mesh(ringGeo, mat);
+  ring.position.set(x, y, z);
+  ring.rotation.set(opts.rx !== undefined ? opts.rx : Math.PI / 2, opts.ry || 0, opts.rz || 0);
+  fxGroup.add(ring);
+  fxRings.push({ mesh: ring, mat, life: -(opts.delay || 0), maxLife: opts.maxLife || 0.5, speed: opts.speed || 7.5 });
+}
+function spawnSparkles(x, y, z, color, count, tex, rise = 1.6, spread = 1.1, dur = 0.7){
+  const g = new THREE.Group(); const mats = []; const parts = [];
+  for(let i = 0; i < count; i++){
+    const m = new THREE.SpriteMaterial({ map: tex, color, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+    const s = new THREE.Sprite(m);
+    const a = Math.random() * Math.PI * 2, r = Math.random() * spread;
+    s.position.set(x + Math.cos(a) * r, y + (Math.random() - 0.5) * 0.6, z + Math.sin(a) * r * 0.5);
+    const sc = 0.35 + Math.random() * 0.4;
+    s.scale.set(sc, sc, 1);
+    g.add(s); mats.push(m);
+    parts.push({ s, m, vy: rise * (0.7 + Math.random() * 0.6), ph: Math.random() * 6.28 });
+  }
+  addCustomFx(g, mats, (dt, life) => {
+    if(life >= dur) return false;
+    const p = life / dur;
+    parts.forEach(pt => {
+      pt.s.position.y += pt.vy * dt;
+      pt.s.position.x += Math.sin(life * 5 + pt.ph) * 0.25 * dt;
+      pt.m.rotation = Math.sin(life * 3 + pt.ph) * 0.5;
+      pt.m.opacity = 0.95 * (1 - p * p);
+    });
+    return true;
+  });
+}
+function spawnShardBurst(x, y, z, color, count = 9){
+  const g = new THREE.Group(); const mat = fxMat(color, 0.95); const parts = [];
+  for(let i = 0; i < count; i++){
+    const m = new THREE.Mesh(iceSpearGeo, mat);
+    m.position.set(x, y, z);
+    const th = Math.random() * Math.PI * 2, sp = 2.5 + Math.random() * 3.5;
+    const pt = { m, vx: Math.cos(th) * sp, vy: 2.5 + Math.random() * 3.5, vz: Math.sin(th) * sp * 0.6, rx: Math.random() * 7, rz: Math.random() * 7 };
+    m.scale.setScalar(0.22 + Math.random() * 0.3);
+    g.add(m); parts.push(pt);
+  }
+  addCustomFx(g, [mat], (dt, life) => {
+    if(life >= 0.55) return false;
+    parts.forEach(pt => {
+      pt.vy -= 12 * dt;
+      pt.m.position.x += pt.vx * dt;
+      pt.m.position.y = Math.max(0.2, pt.m.position.y + pt.vy * dt);
+      pt.m.position.z += pt.vz * dt;
+      pt.m.rotation.x += pt.rx * dt; pt.m.rotation.z += pt.rz * dt;
+    });
+    mat.opacity = 0.95 * (1 - life / 0.55);
+    return true;
+  });
+}
+
+function castSpecialVisual(spId, spec, x0, y0, z0, x1, y1, z1){
+  const C = spec.color;
+  const dir = Math.sign(x1 - x0) || 1;
+  switch(spId){
+    case 'urchin': { /* NEEDLE STORM - volley of 26 thin needles in a spread */
+      for(let i = 0; i < 26; i++){
+        spawnProj(needleGeo, fxMat(i % 4 === 0 ? 0xffffff : C, 1), {
+          sx: x0 + dir * 0.5, sy: y0 + (Math.random() - 0.5) * 1.1, sz: z0 + (Math.random() - 0.5) * 1.1,
+          tx: x1 + (Math.random() - 0.5) * 1.5, ty: y1 + (Math.random() - 0.5) * 1.3, tz: z1 + (Math.random() - 0.5) * 1.2,
+          arc: 0.35 + Math.random() * 0.4, delay: i * 0.016, maxLife: 0.42, scale: 0.9 + Math.random() * 0.5, opacity: 1
+        });
+      }
+      spawnExplosion(x0 + dir * 0.6, y0, z0, [C, 0xffffff], 8, 3.0, 0);
+      break;
+    }
+    case 'crab': { /* TITAN CLAW - giant energy claw dives in and snaps, then 3 raking slashes */
+      const g = new THREE.Group();
+      const palmMat = fxMat(C, 0.9), pinMat = fxMat(0xffffff, 0.85, true, { side: THREE.DoubleSide });
+      const palm = new THREE.Mesh(clawPalmGeo, palmMat);
+      palm.scale.set(1.15, 0.8, 1.3); palm.position.z = -0.25;
+      const p1 = new THREE.Mesh(clawPincerGeo, pinMat);
+      const p2 = new THREE.Mesh(clawPincerGeo, pinMat);
+      p1.position.set(-0.6, 0.15, 0.1); p1.rotation.z = -0.55;
+      p2.position.set(0.6, 0.15, 0.1); p2.rotation.z = 0.55; p2.scale.x = -1;
+      g.add(palm, p1, p2);
+      g.position.set(x1, y1 + 3.4, z1);
+      let snapped = false;
+      addCustomFx(g, [palmMat, pinMat], (dt, life) => {
+        if(life >= 0.85) return false;
+        if(life < 0.34){
+          const p = life / 0.34;
+          g.position.y = (y1 + 3.4) + ((y1 + 0.55) - (y1 + 3.4)) * p * p;
+        }else{
+          if(!snapped){
+            snapped = true;
+            spawnExplosion(x1, y1, z1, [C, 0xffffff, 0xfde047], 26, 7.5, 1);
+          }
+          const close = Math.min(1, (life - 0.34) / 0.1);
+          p1.position.x = -0.6 + close * 0.34; p2.position.x = 0.6 - close * 0.34;
+          p1.rotation.z = -0.55 + close * 0.5; p2.rotation.z = 0.55 - close * 0.5;
+          g.position.y = y1 + 0.55;
+          g.position.x = x1 + (Math.random() - 0.5) * 0.05;
+          if(life > 0.62){
+            const f = 1 - (life - 0.62) / 0.23;
+            palmMat.opacity = 0.9 * f; pinMat.opacity = 0.85 * f;
+          }
+        }
+        return true;
+      });
+      for(let i = 0; i < 3; i++){
+        const mat = fxMat(i === 1 ? 0xffffff : C, 0.95, true, { side: THREE.DoubleSide });
+        const m = new THREE.Mesh(slashGeo, mat);
+        m.position.set(x1, y1 + 0.1, z1);
+        m.rotation.set(0.3 * i, 0.5 * i, -0.7 + i * 0.35);
+        m.visible = false;
+        addCustomFx(m, [mat], (dt, life, root) => {
+          const t = life - 0.36 - i * 0.09;
+          if(t < 0){ root.visible = false; return true; }
+          const p = t / 0.3;
+          if(p >= 1) return false;
+          root.visible = true;
+          root.rotation.z += dt * 7;
+          root.scale.setScalar(0.7 + p * 0.9);
+          mat.opacity = 0.95 * (1 - p);
+          return true;
+        });
+      }
+      break;
+    }
+    case 'whale': { /* TIDAL TSUNAMI - a wall of water rushes across and crashes */
+      const g = new THREE.Group();
+      const wallMat = fxMat(C, 0.5), crestMat = fxMat(0xbfe6ff, 0.75);
+      const wall = new THREE.Mesh(waveGeo, wallMat);
+      const crest = new THREE.Mesh(waveGeo, crestMat);
+      crest.scale.set(1.15, 0.35, 1.02); crest.position.y = 1.55;
+      g.add(wall, crest);
+      g.position.set(x0 + dir * 1.2, 1.6, z0);
+      g.scale.y = 0.6;
+      let crashed = false;
+      addCustomFx(g, [wallMat, crestMat], (dt, life) => {
+        if(life >= 0.8) return false;
+        if(life < 0.55){
+          const p = life / 0.55;
+          g.position.x = (x0 + dir * 1.2) + (x1 - (x0 + dir * 1.2)) * p;
+          g.scale.y = 0.6 + p * 0.55;
+        }else{
+          if(!crashed){
+            crashed = true;
+            spawnExplosion(x1, y1, z1, [0xffffff, 0x7dd3fc, C], 30, 7.0, 1);
+            spawnAoeDome(x1, z1, C, 5.2, 0.5);
+          }
+          const f = 1 - (life - 0.55) / 0.25;
+          wallMat.opacity = 0.5 * f; crestMat.opacity = 0.75 * f;
+          g.position.x += dir * dt * 0.8;
+        }
+        return true;
+      });
+      break;
+    }
+    case 'shark': { /* MEGALODON CHOMP - two tooth-lined jaws snap shut on the target */
+      const g = new THREE.Group();
+      const jawMat = fxMat(0xdbeafe, 0.95, true, { side: THREE.DoubleSide });
+      const toothMat = fxMat(0xffffff, 0.98);
+      const mkJaw = (top) => {
+        const jg = new THREE.Group();
+        const arc = new THREE.Mesh(jawGeo, jawMat);
+        if(!top) arc.rotation.z = Math.PI;
+        jg.add(arc);
+        for(let i = 0; i < 7; i++){
+          const a = (i / 6) * Math.PI;
+          const tooth = new THREE.Mesh(toothGeo, toothMat);
+          const px = Math.cos(a) * 1.25, py = Math.sin(a) * 1.25 * (top ? 1 : -1);
+          tooth.position.set(px, py, 0);
+          tooth.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-Math.cos(a), top ? -Math.sin(a) : Math.sin(a), 0).normalize());
+          jg.add(tooth);
+        }
+        return jg;
+      };
+      const topJaw = mkJaw(true), botJaw = mkJaw(false);
+      topJaw.position.set(x1, y1 + 1.9, z1);
+      botJaw.position.set(x1, y1 - 1.9, z1);
+      g.add(topJaw, botJaw);
+      let chomped = false;
+      addCustomFx(g, [jawMat, toothMat], (dt, life) => {
+        if(life >= 0.6) return false;
+        if(life < 0.3){
+          const p = Math.min(1, Math.max(0, (life - 0.16) / 0.14));
+          const e = p * p;
+          topJaw.position.y = (y1 + 1.9) - e * 1.35;
+          botJaw.position.y = (y1 - 1.9) + e * 1.35;
+          topJaw.rotation.z = 0.22 * (1 - e); botJaw.rotation.z = -0.22 * (1 - e);
+        }else{
+          if(!chomped){
+            chomped = true;
+            spawnExplosion(x1, y1, z1, [0xffffff, C, 0xdbeafe], 20, 5.5, 0);
+          }
+          if(life > 0.42){
+            const f = 1 - (life - 0.42) / 0.18;
+            jawMat.opacity = 0.95 * f; toothMat.opacity = 0.98 * f;
+          }
+        }
+        return true;
+      });
+      break;
+    }
+    case 'shrimp': { /* PISTOL SNAP - one ultra-fast cavitation bullet + snap rings */
+      spawnProj(fxBubbleGeo, fxMat(0xffffff, 0.9), {
+        sx: x0 + dir * 0.5, sy: y0, sz: z0, tx: x1, ty: y1, tz: z1,
+        arc: 0.05, maxLife: 0.13, scale: 0.85, opacity: 0.9
+      });
+      pushRing(x1, y1, z1, C, { rx: 0, speed: 11, maxLife: 0.3, delay: 0.1 });
+      pushRing(x1, y1, z1, 0xffffff, { rx: 0, speed: 13, maxLife: 0.26, delay: 0.17 });
+      spawnExplosion(x1, y1, z1, [0xffffff, C], 12, 4.5, 0);
+      break;
+    }
+    case 'narwhal': { /* GLACIER SPEAR - one huge crystalline spear, shattering on impact */
+      spawnProj(iceSpearGeo, fxMat(0xbfe9ff, 0.9), {
+        sx: x0 + dir * 0.4, sy: y0, sz: z0, tx: x1 + dir * 0.6, ty: y1, tz: z1,
+        arc: 0.1, maxLife: 0.36, scale: 1.05, stretch: 2.6, opacity: 0.9
+      });
+      fxTimer(0.3, () => {
+        spawnShardBurst(x1, y1, z1, 0xbfe9ff, 9);
+        pushRing(x1, 0.25, z1, 0xdff6ff, { speed: 8, maxLife: 0.42 });
+      });
+      break;
+    }
+    case 'seahorse': { /* HYDRO LANCE - a thin water lance piercing straight through */
+      spawnProj(lanceGeo, fxMat(C, 0.95), {
+        sx: x0 + dir * 0.4, sy: y0, sz: z0, tx: x1 + dir * 2.2, ty: y1, tz: z1,
+        arc: 0.06, maxLife: 0.24, scale: 1.0, opacity: 0.95
+      });
+      for(let i = 0; i < 8; i++){
+        pushStream('water', dropGeo, fxMat(i % 2 ? 0xe0f2fe : C, 0.95), {
+          sx: x0 + dir * 0.6, sy: y0 + (Math.random() - 0.5) * 0.4, sz: z0 + (Math.random() - 0.5) * 0.4,
+          tx: x1, ty: y1, tz: z1, arc: 0.5, maxLife: 0.3, scale: 0.8, delay: i * 0.012
+        });
+      }
+      break;
+    }
+    case 'pufferfish': { /* SPIKE NOVA - spikes burst radially out of the target */
+      const g = new THREE.Group();
+      const mat = fxMat(C, 0.98);
+      const spikes = [];
+      for(let i = 0; i < 14; i++){
+        const m = new THREE.Mesh(spikeGeo, mat);
+        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+        const d = new THREE.Vector3(Math.sin(ph) * Math.cos(th), Math.abs(Math.cos(ph)) * 0.9 + 0.25, Math.sin(ph) * Math.sin(th)).normalize();
+        m.position.set(x1, y1, z1);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
+        g.add(m); spikes.push({ m, d });
+      }
+      addCustomFx(g, [mat], (dt, life) => {
+        if(life >= 0.5) return false;
+        const p = life / 0.5;
+        spikes.forEach(s => {
+          const dist = 0.3 + p * 2.1;
+          s.m.position.set(x1 + s.d.x * dist, y1 + s.d.y * dist, z1 + s.d.z * dist);
+          s.m.scale.setScalar(0.5 + p * 1.1);
+        });
+        mat.opacity = 0.98 * (life > 0.3 ? 1 - (life - 0.3) / 0.2 : 1);
+        return true;
+      });
+      spawnAoeDome(x1, z1, C, 4.2, 0.5);
+      pushRing(x1, 0.3, z1, C, { speed: 8.5, maxLife: 0.45 });
+      break;
+    }
+    case 'octopus': { /* INK VORTEX - dark ink blobs spiral in around the target */
+      const g = new THREE.Group();
+      const mat = fxMat(0x241239, 0.92, false);
+      const blobs = [];
+      for(let i = 0; i < 16; i++){
+        const m = new THREE.Mesh(dropGeo, mat);
+        g.add(m);
+        blobs.push({ m, a0: (i / 16) * Math.PI * 2, sc: 1.1 + Math.random() * 1.3 });
+      }
+      addCustomFx(g, [mat], (dt, life) => {
+        if(life >= 0.85) return false;
+        const p = life / 0.85;
+        blobs.forEach(b => {
+          const a = b.a0 + p * 5.2;
+          const r = 1.9 - p * 1.35;
+          b.m.position.set(x1 + Math.cos(a) * r, y1 + 1.1 - p * 1.8, z1 + Math.sin(a) * r * 0.6);
+          b.m.scale.setScalar(b.sc);
+        });
+        mat.opacity = 0.92 * (life > 0.6 ? 1 - (life - 0.6) / 0.25 : 1);
+        return true;
+      });
+      spawnAoeDome(x1, z1, C, 3.8, 0.6);
+      break;
+    }
+    case 'squid': { /* KRAKEN INK JET - a thick dark jet, straight and dense */
+      for(let i = 0; i < 20; i++){
+        pushStream('water', dropGeo, fxMat(0x2a1650, 0.95, false), {
+          sx: x0 + dir * 0.5, sy: y0 + (Math.random() - 0.5) * 0.35, sz: z0 + (Math.random() - 0.5) * 0.35,
+          tx: x1 + (Math.random() - 0.5) * 0.7, ty: y1 + (Math.random() - 0.5) * 0.6, tz: z1 + (Math.random() - 0.5) * 0.7,
+          arc: 0.35, maxLife: 0.34, scale: 1.35, delay: i * 0.014
+        });
+      }
+      for(let i = 0; i < 7; i++){
+        pushStream('water', dropGeo, fxMat(C, 0.85), {
+          sx: x0 + dir * 0.5, sy: y0 + 0.45, sz: z0, tx: x1, ty: y1 + 0.4, tz: z1,
+          arc: 0.5, maxLife: 0.36, scale: 0.9, delay: i * 0.02
+        });
+      }
+      spawnAoeDome(x1, z1, 0x2a1650, 3.4, 0.55);
+      break;
+    }
+    case 'jellyfish': { /* VOLT BLOOM - jagged lightning forks, flickering, then a bloom */
+      const g = new THREE.Group();
+      const mat = fxMat(C, 0.95);
+      for(let b = 0; b < 3; b++){
+        const pts = [];
+        for(let i = 0; i <= 7; i++){
+          const t = i / 7;
+          pts.push(new THREE.Vector3(
+            x0 + (x1 - x0) * t,
+            y0 + (y1 - y0) * t + (i === 0 || i === 7 ? 0 : (Math.random() - 0.5) * 1.15),
+            z0 + (z1 - z0) * t + (i === 0 || i === 7 ? 0 : (Math.random() - 0.5) * 0.8)
+          ));
+        }
+        for(let i = 0; i < 7; i++){
+          const a = pts[i], c = pts[i + 1];
+          const seg = new THREE.Mesh(boltGeo, mat);
+          const d = new THREE.Vector3().subVectors(c, a);
+          seg.position.copy(a).addScaledVector(d, 0.5);
+          seg.scale.set(1, d.length(), 1);
+          seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+          g.add(seg);
+        }
+      }
+      addCustomFx(g, [mat], (dt, life) => {
+        if(life >= 0.32) return false;
+        mat.opacity = (Math.sin(life * 72) > -0.25 ? 0.95 : 0.3) * (1 - life / 0.32 * 0.5);
+        return true;
+      });
+      spawnExplosion(x1, y1, z1, [C, 0xffffff, 0xbbf7d0], 22, 6.0, 1);
+      break;
+    }
+    case 'starfish': { /* ASTRAL CROSS - a cross of light through the target + star sparkles */
+      pushBeam(x1 - 2.3, y1, z1, x1 + 2.3, y1, z1, C, 0.55, 0.9);
+      pushBeam(x1 - 2.3, y1, z1, x1 + 2.3, y1, z1, 0xffffff, 0.55, 0.95);
+      spawnPillar(x1, z1, C, 0.6);
+      spawnSparkles(x1, y1, z1, 0xfff7ae, 8, sparkTexture, 1.4, 1.2, 0.7);
+      spawnExplosion(x1, y1, z1, [C, 0xffffff], 14, 4.5, 0);
+      break;
+    }
+    case 'clownfish': { /* REEF CYCLONE - a helix of droplets converging into a vortex pillar */
+      const cols = [C, 0xffffff, 0x7dd3fc];
+      for(let i = 0; i < 22; i++){
+        pushStream('spiral', dropGeo, fxMat(cols[i % cols.length], 0.98), {
+          sx: x0 + dir * 0.4, sy: y0, sz: z0, tx: x1, ty: y1, tz: z1,
+          arc: 1.2, phase: i * 0.55, maxLife: 0.55, scale: 1.5, delay: i * 0.012
+        });
+      }
+      spawnPillar(x1, z1, C, 0.6);
+      pushRing(x1, y1, z1, C, { speed: 8, maxLife: 0.5 });
+      break;
+    }
+    case 'turtle': { /* SHELL FORTRESS - a shell dome drops on the foe, a shield dome guards Davy */
+      const mat = fxMat(C, 0.5, true, { side: THREE.DoubleSide });
+      const dome = new THREE.Mesh(domeGeo, mat);
+      dome.position.set(x1, 4.6, z1);
+      dome.scale.set(2.6, 2.4, 2.6);
+      let landed = false;
+      addCustomFx(dome, [mat], (dt, life) => {
+        if(life >= 0.72) return false;
+        if(life < 0.3){
+          const p = life / 0.3;
+          dome.position.y = 4.6 - (4.6 - 0.18) * p * p;
+        }else{
+          if(!landed){
+            landed = true;
+            pushRing(x1, 0.3, z1, C, { speed: 9, maxLife: 0.4 });
+            spawnExplosion(x1, 0.5, z1, [C, 0xffffff], 12, 4.0, 0);
+          }
+          dome.position.y = 0.18 + Math.abs(Math.sin((life - 0.3) * 14)) * 0.1 * Math.max(0, 1 - (life - 0.3) * 3);
+          if(life > 0.5) mat.opacity = 0.5 * (1 - (life - 0.5) / 0.22);
+        }
+        return true;
+      });
+      spawnAoeDome(x0, z0, C, 3.6, 0.6);
+      break;
+    }
+    case 'stingray': { /* MANTA SHOCKWAVE - a flat ray glides low, floor rings ripple out */
+      spawnProj(iceSpearGeo, fxMat(C, 0.9), {
+        sx: x0 + dir * 0.5, sy: 0.85, sz: z0, tx: x1, ty: 0.85, tz: z1,
+        arc: 0.15, maxLife: 0.5, scale: 1.0, scaleVec: [0.35, 1.4, 2.2], opacity: 0.9
+      });
+      for(let i = 0; i < 3; i++){
+        pushRing(x1, 0.28, z1, i === 1 ? 0xffffff : C, { speed: 11, maxLife: 0.5, delay: i * 0.08 });
+      }
+      spawnAoeDome(x1, z1, C, 4.6, 0.5);
+      break;
+    }
+    case 'snail': { /* PRISM BEAM - five spectrum beams fan out in parallel */
+      const spectrum = [0xff453a, 0xff9500, 0xffffff, 0x30d158, 0xbf5af2];
+      spectrum.forEach((col, i) => {
+        const off = (i - 2) * 0.27;
+        pushBeam(x0, y0 + off * 0.6, z0 + off, x1, y1 + off * 1.7, z1 + off * 1.7, col, 0.55, i === 2 ? 0.95 : 0.8);
+      });
+      spawnExplosion(x1, y1, z1, [0xff453a, 0xfde047, 0x30d158, 0xbf5af2, 0xffffff], 20, 5.5, 0);
+      break;
+    }
+    case 'clam': { /* PEARL CANNON - one big pearl lobbed in a high arc, bursting on landing */
+      spawnProj(pearlGeo, fxMat(0xfff2b0, 0.9), {
+        sx: x0 + dir * 0.5, sy: y0, sz: z0, tx: x1, ty: y1, tz: z1,
+        arc: 2.4, maxLife: 0.58, scale: 1.0, opacity: 0.9
+      });
+      fxTimer(0.55, () => {
+        spawnExplosion(x1, y1, z1, [0xfff6d8, C, 0xffffff], 26, 6.5, 1);
+        spawnAoeDome(x1, z1, C, 4.0, 0.5);
+      });
+      break;
+    }
+    case 'otter': { /* BUBBLE BARRAGE - a wobbling stream of bubbles drifts over and pops */
+      for(let i = 0; i < 16; i++){
+        spawnProj(fxBubbleGeo, fxMat(i % 3 ? 0xdff6ff : C, 0.5, false), {
+          sx: x0 + dir * 0.5, sy: y0 + (Math.random() - 0.5) * 0.7, sz: z0 + (Math.random() - 0.5) * 0.7,
+          tx: x1 + (Math.random() - 0.5) * 1.1, ty: y1 + (Math.random() - 0.5) * 0.9, tz: z1 + (Math.random() - 0.5) * 0.9,
+          arc: 0.8 + Math.random() * 0.5, wob: 0.35, wobFreq: 7 + Math.random() * 4,
+          delay: i * 0.02, maxLife: 0.65, scale: 0.7 + Math.random() * 0.9, opacity: 0.5
+        });
+      }
+      fxTimer(0.6, () => spawnExplosion(x1, y1, z1, [0xdff6ff, C, 0xffffff], 12, 3.8, 0));
+      break;
+    }
+    case 'angelfish': { /* NEON FLASH - a blinding core flash with radiating light rays */
+      const g = new THREE.Group();
+      const coreMat = fxMat(0xffffff, 0.95);
+      const core = new THREE.Mesh(pearlGeo, coreMat);
+      core.position.set(x1, y1, z1);
+      g.add(core);
+      const rayMat = fxMat(C, 0.9);
+      const rays = [];
+      for(let i = 0; i < 10; i++){
+        const m = new THREE.Mesh(rayGeo, rayMat);
+        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+        const d = new THREE.Vector3(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th) * 0.6).normalize();
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
+        g.add(m); rays.push({ m, d });
+      }
+      addCustomFx(g, [coreMat, rayMat], (dt, life) => {
+        if(life >= 0.36) return false;
+        const p = life / 0.36;
+        core.scale.setScalar(0.5 + p * 3.2);
+        coreMat.opacity = 0.95 * (1 - p);
+        rays.forEach(r => {
+          const dist = 0.4 + p * 1.5;
+          r.m.position.set(x1 + r.d.x * dist, y1 + r.d.y * dist, z1 + r.d.z * dist);
+          r.m.scale.setScalar(0.6 + p * 0.9);
+        });
+        rayMat.opacity = 0.9 * (1 - p);
+        return true;
+      });
+      pushRing(x1, y1, z1, 0xffffff, { rx: 0, speed: 9, maxLife: 0.34 });
+      break;
+    }
+    case 'axolotl': { /* REGEN NOVA - a soft nova at the foe, healing sparkles rise on both sides */
+      spawnAoeDome(x1, z1, C, 4.4, 0.6);
+      spawnExplosion(x1, y1, z1, [C, 0xffffff, 0xbbf7d0], 16, 4.5, 1);
+      spawnSparkles(x1, y1, z1, C, 8, plusTexture, 1.7, 1.1, 0.8);
+      spawnSparkles(x0, y0, z0, C, 5, plusTexture, 1.5, 0.9, 0.8);
+      break;
+    }
+    default:
+      castMegaSpecial(x0, y0, z0, x1, y1, z1, C);
+  }
+}
+
+function updateSpecialFx(dt){
+  for(let i = fxProj.length - 1; i >= 0; i--){
+    const p = fxProj[i];
+    p.life += dt;
+    if(p.life < 0){ p.mesh.visible = false; continue; }
+    if(p.life >= p.maxLife){
+      fxGroup.remove(p.mesh); p.mat.dispose(); fxProj.splice(i, 1); continue;
+    }
+    p.mesh.visible = true;
+    const t = p.life / p.maxLife;
+    projPoint(p, t, _ppA);
+    projPoint(p, Math.min(1, t + 0.04), _ppB);
+    p.mesh.position.copy(_ppA);
+    _ppB.sub(_ppA);
+    if(_ppB.lengthSq() > 0.00001){
+      _ppB.normalize();
+      p.mesh.quaternion.setFromUnitVectors(_ppUp, _ppB);
+    }
+    const s = p.scale * (1 - Math.max(0, t - 0.8) * 1.2);
+    if(p.scaleVec) p.mesh.scale.set(s * p.scaleVec[0], s * p.scaleVec[1], s * p.scaleVec[2]);
+    else if(p.stretch !== 1) p.mesh.scale.set(s, s * p.stretch, s);
+    else p.mesh.scale.setScalar(Math.max(0.05, s));
+    p.mat.opacity = p.baseOp * Math.min(1, t * 6) * (t > 0.75 ? Math.max(0, 1 - (t - 0.75) * 3.2) : 1);
+  }
+  for(let i = fxCustom.length - 1; i >= 0; i--){
+    const c = fxCustom[i];
+    c.life += dt;
+    if(!c.step(dt, c.life, c.root)){
+      fxGroup.remove(c.root);
+      c.mats.forEach(m => m.dispose());
+      fxCustom.splice(i, 1);
+    }
+  }
+}
+
 function updateExplosions(dt){
   for(let i = fxParticles.length - 1; i >= 0; i--){
     const p = fxParticles[i];
@@ -1815,6 +2545,8 @@ const btnSpec1 = document.getElementById('btn-spec-1');
 const btnMusic = document.getElementById('btn-music');
 
 let selectedZoneId = meta.unlockedZones[meta.unlockedZones.length - 1] || 'tide-pool';
+/* Which collapsible setup groups are expanded; survives renderSetupModal() re-renders */
+const setupNestOpen = { lockedSk:false, moreSpec:false };
 let selectedBoost = '';
 let run = null;
 
@@ -1827,11 +2559,9 @@ function syncCombatKeyLabels(){
   if(hint){
     hint.innerHTML = `<kbd>${esc(bindLabel('heart'))}</kbd> Heart &rsaquo; <kbd>${esc(bindLabel('rhythm'))}</kbd> Rhythm &rsaquo; <kbd>${esc(bindLabel('mind'))}</kbd> Mind · <kbd>${esc(bindLabel('surge'))}</kbd> Surge<br><kbd>${esc(bindLabel('dodge'))}</kbd> Dodge · <kbd>${esc(bindLabel('block'))}</kbd> Block · <kbd>${esc(bindLabel('spec1'))}</kbd>/<kbd>${esc(bindLabel('spec2'))}</kbd> Specials · <kbd>WASD</kbd> Orbs`;
   }
-  const hS = btnHeart.querySelector('small'); if(hS) hS.textContent = IS_PC ? `Beats Rhythm (${bindLabel('heart')})` : 'Beats Rhythm';
-  const rS = btnRhythm.querySelector('small'); if(rS) rS.textContent = IS_PC ? `Beats Mind (${bindLabel('rhythm')})` : 'Beats Mind';
-  const mS = btnMind.querySelector('small'); if(mS) mS.textContent = IS_PC ? `Beats Heart (${bindLabel('mind')})` : 'Beats Heart';
-  const dS = btnDodge.querySelector('small'); if(dS) dS.textContent = IS_PC ? `Timed evade (${bindLabel('dodge')})` : 'Timed evade';
-  const bS = btnBlock.querySelector('small'); if(bS) bS.textContent = IS_PC ? `Guard spin-up (${bindLabel('block')})` : 'Guard spin-up';
+  const hS = btnHeart.querySelector('small'); if(hS) hS.innerHTML = beatsIndHtml('heart', 'rhythm', 'heart');
+  const rS = btnRhythm.querySelector('small'); if(rS) rS.innerHTML = beatsIndHtml('rhythm', 'mind', 'rhythm');
+  const mS = btnMind.querySelector('small'); if(mS) mS.innerHTML = beatsIndHtml('mind', 'heart', 'mind');
 }
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
@@ -1868,6 +2598,10 @@ function spriteThumbHtml(ch, cls = ''){
 }
 function shellIconHtml(cls = ''){
   return `<svg class="shell-icon${cls ? ' ' + cls : ''}" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C8.5 4 3 10.2 3 17.4c0 4 2.4 7.2 6.4 8.6l2.4 2.6h8.4l2.4-2.6c4-1.4 6.4-4.6 6.4-8.6C29 10.2 23.5 4 16 4z" fill="#fff3c4" stroke="#5c2d06" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 5v21M16 26L8.2 9.4M16 26l7.8-16.6M16 26L4.8 16.5M16 26l11.2-9.5" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/><path d="M11.8 25.5h8.4" stroke="#5c2d06" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+}
+function beatsIndHtml(selfId, targetId, keyAction){
+  const k = IS_PC ? ` <kbd class="hk">${esc(bindLabel(keyAction))}</kbd>` : '';
+  return `${powerIconHtml(selfId, 'sm')}<span aria-hidden="true">›</span>${powerIconHtml(targetId, 'sm')}${k}`;
 }
 function powerIconHtml(kind, cls = ''){
   const c = `pwr-icon${cls ? ' ' + cls : ''}`;
@@ -2244,10 +2978,10 @@ function castEquippedSpecial(slot){
 
   clashLight.color.setHex(spec.color);
   AudioEngine.sfx('surge', { streak: run.streak });
-  castMegaSpecial(-3.2, 2.1, -0.6, 3.2, 2.2, -0.6, spec.color);
+  castSpecialVisual(spId, spec, -3.2, 2.1, -0.6, 3.2, 2.2, -0.6);
   screenFlash('rgba(168,85,247,0.55)');
   shakeTime = 0.42;
-  popText(`⚡ ${spec.name.toUpperCase()}! -${dmg} HP`, '#e9d5ff');
+  popText(`${specIcon(spId)} ${spec.name.toUpperCase()}! -${dmg} HP`, '#e9d5ff');
   toastEl.textContent = `${spec.name}! -${dmg} HP (+${pts} pts${extraTxt})`;
   run.clash = { type: 'surge', t: 0, dur: 0.56 };
   if(run.foeHp <= 0){
@@ -2506,7 +3240,7 @@ function updateCombatHud(){
   const fill = document.getElementById('hud-foe-hp-fill');
   fill.style.width = `${Math.round((run.foeHp / run.foeMaxHp) * 100)}%`;
   fill.classList.toggle('boss', run.foe.isBoss || run.foe.isLegendary);
-  document.getElementById('hud-foe-bias').textContent = `Favors: ${MOVES[run.foe.bias].short}${run.radarTurns > 0 ? ' · Radar ON' : ''}`;
+  document.getElementById('hud-foe-bias').innerHTML = `${powerIconHtml(run.foe.bias, 'sm')} Favors ${MOVES[run.foe.bias].short}${run.radarTurns > 0 ? ' · Radar ON' : ''}`;
 
   const starsEl = document.getElementById('char-stars');
   const evoTag = run.foe.isExotic ? 'EXOTIC' : `Lv.${run.foe.evoLevel || 2}`;
@@ -2559,10 +3293,15 @@ function updateCombatHud(){
     const kLbl = IS_PC ? ` (${bindLabel('spec' + (idx + 1))})` : '';
     if(!spec){
       b.disabled = true;
-      b.innerHTML = `⚡ Slot ${idx + 1}<small>Empty${kLbl}</small>`;
+      b.title = `Empty special slot${kLbl}`;
+      b.innerHTML = `⚡ Slot ${idx + 1}`;
     }else{
       b.disabled = busy || used;
-      b.innerHTML = `⚡ ${esc(spec.name)}<small>${used ? 'Used this wave' : esc(spec.desc) + kLbl}</small>`;
+      b.title = `${spec.name} — ${spec.desc}${kLbl}`;
+      b.setAttribute('aria-label', `${spec.name}, ${spec.desc}`);
+      b.innerHTML = used
+        ? `${specIcon(spId)} ${esc(spec.name)} <span class="dmg-chip used">Used</span>`
+        : `${specIcon(spId)} ${esc(spec.name)} <span class="dmg-chip">${spec.dmg}⚡</span>`;
     }
   });
   const suBox = document.getElementById('spinup-box');
@@ -2600,29 +3339,33 @@ function openClamShop(){
 function renderClamShop(){
   const healCost = shopPrice(25), rerollCost = shopPrice(15);
   modalEl.innerHTML = `
+    <div class="shop-wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <h2>${shellIconHtml('lg')} Clam Shop · Wave ${run.wave} Done!</h2>
       <span class="pill gold">${shellIconHtml()} ${run.dollars} Shells</span>
     </div>
-    <p>Spend shells before Wave ${run.wave + 1}:</p>
-    <div class="stat-row">
-      <div class="stat-box"><strong>${'❤️'.repeat(run.hp)}${'🖤'.repeat(Math.max(0, run.maxHp - run.hp))}</strong><span>Hearts (${run.hp}/${run.maxHp})</span></div>
-      <div class="stat-box"><strong>${run.points.toLocaleString()}</strong><span>Points</span></div>
-      <div class="stat-box"><strong>x${streakMult()}</strong><span>Streak (${run.streak})</span></div>
+    <div class="shop-status">
+      <span class="ss-hearts">${'❤️'.repeat(run.hp)}${'🖤'.repeat(Math.max(0, run.maxHp - run.hp))}<small>${run.hp}/${run.maxHp}</small></span>
+      <span class="ss-item"><strong>${run.points.toLocaleString()}</strong><small>Points</small></span>
+      <span class="ss-item"><strong>x${streakMult()}</strong><small>Streak (${run.streak})</small></span>
     </div>
-    <div class="shop-grid">
+    <div class="shop-list">
       ${run.shopOffers.map((p, i) => {
         const cost = shopPrice(p.cost);
-        return `<div class="perk-card">
-          <div><div class="perk-head">${perkIconHtml(p.id)}<strong>${esc(p.name)}</strong></div><p>${esc(p.desc)}</p></div>
-          <button class="btn btn-gold" type="button" data-buy-perk="${i}" ${p.bought || run.dollars < cost ? 'disabled' : ''}>${p.bought ? 'Bought ✓' : `Buy ${shellIconHtml()} ${cost}${hkHtml(bindLabel('perk' + (i + 1)))}`}</button>
+        return `<div class="perk-row">
+          ${perkIconHtml(p.id)}
+          <div class="perk-info"><strong>${esc(p.name)}</strong><span>${esc(p.desc)}</span></div>
+          ${p.bought
+            ? `<span class="bought-chip" data-buy-perk="${i}">Bought ✓</span>`
+            : `<button class="btn btn-gold perk-buy" type="button" data-buy-perk="${i}" ${run.dollars < cost ? 'disabled' : ''}>Buy ${shellIconHtml()} ${cost}${hkHtml(bindLabel('perk' + (i + 1)))}</button>`}
         </div>`;
       }).join('')}
     </div>
-    <div class="modal-actions">
+    <div class="modal-actions shop-actions">
       <button class="btn btn-green" type="button" id="btn-heal" ${run.hp >= run.maxHp || run.dollars < healCost ? 'disabled' : ''}>Heal +1 ♥ (${shellIconHtml()} ${healCost})${hkHtml(bindLabel('heal'))}</button>
       <button class="btn" type="button" id="btn-reroll" ${run.dollars < rerollCost ? 'disabled' : ''}>Reroll (${shellIconHtml()} ${rerollCost})${hkHtml(bindLabel('reroll'))}</button>
       <button class="btn btn-primary" type="button" id="btn-next-wave" style="margin-left:auto">Wave ${run.wave + 1} →${hkHtml(bindLabel('confirm'))}</button>
+    </div>
     </div>
   `;
   modalEl.querySelectorAll('[data-buy-perk]').forEach(b => {
@@ -3000,6 +3743,22 @@ function renderSetupModal(){
 
   applyZoneTheme(getZone(selectedZoneId));
 
+  /* Nesting data: sidekicks have no tier field - unlocked ones stay at the top
+     level, the rest nest in a collapsed Locked group (unlock basis is
+     unlockedSidekicks(): Battle Team + Compendium species). Special attacks
+     nest the same way: equipped at top level, the rest one level down. */
+  const lockedSidekicks = SPECIES.filter(sp => !sidekicks.some(u => u.id === sp.id));
+  const specBtn = (spId) => {
+    const sp = CREATURE_SPECIALS[spId];
+    if(!sp) return '';
+    const eq = meta.equippedSpecials.includes(spId);
+    return `<button class="sidekick-btn" type="button" data-toggle-spec="${spId}" aria-pressed="${eq}">
+            <span>${specIcon(spId)} ${esc(sp.name)}<small>${esc(sp.desc)}</small></span>
+          </button>`;
+  };
+  const equippedSpecs = meta.unlockedSpecials.filter(id => meta.equippedSpecials.includes(id) && CREATURE_SPECIALS[id]);
+  const moreSpecs = meta.unlockedSpecials.filter(id => !meta.equippedSpecials.includes(id) && CREATURE_SPECIALS[id]);
+
   modalEl.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <h1>Davy Battle 3D · Free Play</h1>
@@ -3017,15 +3776,20 @@ function renderSetupModal(){
 
     <div>
       <h3 style="margin-bottom:6px">1. Zone</h3>
-      <div class="zone-grid">
+      <div class="zone-chain" aria-label="Zone unlock chain">
         ${ZONES.map((z, idx) => {
           const unlocked = meta.unlockedZones.includes(z.id);
-          return `<button class="zone-card" type="button" data-zone="${z.id}" aria-pressed="${selectedZoneId === z.id}" ${unlocked ? '' : 'disabled'}>
-            <strong>${unlocked ? '' : '🔒 '}${esc(z.name)}</strong>
-            <small>${unlocked ? `×${z.mult} pts` : `Beat ${ZONES[idx-1].name}`}</small>
-          </button>`;
+          return `${idx ? '<span class="zone-arrow" aria-hidden="true">&rsaquo;</span>' : ''}
+          <div class="zone-step" style="margin-top:${idx * 5}px">
+            <span class="step-badge" aria-hidden="true">${idx + 1}</span>
+            <button class="zone-card" type="button" data-zone="${z.id}" aria-pressed="${selectedZoneId === z.id}" ${unlocked ? '' : 'disabled'}>
+              <strong>${unlocked ? '' : '🔒 '}${esc(z.name)}</strong>
+              <small>${unlocked ? `×${z.mult} pts` : `Beat ${ZONES[idx-1].name}`}</small>
+            </button>
+          </div>`;
         }).join('')}
       </div>
+      <p class="nest-hint">Each step down the chain unlocks by beating the Boss of the step above it.</p>
     </div>
 
     <div>
@@ -3040,20 +3804,36 @@ function renderSetupModal(){
           </button>`;
         }).join('')}
       </div>
+      ${lockedSidekicks.length ? `<details class="nest" data-nest="lockedSk" ${setupNestOpen.lockedSk ? 'open' : ''}>
+        <summary>🔒 Locked sidekicks (${lockedSidekicks.length}) · unlock via Battle Team or Compendium</summary>
+        <div class="sidekick-row">
+          ${lockedSidekicks.map(sp => {
+            const idx = SPECIES.findIndex(s => s.id === sp.id);
+            const ch = creatureForCell(cellForSpecies(idx, 0), 1);
+            return `<button class="sidekick-btn" type="button" disabled>
+              <span class="sprite-thumb" style="${spriteStyle(ch.col, ch.row)}" aria-hidden="true"></span>
+              <span>🔒 ${esc(sp.name)}<small>${esc(sp.perkText)}</small></span>
+            </button>`;
+          }).join('')}
+        </div>
+      </details>` : ''}
     </div>
 
     <div>
       <h3 style="margin-bottom:6px">3. Load Special Attacks (Pick up to 2 · ${meta.unlockedSpecials.length}/20 earned)</h3>
+      ${equippedSpecs.length ? `
       <div class="sidekick-row">
-        ${meta.unlockedSpecials.map(spId => {
-          const sp = CREATURE_SPECIALS[spId];
-          if(!sp) return '';
-          const eq = meta.equippedSpecials.includes(spId);
-          return `<button class="sidekick-btn" type="button" data-toggle-spec="${spId}" aria-pressed="${eq}">
-            <span>⚡ ${esc(sp.name)}<small>${esc(sp.desc)}</small></span>
-          </button>`;
-        }).join('')}
+        ${equippedSpecs.map(specBtn).join('')}
       </div>
+      ${moreSpecs.length ? `<details class="nest" data-nest="moreSpec" ${setupNestOpen.moreSpec ? 'open' : ''}>
+        <summary>More special attacks (${moreSpecs.length})</summary>
+        <div class="sidekick-row">
+          ${moreSpecs.map(specBtn).join('')}
+        </div>
+      </details>` : ''}` : `
+      <div class="sidekick-row">
+        ${meta.unlockedSpecials.map(specBtn).join('')}
+      </div>`}
     </div>
 
     ${usableBoosts.length ? `<div>
@@ -3084,6 +3864,7 @@ function renderSetupModal(){
     saveMeta(); renderSetupModal();
   }));
   modalEl.querySelectorAll('[data-boost]').forEach(b => b.addEventListener('click', () => { selectedBoost = b.dataset.boost; renderSetupModal(); }));
+  modalEl.querySelectorAll('details[data-nest]').forEach(d => d.addEventListener('toggle', () => { setupNestOpen[d.dataset.nest] = d.open; }));
   document.getElementById('btn-start-run').addEventListener('click', () => startRun(false));
   document.getElementById('btn-daily-start').addEventListener('click', () => startRun(true));
   document.getElementById('btn-setup-comp').addEventListener('click', () => renderCompendiumModal(renderSetupModal));
@@ -3101,7 +3882,9 @@ btnSpec0.addEventListener('click', () => castEquippedSpecial(0));
 btnSpec1.addEventListener('click', () => castEquippedSpecial(1));
 btnMusic.addEventListener('click', () => {
   const m = AudioEngine.toggleMute(run && run.phase === 'playing', run && run.foe && (run.foe.isBoss || run.foe.isApex || run.foe.isLegendary), run ? (run.musicSeed + Math.floor((run.wave - 1) / 2)) : 1, run && run.zone && run.zone.id);
-  btnMusic.textContent = m ? 'Music: Off' : 'Music: On';
+  btnMusic.classList.toggle('is-muted', m);
+  btnMusic.title = m ? 'Music: Off' : 'Music: On';
+  btnMusic.setAttribute('aria-label', m ? 'Music: Off' : 'Music: On');
   btnMusic.setAttribute('aria-pressed', String(!m));
 });
 document.getElementById('btn-compendium').addEventListener('click', () => renderCompendiumModal());
@@ -3271,6 +4054,7 @@ function animate(){
 
   updateMovement(dt);
   updateExplosions(wDt);
+  updateSpecialFx(wDt);
 
   /* Slow draining last heart + louder urgent warning beep when Davy is at 1 Heart */
   const vigEl = document.getElementById('lowhp-vignette');
@@ -3325,7 +4109,7 @@ function animate(){
         const spec = run.spinup.spec;
         run.spinup = null;
         run.spinupCd = 5.2 + Math.random() * 3.0;
-        castMegaSpecial(3.2, 2.2, -0.6, -3.2, 2.0, -0.6, spec.color);
+        castSpecialVisual(run.foe.species, spec, 3.2, 2.2, -0.6, -3.2, 2.0, -0.6);
         if(run.shield > 0){
           run.shield--;
           AudioEngine.sfx('tie');

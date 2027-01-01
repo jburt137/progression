@@ -49,7 +49,7 @@ document.documentElement.setAttribute('data-theme',t)})();
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.22 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.23 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -812,7 +812,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v7'; /* v7: drop not-founds cached before plain albums got an Apple Music fallback (Armstrong Greatest Hits stuck on Could not load); v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
-var MB_USER_AGENT='Progression/0.1.22 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.23 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=60*60*1000; /* constituent-only fallback retries within the hour, not next day */
@@ -2700,10 +2700,17 @@ function fpAwardWinUi(d){
   if(!res)return null;
   if(typeof savePrefs==='function')savePrefs();
   if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
-  if(typeof renderProfileCard==='function')renderProfileCard();
-  renderFreePlay();
+  /* The balance sync to the game and the toast are the payout's
+     outward signals, so they run BEFORE the heavy profile render:
+     a fault in renderProfileCard/renderFreePlay must never leave
+     the game's Progress meter showing a stale balance after an
+     award that already landed and saved (the meter-stuck-at-0
+     report). Renders still run, just after the signals. */
+  freePlaySyncProgressCoins();
   var toast=document.getElementById('fp-toast');
   if(toast)toast.textContent=(res.awarded>0?('+'+res.awarded+' FP! Balance: '+res.balance.toLocaleString()+(res.newTitles&&res.newTitles.length?' New title: '+res.newTitles.join(', ')+'!':'')+(res.capped?' (daily cap reached)':'')):('Daily FP cap reached ('+res.dailyCap+'). Balance: '+res.balance.toLocaleString()))+(res.unlockedFizzman?' Finnegan Fizzman Davy unlocked! Dr. Cosmos Davy is now in the Coin Shop!':'');
+  if(typeof renderProfileCard==='function')renderProfileCard();
+  renderFreePlay();
   return res;
 }
 function fpSpendUi(d){
@@ -2712,10 +2719,14 @@ function fpSpendUi(d){
   if(!res)return null;
   if(typeof savePrefs==='function')savePrefs();
   if(typeof window!=='undefined'&&window.pushPrivate)window.pushPrivate();
-  if(typeof renderProfileCard==='function')renderProfileCard();
-  renderFreePlay();
+  /* Same ordering as fpAwardWinUi: sync the new balance to the
+     game before the heavy renders, so a render fault cannot
+     leave the game's Progress meter stale after a spend. */
+  freePlaySyncProgressCoins();
   var toast=document.getElementById('fp-toast');
   if(toast&&res.deducted>0)toast.textContent='-'+res.deducted+' FP! Balance: '+res.balance.toLocaleString();
+  if(typeof renderProfileCard==='function')renderProfileCard();
+  renderFreePlay();
   return res;
 }
 function fpDrainPendingSpends(){
@@ -2741,7 +2752,20 @@ function renderFreePlay(){
   var bal=fpCoinsBalance(typeof prefs!=='undefined'?prefs:null).toLocaleString();
   ['fp-balance'].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=bal;if(el.parentNode&&el.parentNode.setAttribute)el.parentNode.setAttribute('aria-label','Progress Coins: '+bal)}});
 }
+function freePlaySyncProgressCoins(){
+  /* Soda Alchemy shows a Progress Coins meter in its top bar, but
+     the balance lives here (prefs.fpCoins). Push it to the game
+     when it opens and after every change while it is open
+     (accomplishment payouts in fpAwardWinUi, Progress boost spends
+     in fpSpendUi). Scoped to the Soda Alchemy frame; other
+     free-play games never get the message. */
+  if(String(freePlayGameUrl).indexOf('fizz-academy')<0)return;
+  var fr=document.getElementById('free-play-frame');
+  if(!fr||!fr.contentWindow||!fr.contentWindow.postMessage)return;
+  try{fr.contentWindow.postMessage({type:'progression-progress-coins',balance:fpCoinsBalance(typeof prefs!=='undefined'?prefs:null)},window.location.origin)}catch(e){}
+}
 var freePlayLoadTimer=null;
+var freePlayGameUrl='';
 function freePlayEnsureFrame(ov){
   var fr=document.getElementById('free-play-frame');
   if(fr)return fr;
@@ -2775,12 +2799,13 @@ function freePlayOpen(gameUrl,gameTitle){
   if(!ov)return;
   var url=gameUrl||'free-play/fizz-academy/index.html';
   var title=gameTitle||'Soda Alchemy';
+  freePlayGameUrl=url;
   var fr=freePlayEnsureFrame(ov);
   fr.title=title;
   var barTitle=ov.querySelector&&ov.querySelector('.free-play-bar strong');if(barTitle)barTitle.textContent=title;
   var newTab=ov.querySelector&&ov.querySelector('.free-play-bar a');if(newTab&&newTab.setAttribute)newTab.setAttribute('href',url);
   var fb=document.getElementById('fp-frame-fallback');if(fb){fb.hidden=true;var fbA=fb.querySelector&&fb.querySelector('a');if(fbA&&fbA.setAttribute)fbA.setAttribute('href',url)}
-  fr.onload=function(){try{fr.contentWindow.postMessage({type:'progression-boosts',boosts:shopReadBoosts(prefs)},window.location.origin)}catch(e){}if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);freePlayLoadTimer=null;var f=document.getElementById('fp-frame-fallback');if(f)f.hidden=true};
+  fr.onload=function(){try{fr.contentWindow.postMessage({type:'progression-boosts',boosts:shopReadBoosts(prefs)},window.location.origin)}catch(e){}freePlaySyncProgressCoins();if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);freePlayLoadTimer=null;var f=document.getElementById('fp-frame-fallback');if(f)f.hidden=true};
   /* Fresh load every open: the frame was removed on close. */
   fr.setAttribute('src',url);
   ov.hidden=false;renderFreePlay();
@@ -5345,7 +5370,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.22-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.23-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;

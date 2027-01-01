@@ -3,14 +3,53 @@
 //   (row / column / diagonal) = 12 combos, remappable sort hotkey,
 //   chosen sort survives scramble levels.
 // - Easy-mode recipe slot display toggle: icon only / letter only / both.
-// - Recipe slot tap indicator: the slot circle fills up — an
-//   empty dark-pink circle (slotFillBg) whose own soda color rises
-//   from the bottom as taps land, resolving to solid light pink
-//   when the slot completes; mystery slots fill mystery purple.
+// - Recipe slot tap indicator: a segmented ring around the slot
+//   circle, one arc per required tap, on a single scheme for
+//   every flavor (mid gray #8d99a8 waiting, warm rich green
+//   #2ed573 poured - green means that tap is done); the ring sits fully
+//   OUTSIDE the disc (outset ::before, mask band beyond the disc
+//   edge) and the icon is sized as a fraction of the slot, so
+//   segments never touch the icon; the disc interior fills with
+//   the slot's own liquid color as it pours and is fully liquid
+//   on completion; mystery slots wear the same gray/green
+//   segments and fill mystery purple inside. The only glow is
+//   the completed slot's slight white-green halo; the sort
+//   button in the recipe head is icon-only (current sort lives
+//   on its tooltip).
+// - Current-bottle focus: the live 3D vial is spotlit and swells
+//   slightly while the camera dollies toward it, warm sparkles
+//   twinkle around it (still under reduced motion), its flavor's
+//   2D icon hangs below it as a badge ("?" while hidden), the
+//   bottle lighting rig is refined (pale key, true back rims,
+//   frontal plate fill), and in Easy mode the 3D bottle and the
+//   recipe slots are tap targets pouring through pickIngredient.
+// - Recipe head text priority: drink name first, level line
+//   second, the Now Playing song label last (it caps at 32% and
+//   ellipsizes first, never starving the name into "Ber...").
+// - Peach vs Orange plate glyphs: Peach gets a cleft crease, a
+//   squatter silhouette, a left-leaning leaf and a pinker blush
+//   liquid color; Orange gets peel dimples and a navel dot.
+// - Combo ranks: pun-parody titles (Star Pour Wars, Lord of the
+//   Fizz, ...) escalate every 3 combo points under the combo
+//   count. TEXT ONLY: never spoken, voiced or sound-effected.
+// - Play press: no UA tap-highlight square on any button; the
+//   play icon's :active state stays the circular pink bubble, and
+//   the round header buttons share the treatment.
+// - Nameplates: the duel-meter name plates (Finnegan turquoise,
+//   Cosmos pink) are bigger and heavier, the star is spaced off
+//   the name, and the plate never truncates at phone widths.
+// - Brew counts: each "N / T brews" pill sits in its own row
+//   below its racer's progress bar, on that racer's side, so the
+//   two pills never overlap in the middle on phones.
 // - Phone-width flavor names use the stepped-down font (.51/.48rem)
 //   so long names fit with the soft-hyphen wrapping.
 // - Big coin wins stream coin-by-coin into the bank, counting up with
 //   a chime per landed coin.
+// - Fizz Coins: the purse is its own currency (the Progress Coin
+//   design in pink, F stamped), shown in the top bar and paid by
+//   wins; boosts spend Fizz first (local only), and Progress Coins
+//   are the player-chosen backup (tray toggle = automatic, otherwise
+//   a confirm dialog) through the single spend hook, never both.
 // - The Progression hooks stay intact and single: one coin spend
 //   hook, the allCleared win report, the game's own header staying
 //   visible when embedded in the Progression overlay (real bar below
@@ -26,7 +65,10 @@
 //   Both pick wins over either default for the visit.
 // - v36 port: recipe slots default to letter only (no icons unless
 //   the player picks Icon or Both), ingredient/slot/hotkey icons are
-//   larger on dark badges with a thin blue outline, and the 3D stage
+//   larger on dark badges with a thin blue outline (both badges
+//   were later removed at Jared's word - the recipe slots' first,
+//   then the shelf's once the icons had their own light-gray
+//   outlines - see the no-blue-badge pins below), and the 3D stage
 //   gains pipework into the vials plus a livelier Core (halo, energy
 //   rings, orbiting fizz orbs, pressure light).
 // - v37 port: the hero play bubble and word merge into ONE combined
@@ -163,57 +205,224 @@ assert(fizz.includes('const showIcon = easyMode && slotDisplay !== "letter"') &&
        fizz.includes('const showLetter = !easyMode || slotDisplay !== "icon"'),
   'updateSlots honors icon / letter / both, Hard stays letter only');
 
-// Slot circles fill up: one dark-pink track for every flavor, the
-// flavor's own soda color rising in exact tap proportion, and
-// solid light pink on completion. The complementary segment-ring
-// helpers are gone. Executed against the game's real code below.
-assert(fizz.includes('function slotFillBg(fillColor, done, taps)') &&
-       fizz.includes('const SLOT_TRACK = "#ad1457"') &&
-       fizz.includes('const SLOT_DONE = "#ffb6c1"') &&
+// Slot tap rings are segmented again: one arc per required tap
+// on a single scheme for every flavor (light gray waiting,
+// bright near-white green poured - green = that tap is done),
+// painted by the ::before rim mask from the --ring conic-
+// gradient. The disc interior fills with the slot's own liquid
+// color; a completed slot is solid liquid. The pink segment
+// scale, the fill-circle and complementary-ring systems stay out.
+assert(fizz.includes('function tapRing(taps, done)') &&
+       fizz.includes('const SEG_WAIT = "#8d99a8"') &&
+       fizz.includes('const SEG_POURED = "#2ed573"') &&
        fizz.includes('const SLOT_MYSTERY_FILL = "#7c3aed"') &&
-       fizz.includes('slotFillBg(f.color, taps, taps)') &&
-       fizz.includes('slotFillBg(f.color, l1.tapsDone, taps)') &&
-       fizz.includes('slotFillBg(f.color, 0, taps)') &&
-       fizz.includes('slotFillBg(SLOT_MYSTERY_FILL,') &&
+       fizz.includes('.seq-slot::before{') &&
+       fizz.includes('background:var(--ring,transparent);') &&
+       fizz.includes('--ring:${tapRing(taps, taps)}') &&
+       fizz.includes('--ring:${tapRing(taps, l1.tapsDone)}') &&
+       fizz.includes('--ring:${tapRing(taps, 0)}') &&
+       fizz.includes('const ring = tapRing(taps, i === l1.stepIdx ? l1.tapsDone : 0);') &&
+       !fizz.includes('const SEG_WAIT = "#e0218a"') &&
+       !fizz.includes('const SEG_POURED = "#ff4fa8"') &&
+       !fizz.includes('function slotFillBg') &&
        !fizz.includes('function ringColorsFor') &&
-       !fizz.includes('function tapRing') &&
-       !fizz.includes('--ring:'),
-  'slot circles fill up: dark-pink track, soda-color fill, light-pink completion');
+       !fizz.includes('SLOT_TRACK') &&
+       !fizz.includes('SLOT_DONE'),
+  'slot rims: segmented tap rings (mid gray waiting, warm green poured) via tapRing + rim mask');
+// The ring can never touch the icon: ::before is OUTSET past the
+// disc edge (negative inset, mask band starting beyond the disc
+// radius), and the icon badge is sized as a fraction of the slot
+// via container-query units instead of fixed pixels that spilled
+// over the ring at phone widths.
+assert(fizz.includes('.seq-slot::before{inset:-5px}') &&
+       fizz.includes('.seq-slots.many .seq-slot::before{inset:-4px;') &&
+       fizz.includes('.seq-slots.xmany .seq-slot::before{inset:-4px;') &&
+       !fizz.includes('.seq-slot::before{inset:0}') &&
+       fizz.includes('container-type:inline-size') &&
+       fizz.includes('width:74%; height:auto; aspect-ratio:1') &&
+       fizz.includes('font-size:44cqw') &&
+       fizz.includes('.seq-slots.icon-only .slot-icon{font-size:2rem; font-size:52cqw; width:86%; height:auto}') &&
+       !fizz.includes('.seq-slots.icon-only .slot-icon{font-size:1.55rem; width:34px') &&
+       !fizz.includes('.slot-icon{font-size:1.3rem; line-height:1; width:28px; height:28px'),
+  'slot geometry: ring outset beyond the disc, icon sized as a slot fraction (no overlap at any width)');
+// Bigger recipe-bar icons (Jared: flavor icons can be bigger on
+// recipe bar): the glyph fills more of the disc at every count
+// and size - 44cqw base, 40/37cqw as recipes grow, 52cqw when
+// the icon rides alone - with the small-screen overrides stepped
+// to match, so long recipes on phones keep the bigger icons too.
+// The shelf buttons keep their own separate .ing-icon sizing.
+assert(fizz.includes('.slot-icon{font-size:1.65rem; font-size:44cqw; line-height:1; width:74%; height:auto; aspect-ratio:1; flex:none;') &&
+       fizz.includes('.seq-slots.many .slot-icon{font-size:1.45rem; font-size:40cqw; width:70%; height:auto}') &&
+       fizz.includes('.seq-slots.xmany .slot-icon{font-size:1.28rem; font-size:37cqw; width:68%; height:auto}') &&
+       fizz.includes('.seq-slots.many.icon-only .slot-icon{font-size:1.7rem; font-size:52cqw; width:86%; height:auto}') &&
+       fizz.includes('.seq-slots.xmany.icon-only .slot-icon{font-size:1.5rem; font-size:52cqw; width:86%; height:auto}') &&
+       fizz.includes('.seq-slots.many .slot-icon{font-size:1.3rem; font-size:40cqw; width:70%; height:auto}') &&
+       fizz.includes('.seq-slots.xmany .slot-icon{font-size:1.15rem; font-size:37cqw; width:68%; height:auto}') &&
+       !fizz.includes('font-size:33cqw') && !fizz.includes('font-size:39cqw') &&
+       !fizz.includes('font-size:30cqw') && !fizz.includes('font-size:28cqw'),
+  'recipe bar icons: noticeably bigger at every slot count, icon-only mode and small screens; old smaller sizes gone');
+assert(fizz.includes('.ingredient .ing-icon{font-size:1.35rem; line-height:1; flex:none; position:relative;') &&
+       fizz.includes('.ingredient .ing-icon{font-size:1.15rem; width:26px; height:26px}'),
+  'scope: shelf button icons keep their own separate size rules, unchanged');
+// Glow: ONLY the completed slot, a slight white-green halo
+// outside it in the poured segments' green. The active slot
+// keeps the scale pulse and no glow; the old pink drop-shadow
+// stays gone.
+assert(fizz.includes('.seq-slot.next{animation:slotPulse .7s ease-in-out infinite}') &&
+       fizz.includes('.seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08);') &&
+       fizz.includes('box-shadow:inset 0 3px 7px rgba(0,0,0,.35), 0 0 10px 2px rgba(46,213,115,.45), 0 0 24px 5px rgba(46,213,115,.15)') &&
+       !fizz.includes('drop-shadow(0 0 6px rgba(255,79,168,.85))'),
+  'glow: completed slot only, slight white-green halo; active slot pulses by scale with no glow');
+// Play button press bug (Jared): the round pink Play button showed
+// a BLUE SQUARE when pressed - the UA tap highlight paints the
+// square button box. No button keeps the default highlight, and
+// the play icon's :active re-pins the circular pink bubble paint;
+// the round header buttons (music, home) get the same treatment.
+assert(fizz.includes('button{-webkit-tap-highlight-color:transparent}') &&
+       fizz.includes('button.play-icon:active{transform:translateY(3px);') &&
+       fizz.includes('border-radius:50%; overflow:hidden; -webkit-tap-highlight-color:transparent;') &&
+       /button\.play-icon:active\{[^}]*radial-gradient\(circle at 50% 58%, #ff9fd0/.test(fizz) &&
+       /\.icon-btn\{[^}]*overflow:hidden; -webkit-tap-highlight-color:transparent/.test(fizz),
+  'play press: no tap-highlight square; :active stays the pink circle (header round buttons too)');
+// Nameplate legibility (Jared: make Finnegan easier to read): the
+// duel-meter name plates get bigger/heavier type, the star gets
+// breathing room via word-spacing, the plate never truncates (as
+// the integrated bar's end segment it keeps its natural width and
+// the track yields), and the phone size stops shrinking to .64rem.
+assert(fizz.includes('.duel-meter .m-name{font-size:1.08rem; font-weight:800; letter-spacing:.12em; line-height:1;') &&
+       fizz.includes('word-spacing:.22em') &&
+       fizz.includes('.duel-meter .m-bar>.m-name{flex:none; overflow:visible; text-overflow:clip}') &&
+       fizz.includes('.duel-meter .m-name{font-size:.8rem; letter-spacing:.07em; word-spacing:.18em; padding:4px 8px}') &&
+       !fizz.includes('.duel-meter .m-name{font-size:.64rem'),
+  'nameplates: bigger, heavier, star spaced, never truncated, readable on phones');
+// Finnegan's nameplate (Jared: it should be TURQUOISE - this
+// supersedes the near-black plate tried in the previous batch):
+// the bright cyan-turquoise of his original plate / the game's
+// turquoise accent, with the game's own dark-on-turquoise text
+// (#04323a, as on .btn.teal) so it stays easy to read. Cosmos's
+// plate is unchanged. Size/weight/spacing pins above stay.
+assert(fizz.includes('.duel-meter .m-name.finn{color:#04323a;') &&
+       fizz.includes('background:linear-gradient(180deg,#7ff5ea,#1fd8d2)') &&
+       !fizz.includes('.duel-meter .m-name.finn{color:#f4f8f9') &&
+       !fizz.includes('background:linear-gradient(180deg,#16282e,#04090b)') &&
+       fizz.includes('.duel-meter .m-name.cosmos{color:#fff;'),
+  'finnegan plate: dark text on turquoise, cosmos plate untouched');
+// Brew bars (Jared: combine player name and bar into one thing):
+// each racer's name plate, progress bar and "N / T brews" count
+// are ONE integrated pill (.m-bar) - name segment first, the fill
+// running through the middle, the count as the far-end segment.
+// Cosmos's bar is row-reversed so her name stays at her (right)
+// edge. This supersedes the split layouts (stacked plate/bar/
+// pill, then the count in its own row under the bar). The counts
+// and fills still update by the same ids, STUNNED suffix and all.
+assert(fizz.includes('<div class="m-bar">') &&
+       fizz.includes('<span class="m-num" id="finnBrewNum">0 / 2 brews</span>') &&
+       fizz.includes('<span class="m-num" id="cosmosBrewNum">0 / 2 brews</span>') &&
+       !fizz.includes('<div class="m-count">') &&
+       !fizz.includes('<div class="m-label">') &&
+       fizz.includes('.duel-meter .m-bar{display:flex; align-items:stretch; min-height:30px;') &&
+       fizz.includes('.duel-meter .m-bar .m-track{flex:1 1 auto; min-width:0; height:auto; margin-top:0;') &&
+       fizz.includes('.duel-meter.cosmos .m-bar{flex-direction:row-reverse}') &&
+       fizz.indexOf('class="m-name finn"') < fizz.indexOf('id="finnBrewFill"') &&
+       fizz.indexOf('id="finnBrewFill"') < fizz.indexOf('id="finnBrewNum"') &&
+       fizz.indexOf('class="m-name cosmos"') < fizz.indexOf('id="cosmosBrewFill"') &&
+       fizz.indexOf('id="cosmosBrewFill"') < fizz.indexOf('id="cosmosBrewNum"'),
+  'brew bars: name + fill + count in one .m-bar pill per racer, cosmos mirrored, same update ids');
+// Completion rings in the main area too (Jared): the same
+// segmented tap ring rides OUTSIDE the shelf buttons' icons
+// for every flavor in the current recipe, fed by tapRing() via
+// shelfRingFor, refreshed per tap from updateSlots, and strictly
+// pointer-events:none so the ring never blocks an Easy-mode tap
+// (the whole button pours, as before). Hidden recipes (mystery /
+// memorized) get NO shelf rings: a ring would name a hidden
+// flavor and leak its tap count.
+assert(fizz.includes('function shelfRingFor(id)') &&
+       fizz.includes('function updateShelfRings()') &&
+       fizz.includes('if (l1.recipe.mystery || l1.recipeHidden) return null;') &&
+       fizz.includes('ing-icon ${ring ? "ringed" : ""}"') &&
+       fizz.includes('--ring:${tapRing(ring.taps, ring.done)}') &&
+       /\.ingredient \.ing-icon\.ringed::before\{[^}]*pointer-events:none/.test(fizz) &&
+       /\.ingredient \.ing-icon\.ringed::before\{[^}]*background:var\(--ring,transparent\)/.test(fizz) &&
+       fizz.includes('classList.toggle("ringed", !!ring)'),
+  'shelf rings: same tapRing segments on in-recipe flavor buttons, pointer-events none, none while hidden');
 {
-  // Run the game's own helper: every flavor's empty circle is the
-  // dark-pink track, a partial fill rises with the flavor's own
-  // color at the poured/needed proportion, and a finished slot is
-  // solid light pink. The mystery fill is the mystery purple.
-  const grabArr = name => {
-    const i = fizz.indexOf(name), j = fizz.indexOf('];', i);
-    return fizz.slice(i, j + 2).replace(name, 'globalThis.__arr =');
-  };
-  eval(grabArr('const FLAVORS ='));
-  const flavorsSrc = globalThis.__arr;
-  eval(grabArr('const ADDINS ='));
-  const allFlavors = flavorsSrc.concat(globalThis.__arr);
-  const fnStart = fizz.indexOf('const SLOT_TRACK');
-  const fnEnd = fizz.indexOf('/* readable name ink');
-  const { slotFillBg, SLOT_TRACK, SLOT_DONE, SLOT_MYSTERY_FILL } =
-    eval(fizz.slice(fnStart, fnEnd) + '; ({ slotFillBg, SLOT_TRACK, SLOT_DONE, SLOT_MYSTERY_FILL })');
-  assert(SLOT_TRACK === '#ad1457', 'slot track is the dark pink #ad1457');
-  assert(SLOT_DONE === '#ffb6c1', 'slot completion is the light pink #ffb6c1');
-  assert(SLOT_MYSTERY_FILL === '#7c3aed', 'mystery fill is the mystery purple #7c3aed');
-  for (const f of allFlavors) {
-    assert(slotFillBg(f.color, 0, 4) === SLOT_TRACK,
-      'empty slot circle for ' + f.id + ' is the dark-pink track');
-    assert(slotFillBg(f.color, 4, 4) === SLOT_DONE,
-      'completed slot circle for ' + f.id + ' is light pink');
-    assert(slotFillBg(f.color, 1, 4) ===
-      'linear-gradient(to top, ' + f.color + ' 25%, ' + SLOT_TRACK + ' 25%)',
-      'partial fill for ' + f.id + ' rises with the flavor color at the tap proportion');
-  }
-  assert(slotFillBg(SLOT_MYSTERY_FILL, 1, 2) ===
-    'linear-gradient(to top, #7c3aed 50%, ' + SLOT_TRACK + ' 50%)',
-    'mystery slot fills with the mystery purple, never the hidden flavor');
+  // Execute shelfRingFor against stub state: the ring describes
+  // the flavor's current slot (poured count live), moves to its
+  // next call, reads full once every call is poured, stays off
+  // flavors outside the recipe, and vanishes while hidden.
+  const src = fizz.slice(fizz.indexOf('function shelfRingFor'), fizz.indexOf('function renderShelf'));
+  const load = (l1, tapsFor) => eval(src + '; shelfRingFor');
+  const tapsStub = (id, idx) => (idx != null ? cur.recipe.taps[idx] : 1);
+  let cur = { recipe: { seq: ['ice', 'cola', 'ice'], taps: [1, 3, 2] }, stepIdx: 1, tapsDone: 2, recipeHidden: false };
+  let ringFor = load(cur, tapsStub);
+  assert(JSON.stringify(ringFor('cola')) === JSON.stringify({ taps: 3, done: 2 }),
+    'shelf ring: current flavor shows its slot taps and live pour count');
+  assert(JSON.stringify(ringFor('ice')) === JSON.stringify({ taps: 2, done: 0 }),
+    'shelf ring: a flavor called again later rings its next slot, unfilled');
+  assert(ringFor('mint') === null, 'shelf ring: flavors outside the recipe get no ring');
+  cur = { recipe: { seq: ['ice', 'cola', 'ice'], taps: [1, 3, 2] }, stepIdx: 3, tapsDone: 0, recipeHidden: false };
+  ringFor = load(cur, tapsStub);
+  assert(JSON.stringify(ringFor('cola')) === JSON.stringify({ taps: 3, done: 3 }),
+    'shelf ring: fully poured flavor reads a full ring');
+  cur = { recipe: { seq: ['cola'], taps: [3], mystery: true }, stepIdx: 0, tapsDone: 1, recipeHidden: false };
+  ringFor = load(cur, tapsStub);
+  assert(ringFor('cola') === null, 'shelf ring: mystery recipes put no ring on any button (no flavor leak)');
+  cur = { recipe: { seq: ['cola'], taps: [3] }, stepIdx: 0, tapsDone: 1, recipeHidden: true };
+  ringFor = load(cur, tapsStub);
+  assert(ringFor('cola') === null, 'shelf ring: memorized (hidden) recipes put no ring on any button');
 }
-assert(fizz.includes('slotFillBg(SLOT_MYSTERY_FILL, i === l1.stepIdx ? l1.tapsDone : 0, taps)'),
-  'mystery slot circle fills mystery purple so the hidden flavor does not leak');
+// Pumpkin label (Jared's screenshot: PUMPKI / N, no hyphen): the
+// 7-letter single-word names get soft hyphens AND the long-name
+// smaller font, so they fit on one line and any forced break
+// lands on the soft hyphen with its glyph showing.
+assert(fizz.includes('pumpkin: "Pump\\u00ADkin"') &&
+       fizz.includes('coconut: "Coco\\u00ADnut"') &&
+       fizz.includes('vanilla: "Van\\u00ADilla"') &&
+       fizz.includes('!f.name.includes(" ") && f.name.length >= 7'),
+  'pumpkin break: soft hyphen in Pumpkin/Coconut/Vanilla, 7+ letter single words take the smaller name font');
+// The disc interior fills with the liquid color, not pink: a
+// partial pour is a rising liquid gradient over the neutral disc,
+// a finished slot is solid liquid color.
+assert(fizz.includes('style="background:${f.color};--ring:${tapRing(taps, taps)};') &&
+       fizz.includes('background:linear-gradient(to top,${f.color} ${pct}%,var(--card2) ${pct}%)') &&
+       fizz.includes('background:linear-gradient(to top,${SLOT_MYSTERY_FILL} ${pct}%,#3a2f73 ${pct}%)'),
+  'slot interiors fill with the liquid color (mystery purple inside mystery slots)');
+{
+  // Run the game's own helper: the ring is a conic-gradient whose
+  // arcs are exactly the two segment colors - SEG_POURED (green)
+  // for poured taps, SEG_WAIT (gray) for the rest - whatever the
+  // tap count.
+  const fnStart = fizz.indexOf('const SEG_WAIT');
+  const fnEnd = fizz.indexOf('/* readable name ink');
+  const { tapRing, SEG_WAIT, SEG_POURED, SLOT_MYSTERY_FILL } =
+    eval(fizz.slice(fnStart, fnEnd) + '; ({ tapRing, SEG_WAIT, SEG_POURED, SLOT_MYSTERY_FILL })');
+  assert(SEG_WAIT === '#8d99a8', 'waiting segments are mid gray #8d99a8');
+  assert(SEG_POURED === '#2ed573', 'poured segments are the warm rich green #2ed573');
+  assert(SLOT_MYSTERY_FILL === '#7c3aed', 'mystery interior fill is the mystery purple #7c3aed');
+  const count = (s, sub) => s.split(sub).length - 1;
+  for (const taps of [1, 2, 3, 5, 7]) {
+    for (let done = 0; done <= taps; done++) {
+      const ring = tapRing(taps, done);
+      assert(ring.startsWith('conic-gradient(from -90deg,'),
+        'ring is a conic-gradient for ' + done + '/' + taps);
+      assert(count(ring, SEG_POURED) === done,
+        'ring has ' + done + ' green (done) segments at ' + done + '/' + taps);
+      assert(count(ring, SEG_WAIT) === taps - done,
+        'ring has ' + (taps - done) + ' gray (waiting) segments at ' + done + '/' + taps);
+    }
+  }
+  assert(tapRing(4, 1).startsWith('conic-gradient(from -90deg,#2ed573 8deg 82deg,'),
+    'first arc of a 4-tap ring is the poured segment (16deg gaps)');
+}
+// Sort button in the recipe head is icon-only: no sort-name words,
+// no visible hotkey tag; the current sort still names itself on
+// the button's tooltip and aria-label, and Q still cycles.
+assert(fizz.includes('aria-label="Sort flavors" title="Sort flavors">⇅</button>') &&
+       !fizz.includes('id="sortLabel"') &&
+       !fizz.includes('id="sortKeyTag"') &&
+       fizz.includes('btn.title = "Sort flavors: " + sortLabel()') &&
+       fizz.includes('btn.setAttribute("aria-label", "Sort flavors, currently " + sortLabel()'),
+  'sort button: icon-only in the recipe head, current sort on tooltip/aria-label');
 
 // Phone-width flavor names sit one size smaller so long names fit
 // with the soft-hyphen wrapping instead of breaking mid-letter.
@@ -222,6 +431,250 @@ assert(fizz.includes('.ingredient .ing-name{font-size:.51rem}') &&
        !fizz.includes('.ingredient .ing-name{font-size:.57rem}'),
   'mobile flavor name font stepped down (.57/.53 -> .51/.48rem)');
 
+// Current-bottle focus: the live vial is highlighted (warm focus
+// spot walked over it + a slight swell), the camera dollies toward
+// it, and the flavor's 2D icon floats in front of it as a badge
+// that never names a hidden flavor.
+assert(fizz.includes('const focusLight = new THREE.SpotLight(0xffe9c4, 0, 26, 0.5, 0.9, 1.4)') &&
+       fizz.includes('focusLight.intensity = 150 * STAGE.focusAmt') &&
+       fizz.includes('STAGE.focusX += (fp.x - STAGE.focusX) * fk'),
+  'bottle focus: warm focus spot eases over the live vial');
+assert(fizz.includes('tank.group.scale.setScalar((tank.scale || 1) * (1 + 0.055 * tank.focusS))') &&
+       fizz.includes('(STAGE.camZ || 11.5) - STAGE.zoom * 2.4 - fAmt * 1.9'),
+  'bottle focus: live vial swells slightly, camera dollies in gently');
+assert(fizz.includes('id="stageNow"') && fizz.includes('class="stage-now-icon"') &&
+       fizz.includes('function updateStageNowBadge()') &&
+       fizz.includes('.stage-now{position:absolute;') && fizz.includes('.stage-now.show{display:flex}') &&
+       fizz.includes('el.querySelector(".stage-now-icon").innerHTML = "<span class=\\"flav-glyph\\">" + (hidden ? "?" : iconFor(id)) + "</span>"') &&
+       fizz.includes('el.querySelector(".stage-now-name").textContent = hidden ? "Mystery mix" : flavorById(id).name'),
+  'bottle focus: 2D icon badge overlays the live bottle, "?" while the flavor is hidden');
+// The badge hangs BELOW the bottle now: the projection anchors
+// at the bottle's base (no more topY + 0.8 above the cap) and the
+// CSS translate drops the chip under that anchor instead of
+// lifting it above.
+assert(fizz.includes('v.set(p.x, p.y + 0.12 * (tank.scale || 1), p.z).project(STAGE.camera)') &&
+       !fizz.includes('(tank.topY || 3.2) + 0.8') &&
+       fizz.includes('transform:translate(-50%,22%)') &&
+       !fizz.includes('transform:translate(-50%,-118%)'),
+  'bottle focus: the 2D badge hangs below the bottle (base anchor + downward translate)');
+// Current-bottle sparkles: a warm point shell registered on
+// STAGE, walked to the focus point each frame, twinkling via a
+// sin pulse - and under reduced motion the twinkle term is a
+// constant (visible but still), with no spin.
+assert(fizz.includes('const focusSparkles = new THREE.Points(focusSparkGeo') &&
+       fizz.includes('focusLight, focusSparkles, sideValves,') &&
+       fizz.includes('sp.position.set(STAGE.focusX, STAGE.focusY, STAGE.focusZ)') &&
+       fizz.includes('const tw = REDUCED_MOTION ? 0.55 : 0.55 + 0.45 * Math.sin(t * 3.1);') &&
+       fizz.includes('sp.material.opacity = 0.85 * STAGE.focusAmt * tw;') &&
+       fizz.includes('if (!REDUCED_MOTION) sp.rotation.y = t * 0.5;') &&
+       fizz.includes('if (STAGE.focusSparkles) STAGE.focusSparkles.visible = false;'),
+  'bottle focus: warm sparkles twinkle around the live bottle, static under reduced motion, hidden on exit');
+// Recipe text below the flavors (Jared correction): the drink
+// name, the level line and the Now Playing label now sit in the
+// .recipes-below card under the flavor grid, stacked as blocks,
+// and the text WRAPS in full - the one-line squeeze rules and
+// the Now Playing 32% cap that governed the old in-bar head are
+// overridden for that card, so nothing ellipsizes there.
+assert(fizz.includes('.recipes-below .recipe-name{display:block;') &&
+       fizz.includes('.recipes-below .recipe-sub{display:block;') &&
+       fizz.includes('.recipes-below .now-playing{display:block; margin-top:2px; max-width:none; flex:none;') &&
+       (fizz.match(/white-space:normal; overflow:visible; text-overflow:clip/g) || []).length >= 3,
+  'recipe text below flavors: name, level line and song label wrap in full - no ellipsis in the below-flavors card');
+// Recipe slot icons: NO blue badge (Jared: dont put blue icons
+// around fruit in recipe bar). The .slot-icon base rule carries
+// no border, no badge background, no badge shadow - the fruit
+// sits directly in the slot disc, and the tap segment rim stays
+// the only ring on the slot. The shelf followed later (Jared:
+// "no blue circles around the flavors now we have the
+// outlines"): with the light-gray readability halo on every
+// glyph, the shelf .ing-icon badge is gone too - no blue border,
+// no dark badge disc, the icon sits directly on the flavor
+// button like the recipe slots do. The shelf completion rings
+// are a separate element and stay. Scope: the stage-now badge
+// and the hotkey panel badge are SEPARATE rules (same styling,
+// different elements) and keep theirs; Jared named the shelf.
+{
+  const siStart = fizz.indexOf('.slot-icon{font-size:1.65rem');
+  const slotIconRule = fizz.slice(siStart, fizz.indexOf('.slot-sub{', siStart));
+  assert(siStart >= 0 && slotIconRule.length > 0 &&
+         !slotIconRule.includes('#4fc3f7') && !slotIconRule.includes('rgba(4,32,54,.92)') &&
+         !slotIconRule.includes('border:') && !slotIconRule.includes('box-shadow:'),
+    'recipe slots: slot icon has no blue badge - no border, badge background or badge shadow');
+  const iiStart = fizz.indexOf('.ingredient .ing-icon{');
+  const ingIconRule = fizz.slice(iiStart, fizz.indexOf('.ingredient .ing-icon.ringed::before', iiStart));
+  assert(iiStart >= 0 && ingIconRule.length > 0 &&
+         !ingIconRule.includes('#4fc3f7') && !ingIconRule.includes('rgba(4,32,54,.92)') &&
+         !ingIconRule.includes('border:') && !ingIconRule.includes('box-shadow:') &&
+         fizz.includes('<span class="flav-glyph">${iconFor(id)}</span>'),
+    'shelf flavors: shelf icon has no blue badge - no border, badge background or badge shadow, the halo carries readability');
+  const snStart = fizz.indexOf('.stage-now-icon{');
+  const stageNowRule = fizz.slice(snStart, fizz.indexOf('}', snStart));
+  assert(snStart >= 0 && stageNowRule.includes('border:1.5px solid #4fc3f7'),
+    'scope: stage-now badge is a separate rule and keeps its own styling (Jared named the flavors shelf)');
+}
+// Readability halo (Jared: "thin off white outline on all soda
+// flavor icons will help with readability. Licorice is very dark
+// hard to read both the icon and letters"): a thin soft light-gray
+// drop-shadow stack hugs each flavor GLYPH's own silhouette -
+// not a badge, not a ring, no filled background, no blue. The
+// slot icon carries it directly; on the other surfaces (shelf
+// icon, stage-now badge, hotkey panel) the glyph is wrapped in
+// .flav-glyph so the halo hugs the glyph itself.
+// The letters get the same idea as a hairline light-gray stroke:
+// the slot's .slot-sub, the shelf .ing-name (its hotkey tag
+// inherits the stroke), and the stage-now flavor name.
+{
+  const haloStart = fizz.indexOf('.slot-icon, .flav-glyph{filter:');
+  const haloRule = fizz.slice(haloStart, fizz.indexOf('}', haloStart));
+  assert(haloStart >= 0 &&
+         (haloRule.match(/drop-shadow\(/g) || []).length === 8 &&
+         haloRule.includes('rgba(198,206,214,.55)') &&
+         haloRule.includes('drop-shadow(.6px 0 0') &&
+         !haloRule.includes('#ffffff') && !haloRule.includes('#fff)') &&
+         !haloRule.includes('background') && !haloRule.includes('border'),
+    'readability halo: thin light-gray drop-shadow outline on .slot-icon and .flav-glyph, no badge fill or ring');
+  assert(fizz.includes('<span class="flav-glyph">${iconFor(id)}</span></span><span class="ing-name') &&
+         fizz.includes('<span class="hotkey-icon" aria-hidden="true"><span class="flav-glyph">${a.icon}</span></span>') &&
+         fizz.includes('el.querySelector(".stage-now-icon").innerHTML = "<span class=\\"flav-glyph\\">" + (hidden ? "?" : iconFor(id)) + "</span>"'),
+    'readability halo: glyph wrapped in .flav-glyph on the shelf, hotkey panel and stage-now badge');
+  const subRule = fizz.slice(fizz.indexOf('\n  .slot-sub{'), fizz.indexOf('.seq-slots.many .slot-sub{'));
+  assert(subRule.includes('-webkit-text-stroke:.3px rgba(198,206,214,.6)') && subRule.includes('paint-order:stroke fill'),
+    'readability letters: slot letter carries the hairline light-gray stroke');
+  assert(fizz.includes('.ingredient .ing-name{font-size:.78rem; line-height:1.05;\n    -webkit-text-stroke:.25px rgba(198,206,214,.6); paint-order:stroke fill}') &&
+         fizz.includes('-webkit-text-stroke:.25px rgba(198,206,214,.6); paint-order:stroke fill}\n  .stage-now.mystery'),
+    'readability letters: shelf name and stage-now name carry the hairline light-gray stroke');
+}
+// Integrated layout (Jared): the recipe card docks onto the
+// stage - the stage's bottom margin is zeroed inside
+// #levelMount, its bottom corners square off, and the card
+// drops its top border and top corners so the stage's bottom
+// border is the one shared frame line - no gap, no double
+// border. (The card now holds the slot circles only; see the
+// corrected-layout block below - the docking itself is
+// unchanged.)
+assert(fizz.includes('#levelMount .duel-stage{margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0}') &&
+       fizz.includes('.recipe-zone .recipe-card{border-top:none; border-top-left-radius:0; border-top-right-radius:0}'),
+  'integrated layout: recipe card docked flush to the stage (slot circles only)');
+// Corrected layout (Jared, after the thin-bar build moved too
+// much into the scroll area: "no, the recipe circles only
+// integrated with the stage!! everything else below the
+// flavors. Move this flavor text and the icons down below
+// flavors together... make sure the text wraps"): the slot
+// circles are back in the card docked to the stage, and that
+// stage unit holds ONLY the circles - no text, no buttons, no
+// thin text strip. The drink text block (name, level line,
+// Now Playing), the mystery clue and the four icon buttons sit
+// together in the .recipes-below card in the scroll area,
+// BELOW the flavor grid and below the Game Boosts tray (Jared:
+// boosts above the recipe details and options). The page footer
+// tagline stays removed.
+assert(!fizz.includes('progress is kept for this visit') && !fizz.includes('<footer'),
+  'corrected layout: the Soda Alchemy footer tagline stays removed, its space goes to the game');
+{
+  const stageUnit = fizz.slice(fizz.indexOf('id="recipeCard"'), fizz.indexOf('class="game-scroll"'));
+  assert(stageUnit.includes('id="seqSlots"') &&
+         !stageUnit.includes('id="recipeName"') && !stageUnit.includes('id="recipeSub"') &&
+         !stageUnit.includes('id="nowPlaying"') && !stageUnit.includes('id="mysteryClue"') &&
+         !stageUnit.includes('id="shelfSortBtn"') && !stageUnit.includes('id="songNextBtn"') &&
+         !stageUnit.includes('id="hotkeysBtnGame"') && !stageUnit.includes('id="restartRoundBtn"') &&
+         !stageUnit.includes('id="sortMenu"'),
+    'corrected layout: the stage unit holds only the recipe slot circles - no text, no buttons, no strip');
+}
+assert(fizz.indexOf('id="seqSlots"') < fizz.indexOf('class="game-scroll"') &&
+       fizz.indexOf('class="game-scroll"') < fizz.indexOf('id="ingredients"') &&
+       fizz.indexOf('id="ingredients"') < fizz.indexOf('class="boost-tray"') &&
+       fizz.indexOf('class="boost-tray"') < fizz.indexOf('id="recipesBelow"') &&
+       fizz.indexOf('id="recipesBelow"') < fizz.indexOf('id="recipeName"') &&
+       fizz.indexOf('id="recipeName"') < fizz.indexOf('id="recipeSub"') &&
+       fizz.indexOf('id="recipeSub"') < fizz.indexOf('id="nowPlaying"') &&
+       fizz.indexOf('id="nowPlaying"') < fizz.indexOf('id="mysteryClue"') &&
+       fizz.indexOf('id="mysteryClue"') < fizz.indexOf('id="shelfSortBtn"') &&
+       fizz.indexOf('id="shelfSortBtn"') < fizz.indexOf('id="sortMenu"'),
+  'corrected layout: slots docked with the stage; scroll order is flavor grid, then Game Boosts, then the text + clue + icon buttons section');
+assert(fizz.includes('#recipeCard .seq-slots{margin-top:0}') &&
+       fizz.includes('.recipes-below .sort-menu{top:auto; bottom:44px; right:8px}'),
+  'corrected layout: slots sit flush in the docked card; sort popover anchors up from the below-flavors section');
+// Peach vs Orange, told apart in the drawn plate glyphs and the
+// liquid color: Peach wears its cleft crease, a squatter
+// silhouette, a leaf leaning the opposite way, and a pinker
+// blush pour color; Orange is dotted with peel dimples and
+// finished with a navel dot at its base.
+{
+  const glyphs = fizz.slice(fizz.indexOf('const PLATE_GLYPHS'), fizz.indexOf('function drawNameplate'));
+  const orangeGlyph = glyphs.slice(glyphs.indexOf('orange(g, s)'), glyphs.indexOf('blueraspberry(g, s)'));
+  const peachGlyph = glyphs.slice(glyphs.indexOf('peach(g, s)'), glyphs.indexOf('watermelon(g, s)'));
+  assert(orangeGlyph.includes('peel dimples') && orangeGlyph.includes('// navel') &&
+         orangeGlyph.includes('[-0.5, 0.35]') && orangeGlyph.includes('pCircle(g, 0, s * 0.84, s * 0.1)'),
+    'plate glyphs: Orange has peel dimples and a navel dot');
+  assert(peachGlyph.includes('cleft crease') && peachGlyph.includes('quadraticCurveTo(s * 0.2, s * 0.05, 0, s * 0.66)') &&
+         peachGlyph.includes('pLeaf(g, -s * 0.12, -s * 0.58, s * 0.52, -0.5)'),
+    'plate glyphs: Peach has the cleft crease and the opposite-leaning leaf');
+  assert(fizz.includes('{ id: "peach",   name: "Peach",               color: "#ff9e86"') &&
+         fizz.includes('{ id: "orange",  name: "Orange",              color: "#f97316"'),
+    'flavor colors: Peach pours a pinker blush (#ff9e86) than Orange (#f97316)');
+}
+// Combo rank titles: the pun-parody pool escalates under the
+// combo count - a new rank every 3 combo points from combo 2,
+// capped at the top rank. TEXT ONLY (Jared: dont change the
+// audio): the whole combo-rank code path contains no voice line,
+// no voice playback and no sfx call.
+assert(fizz.includes('id="comboRank"') && fizz.includes('const COMBO_RANKS = [') &&
+       fizz.includes('rankEl.textContent = rank;'),
+  'combo ranks: rank element in the combo display, written by updateCombo');
+{
+  const rankStart = fizz.indexOf('const COMBO_RANKS');
+  const rankSlice = fizz.slice(rankStart, fizz.indexOf('function updateRace'));
+  assert(!rankSlice.includes('sayLine') && !rankSlice.includes('playVoiceLine') && !rankSlice.includes('sfx.'),
+    'combo ranks: text only - no voice lines, voice playback or sfx in the rank code path');
+  const { COMBO_RANKS, comboRankFor } =
+    eval(fizz.slice(rankStart, fizz.indexOf('function comboMult')) + '; ({ COMBO_RANKS, comboRankFor })');
+  assert.deepEqual(COMBO_RANKS, [
+    'Star Pour Wars', 'Lord of the Fizz', 'Lord of the Rizz', 'Harry Popper',
+    'The Fizzfather', 'Jurassic Pop', 'Pop Fiction', 'The Empire Strikes Fizz',
+    'Fizz and the Furious', 'The Great Fizzby', 'Game of Cones', 'Breaking Bubbles',
+    'The Walking Fizz', 'Soda Wars', 'Captain Fizzman: Civil Pour',
+  ], 'combo ranks: the 15 pun-parody titles, in escalation order');
+  assert(comboRankFor(0) === '' && comboRankFor(1) === '', 'no rank below combo 2');
+  assert(comboRankFor(2) === 'Star Pour Wars' && comboRankFor(4) === 'Star Pour Wars', 'rank 1 covers combo 2-4');
+  assert(comboRankFor(5) === 'Lord of the Fizz' && comboRankFor(8) === 'Lord of the Rizz',
+    'a new rank every 3 combo points');
+  assert(comboRankFor(44) === 'Captain Fizzman: Civil Pour' && comboRankFor(120) === 'Captain Fizzman: Civil Pour',
+    'the top rank caps and holds');
+}
+// Easy-mode tap targets: the 3D bottle and the recipe slots pour
+// through pickIngredient, exactly like the flavor buttons; Hard
+// mode keeps both display-only.
+assert(fizz.includes('function onStagePointerDown(e)') &&
+       fizz.includes('if (difficultyMode !== "easy" || gamePaused) return;') &&
+       fizz.includes('STAGE.raycaster.intersectObjects(STAGE.tankGroup.children, true)') &&
+       fizz.includes('g.userData.tankIndex = i;') &&
+       fizz.includes('renderer.domElement.addEventListener("pointerdown", onStagePointerDown)'),
+  'easy taps: raycast bottle taps bound once on the canvas, Easy mode only');
+assert(fizz.includes('data-slot="${i}"') &&
+       fizz.includes('slotsEl.classList.toggle("easy-tap", easyMode)') &&
+       fizz.includes('.seq-slots.easy-tap .seq-slot{cursor:pointer}') &&
+       fizz.includes('const slot = e.target.closest(".seq-slot");') &&
+       fizz.includes('const id = l1.recipe.seq[Number(slot.dataset.slot)];'),
+  'easy taps: recipe slots carry their index, pointer in Easy, click pours via pickIngredient');
+assert.equal(fizz.split('pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`))').length - 1, 2,
+  'bottle and slot taps route through pickIngredient with the flavor button as the anim target');
+assert(fizz.includes('const ingBtn = document.querySelector(`#ingredients [data-ing="${id}"]`);') &&
+       fizz.includes('else pickIngredient(id, ingBtn);'),
+  'hotkey taps route through pickIngredient with the same flavor button (unless the space shows a boost offer - see the offer pins)');
+// Refined bottle lighting: pale key with a tightened shadow
+// camera, true back rims (pink + teal), a frontal plate fill, a
+// tamer environment, and sharper glass clearcoat.
+assert(fizz.includes('new THREE.SpotLight(0xd8f7ee, 330, 42, 0.62, 0.55, 1.6)') &&
+       fizz.includes('keyLight.shadow.camera.near = 4; keyLight.shadow.camera.far = 30;') &&
+       fizz.includes('keyLight.shadow.normalBias = 0.02;') &&
+       fizz.includes('rimLight.position.set(6.5, 8, -5.5)') &&
+       fizz.includes('const rimTeal = new THREE.SpotLight(0x2dd4d2, 170, 42, 0.6, 0.7, 1.6)') &&
+       fizz.includes('const frontFill = new THREE.DirectionalLight(0xcfe8ff, 0.55)') &&
+       fizz.includes('scene.environmentIntensity = 0.85') &&
+       fizz.includes('renderer.toneMappingExposure = 1.15') &&
+       fizz.includes('clearcoatRoughness: 0.06') && fizz.includes('envMapIntensity: 1.35'),
+  'lighting: pale key + tight shadow camera, back rims, frontal fill, tamer env, sharper glass');
+
 // Coin streaming on big wins.
 assert(fizz.includes('const count = Math.min(36, Math.max(10, Math.round(amount / 2)))'),
   'stream size scales with the award');
@@ -229,6 +682,136 @@ assert(fizz.includes('const stagger = amount >= 50 ? 95 : 70'), 'coins leave one
 assert(fizz.includes('setCoinDisplay(from + Math.round(amount * (landed + 1) / count))'),
   'bank counts up as each coin lands');
 assert(fizz.includes('beep(880 + landed * 28'), 'chime per landed coin, rising pitch');
+
+// Fizz Coins (Jared, Jan 1 2027): the purse is its own currency -
+// the Progress Coin cartoon design recolored pink with an F - shown
+// in the top bar (the header counter IS the purse display, in the
+// coin spot of the mobile header too) and credited by every win.
+// Boosts pay Fizz first (local only, no parent spend event); short
+// on Fizz, Progress Coins are the backup via the tray toggle
+// (automatic) or the confirm dialog, through the single spend hook.
+assert(fizz.includes('.coin-disc.fizz-coin,.coin-fly.fizz-coin,.mini-coin.fizz-coin{') &&
+       fizz.includes('#ff7fbe') && fizz.includes('border-color:#9c1159'),
+  'fizz coin: same coin design as the P coin, pink palette override');
+assert(fizz.includes('<span class="coin-disc fizz-coin" aria-hidden="true" title="Fizz Coin">F</span><span id="coinVal">'),
+  'top bar purse shows the pink F coin in the coin counter');
+assert(fizz.includes('counter.setAttribute("aria-label", "Fizz Coins: " + n)'),
+  'counter aria-label names Fizz Coins');
+assert(fizz.includes('plus.textContent = "+" + amount + " Fizz Coins"') &&
+       fizz.includes('coin.className = "coin-fly fizz-coin"') && fizz.includes('coin.textContent = "F"'),
+  'win earnings fly pink F coins and pop as Fizz Coins');
+assert(fizz.includes('el.className = "grand-piece " + (isCoin ? "coin-rain fizz-coin" : "confetti")'),
+  'finale rain coins are Fizz Coins too');
+{
+  const fizzSpend = fizz.slice(fizz.indexOf('function spendFizzCoins'), fizz.indexOf('function spendProgressCoins'));
+  assert(fizzSpend.includes('l1.coins -= boost.cost') && fizzSpend.includes('setCoinDisplay(l1.coins)') &&
+         !fizzSpend.includes('reportBoostSpend'),
+    'fizz-first: purse deduction is local only, no parent spend event');
+  const progSpend = fizz.slice(fizz.indexOf('function spendProgressCoins'), fizz.indexOf('function boostDenied'));
+  assert(progSpend.includes('if (!reportBoostSpend(boost)) return false') &&
+         !progSpend.includes('l1.coins -='),
+    'progress fallback: single spend hook, purse untouched (never both currencies)');
+}
+assert.equal(fizz.split('reportBoostSpend(boost)').length - 1, 2,
+  'reportBoostSpend defined once and called once (inside spendProgressCoins)');
+assert.equal(fizz.split('spendFizzCoins(boost, btn)').length - 1, 2,
+  'fizz spend defined once, called once from useBoost');
+assert.equal(fizz.split('spendProgressCoins(').length - 1, 3,
+  'progress spend defined once, called from useBoost (toggle) and the confirm dialog only');
+{
+  const ub = fizz.slice(fizz.indexOf('function useBoost'), fizz.indexOf('function openPayConfirm'));
+  assert(ub.indexOf('l1.coins >= boost.cost') > -1 &&
+         ub.indexOf('l1.coins >= boost.cost') < ub.indexOf('if (payWithProgress)') &&
+         ub.indexOf('if (payWithProgress)') < ub.indexOf('openPayConfirm(boost, btn)'),
+    'useBoost order: Fizz first, then toggle auto-pay, then confirm dialog');
+  assert(ub.includes('applyBoost(boost, btn)'), 'a settled payment applies the boost');
+}
+assert(fizz.includes('let payWithProgress = false') && fizz.includes('id="payProgressToggle"') &&
+       fizz.includes('payTgl.checked = payWithProgress') &&
+       fizz.includes('payWithProgress = payTgl.checked'),
+  'pay-with-Progress toggle: session state, re-applied and rebound per level');
+assert(fizz.includes('id="payConfirmOverlay"') && fizz.includes('id="payConfirmText"') &&
+       fizz.includes('"Not enough Fizz Coins. Pay " + boost.cost +') &&
+       fizz.includes('" Progress Coins for " + boost.name + "?"') &&
+       fizz.includes('id="payConfirmYes"') && fizz.includes('id="payConfirmNo"'),
+  'confirm dialog: names the price in Progress Coins and the boost, Pay / Cancel');
+assert(fizz.includes('Fizz Coins first · Progress Coins as backup'),
+  'boost tray note states the payment order');
+assert(fizz.includes('aria-label="Game boosts: pay Fizz Coins first, Progress Coins as backup"'),
+  'boost tray aria-label matches the flow');
+
+// Progress Coins meter + accomplishments (Jared, Jan 1 2027):
+// the top bar shows BOTH coins - the pink Fizz purse the game owns
+// and a bronze Progress meter whose balance belongs to the host.
+// Rounds pay Fizz only; Progress Coins come from accomplishments,
+// once per visit each, through the same deduped win channel.
+assert(fizz.includes('id="progressCoinCounter"') && fizz.includes('id="progressCoinVal"') &&
+       fizz.includes('<span class="coin-disc" aria-hidden="true" title="Progress Coin">P</span>'),
+  'top bar: bronze Progress Coins meter beside the Fizz purse');
+assert(fizz.includes('function setProgressCoinDisplay(n)') &&
+       fizz.includes('counter.setAttribute("aria-label", "Progress Coins: " + progressCoinsKnown.toLocaleString())') &&
+       fizz.includes('sessionStorage.getItem("fizz-progress-coins")') &&
+       fizz.includes('t === "progression-progress-coins" && typeof e.data.balance === "number"'),
+  'progress meter: host balance pushes update it, last known value kept in sessionStorage for the visit');
+assert(fizz.includes('const PROGRESS_ACCOMPLISHMENTS = { firstClear: 25, threeStar: 15, hardClear: 15, finale: 100 }') &&
+       fizz.includes('const paidAccomplishments = new Set()') &&
+       fizz.includes('const hardClearedLevels = new Set()') &&
+       fizz.includes('function reportAccomplishment(kind, level, allCleared)') &&
+       fizz.includes('accomplishment: kind') && fizz.includes('amount: amount') &&
+       fizz.includes('"accomp-" + kind + "-" + level + "-"'),
+  'accomplishments: one tunable table, per-visit paid set, distinct dedupe ids per accomplishment');
+{
+  const rw = fizz.slice(fizz.indexOf('function roundWon()'), fizz.indexOf('function roundLost()'));
+  assert(!fizz.includes('reportRoundWin') && !rw.includes('fizz-academy-win') &&
+         rw.includes('if (firstClear) reportAccomplishment("firstClear", level, allCleared)') &&
+         rw.includes('if (firstThreeStar) reportAccomplishment("threeStar", level, allCleared)') &&
+         rw.includes('if (firstHardClear) reportAccomplishment("hardClear", level, allCleared)') &&
+         rw.includes('if (isFinale) reportAccomplishment("finale", level, allCleared)') &&
+         rw.includes('awardCoins(coinsEarned + championBonus)'),
+    'round wins pay Fizz Coins only; Progress Coins fire once per accomplishment (first clear / 3 stars / Hard clear / finale)');
+}
+assert(fizz.includes('function showProgressAward(amount)') &&
+       fizz.includes('plus.innerHTML = \'<span class="coin-disc" aria-hidden="true">P</span>+\' + amount + " Progress Coins"'),
+  'accomplishment payout pops "+N Progress Coins" in bronze at the Progress meter');
+
+// Voice & bubble pacing (Jared: voice responses less frequent,
+// more space between, less cutoffs; bubbles less frequent too).
+// All four knobs are named constants; a playing clip is never
+// interrupted by the next line; ambient banter is gated while
+// informational bubbles (denials, hints, warnings, win/lose,
+// story) carry no ambient flag and always show.
+assert(fizz.includes('const VOICE_LINE_CHANCE = 0.25') &&
+       fizz.includes('const VOICE_MIN_GAP_MS = 25000') &&
+       fizz.includes('const BANTER_BUBBLE_CHANCE = 0.4') &&
+       fizz.includes('const BANTER_GAP_MIN_MS = 75000') &&
+       fizz.includes('const BANTER_GAP_SPAN_MS = 45000') &&
+       fizz.includes('function voiceGapAllows()'),
+  'pacing: frequency, gap and bubble knobs are named tunable constants (breathe-more pass: voice 0.25 / 25s gap, banter every 75-120s)');
+{
+  const pv = fizz.slice(fizz.indexOf('function playVoiceLine'), fizz.indexOf('function stopAllSounds'));
+  assert(pv.includes('if (!exclusive && isVoiceSpeaking()) return false') &&
+         pv.indexOf('if (!exclusive && isVoiceSpeaking()) return false') < pv.indexOf('stopAllVoices(!exclusive)'),
+    'no cutoffs: a non-story line never interrupts a playing clip; story (exclusive) still takes over');
+  const em = fizz.slice(fizz.indexOf('function emote('), fizz.indexOf('function exchange('));
+  assert(em.includes('if (opts.ambient && !opts.paced) {') &&
+         em.includes('if (Math.random() >= BANTER_BUBBLE_CHANCE) return false;') &&
+         em.includes('tryVoice = voiceGapAllows() && Math.random() < VOICE_LINE_CHANCE') &&
+         em.includes('if (spoke) lastVoiceAt = Date.now()') &&
+         em.includes('if (text && !isVoiceSpeaking()) hideBubble(other)'),
+    'emote: ambient bubbles pass the global gate, then roll the bubble chance; ambient voice rolls chance + min gap; voiced lines stamp the gap clock');
+  const ex = fizz.slice(fizz.indexOf('function exchange('), fizz.indexOf('function setDuelLine'));
+  assert(ex.includes('if (Math.random() >= BANTER_BUBBLE_CHANCE) return false') &&
+         ex.includes('pairVoice = voiceGapAllows() && Math.random() < VOICE_LINE_CHANCE') &&
+         ex.includes('voiceOn: pairVoice'),
+    'exchange: an ambient pair rolls once for bubbles and once for voice, so pairs never half-show or half-speak');
+}
+assert((fizz.match(/ambient: true/g) || []).length >= 6 &&
+       fizz.includes('(isMystery || finMatchPoint) ? {} : { ambient: true }') &&
+       fizz.includes('cosMatchPt ? {} : { ambient: true }'),
+  'ambient split: idle banter, quips, combo/scramble/stun-wake/decay/recovery and routine brew exchanges are thinned; mystery reveal + match points stay beats');
+assert(fizz.includes('function exitGame()') && fizz.includes('stopMusic(); stopAllSounds(); stopStage();') &&
+       fizz.includes('if (line.who === "fiz" || line.who === "cosmos") playVoiceLine(line.who, line.text, true)'),
+  'true stops intact: exit/hide teardown stops all audio at once; story lines still play exclusive');
 
 // Progression hooks preserved, exactly once.
 assert.equal(fizz.split('fizz-academy-spend').length - 1, 1, 'single coin spend hook');
@@ -354,8 +937,9 @@ assert(fizz.includes('.cta-play-disc{') && fizz.includes('width:24px; height:24p
 assert(fizz.includes('#f282b6 0%, #e7549f 55%, #c9337f 100%'), 'v38: disc uses the muted pink gradient');
 assert(fizz.includes('.cta-play-disc svg{width:11px; height:11px'), 'v38: play triangle sits small inside the disc');
 
-// v36 port: icon badges, pipework, livelier Core.
-assert(fizz.includes('border:1.5px solid #4fc3f7'), 'v36: icons sit on dark badges with a thin blue outline');
+// v36 port: icon badges, pipework, livelier Core. (The blue
+// badges were later removed from both the recipe slots and the
+// shelf .ing-icon - pinned by the no-blue-badge asserts above.)
 assert(fizz.includes('.ingredient .ing-icon{font-size:1.35rem'), 'v36: ingredient icons larger');
 assert(fizz.includes('function pipeSeg(a, b, r, mat)') && fizz.includes('function pipeElbow(center, u, v, R, r, mat)') &&
        fizz.includes('function pipeFlange(pos, dir, r)'),
@@ -407,8 +991,8 @@ assert(fizz.includes('const hF = VIAL_H[i % VIAL_H.length], rF = VIAL_R[i % VIAL
 // v40 port: calmer portraits, speech less often.
 assert(fizz.includes('@keyframes faceIdle{') && fizz.includes('animation:faceIdle 11s ease-in-out infinite') &&
        !fizz.includes('faceBob'), 'v40: repetitive portrait bob replaced by a long still idle drift');
-assert(fizz.includes('banterAt: Date.now() + 26000') && fizz.includes('now + 36000 + Math.random() * 18000'),
-  'v40: ambient banter starts at 26s and repeats on a 36-54s cycle');
+assert(fizz.includes('banterAt: Date.now() + 26000') && fizz.includes('now + BANTER_GAP_MIN_MS + Math.random() * BANTER_GAP_SPAN_MS'),
+  'v40: ambient banter starts at 26s; the repeat cycle is the tunable BANTER_GAP constants (75-120s after the breathe-more pass)');
 assert(fizz.includes('Math.random() < 0.12') && fizz.includes('lastQuipAt'),
   'v40: correct-tap quips are rarer and rate-limited');
 
@@ -482,6 +1066,16 @@ assert(fizz.includes('.recipe-zone{display:flex; gap:8px; align-items:stretch; m
        fizz.includes('.ps-fill{position:absolute; left:0; top:0; bottom:0; width:20%;') &&
        fizz.includes('.ps-fill.hot{background:'),
   'pressure: .pressure-stage CSS (horizontal left-anchored ps-fill, hot state)');
+// The stage pressure pill keeps getting wider at Jared's word:
+// first pass 330/220px caps, then ~25% wider (412/275), now
+// another clear step up (500/330), same height and style.
+assert(fizz.includes('width:min(500px, calc(100% - 180px)); min-width:220px;') &&
+       fizz.includes('width:min(330px, calc(100% - 110px)); min-width:170px;') &&
+       !fizz.includes('width:min(412px, calc(100% - 220px))') &&
+       !fizz.includes('width:min(275px, calc(100% - 140px))') &&
+       !fizz.includes('width:min(330px, calc(100% - 250px))') &&
+       !fizz.includes('width:min(220px, calc(100% - 178px))'),
+  'pressure: .pressure-stage widened again (500px desktop cap, 330px small-screen cap)');
 assert(fizz.includes('.recipe-card{padding:5px 9px 4px}') &&
        fizz.includes('.recipe-card .recipe-name{font-size:clamp(.94rem,3.3vw,1.16rem); line-height:1.05;') &&
        fizz.includes('.seq-slot{max-width:32px}'),
@@ -554,11 +1148,15 @@ assert(fizz.includes('top:28%; bottom:11%; height:auto; aspect-ratio:auto;') &&
        fizz.includes('.face-cut{top:27%; bottom:11%; width:clamp(74px,20%,92px)}'),
   'v44: portrait cards pushed down (top 28%) and shrunk (max 152px; 92px small-screen), headroom above');
 // v44 port: the vials sit a bit lower and the camera framing drops
-// with them (lookAt raised to 0.86, camera height 2.32).
+// with them (lookAt raised to 0.86, camera height 2.32). The 0.86
+// framing is now the BASE of the bottle-focus blend: stageLoop's
+// lookAt eases from (0, 0.86) toward the live bottle (see the focus
+// assertions below), so the old literal lookAt line is gone.
 assert(fizz.includes('const baseY = row ? -0.62 : -1.62;') &&
        !fizz.includes('const baseY = row ? -0.5 : -1.5;') &&
-       fizz.includes('STAGE.camera.lookAt(0, 0.86, 0);'),
-  'v44: vial rows lowered to -0.62 / -1.62 and the camera framing follows');
+       fizz.includes('const lookY = 0.86 + ((STAGE.focusY || 0) + 1.55 - 0.86) * fAmt * 0.55;') &&
+       fizz.includes('STAGE.camera.lookAt(fX * 0.72, lookY, 0);'),
+  'v44: vial rows lowered to -0.62 / -1.62 and the camera framing follows (0.86 is the focus blend base)');
 // v44 port: fewer rings around the Core - the planet's own rings go
 // thin and translucent, and the disc/inner rings fade back too.
 assert(fizz.includes('new THREE.TorusGeometry(4.1, 0.055, 14, 128)') &&
@@ -576,34 +1174,230 @@ assert(fizz.includes('function makeCoreNebulaTexture()') &&
        fizz.includes('nebula mist: the puff cloud drifts'),
   'v44: nebula mist around the Core (texture, 9 puffs, STAGE registration, stageLoop breathing)');
 
-// v45 port: second squeeze - name and level line held to one line.
-// Both the name and the sub get nowrap + ellipsis (two occurrences
-// of the nowrap trio), and renderRecipe parks the full text on the
-// elements' title tooltips.
-assert((fizz.match(/white-space:nowrap; overflow:hidden; text-overflow:ellipsis/g) || []).length >= 2 &&
-       fizz.includes('$("#recipeName").title = rec.name;') &&
+// Recipe text tooltips: renderRecipe parks the full drink name
+// and level line on the elements' title tooltips. (The v45
+// one-line ellipsis those tooltips used to back up is gone from
+// the text's current home - the below-flavors card wraps the
+// text in full; see the wrap pin near the top of this file.)
+assert(fizz.includes('$("#recipeName").title = rec.name;') &&
        fizz.includes('$("#recipeSub").title = "Level " + r.level + " · first to " + r.target +'),
-  'v45: recipe name and sub are one-line ellipsized, full text on title tooltips');
-// v45 port: the mystery line is one line, clue first - no <br> split,
-// so the ellipsis can only cut the tail; full text on the tooltip.
-assert(fizz.includes('<span class="mystery-clue">Clue: ${rec.clue}</span>` +') &&
-       fizz.includes('$("#recipeSub").title = "Clue: " + rec.clue + " · Level " + r.level + " · first to " + r.target;') &&
+  'recipe text: full name and level line stay on the title tooltips (and wrap in full below the flavors)');
+// The mystery clue keeps its own line - no <br> split - and its
+// full text on the tooltip. It rides in the below-flavors card
+// with the recipe text block now; the sub line there keeps the
+// plain level line even mid-mystery.
+assert(fizz.includes('clueEl.textContent = "Clue: " + rec.clue;') &&
+       fizz.includes('clueEl.title = "Clue: " + rec.clue;') &&
+       fizz.includes('$("#recipesBelow").classList.toggle("mystery", !!rec.mystery)') &&
        !fizz.includes('</span><br>'),
-  'v45: mystery clue inline on one line, clue first, full text on the sub title');
+  'mystery clue: own line in the below-flavors text card, full text on its title');
 // v45 port: sequence circles and card chrome shrink again, and the
 // pressure column slims (single-row tag, short track minimum).
-assert(fizz.includes('.slot-icon{width:22px; height:22px; font-size:1.02rem}') &&
+assert(fizz.includes('.slot-icon{width:74%; height:auto; font-size:1.3rem; font-size:44cqw}') &&
        fizz.includes('.seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}') &&
-       fizz.includes('.sort-btn{min-height:28px; padding:3px 9px; font-size:.8rem}') &&
+       fizz.includes('.sort-btn{width:28px; height:28px; min-height:28px; padding:0; font-size:.95rem}') &&
        fizz.includes('.restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}') &&
        fizz.includes('.ps-track{position:relative; flex:1 1 auto; height:15px; min-width:60px;') &&
        fizz.includes('.pressure-stage .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px; flex:none;'),
-  'v45: smaller slots/buttons and horizontal pressure-stage track (15px tall, one-row tag)');
+  'v45: smaller slots/buttons and horizontal pressure-stage track (15px tall, one-row tag); slot icon since converted to slot-fraction sizing by the non-overlap geometry pass');
 // v45 port: small screens follow (narrower slots, slimmer track,
 // and the recipe head hotkey tag hides to save height).
 assert(fizz.includes('.seq-slot{max-width:29px}') &&
        fizz.includes('.ps-track{height:12px; min-width:40px}') &&
        fizz.includes('.recipe-head .hotkey-tag{display:none}'),
   'v45: small-screen squeeze (29px slots, 12px track height, hotkey tag hidden)');
+
+// Fizzite spectator cards (Jared): no standing crowd - a
+// Fizzite's card pops in once in a while, swapping into a
+// character's own face-cut slot with a synth bleep (cheer) or
+// bloop (boo) and its line in that slot's speech bubble, then
+// swaps back out. Boos always take Cosmos's slot; cheers take
+// either. The swapped character's tap action pauses meanwhile.
+assert(fizz.includes('const SPECTATOR_GAP_MIN_MS = 30000') &&
+       fizz.includes('const SPECTATOR_GAP_SPAN_MS = 20000') &&
+       fizz.includes('const SPECTATOR_CHIME_CHANCE = 0.85') &&
+       fizz.includes('const SPECTATOR_HOLD_MS = 3400') &&
+       fizz.includes('spectatorAt: Date.now() + 24000'),
+  'spectators: pacing knobs are named constants at the rare end (a chime every ~30-50s of active play)');
+assert(fizz.includes('const FIZZITES = [') &&
+       fizz.includes('{ name: "Pip"') && fizz.includes('{ name: "Bloop"') &&
+       fizz.includes('{ name: "Zuzu"') && fizz.includes('{ name: "Glim"') &&
+       fizz.includes('{ name: "Sunny"') &&
+       fizz.includes('function fizziteSvg(fz)'),
+  'spectators: five distinct Fizzite cards (different soda colors/characters) with drawn SVG art');
+assert(fizz.includes('"Go Fizzman!"') && fizz.includes('"Fizzman! Fizzman!"') &&
+       fizz.includes('"Boo, Dr Cosmos!"') && fizz.includes('"Booo, Cosmos!"') &&
+       fizz.includes('const FIZZITE_CHEERS = [') && fizz.includes('const FIZZITE_BOOS = ['),
+  'spectators: cheer and boo line pools present');
+assert((fizz.match(/class="fizzite-card"/g) || []).length === 2 &&
+       fizz.includes('.fizzite-card{') &&
+       fizz.includes('opacity:0; transform:scale(.7) translateY(10px)') &&
+       fizz.includes('.face-cut.fizzite-in .fizzite-card{opacity:1; transform:scale(1) translateY(0)}') &&
+       fizz.includes('.face-cut.fizzite-in>img'),
+  'spectators: one hidden-by-default card per face slot; the swap class fades the character out and pops the card in');
+{
+  const ch = fizz.slice(fizz.indexOf('function fizziteBleep'), fizz.indexOf('/* ----- leaving / hiding'));
+  assert(ch.includes('function fizziteBleep()') && ch.includes('function fizziteBloop()') &&
+         ch.includes('if (cheer) fizziteBleep(); else fizziteBloop();') &&
+         ch.includes('showBubble(side, line, SPECTATOR_HOLD_MS - 300)') &&
+         ch.includes('face.classList.add("fizzite-in")') &&
+         !ch.includes('playVoiceLine') && !ch.includes('SODA_VOICE_MANIFEST'),
+    'spectators: chime is synth bleep/bloop + the slot bubble only - never routed through the voice clips');
+  assert(ch.includes('const side = cheer ? (Math.random() < 0.5 ? "finn" : "cosmos") : "cosmos";'),
+    'spectators: boos always swap into Cosmos\'s own slot; cheers take either slot');
+  assert(ch.includes('function clearFizziteSwap()') &&
+         ch.includes('if (bubble && bubble.textContent === fizziteLine) hideBubble(fizziteSide);'),
+    'spectators: swap clears cleanly and only hides the bubble if it still shows the chime line');
+}
+assert(fizz.includes('l1.spectatorAt = now + SPECTATOR_GAP_MIN_MS + Math.random() * SPECTATOR_GAP_SPAN_MS') &&
+       fizz.includes('!isVoiceSpeaking() && !replyTimer') &&
+       fizz.includes('Math.random() < SPECTATOR_CHIME_CHANCE) fizziteChime();'),
+  'spectators: scheduler lives in tickDuel, gated on a quiet stage (no voice, no dialogue reply, no bubble up)');
+{
+  const ex = fizz.slice(fizz.indexOf('function exitGame()'), fizz.indexOf('function pauseGame()'));
+  const pa = fizz.slice(fizz.indexOf('function pauseGame()'), fizz.indexOf('function resumeGame()'));
+  assert(ex.includes('clearFizziteSwap();') && pa.includes('clearFizziteSwap();') &&
+         fizz.includes('if (fizziteSide === "finn") return;') &&
+         fizz.includes('if (fizziteSide === "cosmos") return;'),
+    'spectators: swap cancels on exit and on hide/pause; hint and taunt taps pause while their slot is swapped');
+}
+
+// Global ambient talk gate (Jared: "they are still talking way
+// too often" - per-trigger chances were not enough because every
+// pour/brew/combo is an event). ONE shared cooldown caps ALL
+// ambient talk at one event per AMBIENT_TALK_GAP_MS across every
+// trigger; a closed gate drops the line, never queues it.
+// Essential beats carry no ambient flag and never consult it.
+assert(fizz.includes('const AMBIENT_TALK_GAP_MS = 40000') &&
+       fizz.includes('function ambientTalkAllows()') &&
+       fizz.includes('let lastAmbientTalkAt = 0'),
+  'ambient gate: one named constant, one shared clock');
+{
+  const em = fizz.slice(fizz.indexOf('function emote('), fizz.indexOf('function exchange('));
+  assert(em.includes('if (!ambientTalkAllows()) return false;') &&
+         em.includes('lastAmbientTalkAt = Date.now();'),
+    'emote: standalone ambient lines pass the gate (dropped while closed), then stamp it shut');
+  const ex = fizz.slice(fizz.indexOf('function exchange('), fizz.indexOf('function setDuelLine'));
+  assert(ex.includes('if (!ambientTalkAllows()) return false;') &&
+         ex.includes('lastAmbientTalkAt = Date.now();'),
+    'exchange: ambient pairs pass the gate once as a pair, before any other roll');
+  assert((fizz.match(/ambientTalkAllows\(\)/g) || []).length === 3,
+    'ambient gate: exactly three uses - the definition plus the emote and exchange checks; essential paths never consult it');
+  const fz = fizz.slice(fizz.indexOf('function fizzFrenzy()'), fizz.indexOf('function roundWon()'));
+  assert(fz.includes('{ lowPriority: true, ambient: true }'),
+    'ambient split: the Fizz Frenzy callout is ambient like the other combo exchanges (its effects still always land)');
+}
+
+// Empty-space boost offers (Jared): a shelf space whose flavor
+// is fully poured for the current recipe (the .used dim state)
+// temporarily offers a boost in that space - only while the
+// player can actually pay - and buying runs the exact useBoost
+// flow. The tray below is untouched; offers pin to spaces.
+assert(fizz.includes('.ingredient.boost-offer') &&
+       fizz.includes('.ingredient.boost-offer.vent') && fizz.includes('.ingredient.boost-offer.stun') &&
+       fizz.includes('.ingredient.boost-offer.surge') && fizz.includes('.ingredient.boost-offer.shield') &&
+       fizz.includes('.ingredient .offer-cost'),
+  'boost offers: offered spaces restyle per boost (tray colors) with a cost row, never flavor-styled');
+assert(fizz.includes('function shelfSpaceUsedUp(id)') &&
+       fizz.includes('seq.slice(0, l1.stepIdx).includes(id) && !seq.slice(l1.stepIdx).includes(id)'),
+  'boost offers: the empty state is the shelf used-up state (poured earlier, not needed again this recipe)');
+assert(fizz.includes('function boostOfferable(b)') &&
+       fizz.includes('l1.coins >= b.cost || progressCoinsKnown >= b.cost'),
+  'boost offers: affordability gate - an offer exists only when Fizz Coins cover it, or Progress Coins could via the toggle/confirm flow');
+assert(fizz.includes('function refreshShelfOffers()') &&
+       fizz.includes('function clearShelfOffer(btn)') &&
+       fizz.includes('const shelfOfferSaved = new WeakMap()') &&
+       fizz.includes('function shelfOfferFor(pos, prevShownId)') &&
+       fizz.includes('BOOSTS[(pos + k) % BOOSTS.length]'),
+  'boost offers: offers pin to spaces (one assigned boost per space position); clearing restores the exact flavor button from its snapshot');
+assert(fizz.includes('if (b.dataset.offerBoost) {') &&
+       fizz.includes('icon.classList.remove("ringed");'),
+  'boost offers: an offered space never wears a shelf completion ring');
+{
+  const rs = fizz.slice(fizz.indexOf('function renderShelf()'), fizz.indexOf('function updateSlots()'));
+  assert(rs.includes('if (b.dataset.offerBoost) useBoost(b.dataset.offerBoost, b);'),
+    'boost offers: tapping an offered space buys the shown boost through the exact useBoost flow');
+  assert(fizz.includes('if (ingBtn && ingBtn.dataset.offerBoost) useBoost(ingBtn.dataset.offerBoost, ingBtn);'),
+    'boost offers: a flavor hotkey on an offered space buys the shown boost too - it can never pour a hidden flavor');
+  const ra = fizz.slice(fizz.indexOf('function reportAccomplishment('), fizz.indexOf('function levelComplete('));
+  assert(ra.indexOf('sendFpWinMessage({') >= 0 && ra.indexOf('sendFpWinMessage({') < ra.indexOf('showProgressAward(amount)'),
+    'accomplishment payout: the payout message is sent before the decorative bronze pop, so decoration can never eat the send');
+}
+
+// Offer variety (Jared): the first version rotated forward from a
+// space's position to the first payable boost, so when Bubble Vent
+// was the only affordable boost every empty space offered Vent.
+// Now each space has ONE assigned boost (position mod 4) and offers
+// exactly that boost when it is offerable - no substitution - and
+// the only forward step is the variety nudge away from repeating
+// the previous shown offer.
+{
+  const sof = fizz.slice(fizz.indexOf('function shelfOfferFor(pos, prevShownId)'),
+                         fizz.indexOf('function paintShelfOffer('));
+  assert(sof.includes('const assigned = BOOSTS[pos % BOOSTS.length];') &&
+         sof.includes('if (!boostOfferable(assigned)) return null;') &&
+         sof.includes('if (assigned.id !== prevShownId) return assigned;'),
+    'boost offers: a space offers its one assigned boost (position mod 4) and stays plain empty when that boost is not offerable - no substitution cascade');
+  assert(!sof.includes('for (let k = 0;'),
+    'boost offers: the old scan-from-zero cascade (first offerable boost wins) is gone from shelfOfferFor');
+  assert(sof.includes('for (let k = 1; k < BOOSTS.length; k++)') &&
+         sof.includes('if (b.id !== prevShownId && boostOfferable(b)) return b;'),
+    'boost offers: the only forward step is the variety nudge - next offerable boost that differs from the previous shown offer');
+  const rso = fizz.slice(fizz.indexOf('function refreshShelfOffers()'),
+                         fizz.indexOf('function renderShelf()'));
+  assert(rso.includes('let lastShownId = null;') &&
+         rso.includes('shelfOfferFor(pos, lastShownId)') &&
+         rso.includes('lastShownId = boost.id;'),
+    'boost offers: refresh threads the previous shown offer through the spaces so the nudge can keep shown offers varied');
+  // execution: run the real shelfOfferFor against stub boost sets
+  const loadOffer = (offerableIds) => {
+    const BOOSTS = [{ id: 'vent' }, { id: 'stun' }, { id: 'surge' }, { id: 'shield' }];
+    const boostOfferable = (b) => offerableIds.includes(b.id);
+    return eval(sof + '; shelfOfferFor');
+  };
+  // walk a shelf the way refreshShelfOffers does, threading prev
+  const walk = (offerFor, emptied) => {
+    const shown = [];
+    let prev = null;
+    for (let pos = 0; pos < emptied.length; pos++) {
+      if (!emptied[pos]) continue;
+      const b = offerFor(pos, prev);
+      if (b) { shown.push(b.id); prev = b.id; }
+    }
+    return shown;
+  };
+  const all = loadOffer(['vent', 'stun', 'surge', 'shield']);
+  assert(walk(all, [true, true, true, true]).join(',') === 'vent,stun,surge,shield',
+    'boost offers: with everything offerable, four emptied spaces show all four boosts, one each');
+  assert(walk(all, [true, false, false, false, true]).join(',') === 'vent,stun',
+    'boost offers: a fifth space assigned the same boost as the previous shown offer nudges forward to a different boost');
+  const ventOnly = loadOffer(['vent']);
+  assert(walk(ventOnly, [true, true, true, true]).join(',') === 'vent',
+    'boost offers: when only Bubble Vent is payable, only its assigned space offers it - the other spaces stay empty instead of all showing Vent');
+  const ventStun = loadOffer(['vent', 'stun']);
+  assert(walk(ventStun, [true, true, true, true]).join(',') === 'vent,stun',
+    'boost offers: unpayable assigned boosts (Surge, Shield) leave their spaces empty rather than falling back to a cheaper boost');
+}
+
+// Top-bar next song + energetic songs (Jared): the skip lives
+// in the top bar's music cluster too, sharing cycleSongPref with
+// the recipe-details skip; four new energy moods are appended
+// in their own family so seeded picks from the existing family
+// pools never move.
+assert(fizz.includes('id="songNextBtnTop"') &&
+       fizz.includes('getElementById("songNextBtnTop")') &&
+       (fizz.match(/cycleSongPref\(\); sfx\.pick\(\);/g) || []).length === 2 &&
+       fizz.includes('#songNextBtnTop{order:3}'),
+  'next song: top-bar skip beside the sound toggle, one shared action for both skip buttons, mobile order keeps home far right');
+{
+  const songs = fizz.slice(fizz.indexOf('const SODA_SONGS = ['), fizz.indexOf('];', fizz.indexOf('const SODA_SONGS = [')));
+  const ids = [...songs.matchAll(/id: "([^"]+)"/g)].map(m => m[1]);
+  assert(ids.length === 16, 'songs: sixteen moods now (was twelve)');
+  assert(ids.indexOf('meltdown-rush') === 11 && ids.slice(12).join(',') === 'turbo-fizz,sparkle-sprint,rocket-pop,bubble-dance',
+    'songs: the four energetic moods are appended at the end; existing order untouched');
+  assert((songs.match(/family: "energy"/g) || []).length === 4 &&
+         fizz.includes('if (MUSIC.intensity >= 0.5) return "energy";'),
+    'songs: energy is its own family (existing seeded pools unchanged); Auto asks for it at mid pressure');
+}
 
 console.log('game sort/display/coin-stream tests OK');
