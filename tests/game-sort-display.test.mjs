@@ -8,6 +8,16 @@
 // - The Progression hooks stay intact and single: one coin spend
 //   hook, the allCleared win report, the embedded header hide, and
 //   the signed-in flavor/recipe request form (kinds flavor/recipe).
+// - v35 flavor port: surprise/seasonal flavors (licorice, pumpkin,
+//   ginger ale, maple) on the shelf, dark/neutral pours and Grape
+//   owning the shelf ends, grape/root beer at recipe starts or ends,
+//   and the four new surprise recipes.
+// - v36 port: recipe slots default to letter only (no icons unless
+//   the player picks Icon or Both), ingredient/slot/hotkey icons are
+//   larger on dark badges with a thin blue outline, the home hero has
+//   paired Game and Story buttons (each with its own play button),
+//   and the 3D stage gains pipework into the vials plus a livelier
+//   Core (halo, energy rings, orbiting fizz orbs, pressure light).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -27,7 +37,7 @@ assert(fizz.includes('action.id === "sort") cycleShelfSort()'), 'sort hotkey dis
 assert(fizz.includes('cfg.shuffleShelf && !shelfSort.chosen'), 'chosen sort survives scramble levels');
 assert(fizz.includes('function sortedShelfIds(order, fill)'), 'generalized order x fill sort');
 
-// The 12 combos are true permutations of the 20-ingredient shelf.
+// The 12 combos are true permutations of the 24-ingredient shelf.
 {
   const lines = fizz.split('\n');
   const grab = (marker, endTest) => {
@@ -55,8 +65,8 @@ assert(fizz.includes('function sortedShelfIds(order, fill)'), 'generalized order
   assert.equal(SORT_ORDERS.length * SORT_FILLS.length, 12, '12 sort combos');
   for (const o of SORT_ORDERS) for (const f of SORT_FILLS) {
     const s = sortedShelfIds(o.id, f.id);
-    assert.equal(s.length, 20, o.id + '/' + f.id + ' has 20 slots');
-    assert.equal(new Set(s).size, 20, o.id + '/' + f.id + ' is a permutation');
+    assert.equal(s.length, 24, o.id + '/' + f.id + ' has 24 slots');
+    assert.equal(new Set(s).size, 24, o.id + '/' + f.id + ' is a permutation');
   }
 }
 
@@ -64,8 +74,11 @@ assert(fizz.includes('function sortedShelfIds(order, fill)'), 'generalized order
 for (const d of ['icon', 'letter', 'both']) {
   assert(fizz.includes(`data-display="${d}"`), 'slot display option ' + d);
 }
-assert(fizz.includes('let slotDisplay = "both"') && fizz.includes('function setSlotDisplay(display)'),
-  'slot display state + setter');
+assert(fizz.includes('let slotDisplay = "letter"') && fizz.includes('function setSlotDisplay(display)'),
+  'slot display state + setter (v36: default letter only, no icons)');
+assert(fizz.includes('data-display="letter" aria-pressed="true"') &&
+       fizz.includes('data-display="both" aria-pressed="false"'),
+  'v36: Letter is the pressed default in the slot display toggle');
 assert(fizz.includes('const showIcon = easyMode && slotDisplay !== "letter"') &&
        fizz.includes('const showLetter = !easyMode || slotDisplay !== "icon"'),
   'updateSlots honors icon / letter / both, Hard stays letter only');
@@ -86,5 +99,46 @@ assert(fizz.includes('data-req-kind="flavor"') && fizz.includes('data-req-kind="
   'request form kinds flavor/recipe kept');
 assert(!fizz.includes('"soda-flavor"') && !fizz.includes('"soda-recipe"'),
   'no staged request-kind contract reintroduced');
+
+// v35 flavor port.
+for (const id of ['licorice', 'pumpkin', 'gingerale', 'maple']) {
+  assert(fizz.includes(`{ id: "${id}",`), 'flavor defined: ' + id);
+  assert(fizz.includes(`${id}: "`), 'icon defined: ' + id);
+}
+assert(fizz.includes('const SHELF_KEYS = "slgmczeauyvkobdrnpwixjft"'),
+  'hotkeys extended in ingredient order (X licorice, J pumpkin, F ginger ale, T maple)');
+{
+  const m = fizz.match(/const SHELF_ORDER = \[([\s\S]*?)\];/);
+  assert(m, 'SHELF_ORDER found');
+  const ids = [...m[1].matchAll(/"([a-z]+)"/g)].map(x => x[1]);
+  assert.equal(ids.length, 24, 'shelf order lists all 24 ingredients');
+  assert.deepEqual(ids.slice(0, 5), ['licorice', 'rootbeer', 'cola', 'coconut', 'maple'],
+    'dark/neutral end first');
+  assert.equal(ids[ids.length - 1], 'grape', 'grape last on the end');
+}
+for (const name of ['Licorice Pumpkin Surprise', 'Pumpkin Patch Surprise',
+                    'Licorice Midnight Twist', 'Ginger Maple Meltdown']) {
+  assert(fizz.includes(name), 'new recipe present: ' + name);
+}
+assert(fizz.includes('RECIPE("Berry Glacier Pop", ["ice", "strawberry", "blueraspberry", "cherry", "lemon", "cream", "grape"])'),
+  'grape moved to the end of Berry Glacier Pop');
+assert(fizz.includes('RECIPE("Eclipse Prime", ["ice", "grape", "cream", "mint", "vanilla", "cherry", "coconut", "lime", "strawberry", "orange", "rootbeer"]'),
+  'root beer moved to the end of Eclipse Prime');
+assert(fizz.includes('rows = Math.ceil(base.length / cols)'), 'sort fills use dynamic rows for 24');
+
+// v36 port: hero buttons, icon badges, pipework, livelier Core.
+assert(fizz.includes('class="cta-pair"') && fizz.includes('id="gameBtn"') &&
+       fizz.includes('id="storyPlayBtn"'), 'v36: paired Game / Story hero buttons');
+assert(fizz.includes('$("#gameBtn").addEventListener') && fizz.includes('$("#storyPlayBtn").addEventListener'),
+  'v36: Game and Story text buttons are wired');
+assert(fizz.includes('$("#startBtn").textContent = "Story"'), 'v36: story button label is just Story');
+assert(fizz.includes('border:1.5px solid #4fc3f7'), 'v36: icons sit on dark badges with a thin blue outline');
+assert(fizz.includes('.ingredient .ing-icon{font-size:1.35rem'), 'v36: ingredient icons larger');
+assert(fizz.includes('const pipeCurve = new THREE.CatmullRomCurve3') && fizz.includes('const feedPipe'),
+  'v36: pipework feeds each vial');
+assert(fizz.includes('tank.valve') && fizz.includes('tank.glowMat'), 'v36: valve wheels and fizz lines animate');
+assert(fizz.includes('const coreHalo') && fizz.includes('const coreOrbit') && fizz.includes('const coreLight'),
+  'v36: the Core has a halo, orbiting fizz orbs and its own light');
+assert(fizz.includes('coreRings: [coreRing3, coreRing4]'), 'v36: extra tilted energy rings on the Core');
 
 console.log('game sort/display/coin-stream tests OK');
