@@ -1459,6 +1459,23 @@
   .hotkey-foot .spacer{flex:1}
   .hotkey-note{color:var(--muted); font-weight:700; font-size:.82rem; margin:10px 0 0}
 
+  /* ===== Stage layout, matched to the reference shot =====
+     The rivals flank the stage: tall portrait cards pinned to the
+     left and right edges, spanning the stage's middle band between
+     the top race bars and the floor, with the bottle row and the
+     Core holding the middle between them. This supersedes the v42
+     rule that dropped the portraits to the stage floor
+     (bottom:14px), which shrank them into the bottom corners.
+     Height comes from the top/bottom anchors, so the fixed
+     aspect-ratio goes off and the art crops with object-fit. */
+  .face-cut{
+    top:20%; bottom:15%; height:auto; aspect-ratio:auto;
+    width:clamp(118px,20%,178px);
+  }
+  @media(max-width:560px){
+    .face-cut{top:19%; bottom:13%; width:clamp(84px,23%,104px)}
+  }
+
 </style>
 <style>.embedded header.nav{display:none}</style>
 <script>
@@ -3203,7 +3220,7 @@ function initStage(mount) {
   // feed pipes angle into its sides. World-space — it does not spin
   // with the planet — but stageLoop bobs it with the core.
   const coreRig = new THREE.Group();
-  coreRig.position.set(0, 4.55, -6.9); coreRig.scale.setScalar(1.24);
+  coreRig.position.set(0, 2.7, -6.9); coreRig.scale.setScalar(0.82);
   scene.add(coreRig);
   const rodMat = new THREE.MeshStandardMaterial({ color: 0x3a3644, roughness: 0.48, metalness: 0.78, envMapIntensity: 0.8 });
   const rodDark = new THREE.MeshStandardMaterial({ color: 0x23202b, roughness: 0.55, metalness: 0.7, envMapIntensity: 0.6 });
@@ -3320,7 +3337,10 @@ function initStage(mount) {
   planet.add(coreOrbit);
   const coreLight = new THREE.PointLight(0x8b5cf6, 55, 34, 1.5);
   coreLight.position.set(0, 0, 3.2); planet.add(coreLight);
-  planet.position.set(0, 4.55, -6.9); planet.scale.setScalar(1.24); scene.add(planet);
+  // centred behind the bottle row (Jared's reference shot): low
+  // enough that the heart glows through the bottle necks, small
+  // enough that it backs the row instead of looming over the stage
+  planet.position.set(0, 2.7, -6.9); planet.scale.setScalar(0.82); scene.add(planet);
 
   // starfield, mixed white / gold / teal
   const starGeo = new THREE.BufferGeometry();
@@ -3487,8 +3507,10 @@ function buildStageTanks(count) {
   // recipe in front, second half raised behind it
   const rows = count > 6 ? 2 : 1;
   const perRow = Math.ceil(count / rows);
-  const spacing = Math.min(2.45, 11.8 / perRow);
-  const scale = Math.min(1, spacing / 2.45);
+  // the row stays a tight, centred cluster in the middle of the
+  // stage, clear of the portraits flanking the sides
+  const spacing = Math.min(2.3, 11.2 / perRow);
+  const scale = Math.min(1, spacing / 2.3);
   for (let i = 0; i < count; i++) {
     const row = Math.floor(i / perRow);
     const col = i % perRow;
@@ -3842,7 +3864,7 @@ function stageLoop(now) {
   if (!STAGE.ready) return;
   const pressure = l1 ? l1.pressure : 20;
   STAGE.planet.rotation.y += dt * 0.07;
-  STAGE.planet.position.y = 4.55 + Math.sin(t * 0.5) * 0.16;
+  STAGE.planet.position.y = 2.7 + Math.sin(t * 0.5) * 0.16;
   if (STAGE.coreRig) STAGE.coreRig.position.y = STAGE.planet.position.y;
   // the fusion Core: the white-violet heart throbs, coronas breathe,
   // the plasma disc swirls, rings counter-rotate, sparks stream
