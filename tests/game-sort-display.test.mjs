@@ -31,6 +31,17 @@
 //   a riser + overhead run + gooseneck drop into a cross main that
 //   links the row, the fizz line strapped alongside, and a thick
 //   angled radial inlet. The old curved brass feed tube is gone.
+// - v40 port: the glass reads clearly (mid-grey alpha base, bright
+//   silhouette edges, stronger streaks/ticks, near-opaque edge
+//   material); heavy side pipeworks run off both stage edges behind
+//   the character portraits (asymmetric towers, mains, drain, big
+//   side valves); the vials are slightly unique (per-vial tint /
+//   height / girth / fill / label / glow tables); the portraits stop
+//   wobbling repetitively (long-cycle faceIdle drift, mostly still);
+//   speech comes much less often (banter at 26s then 36-54s, quips
+//   12% and at most one per 14s); and the liquids look fizzy (own
+//   scrolling bubble texture per vial, streaming bubbles, sparkle
+//   motes, a breathing foam head).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -176,13 +187,54 @@ assert(fizz.includes('// riser') && fizz.includes('// overhead run') && fizz.inc
   'v39: riser, overhead run, gooseneck drop and cross main per vial');
 assert(fizz.includes('const glow1 = pipeSeg') && fizz.includes('const glow2 = pipeElbow') && fizz.includes('const glow3 = pipeSeg'),
   'v39: fizz line strapped alongside the riser and overhead run');
-assert(fizz.includes('const inA = V3(-1.42, 3.12, 0), inB = V3(-0.78, 2.5, 0)'),
-  'v39: thick angled radial inlet plugs into the upper glass');
+assert(fizz.includes('const inA = V3(1.42 * inletSide, topY - 0.08, 0), inB = V3(topR * 0.88 * inletSide, topY - 0.7, 0)'),
+  'v39+v40: thick angled radial inlet plugs into the upper glass, side varies per vial');
 assert(!fizz.includes('pipeCurve') && !fizz.includes('CatmullRomCurve3'),
   'v39: the old curved brass feed tube is gone');
 assert(fizz.includes('tank.valve') && fizz.includes('tank.glowMat'), 'v36: valve wheels and fizz lines animate');
 assert(fizz.includes('const coreHalo') && fizz.includes('const coreOrbit') && fizz.includes('const coreLight'),
   'v36: the Core has a halo, orbiting fizz orbs and its own light');
 assert(fizz.includes('coreRings: [coreRing3, coreRing4]'), 'v36: extra tilted energy rings on the Core');
+
+// v40 port: clearer glass.
+assert(fizz.includes('g.fillStyle = "rgb(88,88,88)"') && !fizz.includes('rgb(18,18,18)'),
+  'v40: glass alpha base is a readable mid-grey, not near-black');
+assert(fizz.includes('bright silhouette edges'), 'v40: glass keeps a crisp bright outline');
+assert(fizz.includes('opacity: 0.92, clearcoat: 1, envMapIntensity: 1.9'),
+  'v40: glass edge material is near-opaque and reflective');
+
+// v40 port: side pipeworks behind the characters.
+assert(fizz.includes('const buildSide = (dir, towerX, towerTop, mainY, lowY, towerR)') &&
+       fizz.includes('buildSide(-1, 7.6, 8.6, 5.9, 1.15, 0.3)') &&
+       fizz.includes('buildSide(1, 8.1, 9.4, 6.4, 0.75, 0.34)'),
+  'v40: side plant built on both edges, right tower taller (not a mirror)');
+assert(fizz.includes('// low main behind the portraits') && fizz.includes('// diagonal drain off the corner'),
+  'v40: low main passes behind the portraits, drain drops off each corner');
+assert(fizz.includes('sideValves') && fizz.includes('scene.add(sidePipes)'),
+  'v40: side pipes and their big valve wheels join the stage');
+
+// v40 port: slightly unique vials.
+assert(fizz.includes('const VIAL_TINTS = [') && fizz.includes('const VIAL_H = [') &&
+       fizz.includes('const VIAL_R = [') && fizz.includes('const VIAL_FILL = [') &&
+       fizz.includes('const VIAL_LABEL = [') && fizz.includes('const VIAL_GLOW = ['),
+  'v40: per-vial tint/height/girth/fill/label/glow tables');
+assert(fizz.includes('const hF = VIAL_H[i % VIAL_H.length], rF = VIAL_R[i % VIAL_R.length]'),
+  'v40: each vial takes its own dimensions from the tables');
+
+// v40 port: calmer portraits, speech less often.
+assert(fizz.includes('@keyframes faceIdle{') && fizz.includes('animation:faceIdle 11s ease-in-out infinite') &&
+       !fizz.includes('faceBob'), 'v40: repetitive portrait bob replaced by a long still idle drift');
+assert(fizz.includes('banterAt: Date.now() + 26000') && fizz.includes('now + 36000 + Math.random() * 18000'),
+  'v40: ambient banter starts at 26s and repeats on a 36-54s cycle');
+assert(fizz.includes('Math.random() < 0.12') && fizz.includes('lastQuipAt'),
+  'v40: correct-tap quips are rarer and rate-limited');
+
+// v40 port: fizzy liquids.
+assert(fizz.includes('const foamDisc = new THREE.Mesh(new THREE.CircleGeometry(0.74 * rF, 40), foamMat)') &&
+       fizz.includes('const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.69 * rF, 0.055, 10, 48), foamMat)'),
+  'v40: a frothy foam head (disc + meniscus ring) rides each liquid');
+assert(fizz.includes('advect(tank.bubbles, 0.34)') && fizz.includes('advect(tank.sparkles, 0.12)'),
+  'v40: bubbles stream up and sparkle motes shimmer through the liquid');
+assert(fizz.includes('tank.liquidTex.offset.y'), 'v40: each vial scrolls its own fizz texture');
 
 console.log('game sort/display/coin-stream tests OK');
