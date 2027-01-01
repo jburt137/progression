@@ -14,10 +14,14 @@
 //   and the four new surprise recipes.
 // - v36 port: recipe slots default to letter only (no icons unless
 //   the player picks Icon or Both), ingredient/slot/hotkey icons are
-//   larger on dark badges with a thin blue outline, the home hero has
-//   paired Game and Story buttons (each with its own play button),
-//   and the 3D stage gains pipework into the vials plus a livelier
-//   Core (halo, energy rings, orbiting fizz orbs, pressure light).
+//   larger on dark badges with a thin blue outline, and the 3D stage
+//   gains pipework into the vials plus a livelier Core (halo, energy
+//   rings, orbiting fizz orbs, pressure light).
+// - v37 port: the hero play bubble and word merge into ONE combined
+//   button each - Game keeps the play triangle inside the button,
+//   Story gets a book/read icon instead of a play triangle - and the
+//   combined buttons are flatter (less blown out: 2px border, small
+//   drop shadow, no separate gloss bubble).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -126,12 +130,22 @@ assert(fizz.includes('RECIPE("Eclipse Prime", ["ice", "grape", "cream", "mint", 
   'root beer moved to the end of Eclipse Prime');
 assert(fizz.includes('rows = Math.ceil(base.length / cols)'), 'sort fills use dynamic rows for 24');
 
-// v36 port: hero buttons, icon badges, pipework, livelier Core.
-assert(fizz.includes('class="cta-pair"') && fizz.includes('id="gameBtn"') &&
-       fizz.includes('id="storyPlayBtn"'), 'v36: paired Game / Story hero buttons');
-assert(fizz.includes('$("#gameBtn").addEventListener') && fizz.includes('$("#storyPlayBtn").addEventListener'),
-  'v36: Game and Story text buttons are wired');
-assert(fizz.includes('$("#startBtn").textContent = "Story"'), 'v36: story button label is just Story');
+// v37 port: hero buttons combined, flatter, Story reads.
+assert(fizz.includes('class="btn teal cta-combo" id="playBtn"') &&
+       fizz.includes('<span>Game</span>'), 'v37: one combined Game button with the play icon inside');
+assert(fizz.includes('class="btn cta-combo" id="startBtn" title="Read the story"') &&
+       fizz.includes('<span class="cta-label">Story</span>'), 'v37: one combined Story button');
+assert(fizz.includes('M22 4h-6a4 4 0 0 0-4 4v13'), 'v37: Story button carries a book/read icon, not a play triangle');
+assert(fizz.includes('.btn.cta-combo{display:inline-flex') &&
+       fizz.includes('box-shadow:0 2px 0 var(--edge)'), 'v37: combined buttons are flatter, less blown out');
+assert(!fizz.includes('cta-pair') && !fizz.includes('id="gameBtn"') && !fizz.includes('id="storyPlayBtn"'),
+  'v37: separate play bubbles and word buttons are gone');
+assert(fizz.includes('$("#startBtn .cta-label").textContent = "Story"') &&
+       fizz.includes('"Read the story"'), 'v37: story label stays just Story, titled Read the story');
+assert(fizz.includes('$("#playBtn").addEventListener') && fizz.includes('$("#startBtn").addEventListener'),
+  'v37: combined buttons are the wired ones');
+
+// v36 port: icon badges, pipework, livelier Core.
 assert(fizz.includes('border:1.5px solid #4fc3f7'), 'v36: icons sit on dark badges with a thin blue outline');
 assert(fizz.includes('.ingredient .ing-icon{font-size:1.35rem'), 'v36: ingredient icons larger');
 assert(fizz.includes('const pipeCurve = new THREE.CatmullRomCurve3') && fizz.includes('const feedPipe'),
