@@ -812,9 +812,9 @@
      liquid fills and inside the dark icon badges; the halo gives
      every glyph a light edge on any field. .slot-icon carries it
      directly (the span holds nothing but the glyph); on the
-     badge surfaces (shelf .ing-icon, the stage-now badge, the
+     other surfaces (shelf .ing-icon, the stage-now badge, the
      hotkey panel) the glyph is wrapped in .flav-glyph so the
-     halo hugs the glyph, not the badge box. */
+     halo hugs the glyph itself. */
   .slot-icon, .flav-glyph{filter:
     drop-shadow(.6px 0 0 rgba(198,206,214,.55)) drop-shadow(-.6px 0 0 rgba(198,206,214,.55))
     drop-shadow(0 .6px 0 rgba(198,206,214,.55)) drop-shadow(0 -.6px 0 rgba(198,206,214,.55))
@@ -990,13 +990,19 @@
   /* every ingredient gets its own small icon, so similar colors
      (cola / coconut / peach / root beer) are told apart at a glance;
      the same icon appears in the recipe in Easy mode */
+  /* no blue badge circle on the shelf anymore (Jared: "no blue
+     circles around the flavors now we have the outlines"): the
+     blue border, the dark badge disc and its shadow are gone, so
+     the flavor icon - carrying its light-gray readability halo -
+     sits directly on the flavor button, like the recipe slots.
+     The box size stays so the layout and the completion ring's
+     geometry do not move; the segmented pour ring (below) is a
+     separate element and stays. */
   .ingredient .ing-icon{font-size:1.35rem; line-height:1; flex:none; position:relative;
-    width:30px; height:30px; display:grid; place-items:center; border-radius:50%;
-    border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
-    box-shadow:0 0 0 1px rgba(79,195,247,.35), inset 0 1px 0 rgba(255,255,255,.28), 0 1px 3px rgba(0,0,0,.4)}
+    width:30px; height:30px; display:grid; place-items:center}
   /* the recipe slots' completion ring rides on the shelf too: the
      same segmented tap ring (mid gray waiting, warm green poured,
-     built by tapRing() into --ring) sits OUTSIDE the icon badge of
+     built by tapRing() into --ring) sits OUTSIDE the icon of
      every flavor in the current recipe, showing that flavor's pour
      progress on its current slot (see shelfRingFor). The ring is
      decoration only: pointer-events:none, so the whole button,
