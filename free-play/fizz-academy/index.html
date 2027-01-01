@@ -612,6 +612,44 @@
   }
   .sort-btn:active{transform:translateY(2px);
     box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -2px 0 rgba(0,0,0,.35), 0 1px 0 var(--edge)}
+  /* sort flavors: popover menu under the recipe header. Order
+     (color / reverse color / A-Z / Z-A) x fill (row / column /
+     diagonal); the sort hotkey cycles the same presets. */
+  .recipe-card{position:relative}
+  .sort-btn[aria-expanded="true"]{color:#fff;
+    background:linear-gradient(180deg,#ff9fd0 0%,#ff4fa8 52%,#e0218a 100%)}
+  .sort-menu{
+    position:absolute; top:52px; right:10px; z-index:30; width:min(330px,calc(100% - 20px));
+    background:var(--card2); border:3px solid var(--edge); border-radius:16px;
+    padding:12px 14px; box-shadow:var(--shadow);
+    animation:panelIn .25s cubic-bezier(.16,1.5,.36,1) both;
+  }
+  .sort-menu-head{font-family:"Baloo 2"; font-weight:800; font-size:1rem; margin-bottom:8px}
+  .sort-group-label{font-weight:800; font-size:.72rem; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--muted); margin:8px 0 5px}
+  .sort-opts{display:flex; flex-wrap:wrap; gap:6px}
+  .sort-opt{
+    border:2.5px solid var(--edge); border-radius:999px; background:var(--inset);
+    color:var(--muted); font-family:"Baloo 2"; font-weight:800; font-size:.86rem;
+    padding:6px 13px; min-height:34px; box-shadow:0 3px 0 var(--edge);
+  }
+  .sort-opt:active{transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
+  .sort-opt.active{color:#fff; text-shadow:0 1px 0 rgba(120,0,60,.55);
+    background:linear-gradient(180deg,#ff9fd0 0%,#ff4fa8 52%,#e0218a 100%)}
+  .sort-note{margin:10px 0 0; color:var(--muted); font-weight:700; font-size:.84rem; line-height:1.4}
+  .sort-reset{margin-top:10px; border:2px solid var(--line); background:transparent;
+    color:var(--teal-d); border-radius:999px; padding:5px 13px; font-weight:800; font-size:.84rem}
+  /* Easy-mode recipe slots: icon only, letter only, or both */
+  .seq-slots.icon-only .slot-icon{font-size:1.3rem}
+  .seq-slots.many.icon-only .slot-icon{font-size:1.12rem}
+  .seq-slots.xmany.icon-only .slot-icon{font-size:.98rem}
+  .seq-slots.letter-only .slot-sub{font-size:.92rem}
+  .seq-slots.many.letter-only .slot-sub{font-size:.82rem}
+  .seq-slots.xmany.letter-only .slot-sub{font-size:.72rem}
+  /* bottom row also carries the Recipe icon/letter/both toggle */
+  .mode-bottom{align-items:center; gap:8px 14px; flex-wrap:wrap}
+  .mode-bottom .mode-label{font-family:"Baloo 2"; font-weight:800; font-size:.8rem;
+    letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
   .recipe-card .recipe-name{font-family:"Baloo 2"; font-weight:800; font-size:clamp(1.15rem,4vw,1.5rem); line-height:1.1}
   .recipe-card .recipe-sub{font-size:.82rem; font-weight:800; color:var(--muted)}
   .recipe-card .recipe-sub .special-tag{color:var(--magenta)}
@@ -2218,7 +2256,10 @@ function headerIsHidden() {
 }
 /* Coins burst from the stage and fly into the top-bar counter (or, when
    embedded with the header hidden, up to the top edge under the host
-   bar), with a +N pop; the counter counts up as they land. */
+   bar), with a +N pop. A big win pays out coin by coin for a few
+   seconds: the bigger the award, the more coins in the stream and
+   the longer it runs, and the bank counts up in steps as each coin
+   lands, with a little chime per coin. */
 function awardCoins(amount) {
   if (!l1 || amount <= 0) return;
   const embedded = headerIsHidden();
@@ -2237,8 +2278,9 @@ function awardCoins(amount) {
   plus.textContent = "+" + amount + " Progress Coins";
   plus.style.left = (cRect ? cRect.left + cRect.width / 2 : tx) + "px";
   plus.style.top = (cRect ? cRect.bottom + 8 : 34) + "px";
+  if (amount >= 50) plus.style.animationDuration = "3.2s";
   document.body.appendChild(plus);
-  setTimeout(() => plus.remove(), 1450);
+  setTimeout(() => plus.remove(), amount >= 50 ? 3400 : 1800);
   const finish = () => {
     setCoinDisplay(to);
     if (!counter || !counter.isConnected) return;
@@ -2251,7 +2293,11 @@ function awardCoins(amount) {
   const sRect = stage ? stage.getBoundingClientRect() : null;
   const ox = sRect ? sRect.left + sRect.width / 2 : tx;
   const oy = sRect ? sRect.top + sRect.height * 0.42 : window.innerHeight / 2;
-  const count = Math.min(12, Math.max(7, Math.round(amount / 5)));
+  /* one flying coin per ~2 coins won, capped so the stream stays a
+     celebration (about 3 seconds at the top end), not a chore */
+  const count = Math.min(36, Math.max(10, Math.round(amount / 2)));
+  const stagger = amount >= 50 ? 95 : 70; // ms between coins leaving
+  const flight = 900;                     // ms each coin is airborne
   for (let i = 0; i < count; i++) {
     const coin = document.createElement("span");
     coin.className = "coin-fly";
@@ -2266,21 +2312,22 @@ function awardCoins(amount) {
       { transform: "translate(0,0) scale(.4) rotate(0deg)", opacity: 0 },
       { transform: `translate(${burstX}px,${burstY}px) scale(1.15) rotate(${(Math.random() - 0.5) * 260}deg)`, opacity: 1, offset: 0.38 },
       { transform: `translate(${tx - ox}px,${ty - oy}px) scale(.5) rotate(360deg)`, opacity: 0.95 },
-    ], { duration: 780, delay: i * 55, easing: "cubic-bezier(.22,.9,.32,1)", fill: "forwards" });
+    ], { duration: flight, delay: i * stagger, easing: "cubic-bezier(.22,.9,.32,1)", fill: "forwards" });
     anim.onfinish = () => coin.remove();
-    setTimeout(() => coin.remove(), 2200);
+    setTimeout(() => coin.remove(), i * stagger + flight + 600);
+    /* this coin lands in the bank: count it in, pulse the counter,
+       chime a step higher than the last */
+    const landed = i;
+    setTimeout(() => {
+      setCoinDisplay(from + Math.round(amount * (landed + 1) / count));
+      if (counter && counter.isConnected && counter.animate)
+        counter.animate(
+          [{ transform: "scale(1)" }, { transform: "scale(1.14) rotate(-1.5deg)" }, { transform: "scale(1)" }],
+          { duration: 180, easing: "ease-out" });
+      beep(880 + landed * 28, 0.09, "triangle", null, 0);
+      if (landed === count - 1) finish();
+    }, i * stagger + flight);
   }
-  [988, 1175, 1319, 1568].forEach((f, i) => beep(f, 0.1, "triangle", null, 0.45 + i * 0.13));
-  /* count up as the coins land */
-  const startAt = performance.now() + 480, dur = 680;
-  const tick = now => {
-    const p = Math.min(1, Math.max(0, (now - startAt) / dur));
-    const eased = 1 - Math.pow(1 - p, 3);
-    setCoinDisplay(Math.round(from + (to - from) * eased));
-    if (p < 1) requestAnimationFrame(tick);
-    else finish();
-  };
-  requestAnimationFrame(tick);
 }
 /* Free Play in Progression: report each ROUND win so FP coins are
    counted per round (40 / 50 / 60 base + 5 per star, repeats today half, daily cap,
@@ -3302,6 +3349,7 @@ const HOTKEY_ACTIONS = ALL_INGREDIENTS.map((f, i) => ({
   [
     { id: "hint",  label: "Hint (Finnegan)", color: "#1fd8d2", def: "h", group: "Actions" },
     { id: "taunt", label: "Taunt Cosmos",    color: "#c9a7ff", def: "t", group: "Actions" },
+    { id: "sort",  label: "Sort flavors (cycle)", color: "#ffc53d", def: "q", group: "Actions" },
   ]);
 const hotkeyDefaults = () => {
   const m = {};
@@ -3315,6 +3363,10 @@ let hotkeyMap = hotkeyDefaults();
    only the short label; hotkeys still work and their tags stay on
    the ingredient, boost and face names. Kept for this visit. */
 let difficultyMode = "easy";
+/* Easy-mode recipe slots can show the ingredient icon only, its
+   letter only (hotkey on desktop, short label on touch), or both.
+   Hard mode always shows the letter (short label) only. */
+let slotDisplay = "both";
 const hasKeyboardPointer = () => !!(window.matchMedia &&
   window.matchMedia("(hover: hover) and (pointer: fine)").matches);
 function syncModeButtons() {
@@ -3327,14 +3379,37 @@ function syncModeButtons() {
 function setDifficultyMode(mode) {
   if (mode !== "easy" && mode !== "hard") return;
   difficultyMode = mode;
+  if (mode === "hard") slotDisplay = "letter"; // Hard: no icons in the recipe
   syncModeButtons();
+  syncSlotDisplayButtons();
+  sfx.pick();
+  if (l1 && l1.recipe && !$("#view-game").classList.contains("hidden")) updateSlots();
+}
+function syncSlotDisplayButtons() {
+  $$(".slot-display-btn").forEach(btn => {
+    const on = btn.dataset.display === slotDisplay;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function setSlotDisplay(display) {
+  if (!["icon", "letter", "both"].includes(display)) return;
+  slotDisplay = display;
+  if (display !== "letter" && difficultyMode !== "easy") {
+    difficultyMode = "easy"; // icons in the recipe are an Easy-mode aid
+    syncModeButtons();
+  }
+  syncSlotDisplayButtons();
   sfx.pick();
   if (l1 && l1.recipe && !$("#view-game").classList.contains("hidden")) updateSlots();
 }
 function bindModeButtons(root) {
   $$(".mode-btn", root).forEach(btn =>
     btn.addEventListener("click", () => setDifficultyMode(btn.dataset.mode)));
+  $$(".slot-display-btn", root).forEach(btn =>
+    btn.addEventListener("click", () => setSlotDisplay(btn.dataset.display)));
   syncModeButtons();
+  syncSlotDisplayButtons();
 }
 let hotkeysOpen = false, hotkeyListening = null;
 let hotkeyReturnFocus = null, hotkeysOpenedAt = 0;
@@ -3413,6 +3488,7 @@ function applyHotkeyUi() {
       cosmos.setAttribute("aria-label", "Tap Cosmos to taunt him" +
         (hotkeyMap.taunt ? ", key " + hotkeyLabel(hotkeyMap.taunt) : ""));
     }
+    if (typeof updateSortUi === "function") updateSortUi();
     const hintTag = $("#hintKeyTag"), tauntTag = $("#tauntKeyTag");
     if (hintTag) hintTag.textContent = hotkeyMap.hint ? "(" + hotkeyLabel(hotkeyMap.hint) + ")" : "";
     if (tauntTag) tauntTag.textContent = hotkeyMap.taunt ? "(" + hotkeyLabel(hotkeyMap.taunt) + ")" : "";
@@ -3884,9 +3960,27 @@ function initLevel1(gameLevel, carry) {
           <div class="recipe-name" id="recipeName">Brew!</div>
           <div class="recipe-sub" id="recipeSub"></div>
         </div>
-        <button type="button" class="sort-btn" id="shelfSortBtn" aria-label="Cycle flavor sort" title="Cycle flavor sort (Q)">⇅ Color → (Q)</button>
+        <button type="button" class="sort-btn" id="shelfSortBtn" aria-haspopup="true" aria-expanded="false" aria-label="Sort flavors">⇅ <span id="sortLabel">Color →</span><span class="hotkey-tag" id="sortKeyTag" aria-hidden="true">(Q)</span></button>
         <button type="button" class="restart-btn" id="hotkeysBtnGame" aria-haspopup="dialog" aria-label="Hotkey settings, pauses the game" title="Hotkeys (pauses the game)">⌨</button>
         <button type="button" class="restart-btn" id="restartRoundBtn" aria-label="Restart round" title="Restart round">↻</button>
+      </div>
+      <div class="sort-menu hidden" id="sortMenu" role="dialog" aria-label="Sort flavors">
+        <div class="sort-menu-head">⇅ Sort flavors</div>
+        <div class="sort-group-label">Order</div>
+        <div class="sort-opts" role="group" aria-label="Sort order">
+          <button type="button" class="sort-opt" data-sort-order="color" aria-pressed="false">🌈 Color</button>
+          <button type="button" class="sort-opt" data-sort-order="revcolor" aria-pressed="false">↩ Reverse color</button>
+          <button type="button" class="sort-opt" data-sort-order="az" aria-pressed="false">A–Z</button>
+          <button type="button" class="sort-opt" data-sort-order="za" aria-pressed="false">Z–A</button>
+        </div>
+        <div class="sort-group-label">Fill</div>
+        <div class="sort-opts" role="group" aria-label="Sort fill direction">
+          <button type="button" class="sort-opt" data-sort-fill="row" aria-pressed="false">→ Row</button>
+          <button type="button" class="sort-opt" data-sort-fill="column" aria-pressed="false">↓ Column</button>
+          <button type="button" class="sort-opt" data-sort-fill="diagonal" aria-pressed="false">↘ Diagonal</button>
+        </div>
+        <p class="sort-note" id="sortNote"></p>
+        <button type="button" class="sort-reset hidden" id="sortResetBtn">Reset to level default</button>
       </div>
       <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
     </div>
@@ -3900,13 +3994,19 @@ function initLevel1(gameLevel, carry) {
       <ul class="special-list" id="specialList" aria-label="Special recipes unlocked"></ul>
     </div>
     <p class="battle-help"><b>${cfg.title}</b> · First to <b>${cfg.target} brews</b>.<br>
-      Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew." : ""}<br>
+      Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew unless you sort it." : ""}<br>
       Boosts below the flavors cost <b>Progress Coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}. Sort the shelf with <b>⇅</b> above: color, reverse color, A–Z or Z–A, by row, column or diagonal.<span class="keyboard-help"><br>
-      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Q</b> cycles the flavor sort. <b>Easy</b> mode shows icons and keys in the recipe; <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> above to remap.</span></p>
+      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Q</b> cycles the flavor sort. <b>Easy</b> mode shows icons and keys in the recipe (icon, letter or both, below); <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> above to remap.</span></p>
     <div class="mode-bottom">
       <span class="mode-toggle" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
         <button type="button" class="mode-btn" data-mode="easy" aria-pressed="true" title="Easy: icons and hotkeys shown in the recipe">Easy</button>
         <button type="button" class="mode-btn" data-mode="hard" aria-pressed="false" title="Hard: no icons or hotkeys in the recipe">Hard</button>
+      </span>
+      <span class="mode-label" aria-hidden="true">Recipe</span>
+      <span class="mode-toggle" role="group" aria-label="Easy mode recipe slots: show icon only, letter only, or both">
+        <button type="button" class="mode-btn slot-display-btn" data-display="icon" aria-pressed="false" title="Easy mode: recipe slots show the ingredient icon only">Icon</button>
+        <button type="button" class="mode-btn slot-display-btn" data-display="letter" aria-pressed="false" title="Easy mode: recipe slots show the letter only">Letter</button>
+        <button type="button" class="mode-btn slot-display-btn" data-display="both" aria-pressed="true" title="Easy mode: recipe slots show icon and letter">Both</button>
       </span>
     </div>`;
   initStage($("#stageCanvas"));
@@ -3917,7 +4017,7 @@ function initLevel1(gameLevel, carry) {
   [finnFace, cosmosFace].forEach(el => el.addEventListener("keydown", e => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
   }));
-  $("#shelfSortBtn").addEventListener("click", cycleShelfSort);
+  bindSortUi();
   $("#hotkeysBtnGame").addEventListener("click", e => openHotkeys(e.currentTarget));
   updateShelfSortBtn();
   bindModeButtons($("#levelMount"));
@@ -3934,62 +4034,181 @@ function initLevel1(gameLevel, carry) {
   startGameLevel(gameLevel);
 }
 const SHELF_SORT_KEY = "fizz-academy-shelf-sort-v1";
-const SHELF_SORTS = [
-  { id: "color-row",  label: "Color →" },
-  { id: "rev-row",    label: "Reverse color →" },
-  { id: "az-row",     label: "A–Z →" },
-  { id: "za-row",     label: "Z–A →" },
-  { id: "color-col",  label: "Color ↓" },
-  { id: "color-diag", label: "Color ↘" }
+/* ----- flavor shelf sorting -----
+   Order: color (rainbow families, A-Z inside each), reverse color,
+   alphabetical A-Z, or Z-A. Fill: across rows, down columns, or
+   along diagonals, so similar colors form row, column or diagonal
+   bands in the 4x5 grid: 4 orders x 3 fills = 12 combos. Picking a
+   sort (menu in the recipe header, or the sort hotkey, Q by
+   default and remappable) keeps the shelf sorted that way on every
+   brew, including scramble levels; Reset returns to the level
+   default (scrambled from Level 4 up). Kept for this visit. */
+const SORT_ORDERS = [
+  { id: "color",    label: "Color" },
+  { id: "revcolor", label: "Reverse color" },
+  { id: "az",       label: "A\u2013Z" },
+  { id: "za",       label: "Z\u2013A" },
 ];
-let shelfSortIdx = 0;
+const SORT_FILLS = [
+  { id: "row",      label: "Row",      arrow: "\u2192" },
+  { id: "column",   label: "Column",   arrow: "\u2193" },
+  { id: "diagonal", label: "Diagonal", arrow: "\u2198" },
+];
+/* the hotkey walks these presets: every order by row, then by
+   column, then by diagonal */
+const SORT_CYCLE = SORT_FILLS.flatMap(fill =>
+  SORT_ORDERS.map(order => [order.id, fill.id]));
+let shelfSort = { order: "color", fill: "row", chosen: false };
+let sortMenuOpen = false, sortMenuOpenedAt = 0;
 try {
   const savedSort = localStorage.getItem(SHELF_SORT_KEY);
-  const foundIdx = SHELF_SORTS.findIndex(s => s.id === savedSort);
-  if (foundIdx >= 0) shelfSortIdx = foundIdx;
-} catch (e) {}
-
-function sortedShelfIds(sortId) {
-  const cols = 4, rows = 5;
-  const byName = SHELF_ORDER.slice().sort((a, b) => flavorById(a).name.localeCompare(flavorById(b).name));
-  let seq;
-  if (sortId === "rev-row") seq = SHELF_ORDER.slice().reverse();
-  else if (sortId === "az-row") seq = byName;
-  else if (sortId === "za-row") seq = byName.slice().reverse();
-  else if (sortId === "color-col") {
-    const grid = Array(rows * cols);
-    let k = 0;
-    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) grid[r * cols + c] = SHELF_ORDER[k++];
-    seq = grid;
-  } else if (sortId === "color-diag") {
-    const coords = [];
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) coords.push([r, c]);
-    coords.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || a[0] - b[0]);
-    const grid = Array(rows * cols);
-    coords.forEach(([r, c], i) => { grid[r * cols + c] = SHELF_ORDER[i]; });
-    seq = grid;
-  } else {
-    seq = SHELF_ORDER.slice();
+  if (savedSort) {
+    const [o, f] = savedSort.split(":");
+    if (SORT_ORDERS.some(x => x.id === o) && SORT_FILLS.some(x => x.id === f))
+      shelfSort = { order: o, fill: f, chosen: true };
   }
-  return seq;
+} catch (e) {}
+/* wall-clock timers (boost recharge, banter) shift by however long
+   the sort menu held the duel clock */
+function shiftGameTimers(delta) {
+  if (!l1 || delta <= 0) return;
+  Object.keys(l1.boostReadyAt || {}).forEach(id => {
+    if (l1.boostReadyAt[id] > Date.now() - delta) l1.boostReadyAt[id] += delta;
+  });
+  if (l1.banterAt > Date.now() - delta) l1.banterAt += delta;
 }
-function updateShelfSortBtn() {
-  const btn = $("#shelfSortBtn");
-  if (!btn) return;
-  const cur = SHELF_SORTS[shelfSortIdx] || SHELF_SORTS[0];
-  btn.textContent = `⇅ ${cur.label} (Q)`;
-  btn.setAttribute("aria-label", `Flavor sort: ${cur.label}. Press Q or tap to cycle.`);
+function sortBaseIds(order) {
+  if (order === "az" || order === "za") {
+    const ids = SHELF_ORDER.slice()
+      .sort((a, b) => flavorById(a).name.localeCompare(flavorById(b).name));
+    return order === "za" ? ids.reverse() : ids;
+  }
+  return order === "revcolor" ? SHELF_ORDER.slice().reverse() : SHELF_ORDER.slice();
+}
+function sortedShelfIds(order, fill) {
+  const base = sortBaseIds(order), cols = 4, rows = 5;
+  const out = new Array(cols * rows);
+  let positions;
+  if (fill === "column") {
+    positions = [];
+    for (let c = 0; c < cols; c++)
+      for (let r = 0; r < rows; r++) positions.push(r * cols + c);
+  } else if (fill === "diagonal") {
+    /* anti-diagonals (r + c constant), top of each diagonal first,
+       so the rainbow sweeps corner to corner */
+    positions = Array.from({ length: cols * rows }, (_, i) => i).sort((a, b) => {
+      const ra = Math.floor(a / cols), ca = a % cols;
+      const rb = Math.floor(b / cols), cb = b % cols;
+      return (ra + ca) - (rb + cb) || ra - rb;
+    });
+  } else {
+    positions = Array.from({ length: cols * rows }, (_, i) => i);
+  }
+  positions.forEach((pos, i) => { out[pos] = base[i]; });
+  return out;
+}
+function sortLabel() {
+  if (!shelfSort.chosen && l1 && levelCfg().shuffleShelf) return "Scrambled";
+  const order = SORT_ORDERS.find(o => o.id === shelfSort.order);
+  const fill = SORT_FILLS.find(f => f.id === shelfSort.fill);
+  return order.label + " " + fill.arrow;
+}
+function updateSortUi() {
+  const btn = $("#shelfSortBtn"), label = $("#sortLabel");
+  if (label) label.textContent = sortLabel();
+  if (btn) {
+    const key = hotkeyMap.sort;
+    btn.title = "Sort flavors: " + sortLabel() +
+      (key ? " (key " + hotkeyLabel(key) + " cycles)" : "");
+    btn.setAttribute("aria-label", "Sort flavors, currently " + sortLabel() +
+      ". Activate to choose color, reverse color, A to Z or Z to A, by row, column or diagonal" +
+      (key ? ". Key " + hotkeyLabel(key) + " cycles sorts" : ""));
+    const tag = $("#sortKeyTag");
+    if (tag) tag.textContent = key ? "(" + hotkeyLabel(key) + ")" : "";
+  }
+  const sortActive = shelfSort.chosen || !(l1 && levelCfg().shuffleShelf);
+  $$("[data-sort-order]").forEach(b => {
+    const on = sortActive && b.dataset.sortOrder === shelfSort.order;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $$("[data-sort-fill]").forEach(b => {
+    const on = sortActive && b.dataset.sortFill === shelfSort.fill;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const note = $("#sortNote"), reset = $("#sortResetBtn");
+  if (note) note.textContent = shelfSort.chosen
+    ? "Shelf stays sorted this way on every brew, even on scramble levels."
+    : (l1 && levelCfg().shuffleShelf)
+      ? "This level scrambles the shelf after each brew. Pick a sort to keep it sorted your way."
+      : "Pick how the flavor shelf is arranged.";
+  if (reset) reset.classList.toggle("hidden", !shelfSort.chosen);
+}
+/* Backwards-compatible name used by older call sites. */
+function updateShelfSortBtn() { updateSortUi(); }
+function applyShelfSort() {
+  if (l1 && l1.recipe) {
+    l1.shelf = shelfSort.chosen
+      ? sortedShelfIds(shelfSort.order, shelfSort.fill)
+      : levelCfg().shuffleShelf ? shuffled(SHELF_ORDER) : SHELF_ORDER.slice();
+    renderShelf();
+  }
+  updateSortUi();
+}
+function setShelfSort(order, fill) {
+  shelfSort = { order, fill, chosen: true };
+  try { localStorage.setItem(SHELF_SORT_KEY, order + ":" + fill); } catch (e) {}
+  applyShelfSort();
+  sfx.pick();
 }
 function cycleShelfSort() {
-  shelfSortIdx = (shelfSortIdx + 1) % SHELF_SORTS.length;
-  try { localStorage.setItem(SHELF_SORT_KEY, SHELF_SORTS[shelfSortIdx].id); } catch (e) {}
-  updateShelfSortBtn();
-  if (l1 && l1.recipe) {
-    l1.shelf = sortedShelfIds(SHELF_SORTS[shelfSortIdx].id);
-    renderShelf();
+  const at = shelfSort.chosen
+    ? SORT_CYCLE.findIndex(([o, f]) => o === shelfSort.order && f === shelfSort.fill)
+    : -1;
+  const [order, fill] = SORT_CYCLE[(at + 1) % SORT_CYCLE.length];
+  setShelfSort(order, fill);
+}
+function setSortMenu(open) {
+  const menu = $("#sortMenu"), btn = $("#shelfSortBtn");
+  if (!menu || !btn) { sortMenuOpen = false; return; }
+  if (open === sortMenuOpen) return;
+  sortMenuOpen = open;
+  menu.classList.toggle("hidden", !open);
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) {
+    sortMenuOpenedAt = Date.now();
+    updateSortUi();
     sfx.pick();
+  } else {
+    /* the duel clock froze while the menu was open */
+    shiftGameTimers(Date.now() - sortMenuOpenedAt);
+    sortMenuOpenedAt = 0;
   }
 }
+function bindSortUi() {
+  const btn = $("#shelfSortBtn");
+  if (!btn) return;
+  btn.addEventListener("click", () => setSortMenu(!sortMenuOpen));
+  $$("[data-sort-order]").forEach(b =>
+    b.addEventListener("click", () => setShelfSort(b.dataset.sortOrder, shelfSort.fill)));
+  $$("[data-sort-fill]").forEach(b =>
+    b.addEventListener("click", () => setShelfSort(shelfSort.order, b.dataset.sortFill)));
+  const reset = $("#sortResetBtn");
+  if (reset) reset.addEventListener("click", () => {
+    shelfSort.chosen = false;
+    try { localStorage.removeItem(SHELF_SORT_KEY); } catch (e) {}
+    applyShelfSort();
+    sfx.flat();
+  });
+  updateSortUi();
+}
+/* close the sort menu on any tap outside it */
+document.addEventListener("click", e => {
+  if (!sortMenuOpen) return;
+  if (e.target.closest && (e.target.closest("#sortMenu") || e.target.closest("#shelfSortBtn"))) return;
+  setSortMenu(false);
+});
 
 function shuffled(arr) {
   const a = arr.slice();
@@ -4064,9 +4283,9 @@ function nextRecipe(first) {
   // the whole shelf, all 20 ingredients in a 4x5 grid, every recipe,
   // sorted by the player's chosen shelf sort (defaults to rainbow SHELF_ORDER);
   // it only scrambles from Level 4 up
-  l1.shelf = cfg.shuffleShelf
+  l1.shelf = cfg.shuffleShelf && !shelfSort.chosen
     ? shuffled(SHELF_ORDER)
-    : sortedShelfIds(SHELF_SORTS[shelfSortIdx].id);
+    : sortedShelfIds(shelfSort.order, shelfSort.fill);
   if (!STAGE.ready || STAGE.tanks.length !== l1.recipe.seq.length)
     buildStageTanks(l1.recipe.seq.length); // one tank per ingredient, however long
   renderRecipe();
@@ -4155,6 +4374,12 @@ function updateSlots() {
      back to the short label. */
   const easyMode = difficultyMode === "easy";
   const showKeys = easyMode && hasKeyboardPointer();
+  /* Easy mode slot display: icon only, letter only, or both.
+     Hard mode always shows the short-label letter only. */
+  const showIcon = easyMode && slotDisplay !== "letter";
+  const showLetter = !easyMode || slotDisplay !== "icon";
+  slotsEl.classList.toggle("icon-only", showIcon && !showLetter);
+  slotsEl.classList.toggle("letter-only", showLetter && !showIcon);
   const hiddenSeq = rec.mystery || l1.recipeHidden;
   slotsEl.setAttribute("aria-label", hiddenSeq ? "Recipe sequence, hidden"
     : "Recipe sequence: " + rec.seq.map(id => flavorById(id).name +
@@ -4165,9 +4390,9 @@ function updateSlots() {
     const key = hotkeyMap["ing-" + id];
     const rawLetter = (showKeys && key) ? hotkeyLabel(key) : (f.short || f.name[0]);
     const sub = (showKeys && key) ? hotkeyLabelHtml(key) : rawLetter;
-    const letter = easyMode
-      ? `<span class="slot-icon" aria-hidden="true">${iconFor(id)}</span><span class="slot-sub">${sub}</span>`
-      : sub;
+    const letter =
+      (showIcon ? `<span class="slot-icon" aria-hidden="true">${iconFor(id)}</span>` : "") +
+      (showLetter ? `<span class="slot-sub">${sub}</span>` : "");
     const keyTitle = (easyMode && key) ? ", key " + hotkeyLabelHtml(key) : ""; // Hard: no hotkey on the recipe, tooltip included
     const taps = tapsFor(id);
     const slotFont = rawLetter.length > 2 ? "font-size:.6rem;" : "";
@@ -4195,7 +4420,7 @@ function updateSlots() {
   }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
 }
 function pickIngredient(id, btn) {
-  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen) return;
+  if (!l1 || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || sortMenuOpen) return;
   const expected = l1.recipe.seq[l1.stepIdx];
   if (id !== expected) { wrongPick(id, btn); return; }
   const needed = tapsFor(expected);
@@ -4552,15 +4777,13 @@ document.addEventListener("keydown", e => {
   const key = normalizeHotkey(e);
   if (!key) return;
   const action = hotkeyActionFor(key);
-  if (!action) {
-    if (key === "q") { e.preventDefault(); cycleShelfSort(); }
-    return;
-  }
+  if (!action) return;
   e.preventDefault();
   if (action.id.startsWith("ing-")) {
     const id = action.id.slice(4);
     pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`));
-  } else if (action.id === "taunt") tauntCosmos();
+  } else if (action.id === "sort") cycleShelfSort();
+  else if (action.id === "taunt") tauntCosmos();
   else if (action.id === "hint") peekHint();
   else if (action.id.startsWith("boost-")) {
     const id = action.id.slice(6);
