@@ -444,7 +444,7 @@ assert(fizz.includes('tank.group.scale.setScalar((tank.scale || 1) * (1 + 0.055 
 assert(fizz.includes('id="stageNow"') && fizz.includes('class="stage-now-icon"') &&
        fizz.includes('function updateStageNowBadge()') &&
        fizz.includes('.stage-now{position:absolute;') && fizz.includes('.stage-now.show{display:flex}') &&
-       fizz.includes('el.querySelector(".stage-now-icon").textContent = hidden ? "?" : iconFor(id)') &&
+       fizz.includes('el.querySelector(".stage-now-icon").innerHTML = "<span class=\\"flav-glyph\\">" + (hidden ? "?" : iconFor(id)) + "</span>"') &&
        fizz.includes('el.querySelector(".stage-now-name").textContent = hidden ? "Mystery mix" : flavorById(id).name'),
   'bottle focus: 2D icon badge overlays the live bottle, "?" while the flavor is hidden');
 // The badge hangs BELOW the bottle now: the projection anchors
@@ -497,6 +497,37 @@ assert(fizz.includes('.recipes-below .recipe-name{display:block;') &&
   const ingIconRule = fizz.slice(iiStart, fizz.indexOf('.ingredient .ing-icon.ringed::before', iiStart));
   assert(ingIconRule.includes('border:1.5px solid #4fc3f7') && ingIconRule.includes('background:rgba(4,32,54,.92)'),
     'scope: shelf .ing-icon keeps its own separate badge rule (Jared named the recipe bar only)');
+}
+// Readability halo (Jared: "thin off white outline on all soda
+// flavor icons will help with readability. Licorice is very dark
+// hard to read both the icon and letters"): a thin warm off-white
+// drop-shadow stack hugs each flavor GLYPH's own silhouette -
+// not a badge, not a ring, no filled background, no blue. The
+// slot icon carries it directly; on the badge surfaces (shelf
+// icon, stage-now badge, hotkey panel) the glyph is wrapped in
+// .flav-glyph so the halo hugs the glyph, not the badge box.
+// The letters get the same idea as a hairline off-white stroke:
+// the slot's .slot-sub, the shelf .ing-name (its hotkey tag
+// inherits the stroke), and the stage-now flavor name.
+{
+  const haloStart = fizz.indexOf('.slot-icon, .flav-glyph{filter:');
+  const haloRule = fizz.slice(haloStart, fizz.indexOf('}', haloStart));
+  assert(haloStart >= 0 &&
+         (haloRule.match(/drop-shadow\(/g) || []).length === 8 &&
+         haloRule.includes('rgba(255,244,214,.92)') &&
+         !haloRule.includes('#ffffff') && !haloRule.includes('#fff)') &&
+         !haloRule.includes('background') && !haloRule.includes('border'),
+    'readability halo: thin off-white drop-shadow outline on .slot-icon and .flav-glyph, no badge fill or ring');
+  assert(fizz.includes('<span class="flav-glyph">${iconFor(id)}</span></span><span class="ing-name') &&
+         fizz.includes('<span class="hotkey-icon" aria-hidden="true"><span class="flav-glyph">${a.icon}</span></span>') &&
+         fizz.includes('el.querySelector(".stage-now-icon").innerHTML = "<span class=\\"flav-glyph\\">" + (hidden ? "?" : iconFor(id)) + "</span>"'),
+    'readability halo: glyph wrapped in .flav-glyph on the shelf, hotkey panel and stage-now badge');
+  const subRule = fizz.slice(fizz.indexOf('\n  .slot-sub{'), fizz.indexOf('.seq-slots.many .slot-sub{'));
+  assert(subRule.includes('-webkit-text-stroke:.4px rgba(255,244,214,.8)') && subRule.includes('paint-order:stroke fill'),
+    'readability letters: slot letter carries the hairline off-white stroke');
+  assert(fizz.includes('.ingredient .ing-name{font-size:.78rem; line-height:1.05;\n    -webkit-text-stroke:.35px rgba(255,244,214,.8); paint-order:stroke fill}') &&
+         fizz.includes('-webkit-text-stroke:.35px rgba(255,244,214,.8); paint-order:stroke fill}\n  .stage-now.mystery'),
+    'readability letters: shelf name and stage-now name carry the hairline off-white stroke');
 }
 // Integrated layout (Jared): the recipe card docks onto the
 // stage - the stage's bottom margin is zeroed inside
