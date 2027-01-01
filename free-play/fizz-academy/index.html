@@ -1460,20 +1460,22 @@
   .hotkey-note{color:var(--muted); font-weight:700; font-size:.82rem; margin:10px 0 0}
 
   /* ===== Stage layout, matched to the reference shot =====
-     The rivals flank the stage: tall portrait cards pinned to the
-     left and right edges, spanning the stage's middle band between
-     the top race bars and the floor, with the bottle row and the
-     Core holding the middle between them. This supersedes the v42
-     rule that dropped the portraits to the stage floor
-     (bottom:14px), which shrank them into the bottom corners.
-     Height comes from the top/bottom anchors, so the fixed
-     aspect-ratio goes off and the art crops with object-fit. */
+     The rivals flank the stage: portrait cards pinned to the left
+     and right edges, with the bottle row and the Core holding the
+     middle between them. This supersedes the v42 rule that dropped
+     the portraits to the stage floor (bottom:14px), which shrank
+     them into the bottom corners. Height comes from the top/bottom
+     anchors, so the fixed aspect-ratio goes off and the art crops
+     with object-fit. Pushed down and a touch smaller than the first
+     pass at this layout (top 20% -> 28%, width 178px -> 152px max),
+     so the race bars and the pipework above them get clear
+     headroom and the cards sit lower, nearer the bottle row. */
   .face-cut{
-    top:20%; bottom:15%; height:auto; aspect-ratio:auto;
-    width:clamp(118px,20%,178px);
+    top:28%; bottom:11%; height:auto; aspect-ratio:auto;
+    width:clamp(102px,17%,152px);
   }
   @media(max-width:560px){
-    .face-cut{top:19%; bottom:13%; width:clamp(84px,23%,104px)}
+    .face-cut{top:27%; bottom:11%; width:clamp(74px,20%,92px)}
   }
 
 </style>
@@ -2950,6 +2952,46 @@ function makeNebulaTexture() {
     }
   }, true);
 }
+/* Wispy nebula puff for the Core's plasma mist: a soft, irregular
+   cloud painted from overlapping offset blobs and a few thin curved
+   filaments, with the edges faded out by a radial mask so a sprite
+   of it has no visible boundary — just mist. Tint comes from the
+   sprite material's color (purple / blue / pink), so the painting
+   itself stays pale and luminous. */
+function makeCoreNebulaTexture() {
+  const tex = canvasTexture(256, 256, g => {
+    g.clearRect(0, 0, 256, 256);
+    const blobs = [[128, 128, 92], [92, 104, 58], [168, 112, 62], [112, 162, 55],
+      [158, 158, 48], [128, 88, 44], [76, 148, 36], [184, 142, 38]];
+    blobs.forEach(([x, y, r], i) => {
+      const blob = g.createRadialGradient(x, y, 0, x, y, r);
+      const a = 0.16 + (i % 3) * 0.05;
+      blob.addColorStop(0, "rgba(255,255,255," + a + ")");
+      blob.addColorStop(0.55, "rgba(255,255,255," + (a * 0.45) + ")");
+      blob.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = blob; g.fillRect(x - r, y - r, r * 2, r * 2);
+    });
+    // thin wispy filaments curling through the cloud
+    for (let i = 0; i < 7; i++) {
+      const y0 = 62 + Math.random() * 132, x0 = 36 + Math.random() * 60;
+      g.strokeStyle = "rgba(255,255,255," + (0.1 + Math.random() * 0.12) + ")";
+      g.lineWidth = 3 + Math.random() * 7;
+      g.lineCap = "round";
+      g.beginPath(); g.moveTo(x0, y0);
+      g.bezierCurveTo(x0 + 55, y0 - 26 + Math.random() * 52,
+        x0 + 115, y0 - 30 + Math.random() * 60, x0 + 168, y0 - 14 + Math.random() * 28);
+      g.stroke();
+    }
+    // fade the whole puff to nothing at the rim
+    g.globalCompositeOperation = "destination-in";
+    const mask = g.createRadialGradient(128, 128, 30, 128, 128, 126);
+    mask.addColorStop(0, "rgba(0,0,0,1)"); mask.addColorStop(0.7, "rgba(0,0,0,.75)");
+    mask.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = mask; g.fillRect(0, 0, 256, 256);
+    g.globalCompositeOperation = "source-over";
+  }, true);
+  return tex;
+}
 function makeEnvTexture() {
   const tex = canvasTexture(512, 256, g => {
     const grad = g.createLinearGradient(0, 0, 0, 256);
@@ -3114,15 +3156,20 @@ function initStage(mount) {
       envMapIntensity: 0.7, transparent: true, opacity: 0.5, depthWrite: false }));
   planetBall.renderOrder = 3;
   planet.add(planetBall);
+  // the planet's own rings, kept faint and thin: the Core reads as
+  // a heart inside nebula mist now, not a stack of hoops (see the
+  // coreNebula sprites below and the thinned coreRings further down)
   const planetRing = new THREE.Mesh(
-    new THREE.TorusGeometry(4.1, 0.13, 20, 128),
+    new THREE.TorusGeometry(4.1, 0.055, 14, 128),
     new THREE.MeshStandardMaterial({ map: brassTexture, color: 0xffd9a0, roughness: 0.28, metalness: 0.9,
-      emissive: 0x6e4200, emissiveIntensity: 0.35, envMapIntensity: 1.2 }));
+      emissive: 0x6e4200, emissiveIntensity: 0.3, envMapIntensity: 1.2,
+      transparent: true, opacity: 0.5 }));
   planetRing.rotation.x = Math.PI / 2.25; planetRing.rotation.y = 0.35; planet.add(planetRing);
   const planetRing2 = new THREE.Mesh(
-    new THREE.TorusGeometry(3.52, 0.045, 12, 128),
+    new THREE.TorusGeometry(3.52, 0.022, 10, 128),
     new THREE.MeshStandardMaterial({ color: 0x2dd4d2, roughness: 0.25, metalness: 0.4,
-      emissive: 0x0a5e63, emissiveIntensity: 0.9, envMapIntensity: 1 }));
+      emissive: 0x0a5e63, emissiveIntensity: 0.8, envMapIntensity: 1,
+      transparent: true, opacity: 0.55 }));
   planetRing2.rotation.copy(planetRing.rotation); planet.add(planetRing2);
   const moon = new THREE.Mesh(
     new THREE.SphereGeometry(0.42, 32, 24),
@@ -3131,11 +3178,13 @@ function initStage(mount) {
   moon.position.set(4.6, 1.05, -0.6); planet.add(moon);
   // --- THE CORE, rebuilt as a fusion core (Jared's reference: the
   // stellarator / fusion diagrams): a blinding white-violet heart,
-  // layered violet-pink-blue coronas, concentric plasma rings
-  // tilted on crossing axes, a fat swirling orange-purple plasma
-  // disc around the middle, sparks streaming outward, and its own
-  // light. Everything pulses faster and heats violet -> pink ->
-  // orange-red as core pressure climbs (see stageLoop).
+  // layered violet-pink-blue coronas, a soft wispy nebula cloud of
+  // purple/blue/pink plasma mist around it (only two faint tilted
+  // rings remain — the mist replaced the old hoop stack), a fat
+  // swirling orange-purple plasma disc around the middle, sparks
+  // streaming outward, and its own light. Everything pulses faster
+  // and heats violet -> pink -> orange-red as core pressure climbs
+  // (see stageLoop).
   const coreGroup = new THREE.Group(); planet.add(coreGroup);
   const coreSphere = new THREE.Mesh(
     new THREE.SphereGeometry(0.98, 40, 28),
@@ -3156,6 +3205,33 @@ function initStage(mount) {
     new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.16,
       blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false, fog: false }));
   planet.add(coreHalo);
+  // --- nebula mist around the Core: soft billboard puffs of plasma
+  // cloud (violet, blue, pink, a breath of teal) layered behind and
+  // in front of the heart, replacing most of the old hard ring
+  // stack. Each puff is a sprite of the wispy nebula texture with
+  // its own tint, size, opacity and slow drift phase; stageLoop
+  // breathes them (scale + opacity) and thickens them as pressure
+  // climbs. depthWrite off and additive blending keep them as pure
+  // light haze — no edges, no solid shapes.
+  const coreNebulaTex = makeCoreNebulaTexture();
+  const coreNebula = new THREE.Group();
+  [[0, 0.3, -1.6, 8.6, 0x7c3aed, 0.3], [-2.2, 1.1, -1.1, 6.4, 0x2563eb, 0.26],
+   [2.3, 0.9, -1.2, 6.8, 0xec4899, 0.24], [-1.7, -1.2, -0.7, 5.6, 0x3b82f6, 0.22],
+   [1.9, -1.1, -0.5, 5.9, 0x8b5cf6, 0.25], [0.4, 1.9, -1.4, 6.1, 0xd946ef, 0.2],
+   [-0.5, -0.2, 1.15, 5.2, 0x6366f1, 0.16], [1.2, 0.4, 1.3, 4.6, 0xff4fa8, 0.14],
+   [-1.3, 0.6, 1.25, 4.4, 0x2dd4d2, 0.12]
+  ].forEach(([nx, ny, nz, ns, tint, op], ni) => {
+    const puff = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: coreNebulaTex, color: tint, transparent: true, opacity: op,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    puff.position.set(nx, ny, nz);
+    puff.scale.set(ns, ns * 0.82, 1);
+    puff.renderOrder = nz < 0 ? 1 : 4;
+    puff.userData.nebula = { baseOpacity: op, baseScale: ns, phase: ni * 1.37, x: nx, y: ny };
+    puff.material.rotation = ni * 0.9;
+    coreNebula.add(puff);
+  });
+  planet.add(coreNebula);
   // swirling plasma disc / torus around the centre, tilted like the
   // planet ring so it reads as an accretion disc, not a hula hoop
   const plasmaTexture = makePlasmaTexture();
@@ -3166,10 +3242,10 @@ function initStage(mount) {
   coreDisc.rotation.x = Math.PI / 2.25; coreDisc.rotation.y = 0.35; coreDisc.renderOrder = 2;
   coreGroup.add(coreDisc);
   const coreDisc2 = new THREE.Mesh(
-    new THREE.TorusGeometry(2.62, 0.13, 14, 128),
+    new THREE.TorusGeometry(2.62, 0.07, 12, 128),
     new THREE.MeshStandardMaterial({ color: 0xff8a3d, roughness: 0.3, metalness: 0.3,
-      emissive: 0xff5a00, emissiveIntensity: 1.5, envMapIntensity: 1,
-      transparent: true, opacity: 0.95 }));
+      emissive: 0xff5a00, emissiveIntensity: 1.4, envMapIntensity: 1,
+      transparent: true, opacity: 0.55 }));
   coreDisc2.rotation.copy(coreDisc.rotation); coreGroup.add(coreDisc2);
   // cluster of glowing orbs packed into the heart — the fusion
   // diagrams show a knot of bright orbs at the centre of the
@@ -3188,9 +3264,9 @@ function initStage(mount) {
   // tight red-orange plasma ring hugging the heart, inside the
   // blue-violet outer shell: the fusion images' hot inner ring
   const coreRingInner = new THREE.Mesh(
-    new THREE.TorusGeometry(1.48, 0.15, 16, 96),
+    new THREE.TorusGeometry(1.48, 0.09, 14, 96),
     new THREE.MeshStandardMaterial({ color: 0xff6a2a, roughness: 0.3, metalness: 0.2,
-      emissive: 0xff4400, emissiveIntensity: 1.9, envMapIntensity: 1, transparent: true, opacity: 0.96 }));
+      emissive: 0xff4400, emissiveIntensity: 1.8, envMapIntensity: 1, transparent: true, opacity: 0.72 }));
   coreRingInner.rotation.copy(coreDisc.rotation); coreGroup.add(coreRingInner);
   // flat plasma sheet across the disc: from the camera it reads as
   // the swirling orange-purple vortex bowl around the orb cluster
@@ -3276,28 +3352,22 @@ function initStage(mount) {
     rigPipe(RV(side * 6.6, -0.9, -0.8), RV(side * 2.5, -0.4, -0.3), 0.26, paleSteel);
     rigFlange(RV(side * 3.4, -0.51, -0.41), RV(-side, 0.12, 0.12), 0.35, rodMat);
   });
-  // concentric plasma rings on crossing tilts, each with its own
-  // spin speed (stageLoop speeds them all up with pressure)
+  // just two faint plasma rings left on crossing tilts (the old
+  // stack of four bright hoops is gone — the nebula mist above does
+  // that job now): thinner tubes, well under half opacity, each
+  // with its own spin speed (stageLoop speeds them up with pressure)
   const coreRing3 = new THREE.Mesh(
-    new THREE.TorusGeometry(3.85, 0.05, 12, 128),
+    new THREE.TorusGeometry(3.85, 0.028, 10, 128),
     new THREE.MeshStandardMaterial({ color: 0xff4fa8, roughness: 0.3, metalness: 0.4,
-      emissive: 0xe0218a, emissiveIntensity: 1.1, envMapIntensity: 1 }));
+      emissive: 0xe0218a, emissiveIntensity: 1.0, envMapIntensity: 1,
+      transparent: true, opacity: 0.42 }));
   coreRing3.rotation.set(1.05, 0.2, 0.55); coreRing3.userData.spin = 0.3; planet.add(coreRing3);
-  const coreRing4 = new THREE.Mesh(
-    new THREE.TorusGeometry(4.45, 0.035, 10, 128),
-    new THREE.MeshStandardMaterial({ color: 0xffc53d, roughness: 0.3, metalness: 0.5,
-      emissive: 0xf09c00, emissiveIntensity: 0.9, envMapIntensity: 1 }));
-  coreRing4.rotation.set(2.15, -0.4, 0.9); coreRing4.userData.spin = -0.22; planet.add(coreRing4);
   const coreRing5 = new THREE.Mesh(
-    new THREE.TorusGeometry(3.25, 0.04, 10, 128),
+    new THREE.TorusGeometry(3.25, 0.024, 10, 128),
     new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.4,
-      emissive: 0x0369a1, emissiveIntensity: 1.3, envMapIntensity: 1 }));
+      emissive: 0x0369a1, emissiveIntensity: 1.2, envMapIntensity: 1,
+      transparent: true, opacity: 0.38 }));
   coreRing5.rotation.set(0.45, 1.1, 0.2); coreRing5.userData.spin = 0.48; planet.add(coreRing5);
-  const coreRing6 = new THREE.Mesh(
-    new THREE.TorusGeometry(2.9, 0.028, 10, 128),
-    new THREE.MeshStandardMaterial({ color: 0xa78bfa, roughness: 0.3, metalness: 0.4,
-      emissive: 0x7c3aed, emissiveIntensity: 1.4, envMapIntensity: 1 }));
-  coreRing6.rotation.set(2.7, 0.5, 1.3); coreRing6.userData.spin = -0.6; planet.add(coreRing6);
   // sparks streaming outward from the heart: each particle owns a
   // fixed direction and a distance that stageLoop advances (faster
   // and brighter as pressure climbs), wrapping back to the centre
@@ -3410,7 +3480,7 @@ function initStage(mount) {
 
   Object.assign(STAGE, {
     ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight, sideValves,
-    coreHalo, coreLight, coreOrbit, coreRings: [coreRing3, coreRing4, coreRing5, coreRing6], planetRing, planetRing2,
+    coreHalo, coreLight, coreOrbit, coreRings: [coreRing3, coreRing5], planetRing, planetRing2, coreNebula,
     coreGroup, coreSphere, coreInner, coreCorona, coreDisc, coreDisc2, coreSparks, plasmaTexture,
     coreOrbs, coreRingInner, coreBowl, coreArrows, coreRig, corePlateGlow,
     brassTexture, liquidTexture, glassAlphaTexture,
@@ -3517,7 +3587,11 @@ function buildStageTanks(count) {
     const rowCount = row === 0 ? perRow : count - perRow;
     const g = new THREE.Group();
     const baseX = (col - (rowCount - 1) / 2) * spacing;
-    const baseY = row ? -0.5 : -1.5;
+    // vials sit a bit lower than the first layout (front row -1.5 ->
+    // -1.62, raised back row -0.5 -> -0.62) so the pipework and Core
+    // above them get more headroom; the camera framing in stageLoop
+    // drops a touch with them
+    const baseY = row ? -0.62 : -1.62;
     g.position.set(baseX, baseY, row ? -1.8 : 0);
     g.scale.setScalar(scale);
     // this vial's own dimensions and details (see the VIAL_ tables)
@@ -3928,10 +4002,31 @@ function stageLoop(now) {
     STAGE.coreHalo.material.color.setHSL(heatHue, 0.9, 0.62);
     STAGE.coreHalo.material.opacity = 0.13 + pressure / 100 * 0.14 + Math.sin(t * 3.1) * 0.03;
   }
+  // nebula mist: the puff cloud drifts almost imperceptibly, each
+  // puff breathing on its own phase (scale swells, opacity waxes),
+  // its material slowly turning, and the whole cloud thickening
+  // and warming as pressure climbs — soft plasma haze, not motion
+  // for its own sake
+  if (STAGE.coreNebula) {
+    const nebSpin = REDUCED_MOTION ? 0.15 : 1;
+    STAGE.coreNebula.rotation.z += dt * 0.021 * nebSpin;
+    STAGE.coreNebula.rotation.y += dt * 0.013 * nebSpin;
+    STAGE.coreNebula.children.forEach(puff => {
+      const nd = puff.userData.nebula;
+      if (!nd) return;
+      const breathe = Math.sin(t * 0.42 + nd.phase) * 0.5 + 0.5;
+      const ns = nd.baseScale * (1 + (breathe - 0.5) * 0.14 + heat * 0.1);
+      puff.scale.set(ns, ns * 0.82, 1);
+      puff.material.opacity = nd.baseOpacity * (0.78 + breathe * 0.4 + heat * 0.45);
+      puff.material.rotation += dt * 0.016 * (nd.phase % 2 ? 1 : -1) * nebSpin;
+      puff.position.x = nd.x + Math.sin(t * 0.24 + nd.phase * 2.1) * 0.14;
+      puff.position.y = nd.y + Math.cos(t * 0.19 + nd.phase * 1.6) * 0.12;
+    });
+  }
   (STAGE.coreRings || []).forEach(r => {
     r.rotation.z += dt * (r.userData.spin || 0.3) * (1 + heat * 2.3) * (REDUCED_MOTION ? 0.3 : 1);
     if (r.material && "emissiveIntensity" in r.material)
-      r.material.emissiveIntensity = 0.9 + heat * 1.1 + Math.sin(t * 3.6) * 0.18;
+      r.material.emissiveIntensity = 0.85 + heat * 1.0 + Math.sin(t * 3.6) * 0.15;
   });
   if (STAGE.planetRing) STAGE.planetRing.rotation.z += dt * 0.05;
   if (STAGE.coreOrbit) STAGE.coreOrbit.children.forEach(orb => {
@@ -4047,11 +4142,14 @@ function stageLoop(now) {
   const sway = REDUCED_MOTION ? 0 : Math.sin(t * 0.45) * 0.35;
   STAGE.camera.position.set(
     sway + (Math.random() - 0.5) * STAGE.shake,
-    2.25 + Math.sin(t * 0.6) * 0.12 + (Math.random() - 0.5) * STAGE.shake,
+    2.32 + Math.sin(t * 0.6) * 0.12 + (Math.random() - 0.5) * STAGE.shake,
     (STAGE.camZ || 11.5) - STAGE.zoom * 2.4);
   STAGE.camera.fov = 46 - STAGE.zoom * 7;
   STAGE.camera.updateProjectionMatrix();
-  STAGE.camera.lookAt(0, 0.72, 0);
+  // look a touch higher than the old 0.72 framing: the whole stage
+  // (vials included) rides a bit lower in frame, opening headroom
+  // above the pipework and the Core
+  STAGE.camera.lookAt(0, 0.86, 0);
   STAGE.renderer.render(STAGE.scene, STAGE.camera);
 }
 function startStage() {
