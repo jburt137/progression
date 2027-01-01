@@ -4816,11 +4816,17 @@ let hotkeyMap = hotkeyDefaults();
 let difficultyMode = "easy";
 /* Easy-mode recipe slots can show the ingredient icon only, its
    letter only (hotkey on desktop, short label on touch), or both.
-   Default is letter only: no icons unless the player picks Icon
-   or Both. Hard mode always shows the letter (short label) only. */
-let slotDisplay = "letter";
+   The default depends on the device: letter only on desktop /
+   keyboard pointers, icon only on mobile / touch (coarse pointer,
+   no hover - the same test that hides the hotkey labels on
+   phones). Once the player picks Icon / Letter / Both themselves,
+   that choice wins for the rest of the visit. Hard mode always
+   shows the letter (short label) only. */
 const hasKeyboardPointer = () => !!(window.matchMedia &&
   window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+const slotDisplayDefault = () => hasKeyboardPointer() ? "letter" : "icon";
+let slotDisplay = slotDisplayDefault();
+let slotDisplayPick = null; // player's manual toggle choice, if any
 function syncModeButtons() {
   $$(".mode-btn").forEach(btn => {
     const on = btn.dataset.mode === difficultyMode;
@@ -4832,6 +4838,7 @@ function setDifficultyMode(mode) {
   if (mode !== "easy" && mode !== "hard") return;
   difficultyMode = mode;
   if (mode === "hard") slotDisplay = "letter"; // Hard: no icons in the recipe
+  else slotDisplay = slotDisplayPick || slotDisplayDefault(); // Easy: manual pick wins, else the device default
   syncModeButtons();
   syncSlotDisplayButtons();
   sfx.pick();
@@ -4847,6 +4854,7 @@ function syncSlotDisplayButtons() {
 function setSlotDisplay(display) {
   if (!["icon", "letter", "both"].includes(display)) return;
   slotDisplay = display;
+  slotDisplayPick = display; // a manual pick beats the device default for the visit
   if (display !== "letter" && difficultyMode !== "easy") {
     difficultyMode = "easy"; // icons in the recipe are an Easy-mode aid
     syncModeButtons();
