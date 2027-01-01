@@ -31,7 +31,7 @@ function fpAwardCoins(prefsObj,round,stars,dateStr,doubleCoins){
   var newTitles=COIN_TITLES.filter(function(x){return _before<x.coins&&fpLifetimeCoins(prefsObj)>=x.coins}).map(function(x){return x.label});
   return {newTitles:newTitles,awarded:awarded,balance:prefsObj.fpCoins,capped:awarded<base,repeat:repeat,round:round,stars:stars,earnedToday:earnedToday+awarded,dailyCap:FP_DAILY_CAP};
 }
-var DAVY_COIN_AWARDS={'davy-drop':20,'davy-battle':30,'davy-battle-3d':30,'glyph-drop2':20};
+var DAVY_COIN_AWARDS={'davy-drop':20,'davy-battle':30,'davy-battle-3d':30,'davy-battle-3d-fp':30,'glyph-drop2':20};
 function fpAwardGame(prefsObj,game,base,eventId,dateStr,nowMs){
   /* Davy games pay less than Soda Alchemy rounds. Shared daily cap.
      Anti-farm: same game repeats today pay half, then quarter (min 5),
@@ -70,7 +70,7 @@ function fpAbsorbBattle3dCoins(){
   var raw=null;try{raw=localStorage.getItem('progression-davy-coins-pending-v1')}catch(e){}
   if(!raw)return;try{localStorage.removeItem('progression-davy-coins-pending-v1')}catch(e){}
   var q=[];try{q=JSON.parse(raw)||[]}catch(e){}
-  if(Array.isArray(q))q.forEach(function(d){if(d)fpAwardGameUi('davy-battle-3d',d.base,d.id)});
+  if(Array.isArray(q))q.forEach(function(d){if(d)fpAwardGameUi(d.game||'davy-battle-3d',d.base,d.id)});
 }
 function fpAwardWinOnce(prefsObj,d,dateStr){
   /* One award per win event id: the game both postMessages (overlay)
@@ -258,5 +258,11 @@ function gamesScoresHtml(p){
     +'<p class="muted">Win a round: 40, 50, then 60, +5 per star. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.</p>'
     +'<p><button class="btn fp-play-bubble" type="button" data-free-play-open aria-label="Play Soda Alchemy"><span class="ms" aria-hidden="true">play_arrow</span></button></p>'
     +'<p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>'
+    +'</div></div>'
+    +'<div class="free-play-card">'
+    +'<img src="assets/davy/fizzman_davy.webp" alt="Finnegan Fizzman Davy in the 3D Sea Arena" loading="lazy">'
+    +'<div class="free-play-main"><h3>Davy Battle 3D</h3>'
+    +'<p class="muted">Battle sea monsters in the 3D Wet Sea Arena - no lists needed. Pays up to 60 FP.</p>'
+    +'<p><button class="btn fp-play-bubble" type="button" data-free-play-open="free-play/davy-battle-3d/index.html" data-free-play-title="Davy Battle 3D" aria-label="Play Davy Battle 3D Free Play"><span class="ms" aria-hidden="true">play_arrow</span></button></p>'
     +'</div></div>'+playerInventoryHtml(p)+coinShopHtml(p)+'</details>';
 }

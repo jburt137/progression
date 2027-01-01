@@ -49,7 +49,7 @@ document.documentElement.setAttribute('data-theme',t)})();
   </section>
   <div id="settings-backdrop" hidden></div>
   <section class="dim drawer" id="settings-panel" aria-label="Settings" hidden>
-    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.21 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="sum-title"><span class="ms" aria-hidden="true">settings</span> Settings <span class="muted" style="font-size:13px;font-weight:400">App Version: 0.1.22 Alpha</span></span><button class="btn iconbtn" id="settings-close" type="button" aria-label="Close settings"><span class="ms" aria-hidden="true">close</span></button></h2>
   <details class="dim drawer" id="auth-panel" aria-label="Sign in">
     <summary class="sechead"><h2><span class="ms" aria-hidden="true">login</span> Sign In &amp; Sync</h2><span class="secchev" aria-hidden="true">chevron_right</span></summary>
     <p class="muted">Sync privately across devices.</p>
@@ -323,7 +323,7 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
   <div id="onboarding-tile" hidden></div>
 
   <div id="free-play-overlay" hidden role="dialog" aria-modal="true" aria-label="Soda Alchemy game">
-    <div class="free-play-bar"><strong>Soda Alchemy</strong><span class="fp-balance" role="img" aria-label="Progress Coins: 0"><span class="fp-coin" aria-hidden="true"></span><span id="fp-balance-overlay" aria-hidden="true">0</span></span><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener" aria-label="Open game in new tab"><span class="ms" aria-hidden="true">open_in_new</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span></button></div>
+    <div class="free-play-bar"><strong>Soda Alchemy</strong><a class="btn" href="free-play/fizz-academy/index.html" target="_blank" rel="noopener" aria-label="Open game in new tab"><span class="ms" aria-hidden="true">open_in_new</span></a><button class="btn" type="button" data-free-play-close aria-label="Close game"><span class="ms" aria-hidden="true">close</span></button></div>
     <p class="fp-frame-fallback" id="fp-frame-fallback" hidden>Game did not load here. <a href="free-play/fizz-academy/index.html" target="_blank" rel="noopener">Open the game in a new tab</a> to play.</p>
     <iframe id="free-play-frame" title="Soda Alchemy" allow="autoplay"></iframe>
   </div>
@@ -812,7 +812,7 @@ function displayDimensions(u){
    checking songs/movements uses the usual progress keys
    catalog/dimension/entry/track. */
 var MB_CACHE_KEY='progression-musicbrainz-tracks-v7'; /* v7: drop not-founds cached before plain albums got an Apple Music fallback (Armstrong Greatest Hits stuck on Could not load); v6: drop Open Opus constituent-only fallbacks cached as success (Partitas for Keyboard stuck at 6 constituents, not 40 movements) before the client learned to retry direct from the browser; v5 dropped proxy-404 not-founds (St John Passion) */
-var MB_USER_AGENT='Progression/0.1.21 ( https://progressionapp.pages.dev/ )';
+var MB_USER_AGENT='Progression/0.1.22 ( https://progressionapp.pages.dev/ )';
 var MB_MIN_INTERVAL_MS=1100;
 var MB_NOT_FOUND_TTL_MS=24*60*60*1000; /* upstream blocks are transient; retry tomorrow, not next week */
 var MB_FALLBACK_TTL_MS=60*60*1000; /* constituent-only fallback retries within the hour, not next day */
@@ -2483,6 +2483,12 @@ function renderProfileCard(st,badges){
   if(renderProfileCard._subtileStartupClosed===undefined)
     renderProfileCard._subtileStartupClosed={summary:true,davy:true,scores:true,categories:true,totals:true};
   var wasOpen=renderProfileCard._profileStartupOpen?true:(el.firstElementChild?!!el.firstElementChild.open:true);
+  /* Several callers re-render the card with no arguments (Coin Shop buy,
+     title equip, costume wear, FP coin award/spend). They pass no badges,
+     so recompute them the way render() does; without this, the
+     badges.filter below threw and the card never re-rendered, leaving
+     the shop and Player Inventory stale until a page refresh. */
+  if(!Array.isArray(badges))badges=computeBadges(computeStats());
   var earned=badges.filter(function(b){return b.earned});
   var where=[profile.city,profile.region].filter(Boolean).join(', ');
   /* Overall Progression + list subscores count only the categories included
@@ -2733,7 +2739,7 @@ function fpDrainPendingWins(){
 function renderFreePlay(){
   if(typeof document==='undefined'||!document.getElementById)return;
   var bal=fpCoinsBalance(typeof prefs!=='undefined'?prefs:null).toLocaleString();
-  ['fp-balance','fp-balance-overlay'].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=bal;if(el.parentNode&&el.parentNode.setAttribute)el.parentNode.setAttribute('aria-label','Progress Coins: '+bal)}});
+  ['fp-balance'].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=bal;if(el.parentNode&&el.parentNode.setAttribute)el.parentNode.setAttribute('aria-label','Progress Coins: '+bal)}});
 }
 var freePlayLoadTimer=null;
 function freePlayEnsureFrame(ov){
@@ -2764,14 +2770,19 @@ function freePlayStopFrame(){
   if(fr.remove)fr.remove();
   else if(fr.parentNode)fr.parentNode.removeChild(fr);
 }
-function freePlayOpen(){
+function freePlayOpen(gameUrl,gameTitle){
   var ov=document.getElementById('free-play-overlay');
   if(!ov)return;
+  var url=gameUrl||'free-play/fizz-academy/index.html';
+  var title=gameTitle||'Soda Alchemy';
   var fr=freePlayEnsureFrame(ov);
-  var fb=document.getElementById('fp-frame-fallback');if(fb)fb.hidden=true;
+  fr.title=title;
+  var barTitle=ov.querySelector&&ov.querySelector('.free-play-bar strong');if(barTitle)barTitle.textContent=title;
+  var newTab=ov.querySelector&&ov.querySelector('.free-play-bar a');if(newTab&&newTab.setAttribute)newTab.setAttribute('href',url);
+  var fb=document.getElementById('fp-frame-fallback');if(fb){fb.hidden=true;var fbA=fb.querySelector&&fb.querySelector('a');if(fbA&&fbA.setAttribute)fbA.setAttribute('href',url)}
   fr.onload=function(){try{fr.contentWindow.postMessage({type:'progression-boosts',boosts:shopReadBoosts(prefs)},window.location.origin)}catch(e){}if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);freePlayLoadTimer=null;var f=document.getElementById('fp-frame-fallback');if(f)f.hidden=true};
   /* Fresh load every open: the frame was removed on close. */
-  fr.setAttribute('src','free-play/fizz-academy/index.html');
+  fr.setAttribute('src',url);
   ov.hidden=false;renderFreePlay();
   if(freePlayLoadTimer)clearTimeout(freePlayLoadTimer);
   freePlayLoadTimer=setTimeout(function(){
@@ -2795,7 +2806,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
     var eq=t.closest('[data-shop-equip-title]');if(eq){var _tid=eq.getAttribute('data-shop-equip-title');if(!titleUnlocked(prefs,_tid))return;prefs.equippedTitle=_tid;savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard();return}
     var toyBtn=t.closest('[data-toy-play]');if(toyBtn){playToyAnimation(toyBtn.getAttribute('data-toy-play'));return}
     var wear=t.closest('[data-shop-wear]');if(wear){prefs.mascotVersion=wear.getAttribute('data-shop-wear');savePrefs();if(window.pushPrivate)pushPrivate();renderProfileCard();return}
-    if(t.closest('[data-free-play-open]')){shopReadBoosts(prefs);shopWriteBoosts(prefs);freePlayOpen();return}
+    var fpBtn=t.closest('[data-free-play-open]');if(fpBtn){shopReadBoosts(prefs);shopWriteBoosts(prefs);freePlayOpen(fpBtn.getAttribute('data-free-play-open'),fpBtn.getAttribute('data-free-play-title'));return}
     if(t.closest('[data-free-play-close]')){freePlayClose();return}
   });
   document.addEventListener('change',function(ev){
@@ -2812,7 +2823,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
     window.addEventListener('message',function(ev){
       if(ev.origin!==window.location.origin)return;
       var d=ev.data;
-      if(d&&d.type==='progression-boosts-used'&&SHOP_BOOSTS[d.boost]){shopNormalize(prefs);prefs.shopBoosts[d.boost]=Math.max(0,(prefs.shopBoosts[d.boost]||0)-1);shopWriteBoosts(prefs);savePrefs();return}if(d&&d.type==='fizz-academy-spend'){fpSpendUi(d);return}if(!d||d.type!=='fizz-academy-win')return;
+      if(d&&d.type==='progression-boosts-used'&&SHOP_BOOSTS[d.boost]){shopNormalize(prefs);prefs.shopBoosts[d.boost]=Math.max(0,(prefs.shopBoosts[d.boost]||0)-1);shopWriteBoosts(prefs);savePrefs();return}if(d&&d.type==='fizz-academy-spend'){fpSpendUi(d);return}if(d&&d.type==='fizz-academy-go-home'){freePlayClose();return}if(d&&d.type==='davy-battle-3d-fp-win'){fpAwardGameUi('davy-battle-3d-fp',d.base,d.id);if(typeof absorbPendingBattleTeam==='function')absorbPendingBattleTeam();return}if(!d||d.type!=='fizz-academy-win')return;
       fpAwardWinUi(d);
     });
     window.addEventListener('storage',function(ev){if(ev.key===FP_PENDING_KEY)fpDrainPendingWins();if(ev.key===FP_PENDING_SPENDS_KEY)fpDrainPendingSpends()});
@@ -5334,7 +5345,7 @@ var _hs=document.getElementById('help-submit');if(_hs){
     var pid=document.getElementById('help-profile-id').value.trim(),nm=document.getElementById('help-name').value.trim(),em=document.getElementById('help-email').value.trim(),bdEl=document.getElementById('help-body'),bd=bdEl.value.trim(),msg=document.getElementById('help-msg');
     if(!pid||!nm||!bd){msg.textContent='Profile ID, display name, and description are required. Email is optional.';return}
     _hs.disabled=true;msg.textContent='Sending…';
-    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.21-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
+    fetch('/api/help-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({profileId:pid,displayName:nm,email:em,message:bd,appVersion:'0.1.22-alpha',shareScope:(typeof prefs!=='undefined'&&prefs.shareScope)||'private'})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
       .then(function(res){
         _hs.disabled=false;
