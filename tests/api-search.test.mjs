@@ -187,7 +187,9 @@ res = await onRequestGet({ request: new Request('https://x/api/api-search?source
 assert.equal(res.status, 400);
 
 // Client wiring present.
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const _groupsJsPath = new URL('../src/social/groups.js', import.meta.url);
+const html = (fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8') +
+  (fs.existsSync(_groupsJsPath) ? '\n' + fs.readFileSync(_groupsJsPath, 'utf8') : '')).replace(/\r\n/g, '\n');
 for (const needle of ['API List Add', 'api-add-source', 'api-add-search', 'api-add-add',
   '/api/api-search?source=', 'apiAddBuildList', 'apiAddAppend',
   'value="boardgame"', 'Board games (The Board Game Database)', 'board-games-progress',
