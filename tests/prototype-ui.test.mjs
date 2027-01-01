@@ -2364,8 +2364,8 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
       assert(head.includes('fp-coin') && head.includes('aria-label="Progress Coins: 80"') && head.includes('aria-hidden="true">80<'), 'Free Play Games header shows gold bronze raised-star faint-P coin balance');
       assert(!card.includes('fp-coin') && !card.includes('Progress Coins:'), 'game card tile shows no coins');
     }
-    assert(html.includes('id="fp-balance-overlay" aria-hidden="true">0<') && html.slice(html.indexOf('free-play-bar'), html.indexOf('fp-balance-overlay')).includes('fp-coin'),
-      'overlay bar gold bronze raised-star faint-P coin icon plus number only');
+    assert(!html.includes('fp-balance-overlay') && !html.slice(html.indexOf('free-play-bar'), html.indexOf('fp-frame-fallback')).includes('fp-coin'),
+      'overlay bar shows no coin balance (the FP number stacked against the game session purse and read as a bug); title, pop-out and close only');
     // Win-event dedupe: postMessage + localStorage queue share one id.
     const fp2 = {};
     const win = {id:'w1', type:'fizz-academy-win', level:1, round:2, stars:3};

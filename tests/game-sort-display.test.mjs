@@ -3,6 +3,11 @@
 //   (row / column / diagonal) = 12 combos, remappable sort hotkey,
 //   chosen sort survives scramble levels.
 // - Easy-mode recipe slot display toggle: icon only / letter only / both.
+// - Tap wheel segment colors never match the flavor's own color
+//   family (ringColorsFor): yellow/gold/pale flavors get a teal
+//   wheel, orange-family flavors pour teal instead of gold.
+// - Phone-width flavor names use the stepped-down font (.51/.48rem)
+//   so long names fit with the soft-hyphen wrapping.
 // - Big coin wins stream coin-by-coin into the bank, counting up with
 //   a chime per landed coin.
 // - The Progression hooks stay intact and single: one coin spend
@@ -156,6 +161,27 @@ assert(fizz.includes('slotDisplayPick = display') &&
 assert(fizz.includes('const showIcon = easyMode && slotDisplay !== "letter"') &&
        fizz.includes('const showLetter = !easyMode || slotDisplay !== "icon"'),
   'updateSlots honors icon / letter / both, Hard stays letter only');
+
+// Tap wheel colors never match the flavor's own color family:
+// yellow/gold/pale flavors get a teal wheel (bright teal waiting,
+// dark teal-slate poured); orange-family flavors pour teal too.
+assert(fizz.includes('function ringColorsFor(f)') &&
+       fizz.includes('RING_TEAL_FLAVORS = { lemon: 1, pineapple: 1, vanilla: 1, gingerale: 1, cream: 1, ice: 1, peach: 1 }') &&
+       fizz.includes('RING_TEAL_POUR_FLAVORS = { orange: 1, pumpkin: 1, acv: 1 }') &&
+       fizz.includes('function tapRing(taps, done, color, doneColor)') &&
+       fizz.includes('tapRing(taps, taps, rc.wait, rc.poured)') &&
+       fizz.includes('tapRing(taps, l1.tapsDone, rc.wait, rc.poured)') &&
+       fizz.includes('tapRing(taps, 0, rc.wait, rc.poured)'),
+  'tap wheel segment colors come from ringColorsFor, never the flavor family (no yellow wheel on lemon)');
+assert(fizz.includes('tapRing(taps, i === l1.stepIdx ? l1.tapsDone : 0, "#c4b5fd")'),
+  'mystery slot wheel stays purple/gold so the hidden flavor does not leak');
+
+// Phone-width flavor names sit one size smaller so long names fit
+// with the soft-hyphen wrapping instead of breaking mid-letter.
+assert(fizz.includes('.ingredient .ing-name{font-size:.51rem}') &&
+       fizz.includes('.ingredient .ing-name.long-name{font-size:.48rem}') &&
+       !fizz.includes('.ingredient .ing-name{font-size:.57rem}'),
+  'mobile flavor name font stepped down (.57/.53 -> .51/.48rem)');
 
 // Coin streaming on big wins.
 assert(fizz.includes('const count = Math.min(36, Math.max(10, Math.round(amount / 2)))'),
