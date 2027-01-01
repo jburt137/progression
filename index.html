@@ -400,7 +400,20 @@ category must be one of: Saga, Scripture, Topic, Place, Music, Board Games, TV /
     <label>Message (required)<textarea id="help-body" rows="6" placeholder="Describe the problem, steps, device/browser" required></textarea></label>
     <p><button class="btn" type="button" id="help-submit"><span class="ms" aria-hidden="true">send</span> Submit help ticket</button></p>
     <p class="muted" id="help-msg" role="status"></p></details>
-    <p><button class="btn" type="button" data-donate><span class="ms" aria-hidden="true">favorite</span> Donate</button> <a class="btn" id="feature-request" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">edit_note</span> Feature request</a></p><p class="muted">Submit an item or progression (<a href="contributing.html">guide</a>).</p>
+    <p><button class="btn" type="button" data-donate><span class="ms" aria-hidden="true">favorite</span> Donate</button></p>
+    <details id="feature-request-box">
+      <summary><span class="sum-title"><span class="ms" aria-hidden="true">edit_note</span> Feature request</span></summary>
+      <p class="muted" id="fr-status">Sign in with Google or Facebook to submit a feature request (up to 3 per day, no GitHub/GitLab account needed).</p>
+      <div class="proposalgrid">
+        <label class="wide">Feature title<input type="text" id="fr-title" maxlength="120" placeholder="Short summary of your idea"></label>
+        <label class="wide">Details<textarea id="fr-details" rows="3" maxlength="2000" placeholder="What would you like Progression to do, and why would it help?"></textarea></label>
+      </div>
+      <div class="proposalactions">
+        <button class="btn" type="button" id="feature-request"><span class="ms" aria-hidden="true">send</span> Submit feature request</button>
+      </div>
+      <p class="muted" id="fr-msg" role="status"></p>
+    </details>
+    <p class="muted">Submit an item or progression (<a href="contributing.html">guide</a>).</p>
     <details>
       <summary><span class="sum-title">Item</span></summary>
       <div class="proposalgrid">
@@ -8058,7 +8071,60 @@ var _hs=document.getElementById('help-submit');if(_hs){
       .catch(function(){_hs.disabled=false;msg.textContent='Could not send ticket. Try again.'});
   });
 }
-document.getElementById('feature-request').href='https://github.com/jburt137/progression/issues/new?title='+encodeURIComponent('Feature request: ')+'&body='+encodeURIComponent('What would you like Progression to do?\n\nWhy would it help?\n');
+(function(){
+  var frBtn=document.getElementById('feature-request');
+  var frBox=document.getElementById('feature-request-box');
+  var frStatus=document.getElementById('fr-status');
+  var frTitle=document.getElementById('fr-title');
+  var frDetails=document.getElementById('fr-details');
+  var frMsg=document.getElementById('fr-msg');
+  if(!frBtn)return;
+  function refreshFeatureRequestQuota(){
+    if(location.protocol.indexOf('http')!==0||!window.fetch){
+      if(frStatus)frStatus.textContent='Sign in with Google or Facebook on the live app to submit requests (up to 3 per day).';
+      frBtn.disabled=true;
+      return;
+    }
+    fetch('/api/feature-request',{credentials:'same-origin'})
+      .then(function(r){return r.json()})
+      .then(function(d){
+        if(!d||!d.signedIn){
+          if(frStatus)frStatus.textContent='Sign in with Google or Facebook to submit a feature request (up to 3 per day, no GitHub/GitLab login needed).';
+          frBtn.disabled=true;
+        }else if(d.remaining<=0){
+          if(frStatus)frStatus.textContent='Daily limit reached (3 / 3 used today). Come back tomorrow!';
+          frBtn.disabled=true;
+        }else{
+          if(frStatus)frStatus.textContent='Signed in · '+d.remaining+' of '+d.limit+' requests remaining today.';
+          frBtn.disabled=false;
+        }
+      })
+      .catch(function(){
+        if(frStatus)frStatus.textContent='Sign in with Google or Facebook to submit a feature request (up to 3 per day).';
+        frBtn.disabled=true;
+      });
+  }
+  if(frBox)frBox.addEventListener('toggle',function(){if(frBox.open)refreshFeatureRequestQuota()});
+  frBtn.addEventListener('click',function(){
+    var title=(frTitle?frTitle.value:'').trim(),details=(frDetails?frDetails.value:'').trim();
+    if(!title||!details){if(frMsg)frMsg.textContent='Please enter both a title and details.';return}
+    frBtn.disabled=true;if(frMsg)frMsg.textContent='Sending request…';
+    fetch('/api/feature-request',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},
+      body:JSON.stringify({kind:'feature',title:title,details:details})})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})})
+      .then(function(res){
+        if(res.ok&&res.d&&res.d.ok){
+          if(frTitle)frTitle.value='';if(frDetails)frDetails.value='';
+          if(frMsg)frMsg.textContent='Request submitted! '+res.d.remaining+' of '+res.d.limit+' remaining today.';
+          refreshFeatureRequestQuota();
+        }else{
+          if(frMsg)frMsg.textContent=(res.d&&res.d.error)||'Could not submit request. Make sure you are signed in with Google or Facebook.';
+          refreshFeatureRequestQuota();
+        }
+      })
+      .catch(function(){if(frMsg)frMsg.textContent='Could not submit request. Try again.';frBtn.disabled=false});
+  });
+})();
 function rgbWeight(v,d){var n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,n)):d;}
 function rgbColors(){return [{key:'rgbR',id:'rgb-r',color:'#ff453a',weight:rgbWeight(prefs.rgbR,33)},{key:'rgbG',id:'rgb-g',color:'#30d158',weight:rgbWeight(prefs.rgbG,33)},{key:'rgbB',id:'rgb-b',color:'#2f8cff',weight:rgbWeight(prefs.rgbB,34)}];}
 function rgbSegs(prop){var c=rgbColors(),t=c.reduce(function(a,x){return a+x.weight;},0);if(!t)return '#94a3b8 0 100%';var st=0;return c.filter(function(x){return x.weight>0;}).map(function(x){var en=st+x.weight/t*100,seg=x[prop]+' '+st+'% '+en+'%';st=en;return seg;}).join(',');}

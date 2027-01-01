@@ -301,7 +301,7 @@ header.topbar{position:static}body.freeze-header .listhead{position:sticky;top:0
 .brand{display:flex;align-items:center;gap:12px}.brand-logo{width:40px;height:40px;object-fit:contain}.wordmark-o{height:1.02em;width:1.02em;vertical-align:-.14em;margin:0 .015em}
 .sk-btn{position:relative;width:64px;height:64px;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;flex:none;border-radius:12px}
 .sk-img{width:100%;height:100%;object-fit:contain;transform-origin:center bottom;pointer-events:none}
-.davy-sprite{display:block;width:100%;height:100%;background-image:url(assets/davy/davy-costumes-sheet.webp);background-size:800% 400%;background-repeat:no-repeat;transform-origin:center bottom;pointer-events:none}
+.davy-sprite{display:block;width:100%;height:100%;background-image:url(../assets/davy/davy-costumes-sheet.webp);background-size:800% 400%;background-repeat:no-repeat;transform-origin:center bottom;pointer-events:none}
 .idle-float .sk-img,.idle-float .davy-sprite{animation:sk-float 2.8s ease-in-out infinite}
 @keyframes sk-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) rotate(1.5deg)}}
 .anim-hop .sk-img,.anim-hop .davy-sprite{animation:sk-hop .62s cubic-bezier(.28,.84,.42,1) forwards}
@@ -799,7 +799,7 @@ body.davy-battle-open{overflow:hidden}
 .davy-battle-stage.clash-yes .davy-battle-spec,.davy-battle-stage.outcome-win .davy-battle-spec{animation:db-spec-cheer .55s ease infinite}
 @keyframes db-spec-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes db-spec-cheer{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.08)}}
-.davy-battle-sprite{display:inline-block;background-image:url('assets/battle/battle-creatures-sprites.webp');background-size:1000% 1000%;background-repeat:no-repeat;flex:none}
+.davy-battle-sprite{display:inline-block;background-image:url('../assets/battle/battle-creatures-sprites.webp');background-size:1000% 1000%;background-repeat:no-repeat;flex:none}
 .davy-battle-hud{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 8px;padding:8px 10px 0}
 .davy-battle-pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;max-width:100%;border-radius:999px;background:rgba(7,35,64,.74);color:#fff;font-size:.82rem;font-weight:800;border:2px solid rgba(186,230,253,.4)}
 .davy-battle-podium{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;padding:24px 12px 10px;min-height:148px}
