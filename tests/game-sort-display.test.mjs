@@ -187,14 +187,15 @@ assert(fizz.includes('// riser') && fizz.includes('// overhead run') && fizz.inc
   'v39: riser, overhead run, gooseneck drop and cross main per vial');
 assert(fizz.includes('const glow1 = pipeSeg') && fizz.includes('const glow2 = pipeElbow') && fizz.includes('const glow3 = pipeSeg'),
   'v39: fizz line strapped alongside the riser and overhead run');
-assert(fizz.includes('const inA = V3(1.42 * inletSide, topY - 0.08, 0), inB = V3(topR * 0.88 * inletSide, topY - 0.7, 0)'),
-  'v39+v40: thick angled radial inlet plugs into the upper glass, side varies per vial');
-assert(!fizz.includes('pipeCurve') && !fizz.includes('CatmullRomCurve3'),
-  'v39: the old curved brass feed tube is gone');
+assert(fizz.includes('const inA = V3(1.42 * inletSide, topY - 0.08, 0), inB = V3(0.82 * rF * inletSide, topY - 0.62, 0)'),
+  'v39+v40+v41: thick angled radial inlet plugs into the flask shoulder, side varies per vial');
+assert(!fizz.includes('pipeCurve'),
+  'v39: the old curved brass feed tube is gone (CatmullRom returns in v41 only for filigree ribs)');
 assert(fizz.includes('tank.valve') && fizz.includes('tank.glowMat'), 'v36: valve wheels and fizz lines animate');
 assert(fizz.includes('const coreHalo') && fizz.includes('const coreOrbit') && fizz.includes('const coreLight'),
   'v36: the Core has a halo, orbiting fizz orbs and its own light');
-assert(fizz.includes('coreRings: [coreRing3, coreRing4]'), 'v36: extra tilted energy rings on the Core');
+assert(fizz.includes('coreRings: [coreRing3, coreRing4, coreRing5, coreRing6]'),
+  'v36+v41: tilted energy rings on the Core, expanded by the fusion redesign');
 
 // v40 port: clearer glass.
 assert(fizz.includes('g.fillStyle = "rgb(88,88,88)"') && !fizz.includes('rgb(18,18,18)'),
@@ -230,11 +231,57 @@ assert(fizz.includes('Math.random() < 0.12') && fizz.includes('lastQuipAt'),
   'v40: correct-tap quips are rarer and rate-limited');
 
 // v40 port: fizzy liquids.
-assert(fizz.includes('const foamDisc = new THREE.Mesh(new THREE.CircleGeometry(0.74 * rF, 40), foamMat)') &&
-       fizz.includes('const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.69 * rF, 0.055, 10, 48), foamMat)'),
+assert(fizz.includes('const foamDisc = new THREE.Mesh(new THREE.CircleGeometry(0.8 * rF, 40), foamMat)') &&
+       fizz.includes('const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.75 * rF, 0.055, 10, 48), foamMat)'),
   'v40: a frothy foam head (disc + meniscus ring) rides each liquid');
 assert(fizz.includes('advect(tank.bubbles, 0.34)') && fizz.includes('advect(tank.sparkles, 0.12)'),
   'v40: bubbles stream up and sparkle motes shimmer through the liquid');
 assert(fizz.includes('tank.liquidTex.offset.y'), 'v40: each vial scrolls its own fizz texture');
+
+
+// v41 port: ornate potion bottles (lathe flask, filigree cage, stopper).
+assert(fizz.includes('const PROFILE = [[0.03, 0], [0.55, 0.005]') &&
+       fizz.includes('const bottlePts = (rScale, yBase) => PROFILE.map('),
+  'v41: bottle body is a lathe-turned flask profile (bottlePts/PROFILE)');
+assert(fizz.includes('new THREE.LatheGeometry(bottlePts(1, 0.46), 48)'),
+  'v41: glass and liquid are LatheGeometry over the bottle profile');
+assert(fizz.includes('// --- the brass filigree cage from the reference flasks') &&
+       fizz.includes('new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribPts), 32, 0.028, 8), antiqueBrass)'),
+  'v41: brass filigree cage ribs climb the bottle silhouette');
+assert(fizz.includes('const bellyRing = new THREE.Mesh(new THREE.TorusGeometry(profileR(0.3)') &&
+       fizz.includes('const sash = new THREE.Mesh(new THREE.TorusGeometry(profileR(0.6)'),
+  'v41: filigree belly ring and diagonal sash band wrap the flask');
+assert(fizz.includes('// stopper dome in one of three styles, cycling down the row') &&
+       fizz.includes('const capStyle = i % 3;') &&
+       fizz.includes('// neck collar + the domed brass stopper from the reference:'),
+  'v41: domed brass stopper in three cycling styles on a neck collar');
+
+// v41 port: fusion Core redesign.
+assert(fizz.includes('function makePlasmaTexture()') && fizz.includes('makePlasmaTexture'),
+  'v41: swirling plasma texture for the fusion Core disc');
+assert(fizz.includes('// --- THE CORE, rebuilt as a fusion core') &&
+       fizz.includes('coreRing3') && fizz.includes('coreRing6'),
+  'v41: Core rebuilt as a fusion core with concentric tilted plasma rings');
+assert(fizz.includes('STAGE.plasmaTexture.offset.x'),
+  'v41: plasma disc texture scrolls in the stage loop');
+
+// v41 port: Antigravity PR #87 random taps, 7 on all levels.
+assert((fizz.match(/maxTaps: 7,/g) || []).length === 9,
+  'v41: maxTaps is 7 on all nine levels');
+assert(fizz.includes('function rollRecipeTaps(seq, maxTaps)') &&
+       fizz.includes('[1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7]'),
+  'v41: rollRecipeTaps rolls from the weighted 1-7 pool');
+assert(fizz.includes('!taps.some(n => n >= 4)') &&
+       fizz.includes('l1.recipe.taps = rollRecipeTaps(l1.recipe.seq, cfg.maxTaps)'),
+  'v41: every brew forces a 4-7 slot when none rolled and stores rolls on the recipe');
+assert(fizz.includes('const tapsFor = (id, idx) => {') &&
+       fizz.includes('const taps = id === current ? tapsFor(id, l1.stepIdx) : tapsFor(id)') &&
+       fizz.includes('const needed = tapsFor(expected, l1.stepIdx)'),
+  'v41: tapsFor is slot-index-aware at the shelf and picking call sites');
+assert(fizz.includes('{ id: "cola",       name: "Cola",       color: "#8a4b2a", taps: 6 }') &&
+       fizz.includes('{ id: "cream",      name: "Cream Soda", color: "#f3e3c2", taps: 7, short: "Cr" }') &&
+       fizz.includes('{ id: "rootbeer", name: "Root Beer",          color: "#4a2c17", taps: 7, short: "RB" }') &&
+       fizz.includes('{ id: "pickle",  name: "Pickle",              color: "#558b2f", taps: 6, short: "Pi" }'),
+  'v41: raised fixed tap fallbacks (cola 6, cream 7, root beer 7, pickle 6)');
 
 console.log('game sort/display/coin-stream tests OK');
