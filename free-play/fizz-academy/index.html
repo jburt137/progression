@@ -1380,26 +1380,32 @@
   .duel-top{gap:22px; padding:12px 16px 0}
   .duel-meter .m-label{align-items:center; gap:10px; font-size:.78rem}
   .duel-meter .m-label>span:first-child{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  /* names are big colored plates at the outer edges; the brew count
-     is a smaller, muted, lowercase pill toward the middle, so the
-     two never read as one line of text */
+  /* names are big colored plates at the outer edges; each brew
+     count is a smaller, muted pill in its own row BELOW that
+     racer's progress bar (above their head), aligned to their
+     side - Jared: the two pills sat in the label row toward the
+     middle and overlapped each other on phones */
   .duel-meter .m-name{font-size:1.08rem; font-weight:800; letter-spacing:.12em; line-height:1;
     word-spacing:.22em;
     padding:5px 12px; border-radius:999px; border:2px solid var(--edge);
     text-shadow:0 2px 0 rgba(4,26,40,.65)}
-  /* the name plate never truncates: it keeps its natural width and the
-     brew-count pill beside it is the one that yields (Jared: make
-     Finnegan easier to read) */
+  /* the name plate never truncates: it keeps its natural width
+     (Jared: make Finnegan easier to read); the brew-count pill
+     moved to its own row under the bar, so nothing competes with
+     the plate for the label row's width */
   .duel-meter .m-label>span.m-name{flex:none; overflow:visible; text-overflow:clip}
-  /* Jared: Finnegan's name in white / light gray on black, like
-     Cosmos's plate reads (hers is white on her pink gradient; his
-     goes literally dark: near-black with the faintest teal depth,
-     white text, and a dimmer teal halo so the two racers' plates
-     still read as different sides). The legibility pass above
-     (size, weight, spacing, no truncation) is untouched. */
-  .duel-meter .m-name.finn{color:#f4f8f9;
-    background:linear-gradient(180deg,#16282e,#04090b);
-    box-shadow:0 0 12px rgba(31,216,210,.35), inset 0 2px 0 rgba(255,255,255,.16)}
+  /* Jared: Finnegan's nameplate should be TURQUOISE (this
+     supersedes the near-black plate tried in the previous batch).
+     The bright cyan-turquoise of his original plate / the game's
+     turquoise accent, with the game's own dark-on-turquoise text
+     pairing (#04323a, as on .btn.teal) so it stays easy to read.
+     The legibility pass above (size, weight, spacing, no
+     truncation) is untouched; the base rule's dark text-shadow
+     would muddy dark type, so his plate gets a light one. */
+  .duel-meter .m-name.finn{color:#04323a;
+    background:linear-gradient(180deg,#7ff5ea,#1fd8d2);
+    text-shadow:0 1px 0 rgba(255,255,255,.4);
+    box-shadow:0 0 12px rgba(31,216,210,.55), inset 0 2px 0 rgba(255,255,255,.5)}
   .duel-meter .m-name.cosmos{color:#fff;
     background:linear-gradient(180deg,#ff9fd0,#e0218a);
     box-shadow:0 0 12px rgba(255,79,168,.55), inset 0 2px 0 rgba(255,255,255,.5)}
@@ -1409,6 +1415,12 @@
     color:#a9cdd8; padding:2px 10px; border-radius:999px;
     background:rgba(6,35,54,.82); border:2px solid rgba(174,240,244,.4);
     box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
+  /* brew-count row: under the progress bar, over the head, pushed
+     to each racer's own side so the two pills can never meet in
+     the middle (Jared's overlap screenshot) */
+  .duel-meter .m-count{display:flex; margin-top:5px}
+  .duel-meter.finn .m-count{justify-content:flex-start}
+  .duel-meter.cosmos .m-count{justify-content:flex-end}
   .duel-meter .m-track{position:relative; height:17px; margin-top:5px; border-radius:999px;
     background:linear-gradient(180deg,rgba(4,18,30,.95),rgba(10,44,64,.9));
     box-shadow:inset 0 3px 7px rgba(0,0,0,.75), inset 0 -1px 0 rgba(174,240,244,.25), 0 2px 8px rgba(0,0,0,.35)}
@@ -5971,12 +5983,14 @@ function initLevel1(gameLevel, carry) {
       <div class="duel-flash" id="duelFlash"></div>
       <div class="duel-top">
         <div class="duel-meter finn">
-          <div class="m-label"><span class="m-name finn">★ Finnegan</span><span id="finnBrewNum">0 / 2 brews</span></div>
+          <div class="m-label"><span class="m-name finn">★ Finnegan</span></div>
           <div class="m-track"><div class="m-fill nerve" id="finnBrewFill" style="width:0%"></div></div>
+          <div class="m-count"><span id="finnBrewNum">0 / 2 brews</span></div>
         </div>
         <div class="duel-meter cosmos">
-          <div class="m-label"><span class="m-name cosmos">Cosmos ✦</span><span id="cosmosBrewNum">0 / 2 brews</span></div>
+          <div class="m-label"><span class="m-name cosmos">Cosmos ✦</span></div>
           <div class="m-track"><div class="m-fill composure" id="cosmosBrewFill" style="width:0%"></div></div>
+          <div class="m-count"><span id="cosmosBrewNum">0 / 2 brews</span></div>
         </div>
       </div>
       <div class="combo-display" id="comboDisplay" aria-live="polite">
