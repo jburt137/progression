@@ -29,7 +29,7 @@
 // - Peach vs Orange plate glyphs: Peach gets a cleft crease, a
 //   squatter silhouette, a left-leaning leaf and a pinker blush
 //   liquid color; Orange gets peel dimples and a navel dot.
-// - Combo ranks: pun-parody titles (Star Bores, Lord of the
+// - Combo ranks: pun-parody titles (Star Pour Wars, Lord of the
 //   Fizz, ...) escalate every 3 combo points under the combo
 //   count. TEXT ONLY: never spoken, voiced or sound-effected.
 // - Play press: no UA tap-highlight square on any button; the
@@ -629,13 +629,13 @@ assert(fizz.includes('id="comboRank"') && fizz.includes('const COMBO_RANKS = [')
   const { COMBO_RANKS, comboRankFor } =
     eval(fizz.slice(rankStart, fizz.indexOf('function comboMult')) + '; ({ COMBO_RANKS, comboRankFor })');
   assert.deepEqual(COMBO_RANKS, [
-    'Star Bores', 'Lord of the Fizz', 'Lord of the Rizz', 'Harry Popper',
+    'Star Pour Wars', 'Lord of the Fizz', 'Lord of the Rizz', 'Harry Popper',
     'The Fizzfather', 'Jurassic Pop', 'Pop Fiction', 'The Empire Strikes Fizz',
     'Fizz and the Furious', 'The Great Fizzby', 'Game of Cones', 'Breaking Bubbles',
     'The Walking Fizz', 'Soda Wars', 'Captain Fizzman: Civil Pour',
   ], 'combo ranks: the 15 pun-parody titles, in escalation order');
   assert(comboRankFor(0) === '' && comboRankFor(1) === '', 'no rank below combo 2');
-  assert(comboRankFor(2) === 'Star Bores' && comboRankFor(4) === 'Star Bores', 'rank 1 covers combo 2-4');
+  assert(comboRankFor(2) === 'Star Pour Wars' && comboRankFor(4) === 'Star Pour Wars', 'rank 1 covers combo 2-4');
   assert(comboRankFor(5) === 'Lord of the Fizz' && comboRankFor(8) === 'Lord of the Rizz',
     'a new rank every 3 combo points');
   assert(comboRankFor(44) === 'Captain Fizzman: Civil Pour' && comboRankFor(120) === 'Captain Fizzman: Civil Pour',
