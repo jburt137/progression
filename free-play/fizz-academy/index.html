@@ -101,6 +101,17 @@
     border-width:2px; box-shadow:0 2px 0 var(--edge)}
   .btn.cta-combo svg{display:block; width:19px; height:19px; flex:none}
   .btn.cta-combo:active{transform:translateY(2px); box-shadow:0 0 0 var(--edge)}
+  /* Game button carries the pink play disc, toned down: muted pink,
+     a small soft highlight, no big glossy blow-out or glow */
+  .cta-play-disc{
+    display:inline-grid; place-items:center; flex:none;
+    width:24px; height:24px; border-radius:50%; color:#fff;
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255,255,255,.55) 0 10%, rgba(255,255,255,.14) 24%, transparent 40%),
+      radial-gradient(circle at 50% 58%, #f282b6 0%, #e7549f 55%, #c9337f 100%);
+    box-shadow:inset -2px -3px 6px rgba(140,10,80,.28), inset 2px 3px 5px rgba(255,255,255,.22), 0 1px 3px rgba(6,35,54,.35);
+  }
+  .cta-play-disc svg{width:11px; height:11px; margin-left:2px}
   .btn{
     border:3px solid var(--edge); border-radius:999px; padding:10px 20px;
     font-family:"Baloo 2"; font-weight:800; font-size:1rem;
@@ -1407,7 +1418,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
         <h1><span class="tealc">Soda</span> <span class="pink">Alchemy</span></h1>
         <p>Festival day at the Soda Academy, and the Bubble Planet fountain is rattling toward meltdown. Doctor Cosmos triple-carbonated the core for drama and scrambled the only mixes that can shut it down. Sixteen-year-old Finnegan the Fizzman has carbonation in his gloves and a rival sweating beside him. Out-brew him recipe by recipe in a full-blown alchemy duel, and maybe, maybe, get Cosmos to share the spotlight.</p>
         <div class="cta-row">
-          <button type="button" class="btn teal cta-combo" id="playBtn" title="Play the game"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><span>Game</span></button>
+          <button type="button" class="btn teal cta-combo" id="playBtn" title="Play the game"><span class="cta-play-disc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></span><span>Game</span></button>
           <button type="button" class="btn cta-combo" id="startBtn" title="Read the story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span class="cta-label">Story</span></button>
           <button type="button" class="btn" id="hotkeysBtnHome" aria-haspopup="dialog">⌨ Hotkeys</button>
           <span class="mode-toggle" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
