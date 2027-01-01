@@ -5018,7 +5018,7 @@ function sendApiAddIssue(payload,msg){
   fetch('/api/api-add-issue',{method:'POST',keepalive:true,
     headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
     .then(function(res){return res.json().catch(function(){return null})
-      .then(function(data){return{ok:res.ok,data:data}})})
+      .then(function(data){return{ok:res.ok,status:res.status,data:data}})})
     .then(function(result){
       if(!msg)return;
       if(result.ok&&result.data&&result.data.ok&&result.data.url
@@ -5027,6 +5027,10 @@ function sendApiAddIssue(payload,msg){
           +'<a href="'+esc(result.data.url)+'" target="_blank" rel="noopener">GitHub issue'
           +(result.data.number?' #'+esc(result.data.number):'')+'</a>'
           +(result.data.duplicate?' (already filed).':'.');
+      }else if(result.status===401){
+        msg.textContent+=' (Sign in to Progression to file the approval issue; your items stay in your local list only.)';
+      }else if(result.status===429){
+        msg.textContent+=' (Daily request limit reached, so no approval issue was filed; your list is still added.)';
       }else{
         msg.textContent+=' (Could not send the approval issue; your list is still added.)';
       }})
@@ -5562,6 +5566,10 @@ function submitProposal(kind,endpoint,payload,msg,button){
         }else{
           msg.textContent='Proposal submitted for maintainer review as a '+label+'.';
         }
+      }else if(res.status===401){
+        msg.textContent='Sign in to Progression to submit a proposal. Requests are limited to 3 per day across all request areas.';
+      }else if(res.status===429){
+        msg.textContent=(data&&data.error)?data.error:'Daily request limit reached (3 per day across all request areas). Try again tomorrow.';
       }else if(res.status===404||res.status===503||(data&&data.code==='backend_not_configured')){
         msg.textContent='Backend not configured yet, so nothing was submitted. Download the proposal JSON and submit it later.';
       }else{
