@@ -486,19 +486,19 @@ const SPECIES_LORE = {
   axolotl:   'Forever smiling even in the toughest boss fights, Axolotls harness regenerative coral magic to mend hearts mid-battle.'
 };
 const EXOTIC_LORE = [
-  'Born in the lightless trench, the Abyssal Leviathan lures challengers with a phantom lantern before unleashing crushing void tides.',
+  'Born in the lightless trench, the Lanternmaw Horror lures challengers with its phantom lantern before unleashing crushing void tides.',
   'A shadowy hunter from beyond the reef rim whose glowing eyes track every heartbeat in the dark cavern.',
-  'Cloaked in drifting kelp-mist, the Starlight Kraken commands cosmic currents no ordinary sea creature can survive.',
-  'Crystallized from ancient abyssal ice, the Nebula Jelly refracts volumetric beams into razor-sharp prism storms.',
+  'Cloaked in drifting kelp-mist, the Mistcloak Wraith commands cosmic currents no ordinary sea creature can survive.',
+  'Crystallized from ancient abyssal ice, the Nebula Seraph refracts volumetric beams into razor-sharp prism storms.',
   'An armored deep-sea dragon forged near volcanic vents, pulsing with superheated plasma energy.',
   'A twin-gauntlet cybernetic reef warrior rumored to have trained in a sunken temple for a thousand years.',
-  'Crackling with high-voltage abyssal lightning, the Solar Ray streaks through the trench faster than the eye can follow.',
-  'Spined with emerald bioluminescent shards, the Eclipse Shark prowls the deepest shadows where sunlight never reaches.',
+  'Crackling with high-voltage abyssal lightning, the Tempest Riftwyvern streaks through the trench faster than the eye can follow.',
+  'Spined with emerald bioluminescent shards, the Emerald Boneback prowls the deepest shadows where sunlight never reaches.',
   'A living portal shell spinning with compressed ocean gravity — legends say it holds an entire miniature sea inside.',
   'A coiled tempest serpent whose scales shimmer with purple stormlight and crackle before every strike.',
-  'Forged from sunken hull steel and deep-sea magic, the Aether Squid slices through waves like a living torpedo.',
+  'Forged from sunken hull steel and deep-sea magic, the Razorvisor Hammerhead slices through waves like a living torpedo.',
   'Guarding a cursed pirate chest fused to its back, this gilded colossus crushes anyone who reaches for its hoard.',
-  'An ancient rune-carved scarab of the seabed whose glowing glyphs predict attacks seconds before they happen.',
+  'An ancient rune-carved aegis shell of the seabed whose glowing glyphs predict attacks seconds before they happen.',
   'A fiery abyssal berserker heated by underwater magma vents — fierce, relentless, and brimming with rare energy.',
   'An all-seeing oceanic relic that floats silently above the trench floor, watching every duel across the sea.',
   'A horned frost-tusked titan of the polar abyss whose roar shakes the pillars of the Wet Sea Arena.'
@@ -526,10 +526,10 @@ const SONG_CATALOG = [
   { id:'a3',     name:'Diminished Trench',       tag:'Scary abyssal drone',     abyss:true,  moodIdx:3 }
 ];
 const EXOTIC_NAMES = [
-  'Abyssal Horror','Void Angler','Maelstrom Kraken','Nebula Medusa',
-  'Titan King Crab','Prism Hydra','Abyssal Leviathan','Elder Worldshell',
-  'Quantum Crab','Eclipse Megalodon','Sunfire Manta','Astral Seahorse',
-  'Chrono Turtle','Phantom Eel','Ink Leviathan','Cosmic Narwhal'
+  'Lanternmaw Horror','Trinity Voidgazer','Mistcloak Wraith','Nebula Seraph',
+  'Titan Seadrake','Twinfist Titan','Tempest Riftwyvern','Emerald Boneback',
+  'Quantum Nautilord','Violet Stormcoil','Razorvisor Hammerhead','Astral Lobstraka',
+  'Runeshell Aegis','Novaquill Lionfish','Orbital Mola','Voidtusk Walrus'
 ];
 /* LEGENDARY tier: nine named epic sea monsters riding exotic-sheet cells
    (100-115). Each maps to an exotic cell (ex) whose base species supplies
@@ -538,15 +538,15 @@ const EXOTIC_NAMES = [
    shells. Their names live in EXOTIC_NAMES above so the Compendium, apex
    ambushes and legendary encounters all agree on who each one is. */
 const LEGENDARIES = [
-  { ex:2,  tint:0x7c3aed },  /* Maelstrom Kraken (Octopus) */
-  { ex:3,  tint:0x30d158 },  /* Nebula Medusa (Jelly) */
-  { ex:4,  tint:0xff453a },  /* Titan King Crab (Crab) */
-  { ex:5,  tint:0xf472b6 },  /* Prism Hydra (Starfish) */
-  { ex:6,  tint:0x2f8cff },  /* Abyssal Leviathan (Whale) */
-  { ex:7,  tint:0x10b981 },  /* Elder Worldshell (Turtle) */
-  { ex:9,  tint:0x94a3b8 },  /* Eclipse Megalodon (Shark) */
-  { ex:10, tint:0xf59e0b },  /* Sunfire Manta (Ray) */
-  { ex:14, tint:0xa855f7 }   /* Ink Leviathan (Squid) */
+  { ex:2,  tint:0x7c3aed },  /* Mistcloak Wraith (base species Octopus) */
+  { ex:3,  tint:0x30d158 },  /* Nebula Seraph (base species Jelly) */
+  { ex:4,  tint:0xff453a },  /* Titan Seadrake (base species Crab) */
+  { ex:5,  tint:0xf472b6 },  /* Twinfist Titan (base species Starfish) */
+  { ex:6,  tint:0x2f8cff },  /* Tempest Riftwyvern (base species Whale) */
+  { ex:7,  tint:0x10b981 },  /* Emerald Boneback (base species Turtle) */
+  { ex:9,  tint:0x94a3b8 },  /* Violet Stormcoil (base species Shark) */
+  { ex:10, tint:0xf59e0b },  /* Razorvisor Hammerhead (base species Ray) */
+  { ex:14, tint:0xa855f7 }   /* Orbital Mola (base species Squid) */
 ];
 function sheetForEvo(evoLevel, isExotic){
   if(isExotic) return 'exotic';
