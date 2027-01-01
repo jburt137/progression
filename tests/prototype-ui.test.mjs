@@ -2187,7 +2187,7 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
          !html.includes('<p>Soda alchemy</p>') &&
          html.includes('Win a round: 40, 50, then 60, +5 per star. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.') && !html.includes('Win a level:') &&
          html.includes('fpBalanceHtml(p,\'fp-balance-head\')') &&
-         html.includes('.fp-coin{') && html.includes('conic-gradient(from 210deg,#fff0b3') && html.includes('#96620f') && html.includes('0 3px 0 #8a5a12') && html.includes("content:'P'") && html.includes('color:#9c6410') && html.includes('width:1.9em'),
+         html.includes('.fp-coin{') && html.includes('conic-gradient(from 210deg,#fff0b3') && html.includes('#96620f') && !html.includes('0 3px 0 #8a5a12') && html.includes("content:'P'") && html.includes('color:#9c6410') && html.includes('width:1.9em'),
     'Free Play Games header gold bronze raised-star faint-P coin balance, Soda Alchemy title');
   assert(html.includes('<strong>Soda Alchemy</strong>') && !html.includes('btn-label') && html.includes('aria-label="Open game in new tab"'),
     'single overlay bar Soda Alchemy, icon-only open/close');
