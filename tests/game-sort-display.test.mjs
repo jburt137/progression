@@ -471,23 +471,51 @@ assert(fizz.includes('.recipe-title{min-width:0; flex:1 1 auto}') &&
   assert(ingIconRule.includes('border:1.5px solid #4fc3f7') && ingIconRule.includes('background:rgba(4,32,54,.92)'),
     'scope: shelf .ing-icon keeps its own separate badge rule (Jared named the recipe bar only)');
 }
-// Integrated layout (Jared: move text in here to bottom, push
-// the recipe row up tighter to the main screen, make it more
-// integrated): inside the recipe card the slots row comes FIRST
-// and the text row (name, level line, Now Playing, icon buttons)
-// sits under it; the sort popover opens up from its button in
-// that bottom row. The card docks onto the stage: the stage's
-// bottom margin is zeroed inside #levelMount, its bottom
-// corners square off, and the card drops its top border and
-// top corners so the stage's bottom border is the one shared
-// frame line - no gap, no double border.
-assert(fizz.indexOf('id="seqSlots"') < fizz.indexOf('class="recipe-head"') &&
-       fizz.includes('#recipeCard .seq-slots{margin-top:0}') &&
-       fizz.includes('#recipeCard .recipe-head{margin-top:4px}') &&
-       fizz.includes('#recipeCard .sort-menu{top:auto; bottom:44px}') &&
-       fizz.includes('#levelMount .duel-stage{margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0}') &&
+// Integrated layout (Jared): the recipe card docks onto the
+// stage - the stage's bottom margin is zeroed inside
+// #levelMount, its bottom corners square off, and the card
+// drops its top border and top corners so the stage's bottom
+// border is the one shared frame line - no gap, no double
+// border. (The card's contents have since moved out; see the
+// thin-bar block below - the docking itself is unchanged.)
+assert(fizz.includes('#levelMount .duel-stage{margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0}') &&
        fizz.includes('.recipe-zone .recipe-card{border-top:none; border-top-left-radius:0; border-top-right-radius:0}'),
-  'integrated layout: slots on top, text row below, sort opens up, recipe card docked flush to the stage');
+  'integrated layout: recipe bar docked flush to the stage');
+// Thin recipe bar (Jared: instead of this Soda Alchemy text
+// remove it for more space; in the scrolling space put the
+// recipes, the mystery recipe hints and the icon buttons that
+// are currently in the recipe bar; make the recipe bar as thin
+// as possible - corrected in the follow-up: the recipes go
+// BELOW the flavors in the scrolling space, not above them):
+// the page footer tagline is gone entirely and its space goes
+// to the game; the fixed bar keeps only the slim text line
+// (drink name + level line + Now Playing on one flex line);
+// inside .game-scroll the order is flavor grid first, then the
+// .recipes-below card (slots, mystery clue, the four icon
+// buttons, and the sort popover opening UP over the slots from
+// its new home), then the boost tray.
+assert(!fizz.includes('progress is kept for this visit') && !fizz.includes('<footer'),
+  'thin bar: the Soda Alchemy footer tagline is removed, its space goes to the game');
+{
+  const bar = fizz.slice(fizz.indexOf('id="recipeCard"'), fizz.indexOf('class="game-scroll"'));
+  assert(bar.includes('id="recipeName"') && bar.includes('id="recipeSub"') && bar.includes('id="nowPlaying"') &&
+         !bar.includes('id="seqSlots"') && !bar.includes('id="mysteryClue"') && !bar.includes('id="shelfSortBtn"') &&
+         !bar.includes('id="songNextBtn"') && !bar.includes('id="hotkeysBtnGame"') &&
+         !bar.includes('id="restartRoundBtn"') && !bar.includes('id="sortMenu"'),
+    'thin bar: the fixed recipe bar holds only the text line (name, level line, Now Playing)');
+}
+assert(fizz.indexOf('class="game-scroll"') < fizz.indexOf('id="ingredients"') &&
+       fizz.indexOf('id="ingredients"') < fizz.indexOf('id="recipesBelow"') &&
+       fizz.indexOf('id="recipesBelow"') < fizz.indexOf('id="seqSlots"') &&
+       fizz.indexOf('id="seqSlots"') < fizz.indexOf('id="mysteryClue"') &&
+       fizz.indexOf('id="mysteryClue"') < fizz.indexOf('id="shelfSortBtn"') &&
+       fizz.indexOf('id="shelfSortBtn"') < fizz.indexOf('id="sortMenu"') &&
+       fizz.indexOf('id="sortMenu"') < fizz.indexOf('class="boost-tray"'),
+  'thin bar: scroll order is flavor grid, then the recipes section (slots, mystery clue, icon buttons, sort popover), then boosts');
+assert(fizz.includes('#recipeCard{padding:3px 10px 3px}') &&
+       fizz.includes('#recipeCard .recipe-title{display:flex; align-items:baseline; gap:8px; flex:1 1 auto; min-width:0}') &&
+       fizz.includes('.recipes-below .sort-menu{top:auto; bottom:44px; right:8px}'),
+  'thin bar: one slim line (flex title row, 3px card padding); sort popover anchors up from the recipes section');
 // Peach vs Orange, told apart in the drawn plate glyphs and the
 // liquid color: Peach wears its cleft crease, a squatter
 // silhouette, a leaf leaning the opposite way, and a pinker
@@ -945,10 +973,14 @@ assert((fizz.match(/white-space:nowrap; overflow:hidden; text-overflow:ellipsis/
   'v45: recipe name and sub are one-line ellipsized, full text on title tooltips');
 // v45 port: the mystery line is one line, clue first - no <br> split,
 // so the ellipsis can only cut the tail; full text on the tooltip.
-assert(fizz.includes('<span class="mystery-clue">Clue: ${rec.clue}</span>` +') &&
-       fizz.includes('$("#recipeSub").title = "Clue: " + rec.clue + " · Level " + r.level + " · first to " + r.target;') &&
+// (Thin-bar move: the clue no longer rides inside the bar's sub
+// line - it has its own line in the scroll area's recipe card,
+// and the bar sub keeps the plain level line even mid-mystery.)
+assert(fizz.includes('clueEl.textContent = "Clue: " + rec.clue;') &&
+       fizz.includes('clueEl.title = "Clue: " + rec.clue;') &&
+       fizz.includes('$("#recipesBelow").classList.toggle("mystery", !!rec.mystery)') &&
        !fizz.includes('</span><br>'),
-  'v45: mystery clue inline on one line, clue first, full text on the sub title');
+  'thin bar: mystery clue in its own line by the slots in the scroll area, full text on its title');
 // v45 port: sequence circles and card chrome shrink again, and the
 // pressure column slims (single-row tag, short track minimum).
 assert(fizz.includes('.slot-icon{width:60%; height:auto; font-size:1.02rem; font-size:33cqw}') &&
