@@ -644,10 +644,10 @@
   .restart-btn:active{transform:translateY(2px);
     box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -2px 0 rgba(0,0,0,.35), 0 1px 0 var(--edge)}
   .sort-btn{
-    flex:none; height:34px; min-height:34px; padding:0 11px;
-    display:inline-flex; align-items:center; gap:5px; line-height:1;
-    border:2.5px solid var(--edge); border-radius:999px; color:var(--teal-d);
-    font-size:.78rem; font-weight:800; white-space:nowrap;
+    flex:none; width:34px; height:34px; min-height:34px; padding:0;
+    display:grid; place-items:center; line-height:1;
+    border:2.5px solid var(--edge); border-radius:11px; color:var(--teal-d);
+    font-size:1.05rem; font-weight:800; white-space:nowrap;
     background:linear-gradient(180deg,#15506e,#0c354e);
     box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -3px 0 rgba(0,0,0,.35), 0 3px 0 var(--edge);
   }
@@ -730,12 +730,25 @@
   .seq-slots.many .slot-sub{font-size:.6rem}
   .seq-slots.xmany .slot-icon{font-size:.98rem; width:21px; height:21px}
   .seq-slots.xmany .slot-sub{font-size:.54rem}
-  /* required taps are the circle itself: the slot disc starts as
-     an empty dark-pink circle and the soda's own color fills it up
-     from the bottom as taps land (see slotFillBg); a finished slot
-     turns solid light pink. No segment ring, no x2 badges. */
-  .seq-slot.next{animation:slotPulse .7s ease-in-out infinite;
-    filter:drop-shadow(0 0 6px rgba(255,79,168,.85))}
+  /* required taps are the rim itself: one arc segment per tap
+     (2 segments = tap twice, 3 = thick pour), built by tapRing()
+     as the --ring conic-gradient; the mask cuts it down to just
+     the rim. Segments are one pink scale for every flavor: a
+     slightly darker pink while waiting, bright pink once poured.
+     The disc interior fills with the slot's own liquid color as
+     it pours (see updateSlots). No x2 badges, no glow. */
+  .seq-slot::before{
+    content:""; position:absolute; border-radius:50%; pointer-events:none;
+    background:var(--ring,transparent);
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  }
+  .seq-slot::before{inset:0}
+  .seq-slots.many .seq-slot::before{
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+  }
+  .seq-slot.next{animation:slotPulse .7s ease-in-out infinite}
   .seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08)}
   .seq-slot.hidden-slot{background:#3a2f73; color:#c4b5fd}
   @keyframes slotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
@@ -909,6 +922,7 @@
     .recipe-card{padding:8px 10px 6px; margin-bottom:8px}
     .recipe-card .recipe-sub{font-size:.76rem}
     .restart-btn{width:32px; height:32px; min-height:32px; font-size:1rem; border-radius:10px}
+    .sort-btn{width:32px; height:32px; min-height:32px; font-size:1rem; border-radius:10px}
     .seq-slots{margin-top:5px; padding:3px 2px 6px}
     .seq-slots.many{gap:2px}
     .seq-slots.many .seq-arrow{font-size:.58rem}
@@ -1397,7 +1411,7 @@
      at the bottom-center of the 3D duel stage, clear of both portraits */
   .pressure-stage{
     position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:9;
-    width:min(330px, calc(100% - 250px)); min-width:170px;
+    width:min(412px, calc(100% - 220px)); min-width:190px;
     display:flex; flex-direction:row; align-items:center; gap:8px;
     padding:5px 10px; border:2.5px solid var(--edge); border-radius:999px;
     background:rgba(6,28,46,.82); backdrop-filter:blur(4px);
@@ -1447,13 +1461,13 @@
   .seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}
   .seq-slot{max-width:32px}
   .slot-icon{width:22px; height:22px; font-size:1.02rem}
-  .sort-btn{min-height:28px; padding:3px 9px; font-size:.8rem}
+  .sort-btn{width:28px; height:28px; min-height:28px; padding:0; font-size:.95rem}
   .restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}
   .sort-menu{top:40px}
   .face-cut{bottom:14px}
   @media(max-width:560px){
     .recipe-zone{gap:6px; margin-bottom:8px}
-    .pressure-stage{bottom:7px; width:min(220px, calc(100% - 178px)); min-width:132px; gap:5px; padding:3px 7px}
+    .pressure-stage{bottom:7px; width:min(275px, calc(100% - 140px)); min-width:150px; gap:5px; padding:3px 7px}
     .pressure-stage .ps-tag{font-size:.54rem}
     .ps-track{height:12px; min-width:40px}
     .pressure-stage .p-num{min-width:36px; font-size:.72rem; padding:1px 4px}
@@ -5713,7 +5727,7 @@ function initLevel1(gameLevel, carry) {
           <div class="recipe-sub" id="recipeSub"></div>
         </div>
         <span class="now-playing" id="nowPlaying" role="status" aria-label="Now playing"></span>
-        <button type="button" class="sort-btn" id="shelfSortBtn" aria-haspopup="true" aria-expanded="false" aria-label="Sort flavors">⇅ <span id="sortLabel">Color →</span><span class="hotkey-tag" id="sortKeyTag" aria-hidden="true">(Q)</span></button>
+        <button type="button" class="sort-btn" id="shelfSortBtn" aria-haspopup="true" aria-expanded="false" aria-label="Sort flavors" title="Sort flavors">⇅</button>
         <button type="button" class="restart-btn" id="songNextBtn" aria-label="Next song" title="Song: Auto - tap for next">⏭</button>
         <button type="button" class="restart-btn" id="hotkeysBtnGame" aria-haspopup="dialog" aria-label="Hotkey settings, pauses the game" title="Hotkeys (pauses the game)">⌨</button>
         <button type="button" class="restart-btn" id="restartRoundBtn" aria-label="Restart round" title="Restart round">↻</button>
@@ -6125,23 +6139,30 @@ function renderRecipe() {
   $("#recipeSub").title = "Level " + r.level + " · first to " + r.target +
     (rec.effect ? " · " + rec.effectText : "");
 }
-/* Recipe slot tap indicator: the slot circle itself fills up.
-   Every slot starts as an empty dark-pink circle, the same for
-   every flavor; as the player taps, that slot's own soda color
-   rises from the bottom of the circle (fill = taps poured / taps
-   needed for the slot), and a finished slot resolves to solid
-   light pink, so completion reads instantly across the row. One
-   system for all: dark pink, up through the soda's color, to
-   light pink. Mystery slots fill with the mystery purple instead,
-   so the hidden flavor's color never leaks. */
-const SLOT_TRACK = "#ad1457"; // dark pink: the empty circle, every flavor
-const SLOT_DONE = "#ffb6c1";  // light pink: a completed circle
-const SLOT_MYSTERY_FILL = "#7c3aed"; // mystery purple fill (no flavor leak)
-function slotFillBg(fillColor, done, taps) {
-  if (done >= taps) return SLOT_DONE;
-  if (done <= 0) return SLOT_TRACK;
-  const pct = Math.round(done / taps * 100);
-  return `linear-gradient(to top, ${fillColor} ${pct}%, ${SLOT_TRACK} ${pct}%)`;
+/* Recipe slot tap indicator: a segmented ring around the slot
+   circle, one arc segment per required tap. Segments are a single
+   pink scale for every flavor: slightly darker pink while a tap
+   is still waiting, bright pink once it has been poured. The disc
+   interior is separate: it fills with the slot's own liquid color
+   as it pours (see updateSlots), so the pink lives only on the
+   rim. Mystery slots wear the same pink segments (the tap count
+   is public) and fill with the mystery purple inside, so the
+   hidden flavor's color never leaks. */
+const SEG_WAIT = "#e0218a";   // slightly darker pink: a segment still to pour
+const SEG_POURED = "#ff4fa8"; // bright pink: a segment already poured
+const SLOT_MYSTERY_FILL = "#7c3aed"; // mystery purple interior fill (no flavor leak)
+/* Segmented tap ring for a circle: one arc per required tap (a
+   single tap is one solid ring), gaps between arcs, poured arcs
+   in bright pink, waiting arcs in the darker pink. Returned as
+   the --ring conic-gradient the slot rim mask paints. */
+function tapRing(taps, done) {
+  const gap = taps > 1 ? 16 : 0, step = 360 / taps, parts = [];
+  for (let i = 0; i < taps; i++) {
+    const a = i * step + gap / 2, b = (i + 1) * step - gap / 2;
+    parts.push((i < done ? SEG_POURED : SEG_WAIT) + " " + a + "deg " + b + "deg",
+      "transparent " + b + "deg " + ((i + 1) * step + gap / 2) + "deg");
+  }
+  return "conic-gradient(from -90deg," + parts.join(",") + ")";
 }
 /* readable name ink on a flat ingredient color */
 function inkFor(hex) {
@@ -6226,23 +6247,27 @@ function updateSlots() {
     const taps = tapsFor(id, i); // this slot's rolled count for this brew
     const slotFont = rawLetter.length > 2 ? "font-size:.6rem;" : "";
     if (i < l1.stepIdx)
-      return `<span class="seq-slot filled" style="background:${slotFillBg(f.color, taps, taps)};color:#8a0f4d;${slotFont}" title="${f.name}${keyTitle}, poured">${letter}</span>`;
+      return `<span class="seq-slot filled" style="background:${f.color};--ring:${tapRing(taps, taps)};${slotFont}" title="${f.name}${keyTitle}, poured">${letter}</span>`;
     if (rec.mystery || l1.recipeHidden) {
       // mystery slots stay "?" until that flavor is fully tapped in;
-      // the circle fills with the mystery purple so the color doesn't
-      // leak the answer, on the same dark-pink track as every slot
+      // the rim segments turn bright pink as taps land (the tap
+      // count is public), while a partial pour fills the interior
+      // with the mystery purple so the color doesn't leak the answer
       const partial = i === l1.stepIdx && l1.tapsDone > 0;
+      const pct = Math.round(l1.tapsDone / taps * 100);
+      const ring = tapRing(taps, i === l1.stepIdx ? l1.tapsDone : 0);
       return `<span class="seq-slot hidden-slot ${i === l1.stepIdx ? "next" : ""}"
-        style="background:${slotFillBg(SLOT_MYSTERY_FILL, i === l1.stepIdx ? l1.tapsDone : 0, taps)}${partial ? ";color:#fff" : ""}"
+        style="--ring:${ring}${partial ? `;background:linear-gradient(to top,${SLOT_MYSTERY_FILL} ${pct}%,#3a2f73 ${pct}%);color:#fff` : ""}"
         title="${rec.mystery ? "Mystery ingredient" : "Memorized ingredient"}, ${tapPhrase(taps)}">?</span>`;
     }
     if (i === l1.stepIdx && l1.tapsDone > 0) {
+      const pct = Math.round(l1.tapsDone / taps * 100);
       return `<span class="seq-slot next"
-        style="background:${slotFillBg(f.color, l1.tapsDone, taps)};color:#fff;${slotFont}"
+        style="--ring:${tapRing(taps, l1.tapsDone)};color:var(--ink);${slotFont}background:linear-gradient(to top,${f.color} ${pct}%,var(--card2) ${pct}%)"
         title="${f.name}${keyTitle}, ${l1.tapsDone} of ${taps} taps">${letter}</span>`;
     }
     return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}"
-      style="background:${slotFillBg(f.color, 0, taps)};color:#fff;${slotFont}" title="${f.name}${keyTitle}, ${tapPhrase(taps)}">${letter}</span>`;
+      style="--ring:${tapRing(taps, 0)};color:${f.color};${slotFont}" title="${f.name}${keyTitle}, ${tapPhrase(taps)}">${letter}</span>`;
   }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
 }
 function pickIngredient(id, btn) {
