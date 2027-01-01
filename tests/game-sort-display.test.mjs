@@ -5,8 +5,8 @@
 // - Easy-mode recipe slot display toggle: icon only / letter only / both.
 // - Recipe slot tap indicator: a segmented ring around the slot
 //   circle, one arc per required tap, on a single scheme for
-//   every flavor (light gray waiting, bright near-white green
-//   poured - green means that tap is done); the ring sits fully
+//   every flavor (mid gray #8d99a8 waiting, warm rich green
+//   #2ed573 poured - green means that tap is done); the ring sits fully
 //   OUTSIDE the disc (outset ::before, mask band beyond the disc
 //   edge) and the icon is sized as a fraction of the slot, so
 //   segments never touch the icon; the disc interior fills with
@@ -17,11 +17,21 @@
 //   button in the recipe head is icon-only (current sort lives
 //   on its tooltip).
 // - Current-bottle focus: the live 3D vial is spotlit and swells
-//   slightly while the camera dollies toward it, its flavor's 2D
-//   icon floats in front of it as a badge ("?" while hidden), the
+//   slightly while the camera dollies toward it, warm sparkles
+//   twinkle around it (still under reduced motion), its flavor's
+//   2D icon hangs below it as a badge ("?" while hidden), the
 //   bottle lighting rig is refined (pale key, true back rims,
 //   frontal plate fill), and in Easy mode the 3D bottle and the
 //   recipe slots are tap targets pouring through pickIngredient.
+// - Recipe head text priority: drink name first, level line
+//   second, the Now Playing song label last (it caps at 32% and
+//   ellipsizes first, never starving the name into "Ber...").
+// - Peach vs Orange plate glyphs: Peach gets a cleft crease, a
+//   squatter silhouette, a left-leaning leaf and a pinker blush
+//   liquid color; Orange gets peel dimples and a navel dot.
+// - Combo ranks: pun-parody titles (Star Bores, Lord of the
+//   Fizz, ...) escalate every 3 combo points under the combo
+//   count. TEXT ONLY: never spoken, voiced or sound-effected.
 // - Play press: no UA tap-highlight square on any button; the
 //   play icon's :active state stays the circular pink bubble, and
 //   the round header buttons share the treatment.
@@ -192,8 +202,8 @@ assert(fizz.includes('const showIcon = easyMode && slotDisplay !== "letter"') &&
 // color; a completed slot is solid liquid. The pink segment
 // scale, the fill-circle and complementary-ring systems stay out.
 assert(fizz.includes('function tapRing(taps, done)') &&
-       fizz.includes('const SEG_WAIT = "#c9d2de"') &&
-       fizz.includes('const SEG_POURED = "#8cffc5"') &&
+       fizz.includes('const SEG_WAIT = "#8d99a8"') &&
+       fizz.includes('const SEG_POURED = "#2ed573"') &&
        fizz.includes('const SLOT_MYSTERY_FILL = "#7c3aed"') &&
        fizz.includes('.seq-slot::before{') &&
        fizz.includes('background:var(--ring,transparent);') &&
@@ -207,7 +217,7 @@ assert(fizz.includes('function tapRing(taps, done)') &&
        !fizz.includes('function ringColorsFor') &&
        !fizz.includes('SLOT_TRACK') &&
        !fizz.includes('SLOT_DONE'),
-  'slot rims: segmented tap rings (gray waiting, near-white green poured) via tapRing + rim mask');
+  'slot rims: segmented tap rings (mid gray waiting, warm green poured) via tapRing + rim mask');
 // The ring can never touch the icon: ::before is OUTSET past the
 // disc edge (negative inset, mask band starting beyond the disc
 // radius), and the icon badge is sized as a fraction of the slot
@@ -230,7 +240,7 @@ assert(fizz.includes('.seq-slot::before{inset:-5px}') &&
 // stays gone.
 assert(fizz.includes('.seq-slot.next{animation:slotPulse .7s ease-in-out infinite}') &&
        fizz.includes('.seq-slot.filled{color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,.45); transform:scale(1.08);') &&
-       fizz.includes('box-shadow:inset 0 3px 7px rgba(0,0,0,.35), 0 0 10px 2px rgba(140,255,197,.45), 0 0 24px 5px rgba(140,255,197,.15)') &&
+       fizz.includes('box-shadow:inset 0 3px 7px rgba(0,0,0,.35), 0 0 10px 2px rgba(46,213,115,.45), 0 0 24px 5px rgba(46,213,115,.15)') &&
        !fizz.includes('drop-shadow(0 0 6px rgba(255,79,168,.85))'),
   'glow: completed slot only, slight white-green halo; active slot pulses by scale with no glow');
 // Play button press bug (Jared): the round pink Play button showed
@@ -270,8 +280,8 @@ assert(fizz.includes('style="background:${f.color};--ring:${tapRing(taps, taps)}
   const fnEnd = fizz.indexOf('/* readable name ink');
   const { tapRing, SEG_WAIT, SEG_POURED, SLOT_MYSTERY_FILL } =
     eval(fizz.slice(fnStart, fnEnd) + '; ({ tapRing, SEG_WAIT, SEG_POURED, SLOT_MYSTERY_FILL })');
-  assert(SEG_WAIT === '#c9d2de', 'waiting segments are light gray #c9d2de');
-  assert(SEG_POURED === '#8cffc5', 'poured segments are the bright near-white green #8cffc5');
+  assert(SEG_WAIT === '#8d99a8', 'waiting segments are mid gray #8d99a8');
+  assert(SEG_POURED === '#2ed573', 'poured segments are the warm rich green #2ed573');
   assert(SLOT_MYSTERY_FILL === '#7c3aed', 'mystery interior fill is the mystery purple #7c3aed');
   const count = (s, sub) => s.split(sub).length - 1;
   for (const taps of [1, 2, 3, 5, 7]) {
@@ -285,7 +295,7 @@ assert(fizz.includes('style="background:${f.color};--ring:${tapRing(taps, taps)}
         'ring has ' + (taps - done) + ' gray (waiting) segments at ' + done + '/' + taps);
     }
   }
-  assert(tapRing(4, 1).startsWith('conic-gradient(from -90deg,#8cffc5 8deg 82deg,'),
+  assert(tapRing(4, 1).startsWith('conic-gradient(from -90deg,#2ed573 8deg 82deg,'),
     'first arc of a 4-tap ring is the poured segment (16deg gaps)');
 }
 // Sort button in the recipe head is icon-only: no sort-name words,
@@ -322,6 +332,82 @@ assert(fizz.includes('id="stageNow"') && fizz.includes('class="stage-now-icon"')
        fizz.includes('el.querySelector(".stage-now-icon").textContent = hidden ? "?" : iconFor(id)') &&
        fizz.includes('el.querySelector(".stage-now-name").textContent = hidden ? "Mystery mix" : flavorById(id).name'),
   'bottle focus: 2D icon badge overlays the live bottle, "?" while the flavor is hidden');
+// The badge hangs BELOW the bottle now: the projection anchors
+// at the bottle's base (no more topY + 0.8 above the cap) and the
+// CSS translate drops the chip under that anchor instead of
+// lifting it above.
+assert(fizz.includes('v.set(p.x, p.y + 0.12 * (tank.scale || 1), p.z).project(STAGE.camera)') &&
+       !fizz.includes('(tank.topY || 3.2) + 0.8') &&
+       fizz.includes('transform:translate(-50%,22%)') &&
+       !fizz.includes('transform:translate(-50%,-118%)'),
+  'bottle focus: the 2D badge hangs below the bottle (base anchor + downward translate)');
+// Current-bottle sparkles: a warm point shell registered on
+// STAGE, walked to the focus point each frame, twinkling via a
+// sin pulse - and under reduced motion the twinkle term is a
+// constant (visible but still), with no spin.
+assert(fizz.includes('const focusSparkles = new THREE.Points(focusSparkGeo') &&
+       fizz.includes('focusLight, focusSparkles, sideValves,') &&
+       fizz.includes('sp.position.set(STAGE.focusX, STAGE.focusY, STAGE.focusZ)') &&
+       fizz.includes('const tw = REDUCED_MOTION ? 0.55 : 0.55 + 0.45 * Math.sin(t * 3.1);') &&
+       fizz.includes('sp.material.opacity = 0.85 * STAGE.focusAmt * tw;') &&
+       fizz.includes('if (!REDUCED_MOTION) sp.rotation.y = t * 0.5;') &&
+       fizz.includes('if (STAGE.focusSparkles) STAGE.focusSparkles.visible = false;'),
+  'bottle focus: warm sparkles twinkle around the live bottle, static under reduced motion, hidden on exit');
+// Recipe head text priority: the title column flexes for the
+// drink name and the level line; the Now Playing song label is
+// capped and shrinks first, so the name never truncates to
+// "Ber..." behind the song again.
+assert(fizz.includes('.recipe-title{min-width:0; flex:1 1 auto}') &&
+       fizz.includes('.now-playing{flex:0 2 auto; max-width:32%;') &&
+       !fizz.includes('.now-playing{flex:1 1 auto;'),
+  'recipe head: name first, level line second, song label capped last (32%, ellipsizes first)');
+// Peach vs Orange, told apart in the drawn plate glyphs and the
+// liquid color: Peach wears its cleft crease, a squatter
+// silhouette, a leaf leaning the opposite way, and a pinker
+// blush pour color; Orange is dotted with peel dimples and
+// finished with a navel dot at its base.
+{
+  const glyphs = fizz.slice(fizz.indexOf('const PLATE_GLYPHS'), fizz.indexOf('function drawNameplate'));
+  const orangeGlyph = glyphs.slice(glyphs.indexOf('orange(g, s)'), glyphs.indexOf('blueraspberry(g, s)'));
+  const peachGlyph = glyphs.slice(glyphs.indexOf('peach(g, s)'), glyphs.indexOf('watermelon(g, s)'));
+  assert(orangeGlyph.includes('peel dimples') && orangeGlyph.includes('// navel') &&
+         orangeGlyph.includes('[-0.5, 0.35]') && orangeGlyph.includes('pCircle(g, 0, s * 0.84, s * 0.1)'),
+    'plate glyphs: Orange has peel dimples and a navel dot');
+  assert(peachGlyph.includes('cleft crease') && peachGlyph.includes('quadraticCurveTo(s * 0.2, s * 0.05, 0, s * 0.66)') &&
+         peachGlyph.includes('pLeaf(g, -s * 0.12, -s * 0.58, s * 0.52, -0.5)'),
+    'plate glyphs: Peach has the cleft crease and the opposite-leaning leaf');
+  assert(fizz.includes('{ id: "peach",   name: "Peach",               color: "#ff9e86"') &&
+         fizz.includes('{ id: "orange",  name: "Orange",              color: "#f97316"'),
+    'flavor colors: Peach pours a pinker blush (#ff9e86) than Orange (#f97316)');
+}
+// Combo rank titles: the pun-parody pool escalates under the
+// combo count - a new rank every 3 combo points from combo 2,
+// capped at the top rank. TEXT ONLY (Jared: dont change the
+// audio): the whole combo-rank code path contains no voice line,
+// no voice playback and no sfx call.
+assert(fizz.includes('id="comboRank"') && fizz.includes('const COMBO_RANKS = [') &&
+       fizz.includes('rankEl.textContent = rank;'),
+  'combo ranks: rank element in the combo display, written by updateCombo');
+{
+  const rankStart = fizz.indexOf('const COMBO_RANKS');
+  const rankSlice = fizz.slice(rankStart, fizz.indexOf('function updateRace'));
+  assert(!rankSlice.includes('sayLine') && !rankSlice.includes('playVoiceLine') && !rankSlice.includes('sfx.'),
+    'combo ranks: text only - no voice lines, voice playback or sfx in the rank code path');
+  const { COMBO_RANKS, comboRankFor } =
+    eval(fizz.slice(rankStart, fizz.indexOf('function comboMult')) + '; ({ COMBO_RANKS, comboRankFor })');
+  assert.deepEqual(COMBO_RANKS, [
+    'Star Bores', 'Lord of the Fizz', 'Lord of the Rizz', 'Harry Popper',
+    'The Fizzfather', 'Jurassic Pop', 'Pop Fiction', 'The Empire Strikes Fizz',
+    'Fizz and the Furious', 'The Great Fizzby', 'Game of Cones', 'Breaking Bubbles',
+    'The Walking Fizz', 'Soda Wars', 'Captain Fizzman: Civil Pour',
+  ], 'combo ranks: the 15 pun-parody titles, in escalation order');
+  assert(comboRankFor(0) === '' && comboRankFor(1) === '', 'no rank below combo 2');
+  assert(comboRankFor(2) === 'Star Bores' && comboRankFor(4) === 'Star Bores', 'rank 1 covers combo 2-4');
+  assert(comboRankFor(5) === 'Lord of the Fizz' && comboRankFor(8) === 'Lord of the Rizz',
+    'a new rank every 3 combo points');
+  assert(comboRankFor(44) === 'Captain Fizzman: Civil Pour' && comboRankFor(120) === 'Captain Fizzman: Civil Pour',
+    'the top rank caps and holds');
+}
 // Easy-mode tap targets: the 3D bottle and the recipe slots pour
 // through pickIngredient, exactly like the flavor buttons; Hard
 // mode keeps both display-only.
@@ -613,13 +699,16 @@ assert(fizz.includes('.recipe-zone{display:flex; gap:8px; align-items:stretch; m
        fizz.includes('.ps-fill{position:absolute; left:0; top:0; bottom:0; width:20%;') &&
        fizz.includes('.ps-fill.hot{background:'),
   'pressure: .pressure-stage CSS (horizontal left-anchored ps-fill, hot state)');
-// The stage pressure pill runs about a quarter wider than the
-// first pass, on desktop and on small screens alike.
-assert(fizz.includes('width:min(412px, calc(100% - 220px)); min-width:190px;') &&
-       fizz.includes('width:min(275px, calc(100% - 140px)); min-width:150px;') &&
+// The stage pressure pill keeps getting wider at Jared's word:
+// first pass 330/220px caps, then ~25% wider (412/275), now
+// another clear step up (500/330), same height and style.
+assert(fizz.includes('width:min(500px, calc(100% - 180px)); min-width:220px;') &&
+       fizz.includes('width:min(330px, calc(100% - 110px)); min-width:170px;') &&
+       !fizz.includes('width:min(412px, calc(100% - 220px))') &&
+       !fizz.includes('width:min(275px, calc(100% - 140px))') &&
        !fizz.includes('width:min(330px, calc(100% - 250px))') &&
        !fizz.includes('width:min(220px, calc(100% - 178px))'),
-  'pressure: .pressure-stage widened ~25% (412px desktop cap, 275px small-screen cap)');
+  'pressure: .pressure-stage widened again (500px desktop cap, 330px small-screen cap)');
 assert(fizz.includes('.recipe-card{padding:5px 9px 4px}') &&
        fizz.includes('.recipe-card .recipe-name{font-size:clamp(.94rem,3.3vw,1.16rem); line-height:1.05;') &&
        fizz.includes('.seq-slot{max-width:32px}'),
