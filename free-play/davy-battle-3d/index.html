@@ -815,6 +815,7 @@ function awardProgressCoins(baseCoins){
    ========================================================================= */
 const AudioEngine = (() => {
   let ctx = null, noiseBuf = null, muted = false, active = false, timer = null, nodes = [], currentTrackName = 'Auto';
+  let musicBus = null, lastMusicArgs = null, musicWasActive = false, audioShutdown = false;
   function ensureCtx(){
     const AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return null;
@@ -835,17 +836,62 @@ const AudioEngine = (() => {
     if(timer){ clearTimeout(timer); timer = null; }
     nodes.forEach(n => { try{ n.stop(); }catch(e){} });
     nodes = [];
+    /* Silence + tear down this session's master bus too. schedule() prunes
+       the nodes array once it grows, so a few already-scheduled oscillators
+       (e.g. the full-loop Abyss drone, created first each loop) can outlive
+       their node refs and would ring on after a plain node stop. Ramping the
+       bus to zero and disconnecting it guarantees the stop is total. */
+    if(musicBus && ctx){
+      const bus = musicBus; musicBus = null;
+      try{
+        const t = ctx.currentTime;
+        bus.gain.cancelScheduledValues(t);
+        bus.gain.setValueAtTime(bus.gain.value, t);
+        bus.gain.linearRampToValueAtTime(0, t + 0.05);
+        setTimeout(() => { try{ bus.disconnect(); }catch(e){} }, 150);
+      }catch(e){ try{ bus.disconnect(); }catch(e2){} }
+    }
+  }
+  /* Full audio teardown for leaving / hiding the game (mirrors Soda
+     Alchemy's pauseGame): stop the music, then suspend the shared
+     AudioContext so nothing - music or SFX - can sound in the background.
+     ensureCtx() revives the context on the next startMusic/sfx call, and
+     resumeAudio() restarts the track that was playing, so re-entry and
+     bfcache restores come back clean instead of hitting a dead context. */
+  function shutdownAudio(){
+    if(!audioShutdown){ musicWasActive = active; audioShutdown = true; }
+    stopMusic();
+    if(ctx && ctx.state === 'running'){
+      const p = ctx.suspend();
+      if(p && p.catch) p.catch(() => {});
+    }
+  }
+  function resumeAudio(){
+    audioShutdown = false;
+    if(ctx){
+      /* Unconditional: a suspend() from a just-fired shutdown may still be
+         in flight (state not yet flipped); queueing resume() after it lands
+         the context back at running instead of leaving it suspended. */
+      const p = ctx.resume();
+      if(p && p.catch) p.catch(() => {});
+    }
+    if(musicWasActive && !muted && lastMusicArgs){
+      startMusic(lastMusicArgs[0], lastMusicArgs[1], lastMusicArgs[2], lastMusicArgs[3]);
+    }
+    musicWasActive = false;
   }
   function startMusic(isBoss = false, seed = 1, zoneId = 'tide-pool', forceSongId = null){
     if(muted) return;
     const c = ensureCtx(); if(!c) return;
     stopMusic(); active = true;
+    lastMusicArgs = [isBoss, seed, zoneId, forceSongId];
 
     const pickedId = forceSongId || (meta && meta.songPref) || 'auto';
     const forced = pickedId !== 'auto' ? SONG_CATALOG.find(x => x.id === pickedId) : null;
     const isAbyss = forced ? forced.abyss : (zoneId === 'abyssal-trench');
     /* Warm low-pass master bus (extra dark & muffled in Abyssal Trench) */
     const master = c.createGain(); master.gain.value = isAbyss ? 0.11 : 0.095;
+    musicBus = master;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = isAbyss ? (isBoss ? 1650 : 1250) : (isBoss ? 2800 : 2100);
     lp.connect(master); master.connect(c.destination);
 
@@ -1098,7 +1144,7 @@ const AudioEngine = (() => {
     }
   }
   return {
-    startMusic, stopMusic, sfx,
+    startMusic, stopMusic, sfx, shutdownAudio, resumeAudio,
     getCurrentTrack: () => currentTrackName,
     toggleMute(playing, isBoss, seed, zoneId){
       muted = !muted;
@@ -1108,6 +1154,23 @@ const AudioEngine = (() => {
     }
   };
 })();
+
+/* Leaving / hiding the game silences it for real (same teardown pattern as
+   Soda Alchemy). The parent free-play overlay closing navigates this iframe
+   to about:blank and removes it, which fires pagehide here; tab/app
+   switches fire visibilitychange; losing focus fires blur. Each one runs
+   the full audio shutdown (scheduler cancelled, music bus silenced, shared
+   AudioContext suspended) so the generative music cannot keep playing over
+   Progression. Coming back (pageshow / focus / visible again) resumes the
+   context and restarts the track that was playing. */
+window.addEventListener('pagehide', () => AudioEngine.shutdownAudio());
+window.addEventListener('pageshow', () => AudioEngine.resumeAudio());
+window.addEventListener('blur', () => AudioEngine.shutdownAudio());
+window.addEventListener('focus', () => AudioEngine.resumeAudio());
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden) AudioEngine.shutdownAudio();
+  else AudioEngine.resumeAudio();
+});
 
 /* =========================================================================
    4. THREE.JS WET SEA ARENA + DYNAMIC ZONES + 3D BUBBLE ORBS + TELEGRAPH HALO
