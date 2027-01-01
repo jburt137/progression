@@ -495,7 +495,8 @@ assert(fizz.includes('#levelMount .duel-stage{margin-bottom:0; border-bottom-lef
 // thin text strip. The drink text block (name, level line,
 // Now Playing), the mystery clue and the four icon buttons sit
 // together in the .recipes-below card in the scroll area,
-// BELOW the flavor grid and above the boosts. The page footer
+// BELOW the flavor grid and below the Game Boosts tray (Jared:
+// boosts above the recipe details and options). The page footer
 // tagline stays removed.
 assert(!fizz.includes('progress is kept for this visit') && !fizz.includes('<footer'),
   'corrected layout: the Soda Alchemy footer tagline stays removed, its space goes to the game');
@@ -511,15 +512,15 @@ assert(!fizz.includes('progress is kept for this visit') && !fizz.includes('<foo
 }
 assert(fizz.indexOf('id="seqSlots"') < fizz.indexOf('class="game-scroll"') &&
        fizz.indexOf('class="game-scroll"') < fizz.indexOf('id="ingredients"') &&
-       fizz.indexOf('id="ingredients"') < fizz.indexOf('id="recipesBelow"') &&
+       fizz.indexOf('id="ingredients"') < fizz.indexOf('class="boost-tray"') &&
+       fizz.indexOf('class="boost-tray"') < fizz.indexOf('id="recipesBelow"') &&
        fizz.indexOf('id="recipesBelow"') < fizz.indexOf('id="recipeName"') &&
        fizz.indexOf('id="recipeName"') < fizz.indexOf('id="recipeSub"') &&
        fizz.indexOf('id="recipeSub"') < fizz.indexOf('id="nowPlaying"') &&
        fizz.indexOf('id="nowPlaying"') < fizz.indexOf('id="mysteryClue"') &&
        fizz.indexOf('id="mysteryClue"') < fizz.indexOf('id="shelfSortBtn"') &&
-       fizz.indexOf('id="shelfSortBtn"') < fizz.indexOf('id="sortMenu"') &&
-       fizz.indexOf('id="sortMenu"') < fizz.indexOf('class="boost-tray"'),
-  'corrected layout: slots docked with the stage; scroll order is flavor grid, then the text + clue + icon buttons section, then boosts');
+       fizz.indexOf('id="shelfSortBtn"') < fizz.indexOf('id="sortMenu"'),
+  'corrected layout: slots docked with the stage; scroll order is flavor grid, then Game Boosts, then the text + clue + icon buttons section');
 assert(fizz.includes('#recipeCard .seq-slots{margin-top:0}') &&
        fizz.includes('.recipes-below .sort-menu{top:auto; bottom:44px; right:8px}'),
   'corrected layout: slots sit flush in the docked card; sort popover anchors up from the below-flavors section');
