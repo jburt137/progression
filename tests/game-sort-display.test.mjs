@@ -172,6 +172,16 @@ assert(fizz.includes('data-req-kind="flavor"') && fizz.includes('data-req-kind="
 assert(!fizz.includes('"soda-flavor"') && !fizz.includes('"soda-recipe"'),
   'no staged request-kind contract reintroduced');
 
+// Home button two-step navigation: during a level it quits to the
+// game's home/story screen; pressed there it exits to Progression
+// home (fizz-academy-go-home to a framed host, app root when
+// standalone) and wears the red/green/blue exit ring on that screen.
+assert.equal(fizz.split('type: "fizz-academy-go-home"').length - 1, 1, 'single go-home message post');
+assert(fizz.includes('function goToProgressionHome()'), 'go-home exit function present');
+assert(fizz.includes('window.location.href = "/"'), 'standalone go-home falls back to the app root');
+assert(fizz.includes('classList.toggle("home-exit", homeExit)') && fizz.includes('#exitLevelBtn.home-exit'),
+  'home button gets the RGB exit ring while the home screen shows');
+
 // v35 flavor port.
 for (const id of ['licorice', 'pumpkin', 'gingerale', 'maple']) {
   assert(fizz.includes(`{ id: "${id}",`), 'flavor defined: ' + id);

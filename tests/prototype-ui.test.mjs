@@ -2254,6 +2254,8 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   assert(html.includes("ev.origin!==window.location.origin") &&
          html.includes("d.type!=='fizz-academy-win'"),
     'win postMessage accepted same-origin only');
+  assert(html.includes("d.type==='fizz-academy-go-home'") && html.includes('{freePlayClose();return}'),
+    'game Home pressed on its home screen closes the overlay like the Close button');
   assert(html.includes('data-free-play-close') && html.includes("ov.hidden=true"),
     'Free Play Games overlay close button');
   // Exiting the game must stop it: close unloads + removes the iframe,
