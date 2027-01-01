@@ -3017,6 +3017,40 @@ function buildStageTanks(count) {
     metalness: 0.85, envMapIntensity: 1 });
   const glassEdge = new THREE.MeshPhysicalMaterial({ color: 0xbdf3ff, roughness: 0.1, metalness: 0.1,
     transparent: true, opacity: 0.55, clearcoat: 1, envMapIntensity: 1.5 });
+  // heavy plant pipework (Gas Works style): weathered rust-brown steel,
+  // built from straight runs, hard 90° elbows and bolted flange rings
+  const pipeMetal = new THREE.MeshStandardMaterial({ color: 0x8a4a24, roughness: 0.6,
+    metalness: 0.55, bumpMap: STAGE.brassTexture, bumpScale: 0.025, envMapIntensity: 0.7 });
+  const pipeDark = new THREE.MeshStandardMaterial({ color: 0x5c2e13, roughness: 0.66,
+    metalness: 0.5, bumpMap: STAGE.brassTexture, bumpScale: 0.025, envMapIntensity: 0.6 });
+  const Y_AXIS = new THREE.Vector3(0, 1, 0);
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  function pipeSeg(a, b, r, mat) {
+    const dir = new THREE.Vector3().subVectors(b, a);
+    const len = dir.length();
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), mat);
+    m.position.copy(a).addScaledVector(dir, 0.5);
+    m.quaternion.setFromUnitVectors(Y_AXIS, dir.normalize());
+    m.castShadow = true;
+    return m;
+  }
+  // quarter-bend: the arc starts at center + R*u heading along v and
+  // ends at center + R*v heading along -u
+  function pipeElbow(center, u, v, R, r, mat) {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(R, r, 14, 24, Math.PI / 2), mat);
+    const w = new THREE.Vector3().crossVectors(u, v);
+    m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(u, v, w));
+    m.position.copy(center);
+    m.castShadow = true;
+    return m;
+  }
+  function pipeFlange(pos, dir, r) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.09, 20), pipeDark);
+    m.position.copy(pos);
+    m.quaternion.setFromUnitVectors(Y_AXIS, dir);
+    m.castShadow = true;
+    return m;
+  }
   // long recipes get two staggered rows of tanks: first half of the
   // recipe in front, second half raised behind it
   const rows = count > 6 ? 2 : 1;
@@ -3070,28 +3104,39 @@ function buildStageTanks(count) {
     stem.position.y = 3.32; g.add(stem);
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.21, 32, 24), brass);
     knob.position.y = 3.52; knob.castShadow = true; g.add(knob);
-    // --- pipework feeding the vial: a brass feed pipe rises from the
-    // collar, elbows back toward the Core, a glowing fizz line runs
-    // beside it, a valve wheel sits on the riser, and a side inlet
-    // pipe plugs into the upper glass
-    const pipeCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 3.3, 0),
-      new THREE.Vector3(0, 3.95, -0.1),
-      new THREE.Vector3(0.16, 4.32, -0.5),
-      new THREE.Vector3(0.52, 4.48, -1.1),
-      new THREE.Vector3(0.58, 4.48, -2.1),
-    ]);
-    const feedPipe = new THREE.Mesh(new THREE.TubeGeometry(pipeCurve, 24, 0.09, 12), brass);
-    feedPipe.castShadow = true; g.add(feedPipe);
+    // --- pipework feeding the vial, heavy plant style: a thick
+    // rust-steel riser climbs straight off the collar, makes a hard
+    // 90° elbow, runs level toward the Core, then drops in a gooseneck
+    // into a cross main that links every vial in the row. Bolted
+    // flange rings sit at the joints, a glowing fizz line is strapped
+    // alongside the riser and overhead run, a valve wheel rides the
+    // riser, and a thick angled inlet pipe plugs into the upper glass
+    const RB = 0.38, PR = 0.115; // elbow bend radius, pipe radius
+    g.add(pipeSeg(V3(0, 3.28, 0), V3(0, 4.55, 0), PR, pipeMetal));            // riser
+    g.add(pipeElbow(V3(0, 4.55, -RB), V3(0, 0, 1), V3(0, 1, 0), RB, PR, pipeMetal));
+    g.add(pipeSeg(V3(0, 4.55 + RB, -RB), V3(0, 4.55 + RB, -1.55), PR, pipeMetal)); // overhead run
+    g.add(pipeElbow(V3(0, 4.55, -1.55), V3(0, 1, 0), V3(0, 0, -1), RB, PR, pipeMetal));
+    g.add(pipeSeg(V3(0, 4.55, -1.93), V3(0, 3.78, -1.93), PR, pipeMetal));     // gooseneck drop
+    g.add(pipeFlange(V3(0, 3.44, 0), Y_AXIS, 0.17));
+    g.add(pipeFlange(V3(0, 4.55 + RB, -0.52), V3(0, 0, 1), 0.17));
+    g.add(pipeFlange(V3(0, 4.55 + RB, -1.41), V3(0, 0, 1), 0.17));
+    g.add(pipeFlange(V3(0, 3.94, -1.93), Y_AXIS, 0.17));
+    // cross main along X, teeing off the drop, ends capped with flanges
+    const tee = new THREE.Mesh(new THREE.SphereGeometry(0.155, 18, 14), pipeDark);
+    tee.position.set(0, 3.78, -1.93); tee.castShadow = true; g.add(tee);
+    g.add(pipeSeg(V3(-1.24, 3.78, -1.93), V3(1.24, 3.78, -1.93), 0.1, pipeMetal));
+    g.add(pipeFlange(V3(-1.24, 3.78, -1.93), V3(1, 0, 0), 0.155));
+    g.add(pipeFlange(V3(1.24, 3.78, -1.93), V3(1, 0, 0), 0.155));
+    // glowing fizz line strapped to the riser and the overhead run
     const glowMat = new THREE.MeshStandardMaterial({ color: 0x2dd4d2, roughness: 0.3, metalness: 0.2,
       emissive: 0x0e9594, emissiveIntensity: 1.2, envMapIntensity: 1 });
-    const glowCurve = new THREE.CatmullRomCurve3(pipeCurve.points.map(p => new THREE.Vector3(p.x - 0.17, p.y, p.z)));
-    const glowPipe = new THREE.Mesh(new THREE.TubeGeometry(glowCurve, 24, 0.04, 10), glowMat);
-    g.add(glowPipe);
-    [[0, 3.95, -0.1], [0.16, 4.32, -0.5], [0.52, 4.48, -1.1]].forEach(([jx, jy, jz]) => {
-      const joint = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), brass);
-      joint.position.set(jx, jy, jz); g.add(joint);
-    });
+    const GX = -0.21, GR = 0.042;
+    const glow1 = pipeSeg(V3(GX, 3.3, 0), V3(GX, 4.55, 0), GR, glowMat); glow1.castShadow = false; g.add(glow1);
+    const glow2 = pipeElbow(V3(GX, 4.55, -RB), V3(0, 0, 1), V3(0, 1, 0), RB, GR, glowMat); glow2.castShadow = false; g.add(glow2);
+    const glow3 = pipeSeg(V3(GX, 4.55 + RB, -RB), V3(GX, 4.55 + RB, -1.55), GR, glowMat); glow3.castShadow = false; g.add(glow3);
+    // valve wheel on the riser, on a short stem
+    const vStem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.2, 10), pipeDark);
+    vStem.rotation.z = Math.PI / 2; vStem.position.set(0.16, 4.02, 0); g.add(vStem);
     const valve = new THREE.Group();
     const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.04, 10, 28),
       new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.4, metalness: 0.6, envMapIntensity: 1 }));
@@ -3100,11 +3145,15 @@ function buildStageTanks(count) {
       const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 8), wheel.material);
       spoke.rotation.z = s * Math.PI / 3; valve.add(spoke);
     }
-    valve.position.set(0.22, 3.98, -0.1); valve.rotation.y = Math.PI / 2.4; g.add(valve);
-    const inlet = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.55, 14), brass);
-    inlet.rotation.z = Math.PI / 2; inlet.position.set(-1.05, 2.62, 0); inlet.castShadow = true; g.add(inlet);
-    const flange = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.04, 10, 24), brass);
-    flange.rotation.y = Math.PI / 2; flange.position.set(-0.86, 2.62, 0); g.add(flange);
+    valve.position.set(0.27, 4.02, 0); valve.rotation.y = Math.PI / 2.4; g.add(valve);
+    // thick angled inlet plugging into the upper glass, twin flange
+    // rings and a capped outer end (reactor-style radial feed)
+    const inA = V3(-1.42, 3.12, 0), inB = V3(-0.78, 2.5, 0);
+    g.add(pipeSeg(inA, inB, 0.1, pipeMetal));
+    const inDir = new THREE.Vector3().subVectors(inB, inA).normalize();
+    [0.2, 0.64].forEach(f => g.add(pipeFlange(new THREE.Vector3().lerpVectors(inA, inB, f), inDir, 0.15)));
+    const inCap = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), pipeDark);
+    inCap.position.copy(inA); inCap.castShadow = true; g.add(inCap);
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(1.34, 0.055, 12, 72),
       new THREE.MeshBasicMaterial({ color: 0xe0218a, transparent: true, opacity: 0.95 }));
