@@ -7227,12 +7227,22 @@ function updateShelfRings() {
    boost, the space shows a boost offer in the flavor's footprint
    instead of sitting dim. Rules:
    - ASSIGNMENT IS BY SPACE, not flavor: the space's grid position
-     picks the starting point in the tray order (position mod 4)
-     and the offer rotates forward from there to the first boost
-     that is both usable right now (not recharging, shield not
-     already up, vent not pointless at a calm core - the same
-     guards useBoost applies) and payable. Re-sorting or scrambling
-     the shelf re-derives every offer against the new positions.
+     picks its ONE assigned boost in the tray order (position mod
+     4), and the space offers exactly that boost while it is usable
+     right now (not recharging, shield not already up, vent not
+     pointless at a calm core - the same guards useBoost applies)
+     and payable. THERE IS NO SUBSTITUTION: when the assigned
+     boost is not usable or not payable, the space stays plain
+     empty instead of falling back to a cheaper boost (an earlier
+     version rotated forward to the first payable boost, which put
+     Bubble Vent in nearly every space whenever it was the only
+     affordable one). The one exception is variety: if the previous
+     shown offer already shows this space's assigned boost, the
+     assignment nudges forward through the rotation to the next
+     usable, payable, different boost, and the space stays empty
+     if there is none - two shown offers in a row are never the
+     same boost. Re-sorting or scrambling the shelf re-derives
+     every offer against the new positions.
    - PAYABLE means the Fizz purse covers the price OR the last
      known Progress Coin balance does (the toggle pays it, the
      confirm dialog asks - the purchase itself is useBoost, the
@@ -7268,10 +7278,21 @@ function boostOfferable(b) {
   if (b.id === "vent" && l1.pressure <= 2) return false;
   return l1.coins >= b.cost || progressCoinsKnown >= b.cost;
 }
-function shelfOfferFor(pos) {
-  for (let k = 0; k < BOOSTS.length; k++) {
+function shelfOfferFor(pos, prevShownId) {
+  // the space's one assigned boost, by position in the tray order
+  const assigned = BOOSTS[pos % BOOSTS.length];
+  // no substitution cascade: an assigned boost that is not usable
+  // or not payable right now leaves the space plain empty
+  if (!boostOfferable(assigned)) return null;
+  if (assigned.id !== prevShownId) return assigned;
+  // variety nudge: the previous shown offer already shows this
+  // boost, so this space's assignment steps forward through the
+  // rotation to the next usable, payable, different boost; if the
+  // whole rotation has none, the space stays empty rather than
+  // repeating the neighbor's offer
+  for (let k = 1; k < BOOSTS.length; k++) {
     const b = BOOSTS[(pos + k) % BOOSTS.length];
-    if (boostOfferable(b)) return b;
+    if (b.id !== prevShownId && boostOfferable(b)) return b;
   }
   return null;
 }
@@ -7311,9 +7332,13 @@ function clearShelfOffer(btn) {
 function refreshShelfOffers() {
   if (!l1 || !l1.recipe || l1.exited) return;
   const active = !l1.roundDone;
+  // the boost the previous shown offer is wearing, so the next
+  // space's assignment can nudge away from repeating it
+  let lastShownId = null;
   $$("#ingredients [data-ing]").forEach((btn, pos) => {
-    const boost = active && shelfSpaceUsedUp(btn.dataset.ing) ? shelfOfferFor(pos) : null;
+    const boost = active && shelfSpaceUsedUp(btn.dataset.ing) ? shelfOfferFor(pos, lastShownId) : null;
     if (boost) {
+      lastShownId = boost.id;
       if (btn.dataset.offerBoost !== boost.id) paintShelfOffer(btn, boost);
     } else if (btn.dataset.offerBoost) clearShelfOffer(btn);
   });
