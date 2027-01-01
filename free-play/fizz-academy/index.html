@@ -475,6 +475,32 @@
     background:linear-gradient(transparent, rgba(10,6,30,.88) 55%);
   }
   .face-cut.finn .face-name{font-size:.66rem; letter-spacing:.03em; line-height:1.25}
+  /* Fizzite spectator cards: NOT a standing crowd - the card is
+     hidden by default and only pops in when a Fizzite chimes in,
+     swapping into the character's own face-cut slot for a few
+     seconds (see fizziteChime), then the character swaps back. */
+  .face-cut>img,.face-cut .sweat,.face-cut .face-name{transition:opacity .18s ease}
+  .face-cut.fizzite-in>img,.face-cut.fizzite-in .sweat,.face-cut.fizzite-in .face-name,
+  .face-cut.fizzite-in .emote-badge{opacity:0}
+  .face-cut.fizzite-in{cursor:default}
+  .fizzite-card{
+    position:absolute; inset:0; z-index:4; display:flex; flex-direction:column;
+    align-items:center; justify-content:flex-end; pointer-events:none;
+    background:linear-gradient(180deg,var(--fz-hi,#ffedc2),var(--fz-body,#ffb03a) 58%,var(--fz-deep,#e07b00));
+    opacity:0; transform:scale(.7) translateY(10px);
+    transition:opacity .16s ease, transform .22s cubic-bezier(.16,1.6,.36,1);
+  }
+  .face-cut.fizzite-in .fizzite-card{opacity:1; transform:scale(1) translateY(0)}
+  .fizzite-card .fz-art{position:absolute; inset:0; display:grid; place-items:center; padding-bottom:20px}
+  .fizzite-card .fz-art svg{width:80%; height:80%; filter:drop-shadow(0 3px 0 rgba(10,6,30,.25))}
+  .fizzite-card.hop .fz-art svg{animation:fzHop .55s cubic-bezier(.16,1.8,.36,1)}
+  @keyframes fzHop{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-9%) scale(.94,1.07)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-4%) scale(.98,1.03)}100%{transform:translateY(0) scale(1,1)}}
+  .fizzite-card .fz-name{
+    position:relative; z-index:2; width:100%; padding:14px 8px 5px; text-align:center;
+    font-family:"Baloo 2"; font-weight:800; font-size:.78rem; letter-spacing:.06em; color:#fff;
+    background:linear-gradient(transparent, rgba(10,6,30,.88) 55%);
+  }
+  @media (prefers-reduced-motion: reduce){ .fizzite-card.hop .fz-art svg{animation:none} }
   .face-cut .sweat{position:absolute; top:12%; width:9px; height:14px; border-radius:50% 50% 60% 60%/70% 70% 40% 40%;
     background:#9be8ff; border:1.5px solid #171321; opacity:0}
   .face-cut.finn .sweat{right:14%} .face-cut.cosmos .sweat{left:14%}
@@ -2021,11 +2047,11 @@ function isVoiceSpeaking() {
    - BANTER_GAP_MIN_MS / BANTER_GAP_SPAN_MS: idle banter
      spacing in tickDuel (a pair every gap-min plus a random
      span, and only while nothing else is talking). */
-const VOICE_LINE_CHANCE = 0.30;
-const VOICE_MIN_GAP_MS = 15000;
+const VOICE_LINE_CHANCE = 0.25;
+const VOICE_MIN_GAP_MS = 25000;
 const BANTER_BUBBLE_CHANCE = 0.4;
-const BANTER_GAP_MIN_MS = 45000;
-const BANTER_GAP_SPAN_MS = 30000;
+const BANTER_GAP_MIN_MS = 75000;
+const BANTER_GAP_SPAN_MS = 45000;
 let lastVoiceAt = 0;
 function voiceGapAllows() { return Date.now() - lastVoiceAt >= VOICE_MIN_GAP_MS; }
 function stopAllVoices(keepQueue) {
@@ -5256,6 +5282,110 @@ function showBadge(who, badge, cls, holdMs) {
   clearTimeout(badgeTimers[who]);
   badgeTimers[who] = setTimeout(() => el.classList.remove("show"), holdMs || 1500);
 }
+/* ----- Fizzite spectator cards -----
+   Jared: add Fizzite spectators that bleep and bloop and chime
+   in once in a while - "Go Fizzman!", "Boo, Dr Cosmos!" - and
+   "dont show them all the time": there is NO standing crowd.
+   A Fizzite's CARD pops in occasionally, swapping into one of
+   the two character face-cut slots (Finnegan's or Cosmos's own
+   card slot) for a few seconds, then the character's card swaps
+   back. Slot rule: boos always pop into Cosmos's own slot (it is
+   funnier that way); cheers can pop into either slot. While a
+   slot is swapped, that character's tap action (Finn = hint,
+   Cosmos = taunt) is paused (see the guards in peekHint /
+   tauntCosmos) and restores when the card swaps back.
+   The chime is synth only - a bleep for a cheer, a bloop for a
+   boo - and the line shows in the slot's own speech bubble via
+   showBubble. These lines are NEW unvoiced text: they never go
+   through playVoiceLine or the voice-clip manifest.
+   Pacing (tune here): a chime every SPECTATOR_GAP_MIN_MS plus a
+   random SPECTATOR_GAP_SPAN_MS of active play, rolled against
+   SPECTATOR_CHIME_CHANCE, and only into a quiet stage - no
+   voice speaking, no dialogue reply pending, no bubble up - so
+   it never lands mid-story-beat or over a character line. The
+   swap cancels cleanly on exit / hide / pause / level change. */
+const SPECTATOR_GAP_MIN_MS = 30000;
+const SPECTATOR_GAP_SPAN_MS = 20000;
+const SPECTATOR_CHIME_CHANCE = 0.85;
+const SPECTATOR_HOLD_MS = 3400;
+const FIZZITES = [
+  { name: "Pip",   body: "#ff5a76", hi: "#ffd3dc", deep: "#c21847", tuft: "leaf" },
+  { name: "Bloop", body: "#38b6ff", hi: "#cdefff", deep: "#0b6cb4", tuft: "bubble" },
+  { name: "Zuzu",  body: "#7ed957", hi: "#e4ffb8", deep: "#2e7d32", tuft: "swirl" },
+  { name: "Glim",  body: "#b388ff", hi: "#ecd9ff", deep: "#6a3ec9", tuft: "star" },
+  { name: "Sunny", body: "#ffb03a", hi: "#ffedc2", deep: "#e07b00", tuft: "leaf" },
+];
+const FIZZITE_CHEERS = [
+  "Go Fizzman!", "Fizzman! Fizzman!", "Go, Finn, go!",
+  "Fizz power!", "You got this, Fizzman!", "Fizzman forever!",
+];
+const FIZZITE_BOOS = [
+  "Boo, Dr Cosmos!", "Booo, Cosmos!", "Boo! No fair, Cosmos!",
+  "Hisss, Cosmos!", "Boo, boo, Cosmos!",
+];
+function fizziteSvg(fz) {
+  const tuft = fz.tuft === "leaf"
+    ? '<path d="M60 15 q13 -13 24 -5 q-3 13 -15 15 q-9 1 -9 -10z" fill="#3fae5a" stroke="#171321" stroke-width="2.5"/>'
+    : fz.tuft === "star"
+    ? '<path d="M60 1 l3.6 7.6 8.4 1 -6.1 5.8 1.6 8.3 -7.5 -4.2 -7.5 4.2 1.6 -8.3 -6.1 -5.8 8.4 -1z" fill="#ffe93d" stroke="#171321" stroke-width="2"/>'
+    : fz.tuft === "swirl"
+    ? '<path d="M50 17 q7 -13 18 -9 q11 4 5 13 q-5 7 -13 3 q7 -2 5 -7 q-2 -5 -9 -2 q-4 1 -6 2z" fill="#ffffff" opacity=".85"/>'
+    : '<circle cx="76" cy="11" r="7" fill="#ffffff" opacity=".8"/><circle cx="90" cy="19" r="4.5" fill="#ffffff" opacity=".6"/>';
+  return '<svg viewBox="0 0 120 118" aria-hidden="true">'
+    + tuft
+    + '<ellipse cx="60" cy="70" rx="42" ry="40" fill="' + fz.body + '" stroke="#171321" stroke-width="3.5"/>'
+    + '<ellipse cx="45" cy="51" rx="15" ry="10" fill="' + fz.hi + '" opacity=".55"/>'
+    + '<circle cx="42" cy="84" r="5" fill="#ffffff" opacity=".5"/><circle cx="81" cy="93" r="3.6" fill="#ffffff" opacity=".45"/><circle cx="89" cy="64" r="2.8" fill="#ffffff" opacity=".4"/>'
+    + '<ellipse cx="47" cy="66" rx="8.5" ry="11" fill="#ffffff" stroke="#171321" stroke-width="2.5"/>'
+    + '<ellipse cx="73" cy="66" rx="8.5" ry="11" fill="#ffffff" stroke="#171321" stroke-width="2.5"/>'
+    + '<circle cx="48" cy="69" r="4.4" fill="#171321"/><circle cx="74" cy="69" r="4.4" fill="#171321"/>'
+    + '<circle cx="49.8" cy="66.8" r="1.5" fill="#ffffff"/><circle cx="75.8" cy="66.8" r="1.5" fill="#ffffff"/>'
+    + '<ellipse cx="35" cy="80" rx="6" ry="3.6" fill="#ff8ac2" opacity=".75"/><ellipse cx="85" cy="80" rx="6" ry="3.6" fill="#ff8ac2" opacity=".75"/>'
+    + '<path d="M53 84 q7 6 14 0" fill="none" stroke="#171321" stroke-width="3" stroke-linecap="round"/>'
+    + '</svg>';
+}
+function fizziteBleep() { beep(1175, 0.09, "triangle", 1568); beep(1568, 0.13, "triangle", 1760, 0.08); }
+function fizziteBloop() { beep(392, 0.14, "sine", 262); beep(330, 0.18, "sine", 196, 0.1); }
+let fizziteTimer = null, fizziteSide = null, fizziteLine = "", fizziteToken = 0;
+function clearFizziteSwap() {
+  fizziteToken++;
+  if (fizziteTimer) { clearTimeout(fizziteTimer); fizziteTimer = null; }
+  if (!fizziteSide) return;
+  const face = $("#face-" + fizziteSide);
+  if (face) face.classList.remove("fizzite-in");
+  // Only hide the bubble if it still shows the chime line - a
+  // real dialogue line may have taken the bubble over meanwhile,
+  // and that line keeps its own timer.
+  const bubble = $("#speech-" + fizziteSide);
+  if (bubble && bubble.textContent === fizziteLine) hideBubble(fizziteSide);
+  fizziteSide = null; fizziteLine = "";
+}
+function fizziteChime() {
+  if (!l1 || l1.exited || fizziteSide) return;
+  const cheer = Math.random() < 0.55;
+  const side = cheer ? (Math.random() < 0.5 ? "finn" : "cosmos") : "cosmos";
+  const fz = FIZZITES[Math.floor(Math.random() * FIZZITES.length)];
+  const pool = cheer ? FIZZITE_CHEERS : FIZZITE_BOOS;
+  const line = pool[Math.floor(Math.random() * pool.length)];
+  const face = $("#face-" + side);
+  if (!face) return;
+  const card = face.querySelector(".fizzite-card");
+  if (!card) return;
+  card.style.setProperty("--fz-body", fz.body);
+  card.style.setProperty("--fz-hi", fz.hi);
+  card.style.setProperty("--fz-deep", fz.deep);
+  card.querySelector(".fz-art").innerHTML = fizziteSvg(fz);
+  card.querySelector(".fz-name").textContent = fz.name.toUpperCase() + " · FIZZITE FAN";
+  fizziteSide = side; fizziteLine = line;
+  const token = ++fizziteToken;
+  face.classList.add("fizzite-in");
+  if (!REDUCED_MOTION) {
+    card.classList.remove("hop"); void card.offsetWidth; card.classList.add("hop");
+  }
+  if (cheer) fizziteBleep(); else fizziteBloop();
+  showBubble(side, line, SPECTATOR_HOLD_MS - 300);
+  fizziteTimer = setTimeout(() => { if (token === fizziteToken) clearFizziteSwap(); }, SPECTATOR_HOLD_MS);
+}
 /* ----- leaving / hiding the game stops it for real -----
    exitGame: the player quit to another view. Music, scheduled notes,
    the stage loop, pending timers and input all stop, and the session
@@ -5270,6 +5400,7 @@ let gamePaused = false, musicWasPlaying = false;
 function exitGame() {
   gamePaused = false; musicWasPlaying = false;
   stopMusic(); stopAllSounds(); stopStage();
+  clearFizziteSwap();
   if (l1) { l1.exited = true; l1.inputLock = true; l1.session++; }
   Object.values(bubbleTimers).forEach(clearTimeout);
   Object.values(badgeTimers).forEach(clearTimeout);
@@ -5279,6 +5410,7 @@ function pauseGame() {
   const inGame = !$("#view-game").classList.contains("hidden");
   musicWasPlaying = MUSIC.playing;
   stopMusic(); stopAllSounds(); stopStage();
+  clearFizziteSwap();
   if (audioCtx && audioCtx.state === "running") {
     const p = audioCtx.suspend();
     if (p && p.catch) p.catch(() => {});
@@ -5294,6 +5426,7 @@ function resumeGame() {
   if (musicWasPlaying) startMusic();
   musicWasPlaying = false;
   l1.banterAt = Math.max(l1.banterAt, Date.now() + 4000);
+  if (l1.spectatorAt) l1.spectatorAt = Math.max(l1.spectatorAt, Date.now() + 6000);
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pauseGame(); else resumeGame();
@@ -6314,6 +6447,17 @@ function tickDuel(dt, now) {
         { lowPriority: true, ambient: true }
       );
     }
+    // Fizzite spectator cards: rarer than banter, and only into a
+    // quiet stage (no voice speaking, no dialogue reply pending,
+    // no bubble up, no swap already showing) so a chime never
+    // lands mid-story-beat or over a character line.
+    if (now > (l1.spectatorAt || 0)) {
+      l1.spectatorAt = now + SPECTATOR_GAP_MIN_MS + Math.random() * SPECTATOR_GAP_SPAN_MS;
+      const sf = $("#speech-finn"), sc = $("#speech-cosmos");
+      if (!fizziteSide && !isVoiceSpeaking() && !replyTimer &&
+          !(sf && sf.classList.contains("show")) && !(sc && sc.classList.contains("show")) &&
+          Math.random() < SPECTATOR_CHIME_CHANCE) fizziteChime();
+    }
   }
   if (l1.roundDone) l1.pressure += (8 - l1.pressure) * Math.min(1, dt * 1.4);
   MUSIC.intensity = Math.max(0.12, Math.min(levelCfg().intensityCap, l1.pressure / 100));
@@ -6346,6 +6490,7 @@ function tickDuel(dt, now) {
 /* ----- level flow ----- */
 function initLevel1(gameLevel, carry) {
   gamePaused = false; musicWasPlaying = false;
+  clearFizziteSwap();
   const cfg = GAME_LEVELS[gameLevel - 1];
   l1 = {
     session: (l1 ? l1.session + 1 : 1), level: gameLevel, cfg,
@@ -6362,6 +6507,7 @@ function initLevel1(gameLevel, carry) {
     brewsSinceMystery: 0, mysteryCount: 0, lastMysteryName: "", taughtMultiTap: false,
     shelf: SHELF_ORDER.slice(),
     roundDone: false, inputLock: false, warned: {}, banterAt: Date.now() + 26000, lastBanterLine: "", lastQuipAt: 0,
+    spectatorAt: Date.now() + 24000 + Math.random() * 16000,
   };
   setCoinDisplay(l1.coins);
   $("#gameHud").classList.add("hidden");
@@ -6403,12 +6549,14 @@ function initLevel1(gameLevel, carry) {
         <img src="${ART.fiz}" alt="Finnegan the Fizzman's face, goggles up, determined" />
         <span class="sweat"></span><span class="emote-badge" id="emote-finn"></span>
         <div class="face-name">FINNEGAN THE FIZZMAN · tap = hint <span class="hotkey-tag" id="hintKeyTag" aria-hidden="true">${hotkeyMap.hint ? "(" + hotkeyLabelHtml(hotkeyMap.hint) + ")" : ""}</span></div>
+        <div class="fizzite-card" aria-hidden="true"><div class="fz-art"></div><div class="fz-name"></div></div>
       </div>
       <div class="face-cut cosmos" id="face-cosmos" role="button" tabindex="0"
            aria-label="Tap Cosmos to taunt him">
         <img src="${ART.cosmos}" alt="Doctor Cosmos's face, top hat and smug grin" />
         <span class="sweat"></span><span class="emote-badge" id="emote-cosmos"></span>
         <div class="face-name">DOCTOR COSMOS · tap = taunt <span class="hotkey-tag" id="tauntKeyTag" aria-hidden="true">${hotkeyMap.taunt ? "(" + hotkeyLabelHtml(hotkeyMap.taunt) + ")" : ""}</span></div>
+        <div class="fizzite-card" aria-hidden="true"><div class="fz-art"></div><div class="fz-name"></div></div>
       </div>
       <div class="pressure-stage">
         <span class="ps-tag" aria-hidden="true">⚠<span>Core</span></span>
@@ -7594,6 +7742,7 @@ function roundLost() {
 }
 function peekHint() {
   if (!l1 || l1.roundDone || l1.inputLock || !l1.recipe) return;
+  if (fizziteSide === "finn") return; // a Fizzite card holds this slot right now
   l1.recipePerfect = false;
   addScore(-15);
   l1.comboTimer = Math.max(l1.comboTimer, levelCfg().comboWindow * 0.55);
@@ -7625,6 +7774,7 @@ function peekHint() {
 }
 function tauntCosmos() {
   if (!l1 || l1.roundDone || l1.inputLock) return;
+  if (fizziteSide === "cosmos") return; // a Fizzite card holds this slot right now
   if (l1.taunted) {
     emote("cosmos", "smug", "✦", "cool", pickLine("tauntDup", [
       "One taunt per recipe, Finnegan. Read the tournament bylaws.",
