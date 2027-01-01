@@ -1216,7 +1216,7 @@ assert(fizz.includes('.seq-slot{max-width:29px}') &&
 assert(fizz.includes('const SPECTATOR_GAP_MIN_MS = 30000') &&
        fizz.includes('const SPECTATOR_GAP_SPAN_MS = 20000') &&
        fizz.includes('const SPECTATOR_CHIME_CHANCE = 0.85') &&
-       fizz.includes('const SPECTATOR_HOLD_MS = 3400') &&
+       fizz.includes('const SPECTATOR_HOLD_MS = 3800') &&
        fizz.includes('spectatorAt: Date.now() + 24000'),
   'spectators: pacing knobs are named constants at the rare end (a chime every ~30-50s of active play)');
 assert(fizz.includes('const FIZZITES = [') &&
@@ -1398,6 +1398,130 @@ assert(fizz.includes('id="songNextBtnTop"') &&
   assert((songs.match(/family: "energy"/g) || []).length === 4 &&
          fizz.includes('if (MUSIC.intensity >= 0.5) return "energy";'),
     'songs: energy is its own family (existing seeded pools unchanged); Auto asks for it at mid pressure');
+}
+
+// Fizzite prominence (Jared: he never noticed a swap): the
+// whole face-cut jumps in with a springy hop and a gold ring,
+// holds a touch larger, and the cheer/boo line is printed ON
+// the card in a big pill - not only in the speech bubble. The
+// duel meters live outside the face-cut and stay untouched.
+assert(fizz.includes('@keyframes fzJumpIn') &&
+       fizz.includes('.face-cut.fizzite-in{z-index:8; animation:fzJumpIn .62s cubic-bezier(.16,1.6,.36,1) both;') &&
+       fizz.includes('100%{transform:rotate(var(--tilt,-2deg)) translateY(0) scale(1.07)}'),
+  'fizzite prominence: the whole card jumps in springy, rings gold and holds larger while swapped');
+assert(fizz.includes('.fizzite-card .fz-line{') &&
+       fizz.includes('font-size:1.02rem; line-height:1.15; color:#171321') &&
+       fizz.includes('.fizzite-card .fz-line:empty{display:none}') &&
+       (fizz.match(/class="fz-line"/g) || []).length === 2,
+  'fizzite prominence: one on-card line pill per face slot, big readable type, hidden while empty');
+{
+  const ch = fizz.slice(fizz.indexOf('function fizziteBleep'), fizz.indexOf('/* ----- leaving / hiding'));
+  assert(ch.includes('card.querySelector(".fz-line").textContent = captionsVisible() ? line : "";') &&
+         ch.includes('if (lineEl) lineEl.textContent = "";'),
+    'fizzite prominence: the chime writes its line onto the card (art + name only in Voice-only caption mode) and the swap-out clears it');
+}
+
+// Fizzites in the manga (Jared): crowd panels ADDED to the
+// intro and outro - existing story lines untouched - rendered
+// as a wide panel with the five fans' own SVG art in a bouncing
+// row, grayscale + screentone like every other manga panel.
+assert((fizz.match(/who: "fizzites"/g) || []).length === 2 &&
+       fizz.includes('"GO FIZZMAN! BOO, COSMOS!') && fizz.includes('"FIZZMAN! FIZZMAN!'),
+  'manga fizzites: one crowd line added to the intro and one to the outro');
+assert(fizz.includes('Festival morning. The Bubble Planet fountain isn\'t flat') &&
+       fizz.includes('The fountain settles into a happy fizz, the crowd cheers for both rivals'),
+  'manga fizzites: the original opening and closing story lines are still there verbatim');
+assert(fizz.includes('if (line.who === "fizzites")') &&
+       fizz.includes('class="fz-crowd"') &&
+       fizz.includes('FIZZITES.map(fz =>') && fizz.includes('fizziteSvg(fz)'),
+  'manga fizzites: the story renderer builds the crowd panel from the five fans and their SVG art');
+assert(fizz.includes('.panel.fizzite-panel{grid-template-columns:1fr; min-height:0}') &&
+       fizz.includes('.fz-fan svg{width:100%; height:auto; display:block; filter:grayscale(1) contrast(1.12)}') &&
+       fizz.includes('@keyframes fzCrowdBob'),
+  'manga fizzites: wide panel, fans toned to the manga black-and-white with a gentle crowd bob');
+
+// Captions option (Jared): a three-state option in the bottom
+// options row - Both / Voice / Text - gated centrally in
+// playVoiceLine and showBubble, persisted like the shelf sort.
+assert(fizz.includes('const CAPTIONS_KEY = "fizz-academy-captions-v1"') &&
+       fizz.includes('let captionMode = "both"') &&
+       fizz.includes('localStorage.setItem(CAPTIONS_KEY, mode)') &&
+       fizz.includes('function setCaptionMode(mode)'),
+  'captions: three-state mode, default Both, persisted in localStorage under its own key');
+assert((fizz.match(/class="mode-btn caption-btn" data-captions=/g) || []).length === 3 &&
+       fizz.includes('data-captions="both"') && fizz.includes('data-captions="voice"') &&
+       fizz.includes('data-captions="text"') && fizz.includes('💬 Captions'),
+  'captions: Both / Voice / Text segmented control in the bottom options row');
+{
+  const pv = fizz.slice(fizz.indexOf('function playVoiceLine'), fizz.indexOf('function stopAllSounds'));
+  assert(pv.includes('if (!voiceAudible()) return false;'),
+    'captions: Text only mutes every voice clip at the one central gate in playVoiceLine');
+  const sb = fizz.slice(fizz.indexOf('function showBubble'), fizz.indexOf('function showBadge'));
+  assert(sb.includes('if (!captionsVisible()) return;'),
+    'captions: Voice only hides every speech bubble at the one central gate in showBubble');
+  let captionMode = 'both';
+  const gates = eval(fizz.slice(fizz.indexOf('const captionsVisible ='), fizz.indexOf('function syncCaptionButtons')) +
+    '; ({ captionsVisible, voiceAudible })');
+  assert(gates.captionsVisible() === true && gates.voiceAudible() === true,
+    'captions: Both shows bubbles and plays voice');
+  captionMode = 'voice';
+  assert(gates.captionsVisible() === false && gates.voiceAudible() === true,
+    'captions: Voice only hides bubbles, keeps voice');
+  captionMode = 'text';
+  assert(gates.captionsVisible() === true && gates.voiceAudible() === false,
+    'captions: Text only shows bubbles, mutes voice');
+}
+
+// Screen-shake damper (Jared: "shake the screen a bit less
+// when frequent"): one central strength call in explodeFX -
+// isolated shakes full, a burst steps down, a shake inside
+// the min gap is dropped; the 3D camera shake scales by the
+// same strength.
+assert(fizz.includes('function shakeAmount(big)') &&
+       fizz.includes('const amt = shakeAmount(big);') &&
+       fizz.includes('.duel-stage.shake-sm{animation:stageShakeSm .3s ease}') &&
+       fizz.includes('@keyframes stageShakeSm') &&
+       fizz.includes('0.22 * power * shakeScaleNow'),
+  'shake damper: central strength function, a weaker sm class for damped shakes, camera shake scaled to match');
+{
+  const realNow = Date.now;
+  let fakeNow = 1000000;
+  Date.now = () => fakeNow;
+  const shakeAmount = eval(fizz.slice(fizz.indexOf('let shakeTimes = []'), fizz.indexOf('function explodeFX')) +
+    '; shakeAmount');
+  assert(shakeAmount(true) === 1, 'shake damper: an isolated shake is full strength');
+  fakeNow += 100;
+  assert(shakeAmount(true) === 0, 'shake damper: a shake inside the 220ms min gap is dropped');
+  fakeNow += 300;
+  assert(shakeAmount(false) === 0.55, 'shake damper: the second shake in the window steps down');
+  fakeNow += 300;
+  assert(shakeAmount(false) === 0.3, 'shake damper: the third shake in the window steps down again');
+  fakeNow += 300;
+  assert(shakeAmount(true) === 0.3, 'shake damper: the fourth and later shakes sit at the floor');
+  fakeNow += 5000;
+  assert(shakeAmount(true) === 1, 'shake damper: after a quiet gap the strength resets to full');
+  Date.now = realNow;
+}
+
+// Sound variety (Jared: more fx than just the crack/snap):
+// distinct synths for pour / correct pick / combo rank / wrong
+// pick / boost buy / surge, mapped at the event sites; win and
+// lose keep their own jingles.
+assert(fizz.includes('glug:') && fizz.includes('fizzPop:') && fizz.includes('sparkle:') &&
+       fizz.includes('thud:') && fizz.includes('whoosh:') && fizz.includes('coin:'),
+  'sfx variety: glug, fizzPop, sparkle, thud, whoosh and coin synths join the kit');
+{
+  const pick = fizz.slice(fizz.indexOf('function pickIngredient'), fizz.indexOf('function wrongPick'));
+  assert(pick.includes('sfx.glug(l1.tapsDone)') && pick.includes('sfx.fizzPop();') &&
+         pick.includes('if (comboRankFor(l1.combo) && comboRankFor(l1.combo) !== rankBeforePour) sfx.sparkle();') &&
+         !pick.includes('sfx.pop()') && !pick.includes('sfx.splash'),
+    'sfx variety: pours glug, a landed ingredient fizz-pops, a new combo rank sparkles - no crack/snap left in pickIngredient');
+  const fx = fizz.slice(fizz.indexOf('function explodeFX'), fizz.indexOf('/* Combo rank titles'));
+  assert(fx.includes('else if (kind === "bad") { sfx.thud(); }') && !fx.includes('sfx.pop()'),
+    'sfx variety: a wrong pick thuds through explodeFX instead of popping');
+  const ab = fizz.slice(fizz.indexOf('function applyBoost'), fizz.indexOf('function later(fn, ms)'));
+  assert(ab.includes('sfx.coin();') && ab.includes('sfx.whoosh();'),
+    'sfx variety: every boost purchase dings the coin in applyBoost, and Glove Surge whooshes');
 }
 
 console.log('game sort/display/coin-stream tests OK');
