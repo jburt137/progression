@@ -72,6 +72,28 @@ function fpAbsorbBattle3dCoins(){
   var q=[];try{q=JSON.parse(raw)||[]}catch(e){}
   if(Array.isArray(q))q.forEach(function(d){if(d)fpAwardGameUi(d.game||'davy-battle-3d',d.base,d.id)});
 }
+var FP_ACCOMPLISHMENT_MAX=100;
+function fpAwardAccomplishment(prefsObj,d,dateStr){
+  /* Soda Alchemy accomplishments pay a FLAT Progress Coin amount
+     (first clear 25, first 3-star clear 15, first Hard clear 15,
+     finale 100 - the game owns the table; this clamps any amount
+     to a sane max). Rounds no longer pay Progress Coins at all.
+     Same shared daily cap, earned log and coin titles as the old
+     round wins; dedupe by event id happens in fpAwardWinOnce. */
+  prefsObj=prefsObj||{};d=d||{};
+  var amount=Math.max(0,Math.min(FP_ACCOMPLISHMENT_MAX,Math.floor(Number(d.amount)||0)));
+  dateStr=/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr||''))?String(dateStr):new Date().toISOString().slice(0,10);
+  var log=fpNormalizeEarned(prefsObj.fpEarned);
+  var today=log.filter(function(e){return e.date===dateStr});
+  var earnedToday=today.reduce(function(a,e){return a+e.coins},0);
+  var awarded=Math.max(0,Math.min(amount,FP_DAILY_CAP-earnedToday));
+  prefsObj.fpCoins=fpCoinsBalance(prefsObj)+awarded;
+  if(awarded>0)log.push({date:dateStr,game:'fizz-academy',level:Math.max(1,Math.min(9,Math.floor(Number(d.gameLevel)||1))),round:0,stars:Math.max(0,Math.min(3,Math.floor(Number(d.stars)||0))),coins:awarded});
+  prefsObj.fpEarned=log.slice(-200);
+  var _before=fpLifetimeCoins(prefsObj)-awarded;
+  var newTitles=COIN_TITLES.filter(function(x){return _before<x.coins&&fpLifetimeCoins(prefsObj)>=x.coins}).map(function(x){return x.label});
+  return {newTitles:newTitles,awarded:awarded,balance:prefsObj.fpCoins,capped:awarded<amount,accomplishment:String(d.accomplishment||''),earnedToday:earnedToday+awarded,dailyCap:FP_DAILY_CAP};
+}
 function fpAwardWinOnce(prefsObj,d,dateStr){
   /* One award per win event id: the game both postMessages (overlay)
      and queues to localStorage (new-tab play), so dedupe by id. */
@@ -79,7 +101,7 @@ function fpAwardWinOnce(prefsObj,d,dateStr){
   var seen=Array.isArray(prefsObj.fpSeenWins)?prefsObj.fpSeenWins:[];
   var id=typeof d.id==='string'&&d.id?d.id:'';
   if(id&&seen.indexOf(id)>=0)return null;
-  var res=fpAwardCoins(prefsObj,d.round||3,d.stars,dateStr,!!d.doubleCoins); /* legacy level-win queue counts as final round */
+  var res=d.accomplishment?fpAwardAccomplishment(prefsObj,d,dateStr):fpAwardCoins(prefsObj,d.round||3,d.stars,dateStr,!!d.doubleCoins); /* legacy level-win queue counts as final round */
   var clearedAll=!!d.allCleared;
   if(clearedAll){
     var wasCleared=!!prefsObj.fizzAcademyCleared;
@@ -255,7 +277,7 @@ function gamesScoresHtml(p){
     +'<div class="free-play-card">'
     +'<img src="free-play/fizz-academy/assets/key-visual.webp" alt="Finnegan the Fizzman and teen Doctor Cosmos at the Soda Academy" loading="lazy">'
     +'<div class="free-play-main"><h3>Soda Alchemy</h3>'
-    +'<p class="muted">Win a round: 40, 50, then 60, +5 per star. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.</p>'
+    +'<p class="muted">Progress Coins for accomplishments: first clear 25, 3 stars 15, Hard clear 15, finale 100. Rounds pay Fizz Coins inside the game. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.</p>'
     +'<p><button class="btn fp-play-bubble" type="button" data-free-play-open aria-label="Play Soda Alchemy"><span class="ms" aria-hidden="true">play_arrow</span></button></p>'
     +'<p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>'
     +'</div></div>'
