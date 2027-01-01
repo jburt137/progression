@@ -3,15 +3,27 @@
 //   (row / column / diagonal) = 12 combos, remappable sort hotkey,
 //   chosen sort survives scramble levels.
 // - Easy-mode recipe slot display toggle: icon only / letter only / both.
+// - Recipe slot tap indicator: the slot circle fills up — an
+//   empty dark-pink circle (slotFillBg) whose own soda color rises
+//   from the bottom as taps land, resolving to solid light pink
+//   when the slot completes; mystery slots fill mystery purple.
+// - Phone-width flavor names use the stepped-down font (.51/.48rem)
+//   so long names fit with the soft-hyphen wrapping.
 // - Big coin wins stream coin-by-coin into the bank, counting up with
 //   a chime per landed coin.
 // - The Progression hooks stay intact and single: one coin spend
-//   hook, the allCleared win report, the embedded header hide, and
+//   hook, the allCleared win report, the game's own header staying
+//   visible when embedded in the Progression overlay (real bar below
+//   the host's slim strip), and
 //   the signed-in flavor/recipe request form (kinds flavor/recipe).
 // - v35 flavor port: surprise/seasonal flavors (licorice, pumpkin,
 //   ginger ale, maple) on the shelf, dark/neutral pours and Grape
 //   owning the shelf ends, grape/root beer at recipe starts or ends,
 //   and the four new surprise recipes.
+// - Mobile default: on touch devices (coarse pointer, no hover)
+//   recipe slots default to icon only instead of letter only; the
+//   desktop default stays letter only, and a manual Icon/Letter/
+//   Both pick wins over either default for the visit.
 // - v36 port: recipe slots default to letter only (no icons unless
 //   the player picks Icon or Both), ingredient/slot/hotkey icons are
 //   larger on dark badges with a thin blue outline, and the 3D stage
@@ -105,7 +117,7 @@ assert(fizz.includes('function sortedShelfIds(order, fill)'), 'generalized order
 
 // The 12 combos are true permutations of the 24-ingredient shelf.
 {
-  const lines = fizz.split('\n');
+  const lines = fizz.split(/\r?\n/);
   const grab = (marker, endTest) => {
     const i = lines.findIndex(l => l.includes(marker));
     assert(i >= 0, 'found ' + marker);
@@ -140,14 +152,75 @@ assert(fizz.includes('function sortedShelfIds(order, fill)'), 'generalized order
 for (const d of ['icon', 'letter', 'both']) {
   assert(fizz.includes(`data-display="${d}"`), 'slot display option ' + d);
 }
-assert(fizz.includes('let slotDisplay = "letter"') && fizz.includes('function setSlotDisplay(display)'),
-  'slot display state + setter (v36: default letter only, no icons)');
-assert(fizz.includes('data-display="letter" aria-pressed="true"') &&
-       fizz.includes('data-display="both" aria-pressed="false"'),
-  'v36: Letter is the pressed default in the slot display toggle');
+assert(fizz.includes('const slotDisplayDefault = () => hasKeyboardPointer() ? "letter" : "icon"') &&
+       fizz.includes('let slotDisplay = slotDisplayDefault()') &&
+       fizz.includes('function setSlotDisplay(display)'),
+  'slot display state + setter (device default: letter on keyboard pointers, icon on touch)');
+assert(fizz.includes('slotDisplayPick = display') &&
+       fizz.includes('slotDisplay = slotDisplayPick || slotDisplayDefault()'),
+  'a manual slot display pick wins over the device default for the visit');
 assert(fizz.includes('const showIcon = easyMode && slotDisplay !== "letter"') &&
        fizz.includes('const showLetter = !easyMode || slotDisplay !== "icon"'),
   'updateSlots honors icon / letter / both, Hard stays letter only');
+
+// Slot circles fill up: one dark-pink track for every flavor, the
+// flavor's own soda color rising in exact tap proportion, and
+// solid light pink on completion. The complementary segment-ring
+// helpers are gone. Executed against the game's real code below.
+assert(fizz.includes('function slotFillBg(fillColor, done, taps)') &&
+       fizz.includes('const SLOT_TRACK = "#ad1457"') &&
+       fizz.includes('const SLOT_DONE = "#ffb6c1"') &&
+       fizz.includes('const SLOT_MYSTERY_FILL = "#7c3aed"') &&
+       fizz.includes('slotFillBg(f.color, taps, taps)') &&
+       fizz.includes('slotFillBg(f.color, l1.tapsDone, taps)') &&
+       fizz.includes('slotFillBg(f.color, 0, taps)') &&
+       fizz.includes('slotFillBg(SLOT_MYSTERY_FILL,') &&
+       !fizz.includes('function ringColorsFor') &&
+       !fizz.includes('function tapRing') &&
+       !fizz.includes('--ring:'),
+  'slot circles fill up: dark-pink track, soda-color fill, light-pink completion');
+{
+  // Run the game's own helper: every flavor's empty circle is the
+  // dark-pink track, a partial fill rises with the flavor's own
+  // color at the poured/needed proportion, and a finished slot is
+  // solid light pink. The mystery fill is the mystery purple.
+  const grabArr = name => {
+    const i = fizz.indexOf(name), j = fizz.indexOf('];', i);
+    return fizz.slice(i, j + 2).replace(name, 'globalThis.__arr =');
+  };
+  eval(grabArr('const FLAVORS ='));
+  const flavorsSrc = globalThis.__arr;
+  eval(grabArr('const ADDINS ='));
+  const allFlavors = flavorsSrc.concat(globalThis.__arr);
+  const fnStart = fizz.indexOf('const SLOT_TRACK');
+  const fnEnd = fizz.indexOf('/* readable name ink');
+  const { slotFillBg, SLOT_TRACK, SLOT_DONE, SLOT_MYSTERY_FILL } =
+    eval(fizz.slice(fnStart, fnEnd) + '; ({ slotFillBg, SLOT_TRACK, SLOT_DONE, SLOT_MYSTERY_FILL })');
+  assert(SLOT_TRACK === '#ad1457', 'slot track is the dark pink #ad1457');
+  assert(SLOT_DONE === '#ffb6c1', 'slot completion is the light pink #ffb6c1');
+  assert(SLOT_MYSTERY_FILL === '#7c3aed', 'mystery fill is the mystery purple #7c3aed');
+  for (const f of allFlavors) {
+    assert(slotFillBg(f.color, 0, 4) === SLOT_TRACK,
+      'empty slot circle for ' + f.id + ' is the dark-pink track');
+    assert(slotFillBg(f.color, 4, 4) === SLOT_DONE,
+      'completed slot circle for ' + f.id + ' is light pink');
+    assert(slotFillBg(f.color, 1, 4) ===
+      'linear-gradient(to top, ' + f.color + ' 25%, ' + SLOT_TRACK + ' 25%)',
+      'partial fill for ' + f.id + ' rises with the flavor color at the tap proportion');
+  }
+  assert(slotFillBg(SLOT_MYSTERY_FILL, 1, 2) ===
+    'linear-gradient(to top, #7c3aed 50%, ' + SLOT_TRACK + ' 50%)',
+    'mystery slot fills with the mystery purple, never the hidden flavor');
+}
+assert(fizz.includes('slotFillBg(SLOT_MYSTERY_FILL, i === l1.stepIdx ? l1.tapsDone : 0, taps)'),
+  'mystery slot circle fills mystery purple so the hidden flavor does not leak');
+
+// Phone-width flavor names sit one size smaller so long names fit
+// with the soft-hyphen wrapping instead of breaking mid-letter.
+assert(fizz.includes('.ingredient .ing-name{font-size:.51rem}') &&
+       fizz.includes('.ingredient .ing-name.long-name{font-size:.48rem}') &&
+       !fizz.includes('.ingredient .ing-name{font-size:.57rem}'),
+  'mobile flavor name font stepped down (.57/.53 -> .51/.48rem)');
 
 // Coin streaming on big wins.
 assert(fizz.includes('const count = Math.min(36, Math.max(10, Math.round(amount / 2)))'),
@@ -160,11 +233,24 @@ assert(fizz.includes('beep(880 + landed * 28'), 'chime per landed coin, rising p
 // Progression hooks preserved, exactly once.
 assert.equal(fizz.split('fizz-academy-spend').length - 1, 1, 'single coin spend hook');
 assert(fizz.includes('allCleared: !!allCleared'), 'allCleared win report kept');
-assert(fizz.includes('.embedded header.nav{display:none}'), 'embedded header hide kept');
+assert(!fizz.includes('.embedded header.nav{display:none}') && !fizz.includes('classList.add("embedded")'),
+  'embedded header stays visible in the overlay, real bar below the host strip');
+assert(fizz.includes('id="coinCounter"') && fizz.includes('headerIsHidden()'),
+  'coin flights target the game counter, top-edge fallback only if a host hides the header');
 assert(fizz.includes('data-req-kind="flavor"') && fizz.includes('data-req-kind="recipe"'),
   'request form kinds flavor/recipe kept');
 assert(!fizz.includes('"soda-flavor"') && !fizz.includes('"soda-recipe"'),
   'no staged request-kind contract reintroduced');
+
+// Home button two-step navigation: during a level it quits to the
+// game's home/story screen; pressed there it exits to Progression
+// home (fizz-academy-go-home to a framed host, app root when
+// standalone) and wears the red/green/blue exit ring on that screen.
+assert.equal(fizz.split('type: "fizz-academy-go-home"').length - 1, 1, 'single go-home message post');
+assert(fizz.includes('function goToProgressionHome()'), 'go-home exit function present');
+assert(fizz.includes('window.location.href = "/"'), 'standalone go-home falls back to the app root');
+assert(fizz.includes('classList.toggle("home-exit", homeExit)') && fizz.includes('#exitLevelBtn.home-exit'),
+  'home button gets the RGB exit ring while the home screen shows');
 
 // v35 flavor port.
 for (const id of ['licorice', 'pumpkin', 'gingerale', 'maple']) {
@@ -173,6 +259,19 @@ for (const id of ['licorice', 'pumpkin', 'gingerale', 'maple']) {
 }
 assert(fizz.includes('const SHELF_KEYS = "slgmczeauyvkobdrnpwixjft"'),
   'hotkeys extended in ingredient order (X licorice, J pumpkin, F ginger ale, T maple)');
+// Hotkey default de-collision: T belongs to Maple and F to Ginger
+// Ale, so Taunt defaults to Space and Fizz Shield to 4 (boosts are
+// 1/2/3/4), and no two default keys collide.
+assert(fizz.includes('def: " ", group: "Actions"'), 'taunt defaults to Space, not T');
+assert(!fizz.includes('def: "t", group: "Actions"'), 'taunt no longer defaults to T');
+assert(fizz.includes('cooldown: 0,  key: "4"'), 'fizz shield defaults to key 4');
+assert(!fizz.includes('key: "f"'), 'no boost defaults to F (ginger ale owns it)');
+assert(fizz.includes('keys 1 2 3 4'), 'boost tray note lists keys 1 2 3 4');
+{
+  const shelfKeys = fizz.match(/const SHELF_KEYS = "([^"]+)"/)[1];
+  const all = [...shelfKeys, '1', '2', '3', '4', 'h', ' ', 'q'];
+  assert.equal(new Set(all).size, all.length, 'no two default hotkeys collide');
+}
 {
   const m = fizz.match(/const SHELF_ORDER = \[([\s\S]*?)\];/);
   assert(m, 'SHELF_ORDER found');
@@ -186,11 +285,51 @@ for (const name of ['Licorice Pumpkin Surprise', 'Pumpkin Patch Surprise',
                     'Licorice Midnight Twist', 'Ginger Maple Meltdown']) {
   assert(fizz.includes(name), 'new recipe present: ' + name);
 }
-assert(fizz.includes('RECIPE("Berry Glacier Pop", ["ice", "strawberry", "blueraspberry", "cherry", "lemon", "cream", "grape"])'),
-  'grape moved to the end of Berry Glacier Pop');
-assert(fizz.includes('RECIPE("Eclipse Prime", ["ice", "grape", "cream", "mint", "vanilla", "cherry", "coconut", "lime", "strawberry", "orange", "rootbeer"]'),
-  'root beer moved to the end of Eclipse Prime');
+assert(fizz.includes('RECIPE("Berry Glacier Pop", ["ice", "blueraspberry", "licorice", "acv", "lemon", "cream", "grape"])'),
+  'grape at the end of Berry Glacier Pop, licorice + acv front-loaded for the early levels');
+assert(fizz.includes('RECIPE("Eclipse Prime", ["grape", "cream", "mint", "vanilla", "ice", "cherry", "coconut", "lime", "strawberry", "orange", "rootbeer"]'),
+  'root beer moved to the end of Eclipse Prime, ice mid-recipe (not first)');
 assert(fizz.includes('rows = Math.ceil(base.length / cols)'), 'sort fills use dynamic rows for 24');
+
+// Rare flavors early (Jared, Jan 1 2027): the rare pours are
+// front-loaded in the recipe sequences, so even the short Level 1-3
+// cuts of pool 0 serve them, and no early recipe is all-basic.
+{
+  const block = fizz.slice(fizz.indexOf('const L1_ROUNDS'), fizz.indexOf('let l1 = null'));
+  const RECIPE = (name, seq, effect, effectText) => ({ name, seq });
+  const pools = eval(block.replace('const L1_ROUNDS =', '').replace(/;\s*$/, ''));
+  const BASIC = new Set(['strawberry', 'lemon', 'grape', 'cola', 'cream', 'cherry',
+    'orange', 'peach', 'watermelon', 'pineapple', 'ice', 'vanilla']);
+  const seenL1 = new Set();
+  for (const r of pools[0].recipes) {
+    r.seq.slice(0, 5).forEach(f => seenL1.add(f));
+    assert(r.seq.slice(0, 5).some(f => !BASIC.has(f)),
+      'pool 0 recipe opens with a rare/specialty flavor: ' + r.name);
+  }
+  assert.equal(seenL1.size, 24, 'all 24 flavors appear within the first 5 slots of pool 0 (Level 1 cuts)');
+  for (const rare of ['licorice', 'maple', 'pickle', 'gingerale', 'acv'])
+    assert(pools[0].recipes.filter(r => r.seq.slice(0, 5).includes(rare)).length >= 2,
+      rare + ' is front-loaded in at least two pool 0 recipes');
+  for (const p of pools)
+    for (const r of p.recipes)
+      assert.equal(new Set(r.seq).size, r.seq.length, 'no duplicate flavor inside a recipe: ' + r.name);
+}
+
+// Generative soda-shop music (ported pattern from Davy Battle 3D,
+// PR #96): a seeded engine with a 12-mood catalog replaces the four
+// fixed MUSIC_THEMES loops.
+assert(!fizz.includes('const MUSIC_THEMES'), 'fixed MUSIC_THEMES loops replaced by the generative engine');
+assert(fizz.includes('const SODA_SONGS = [') && fizz.includes('function composeMusicTrack') &&
+       fizz.includes('function musicFamilyWanted') && fizz.includes('function noteMusicLevel'),
+  'generative engine: catalog, composer, context families, per-level seeding');
+for (const song of ['Bubbly Pop Parade', 'Sweet Shop Swing', 'Tangy Citrus Funk', 'Midnight Cola Blues',
+                    'Cotton Candy Dream', 'Fizzy Fountain Rag', 'Root Beer Saloon', 'Peach Sorbet Waltz',
+                    'Pickle Brine Curiosity', 'Licorice Shadow Waltz', 'Cosmos Duel Overture', 'Meltdown Reactor Rush'])
+  assert(fizz.includes(song), 'soda-shop mood in catalog: ' + song);
+assert(fizz.includes('id="nowPlaying"') && fizz.includes('id="songNextBtn"') && fizz.includes('function cycleSongPref'),
+  'now playing label + next-song control in the recipe head');
+assert(fizz.includes('l1.recipe.mystery') && fizz.includes('MUSIC.intensity >= 0.8'),
+  'mystery phase and high pressure switch music families');
 
 // v37 port: hero buttons combined, flatter, Story reads.
 assert(fizz.includes('class="btn teal cta-combo" id="playBtn"') &&
@@ -273,12 +412,14 @@ assert(fizz.includes('banterAt: Date.now() + 26000') && fizz.includes('now + 360
 assert(fizz.includes('Math.random() < 0.12') && fizz.includes('lastQuipAt'),
   'v40: correct-tap quips are rarer and rate-limited');
 
-// v40 port: fizzy liquids.
+// v40 port: fizzy viscous liquids (foam head + dual-size rising bubbles + sparkles).
 assert(fizz.includes('const foamDisc = new THREE.Mesh(new THREE.CircleGeometry(0.8 * rF, 40), foamMat)') &&
-       fizz.includes('const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.75 * rF, 0.055, 10, 48), foamMat)'),
+       fizz.includes('const foamRing = new THREE.Mesh(new THREE.TorusGeometry(0.75 * rF, 0.062, 10, 48), foamMat)'),
   'v40: a frothy foam head (disc + meniscus ring) rides each liquid');
-assert(fizz.includes('advect(tank.bubbles, 0.34)') && fizz.includes('advect(tank.sparkles, 0.12)'),
-  'v40: bubbles stream up and sparkle motes shimmer through the liquid');
+assert(fizz.includes('advect(tank.bubbles, 0.36 * prof.bubbleSpeed, 0.05)') &&
+       fizz.includes('advect(tank.bigBubbles, 0.2 * prof.bubbleSpeed, 0.035)') &&
+       fizz.includes('advect(tank.sparkles, 0.11 * Math.max(0.6, prof.swirl), 0.03)'),
+  'v40: dual-size bubbles stream up and sparkle motes shimmer through the liquid');
 assert(fizz.includes('tank.liquidTex.offset.y'), 'v40: each vial scrolls its own fizz texture');
 
 
@@ -327,32 +468,28 @@ assert(fizz.includes('{ id: "cola",       name: "Cola",       color: "#8a4b2a", 
        fizz.includes('{ id: "pickle",  name: "Pickle",              color: "#558b2f", taps: 6, short: "Pi" }'),
   'v41: raised fixed tap fallbacks (cola 6, cream 7, root beer 7, pickle 6)');
 
-// v42 port: pressure becomes a vertical side bar around the recipe.
-// Template markup (in the level screen template, beside the recipe
-// card, NOT just CSS): the old bottom pressure-wrap is gone and the
-// recipe zone wraps a .pressure-side gauge + the recipe card.
-assert(!fizz.includes('<div class="pressure-wrap">'),
-  'v42: the old bottom pressure bar markup is gone from the level template');
+// Horizontal .pressure-stage overlay on the 3D duel stage (supersedes .pressure-side).
+assert(!fizz.includes('<div class="pressure-wrap">') && !fizz.includes('<div class="pressure-side">'),
+  'pressure: old bottom pressure-wrap and vertical pressure-side markup are gone');
 assert(fizz.includes('<div class="recipe-zone">') &&
-       fizz.includes('<div class="pressure-side">') &&
-       fizz.includes('<div class="ps-track" role="img" aria-label="Core pressure gauge: fills upward as pressure climbs"><div class="ps-fill" id="pressureFill"></div></div>') &&
+       fizz.includes('<div class="pressure-stage">') &&
+       fizz.includes('<div class="ps-track" role="img" aria-label="Core pressure gauge: fills across as pressure climbs"><div class="ps-fill" id="pressureFill" style="width:${cfg.startPressure}%"></div></div>') &&
        fizz.includes('<span class="p-num" id="pressureNum">'),
-  'v42: level template has the pressure-side gauge (ps-track + ps-fill#pressureFill + p-num) inside .recipe-zone beside the recipe card');
-// CSS for the side bar and the squeezed recipe card.
+  'pressure: level template has horizontal .pressure-stage gauge (ps-track + ps-fill#pressureFill + p-num) overlaid on the stage');
+// CSS for the horizontal stage overlay and the squeezed recipe card.
 assert(fizz.includes('.recipe-zone{display:flex; gap:8px; align-items:stretch; margin-bottom:12px}') &&
-       fizz.includes('.pressure-side{') &&
-       fizz.includes('.ps-fill{position:absolute; left:0; right:0; bottom:0; height:20%;') &&
+       fizz.includes('.pressure-stage{') &&
+       fizz.includes('.ps-fill{position:absolute; left:0; top:0; bottom:0; width:20%;') &&
        fizz.includes('.ps-fill.hot{background:'),
-  'v42: pressure-side CSS (flex recipe zone, bottom-anchored ps-fill, hot state)');
+  'pressure: .pressure-stage CSS (horizontal left-anchored ps-fill, hot state)');
 assert(fizz.includes('.recipe-card{padding:5px 9px 4px}') &&
        fizz.includes('.recipe-card .recipe-name{font-size:clamp(.94rem,3.3vw,1.16rem); line-height:1.05;') &&
        fizz.includes('.seq-slot{max-width:32px}'),
   'v42+v45: recipe card squeezed (tighter padding, smaller title, narrower slots; v45 values supersede the v42 first pass)');
-// The pressure JS actually drives the vertical fill: it sets the
-// fill HEIGHT from l1.pressure (the old code set the width).
-assert(fizz.includes('fill.style.height = l1.pressure + "%";') &&
-       !fizz.includes('fill.style.width = l1.pressure'),
-  'v42: pressure JS updates the side fill height from l1.pressure, not the width');
+// The pressure JS drives the horizontal fill width from l1.pressure.
+assert(fizz.includes('fill.style.width = l1.pressure + "%";') &&
+       !fizz.includes('fill.style.height = l1.pressure'),
+  'pressure: pressure JS updates the horizontal fill width from l1.pressure, not the height');
 assert(fizz.includes('fill.classList.toggle("hot", l1.pressure > 68)') &&
        fizz.includes('num.textContent = Math.round(l1.pressure) + "%"'),
   'v42: pressure JS still toggles the hot state and the percent number');
@@ -459,14 +596,14 @@ assert(fizz.includes('.slot-icon{width:22px; height:22px; font-size:1.02rem}') &
        fizz.includes('.seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}') &&
        fizz.includes('.sort-btn{min-height:28px; padding:3px 9px; font-size:.8rem}') &&
        fizz.includes('.restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}') &&
-       fizz.includes('.ps-track{position:relative; flex:1 1 auto; width:24px; min-height:30px;') &&
-       fizz.includes('.pressure-side .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px;'),
-  'v45: smaller slots/buttons and a slimmer pressure column (30px track minimum, one-row tag)');
-// v45 port: small screens follow (narrower slots, shorter track,
+       fizz.includes('.ps-track{position:relative; flex:1 1 auto; height:15px; min-width:60px;') &&
+       fizz.includes('.pressure-stage .ps-tag{display:flex; flex-direction:row; align-items:center; gap:3px; flex:none;'),
+  'v45: smaller slots/buttons and horizontal pressure-stage track (15px tall, one-row tag)');
+// v45 port: small screens follow (narrower slots, slimmer track,
 // and the recipe head hotkey tag hides to save height).
 assert(fizz.includes('.seq-slot{max-width:29px}') &&
-       fizz.includes('.ps-track{width:18px; min-height:24px}') &&
+       fizz.includes('.ps-track{height:12px; min-width:40px}') &&
        fizz.includes('.recipe-head .hotkey-tag{display:none}'),
-  'v45: small-screen squeeze (29px slots, 24px track minimum, hotkey tag hidden)');
+  'v45: small-screen squeeze (29px slots, 12px track height, hotkey tag hidden)');
 
 console.log('game sort/display/coin-stream tests OK');

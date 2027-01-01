@@ -784,10 +784,10 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
   assert(deepPool.every(c=>c.catalogId==='cat35'),'battle pool respects enabled catalogs');
   const bChar0=h.davyBattleCharacter({weight:16},0);
   const bChar20=h.davyBattleCharacter({weight:22},20);
-  assert.equal(bChar0.name,'Sunny Coral Fish','cell 0 maps to Sunny Coral Fish');
+  assert.equal(bChar0.name,'Abyssal Reef Dart','cell 0 maps to Abyssal Reef Dart');
   assert.equal(bChar0.stars,2,'star rank reflects candidate weight');
-  assert.deepEqual([bChar20.name,bChar20.stars,bChar20.row,bChar20.col],['Coral Jelly',3,2,0],
-    'cell 20 wraps species offset to Coral Jelly at row 2 col 0');
+  assert.deepEqual([bChar20.name,bChar20.stars,bChar20.row,bChar20.col],['Razor Neon Drift',3,2,0],
+    'cell 20 wraps species offset to Razor Neon Drift at row 2 col 0');
   assert(h.davyBattleSpriteHtml(bChar0).includes('davy-battle-sprite') &&
     h.davyBattleSpectatorsHtml([bChar0,bChar20]).includes('davy-battle-spectators') &&
     h.davyBattleSeaSvg(true).includes('<svg'),
@@ -829,15 +829,41 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
     assert.equal(merged.clownfish.firstWonAt,'2026-12-29T00:00:00.000Z','sync merge keeps earliest first win');
     assert.equal(h.battleTeamCollectedCount(merged),2,'sync merge unions species');
     const teamHtml=h.battleTeamHtml(win2.team);
-    assert(teamHtml.includes('Battle Team 2/20') && teamHtml.includes('Level 2') &&
+    assert(teamHtml.includes('Battle Team 2/36') && teamHtml.includes('Level 2') &&
       teamHtml.includes('won x2') && teamHtml.includes('First won') &&
       teamHtml.includes('davy-team-card collected') && teamHtml.includes('davy-team-card locked') &&
+      teamHtml.includes('davy-battle-sprite exotic') &&
       teamHtml.includes('???') && teamHtml.includes('Not recruited yet'),
-      'collection renders collected cards, locked silhouettes, and 2/20 progress');
+      'collection renders collected cards, locked silhouettes, exotic sprites, and 2/36 progress');
     const emptyHtml=h.battleTeamHtml({});
-    assert(emptyHtml.includes('Battle Team 0/20') && emptyHtml.includes('No teammates yet') &&
+    assert(emptyHtml.includes('Battle Team 0/36') && emptyHtml.includes('No teammates yet') &&
       emptyHtml.includes('Win a Davy Battle'),
       'empty collection explains how to recruit');
+    const exChar=h.davyBattleCharacter({weight:20},105);
+    assert(exChar.species==='mantisshrimp' && exChar.sheet==='exotic' &&
+      h.davyBattleSpriteHtml(exChar).includes('davy-battle-sprite exotic'),
+      'exotic sea creatures (cells 100..115) resolve and render with exotic sheet');
+    // 4-stage alien reef evolutions (Lv.1 original -> Lv.2 alien reef -> Lv.3 evolved -> Lv.4 apex)
+    const lv1Char=h.davyBattleCharacter({weight:12},0,null,{evo:1});
+    const lv2Char=h.davyBattleCharacter({weight:12},0,null,{evo:2});
+    const lv3Char=h.davyBattleCharacter({weight:12},0,null,{evo:3});
+    const lv4Char=h.davyBattleCharacter({weight:12},0,null,{evo:4});
+    assert.deepEqual(
+      [lv1Char.evoName,lv2Char.evoName,lv3Char.evoName,lv4Char.evoName],
+      ['Coral Fish','Reef Dart','Plasma Dart','Solaris Fin'],
+      'reef species resolve distinct names for all 4 evolution stages');
+    assert(lv1Char.sheet==='lv1' && lv2Char.sheet==='classic' && lv3Char.sheet==='lv3' && lv4Char.sheet==='lv4' &&
+      h.davyBattleSpriteHtml(lv1Char).includes('davy-battle-sprite lv1') &&
+      h.davyBattleSpriteHtml(lv3Char).includes('davy-battle-sprite lv3') &&
+      h.davyBattleSpriteHtml(lv4Char).includes('davy-battle-sprite lv4'),
+      'evolution stages map to lv1/classic/lv3/lv4 sprite sheets');
+    assert(win2.awards[0].evolved && win2.awards[0].prevName==='Coral Fish' && win2.awards[0].name==='Reef Dart' &&
+      h.battleTeamAwardHtml(win2.awards).includes('Evolved from Coral Fish!'),
+      'leveling up from Lv.1 to Lv.2 triggers evolution announcement');
+    const lv4Html=h.battleTeamHtml({clownfish:{count:4,firstWonAt:'2026-12-30T00:00:00.000Z',lastWonAt:'2026-12-31T00:00:00.000Z',cell:0}});
+    assert(lv4Html.includes('Solaris Fin') && lv4Html.includes('Lv.4 MAX') && lv4Html.includes('davy-battle-sprite lv4') &&
+      lv4Html.includes('davy-team-evo-chain'),
+      'Battle Team renders Lv.4 MAX apex evolution sprite, name, and evolution chain');
     assert(h.battleTeamAwardHtml(win1.awards).includes('New teammates won!'),'victory banner lists new teammates');
     assert(h.battleTeamAwardHtml(win2.awards).includes('Teammates leveled up!'),'duplicate victory banner says leveled up');
     assert(html.includes('data-battle-team-open') && html.includes('Battle Team ('),
@@ -885,7 +911,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       'Davy section toggles persist to prefs with 44px headers');
   }
   assert(html.includes('data-davy-battle-open') && html.includes('Play Davy Battle') &&
-    card.includes('id="davy-battle"') && html.includes('assets/battle/battle-creatures-sprites.webp') &&
+    card.includes('id="davy-battle"') && html.includes('assets/battle/battle-creatures-lv2.webp') &&
     html.includes('function davyBattleChoose') &&
     html.includes('function startDavyBattleMusic') && html.includes('function stopDavyBattleMusic') &&
     html.includes('function playDavyBattleEndJingle') && html.includes('function playDavyBattleSfx') &&
@@ -916,7 +942,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       '7 playable items: all games hidden, plain unlock line, no teaser');
     gc=gamesCard(8);
     assert(gc.includes('data-davy-battle-open') && gc.includes('davy-battle-3d.html') &&
-      gc.includes('data-battle-team-open') && gc.includes('Battle Team (0/20)') &&
+      gc.includes('data-battle-team-open') && gc.includes('Battle Team (0/36)') &&
       !gc.includes('data-davy-drop-open') && !gc.includes('data-glyph-drop2-open') &&
       !gc.includes('Please add more list items to play games'),
       '8 playable items: Battle, Battle 3D, Battle Team show; Drop/Glyph hidden');
@@ -932,7 +958,7 @@ assert(html.includes("prefs.hiddenDimensions={}"), 'select all sublists clears h
       gc.includes('data-davy-battle-open'),'18 playable items: every game shows');
     // Battle Team stays visible with a collected teammate even at 0 items.
     gc=gamesCard(0,{battleTeam:{clownfish:{count:1,firstWonAt:'2026-12-30T00:00:00.000Z',lastWonAt:'2026-12-30T00:00:00.000Z',cell:0}}});
-    assert(gc.includes('data-battle-team-open') && gc.includes('Battle Team (1/20)') &&
+    assert(gc.includes('data-battle-team-open') && gc.includes('Battle Team (1/36)') &&
       gc.includes('Please add more list items to play games'),
       'collected teammate keeps Battle Team visible below battle threshold');
     // Count excludes checked, snoozed, hidden-dimension, disabled-list items.
@@ -2208,8 +2234,8 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
     const fizz = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
     assert(!/future levels|pressure panic|constellation bottles|backstage escape|valve duet|rhythm fizz|supporting cast \(future\)|costume unlocks/i.test(fizz),
       'embedded Fizz Academy has no unmade-game references');
-    assert(fizz.includes('.embedded header.nav{display:none}') && fizz.includes('window.self!==window.top'),
-      'embedded game hides its own header bar, single overlay bar');
+    assert(!fizz.includes('.embedded header.nav{display:none}') && fizz.includes('window.self !== window.top'),
+      'embedded game keeps its own header bar below the slim overlay strip');
   }
   assert(html.indexOf("data-profile-subtile=\"scores\"") > 0 &&
          html.indexOf('gamesScoresHtml(typeof prefs') > html.indexOf("data-profile-subtile=\"scores\"") &&
@@ -2228,6 +2254,8 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
   assert(html.includes("ev.origin!==window.location.origin") &&
          html.includes("d.type!=='fizz-academy-win'"),
     'win postMessage accepted same-origin only');
+  assert(html.includes("d.type==='fizz-academy-go-home'") && html.includes('{freePlayClose();return}'),
+    'game Home pressed on its home screen closes the overlay like the Close button');
   assert(html.includes('data-free-play-close') && html.includes("ov.hidden=true"),
     'Free Play Games overlay close button');
   // Exiting the game must stop it: close unloads + removes the iframe,
@@ -2336,8 +2364,8 @@ assert(html.includes("if(typeof applyRgbTheme==='function'){try{applyRgbTheme()}
       assert(head.includes('fp-coin') && head.includes('aria-label="Progress Coins: 80"') && head.includes('aria-hidden="true">80<'), 'Free Play Games header shows gold bronze raised-star faint-P coin balance');
       assert(!card.includes('fp-coin') && !card.includes('Progress Coins:'), 'game card tile shows no coins');
     }
-    assert(html.includes('id="fp-balance-overlay" aria-hidden="true">0<') && html.slice(html.indexOf('free-play-bar'), html.indexOf('fp-balance-overlay')).includes('fp-coin'),
-      'overlay bar gold bronze raised-star faint-P coin icon plus number only');
+    assert(!html.includes('fp-balance-overlay') && !html.slice(html.indexOf('free-play-bar'), html.indexOf('fp-frame-fallback')).includes('fp-coin'),
+      'overlay bar shows no coin balance (the FP number stacked against the game session purse and read as a bug); title, pop-out and close only');
     // Win-event dedupe: postMessage + localStorage queue share one id.
     const fp2 = {};
     const win = {id:'w1', type:'fizz-academy-win', level:1, round:2, stars:3};
