@@ -96,6 +96,8 @@
   .hero-cap h1 .pink{color:#ff7ac0} .hero-cap h1 .tealc{color:#5eead4}
   .hero-cap p{margin:0 0 14px; max-width:640px; color:#e6e0ff}
   .cta-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .cta-pair{display:inline-flex; align-items:center; gap:8px; flex:none}
+  .cta-pair .btn{min-width:92px; text-align:center}
   .btn{
     border:3px solid var(--edge); border-radius:999px; padding:10px 20px;
     font-family:"Baloo 2"; font-weight:800; font-size:1rem;
@@ -640,9 +642,9 @@
   .sort-reset{margin-top:10px; border:2px solid var(--line); background:transparent;
     color:var(--teal-d); border-radius:999px; padding:5px 13px; font-weight:800; font-size:.84rem}
   /* Easy-mode recipe slots: icon only, letter only, or both */
-  .seq-slots.icon-only .slot-icon{font-size:1.3rem}
-  .seq-slots.many.icon-only .slot-icon{font-size:1.12rem}
-  .seq-slots.xmany.icon-only .slot-icon{font-size:.98rem}
+  .seq-slots.icon-only .slot-icon{font-size:1.55rem; width:34px; height:34px}
+  .seq-slots.many.icon-only .slot-icon{font-size:1.32rem; width:29px; height:29px}
+  .seq-slots.xmany.icon-only .slot-icon{font-size:1.15rem; width:25px; height:25px}
   .seq-slots.letter-only .slot-sub{font-size:.92rem}
   .seq-slots.many.letter-only .slot-sub{font-size:.82rem}
   .seq-slots.xmany.letter-only .slot-sub{font-size:.72rem}
@@ -677,11 +679,16 @@
   /* Easy mode slot: the ingredient's icon (matching its button) over
      its hotkey on desktop, or its short label on touch. Hard mode
      slots show the short label alone: no icon, no hotkey. */
-  .slot-icon{font-size:1rem; line-height:1.08}
+  /* icons: larger, on a dark badge with a thin blue outline so the
+     emoji reads at a glance on any ingredient color */
+  .slot-icon{font-size:1.3rem; line-height:1; width:28px; height:28px; flex:none;
+    display:grid; place-items:center; border-radius:50%;
+    border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
+    box-shadow:0 0 0 1px rgba(79,195,247,.35), inset 0 1px 0 rgba(255,255,255,.28), 0 1px 3px rgba(0,0,0,.4)}
   .slot-sub{font-size:.66rem; line-height:1.05; font-weight:800}
-  .seq-slots.many .slot-icon{font-size:.88rem}
+  .seq-slots.many .slot-icon{font-size:1.12rem; width:24px; height:24px}
   .seq-slots.many .slot-sub{font-size:.6rem}
-  .seq-slots.xmany .slot-icon{font-size:.76rem}
+  .seq-slots.xmany .slot-icon{font-size:.98rem; width:21px; height:21px}
   .seq-slots.xmany .slot-sub{font-size:.54rem}
   /* required taps are the outline itself: one arc segment per tap
      (2 segments = tap twice, 3 = thick pour), gold once poured.
@@ -817,7 +824,10 @@
   /* every ingredient gets its own small icon, so similar colors
      (cola / coconut / peach / root beer) are told apart at a glance;
      the same icon appears in the recipe in Easy mode */
-  .ingredient .ing-icon{font-size:.95rem; line-height:1; flex:none}
+  .ingredient .ing-icon{font-size:1.35rem; line-height:1; flex:none;
+    width:30px; height:30px; display:grid; place-items:center; border-radius:50%;
+    border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
+    box-shadow:0 0 0 1px rgba(79,195,247,.35), inset 0 1px 0 rgba(255,255,255,.28), 0 1px 3px rgba(0,0,0,.4)}
   .ingredient .ing-name{min-width:0}
   .ingredient:active{transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
   .ingredient .ing-name{font-size:.78rem; line-height:1.05}
@@ -876,11 +886,11 @@
     .seq-slots.xmany .seq-arrow{font-size:.5rem}
     .ingredients{gap:5px}
     .ingredient{padding:4px 2px; min-height:34px; border-radius:9px; gap:2px}
-    .ingredient .ing-icon{font-size:.75rem}
+    .ingredient .ing-icon{font-size:1.15rem; width:26px; height:26px}
     .ingredient .ing-name{font-size:.57rem}
     .ingredient .ing-name.long-name{font-size:.53rem}
-    .seq-slots.many .slot-icon{font-size:.8rem}
-    .seq-slots.xmany .slot-icon{font-size:.66rem}
+    .seq-slots.many .slot-icon{font-size:1rem; width:22px; height:22px}
+    .seq-slots.xmany .slot-icon{font-size:.88rem; width:19px; height:19px}
     .battle-help{font-size:.82rem; margin-top:8px}
   }
 
@@ -1338,7 +1348,10 @@
     border-radius:11px; padding:5px 6px 5px 10px}
   .hotkey-dot{width:16px; height:16px; border-radius:50%; flex:none;
     border:2px solid var(--edge); background:var(--dot,#8ff5ee)}
-  .hotkey-icon{font-size:1rem; line-height:1; flex:none}
+  .hotkey-icon{font-size:1.25rem; line-height:1; flex:none;
+    width:28px; height:28px; display:grid; place-items:center; border-radius:50%;
+    border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
+    box-shadow:0 0 0 1px rgba(79,195,247,.35), inset 0 1px 0 rgba(255,255,255,.28)}
   .hotkey-name{flex:1; min-width:0; font-weight:800; font-size:.92rem;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .hotkey-key{
@@ -1391,8 +1404,14 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
         <h1><span class="tealc">Soda</span> <span class="pink">Alchemy</span></h1>
         <p>Festival day at the Soda Academy, and the Bubble Planet fountain is rattling toward meltdown. Doctor Cosmos triple-carbonated the core for drama and scrambled the only mixes that can shut it down. Sixteen-year-old Finnegan the Fizzman has carbonation in his gloves and a rival sweating beside him. Out-brew him recipe by recipe in a full-blown alchemy duel, and maybe, maybe, get Cosmos to share the spotlight.</p>
         <div class="cta-row">
-          <button type="button" class="btn play-icon" id="playBtn" aria-label="Play the game" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
-          <button type="button" class="btn" id="startBtn">▶ Start the story</button>
+          <span class="cta-pair">
+            <button type="button" class="btn play-icon" id="playBtn" aria-label="Play the game" title="Play the game"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
+            <button type="button" class="btn" id="gameBtn">Game</button>
+          </span>
+          <span class="cta-pair">
+            <button type="button" class="btn play-icon" id="storyPlayBtn" aria-label="Play the story" title="Play the story"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
+            <button type="button" class="btn" id="startBtn">Story</button>
+          </span>
           <button type="button" class="btn" id="hotkeysBtnHome" aria-haspopup="dialog">⌨ Hotkeys</button>
           <span class="mode-toggle" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
             <button type="button" class="mode-btn active" data-mode="easy" aria-pressed="true" title="Easy: icons and hotkeys shown in the recipe">Easy</button>
@@ -1509,7 +1528,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
     </div>
     <p class="hotkey-status" id="hotkeyStatus" aria-live="polite"></p>
     <div class="hotkey-list" id="hotkeyList"></div>
-    <p class="hotkey-note">Defaults match the name where possible: Watermelon W, Lemon L, Pickle K (picKle), Pineapple N, Cream Soda Z for the fizz. Boosts are 1, 2, 3 and F for Fizz Shield; hint H, taunt T. Picking a key that is already used swaps the two. Backspace unbinds, Esc cancels. Keys follow the flavor, even when the shelf scrambles. Kept for this visit.</p>
+    <p class="hotkey-note">Defaults match the name where possible: Watermelon W, Lemon L, Pickle K (picKle), Pineapple N, Cream Soda Z for the fizz. Surprise shelf: Licorice X, Pumpkin J, Ginger Ale F, Maple T. Boosts are 1, 2, 3 and F for Fizz Shield; hint H, taunt T. Picking a key that is already used swaps the two. Backspace unbinds, Esc cancels. Keys follow the flavor, even when the shelf scrambles. Kept for this visit.</p>
     <div class="hotkey-foot">
       <button type="button" class="btn small" id="hotkeyResetBtn">Reset defaults</button>
       <span class="spacer"></span>
@@ -1883,7 +1902,7 @@ const LEVELS = [
     id: 1, ep: "Free Play", title: "Soda Alchemy", genre: "Recipe race vs Cosmos",
     thumb: "assets/manga-finnegan-arms-crossed.webp",
     thumbAlt: "Black-and-white manga art of teen Finnegan the Fizzman with his arms crossed, a soda bubble floating beside him and soda bottles erupting below",
-    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, ? mystery mixes, a scrambled shelf, thick triple pours, and finally the 12-ingredient meltdown duel. Win a level to earn Progress Coins and unlock the next. HA HA!",
+    blurb: "Nine levels, starting gentle: short 4 to 5 ingredient recipes, lots of single taps, sleepy pressure, and a slow-brewing Cosmos. Each level adds a little more: longer recipes with orange, blue raspberry, pink cotton candy, root beer, even pickle, plus surprise flavors on the ends of the shelf (black licorice, seasonal pumpkin, ginger ale and maple), ? mystery mixes, a scrambled shelf, thick triple pours, and finally the 12-ingredient meltdown duel. Win a level to earn Progress Coins and unlock the next. HA HA!",
     objective: "⚗️ <b>Alchemy duel, 9 levels:</b> start with short recipes, <b>single taps</b> on fresh ingredients and calm pressure. Later levels grow to 12 ingredients, thick <b>×3</b> pours, ? mystery mixes and a scrambled shelf. Out-brew Cosmos to earn Progress Coins and unlock the next level!",
     introTitle: "Soda Alchemy",
     intro: [
@@ -2052,10 +2071,13 @@ function renderLevelCards() {
     : "Levels cleared: " + clearedCount + " of " + GAME_LEVELS.length;
   $("#progressFill").style.width = (clearedCount / GAME_LEVELS.length * 100) + "%";
   $("#progressBar").setAttribute("aria-valuenow", String(clearedCount));
-  $("#startBtn").textContent = clearedCount === 0 ? "▶ Start the story" : "↻ Replay the story & Level 1";
+  $("#startBtn").textContent = "Story";
+  $("#startBtn").title = clearedCount === 0 ? "Play the story" : "Replay the story & Level 1";
 }
 $("#startBtn").addEventListener("click", () => startEpisode(1));
+$("#storyPlayBtn").addEventListener("click", () => startEpisode(1));
 $("#playBtn").addEventListener("click", () => { sfx.pick(); launchLevel(nextUnfinishedLevel()); });
+$("#gameBtn").addEventListener("click", () => { sfx.pick(); launchLevel(nextUnfinishedLevel()); });
 
 /* ---------------- manga story reader ---------------- */
 let story = null; // {level, phase:'intro'|'outro', idx, onDone}
@@ -2450,21 +2472,37 @@ const ADDINS = [
   { id: "peach",   name: "Peach",               color: "#ffb38a", taps: 1, short: "Pe" },
   { id: "watermelon", name: "Watermelon",       color: "#ff5964", taps: 1, short: "Wm" },
   { id: "ice",     name: "Ice",                 color: "#38a3c8", taps: 1, short: "Ice" },
+  /* Surprise & seasonal shelf (v35 port): flavors that are not part
+     of the everyday rainbow. Licorice is near-black, Pumpkin is the
+     fall seasonal, Ginger Ale is a pale-gold surprise pour, and
+     Maple is a thick brown surprise syrup. They live on the shelf
+     like any other flavor and turn up in the surprise recipes. */
+  { id: "licorice",  name: "Licorice",          color: "#232228", taps: 3, short: "Lc", tag: "Surprise" },
+  { id: "pumpkin",   name: "Pumpkin",           color: "#d95d00", taps: 2, short: "Pu", tag: "Seasonal" },
+  { id: "gingerale", name: "Ginger Ale",        color: "#d9b23a", taps: 2, short: "GA", tag: "Surprise" },
+  { id: "maple",     name: "Maple",             color: "#8d3b12", taps: 4, short: "Ma", tag: "Surprise" },
 ];
 const ALL_INGREDIENTS = FLAVORS.concat(ADDINS);
 const flavorById = id => ALL_INGREDIENTS.find(f => f.id === id);
 /* Shelf order: a cross between alphabetical and rainbow. Buttons run
-   in rainbow color families (reds/pinks, oranges/browns, yellows,
-   greens, blues/purple) and A to Z inside each family, so an
+   in rainbow color families and A to Z inside each family, so an
    ingredient is findable by its color or by its name. This only sets
    the shelf layout; hotkeys stay bound to the flavor (SHELF_KEYS),
    and the shelf still scrambles from Level 4 up. */
+/* The ends belong to the dark and neutral pours and to Grape (v35):
+   one end is mostly black, brown and dark (Licorice, Root Beer,
+   Cola, Coconut, Maple), the other end finishes on Grape, the
+   deepest purple. The bright rainbow runs between them. Grape and
+   Root Beer also sit at the START or END of a recipe sequence
+   (right after the opening ice, or last), never buried in the
+   middle. */
 const SHELF_ORDER = [
+  "licorice", "rootbeer", "cola", "coconut", "maple",    // dark end: black / browns
   "cherry", "cottoncandy", "strawberry", "watermelon",   // reds / pinks
-  "acv", "coconut", "cola", "orange", "peach", "rootbeer", // oranges / browns
-  "cream", "lemon", "pineapple", "vanilla",              // yellows
+  "acv", "pumpkin", "orange", "peach",                   // oranges
+  "cream", "lemon", "pineapple", "vanilla", "gingerale", // whites / yellows / pale gold
   "lime", "mint", "pickle",                              // greens
-  "blueraspberry", "grape", "ice",                       // blues / purple
+  "blueraspberry", "ice", "grape",                       // blues, Grape last on the end
 ];
 /* One small icon per ingredient, shown on its button and matched in
    the recipe in Easy mode, so similar colors (cola, coconut, peach,
@@ -2475,6 +2513,7 @@ const INGREDIENT_ICONS = {
   vanilla: "🌼", pickle: "🥒", orange: "🍊", blueraspberry: "🫐",
   cottoncandy: "🍭", rootbeer: "🍺", pineapple: "🍍", peach: "🍑",
   watermelon: "🍉", ice: "🧊",
+  licorice: "⚫", pumpkin: "🎃", gingerale: "🫚", maple: "🍁",
 };
 const iconFor = id => INGREDIENT_ICONS[id] || "";
 const isAddin = id => ADDINS.some(f => f.id === id);
@@ -2485,7 +2524,10 @@ const isAddin = id => ADDINS.some(f => f.id === id);
    first is taken (Lime E, Coconut U, Cherry Y, Pickle K, Cotton Candy
    D, Pineapple N); Cream Soda Z for the fizz, since C and S are taken.
    Remappable, see HOTKEY_ACTIONS. */
-const SHELF_KEYS = "slgmczeauyvkobdrnpwi";
+/* …plus the surprise shelf, on the free letters: Licorice X (the
+   dark twist), Pumpkin J (jack-o'-lantern), Ginger Ale F (fizzy),
+   Maple T (tree sap). */
+const SHELF_KEYS = "slgmczeauyvkobdrnpwixjft";
 const tapsFor = id => Math.min((flavorById(id) || {}).taps || 1,
   (l1 && l1.cfg) ? l1.cfg.maxTaps : 2);
 const tapPhrase = taps => taps === 1 ? "tap once" : "tap " + taps + " times";
@@ -2524,8 +2566,12 @@ const MYSTERY_RECIPES = [
     clue: "frozen cubes → a tangy apple-vinegar splash → a green citrus wedge → a round orange citrus → cool green leaves → sweet red berries → a soft fuzzy peach → a creamy tropical swirl → a warm vanilla bean",
     reveal: "HA HA! ACV Citrus Sparkler Supreme! YA YA YA!",
     cosmosLine: "AH AH AH! So tangy! So dramatic!" },
-  { name: "Cosmos Kitchen Sink", seq: ["ice", "pickle", "acv", "rootbeer", "coconut", "cherry", "lime", "cottoncandy", "cream", "mint"], effect: "mega", effectText: "big vent + stuns Cosmos",
-    clue: "frozen cubes → a briny green crunch → a tangy apple-vinegar splash → dark root-beer bubbles → a creamy tropical swirl → a red stone fruit → a green citrus wedge → fluffy pink cotton candy → a creamy float top → cool green leaves",
+  { name: "Licorice Pumpkin Surprise", seq: ["licorice", "pumpkin", "gingerale", "ice", "maple", "cream", "cherry", "grape"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "a black licorice twist → a seasonal pumpkin scoop → pale-gold ginger ale bubbles → frozen cubes → a thick maple syrup ribbon → a creamy float top → a red stone fruit → deep purple grapes on the end",
+    reveal: "HA HA! LICORICE PUMPKIN SURPRISE! Seasonal YA YA!",
+    cosmosLine: "AH AH! Licorice?! Pumpkin?! …It is almost autumn in a glass." },
+  { name: "Cosmos Kitchen Sink", seq: ["ice", "rootbeer", "pickle", "acv", "coconut", "cherry", "lime", "cottoncandy", "cream", "mint"], effect: "mega", effectText: "big vent + stuns Cosmos",
+    clue: "frozen cubes → dark root-beer bubbles → a briny green crunch → a tangy apple-vinegar splash → a creamy tropical swirl → a red stone fruit → a green citrus wedge → fluffy pink cotton candy → a creamy float top → cool green leaves",
     reveal: "YA YA YA! THE KITCHEN SINK! HA HA HA!",
     cosmosLine: "NO NO NO! Everything?! Even the pickle?! …Genius." },
 ];
@@ -2539,37 +2585,40 @@ const L1_ROUNDS = [
   {
     recipes: [
       RECIPE("Festival Sunrise", ["ice", "orange", "strawberry", "lemon", "lime", "mint", "cream", "cherry"], "vent", "vents extra pressure"),
-      RECIPE("Berry Glacier Pop", ["ice", "strawberry", "blueraspberry", "grape", "cherry", "lemon", "cream"]),
+      RECIPE("Berry Glacier Pop", ["ice", "strawberry", "blueraspberry", "cherry", "lemon", "cream", "grape"]),
       RECIPE("Minty Comet Tail", ["ice", "mint", "pineapple", "lime", "coconut", "cream", "vanilla", "strawberry"], "points", "+150 points"),
       RECIPE("Grape Glacier Fizz", ["ice", "grape", "blueraspberry", "lemon", "lime", "mint", "rootbeer", "cherry"]),
       RECIPE("Cola Cloud Nine", ["ice", "cola", "cream", "cottoncandy", "cherry", "coconut", "strawberry", "lime"]),
       RECIPE("Citrus Ice Spark", ["ice", "orange", "lemon", "lime", "mint", "acv", "peach", "cream"]),
       RECIPE("Coconut Lime Cooler", ["ice", "coconut", "pineapple", "lime", "mint", "lemon", "cream"], "steal", "spills Cosmos's brew"),
       RECIPE("Pickle Ice Pop", ["ice", "pickle", "watermelon", "lemon", "lime", "mint", "cherry"], "stun", "stuns Cosmos"),
+      RECIPE("Pumpkin Patch Surprise", ["ice", "pumpkin", "orange", "cream", "maple", "gingerale", "peach"], "points", "+150 points"),
     ],
   },
   {
     recipes: [
       RECIPE("Cosmic Eclipse", ["ice", "grape", "rootbeer", "cream", "vanilla", "cherry", "coconut", "lime", "blueraspberry"], "stun", "stuns Cosmos"),
-      RECIPE("Berry Blackout", ["ice", "strawberry", "blueraspberry", "grape", "cola", "cherry", "acv", "cream", "vanilla"], "steal", "spills Cosmos's brew"),
+      RECIPE("Berry Blackout", ["ice", "strawberry", "blueraspberry", "cola", "cherry", "acv", "cream", "vanilla", "grape"], "steal", "spills Cosmos's brew"),
       RECIPE("Sunset Glacier", ["ice", "orange", "peach", "strawberry", "lemon", "lime", "cherry", "mint", "coconut", "cream"]),
       RECIPE("Nebula Nectar", ["ice", "grape", "cottoncandy", "coconut", "lemon", "lime", "vanilla", "cream", "strawberry", "cherry"]),
       RECIPE("Solar Flare Freeze", ["ice", "orange", "pineapple", "mint", "cola", "lime", "acv", "cherry", "cream"]),
       RECIPE("Dirty Soda Deluxe", ["ice", "rootbeer", "coconut", "lime", "cream", "vanilla", "cherry", "peach", "mint"], "points", "+150 points"),
       RECIPE("ACV Orchard Sparkler", ["ice", "acv", "peach", "lemon", "lime", "mint", "orange", "coconut", "vanilla"], "vent", "vents extra pressure"),
       RECIPE("Pickle Rickey Riot", ["ice", "pickle", "watermelon", "lime", "lemon", "mint", "cola", "cherry", "cream"], "stun", "stuns Cosmos"),
+      RECIPE("Licorice Midnight Twist", ["ice", "licorice", "cola", "cherry", "cream", "gingerale", "mint", "grape"], "stun", "stuns Cosmos"),
     ],
   },
   {
     recipes: [
       RECIPE("Rainbow Meltdown", ["ice", "orange", "lemon", "blueraspberry", "mint", "strawberry", "lime", "cherry", "cottoncandy", "cola", "cream", "ice"], "mega", "big vent + stuns Cosmos"),
-      RECIPE("Eclipse Prime", ["ice", "grape", "cream", "rootbeer", "mint", "vanilla", "cherry", "coconut", "lime", "strawberry", "orange"], "stun", "stuns Cosmos"),
-      RECIPE("Berry Blackout Deluxe", ["ice", "strawberry", "blueraspberry", "grape", "cola", "cream", "cherry", "acv", "lime", "cottoncandy", "coconut", "ice"], "steal", "spills Cosmos's brew"),
+      RECIPE("Eclipse Prime", ["ice", "grape", "cream", "mint", "vanilla", "cherry", "coconut", "lime", "strawberry", "orange", "rootbeer"], "stun", "stuns Cosmos"),
+      RECIPE("Berry Blackout Deluxe", ["ice", "strawberry", "blueraspberry", "cola", "cream", "cherry", "acv", "lime", "cottoncandy", "coconut", "grape", "ice"], "steal", "spills Cosmos's brew"),
       RECIPE("Minty Comet Rush", ["ice", "mint", "watermelon", "cream", "strawberry", "lime", "coconut", "pineapple", "cherry", "grape", "cola"], "points", "+150 points"),
       RECIPE("Festival Sunrise Supreme", ["ice", "orange", "strawberry", "lemon", "peach", "lime", "cherry", "vanilla", "coconut", "cream", "acv", "ice"], "vent", "vents extra pressure"),
       RECIPE("Nebula Nectar Prime", ["ice", "grape", "cottoncandy", "cream", "peach", "coconut", "lime", "cherry", "vanilla", "strawberry", "cola"]),
       RECIPE("Solar Flare Meltdown", ["ice", "orange", "pineapple", "mint", "cola", "lime", "acv", "cherry", "watermelon", "cream", "pickle", "ice"]),
-      RECIPE("Pickle Cosmos Special", ["ice", "pickle", "watermelon", "lime", "lemon", "mint", "rootbeer", "cherry", "coconut", "vanilla", "cream", "ice"], "mega", "big vent + stuns Cosmos"),
+      RECIPE("Pickle Cosmos Special", ["ice", "rootbeer", "pickle", "watermelon", "lime", "lemon", "mint", "cherry", "coconut", "vanilla", "cream", "ice"], "mega", "big vent + stuns Cosmos"),
+      RECIPE("Ginger Maple Meltdown", ["ice", "gingerale", "maple", "pumpkin", "licorice", "lemon", "cream", "peach", "mint", "cherry", "rootbeer"], "mega", "big vent + stuns Cosmos"),
     ],
   },
 ];
@@ -2824,6 +2873,36 @@ function initStage(mount) {
     new THREE.MeshStandardMaterial({ map: planetTexture, color: 0x9be8ff, roughness: 0.45,
       metalness: 0.05, emissive: 0x9be8ff, emissiveMap: planetTexture, emissiveIntensity: 0.3, envMapIntensity: 0.7 }));
   moon.position.set(4.6, 1.05, -0.6); planet.add(moon);
+  // --- the Core, livelier: pulsing halo, extra tilted energy rings,
+  // orbiting fizz orbs and its own light, which heats up with pressure
+  const coreHalo = new THREE.Mesh(
+    new THREE.SphereGeometry(3.15, 48, 32),
+    new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.16,
+      blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false, fog: false }));
+  planet.add(coreHalo);
+  const coreRing3 = new THREE.Mesh(
+    new THREE.TorusGeometry(3.85, 0.05, 12, 128),
+    new THREE.MeshStandardMaterial({ color: 0xff4fa8, roughness: 0.3, metalness: 0.4,
+      emissive: 0xe0218a, emissiveIntensity: 1.1, envMapIntensity: 1 }));
+  coreRing3.rotation.set(1.05, 0.2, 0.55); planet.add(coreRing3);
+  const coreRing4 = new THREE.Mesh(
+    new THREE.TorusGeometry(4.45, 0.035, 10, 128),
+    new THREE.MeshStandardMaterial({ color: 0xffc53d, roughness: 0.3, metalness: 0.5,
+      emissive: 0xf09c00, emissiveIntensity: 0.9, envMapIntensity: 1 }));
+  coreRing4.rotation.set(2.15, -0.4, 0.9); planet.add(coreRing4);
+  const coreOrbit = new THREE.Group();
+  [[3.9, 0.16, 0x2dd4d2, 0x0a5e63], [4.3, 0.12, 0xff4fa8, 0xe0218a], [3.6, 0.1, 0xffc53d, 0xf09c00], [4.6, 0.08, 0xa78bfa, 0x7c3aed]]
+    .forEach(([radius, size, color, emissive], oi) => {
+      const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(size, 20, 16),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.25, metalness: 0.2,
+          emissive, emissiveIntensity: 1.6, envMapIntensity: 1 }));
+      orb.userData.orbit = { radius, speed: 0.35 + oi * 0.13, phase: oi * 1.7, tilt: 0.35 + oi * 0.22 };
+      coreOrbit.add(orb);
+    });
+  planet.add(coreOrbit);
+  const coreLight = new THREE.PointLight(0x8b5cf6, 55, 34, 1.5);
+  coreLight.position.set(0, 0, 3.2); planet.add(coreLight);
   planet.position.set(0, 4.9, -8.5); scene.add(planet);
 
   // starfield, mixed white / gold / teal
@@ -2894,6 +2973,7 @@ function initStage(mount) {
 
   Object.assign(STAGE, {
     ready: true, renderer, scene, camera, planet, moon, cones, bubbles, alarmLight, flashLight,
+    coreHalo, coreLight, coreOrbit, coreRings: [coreRing3, coreRing4], planetRing, planetRing2,
     brassTexture, liquidTexture, glassAlphaTexture,
     tankGroup: new THREE.Group(), pool, pPos, pCol, points,
     pVel: new Float32Array(pool * 3), pLife: new Float32Array(pool), pCursor: 0,
@@ -2984,12 +3064,47 @@ function buildStageTanks(count) {
     stem.position.y = 3.32; g.add(stem);
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.21, 32, 24), brass);
     knob.position.y = 3.52; knob.castShadow = true; g.add(knob);
+    // --- pipework feeding the vial: a brass feed pipe rises from the
+    // collar, elbows back toward the Core, a glowing fizz line runs
+    // beside it, a valve wheel sits on the riser, and a side inlet
+    // pipe plugs into the upper glass
+    const pipeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 3.3, 0),
+      new THREE.Vector3(0, 3.95, -0.1),
+      new THREE.Vector3(0.16, 4.32, -0.5),
+      new THREE.Vector3(0.52, 4.48, -1.1),
+      new THREE.Vector3(0.58, 4.48, -2.1),
+    ]);
+    const feedPipe = new THREE.Mesh(new THREE.TubeGeometry(pipeCurve, 24, 0.09, 12), brass);
+    feedPipe.castShadow = true; g.add(feedPipe);
+    const glowMat = new THREE.MeshStandardMaterial({ color: 0x2dd4d2, roughness: 0.3, metalness: 0.2,
+      emissive: 0x0e9594, emissiveIntensity: 1.2, envMapIntensity: 1 });
+    const glowCurve = new THREE.CatmullRomCurve3(pipeCurve.points.map(p => new THREE.Vector3(p.x - 0.17, p.y, p.z)));
+    const glowPipe = new THREE.Mesh(new THREE.TubeGeometry(glowCurve, 24, 0.04, 10), glowMat);
+    g.add(glowPipe);
+    [[0, 3.95, -0.1], [0.16, 4.32, -0.5], [0.52, 4.48, -1.1]].forEach(([jx, jy, jz]) => {
+      const joint = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), brass);
+      joint.position.set(jx, jy, jz); g.add(joint);
+    });
+    const valve = new THREE.Group();
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.04, 10, 28),
+      new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.4, metalness: 0.6, envMapIntensity: 1 }));
+    valve.add(wheel);
+    for (let s = 0; s < 3; s++) {
+      const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 8), wheel.material);
+      spoke.rotation.z = s * Math.PI / 3; valve.add(spoke);
+    }
+    valve.position.set(0.22, 3.98, -0.1); valve.rotation.y = Math.PI / 2.4; g.add(valve);
+    const inlet = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.55, 14), brass);
+    inlet.rotation.z = Math.PI / 2; inlet.position.set(-1.05, 2.62, 0); inlet.castShadow = true; g.add(inlet);
+    const flange = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.04, 10, 24), brass);
+    flange.rotation.y = Math.PI / 2; flange.position.set(-0.86, 2.62, 0); g.add(flange);
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(1.34, 0.055, 12, 72),
       new THREE.MeshBasicMaterial({ color: 0xe0218a, transparent: true, opacity: 0.95 }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; ring.visible = false; g.add(ring);
     STAGE.tankGroup.add(g);
-    STAGE.tanks.push({ group: g, liquid, ring, fill: 0.03, targetFill: 0.03, wobble: 0, baseX, baseY, scale });
+    STAGE.tanks.push({ group: g, liquid, ring, valve, glowMat, fill: 0.03, targetFill: 0.03, wobble: 0, baseX, baseY, scale });
   }
   resizeStage();
 }
@@ -3054,6 +3169,23 @@ function stageLoop(now) {
   const pressure = l1 ? l1.pressure : 20;
   STAGE.planet.rotation.y += dt * 0.07;
   STAGE.planet.position.y = 4.9 + Math.sin(t * 0.5) * 0.16;
+  // the Core: halo breathes, energy rings counter-rotate, fizz orbs
+  // orbit, and its light heats from violet toward red with pressure
+  if (STAGE.coreHalo) {
+    const pulse = 1 + Math.sin(t * 2.2) * 0.03 + pressure / 100 * 0.05;
+    STAGE.coreHalo.scale.setScalar(pulse);
+    STAGE.coreHalo.material.opacity = 0.13 + pressure / 100 * 0.14 + Math.sin(t * 3.1) * 0.03;
+  }
+  (STAGE.coreRings || []).forEach((r, ri) => { r.rotation.z += dt * (ri ? -0.22 : 0.3); });
+  if (STAGE.planetRing) STAGE.planetRing.rotation.z += dt * 0.05;
+  if (STAGE.coreOrbit) STAGE.coreOrbit.children.forEach(orb => {
+    const o = orb.userData.orbit, a = t * o.speed + o.phase;
+    orb.position.set(Math.cos(a) * o.radius, Math.sin(a * 0.9) * o.tilt * 2.2, Math.sin(a) * o.radius * 0.42);
+  });
+  if (STAGE.coreLight) {
+    STAGE.coreLight.intensity = 42 + pressure * 0.85 + Math.sin(t * 3.4) * 9 + STAGE.flash * 60;
+    STAGE.coreLight.color.setHSL(0.78 - Math.max(0, pressure - 45) / 55 * 0.78, 0.85, 0.62);
+  }
   if (STAGE.liquidTexture) STAGE.liquidTexture.offset.y = -(t * 0.055 % 1); // bubbles climb
   STAGE.cones.forEach((cone, i) => {
     cone.material.uniforms.uIntensity.value =
@@ -3101,6 +3233,12 @@ function stageLoop(now) {
     tank.group.position.y += ((tank.baseY + lift) - tank.group.position.y) * Math.min(1, dt * 8);
     if (tank.ring.visible) { const s = 1 + Math.sin(t * 5) * 0.07; tank.ring.scale.set(s, s, 1); }
     tank.liquid.material.emissiveIntensity = 0.5 + pressure / 130 + Math.sin(t * 6 + i * 1.7) * 0.12;
+    // pipework: valve wheels spin faster as pressure climbs, and the
+    // fizz line beside each feed pipe pulses (lit while it's the
+    // active vial, dim idle flow otherwise)
+    if (tank.valve) tank.valve.rotation.z += dt * (0.6 + pressure / 28);
+    if (tank.glowMat) tank.glowMat.emissiveIntensity =
+      (l1 && i === l1.stepIdx && !l1.roundDone ? 1.9 : 0.85) + Math.sin(t * 5 + i * 1.9) * 0.45 + pressure / 160;
   });
   // camera: slow sway, punch zoom, shake
   STAGE.shake = Math.max(0, STAGE.shake - dt * 1.5);
@@ -3365,8 +3503,9 @@ let hotkeyMap = hotkeyDefaults();
 let difficultyMode = "easy";
 /* Easy-mode recipe slots can show the ingredient icon only, its
    letter only (hotkey on desktop, short label on touch), or both.
-   Hard mode always shows the letter (short label) only. */
-let slotDisplay = "both";
+   Default is letter only: no icons unless the player picks Icon
+   or Both. Hard mode always shows the letter (short label) only. */
+let slotDisplay = "letter";
 const hasKeyboardPointer = () => !!(window.matchMedia &&
   window.matchMedia("(hover: hover) and (pointer: fine)").matches);
 function syncModeButtons() {
@@ -4005,8 +4144,8 @@ function initLevel1(gameLevel, carry) {
       <span class="mode-label" aria-hidden="true">Recipe</span>
       <span class="mode-toggle" role="group" aria-label="Easy mode recipe slots: show icon only, letter only, or both">
         <button type="button" class="mode-btn slot-display-btn" data-display="icon" aria-pressed="false" title="Easy mode: recipe slots show the ingredient icon only">Icon</button>
-        <button type="button" class="mode-btn slot-display-btn" data-display="letter" aria-pressed="false" title="Easy mode: recipe slots show the letter only">Letter</button>
-        <button type="button" class="mode-btn slot-display-btn" data-display="both" aria-pressed="true" title="Easy mode: recipe slots show icon and letter">Both</button>
+        <button type="button" class="mode-btn slot-display-btn" data-display="letter" aria-pressed="true" title="Easy mode: recipe slots show the letter only">Letter</button>
+        <button type="button" class="mode-btn slot-display-btn" data-display="both" aria-pressed="false" title="Easy mode: recipe slots show icon and letter">Both</button>
       </span>
     </div>`;
   initStage($("#stageCanvas"));
@@ -4086,7 +4225,7 @@ function sortBaseIds(order) {
   return order === "revcolor" ? SHELF_ORDER.slice().reverse() : SHELF_ORDER.slice();
 }
 function sortedShelfIds(order, fill) {
-  const base = sortBaseIds(order), cols = 4, rows = 5;
+  const base = sortBaseIds(order), cols = 4, rows = Math.ceil(base.length / cols);
   const out = new Array(cols * rows);
   let positions;
   if (fill === "column") {
@@ -4280,7 +4419,7 @@ function nextRecipe(first) {
   l1.recipeStart = Date.now();
   l1.recipeHidden = false;
   l1.hideTimer = cfg.hideAfter || 0;
-  // the whole shelf, all 20 ingredients in a 4x5 grid, every recipe,
+  // the whole shelf, all 24 ingredients in a 4-column grid, every recipe,
   // sorted by the player's chosen shelf sort (defaults to rainbow SHELF_ORDER);
   // it only scrambles from Level 4 up
   l1.shelf = cfg.shuffleShelf && !shelfSort.chosen
@@ -4351,8 +4490,8 @@ function renderShelf() {
     const key = hotkeyMap["ing-" + id];
     return `<button type="button" class="ingredient ${usedUp ? "used" : ""}"
         data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
-        title="${f.name}${key ? " · key " + hotkeyLabel(key) : ""}"
-        aria-label="${f.name}, ${tapPhrase(taps)}${key ? ", key " + hotkeyLabel(key) : ""}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
+        title="${f.name}${f.tag ? " · " + f.tag + " flavor" : ""}${key ? " · key " + hotkeyLabel(key) : ""}"
+        aria-label="${f.name}, ${tapPhrase(taps)}${key ? ", key " + hotkeyLabel(key) : ""}${f.tag ? ", " + f.tag.toLowerCase() + " flavor" : ""}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
       <span class="ing-icon" aria-hidden="true">${iconFor(id)}</span><span class="ing-name ${f.name.length > 8 ? "long-name" : ""}">${f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
     </button>`;
   }).join("");
