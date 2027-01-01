@@ -444,14 +444,17 @@ assert(fizz.includes('const focusSparkles = new THREE.Points(focusSparkGeo') &&
        fizz.includes('if (!REDUCED_MOTION) sp.rotation.y = t * 0.5;') &&
        fizz.includes('if (STAGE.focusSparkles) STAGE.focusSparkles.visible = false;'),
   'bottle focus: warm sparkles twinkle around the live bottle, static under reduced motion, hidden on exit');
-// Recipe head text priority: the title column flexes for the
-// drink name and the level line; the Now Playing song label is
-// capped and shrinks first, so the name never truncates to
-// "Ber..." behind the song again.
-assert(fizz.includes('.recipe-title{min-width:0; flex:1 1 auto}') &&
-       fizz.includes('.now-playing{flex:0 2 auto; max-width:32%;') &&
-       !fizz.includes('.now-playing{flex:1 1 auto;'),
-  'recipe head: name first, level line second, song label capped last (32%, ellipsizes first)');
+// Recipe text below the flavors (Jared correction): the drink
+// name, the level line and the Now Playing label now sit in the
+// .recipes-below card under the flavor grid, stacked as blocks,
+// and the text WRAPS in full - the one-line squeeze rules and
+// the Now Playing 32% cap that governed the old in-bar head are
+// overridden for that card, so nothing ellipsizes there.
+assert(fizz.includes('.recipes-below .recipe-name{display:block;') &&
+       fizz.includes('.recipes-below .recipe-sub{display:block;') &&
+       fizz.includes('.recipes-below .now-playing{display:block; margin-top:2px; max-width:none; flex:none;') &&
+       (fizz.match(/white-space:normal; overflow:visible; text-overflow:clip/g) || []).length >= 3,
+  'recipe text below flavors: name, level line and song label wrap in full - no ellipsis in the below-flavors card');
 // Recipe slot icons: NO blue badge (Jared: dont put blue icons
 // around fruit in recipe bar). The .slot-icon base rule carries
 // no border, no badge background, no badge shadow - the fruit
@@ -476,46 +479,50 @@ assert(fizz.includes('.recipe-title{min-width:0; flex:1 1 auto}') &&
 // #levelMount, its bottom corners square off, and the card
 // drops its top border and top corners so the stage's bottom
 // border is the one shared frame line - no gap, no double
-// border. (The card's contents have since moved out; see the
-// thin-bar block below - the docking itself is unchanged.)
+// border. (The card now holds the slot circles only; see the
+// corrected-layout block below - the docking itself is
+// unchanged.)
 assert(fizz.includes('#levelMount .duel-stage{margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0}') &&
        fizz.includes('.recipe-zone .recipe-card{border-top:none; border-top-left-radius:0; border-top-right-radius:0}'),
-  'integrated layout: recipe bar docked flush to the stage');
-// Thin recipe bar (Jared: instead of this Soda Alchemy text
-// remove it for more space; in the scrolling space put the
-// recipes, the mystery recipe hints and the icon buttons that
-// are currently in the recipe bar; make the recipe bar as thin
-// as possible - corrected in the follow-up: the recipes go
-// BELOW the flavors in the scrolling space, not above them):
-// the page footer tagline is gone entirely and its space goes
-// to the game; the fixed bar keeps only the slim text line
-// (drink name + level line + Now Playing on one flex line);
-// inside .game-scroll the order is flavor grid first, then the
-// .recipes-below card (slots, mystery clue, the four icon
-// buttons, and the sort popover opening UP over the slots from
-// its new home), then the boost tray.
+  'integrated layout: recipe card docked flush to the stage (slot circles only)');
+// Corrected layout (Jared, after the thin-bar build moved too
+// much into the scroll area: "no, the recipe circles only
+// integrated with the stage!! everything else below the
+// flavors. Move this flavor text and the icons down below
+// flavors together... make sure the text wraps"): the slot
+// circles are back in the card docked to the stage, and that
+// stage unit holds ONLY the circles - no text, no buttons, no
+// thin text strip. The drink text block (name, level line,
+// Now Playing), the mystery clue and the four icon buttons sit
+// together in the .recipes-below card in the scroll area,
+// BELOW the flavor grid and above the boosts. The page footer
+// tagline stays removed.
 assert(!fizz.includes('progress is kept for this visit') && !fizz.includes('<footer'),
-  'thin bar: the Soda Alchemy footer tagline is removed, its space goes to the game');
+  'corrected layout: the Soda Alchemy footer tagline stays removed, its space goes to the game');
 {
-  const bar = fizz.slice(fizz.indexOf('id="recipeCard"'), fizz.indexOf('class="game-scroll"'));
-  assert(bar.includes('id="recipeName"') && bar.includes('id="recipeSub"') && bar.includes('id="nowPlaying"') &&
-         !bar.includes('id="seqSlots"') && !bar.includes('id="mysteryClue"') && !bar.includes('id="shelfSortBtn"') &&
-         !bar.includes('id="songNextBtn"') && !bar.includes('id="hotkeysBtnGame"') &&
-         !bar.includes('id="restartRoundBtn"') && !bar.includes('id="sortMenu"'),
-    'thin bar: the fixed recipe bar holds only the text line (name, level line, Now Playing)');
+  const stageUnit = fizz.slice(fizz.indexOf('id="recipeCard"'), fizz.indexOf('class="game-scroll"'));
+  assert(stageUnit.includes('id="seqSlots"') &&
+         !stageUnit.includes('id="recipeName"') && !stageUnit.includes('id="recipeSub"') &&
+         !stageUnit.includes('id="nowPlaying"') && !stageUnit.includes('id="mysteryClue"') &&
+         !stageUnit.includes('id="shelfSortBtn"') && !stageUnit.includes('id="songNextBtn"') &&
+         !stageUnit.includes('id="hotkeysBtnGame"') && !stageUnit.includes('id="restartRoundBtn"') &&
+         !stageUnit.includes('id="sortMenu"'),
+    'corrected layout: the stage unit holds only the recipe slot circles - no text, no buttons, no strip');
 }
-assert(fizz.indexOf('class="game-scroll"') < fizz.indexOf('id="ingredients"') &&
+assert(fizz.indexOf('id="seqSlots"') < fizz.indexOf('class="game-scroll"') &&
+       fizz.indexOf('class="game-scroll"') < fizz.indexOf('id="ingredients"') &&
        fizz.indexOf('id="ingredients"') < fizz.indexOf('id="recipesBelow"') &&
-       fizz.indexOf('id="recipesBelow"') < fizz.indexOf('id="seqSlots"') &&
-       fizz.indexOf('id="seqSlots"') < fizz.indexOf('id="mysteryClue"') &&
+       fizz.indexOf('id="recipesBelow"') < fizz.indexOf('id="recipeName"') &&
+       fizz.indexOf('id="recipeName"') < fizz.indexOf('id="recipeSub"') &&
+       fizz.indexOf('id="recipeSub"') < fizz.indexOf('id="nowPlaying"') &&
+       fizz.indexOf('id="nowPlaying"') < fizz.indexOf('id="mysteryClue"') &&
        fizz.indexOf('id="mysteryClue"') < fizz.indexOf('id="shelfSortBtn"') &&
        fizz.indexOf('id="shelfSortBtn"') < fizz.indexOf('id="sortMenu"') &&
        fizz.indexOf('id="sortMenu"') < fizz.indexOf('class="boost-tray"'),
-  'thin bar: scroll order is flavor grid, then the recipes section (slots, mystery clue, icon buttons, sort popover), then boosts');
-assert(fizz.includes('#recipeCard{padding:3px 10px 3px}') &&
-       fizz.includes('#recipeCard .recipe-title{display:flex; align-items:baseline; gap:8px; flex:1 1 auto; min-width:0}') &&
+  'corrected layout: slots docked with the stage; scroll order is flavor grid, then the text + clue + icon buttons section, then boosts');
+assert(fizz.includes('#recipeCard .seq-slots{margin-top:0}') &&
        fizz.includes('.recipes-below .sort-menu{top:auto; bottom:44px; right:8px}'),
-  'thin bar: one slim line (flex title row, 3px card padding); sort popover anchors up from the recipes section');
+  'corrected layout: slots sit flush in the docked card; sort popover anchors up from the below-flavors section');
 // Peach vs Orange, told apart in the drawn plate glyphs and the
 // liquid color: Peach wears its cleft crease, a squatter
 // silhouette, a leaf leaning the opposite way, and a pinker
@@ -963,24 +970,23 @@ assert(fizz.includes('function makeCoreNebulaTexture()') &&
        fizz.includes('nebula mist: the puff cloud drifts'),
   'v44: nebula mist around the Core (texture, 9 puffs, STAGE registration, stageLoop breathing)');
 
-// v45 port: second squeeze - name and level line held to one line.
-// Both the name and the sub get nowrap + ellipsis (two occurrences
-// of the nowrap trio), and renderRecipe parks the full text on the
-// elements' title tooltips.
-assert((fizz.match(/white-space:nowrap; overflow:hidden; text-overflow:ellipsis/g) || []).length >= 2 &&
-       fizz.includes('$("#recipeName").title = rec.name;') &&
+// Recipe text tooltips: renderRecipe parks the full drink name
+// and level line on the elements' title tooltips. (The v45
+// one-line ellipsis those tooltips used to back up is gone from
+// the text's current home - the below-flavors card wraps the
+// text in full; see the wrap pin near the top of this file.)
+assert(fizz.includes('$("#recipeName").title = rec.name;') &&
        fizz.includes('$("#recipeSub").title = "Level " + r.level + " · first to " + r.target +'),
-  'v45: recipe name and sub are one-line ellipsized, full text on title tooltips');
-// v45 port: the mystery line is one line, clue first - no <br> split,
-// so the ellipsis can only cut the tail; full text on the tooltip.
-// (Thin-bar move: the clue no longer rides inside the bar's sub
-// line - it has its own line in the scroll area's recipe card,
-// and the bar sub keeps the plain level line even mid-mystery.)
+  'recipe text: full name and level line stay on the title tooltips (and wrap in full below the flavors)');
+// The mystery clue keeps its own line - no <br> split - and its
+// full text on the tooltip. It rides in the below-flavors card
+// with the recipe text block now; the sub line there keeps the
+// plain level line even mid-mystery.
 assert(fizz.includes('clueEl.textContent = "Clue: " + rec.clue;') &&
        fizz.includes('clueEl.title = "Clue: " + rec.clue;') &&
        fizz.includes('$("#recipesBelow").classList.toggle("mystery", !!rec.mystery)') &&
        !fizz.includes('</span><br>'),
-  'thin bar: mystery clue in its own line by the slots in the scroll area, full text on its title');
+  'mystery clue: own line in the below-flavors text card, full text on its title');
 // v45 port: sequence circles and card chrome shrink again, and the
 // pressure column slims (single-row tag, short track minimum).
 assert(fizz.includes('.slot-icon{width:60%; height:auto; font-size:1.02rem; font-size:33cqw}') &&
