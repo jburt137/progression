@@ -206,103 +206,103 @@ var DAVY_BATTLE_SPECIES=[
     'Zero stress, maximum sea-arena vibes',
     'Befriends every rival after the match',
     'Cheering loudest even when losing']},
-  /* 16 Fantastical sea creatures (assets/battle/battle-creatures-exotic.webp, cells 100..115) */
-  {id:'anglerfish',name:'Star Lantern',bio:'Dangles a glowing wishing star over dark backlogs',bios:[
-    'Dangles a glowing wishing star over dark backlogs',
-    'Reads late-night chapters by starlight antenna',
-    'Grins brightly before every plot twist',
-    'Guides lost travelers to the next episode',
-    'Wishes on its own forehead star every match']},
-  {id:'dumbo',name:'Cloud Dumbo',bio:'Flaps its fluffy cloud-wings to cheer on Davy',bios:[
-    'Flaps its fluffy cloud-wings to cheer on Davy',
-    'Bounces like a pastel cloud in the current',
-    'Claps with all eight tiny legs at once',
-    'Floats dreamily through huge watchlists',
-    'Too squishy to ever hold a grudge']},
-  {id:'vampiresquid',name:'Moon Squid',bio:'Wears a starry wizard hood for dramatic duels',bios:[
-    'Wears a starry wizard hood for dramatic duels',
-    'Binge-watches midnight mysteries exclusively',
-    'Casts tiny crescent-moon spells during finales',
-    'Gives theatrical five-star monologues',
-    'Loves cosmic soundtracks and rainy nights']},
-  {id:'seaangel',name:'Crystal Angel',bio:'Flutters through the arena with a halo and warm heart',bios:[
-    'Flutters through the arena with a halo and warm heart',
-    'Blesses every checklist with good vibes',
-    'Drifts on icy currents between genres',
-    'Hums crystalline melodies in the stands',
-    'Always roots for a wholesome ending']},
-  {id:'seadragon',name:'Kelp Dragon',bio:'Tiny crowned sea dragon ruling the kelp forest',bios:[
-    'Tiny crowned sea dragon ruling the kelp forest',
-    'Glides with royal botanical elegance',
-    'Collects fantasy trilogies leaf by leaf',
-    'Polishes its little golden crown before matches',
-    'Hides secret snacks behind its leafy wings']},
-  {id:'mantisshrimp',name:'Punch Shrimp',bio:'Throws oversized boxing-glove uppercuts at backlogs',bios:[
-    'Throws oversized boxing-glove uppercuts at backlogs',
-    'Shadow-boxes between every single round',
-    'Knocks out ten-hour games in one sitting',
-    'Refuses to take off its lucky red gloves',
-    'Vibrates with pure championship hype']},
-  {id:'bluedragon',name:'Sky Glaucus',bio:'Winged sky-blue sea sprite surfing the waves',bios:[
-    'Winged sky-blue sea sprite surfing the waves',
-    'Sparks with neon energy on every win',
-    'Darts through playlists at lightning speed',
-    'Flutters all six wing-frills when music starts',
-    'Never misses a hype anime opening']},
-  {id:'leafsheep',name:'Sea Bunny',bio:'Marshmallow sea bunny powered by pure sunshine',bios:[
-    'Marshmallow sea bunny powered by pure sunshine',
-    'Wiggles its tiny black ears when Davy scores',
-    'Grows fresh green leaf tufts on sunny days',
-    'Coziest competitor in the entire ocean',
-    'Takes peaceful naps on soft coral beds']},
-  {id:'nautilus',name:'Portal Nautilus',bio:'Peeks shyly from a lavender swirl-portal shell',bios:[
-    'Peeks shyly from a lavender swirl-portal shell',
-    'Organizes every saga in spiral portal order',
-    'Hides a pocket dimension inside its shell',
-    'Carries a tiny bookmark in each tentacle',
-    'Politely knocks before challenging Davy']},
-  {id:'ribboneel',name:'Comet Eel',bio:'Loops across the reef with a golden star crest',bios:[
-    'Loops across the reef with a golden star crest',
-    'Turns every victory into a shooting-star dance',
-    'Weaves effortlessly through long series',
-    'Leaves a trail of tiny sparkles behind its tail',
-    'Keeps the arena crowd hyping nonstop']},
-  {id:'hammerhead',name:'Astro Shark',bio:'Spots great recommendations from both sides at once',bios:[
-    'Spots great recommendations from both sides at once',
-    'Wears a lucky star headband for focus',
-    'Nails every trivia question on the first try',
-    'Leads warm-up stretches before the duel',
-    'Wide-eyed enthusiast for sci-fi classics']},
-  {id:'hermitcrab',name:'Chest Hermit',bio:'Guards a mini pirate chest full of gold coins',bios:[
-    'Guards a mini pirate chest full of gold coins',
-    'Upgrades its treasure shell at 100% completion',
-    'Clacks its claws whenever coins drop',
-    'Knows where all the hidden gem albums live',
-    'Refuses to share its shiny coin hoard']},
-  {id:'horseshoe',name:'Rune Crab',bio:'Golden dome knight with a glowing cyan rune star',bios:[
-    'Golden dome knight with a glowing cyan rune star',
-    'Ancient guardian of retro classics',
-    'Charges its shell rune before every match',
-    'Steady as a tide clock since the Jurassic',
-    'Salutes Davy with a tiny tail wiggle']},
-  {id:'lionfish',name:'Sunburst Fish',bio:'Radiates a warm sunburst ring of striped fins',bios:[
-    'Radiates a warm sunburst ring of striped fins',
-    'Dramatic entrance specialist of the reef',
-    'Rates soundtracks strictly by flair',
-    'Fans out its stripes when the beat drops',
-    'Demands front-row seats to every duel']},
-  {id:'sunfish',name:'Moon Sunfish',bio:'Floats sideways blowing bubbles in o_o amazement',bios:[
-    'Floats sideways blowing bubbles in o_o amazement',
-    'Sunbathes at the surface between episodes',
-    'Surprised by every twist even on rewatch',
-    'Biggest pancake in the whole sea arena',
-    'Zero thoughts, maximum chill vibes']},
-  {id:'walrus',name:'Wizard Walrus',bio:'Whiskered sea-wizard with tales of every classic saga',bios:[
-    'Whiskered sea-wizard with tales of every classic saga',
-    'Tips his starry blue wizard hat after a match',
-    'Brews warm kelp potions for the whole crew',
-    'Counts completions on his shiny tusks',
-    'Always has a magical story ready']}
+  /* 16 Alien abyssal sea monsters (assets/battle/battle-creatures-exotic.webp, cells 100..115) */
+  {id:'anglerfish',name:'Void Lure',bio:'Stalks unfinished backlogs with a hovering rune eye',bios:[
+    'Stalks unfinished backlogs with a hovering rune eye',
+    'Grins through the abyssal fog before every twist',
+    'Hunts down forgotten seasons at 2 AM',
+    'Draws challengers in with neon-cyan starlight',
+    'Never blinks during a boss marathon']},
+  {id:'dumbo',name:'Hexa-Drift',bio:'Three-eyed shadow drifter phasing through the arena',bios:[
+    'Three-eyed shadow drifter phasing through the arena',
+    'Watches three timelines at once without breaking stride',
+    'Leaves magenta static trails across the seabed',
+    'Floats silently until the soundtrack drops',
+    'Reads spoiler-heavy wikis for fun']},
+  {id:'vampiresquid',name:'Eclipse Wraith',bio:'Hooded void-phantom commanding eight shadow tendrils',bios:[
+    'Hooded void-phantom commanding eight shadow tendrils',
+    'Binge-watches dark sci-fi mysteries exclusively',
+    'Vanishes into ink portals whenever defeated',
+    'Gives dramatic monologues before every round',
+    'Collects cursed collector-edition box sets']},
+  {id:'seaangel',name:'Prism Seraph',bio:'Geometric alien crystal entity pulsing with neon energy',bios:[
+    'Geometric alien crystal entity pulsing with neon energy',
+    'Refracts volumetric arena beams into laser grids',
+    'Hovers motionless until the final boss theme hits',
+    'Ranks entire franchises by pure aesthetic',
+    'Powered by a glowing magenta core crystal']},
+  {id:'seadragon',name:'Thorn Wyrm',bio:'Horned abyssal serpent slicing through deep currents',bios:[
+    'Horned abyssal serpent slicing through deep currents',
+    'Guards ancient fantasy sagas in the trench',
+    'Coils around the arena pillars during battles',
+    'Never skips a single lore-heavy cutscene',
+    'Fierce rival who secretly respects 100% runs']},
+  {id:'mantisshrimp',name:'Volt Striker',bio:'Cyber-alien brawler packing twin crimson energy gauntlets',bios:[
+    'Cyber-alien brawler packing twin crimson energy gauntlets',
+    'Punches straight through 80-hour RPG backlogs',
+    'Shadow-boxes to synthwave between rounds',
+    'Locks onto the next challenge with visor optics',
+    'Pure high-voltage tournament energy']},
+  {id:'bluedragon',name:'Rift Glider',bio:'Six-winged lightning wyvern tearing across the deep',bios:[
+    'Six-winged lightning wyvern tearing across the deep',
+    'Darts through entire discographies at Mach speed',
+    'Crackles with electric cobalt arcs on every clash',
+    'Never misses a hype anime battle opening',
+    'Leaves shockwaves across the wet arena floor']},
+  {id:'leafsheep',name:'Spore Stalker',bio:'Bone-armored reef crawler bristling with neon crystal spikes',bios:[
+    'Bone-armored reef crawler bristling with neon crystal spikes',
+    'Skitters out of toxic trenches for indie albums',
+    'Charges its lime-green spines when the beat drops',
+    'Looks menacing, still cheers for good picks',
+    'Tracks obscure cult classics nobody else knows']},
+  {id:'nautilus',name:'Chrono Spiral',bio:'Armored ammonite-portal housing a swirling cyan vortex',bios:[
+    'Armored ammonite-portal housing a swirling cyan vortex',
+    'Warps straight to the next episode across time',
+    'Has archived every saga since the Cambrian era',
+    'Pulls random deep-cut picks out of its rift',
+    'Speaks only in cryptic countdowns']},
+  {id:'ribboneel',name:'Plasma Coil',bio:'High-voltage violet serpent crackling with golden arcs',bios:[
+    'High-voltage violet serpent crackling with golden arcs',
+    'Strikes fast whenever a new season drops',
+    'Illuminates the entire fog bank in one coil',
+    'Thrives on cliffhangers and electric guitar solos',
+    'Never runs out of battle stamina']},
+  {id:'hammerhead',name:'Cyber-Jaw',bio:'Blade-headed reef hunter with a glowing crimson visor',bios:[
+    'Blade-headed reef hunter with a glowing crimson visor',
+    'Scans your entire watchlist in 0.2 seconds',
+    'Cruises the arena perimeter looking for tough foes',
+    'Zero mercy for bloated filler arcs',
+    'Built for high-speed sci-fi marathons']},
+  {id:'hermitcrab',name:'Mimic Vault',bio:'Spiked iron-chest crab guarding a cursed coin hoard',bios:[
+    'Spiked iron-chest crab guarding a cursed coin hoard',
+    'Snaps shut on anyone touching its rare vinyl',
+    'Upgrades its armor every time you clear a list',
+    'Clacks armored claws to heavy metal riffs',
+    'Knows every hidden dungeon and secret ending']},
+  {id:'horseshoe',name:'Aegis Shell',bio:'Horned obsidian tank etched with a glowing plasma rune',bios:[
+    'Horned obsidian tank etched with a glowing plasma rune',
+    'Unstoppable defender of retro gaming classics',
+    'Shrugs off direct hits with ancient rune plating',
+    'Charges straight into long-overdue trilogies',
+    'Carries a razor tail for dramatic finishers']},
+  {id:'lionfish',name:'Nova Spine',bio:'Crimson-spiked abyssal predator radiating razor quills',bios:[
+    'Crimson-spiked abyssal predator radiating razor quills',
+    'Brings chaotic boss-fight energy to every match',
+    'Rates movies strictly on action and soundtrack',
+    'Flares its spines whenever Davy lands a Yes',
+    'Lives for intense tournament rematches']},
+  {id:'sunfish',name:'Orbital Disc',bio:'Cryptic slate monolith orbited by floating crystal shards',bios:[
+    'Cryptic slate monolith orbited by floating crystal shards',
+    'Stares into your backlog with one glowing eye',
+    'Transmits mysterious signals from deep space',
+    'Rotates silently while calculating your next pick',
+    'Definitely not from planet Earth']},
+  {id:'walrus',name:'Abyssal Fang',bio:'Horned tusked sea-brute draped in a tattered void-scarf',bios:[
+    'Horned tusked sea-brute draped in a tattered void-scarf',
+    'Veteran of a thousand late-night boss battles',
+    'Carves completion tallies into icy trench walls',
+    'Gruff exterior, fiercely loyal Battle Team anchor',
+    'Respects only those who finish what they start']}
 ];
 var DAVY_BATTLE_CLASSIC_CELLS=100;
 var DAVY_BATTLE_TOTAL_CELLS=DAVY_BATTLE_CLASSIC_CELLS+(DAVY_BATTLE_SPECIES.length-20);
