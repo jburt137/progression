@@ -238,12 +238,31 @@ assert(fizz.includes('.seq-slot::before{inset:-5px}') &&
        fizz.includes('.seq-slots.xmany .seq-slot::before{inset:-4px;') &&
        !fizz.includes('.seq-slot::before{inset:0}') &&
        fizz.includes('container-type:inline-size') &&
-       fizz.includes('width:60%; height:auto; aspect-ratio:1') &&
-       fizz.includes('font-size:33cqw') &&
-       fizz.includes('.seq-slots.icon-only .slot-icon{font-size:1.55rem; font-size:39cqw; width:70%; height:auto}') &&
+       fizz.includes('width:74%; height:auto; aspect-ratio:1') &&
+       fizz.includes('font-size:44cqw') &&
+       fizz.includes('.seq-slots.icon-only .slot-icon{font-size:2rem; font-size:52cqw; width:86%; height:auto}') &&
        !fizz.includes('.seq-slots.icon-only .slot-icon{font-size:1.55rem; width:34px') &&
        !fizz.includes('.slot-icon{font-size:1.3rem; line-height:1; width:28px; height:28px'),
   'slot geometry: ring outset beyond the disc, icon sized as a slot fraction (no overlap at any width)');
+// Bigger recipe-bar icons (Jared: flavor icons can be bigger on
+// recipe bar): the glyph fills more of the disc at every count
+// and size - 44cqw base, 40/37cqw as recipes grow, 52cqw when
+// the icon rides alone - with the small-screen overrides stepped
+// to match, so long recipes on phones keep the bigger icons too.
+// The shelf buttons keep their own separate .ing-icon sizing.
+assert(fizz.includes('.slot-icon{font-size:1.65rem; font-size:44cqw; line-height:1; width:74%; height:auto; aspect-ratio:1; flex:none;') &&
+       fizz.includes('.seq-slots.many .slot-icon{font-size:1.45rem; font-size:40cqw; width:70%; height:auto}') &&
+       fizz.includes('.seq-slots.xmany .slot-icon{font-size:1.28rem; font-size:37cqw; width:68%; height:auto}') &&
+       fizz.includes('.seq-slots.many.icon-only .slot-icon{font-size:1.7rem; font-size:52cqw; width:86%; height:auto}') &&
+       fizz.includes('.seq-slots.xmany.icon-only .slot-icon{font-size:1.5rem; font-size:52cqw; width:86%; height:auto}') &&
+       fizz.includes('.seq-slots.many .slot-icon{font-size:1.3rem; font-size:40cqw; width:70%; height:auto}') &&
+       fizz.includes('.seq-slots.xmany .slot-icon{font-size:1.15rem; font-size:37cqw; width:68%; height:auto}') &&
+       !fizz.includes('font-size:33cqw') && !fizz.includes('font-size:39cqw') &&
+       !fizz.includes('font-size:30cqw') && !fizz.includes('font-size:28cqw'),
+  'recipe bar icons: noticeably bigger at every slot count, icon-only mode and small screens; old smaller sizes gone');
+assert(fizz.includes('.ingredient .ing-icon{font-size:1.35rem; line-height:1; flex:none; position:relative;') &&
+       fizz.includes('.ingredient .ing-icon{font-size:1.15rem; width:26px; height:26px}'),
+  'scope: shelf button icons keep their own separate size rules, unchanged');
 // Glow: ONLY the completed slot, a slight white-green halo
 // outside it in the poured segments' green. The active slot
 // keeps the scale pulse and no glow; the old pink drop-shadow
@@ -468,7 +487,7 @@ assert(fizz.includes('.recipes-below .recipe-name{display:block;') &&
 // the shelf .ing-icon badge is a SEPARATE rule (same styling,
 // different element) and stays, as does the stage-now badge.
 {
-  const siStart = fizz.indexOf('.slot-icon{font-size:1.3rem');
+  const siStart = fizz.indexOf('.slot-icon{font-size:1.65rem');
   const slotIconRule = fizz.slice(siStart, fizz.indexOf('.slot-sub{', siStart));
   assert(siStart >= 0 && slotIconRule.length > 0 &&
          !slotIconRule.includes('#4fc3f7') && !slotIconRule.includes('rgba(4,32,54,.92)') &&
@@ -1086,7 +1105,7 @@ assert(fizz.includes('clueEl.textContent = "Clue: " + rec.clue;') &&
   'mystery clue: own line in the below-flavors text card, full text on its title');
 // v45 port: sequence circles and card chrome shrink again, and the
 // pressure column slims (single-row tag, short track minimum).
-assert(fizz.includes('.slot-icon{width:60%; height:auto; font-size:1.02rem; font-size:33cqw}') &&
+assert(fizz.includes('.slot-icon{width:74%; height:auto; font-size:1.3rem; font-size:44cqw}') &&
        fizz.includes('.seq-slots{margin-top:3px; padding:1px 2px 2px; gap:4px}') &&
        fizz.includes('.sort-btn{width:28px; height:28px; min-height:28px; padding:0; font-size:.95rem}') &&
        fizz.includes('.restart-btn{width:28px; height:28px; min-height:28px; font-size:.95rem}') &&
