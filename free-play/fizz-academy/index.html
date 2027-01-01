@@ -83,7 +83,17 @@
   @media(max-width:560px){
     .nav-btns button{padding:6px 10px; font-size:.86rem}
     .nav-btns .icon-btn{width:36px; height:36px; padding:0}
-    .brand{font-size:.98rem}
+    /* Mobile header reorg (Jared): no title, pink play far left.
+       .brand holds both the turquoise orb and the "Soda Alchemy" name,
+       so hiding it removes both; desktop keeps the title. Making
+       .nav-btns display:contents lets its buttons order individually
+       inside .nav-in: play, coins, sound, home (home far right). */
+    .brand{display:none}
+    .nav-btns{display:contents}
+    #navPlayBtn{order:1}
+    header.nav .coin-counter{order:2}
+    #soundBtn{order:3; margin-left:auto}
+    #exitLevelBtn{order:4}
   }
 
   /* ---------- hero ---------- */
