@@ -31,6 +31,18 @@
 //   a riser + overhead run + gooseneck drop into a cross main that
 //   links the row, the fizz line strapped alongside, and a thick
 //   angled radial inlet. The old curved brass feed tube is gone.
+// - v42 port: core pressure leaves the bottom of the stage and
+//   becomes a vertical side bar around the recipe area (.recipe-zone
+//   > .pressure-side > .ps-track > .ps-fill#pressureFill in the level
+//   template, and the pressure JS sets the fill's HEIGHT, not its
+//   width); the recipe card is squeezed smaller (title, slots,
+//   padding) while the flavor buttons keep their size; flavor icons
+//   and words are left-justified; and the Core is rebuilt as a
+//   reactor: a bundle of dark rods dives into the top of the core
+//   through a collar plate, thick pale radial pipes angle into a
+//   flat circular base plate, side feed pipes, a knot of glowing
+//   orbs in the heart, a hot inner plasma ring and a swirling
+//   vortex bowl sheet.
 // - v40 port: the glass reads clearly (mid-grey alpha base, bright
 //   silhouette edges, stronger streaks/ticks, near-opaque edge
 //   material); heavy side pipeworks run off both stage edges behind
@@ -283,5 +295,62 @@ assert(fizz.includes('{ id: "cola",       name: "Cola",       color: "#8a4b2a", 
        fizz.includes('{ id: "rootbeer", name: "Root Beer",          color: "#4a2c17", taps: 7, short: "RB" }') &&
        fizz.includes('{ id: "pickle",  name: "Pickle",              color: "#558b2f", taps: 6, short: "Pi" }'),
   'v41: raised fixed tap fallbacks (cola 6, cream 7, root beer 7, pickle 6)');
+
+// v42 port: pressure becomes a vertical side bar around the recipe.
+// Template markup (in the level screen template, beside the recipe
+// card, NOT just CSS): the old bottom pressure-wrap is gone and the
+// recipe zone wraps a .pressure-side gauge + the recipe card.
+assert(!fizz.includes('<div class="pressure-wrap">'),
+  'v42: the old bottom pressure bar markup is gone from the level template');
+assert(fizz.includes('<div class="recipe-zone">') &&
+       fizz.includes('<div class="pressure-side">') &&
+       fizz.includes('<div class="ps-track" role="img" aria-label="Core pressure gauge: fills upward as pressure climbs"><div class="ps-fill" id="pressureFill"></div></div>') &&
+       fizz.includes('<span class="p-num" id="pressureNum">'),
+  'v42: level template has the pressure-side gauge (ps-track + ps-fill#pressureFill + p-num) inside .recipe-zone beside the recipe card');
+// CSS for the side bar and the squeezed recipe card.
+assert(fizz.includes('.recipe-zone{display:flex; gap:8px; align-items:stretch; margin-bottom:12px}') &&
+       fizz.includes('.pressure-side{') &&
+       fizz.includes('.ps-fill{position:absolute; left:0; right:0; bottom:0; height:20%;') &&
+       fizz.includes('.ps-fill.hot{background:'),
+  'v42: pressure-side CSS (flex recipe zone, bottom-anchored ps-fill, hot state)');
+assert(fizz.includes('.recipe-card{padding:7px 10px 5px}') &&
+       fizz.includes('.recipe-card .recipe-name{font-size:clamp(1.02rem,3.6vw,1.3rem)}') &&
+       fizz.includes('.seq-slot{max-width:40px}'),
+  'v42: recipe card squeezed (tighter padding, smaller title, narrower slots)');
+// The pressure JS actually drives the vertical fill: it sets the
+// fill HEIGHT from l1.pressure (the old code set the width).
+assert(fizz.includes('fill.style.height = l1.pressure + "%";') &&
+       !fizz.includes('fill.style.width = l1.pressure'),
+  'v42: pressure JS updates the side fill height from l1.pressure, not the width');
+assert(fizz.includes('fill.classList.toggle("hot", l1.pressure > 68)') &&
+       fizz.includes('num.textContent = Math.round(l1.pressure) + "%"'),
+  'v42: pressure JS still toggles the hot state and the percent number');
+// Flavor icons and words left-justified for consistency.
+assert(fizz.includes('display:flex; align-items:center; justify-content:flex-start; text-align:left; gap:5px;') &&
+       !fizz.includes('justify-content:center; text-align:center; gap:5px;'),
+  'v42: flavor buttons are left-justified (icon + word), not centered');
+
+// v42 port: Core reactor rebuild (tubes/rods into the core).
+assert(fizz.includes('// --- reactor rig (the reactor photo)') &&
+       fizz.includes('const coreRig = new THREE.Group();') &&
+       fizz.includes('rigPipe(RV(0, 8.2, 0), RV(0, 1.7, 0), 0.13, rodDark); // thick centre rod, straight into the heart'),
+  'v42: reactor rig with a rod bundle and a thick centre rod diving into the core');
+assert(fizz.includes('const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.18, 0.16, 36), rodDark);') &&
+       fizz.includes('const basePlate = new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.3, 0.3, 56), paleSteel);'),
+  'v42: collar plate the rods pass through, and the flat circular base plate under the core');
+assert(fizz.includes('rigPipe(RV(ca * 4.5, -4.4, sa * 4.5), RV(ca * 2.5, -3.2, sa * 2.5), 0.33, paleSteel);') &&
+       fizz.includes('rigPipe(RV(side * 6.6, -0.9, -0.8), RV(side * 2.5, -0.4, -0.3), 0.26, paleSteel);'),
+  'v42: thick radial pipes angle into the base plate and feed pipes angle into the shell sides');
+assert(fizz.includes('const coreOrbs = new THREE.Group();') &&
+       fizz.includes('const coreRingInner = new THREE.Mesh(') &&
+       fizz.includes('const coreBowl = new THREE.Mesh(') &&
+       fizz.includes('new THREE.RingGeometry(0.85, 3.0, 72, 1)'),
+  'v42: orb cluster in the heart, hot inner plasma ring, and the vortex bowl sheet');
+assert(fizz.includes('coreOrbs, coreRingInner, coreBowl, coreArrows, coreRig, corePlateGlow,') &&
+       fizz.includes('if (STAGE.coreRig) STAGE.coreRig.position.y = STAGE.planet.position.y;'),
+  'v42: reactor parts are registered on STAGE and the rig bobs with the core in stageLoop');
+assert(fizz.includes('new THREE.SphereGeometry(0.98, 40, 28)') &&
+       fizz.includes('planet.position.set(0, 4.55, -6.9); planet.scale.setScalar(1.24);'),
+  'v42: bigger fusion heart and the planet/core moved closer and scaled up');
 
 console.log('game sort/display/coin-stream tests OK');
