@@ -173,6 +173,19 @@ for (const id of ['licorice', 'pumpkin', 'gingerale', 'maple']) {
 }
 assert(fizz.includes('const SHELF_KEYS = "slgmczeauyvkobdrnpwixjft"'),
   'hotkeys extended in ingredient order (X licorice, J pumpkin, F ginger ale, T maple)');
+// Hotkey default de-collision: T belongs to Maple and F to Ginger
+// Ale, so Taunt defaults to Space and Fizz Shield to 4 (boosts are
+// 1/2/3/4), and no two default keys collide.
+assert(fizz.includes('def: " ", group: "Actions"'), 'taunt defaults to Space, not T');
+assert(!fizz.includes('def: "t", group: "Actions"'), 'taunt no longer defaults to T');
+assert(fizz.includes('cooldown: 0,  key: "4"'), 'fizz shield defaults to key 4');
+assert(!fizz.includes('key: "f"'), 'no boost defaults to F (ginger ale owns it)');
+assert(fizz.includes('keys 1 2 3 4'), 'boost tray note lists keys 1 2 3 4');
+{
+  const shelfKeys = fizz.match(/const SHELF_KEYS = "([^"]+)"/)[1];
+  const all = [...shelfKeys, '1', '2', '3', '4', 'h', ' ', 'q'];
+  assert.equal(new Set(all).size, all.length, 'no two default hotkeys collide');
+}
 {
   const m = fizz.match(/const SHELF_ORDER = \[([\s\S]*?)\];/);
   assert(m, 'SHELF_ORDER found');
