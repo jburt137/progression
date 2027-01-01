@@ -430,8 +430,9 @@
   .duel-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
   /* current-item badge: the live flavor's 2D icon hanging BELOW
      its 3D bottle, positioned per frame from the bottle's
-     projection (left/top set by updateStageNowBadge); same dark
-     badge language as the recipe slots' .slot-icon */
+     projection (left/top set by updateStageNowBadge). Its dark
+     badge is its own - the recipe slots' .slot-icon no longer
+     wears one (Jared took the blue badge off the recipe bar). */
   .stage-now{position:absolute; left:0; top:0; z-index:5; display:none; align-items:center; gap:6px;
     transform:translate(-50%,22%); pointer-events:none; white-space:nowrap;
     background:rgba(4,32,54,.9); border:1.5px solid #4fc3f7; border-radius:999px; padding:3px 11px 3px 4px;
@@ -760,12 +761,12 @@
   /* Easy mode slot: the ingredient's icon (matching its button) over
      its hotkey on desktop, or its short label on touch. Hard mode
      slots show the short label alone: no icon, no hotkey. */
-  /* icons: larger, on a dark badge with a thin blue outline so the
-     emoji reads at a glance on any ingredient color */
+  /* icons sit DIRECTLY in the slot disc - no badge, no blue ring
+     of their own (Jared: dont put blue icons around fruit in
+     recipe bar; this removes the v36 dark badge + thin blue
+     outline). The only ring on a slot is the tap segment rim. */
   .slot-icon{font-size:1.3rem; font-size:33cqw; line-height:1; width:60%; height:auto; aspect-ratio:1; flex:none;
-    display:grid; place-items:center; border-radius:50%;
-    border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
-    box-shadow:0 0 0 1px rgba(79,195,247,.35), inset 0 1px 0 rgba(255,255,255,.28), 0 1px 3px rgba(0,0,0,.4)}
+    display:grid; place-items:center}
   .slot-sub{font-size:.66rem; line-height:1.05; font-weight:800}
   .seq-slots.many .slot-icon{font-size:1.12rem; font-size:30cqw; width:56%; height:auto}
   .seq-slots.many .slot-sub{font-size:.6rem}
