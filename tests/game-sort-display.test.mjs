@@ -60,7 +60,9 @@
 //   Both pick wins over either default for the visit.
 // - v36 port: recipe slots default to letter only (no icons unless
 //   the player picks Icon or Both), ingredient/slot/hotkey icons are
-//   larger on dark badges with a thin blue outline, and the 3D stage
+//   larger on dark badges with a thin blue outline (the recipe
+//   slots' badge was later removed at Jared's word - see the
+//   no-blue-badge pin below), and the 3D stage
 //   gains pipework into the vials plus a livelier Core (halo, energy
 //   rings, orbiting fizz orbs, pressure light).
 // - v37 port: the hero play bubble and word merge into ONE combined
@@ -444,6 +446,25 @@ assert(fizz.includes('.recipe-title{min-width:0; flex:1 1 auto}') &&
        fizz.includes('.now-playing{flex:0 2 auto; max-width:32%;') &&
        !fizz.includes('.now-playing{flex:1 1 auto;'),
   'recipe head: name first, level line second, song label capped last (32%, ellipsizes first)');
+// Recipe slot icons: NO blue badge (Jared: dont put blue icons
+// around fruit in recipe bar). The .slot-icon base rule carries
+// no border, no badge background, no badge shadow - the fruit
+// sits directly in the slot disc, and the tap segment rim stays
+// the only ring on the slot. Scope: Jared named the recipe bar;
+// the shelf .ing-icon badge is a SEPARATE rule (same styling,
+// different element) and stays, as does the stage-now badge.
+{
+  const siStart = fizz.indexOf('.slot-icon{font-size:1.3rem');
+  const slotIconRule = fizz.slice(siStart, fizz.indexOf('.slot-sub{', siStart));
+  assert(siStart >= 0 && slotIconRule.length > 0 &&
+         !slotIconRule.includes('#4fc3f7') && !slotIconRule.includes('rgba(4,32,54,.92)') &&
+         !slotIconRule.includes('border:') && !slotIconRule.includes('box-shadow:'),
+    'recipe slots: slot icon has no blue badge - no border, badge background or badge shadow');
+  const iiStart = fizz.indexOf('.ingredient .ing-icon{');
+  const ingIconRule = fizz.slice(iiStart, fizz.indexOf('.ingredient .ing-icon.ringed::before', iiStart));
+  assert(ingIconRule.includes('border:1.5px solid #4fc3f7') && ingIconRule.includes('background:rgba(4,32,54,.92)'),
+    'scope: shelf .ing-icon keeps its own separate badge rule (Jared named the recipe bar only)');
+}
 // Peach vs Orange, told apart in the drawn plate glyphs and the
 // liquid color: Peach wears its cleft crease, a squatter
 // silhouette, a leaf leaning the opposite way, and a pinker
@@ -654,8 +675,9 @@ assert(fizz.includes('.cta-play-disc{') && fizz.includes('width:24px; height:24p
 assert(fizz.includes('#f282b6 0%, #e7549f 55%, #c9337f 100%'), 'v38: disc uses the muted pink gradient');
 assert(fizz.includes('.cta-play-disc svg{width:11px; height:11px'), 'v38: play triangle sits small inside the disc');
 
-// v36 port: icon badges, pipework, livelier Core.
-assert(fizz.includes('border:1.5px solid #4fc3f7'), 'v36: icons sit on dark badges with a thin blue outline');
+// v36 port: icon badges, pipework, livelier Core. (The blue
+// badge survives on the shelf .ing-icon; the recipe slots lost
+// theirs - pinned by the no-blue-badge assert further down.)
 assert(fizz.includes('.ingredient .ing-icon{font-size:1.35rem'), 'v36: ingredient icons larger');
 assert(fizz.includes('function pipeSeg(a, b, r, mat)') && fizz.includes('function pipeElbow(center, u, v, R, r, mat)') &&
        fizz.includes('function pipeFlange(pos, dir, r)'),
