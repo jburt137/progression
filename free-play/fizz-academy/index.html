@@ -602,6 +602,16 @@
   }
   .restart-btn:active{transform:translateY(2px);
     box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -2px 0 rgba(0,0,0,.35), 0 1px 0 var(--edge)}
+  .sort-btn{
+    flex:none; height:34px; min-height:34px; padding:0 11px;
+    display:inline-flex; align-items:center; gap:5px; line-height:1;
+    border:2.5px solid var(--edge); border-radius:999px; color:var(--teal-d);
+    font-size:.78rem; font-weight:800; white-space:nowrap;
+    background:linear-gradient(180deg,#15506e,#0c354e);
+    box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -3px 0 rgba(0,0,0,.35), 0 3px 0 var(--edge);
+  }
+  .sort-btn:active{transform:translateY(2px);
+    box-shadow:inset 0 2px 0 rgba(174,240,244,.28), inset 0 -2px 0 rgba(0,0,0,.35), 0 1px 0 var(--edge)}
   .recipe-card .recipe-name{font-family:"Baloo 2"; font-weight:800; font-size:clamp(1.15rem,4vw,1.5rem); line-height:1.1}
   .recipe-card .recipe-sub{font-size:.82rem; font-weight:800; color:var(--muted)}
   .recipe-card .recipe-sub .special-tag{color:var(--magenta)}
@@ -610,7 +620,7 @@
   .recipe-card .recipe-sub{line-height:1.45}
   .recipe-card .recipe-sub .mystery-clue{color:var(--ink); font-size:.92rem}
   /* the recipe is always exactly one line: slots shrink to fit, never wrap */
-  .seq-slots{display:flex; gap:5px; align-items:center; flex-wrap:nowrap;
+  .seq-slots{display:flex; gap:5px; align-items:center; justify-content:center; flex-wrap:nowrap;
     width:100%; margin-top:7px; padding:4px 3px 7px}
   .seq-arrow{flex:none; font-weight:800; color:var(--muted); font-size:.78rem}
   .seq-slots.many{gap:3px}
@@ -3851,6 +3861,7 @@ function initLevel1(gameLevel, carry) {
           <div class="recipe-name" id="recipeName">Brew!</div>
           <div class="recipe-sub" id="recipeSub"></div>
         </div>
+        <button type="button" class="sort-btn" id="shelfSortBtn" aria-label="Cycle flavor sort" title="Cycle flavor sort (Q)">⇅ Color → (Q)</button>
         <button type="button" class="restart-btn" id="hotkeysBtnGame" aria-haspopup="dialog" aria-label="Hotkey settings, pauses the game" title="Hotkeys (pauses the game)">⌨</button>
         <button type="button" class="restart-btn" id="restartRoundBtn" aria-label="Restart round" title="Restart round">↻</button>
       </div>
@@ -3867,8 +3878,8 @@ function initLevel1(gameLevel, carry) {
     </div>
     <p class="battle-help"><b>${cfg.title}</b> · First to <b>${cfg.target} brews</b>.<br>
       Tap flavors in recipe order. Ring arcs = taps needed. Keep pressure under 100%.${cfg.mysteryAfter ? " Watch for <b>? mystery</b> mixes." : ""}${cfg.shuffleShelf ? " Shelf scrambles after each brew." : ""}<br>
-      Boosts below the flavors cost <b>Progress Coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}.<span class="keyboard-help"><br>
-      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Easy</b> mode shows icons and keys in the recipe; <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> above to remap.</span></p>
+      Boosts below the flavors cost <b>Progress Coins</b>. Win to earn more${gameLevel < GAME_LEVELS.length ? " and unlock Level " + (gameLevel + 1) : ""}. Sort the shelf with <b>⇅</b> above: color, reverse color, A–Z or Z–A, by row, column or diagonal.<span class="keyboard-help"><br>
+      Keyboard: keys match names where possible (Watermelon <b>W</b>, Pickle <b>K</b>), shown next to each name. <b>Q</b> cycles the flavor sort. <b>Easy</b> mode shows icons and keys in the recipe; <b>Hard</b> shows neither there, though keys stay on the ingredients and still work. Tap <b>⌨</b> above to remap.</span></p>
     <div class="mode-bottom">
       <span class="mode-toggle" role="group" aria-label="Difficulty mode: Easy shows icons and hotkeys in the recipe, Hard shows neither there">
         <button type="button" class="mode-btn" data-mode="easy" aria-pressed="true" title="Easy: icons and hotkeys shown in the recipe">Easy</button>
@@ -3883,7 +3894,9 @@ function initLevel1(gameLevel, carry) {
   [finnFace, cosmosFace].forEach(el => el.addEventListener("keydown", e => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
   }));
+  $("#shelfSortBtn").addEventListener("click", cycleShelfSort);
   $("#hotkeysBtnGame").addEventListener("click", e => openHotkeys(e.currentTarget));
+  updateShelfSortBtn();
   bindModeButtons($("#levelMount"));
   applyHotkeyUi();
   $("#restartRoundBtn").addEventListener("click", () => {
@@ -3897,6 +3910,64 @@ function initLevel1(gameLevel, carry) {
   startMusic(true);
   startGameLevel(gameLevel);
 }
+const SHELF_SORT_KEY = "fizz-academy-shelf-sort-v1";
+const SHELF_SORTS = [
+  { id: "color-row",  label: "Color →" },
+  { id: "rev-row",    label: "Reverse color →" },
+  { id: "az-row",     label: "A–Z →" },
+  { id: "za-row",     label: "Z–A →" },
+  { id: "color-col",  label: "Color ↓" },
+  { id: "color-diag", label: "Color ↘" }
+];
+let shelfSortIdx = 0;
+try {
+  const savedSort = localStorage.getItem(SHELF_SORT_KEY);
+  const foundIdx = SHELF_SORTS.findIndex(s => s.id === savedSort);
+  if (foundIdx >= 0) shelfSortIdx = foundIdx;
+} catch (e) {}
+
+function sortedShelfIds(sortId) {
+  const cols = 4, rows = 5;
+  const byName = SHELF_ORDER.slice().sort((a, b) => flavorById(a).name.localeCompare(flavorById(b).name));
+  let seq;
+  if (sortId === "rev-row") seq = SHELF_ORDER.slice().reverse();
+  else if (sortId === "az-row") seq = byName;
+  else if (sortId === "za-row") seq = byName.slice().reverse();
+  else if (sortId === "color-col") {
+    const grid = Array(rows * cols);
+    let k = 0;
+    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) grid[r * cols + c] = SHELF_ORDER[k++];
+    seq = grid;
+  } else if (sortId === "color-diag") {
+    const coords = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) coords.push([r, c]);
+    coords.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || a[0] - b[0]);
+    const grid = Array(rows * cols);
+    coords.forEach(([r, c], i) => { grid[r * cols + c] = SHELF_ORDER[i]; });
+    seq = grid;
+  } else {
+    seq = SHELF_ORDER.slice();
+  }
+  return seq;
+}
+function updateShelfSortBtn() {
+  const btn = $("#shelfSortBtn");
+  if (!btn) return;
+  const cur = SHELF_SORTS[shelfSortIdx] || SHELF_SORTS[0];
+  btn.textContent = `⇅ ${cur.label} (Q)`;
+  btn.setAttribute("aria-label", `Flavor sort: ${cur.label}. Press Q or tap to cycle.`);
+}
+function cycleShelfSort() {
+  shelfSortIdx = (shelfSortIdx + 1) % SHELF_SORTS.length;
+  try { localStorage.setItem(SHELF_SORT_KEY, SHELF_SORTS[shelfSortIdx].id); } catch (e) {}
+  updateShelfSortBtn();
+  if (l1 && l1.recipe) {
+    l1.shelf = sortedShelfIds(SHELF_SORTS[shelfSortIdx].id);
+    renderShelf();
+    sfx.pick();
+  }
+}
+
 function shuffled(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -3968,11 +4039,11 @@ function nextRecipe(first) {
   l1.recipeHidden = false;
   l1.hideTimer = cfg.hideAfter || 0;
   // the whole shelf, all 20 ingredients in a 4x5 grid, every recipe,
-  // in SHELF_ORDER (rainbow families, A to Z inside each);
+  // sorted by the player's chosen shelf sort (defaults to rainbow SHELF_ORDER);
   // it only scrambles from Level 4 up
   l1.shelf = cfg.shuffleShelf
     ? shuffled(SHELF_ORDER)
-    : SHELF_ORDER.slice();
+    : sortedShelfIds(SHELF_SORTS[shelfSortIdx].id);
   if (!STAGE.ready || STAGE.tanks.length !== l1.recipe.seq.length)
     buildStageTanks(l1.recipe.seq.length); // one tank per ingredient, however long
   renderRecipe();
@@ -4458,7 +4529,10 @@ document.addEventListener("keydown", e => {
   const key = normalizeHotkey(e);
   if (!key) return;
   const action = hotkeyActionFor(key);
-  if (!action) return;
+  if (!action) {
+    if (key === "q") { e.preventDefault(); cycleShelfSort(); }
+    return;
+  }
   e.preventDefault();
   if (action.id.startsWith("ing-")) {
     const id = action.id.slice(4);
