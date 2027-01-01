@@ -923,10 +923,25 @@
   /* every ingredient gets its own small icon, so similar colors
      (cola / coconut / peach / root beer) are told apart at a glance;
      the same icon appears in the recipe in Easy mode */
-  .ingredient .ing-icon{font-size:1.35rem; line-height:1; flex:none;
+  .ingredient .ing-icon{font-size:1.35rem; line-height:1; flex:none; position:relative;
     width:30px; height:30px; display:grid; place-items:center; border-radius:50%;
     border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
     box-shadow:0 0 0 1px rgba(79,195,247,.35), inset 0 1px 0 rgba(255,255,255,.28), 0 1px 3px rgba(0,0,0,.4)}
+  /* the recipe slots' completion ring rides on the shelf too: the
+     same segmented tap ring (mid gray waiting, warm green poured,
+     built by tapRing() into --ring) sits OUTSIDE the icon badge of
+     every flavor in the current recipe, showing that flavor's pour
+     progress on its current slot (see shelfRingFor). The ring is
+     decoration only: pointer-events:none, so the whole button,
+     ring included, still pours on tap in Easy mode exactly like
+     the plain button does. Same outset + rim-mask geometry as
+     .seq-slot::before, one size down. */
+  .ingredient .ing-icon.ringed::before{
+    content:""; position:absolute; inset:-4px; border-radius:50%; pointer-events:none;
+    background:var(--ring,transparent);
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+  }
   .ingredient .ing-name{min-width:0; overflow-wrap:break-word; hyphens:manual}
   .ingredient:active{transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
   .ingredient .ing-name{font-size:.78rem; line-height:1.05}
@@ -987,6 +1002,7 @@
     .ingredients{gap:5px}
     .ingredient{padding:4px 5px 4px 4px; min-height:34px; border-radius:9px; gap:4px}
     .ingredient .ing-icon{font-size:1.15rem; width:26px; height:26px}
+    .ingredient .ing-icon.ringed::before{inset:-3px}
     .ingredient .ing-name{font-size:.51rem}
     .ingredient .ing-name.long-name{font-size:.48rem}
     .seq-slots.many .slot-icon{font-size:1rem; font-size:30cqw; width:56%; height:auto}
@@ -1375,9 +1391,15 @@
      brew-count pill beside it is the one that yields (Jared: make
      Finnegan easier to read) */
   .duel-meter .m-label>span.m-name{flex:none; overflow:visible; text-overflow:clip}
-  .duel-meter .m-name.finn{color:#04323a;
-    background:linear-gradient(180deg,#7ff5ea,#1fd8d2);
-    box-shadow:0 0 12px rgba(31,216,210,.55), inset 0 2px 0 rgba(255,255,255,.6)}
+  /* Jared: Finnegan's name in white / light gray on black, like
+     Cosmos's plate reads (hers is white on her pink gradient; his
+     goes literally dark: near-black with the faintest teal depth,
+     white text, and a dimmer teal halo so the two racers' plates
+     still read as different sides). The legibility pass above
+     (size, weight, spacing, no truncation) is untouched. */
+  .duel-meter .m-name.finn{color:#f4f8f9;
+    background:linear-gradient(180deg,#16282e,#04090b);
+    box-shadow:0 0 12px rgba(31,216,210,.35), inset 0 2px 0 rgba(255,255,255,.16)}
   .duel-meter .m-name.cosmos{color:#fff;
     background:linear-gradient(180deg,#ff9fd0,#e0218a);
     box-shadow:0 0 12px rgba(255,79,168,.55), inset 0 2px 0 rgba(255,255,255,.5)}
@@ -6464,12 +6486,63 @@ const NAME_HYPH = {
   pineapple: "Pine\u00ADapple",
   blueraspberry: "Blue Rasp\u00ADberry",
   licorice: "Lico\u00ADrice",
+  /* Pumpkin wrapped as PUMPKI / N on Jared's phone: at 7 letters it
+     missed the long-name smaller font, and with no soft hyphen the
+     break came mid-word with no hyphen glyph. It (and the other
+     7-letter single words, Coconut and Vanilla, same risk in the
+     narrowest columns) gets a soft hyphen, and renderShelf gives
+     7+ letter single words the long-name size so they fit on one
+     line; if a break is ever forced it lands on the soft hyphen
+     and shows the glyph. */
+  pumpkin: "Pump\u00ADkin",
+  coconut: "Coco\u00ADnut",
+  vanilla: "Van\u00ADilla",
 };
+/* Which slot of the current recipe a shelf flavor's completion
+   ring describes: the slot it is pouring right now (the current
+   flavor), the next slot that still calls for it, or its last
+   slot once every call for it has been poured (a full ring).
+   Returns {taps, done} for tapRing(), or null when the flavor is
+   not in the current recipe and its button wears no ring.
+   MYSTERY CALL: while the recipe is a mystery mix or a memorized
+   (hidden) one, NO button gets a ring. The recipe slots may show
+   their tap counts publicly because they never say which flavor
+   they belong to; a ring on a flavor button would do both - it
+   would name a hidden flavor as part of the recipe and hand over
+   its tap count - so hidden recipes keep the whole shelf ringless
+   until the recipe is revealed. */
+function shelfRingFor(id) {
+  if (!l1 || !l1.recipe) return null;
+  if (l1.recipe.mystery || l1.recipeHidden) return null;
+  const seq = l1.recipe.seq;
+  let idx = seq.indexOf(id, l1.stepIdx);
+  if (idx === -1) {
+    if (!seq.includes(id)) return null;
+    idx = seq.lastIndexOf(id); // every call for it already poured
+    const t = tapsFor(id, idx);
+    return { taps: t, done: t };
+  }
+  return { taps: tapsFor(id, idx), done: idx === l1.stepIdx ? l1.tapsDone : 0 };
+}
+/* Pour progress changes per tap without a shelf re-render, so the
+   rings are patched in place: called at the end of updateSlots(),
+   which every tap path already runs. */
+function updateShelfRings() {
+  $$("#ingredients [data-ing]").forEach(b => {
+    const icon = b.querySelector(".ing-icon");
+    if (!icon) return;
+    const ring = shelfRingFor(b.dataset.ing);
+    icon.classList.toggle("ringed", !!ring);
+    if (ring) icon.style.setProperty("--ring", tapRing(ring.taps, ring.done));
+    else icon.style.removeProperty("--ring");
+  });
+}
 function renderShelf() {
   const seq = l1.recipe.seq;
   const current = seq[l1.stepIdx];
   $("#ingredients").innerHTML = l1.shelf.map(id => {
     const f = flavorById(id);
+    const ring = shelfRingFor(id);
     // the current slot shows this brew's rolled count; every other
     // button falls back to the flavor's fixed taps
     const taps = id === current ? tapsFor(id, l1.stepIdx) : tapsFor(id);
@@ -6483,7 +6556,7 @@ function renderShelf() {
         data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
         title="${f.name}${f.tag ? " · " + f.tag + " flavor" : ""}${key ? " · key " + hotkeyLabel(key) : ""}"
         aria-label="${f.name}, ${tapPhrase(taps)}${key ? ", key " + hotkeyLabel(key) : ""}${f.tag ? ", " + f.tag.toLowerCase() + " flavor" : ""}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
-      <span class="ing-icon" aria-hidden="true">${iconFor(id)}</span><span class="ing-name ${f.name.length > 8 ? "long-name" : ""}">${NAME_HYPH[f.id] || f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
+      <span class="ing-icon ${ring ? "ringed" : ""}"${ring ? ` style="--ring:${tapRing(ring.taps, ring.done)}"` : ""} aria-hidden="true">${iconFor(id)}</span><span class="ing-name ${f.name.length > 8 || (!f.name.includes(" ") && f.name.length >= 7) ? "long-name" : ""}">${NAME_HYPH[f.id] || f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
     </button>`;
   }).join("");
   $$("#ingredients [data-ing]").forEach(b =>
@@ -6552,6 +6625,7 @@ function updateSlots() {
     return `<span class="seq-slot ${i === l1.stepIdx ? "next" : ""}" data-slot="${i}"
       style="--ring:${tapRing(taps, 0)};color:${f.color};${slotFont}" title="${f.name}${keyTitle}, ${tapPhrase(taps)}">${letter}</span>`;
   }).join('<span class="seq-arrow" aria-hidden="true">→</span>');
+  updateShelfRings();
 }
 function pickIngredient(id, btn) {
   if (!l1 || l1.exited || l1.roundDone || l1.inputLock || hotkeysOpen || sortMenuOpen) return;
