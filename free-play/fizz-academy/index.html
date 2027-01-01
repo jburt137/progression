@@ -849,7 +849,7 @@
     width:30px; height:30px; display:grid; place-items:center; border-radius:50%;
     border:1.5px solid #4fc3f7; background:rgba(4,32,54,.92);
     box-shadow:0 0 0 1px rgba(79,195,247,.35), inset 0 1px 0 rgba(255,255,255,.28), 0 1px 3px rgba(0,0,0,.4)}
-  .ingredient .ing-name{min-width:0}
+  .ingredient .ing-name{min-width:0; overflow-wrap:break-word; hyphens:manual}
   .ingredient:active{transform:translateY(2px); box-shadow:0 1px 0 var(--edge)}
   .ingredient .ing-name{font-size:.78rem; line-height:1.05}
   .ingredient .ing-name.long-name{font-size:.68rem; line-height:1.02}
@@ -1026,6 +1026,37 @@
   .char-card p{margin:8px 0 0; color:var(--muted); font-weight:600}
   .hidden{display:none !important}
   footer{margin-top:44px; text-align:center; color:var(--muted); font-weight:700; font-size:.9rem}
+  /* ---------- in-game freeze: stage + recipe stay, the rest scrolls ----------
+     While the game view is up, the page locks to the viewport: the
+     top bar, duel stage and recipe row stay frozen, and everything
+     below the recipe (flavor grid, boosts, help, mode toggles)
+     scrolls in its own region (.game-scroll in the level template).
+     Pure CSS via :has, so hiding the game view again restores the
+     normal page flow with no JS bookkeeping; browsers without :has
+     just keep the old whole-page scroll. Once the win / finale card
+     lands in #winMount, the game view itself becomes the scroller
+     so the card stays reachable exactly like before. */
+  body:has(#view-game:not(.hidden)){
+    display:flex; flex-direction:column; height:100dvh; overflow:hidden;
+  }
+  body:has(#view-game:not(.hidden)) main.wrap{
+    flex:1 1 auto; min-height:0; width:100%;
+    display:flex; flex-direction:column; padding-bottom:10px;
+  }
+  body:has(#view-game:not(.hidden)) footer{flex:none; margin-top:10px}
+  #view-game:not(.hidden){display:flex; flex-direction:column; flex:1 1 auto; min-height:0}
+  #levelMount{display:flex; flex-direction:column; flex:1 1 auto; min-height:0}
+  #levelMount .duel-stage{flex:none}
+  #levelMount .recipe-zone{flex:none; position:relative; z-index:6}
+  .game-scroll{
+    flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch; padding:2px 2px 6px; scrollbar-width:thin;
+  }
+  #gameMsg{flex:none}
+  #winMount{flex:none; min-height:0}
+  #view-game:has(#winMount:not(:empty)){display:block; overflow-y:auto; -webkit-overflow-scrolling:touch}
+  #view-game:has(#winMount:not(:empty)) #levelMount{display:block}
+  #view-game:has(#winMount:not(:empty)) .game-scroll{overflow:visible}
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.001s !important; transition-duration:.001s !important}
     html{scroll-behavior:auto}
@@ -1646,7 +1677,7 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
     </div>
     <p class="hotkey-status" id="hotkeyStatus" aria-live="polite"></p>
     <div class="hotkey-list" id="hotkeyList"></div>
-    <p class="hotkey-note">Defaults match the name where possible: Watermelon W, Lemon L, Pickle K (picKle), Pineapple N, Cream Soda Z for the fizz. Surprise shelf: Licorice X, Pumpkin J, Ginger Ale F, Maple T. Boosts are 1, 2, 3 and F for Fizz Shield; hint H, taunt T. Picking a key that is already used swaps the two. Backspace unbinds, Esc cancels. Keys follow the flavor, even when the shelf scrambles. Kept for this visit.</p>
+    <p class="hotkey-note">Defaults match the name where possible: Watermelon W, Lemon L, Pickle K (picKle), Pineapple N, Cream Soda Z for the fizz. Surprise shelf: Licorice X, Pumpkin J, Ginger Ale F, Maple T. Boosts are 1, 2, 3, 4; hint H, taunt Space. Picking a key that is already used swaps the two. Backspace unbinds, Esc cancels. Keys follow the flavor, even when the shelf scrambles. Kept for this visit.</p>
     <div class="hotkey-foot">
       <button type="button" class="btn small" id="hotkeyResetBtn">Reset defaults</button>
       <span class="spacer"></span>
@@ -3645,7 +3676,7 @@ function buildStageTanks(count) {
   // --- per-vial character: the vials are one matching set (same
   // glass, brass and rust-steel family) but no two are clones. Each
   // slot in the row gets its own height and girth, a pale glass tint,
-  // a resting fill offset, a label-plate color and stripe count, a
+  // a resting fill offset, an engraved brass nameplate, a
   // cap style, and its own feed-pipe details (valve side, inlet side,
   // fizz-line color). Deterministic tables, cycled by index, so the
   // set looks hand-assembled rather than stamped out.
@@ -3842,20 +3873,22 @@ function buildStageTanks(count) {
     const sash = new THREE.Mesh(new THREE.TorusGeometry(profileR(0.6) + 0.03, 0.05, 12, 72), antiqueBrass);
     sash.rotation.x = Math.PI / 2 + (i % 2 ? -0.42 : 0.42);
     sash.position.y = 0.46 + glassH * 0.58; sash.castShadow = true; g.add(sash);
-    // label plate riveted to the front of the glass: this vial's own
-    // color, one or two stripes, a brass rivet each side
-    const labelMat = new THREE.MeshStandardMaterial({ color: VIAL_LABEL[i % VIAL_LABEL.length],
-      roughness: 0.42, metalness: 0.35, emissive: VIAL_LABEL[i % VIAL_LABEL.length], emissiveIntensity: 0.22, envMapIntensity: 0.8 });
+    // brass nameplate riveted to the front of the glass: antique
+    // brass like the cage, its face engraved with the icon of the
+    // flavor this vial is brewing (blank swirl while idle, "?" in a
+    // mystery phase). The face is a per-vial canvas texture that
+    // updateNameplate() redraws only when the flavor changes.
+    const plateCanvas = document.createElement("canvas"); plateCanvas.width = 320; plateCanvas.height = 128;
+    const plateTex = new THREE.CanvasTexture(plateCanvas);
+    if (THREE.SRGBColorSpace) plateTex.colorSpace = THREE.SRGBColorSpace;
+    plateTex.anisotropy = 8;
+    drawNameplate(plateCanvas.getContext("2d"), plateCanvas.width, plateCanvas.height, "idle");
+    const labelMat = new THREE.MeshStandardMaterial({ map: plateTex, bumpMap: STAGE.brassTexture, bumpScale: 0.006,
+      roughness: 0.38, metalness: 0.85, envMapIntensity: 1.0 });
     const labelY = 1.02 + (i % 3) * 0.14;
     const labelR = profileR((labelY - 0.46) / glassH) + 0.035; // sits proud of the belly curve, over the cage ribs
     const label = new THREE.Mesh(new THREE.CylinderGeometry(labelR, labelR, 0.34, 24, 1, true, -0.42, 0.84), labelMat);
     label.position.y = labelY; label.renderOrder = 5; g.add(label);
-    const stripes = 1 + (i % 2);
-    for (let st = 0; st < stripes; st++) {
-      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(labelR + 0.005, labelR + 0.005, 0.045, 24, 1, true, -0.42, 0.84),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }));
-      stripe.position.y = label.position.y - 0.08 + st * 0.13; stripe.renderOrder = 6; g.add(stripe);
-    }
     [-0.36, 0.36].forEach(off => {
       const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), brass);
       rivet.position.set(Math.sin(off) * (labelR + 0.005), label.position.y + 0.12, Math.cos(off) * (labelR + 0.005));
@@ -3951,11 +3984,183 @@ function buildStageTanks(count) {
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; ring.visible = false; g.add(ring);
     STAGE.tankGroup.add(g);
     STAGE.tanks.push({ group: g, liquid, ring, valve, glowMat, glowCore, glowCoreMat, fill: 0.03 + Math.max(0, fillVar), targetFill: 0.03, wobble: 0, baseX, baseY, scale, fillVar, topY,
-      hF, rF, liquidTex, foam, foamMat, iceGroup, bubbles: vialBubbles, bigBubbles: vialBigBubbles, sparkles: vialSparkles, profile: null });
+      hF, rF, liquidTex, foam, foamMat, iceGroup, bubbles: vialBubbles, bigBubbles: vialBigBubbles, sparkles: vialSparkles, profile: null,
+      plateCanvas, plateTex, plateKey: "idle" });
   }
   resizeStage();
 }
 // Distinct physical look & fizz behavior per ingredient family so every liquid feels unique
+/* ----- brass nameplates: one engraved plate per vial, its face
+   showing the icon of the flavor being brewed in that vial. The
+   old plates were flat candy colors with white stripes, which read
+   as random stickers; now the plate is antique brass like the cage
+   and stoppers, and the flavor icon is etched into it. Idle vials
+   wear a blank plate with a faint soda swirl, a mystery vial gets
+   an engraved "?". Icons are drawn shapes, not emoji. ----- */
+// deterministic brush noise, seeded per flavor so a plate's wear
+// pattern is stable between redraws
+function plateRand(seedText) {
+  let s = 2166136261;
+  for (const ch of String(seedText)) { s ^= ch.charCodeAt(0); s = Math.imul(s, 16777619); }
+  return () => { s = Math.imul(s ^ (s >>> 15), 2246822519); s = Math.imul(s ^ (s >>> 13), 3266489917); return ((s ^= s >>> 16) >>> 0) / 4294967296; };
+}
+function pCircle(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+function pRing(g, x, y, r, w) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.lineWidth = w; g.stroke(); }
+function pLine(g, x1, y1, x2, y2, w) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineWidth = w; g.lineCap = "round"; g.stroke(); }
+function pEllipse(g, x, y, rx, ry, ang) { g.beginPath(); g.ellipse(x, y, rx, ry, ang || 0, 0, Math.PI * 2); g.fill(); }
+function pLeaf(g, x, y, len, ang) { // a pointed leaf from (x, y), tip len away at angle ang
+  g.save(); g.translate(x, y); g.rotate(ang || 0);
+  g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.55, -len * 0.45, 0, -len);
+  g.quadraticCurveTo(-len * 0.55, -len * 0.45, 0, 0); g.fill(); g.restore();
+}
+// etched look: a pale catch-light pass offset down-right, then the
+// dark cut on top, so the glyph reads as carved into the brass
+function engrave(g, draw) {
+  g.save(); g.translate(1.6, 2.2); g.fillStyle = "rgba(255,238,196,.5)"; g.strokeStyle = "rgba(255,238,196,.5)"; draw(); g.restore();
+  g.save(); g.fillStyle = "rgba(70,44,12,.95)"; g.strokeStyle = "rgba(70,44,12,.95)"; draw(); g.restore();
+}
+function plateSwirl(g, s) { // the idle plate's faint soda swirl + two bubbles
+  g.beginPath();
+  for (let a = 0; a < Math.PI * 5.2; a += 0.25) {
+    const r = s * a / (Math.PI * 5.2), x = Math.cos(a) * r, y = Math.sin(a) * r;
+    if (a === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.lineWidth = 4; g.lineCap = "round"; g.stroke();
+  pRing(g, -s * 1.55, -s * 0.55, 4.5, 2.4); pRing(g, s * 1.5, s * 0.4, 3.4, 2.2);
+}
+/* One silhouette per flavor, drawn centered at (0, 0) with size s.
+   Same icon language as the shelf glyphs, redrawn as etchings. */
+const PLATE_GLYPHS = {
+  strawberry(g, s) {
+    g.beginPath(); g.moveTo(0, s * 0.95);
+    g.bezierCurveTo(-s * 0.95, s * 0.25, -s * 0.7, -s * 0.55, 0, -s * 0.5);
+    g.bezierCurveTo(s * 0.7, -s * 0.55, s * 0.95, s * 0.25, 0, s * 0.95); g.fill();
+    pLeaf(g, -s * 0.3, -s * 0.4, s * 0.52, -0.6); pLeaf(g, 0, -s * 0.48, s * 0.58, 0); pLeaf(g, s * 0.3, -s * 0.4, s * 0.52, 0.6);
+  },
+  lemon(g, s) { pEllipse(g, 0, 0, s * 0.95, s * 0.6, -0.55); pCircle(g, -s * 0.8, s * 0.48, s * 0.13); pCircle(g, s * 0.8, -s * 0.48, s * 0.13); },
+  lime(g, s) {
+    pRing(g, 0, s * 0.08, s * 0.78, 5);
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.3; pLine(g, 0, s * 0.08, Math.cos(a) * s * 0.66, s * 0.08 + Math.sin(a) * s * 0.66, 3.4); }
+    pLeaf(g, s * 0.28, -s * 0.62, s * 0.48, 0.5);
+  },
+  grape(g, s) {
+    pLine(g, 0, -s * 0.95, s * 0.12, -s * 0.35, 4); pLeaf(g, s * 0.14, -s * 0.82, s * 0.55, 0.9);
+    [[0, -0.42], [-0.44, -0.05], [0.44, -0.05], [-0.6, 0.38], [0, 0.32], [0.6, 0.38], [0, 0.78]].forEach(([x, y]) => pCircle(g, x * s, y * s, s * 0.31));
+  },
+  mint(g, s) {
+    pLine(g, 0, s * 0.9, 0, -s * 0.15, 3.6);
+    pLeaf(g, 0, -s * 0.05, s * 0.95, -0.65); pLeaf(g, 0, -s * 0.05, s * 0.95, 0.65); pLeaf(g, 0, -s * 0.3, s * 0.68, 0);
+  },
+  cola(g, s) {
+    g.beginPath(); g.moveTo(-s * 0.55, -s * 0.5); g.lineTo(s * 0.55, -s * 0.5); g.lineTo(s * 0.38, s * 0.88); g.lineTo(-s * 0.38, s * 0.88); g.closePath(); g.fill();
+    pLine(g, -s * 0.64, -s * 0.55, s * 0.64, -s * 0.55, 5); pLine(g, s * 0.16, -s * 0.55, s * 0.46, -s * 1.0, 5);
+  },
+  cream(g, s) {
+    pEllipse(g, 0, -s * 0.42, s * 0.3, s * 0.2, 0); pEllipse(g, 0, -s * 0.12, s * 0.47, s * 0.26, 0); pEllipse(g, 0, s * 0.2, s * 0.62, s * 0.3, 0);
+    g.beginPath(); g.moveTo(-s * 0.5, s * 0.42); g.lineTo(s * 0.5, s * 0.42); g.lineTo(0, s * 1.08); g.closePath(); g.fill();
+  },
+  acv(g, s) { pCircle(g, 0, s * 0.14, s * 0.78); pLine(g, 0, -s * 0.52, s * 0.1, -s * 0.92, 4); pLeaf(g, s * 0.12, -s * 0.78, s * 0.5, 0.8); },
+  coconut(g, s) {
+    g.beginPath(); g.arc(0, -s * 0.12, s * 0.82, Math.PI * 0.12, Math.PI * 0.88); g.closePath(); g.fill();
+    pRing(g, 0, -s * 0.12, s * 0.82, 4);
+    g.beginPath(); g.ellipse(0, -s * 0.12, s * 0.6, s * 0.16, 0, 0, Math.PI * 2); g.lineWidth = 3.4; g.stroke();
+  },
+  cherry(g, s) {
+    g.beginPath(); g.moveTo(-s * 0.35, s * 0.28); g.quadraticCurveTo(-s * 0.1, -s * 0.6, s * 0.35, -s * 0.85); g.lineWidth = 4; g.stroke();
+    g.beginPath(); g.moveTo(s * 0.45, s * 0.42); g.quadraticCurveTo(s * 0.52, -s * 0.3, s * 0.35, -s * 0.85); g.lineWidth = 4; g.stroke();
+    pLeaf(g, s * 0.35, -s * 0.85, s * 0.52, 0.9);
+    pCircle(g, -s * 0.38, s * 0.42, s * 0.42); pCircle(g, s * 0.45, s * 0.55, s * 0.36);
+  },
+  vanilla(g, s) {
+    for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 - Math.PI / 2; pEllipse(g, Math.cos(a) * s * 0.44, Math.sin(a) * s * 0.44, s * 0.36, s * 0.2, a); }
+    pRing(g, 0, 0, s * 0.15, 3.2);
+  },
+  pickle(g, s) { pEllipse(g, 0, 0, s * 0.95, s * 0.38, 0.5); pCircle(g, -s * 0.34, -s * 0.3, s * 0.09); pCircle(g, s * 0.12, s * 0.3, s * 0.09); pCircle(g, s * 0.44, -s * 0.34, s * 0.08); },
+  orange(g, s) { pCircle(g, 0, s * 0.1, s * 0.8); pCircle(g, 0, -s * 0.66, s * 0.09); pLeaf(g, s * 0.06, -s * 0.6, s * 0.52, 0.35); },
+  blueraspberry(g, s) {
+    pLeaf(g, s * 0.1, -s * 0.72, s * 0.5, 0.7);
+    [[-0.34, -0.34], [0.3, -0.4], [-0.52, 0.12], [0, -0.02], [0.52, 0.08], [-0.28, 0.5], [0.3, 0.46], [0, 0.82]].forEach(([x, y]) => pCircle(g, x * s, y * s, s * 0.27));
+  },
+  cottoncandy(g, s) {
+    g.beginPath(); g.moveTo(-s * 0.16, s * 0.22); g.lineTo(s * 0.16, s * 0.22); g.lineTo(0, s * 1.05); g.closePath(); g.fill();
+    pCircle(g, -s * 0.4, -s * 0.22, s * 0.4); pCircle(g, s * 0.4, -s * 0.22, s * 0.4); pCircle(g, 0, -s * 0.52, s * 0.48); pCircle(g, 0, -s * 0.02, s * 0.45);
+  },
+  rootbeer(g, s) {
+    g.fillRect(-s * 0.58, -s * 0.32, s * 1.05, s * 1.12);
+    pCircle(g, -s * 0.36, -s * 0.42, s * 0.27); pCircle(g, 0, -s * 0.56, s * 0.31); pCircle(g, s * 0.34, -s * 0.42, s * 0.25);
+    g.beginPath(); g.arc(s * 0.55, s * 0.18, s * 0.3, -1.1, 1.1); g.lineWidth = 5; g.stroke();
+  },
+  pineapple(g, s) {
+    pLeaf(g, -s * 0.28, -s * 0.48, s * 0.55, -0.45); pLeaf(g, 0, -s * 0.56, s * 0.62, 0); pLeaf(g, s * 0.28, -s * 0.48, s * 0.55, 0.45);
+    pEllipse(g, 0, s * 0.28, s * 0.58, s * 0.78, 0);
+  },
+  peach(g, s) { pEllipse(g, 0, s * 0.08, s * 0.82, s * 0.74, 0); pLeaf(g, s * 0.1, -s * 0.58, s * 0.52, 0.5); },
+  watermelon(g, s) {
+    g.beginPath(); g.arc(0, -s * 0.2, s * 0.88, 0.05 * Math.PI, 0.95 * Math.PI); g.closePath(); g.fill();
+    g.beginPath(); g.arc(0, -s * 0.2, s * 0.88, 0.05 * Math.PI, 0.95 * Math.PI); g.lineWidth = 5; g.stroke();
+  },
+  ice(g, s) {
+    g.save(); g.rotate(0.42);
+    g.lineWidth = 5; g.strokeRect(-s * 0.55, -s * 0.55, s * 1.1, s * 1.1);
+    pLine(g, -s * 0.55, -s * 0.08, s * 0.55, -s * 0.08, 3); pLine(g, s * 0.06, -s * 0.55, s * 0.06, s * 0.55, 3);
+    g.restore();
+  },
+  licorice(g, s) { pRing(g, 0, 0, s * 0.8, 4.5); pRing(g, 0, 0, s * 0.56, 4); pRing(g, 0, 0, s * 0.33, 3.6); pCircle(g, 0, 0, s * 0.13); },
+  pumpkin(g, s) {
+    pEllipse(g, -s * 0.45, s * 0.08, s * 0.42, s * 0.66, 0); pEllipse(g, s * 0.45, s * 0.08, s * 0.42, s * 0.66, 0); pEllipse(g, 0, s * 0.08, s * 0.46, s * 0.74, 0);
+    g.fillRect(-s * 0.09, -s * 0.98, s * 0.18, s * 0.32);
+  },
+  gingerale(g, s) {
+    pCircle(g, -s * 0.42, s * 0.1, s * 0.4); pCircle(g, -s * 0.05, -s * 0.3, s * 0.42); pCircle(g, s * 0.4, s * 0.02, s * 0.44);
+    pCircle(g, s * 0.08, s * 0.34, s * 0.4); pCircle(g, -s * 0.34, -s * 0.38, s * 0.28);
+  },
+  maple(g, s) {
+    const pts = [[0, -1.05], [0.16, -0.6], [0.38, -0.85], [0.4, -0.45], [0.72, -0.6], [0.58, -0.18], [0.92, -0.22], [0.62, 0.18],
+      [0.78, 0.55], [0.42, 0.42], [0.4, 0.85], [0.14, 0.55], [0, 0.8], [-0.14, 0.55], [-0.4, 0.85], [-0.42, 0.42],
+      [-0.78, 0.55], [-0.62, 0.18], [-0.92, -0.22], [-0.58, -0.18], [-0.72, -0.6], [-0.4, -0.45], [-0.38, -0.85], [-0.16, -0.6]];
+    g.beginPath(); pts.forEach(([x, y], k) => { if (k === 0) g.moveTo(x * s, y * s); else g.lineTo(x * s, y * s); });
+    g.closePath(); g.fill();
+    pLine(g, 0, s * 0.78, 0, s * 1.08, 4);
+  },
+};
+function drawNameplate(g, W, H, id) {
+  // brushed antique-brass face, lit from the top left
+  const grad = g.createLinearGradient(0, 0, W * 0.25, H);
+  grad.addColorStop(0, "#d9ab5e"); grad.addColorStop(0.45, "#b98a3e"); grad.addColorStop(0.75, "#a1762f"); grad.addColorStop(1, "#c79a48");
+  g.fillStyle = grad; g.fillRect(0, 0, W, H);
+  const rnd = plateRand(id);
+  g.lineWidth = 1;
+  g.globalAlpha = 0.05; g.strokeStyle = "#5e3f10";
+  for (let k = 0; k < 46; k++) { const y = rnd() * H; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + (rnd() - 0.5) * 6); g.stroke(); }
+  g.globalAlpha = 0.06; g.strokeStyle = "#ffe9b0";
+  for (let k = 0; k < 30; k++) { const y = rnd() * H; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + (rnd() - 0.5) * 6); g.stroke(); }
+  g.globalAlpha = 1;
+  // beveled rim: a dark etched line with a pale catch-line inside it
+  g.lineWidth = 5; g.strokeStyle = "rgba(70,44,12,.85)"; g.strokeRect(9, 9, W - 18, H - 18);
+  g.lineWidth = 2; g.strokeStyle = "rgba(255,238,196,.55)"; g.strokeRect(14, 14, W - 28, H - 28);
+  // corner screws, slots aligned
+  [[24, 24], [W - 24, 24], [24, H - 24], [W - 24, H - 24]].forEach(([x, y]) => {
+    g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fillStyle = "#8a6425"; g.fill();
+    g.lineWidth = 1.6; g.strokeStyle = "rgba(70,44,12,.9)"; g.stroke();
+    g.beginPath(); g.moveTo(x - 3.4, y); g.lineTo(x + 3.4, y); g.stroke();
+  });
+  // the engraved face: flavor icon, "?" for mystery, swirl for idle
+  g.save(); g.translate(W / 2, H / 2 + 2);
+  if (id === "mystery") {
+    engrave(g, () => { g.font = "900 74px Georgia, 'Times New Roman', serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("?", 0, 4); });
+  } else if (id === "idle" || !PLATE_GLYPHS[id]) {
+    g.globalAlpha = 0.55; engrave(g, () => plateSwirl(g, 30)); g.globalAlpha = 1;
+  } else {
+    engrave(g, () => PLATE_GLYPHS[id](g, 32));
+  }
+  g.restore();
+}
+function updateNameplate(t, profileId) {
+  if (!t.plateTex || t.plateKey === profileId) return; // redrawn on a flavor change only, never per frame
+  t.plateKey = profileId;
+  drawNameplate(t.plateCanvas.getContext("2d"), t.plateCanvas.width, t.plateCanvas.height, profileId);
+  t.plateTex.needsUpdate = true;
+}
 function liquidProfileFor(id) {
   if (id === "ice") return { roughness: 0.06, clearcoat: 1.0, opacity: 0.84, bumpScale: 0.045, iridescence: 0.38,
     emissiveMult: 0.22, darkShift: -0.05, bubbleSpeed: 0.55, bigOpacity: 0.35, swirl: 0.35, viscosity: 0.8,
@@ -4007,6 +4212,7 @@ function applyLiquidStyle(t, colorHex, profileId) {
   if (t.bigBubbles) t.bigBubbles.pts.material.color.set(prof.bubbleTint);
   if (t.sparkles) t.sparkles.pts.material.color.set(prof.sparkleTint);
   if (t.iceGroup) t.iceGroup.visible = !!prof.showIce;
+  updateNameplate(t, profileId); // the brass plate names what this vial is brewing
 }
 function syncStageTanks() {
   if (!STAGE.ready || !l1 || !l1.recipe) return;
@@ -4557,12 +4763,12 @@ function renderSpecials() {
    held charge instead: it stays up until it eats one wrong pick. */
 /* Boost keys: B, S and G belong to Blue Raspberry, Strawberry and
    Grape, so Bubble Vent, Star Stun and Glove Surge take 1, 2, 3 in
-   tray order; Fizz Shield gets F. */
+   tray order; Fizz Shield takes 4 (F belongs to Ginger Ale). */
 const BOOSTS = [
   { id: "vent",   name: "Bubble Vent", effect: "Pressure −30",      cost: 15, cooldown: 12, key: "1" },
   { id: "stun",   name: "Star Stun",   effect: "Cosmos stops 6s",   cost: 20, cooldown: 15, key: "2" },
   { id: "surge",  name: "Glove Surge", effect: "Auto-pour next",    cost: 25, cooldown: 10, key: "3" },
-  { id: "shield", name: "Fizz Shield", effect: "Blocks 1 mistake",  cost: 20, cooldown: 0,  key: "f" },
+  { id: "shield", name: "Fizz Shield", effect: "Blocks 1 mistake",  cost: 20, cooldown: 0,  key: "4" },
 ];
 
 /* ----- hotkey mapping: every flavor, every boost, hint + taunt -----
@@ -4571,7 +4777,7 @@ const BOOSTS = [
    Cosmos and the combo clock). Keys bind to the FLAVOR, not the
    shelf slot, so a scrambled shelf keeps your mapping. Defaults
    match the item name where possible (see SHELF_KEYS and BOOSTS),
-   hint H, taunt T. Easy mode shows these keys in the recipe slots;
+   hint H, taunt Space (T is Maple's). Easy mode shows these keys in the recipe slots;
    Hard mode shows ingredient labels there instead (difficultyMode
    below). Kept in memory for this visit, like the rest of the
    game's progress. */
@@ -4583,7 +4789,7 @@ const HOTKEY_ACTIONS = ALL_INGREDIENTS.map((f, i) => ({
   BOOSTS.map(b => ({ id: "boost-" + b.id, label: b.name, color: BOOST_DOT[b.id], def: b.key, group: "Game boosts" })),
   [
     { id: "hint",  label: "Hint (Finnegan)", color: "#1fd8d2", def: "h", group: "Actions" },
-    { id: "taunt", label: "Taunt Cosmos",    color: "#c9a7ff", def: "t", group: "Actions" },
+    { id: "taunt", label: "Taunt Cosmos",    color: "#c9a7ff", def: " ", group: "Actions" },
     { id: "sort",  label: "Sort flavors (cycle)", color: "#ffc53d", def: "q", group: "Actions" },
   ]);
 const hotkeyDefaults = () => {
@@ -5366,9 +5572,10 @@ function initLevel1(gameLevel, carry) {
       <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
       </div>
     </div>
+    <div class="game-scroll">
     <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
     <div class="boost-tray" role="group" aria-label="Game boosts: pay Progress Coins for special powers">
-      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with Progress Coins<span class="keys-note"> · keys 1 2 3 F</span></span></div>
+      <div class="boost-head"><span class="boost-title">Game boosts</span><span class="boost-note" id="boostKeysNote">pay with Progress Coins<span class="keys-note"> · keys 1 2 3 4</span></span></div>
       <div class="boost-grid" id="boostGrid"></div>
     </div>
     <div class="special-list-wrap hidden" id="specialListWrap">
@@ -5390,6 +5597,7 @@ function initLevel1(gameLevel, carry) {
         <button type="button" class="mode-btn slot-display-btn" data-display="letter" aria-pressed="true" title="Easy mode: recipe slots show the letter only">Letter</button>
         <button type="button" class="mode-btn slot-display-btn" data-display="both" aria-pressed="false" title="Easy mode: recipe slots show icon and letter">Both</button>
       </span>
+    </div>
     </div>`;
   initStage($("#stageCanvas"));
   buildStageTanks(8);
@@ -5397,7 +5605,10 @@ function initLevel1(gameLevel, carry) {
   finnFace.addEventListener("click", peekHint);
   cosmosFace.addEventListener("click", tauntCosmos);
   [finnFace, cosmosFace].forEach(el => el.addEventListener("keydown", e => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+    // stopPropagation: the face's own key must not ALSO reach the
+    // document hotkey handler (Taunt's default is Space, so a Space
+    // press on the focused Cosmos card would taunt twice)
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); el.click(); }
   }));
   bindSortUi();
   $("#hotkeysBtnGame").addEventListener("click", e => openHotkeys(e.currentTarget));
@@ -5764,6 +5975,20 @@ function inkFor(hex) {
   const lum = 0.2126 * lin(n >> 16 & 255) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255);
   return lum > 0.22 ? "#14202b" : "#fff";
 }
+/* Display-only hyphenation for the shelf buttons: soft hyphens
+   (\u00AD) inside long single words, so on narrow phone columns a
+   name wraps as STRAW-BERRY / WATER-MELON / PINE-APPLE instead of
+   clipping at the button edge. hyphens:manual means the break only
+   shows when the line actually has to wrap, so wide buttons keep
+   the whole word. The real name (title, aria-label, recipes) is
+   untouched. */
+const NAME_HYPH = {
+  strawberry: "Straw\u00ADberry",
+  watermelon: "Water\u00ADmelon",
+  pineapple: "Pine\u00ADapple",
+  blueraspberry: "Blue Rasp\u00ADberry",
+  licorice: "Lico\u00ADrice",
+};
 function renderShelf() {
   const seq = l1.recipe.seq;
   const current = seq[l1.stepIdx];
@@ -5782,7 +6007,7 @@ function renderShelf() {
         data-ing="${id}" style="--ing:${f.color};--ing-ink:${inkFor(f.color)}"
         title="${f.name}${f.tag ? " · " + f.tag + " flavor" : ""}${key ? " · key " + hotkeyLabel(key) : ""}"
         aria-label="${f.name}, ${tapPhrase(taps)}${key ? ", key " + hotkeyLabel(key) : ""}${f.tag ? ", " + f.tag.toLowerCase() + " flavor" : ""}${isAddin(id) ? ", specialty ingredient" : ""}${usedUp ? ", already added" : neededAgain ? ", needed again later" : done ? `, ${done} of ${taps} taps done` : ""}">
-      <span class="ing-icon" aria-hidden="true">${iconFor(id)}</span><span class="ing-name ${f.name.length > 8 ? "long-name" : ""}">${f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
+      <span class="ing-icon" aria-hidden="true">${iconFor(id)}</span><span class="ing-name ${f.name.length > 8 ? "long-name" : ""}">${NAME_HYPH[f.id] || f.name}${key ? ` <span class="hotkey-tag" aria-hidden="true">(${hotkeyLabelHtml(key)})</span>` : ""}</span>
     </button>`;
   }).join("");
   $$("#ingredients [data-ing]").forEach(b =>
@@ -6472,6 +6697,11 @@ document.addEventListener("keydown", e => {
   const action = hotkeyActionFor(key);
   if (!action) return;
   e.preventDefault();
+  /* Space (Taunt's default): preventDefault above stops the page
+     scrolling, but a button that still holds focus (an ingredient
+     or boost the player just clicked) would fire its own click on
+     keyup. Drop that focus so Space only does the hotkey action. */
+  if (key === " " && document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
   if (action.id.startsWith("ing-")) {
     const id = action.id.slice(4);
     pickIngredient(id, document.querySelector(`#ingredients [data-ing="${id}"]`));
