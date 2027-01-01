@@ -22,6 +22,9 @@
 //   Story gets a book/read icon instead of a play triangle - and the
 //   combined buttons are flatter (less blown out: 2px border, small
 //   drop shadow, no separate gloss bubble).
+// - v38 port: the pink play icon sits INSIDE the combined Game
+//   button as a small pink disc (.cta-play-disc), toned down - muted
+//   pink gradient, small soft highlight, no glossy blow-out or glow.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -144,6 +147,14 @@ assert(fizz.includes('$("#startBtn .cta-label").textContent = "Story"') &&
        fizz.includes('"Read the story"'), 'v37: story label stays just Story, titled Read the story');
 assert(fizz.includes('$("#playBtn").addEventListener') && fizz.includes('$("#startBtn").addEventListener'),
   'v37: combined buttons are the wired ones');
+
+// v38 port: pink play disc inside the Game button, toned down.
+assert(fizz.includes('<span class="cta-play-disc"><svg viewBox="0 0 24 24"') &&
+       fizz.includes('id="playBtn"'), 'v38: Game button carries the pink play disc inside it');
+assert(fizz.includes('.cta-play-disc{') && fizz.includes('width:24px; height:24px; border-radius:50%'),
+  'v38: play disc is a small round disc');
+assert(fizz.includes('#f282b6 0%, #e7549f 55%, #c9337f 100%'), 'v38: disc uses the muted pink gradient');
+assert(fizz.includes('.cta-play-disc svg{width:11px; height:11px'), 'v38: play triangle sits small inside the disc');
 
 // v36 port: icon badges, pipework, livelier Core.
 assert(fizz.includes('border:1.5px solid #4fc3f7'), 'v36: icons sit on dark badges with a thin blue outline');
