@@ -1120,11 +1120,11 @@
   .char-card .role{font-weight:800; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase}
   .char-card p{margin:8px 0 0; color:var(--muted); font-weight:600}
   .hidden{display:none !important}
-  /* ---------- in-game freeze: stage + thin bar stay, the rest scrolls ----------
+  /* ---------- in-game freeze: stage + slot circles stay, the rest scrolls ----------
      While the game view is up, the page locks to the viewport: the
-     top bar, duel stage and the slim recipe text strip stay frozen,
-     and everything below the strip (flavor grid, the recipe itself
-     with its slots, clue and icon buttons, boosts, help, mode
+     top bar, duel stage and the docked recipe slot circles stay
+     frozen, and everything below them (flavor grid, the recipe
+     text block with its clue and icon buttons, boosts, help, mode
      toggles) scrolls in its own region (.game-scroll in the level
      template).
      Pure CSS via :has, so hiding the game view again restores the
@@ -1591,34 +1591,46 @@
   #levelMount .duel-stage{margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0}
   .recipe-zone .recipe-card{border-top:none; border-top-left-radius:0; border-top-right-radius:0}
 
-  /* ===== thin recipe bar + recipes below the flavors (Jared) =====
-     The page footer tagline is gone; its space goes to the game.
-     The fixed recipe bar is now a single slim text strip docked
-     under the stage: drink name, level line and Now Playing on
-     ONE line (the level line yields first, the song label second,
-     the name last - the one-line ellipsis rules above do the
-     cutting). The recipe itself - slots, the mystery clue and
-     the icon buttons that used to ride in the bar - moved into
-     the scroll area BELOW the flavor grid, as the .recipes-below
-     card: flavor grid first, then the recipe, then the boosts.
-     The sort popover anchors to that card and opens UP over the
-     slots, like it did from the old card's bottom row. */
-  #recipeCard{padding:3px 10px 3px}
-  #recipeCard .recipe-head{margin-top:0; align-items:center}
-  #recipeCard .recipe-title{display:flex; align-items:baseline; gap:8px; flex:1 1 auto; min-width:0}
-  #recipeCard .recipe-name{flex:0 1 auto; min-width:0}
-  #recipeCard .recipe-sub{flex:1 1 0; min-width:0}
+  /* ===== slots docked with the stage; text + tools below the
+     flavors (Jared, correcting the thin-bar build) =====
+     The thin text strip under the stage is gone too. The stage
+     unit now ends with the recipe slot circles alone: #seqSlots
+     is back inside the docked #recipeCard, and nothing else
+     rides in that card - no text, no buttons. Everything else
+     that used to live by the stage - the drink name, the level
+     line, the Now Playing label, the mystery clue and the four
+     icon buttons - moved down into the scroll area BELOW the
+     flavor grid, together in the .recipes-below card (which
+     also carries the recipe-card class, so the name/sub styling
+     and the mystery tint follow it): flavor grid first, then
+     that card, then the boosts. Down there the text WRAPS in
+     full - no one-line ellipsis on the name, the level line or
+     the song label; the compact squeeze rules and the Now
+     Playing width cap are overridden for this card only, and
+     the full text still sits on the title tooltips as well.
+     The sort popover anchors to that card and opens UP over
+     it, like it did from the old card's bottom row. The page
+     footer tagline stays removed; its space goes to the game. */
+  #recipeCard{padding:6px 10px 7px}
+  #recipeCard .seq-slots{margin-top:0}
   .recipes-below{position:relative; background:var(--card); border:3px solid var(--edge);
     border-radius:16px; padding:7px 10px 8px; margin:10px 0 2px; box-shadow:var(--shadow)}
   .recipes-below.mystery{border-color:var(--magenta);
     background:linear-gradient(135deg,rgba(224,33,138,.16),rgba(124,58,237,.16)),var(--card)}
-  .recipes-below .seq-slots{margin-top:0}
+  .recipes-below .recipe-head{display:block}
+  .recipes-below .recipe-title{display:block; min-width:0}
+  .recipes-below .recipe-name{display:block; font-size:clamp(1.05rem,3.8vw,1.32rem); line-height:1.15;
+    white-space:normal; overflow:visible; text-overflow:clip}
+  .recipes-below .recipe-sub{display:block; margin-top:1px; font-size:.8rem; line-height:1.4;
+    white-space:normal; overflow:visible; text-overflow:clip}
+  .recipes-below .now-playing{display:block; margin-top:2px; max-width:none; flex:none;
+    font-size:.72rem; white-space:normal; overflow:visible; text-overflow:clip}
   .recipes-below .mystery-clue{margin-top:5px; text-align:center; font-weight:800;
     color:var(--ink); font-size:.86rem; line-height:1.35}
   .recipe-tools{display:flex; justify-content:flex-end; gap:6px; margin-top:5px}
   .recipes-below .sort-menu{top:auto; bottom:44px; right:8px}
   @media(max-width:560px){
-    #recipeCard{padding:2px 8px}
+    #recipeCard{padding:4px 7px 5px}
     .recipes-below{padding:6px 8px 7px}
   }
 
@@ -6074,6 +6086,12 @@ function initLevel1(gameLevel, carry) {
     </div>
     <div class="recipe-zone">
       <div class="recipe-card" id="recipeCard">
+        <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
+      </div>
+    </div>
+    <div class="game-scroll">
+    <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
+    <div class="recipe-card recipes-below" id="recipesBelow">
       <div class="recipe-head">
         <div class="recipe-title">
           <span class="recipe-name" id="recipeName">Brew!</span>
@@ -6081,12 +6099,6 @@ function initLevel1(gameLevel, carry) {
         </div>
         <span class="now-playing" id="nowPlaying" role="status" aria-label="Now playing"></span>
       </div>
-      </div>
-    </div>
-    <div class="game-scroll">
-    <div class="ingredients" id="ingredients" role="group" aria-label="Ingredients: tap in recipe order"></div>
-    <div class="recipes-below" id="recipesBelow">
-      <div class="seq-slots" id="seqSlots" aria-label="Recipe sequence"></div>
       <div class="mystery-clue hidden" id="mysteryClue" role="status"></div>
       <div class="recipe-tools">
         <button type="button" class="sort-btn" id="shelfSortBtn" aria-haspopup="true" aria-expanded="false" aria-label="Sort flavors" title="Sort flavors">⇅</button>
@@ -6496,9 +6508,10 @@ function renderRecipe() {
   if (rec.mystery && !rec.revealed) {
     $("#recipeName").textContent = "❓ ??? Mystery Mix";
     $("#recipeName").title = "??? Mystery Mix";
-    /* the thin bar keeps just the level line; the clue rides
-       with the recipe itself, in its own line in the scroll
-       area's recipe card, full text on its title tooltip */
+    /* the recipe text block lives below the flavors now;
+       mid-mystery its sub line keeps just the level line, and
+       the clue rides in its own line in that same below-flavors
+       card, full text on its title tooltip */
     $("#recipeSub").textContent = "Level " + r.level + " · first to " + r.target;
     $("#recipeSub").title = "Level " + r.level + " · first to " + r.target;
     clueEl.textContent = "Clue: " + rec.clue;
