@@ -1406,6 +1406,29 @@ if (window.self!==window.top) document.documentElement.classList.add("embedded")
         </article>
       </div>
     </section>
+
+    <section class="block" aria-labelledby="suggestH" id="flavorRequestSection">
+      <div class="sec-head">
+        <h2 id="suggestH">Suggest a Flavor or Recipe</h2>
+        <p id="fizzReqStatus">Sign in to Progression with Google or Facebook to suggest a new flavor or recipe (up to 3 requests per day).</p>
+      </div>
+      <div class="recipe-card" style="max-width:560px;margin:0 auto">
+        <div class="cta-row" style="margin-bottom:10px">
+          <button type="button" class="btn small primary" id="fizzReqKindFlavor" data-req-kind="flavor" aria-pressed="true">New Flavor</button>
+          <button type="button" class="btn small" id="fizzReqKindRecipe" data-req-kind="recipe" aria-pressed="false">New Recipe</button>
+        </div>
+        <label style="display:block;font-weight:700;font-size:.86rem;margin-bottom:8px">Name
+          <input type="text" id="fizzReqTitle" maxlength="120" placeholder="e.g. Mango Chili Fizz or Cosmic Root Beer Float" style="display:block;width:100%;margin-top:4px;padding:8px 10px;border-radius:10px;border:2px solid var(--edge);background:var(--card2);color:var(--ink);font:inherit" />
+        </label>
+        <label style="display:block;font-weight:700;font-size:.86rem;margin-bottom:10px">Details / ingredients
+          <textarea id="fizzReqDetails" rows="3" maxlength="2000" placeholder="Describe the flavor color/icon, or list the recipe ingredients!" style="display:block;width:100%;margin-top:4px;padding:8px 10px;border-radius:10px;border:2px solid var(--edge);background:var(--card2);color:var(--ink);font:inherit"></textarea>
+        </label>
+        <div class="cta-row">
+          <button type="button" class="btn primary" id="fizzReqSubmit" disabled>Submit Request</button>
+        </div>
+        <p id="fizzReqMsg" role="status" style="margin:8px 0 0;font-weight:700;font-size:.88rem;color:var(--muted)"></p>
+      </div>
+    </section>
   </div>
 
   <!-- ============ MANGA STORY READER ============ -->
@@ -4545,6 +4568,76 @@ document.addEventListener("keydown", e => {
   }
 });
 
+
+/* ---------------- flavor / recipe request (signed-in, 3/day) ---------------- */
+(function initFizzRequests() {
+  const statusEl = $("#fizzReqStatus");
+  const titleEl = $("#fizzReqTitle");
+  const detailsEl = $("#fizzReqDetails");
+  const submitBtn = $("#fizzReqSubmit");
+  const msgEl = $("#fizzReqMsg");
+  if (!submitBtn) return;
+  let reqKind = "flavor";
+  $$("[data-req-kind]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      reqKind = btn.dataset.reqKind || "flavor";
+      $$("[data-req-kind]").forEach(b => {
+        const active = b === btn;
+        b.classList.toggle("primary", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+    });
+  });
+  function refreshQuota() {
+    if (location.protocol.indexOf("http") !== 0 || !window.fetch) {
+      statusEl.textContent = "Sign in to Progression with Google or Facebook on the live app to submit flavor or recipe requests (up to 3/day).";
+      submitBtn.disabled = true;
+      return;
+    }
+    fetch("/api/feature-request", { credentials: "same-origin" })
+      .then(r => r.json())
+      .then(d => {
+        if (!d || !d.signedIn) {
+          statusEl.textContent = "Sign in to Progression with Google or Facebook to suggest a flavor or recipe (up to 3/day — no GitHub/GitLab login needed).";
+          submitBtn.disabled = true;
+        } else if (d.remaining <= 0) {
+          statusEl.textContent = "Daily limit reached (3 / 3 requests used today). Come back tomorrow!";
+          submitBtn.disabled = true;
+        } else {
+          statusEl.textContent = `Signed in · ${d.remaining} of ${d.limit} requests remaining today.`;
+          submitBtn.disabled = false;
+        }
+      })
+      .catch(() => {
+        statusEl.textContent = "Sign in to Progression with Google or Facebook to submit flavor or recipe requests (up to 3/day).";
+        submitBtn.disabled = true;
+      });
+  }
+  submitBtn.addEventListener("click", () => {
+    const title = (titleEl.value || "").trim(), details = (detailsEl.value || "").trim();
+    if (!title || !details) { msgEl.textContent = "Please enter both a name and details."; return; }
+    submitBtn.disabled = true; msgEl.textContent = "Submitting request…";
+    fetch("/api/feature-request", {
+      method: "POST", credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kind: reqKind, title, details })
+    })
+      .then(r => r.json().then(d => ({ ok: r.ok, d })))
+      .then(res => {
+        if (res.ok && res.d && res.d.ok) {
+          titleEl.value = ""; detailsEl.value = "";
+          msgEl.textContent = `Request sent! ${res.d.remaining} of ${res.d.limit} remaining today.`;
+          sfx.good();
+          refreshQuota();
+        } else {
+          msgEl.textContent = (res.d && res.d.error) || "Could not submit request. Make sure you are signed in.";
+          refreshQuota();
+        }
+      })
+      .catch(() => { msgEl.textContent = "Could not submit request. Try again."; submitBtn.disabled = false; });
+  });
+  refreshQuota();
+})();
 
 /* ---------------- init ---------------- */
 renderLevelCards();
