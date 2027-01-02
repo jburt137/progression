@@ -544,6 +544,26 @@ assert(fizz.includes('.recipes-below .recipe-name{display:block;') &&
          fizz.includes('-webkit-text-stroke:.25px rgba(198,206,214,.6); paint-order:stroke fill}\n  .stage-now.mystery'),
     'readability letters: shelf name and stage-now name carry the hairline light-gray stroke');
 }
+// Desktop letters (Jared): on desktop viewports the flavor
+// letters run LARGER and the light-gray outline becomes
+// clearly visible - the glyph halo grows to 1px offsets at
+// .85 alpha and the letter stroke to .8px in the same light
+// gray - while phones keep the current sizes and hairlines.
+// All of it lives in the one final min-width:561px block.
+{
+  const desk = fizz.slice(fizz.indexOf('@media(min-width:561px)'));
+  assert(desk.includes('drop-shadow(1px 0 0 rgba(198,206,214,.85))') &&
+         (desk.match(/drop-shadow\(/g) || []).length === 8 &&
+         desk.includes('.ingredient .ing-icon{font-size:1.7rem; width:34px; height:34px}') &&
+         desk.includes('.ingredient .ing-name{font-size:.95rem;') &&
+         desk.includes('-webkit-text-stroke:.8px rgba(198,206,214,.85); paint-order:stroke fill}\n    .ingredient .ing-name.long-name{font-size:.84rem}'),
+    'desktop letters: shelf glyph bigger (1.7rem) with the 1px light-gray halo, shelf name bigger (.95rem) with the .8px light-gray stroke, dark flavors included');
+  assert(desk.includes('.seq-slot{max-width:38px}') &&
+         desk.includes('.slot-icon{width:66%; font-size:1.9rem; font-size:50cqw}') &&
+         desk.includes('.slot-sub{font-size:.84rem;\n      -webkit-text-stroke:.8px rgba(198,206,214,.85); paint-order:stroke fill}') &&
+         desk.includes('.seq-slots.letter-only .slot-sub{font-size:1.08rem}'),
+    'desktop letters: recipe slot glyph scales up (50cqw on a 38px disc) and slot letters run larger (.84rem, 1.08rem letter-only) with the same .8px light-gray stroke');
+}
 // Integrated layout (Jared): the recipe card docks onto the
 // stage - the stage's bottom margin is zeroed inside
 // #levelMount, its bottom corners square off, and the card
@@ -1213,12 +1233,13 @@ assert(fizz.includes('.seq-slot{max-width:29px}') &&
 // bloop (boo) and its line in that slot's speech bubble, then
 // swaps back out. Boos always take Cosmos's slot; cheers take
 // either. The swapped character's tap action pauses meanwhile.
-assert(fizz.includes('const SPECTATOR_GAP_MIN_MS = 30000') &&
-       fizz.includes('const SPECTATOR_GAP_SPAN_MS = 20000') &&
-       fizz.includes('const SPECTATOR_CHIME_CHANCE = 0.85') &&
+assert(fizz.includes('const SPECTATOR_GAP_MIN_MS = 20000') &&
+       fizz.includes('const SPECTATOR_GAP_SPAN_MS = 15000') &&
+       fizz.includes('const SPECTATOR_CHIME_CHANCE = 0.9') &&
        fizz.includes('const SPECTATOR_HOLD_MS = 3800') &&
-       fizz.includes('spectatorAt: Date.now() + 24000'),
-  'spectators: pacing knobs are named constants at the rare end (a chime every ~30-50s of active play)');
+       fizz.includes('const SPECTATOR_RETRY_MS = 5000') &&
+       fizz.includes('spectatorAt: Date.now() + 12000 + Math.random() * 13000'),
+  'spectators: pacing knobs are named constants at the moderate end Jared asked for (a chime every ~20-35s of active play at 0.9 chance, first chime ~12-25s into a level, busy-stage retry 5s)');
 assert(!fizz.includes('{ name: "Pip"') && !fizz.includes('{ name: "Bloop"') &&
        !fizz.includes('{ name: "Zuzu"') && !fizz.includes('{ name: "Glim"') &&
        !fizz.includes('{ name: "Sunny"') && !fizz.includes('tuft:'),
@@ -1278,6 +1299,9 @@ assert(fizz.includes('l1.spectatorAt = now + SPECTATOR_GAP_MIN_MS + Math.random(
        fizz.includes('!isVoiceSpeaking() && !replyTimer') &&
        fizz.includes('Math.random() < SPECTATOR_CHIME_CHANCE) fizziteChime();'),
   'spectators: scheduler lives in tickDuel, gated on a quiet stage (no voice, no dialogue reply, no bubble up)');
+assert(fizz.includes('else if (!stageQuiet) l1.spectatorAt = now + SPECTATOR_RETRY_MS;') &&
+       !fizz.slice(fizz.indexOf('function fizziteChime()'), fizz.indexOf('/* ----- leaving / hiding')).includes('ambientTalkAllows'),
+  'spectators: a busy stage retries in 5s instead of burning a whole gap (fans actually show up), and the chime channel never consults the ambient talk gate, so the gate cannot starve the fans');
 {
   const ex = fizz.slice(fizz.indexOf('function exitGame()'), fizz.indexOf('function pauseGame()'));
   const pa = fizz.slice(fizz.indexOf('function pauseGame()'), fizz.indexOf('function resumeGame()'));
@@ -1344,6 +1368,23 @@ assert(fizz.includes('if (b.dataset.offerBoost) {') &&
     'boost offers: tapping an offered space buys the shown boost through the exact useBoost flow');
   assert(fizz.includes('if (ingBtn && ingBtn.dataset.offerBoost) useBoost(ingBtn.dataset.offerBoost, ingBtn);'),
     'boost offers: a flavor hotkey on an offered space buys the shown boost too - it can never pour a hidden flavor');
+  // The offer tile SHOWS the covered flavor's letter (Jared):
+  // paintShelfOffer reads the flavor's current key, wears it
+  // as the same (X) hotkey tag the flavor itself wears, names
+  // it in title/aria, and records it in offerKey so a mid-offer
+  // remap repaints the tile; clearing the offer drops the key
+  // and the flavor key pours again (the routes above check
+  // offerBoost, which clearShelfOffer deletes).
+  const po = fizz.slice(fizz.indexOf('function paintShelfOffer('), fizz.indexOf('function clearShelfOffer('));
+  assert(po.includes('const key = hotkeyMap["ing-" + btn.dataset.ing];') &&
+         po.includes('btn.dataset.offerKey = key || "";') &&
+         po.includes("' <span class=\"hotkey-tag\" aria-hidden=\"true\">(' + hotkeyLabelHtml(key) + \")</span>\"") &&
+         po.includes('" or press " + hotkeyLabel(key)'),
+    'boost offers: the offer tile wears the covered flavor\'s letter as its hotkey tag and names the key in its title, so the player can see which key buys it');
+  const rso2 = fizz.slice(fizz.indexOf('function refreshShelfOffers()'), fizz.indexOf('function renderShelf()'));
+  assert(rso2.includes('btn.dataset.offerKey !== (hotkeyMap["ing-" + btn.dataset.ing] || "")') &&
+         fizz.includes('delete btn.dataset.offerKey;'),
+    'boost offers: refresh repaints a shown offer when the covered flavor\'s key is remapped, and clearing the offer removes the recorded key with the boost');
   const ra = fizz.slice(fizz.indexOf('function reportAccomplishment('), fizz.indexOf('function levelComplete('));
   assert(ra.indexOf('sendFpWinMessage({') >= 0 && ra.indexOf('sendFpWinMessage({') < ra.indexOf('showProgressAward(amount)'),
     'accomplishment payout: the payout message is sent before the decorative bronze pop, so decoration can never eat the send');
@@ -1447,6 +1488,20 @@ assert(fizz.includes('.speech{') &&
        fizz.includes('.speech.cosmos::after{right:30%;') &&
        fizz.includes('.speech{bottom:60px; max-width:52%}'),
   'speech bubbles: anchored in the centre gap below the duel cards (bottom edge, capped to the middle of the stage) so a bubble never overlaps either portrait, on desktop and phone widths');
+{
+  // Desktop bubble placement (Jared's desktop screenshot: the
+  // bubble sat on the Core gauge): the gauge (.pressure-stage,
+  // bottom:10px, ~36px tall, top edge ~46px up) is cleared by a
+  // desktop-only raise of the shared anchor - tail tip ~90px up,
+  // ~44px of air - while the phone anchor stays exactly as it
+  // was. The override lives in the final desktop media block,
+  // after every other .speech rule, so it wins on desktop only.
+  const desk = fizz.slice(fizz.indexOf('@media(min-width:561px)'));
+  assert(desk.includes('.speech{bottom:104px}') &&
+         fizz.indexOf('.speech{bottom:104px}') > fizz.indexOf('.pressure-stage{') &&
+         fizz.indexOf('.speech{bottom:104px}') > fizz.indexOf('.speech{bottom:60px; max-width:52%}'),
+    'speech bubbles: desktop anchor raised to bottom:104px in the final min-width:561px block, clear of the Core gauge top edge (~46px) and its tail (~14px below the bubble), phone anchor untouched');
+}
 assert(fizz.includes('.fizzite-card .fz-line{') &&
        fizz.includes('font-size:1.02rem; line-height:1.15; color:#171321') &&
        fizz.includes('-webkit-line-clamp:2') &&
