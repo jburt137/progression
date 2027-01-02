@@ -706,14 +706,20 @@
   .combo-meter .combo-fill{height:100%; width:100%; background:linear-gradient(90deg,#ff8a00,#ffe93d)}
   /* Speech bubbles hang in the clear centre gap BELOW the
      duel cards (Jared: bubbles must never cover the card
-     faces). Both speakers share the centre anchor above the
-     Core gauge; only the background tint, the tilt and the
-     tail side differ. The faces sit high in the far-left and
-     far-right face-cuts, and the bubble is capped to the
-     middle of the stage and floored at the cards' bottom
-     edge, so it can never reach either portrait. (The old
-     top-anchored bubbles sat right over the tops of the
-     face-cuts, where the faces are.) */
+     faces, and never cover the Core gauge). Both speakers
+     share the centre anchor; only the background tint, the
+     tilt and the tail side differ. The faces sit high in
+     the far-left and far-right face-cuts, and the bubble is
+     capped to the middle of the stage, so it can never
+     reach either portrait. The anchor is per form factor:
+     the base/phone anchor (bottom:58px, 60px on small
+     screens) clears the phone gauge, but on DESKTOP the
+     same 58px put the bubble's tail right on the wider
+     desktop gauge's top edge - the desktop pass at the end
+     of this sheet raises the anchor to bottom:104px with
+     the measured geometry. (The old top-anchored bubbles
+     sat right over the tops of the face-cuts, where the
+     faces are.) */
   .speech{
     position:absolute; bottom:58px; left:50%; z-index:8; max-width:48%; pointer-events:none;
     background:#fff; color:#171321; border:3px solid #171321; border-radius:18px;
@@ -1961,6 +1967,69 @@
   }
   @media(max-width:560px){
     .face-cut{top:27%; bottom:11%; width:clamp(74px,20%,92px)}
+  }
+
+  /* ===== Desktop pass (Jared): bubble clear of the Core
+     gauge; flavor letters bigger with a real light-gray
+     outline =====
+     BUBBLE GEOMETRY, measured off the final desktop layout
+     above (this block is last in the sheet, so these rules
+     win on desktop; the phone rules at max-width:560px are
+     untouched and keep the phone placement):
+     - .pressure-stage (the Core gauge) is bottom:10px and
+       about 36px tall (5px borders + 10px padding + the
+       ~20px p-num row), so its top edge sits ~46px above
+       the stage floor.
+     - The old shared anchor, bottom:58px, put the bubble's
+       body 58px up but its ::after tail reaches ~14px below
+       the body (bottom:-11px plus the rotated square's
+       diagonal), so the tail tip landed at ~44px - ON the
+       gauge's top edge, and the bubble shadow sat on the
+       gauge too. Jared's desktop screenshot shows exactly
+       that: the line appears to cover the Core gauge.
+     - Desktop bottom:104px lifts the tail tip to ~90px,
+       a clear ~44px above the gauge, while the bubble stays
+       in the centre column: max-width:48% centred spans
+       26%-74% of the stage width, and the face-cuts (left/
+       right 10px, width clamp(102px,17%,152px)) end by
+       ~26% of the width at every desktop stage width, so
+       the bubble still never reaches a face. Its top edge
+       stays below the duel-top race bars on all but the
+       longest lines, and it never touches the gauge.
+     LETTERS: on desktop the flavor letters run larger and
+     the light-gray readability treatment stops being a
+     hairline: the glyph halo's drop-shadow offsets grow
+     from .6px/.55 alpha to 1px/.85, and the letter stroke
+     on the shelf name and the slot letter grows from
+     .25-.3px to .8px in the same light gray
+     (rgba(198,206,214,...)), so the outline is clearly
+     visible at desktop size against every flavor color,
+     dark ones included. Slot glyphs scale up in cqw with
+     the slightly wider desktop disc. Phones keep the
+     current sizes and hairlines exactly as they are. */
+  @media(min-width:561px){
+    .speech{bottom:104px}
+    .slot-icon, .flav-glyph{filter:
+      drop-shadow(1px 0 0 rgba(198,206,214,.85)) drop-shadow(-1px 0 0 rgba(198,206,214,.85))
+      drop-shadow(0 1px 0 rgba(198,206,214,.85)) drop-shadow(0 -1px 0 rgba(198,206,214,.85))
+      drop-shadow(.7px .7px 0 rgba(198,206,214,.85)) drop-shadow(-.7px .7px 0 rgba(198,206,214,.85))
+      drop-shadow(.7px -.7px 0 rgba(198,206,214,.85)) drop-shadow(-.7px -.7px 0 rgba(198,206,214,.85))}
+    .ingredient .ing-icon{font-size:1.7rem; width:34px; height:34px}
+    .ingredient .ing-name{font-size:.95rem;
+      -webkit-text-stroke:.8px rgba(198,206,214,.85); paint-order:stroke fill}
+    .ingredient .ing-name.long-name{font-size:.84rem}
+    .seq-slot{max-width:38px}
+    .slot-icon{width:66%; font-size:1.9rem; font-size:50cqw}
+    .seq-slots.many .slot-icon{font-size:1.65rem; font-size:46cqw}
+    .seq-slots.xmany .slot-icon{font-size:1.45rem; font-size:42cqw}
+    .seq-slots.icon-only .slot-icon{width:86%}
+    .slot-sub{font-size:.84rem;
+      -webkit-text-stroke:.8px rgba(198,206,214,.85); paint-order:stroke fill}
+    .seq-slots.many .slot-sub{font-size:.78rem}
+    .seq-slots.xmany .slot-sub{font-size:.7rem}
+    .seq-slots.letter-only .slot-sub{font-size:1.08rem}
+    .seq-slots.many.letter-only .slot-sub{font-size:.98rem}
+    .seq-slots.xmany.letter-only .slot-sub{font-size:.88rem}
   }
 
 </style>
@@ -5567,15 +5636,29 @@ function showBadge(who, badge, cls, holdMs) {
    and brew bars live outside the face-cut and are never
    touched, so their state cannot be disturbed.
    Pacing (tune here): a chime every SPECTATOR_GAP_MIN_MS plus a
-   random SPECTATOR_GAP_SPAN_MS of active play, rolled against
+   random SPECTATOR_GAP_SPAN_MS of active play (about every
+   20-35s - Jared: fans were too rare to ever see, "more
+   frequent, not too much though"; the first chime of a level
+   comes sooner, about 12-25s in), rolled against
    SPECTATOR_CHIME_CHANCE, and only into a quiet stage - no
    voice speaking, no dialogue reply pending, no bubble up - so
    it never lands mid-story-beat or over a character line. The
    swap cancels cleanly on exit / hide / pause / level change. */
-const SPECTATOR_GAP_MIN_MS = 30000;
-const SPECTATOR_GAP_SPAN_MS = 20000;
-const SPECTATOR_CHIME_CHANCE = 0.85;
+const SPECTATOR_GAP_MIN_MS = 20000;
+const SPECTATOR_GAP_SPAN_MS = 15000;
+const SPECTATOR_CHIME_CHANCE = 0.9;
 const SPECTATOR_HOLD_MS = 3800;
+/* When a pacing beat lands on a BUSY stage (voice speaking, a
+   dialogue reply pending, a bubble up, a swap already showing),
+   the scheduler retries after this short beat instead of
+   burning a whole new gap - a busy moment used to push the
+   next chance out by the full 30-50s gap, which is why Jared
+   could play whole levels without ever seeing a fan. The
+   chime itself still only ever lands on a quiet stage, and it
+   runs on its own channel: fizziteChime/showBubble never
+   consult the ambient talk gate, so the gate cannot starve
+   the fans and the fans cannot starve the gate. */
+const SPECTATOR_RETRY_MS = 5000;
 /* The Fizzite fans (art direction, Jared, with his reference
    illustration: "make the fizz fans fizzites look like this"):
    THREE anime HUMAN fans - Mimi and Hana (female), Ren (male) -
@@ -6820,9 +6903,13 @@ function tickDuel(dt, now) {
     if (now > (l1.spectatorAt || 0)) {
       l1.spectatorAt = now + SPECTATOR_GAP_MIN_MS + Math.random() * SPECTATOR_GAP_SPAN_MS;
       const sf = $("#speech-finn"), sc = $("#speech-cosmos");
-      if (!fizziteSide && !isVoiceSpeaking() && !replyTimer &&
-          !(sf && sf.classList.contains("show")) && !(sc && sc.classList.contains("show")) &&
-          Math.random() < SPECTATOR_CHIME_CHANCE) fizziteChime();
+      const stageQuiet = !fizziteSide && !isVoiceSpeaking() && !replyTimer &&
+          !(sf && sf.classList.contains("show")) && !(sc && sc.classList.contains("show"));
+      if (stageQuiet && Math.random() < SPECTATOR_CHIME_CHANCE) fizziteChime();
+      // a busy stage does not burn the whole gap: retry shortly
+      // (see SPECTATOR_RETRY_MS) - the chime still waits for a
+      // genuinely quiet moment, it just gets checked for again
+      else if (!stageQuiet) l1.spectatorAt = now + SPECTATOR_RETRY_MS;
     }
   }
   if (l1.roundDone) l1.pressure += (8 - l1.pressure) * Math.min(1, dt * 1.4);
@@ -6873,7 +6960,7 @@ function initLevel1(gameLevel, carry) {
     brewsSinceMystery: 0, mysteryCount: 0, lastMysteryName: "", taughtMultiTap: false,
     shelf: SHELF_ORDER.slice(),
     roundDone: false, inputLock: false, warned: {}, banterAt: Date.now() + 26000, lastBanterLine: "", lastQuipAt: 0,
-    spectatorAt: Date.now() + 24000 + Math.random() * 16000,
+    spectatorAt: Date.now() + 12000 + Math.random() * 13000,
   };
   setCoinDisplay(l1.coins);
   $("#gameHud").classList.add("hidden");
@@ -7544,7 +7631,11 @@ function updateShelfRings() {
    - TAPS AND KEYS BUY WHAT IS SHOWN: while a space shows an
      offer, its click and its flavor hotkey buy the boost instead
      of pouring (the flavor is fully poured anyway, so the tap
-     could only ever be a wrong pick). The tray below is untouched.
+     could only ever be a wrong pick). The offer tile wears the
+     covered flavor's letter as its hotkey tag, so the player
+     can see which key buys it; the boost's own number key in
+     the tray keeps working as before, and when the offer
+     clears the flavor key pours again. The tray below is untouched.
    - TEMPORARY: the offer is re-derived on every shelf/slots/boost
      refresh, and the space's original flavor face is snapshotted
      before the first paint and restored the moment the space no
@@ -7597,21 +7688,35 @@ function paintShelfOffer(btn, boost) {
     });
   }
   btn.dataset.offerBoost = boost.id;
+  // The covered flavor's hotkey buys the offer for as long as
+  // it shows (the document keydown route checks offerBoost),
+  // so the tile wears that flavor's letter as the same (X)
+  // hotkey tag the flavor itself wears - the player can see
+  // which key triggers the offer. offerKey records the key as
+  // painted so refreshShelfOffers repaints the tile if the
+  // player remaps the flavor's key while the offer is up.
+  const key = hotkeyMap["ing-" + btn.dataset.ing];
+  btn.dataset.offerKey = key || "";
   btn.classList.remove("used");
   btn.classList.add("boost-offer", boost.id);
-  btn.setAttribute("title", boost.name + ": " + boost.effect + ", costs " + boost.cost + " coins - tap to buy");
+  btn.setAttribute("title", boost.name + ": " + boost.effect + ", costs " + boost.cost + " coins - tap" +
+    (key ? " or press " + hotkeyLabel(key) : "") + " to buy");
   btn.setAttribute("aria-label",
     "Boost offer in an empty flavor space: " + boost.name + ", " + boost.effect +
     ", costs " + boost.cost + " Fizz Coins" +
-    (l1.coins < boost.cost ? ", Fizz Coins short, Progress Coins can cover it" : "") + ". Tap to buy.");
+    (l1.coins < boost.cost ? ", Fizz Coins short, Progress Coins can cover it" : "") +
+    (key ? ". Tap, or press the covered flavor's key " + hotkeyLabel(key) + ", to buy."
+         : ". Tap to buy."));
   btn.innerHTML =
     '<span class="ing-icon" aria-hidden="true">' + BOOST_GLYPH[boost.id] + "</span>" +
     '<span class="ing-name">' + boost.name +
+    (key ? ' <span class="hotkey-tag" aria-hidden="true">(' + hotkeyLabelHtml(key) + ")</span>" : "") +
     ' <span class="offer-cost"><span class="mini-coin fizz-coin" aria-hidden="true">F</span>' + boost.cost + "</span></span>";
 }
 function clearShelfOffer(btn) {
   const saved = shelfOfferSaved.get(btn);
   delete btn.dataset.offerBoost;
+  delete btn.dataset.offerKey;
   btn.classList.remove("boost-offer", "vent", "stun", "surge", "shield");
   if (saved) {
     btn.innerHTML = saved.html;
@@ -7631,7 +7736,11 @@ function refreshShelfOffers() {
     const boost = active && shelfSpaceUsedUp(btn.dataset.ing) ? shelfOfferFor(pos, lastShownId) : null;
     if (boost) {
       lastShownId = boost.id;
-      if (btn.dataset.offerBoost !== boost.id) paintShelfOffer(btn, boost);
+      // repaint when the boost changes OR when the covered
+      // flavor's hotkey no longer matches the letter the tile
+      // is wearing (the player remapped it mid-offer)
+      if (btn.dataset.offerBoost !== boost.id ||
+          btn.dataset.offerKey !== (hotkeyMap["ing-" + btn.dataset.ing] || "")) paintShelfOffer(btn, boost);
     } else if (btn.dataset.offerBoost) clearShelfOffer(btn);
   });
 }
