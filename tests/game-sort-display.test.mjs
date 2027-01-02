@@ -1242,7 +1242,7 @@ assert(fizz.includes('const FIZZITES = [') &&
          existsSync(asset('assets/fizzite-hana.webp')) &&
          statSync(asset('assets/fizzite-fans-fest.webp')).size < 400000,
     'fizzite art: the reference scene and the three portrait crops ship as game assets, the scene kept web-sized');
-  const ch = fizz.slice(fizz.indexOf('function fizziteChime()'), fizz.indexOf('/* ----- opening fan parade'));
+  const ch = fizz.slice(fizz.indexOf('function fizziteChime()'), fizz.indexOf('/* ----- in-game fan introduction'));
   assert(ch.includes('card.querySelector(".fz-art").innerHTML = fizzitePortrait(fz);') &&
          fizz.includes('.fizzite-card .fz-art img{') && fizz.includes('object-fit:cover'),
     'fizzite art: the jump-in card fills its art box with the fan\'s reference portrait crop');
@@ -1435,7 +1435,7 @@ assert(fizz.includes('.fizzite-card .fz-line{') &&
        fizz.includes('font-size:1.02rem; line-height:1.15; color:#171321') &&
        fizz.includes('.fizzite-card .fz-line:empty{display:none}') &&
        (fizz.match(/class="fz-line"><\/div>/g) || []).length === 2,
-  'fizzite prominence: one on-card line pill per face slot (the parade cards build theirs from the same class), big readable type, hidden while empty');
+  'fizzite prominence: one on-card line pill per face slot (the intro cards build theirs from the same class), big readable type, hidden while empty');
 {
   const ch = fizz.slice(fizz.indexOf('function fizziteBleep'), fizz.indexOf('/* ----- leaving / hiding'));
   assert(ch.includes('card.querySelector(".fz-line").textContent = captionsVisible() ? line : "";') &&
@@ -1495,52 +1495,89 @@ assert(fizz.includes('.fz-sequence{display:grid; gap:12px}') &&
        !fizz.includes('@keyframes fzCrowdBob') && !fizz.includes('.fz-crowd{'),
   'manga fizzites: sequence layout with the art toned to the manga black-and-white; names and bubbles live outside the panel boxes');
 
-// Opening fan parade (Jared: "have their cards parade across
-// at the very start of the game" - he still never saw the fans
-// mid-game): once at boot on the home screen, the full
-// reference illustration parades across as a wide fest postcard
-// with the three fans' full cards following in a row under a
-// banner, so the player learns who they are. Tap dismisses,
-// the pass auto-dismisses, reduced motion fades, and the
-// exit/hide teardown cleans it up.
-assert(fizz.includes('const FAN_PARADE_MS = 7600') &&
-       fizz.includes('const FAN_PARADE_FADE_MS = 4400') &&
-       fizz.includes('let fanParadeEl = null, fanParadeTimer = null, fanParadeStartTimer = null, fanParadeShown = false') &&
-       fizz.includes('function startFanParade()') && fizz.includes('function stopFanParade()') &&
-       fizz.includes('function queueFanParade()'),
-  'fan parade: named timing constants, one-shot state and start/stop/queue functions present');
+// In-game fan introduction (Jared first had the fans parade
+// across at the very start of the game, over the HOME screen,
+// then sent it back: "remove this opening sequence. I want
+// it inside the game"): the fans now introduce themselves
+// inside the level - the first time the player enters one
+// this visit, the three fan cards parade across a band over
+// the duel stage under the banner, then clear out. Tap
+// dismisses, the pass auto-dismisses, reduced motion fades,
+// and the exit/hide teardown cleans it up. The home screen
+// carries no trace of the old sequence.
+assert(!fizz.includes('fanParade') && !fizz.includes('FAN_PARADE') &&
+       !fizz.includes('.fan-parade') && !fizz.includes('parade-card') &&
+       !fizz.includes('parade-scene') && !fizz.includes('parade-banner') &&
+       !fizz.includes('queueFanParade'),
+  'fan intro: the home-screen parade is fully removed - no element, styles, timers or boot hook remain');
 {
   const boot = fizz.slice(fizz.indexOf('/* ---------------- init ---------------- */'));
-  assert(boot.includes('showView("home");') && boot.includes('queueFanParade();'),
-    'fan parade: queued once at boot, right after the first home view shows');
-  const sp = fizz.slice(fizz.indexOf('function startFanParade()'), fizz.indexOf('function queueFanParade()'));
-  assert(sp.includes('if (fanParadeShown || fanParadeEl) return;') &&
-         sp.includes('el.className = "fan-parade" + (REDUCED_MOTION ? " reduced" : "")') &&
-         sp.includes('class="fizzite-card parade-card"') && sp.includes('fizzitePortrait(fz)') &&
-         sp.includes('class="parade-scene"') && sp.includes('FIZZITE_SCENE') &&
-         sp.includes('Meet your Fizzite fans!') &&
-         sp.includes('el.addEventListener("pointerdown", stopFanParade)') &&
-         sp.includes('fanParadeTimer = setTimeout(stopFanParade, REDUCED_MOTION ? FAN_PARADE_FADE_MS : FAN_PARADE_MS)') &&
-         !sp.includes('playVoiceLine'),
-    'fan parade: builds the three real fan cards with a banner, tap dismisses it, auto-dismiss timer matches the pass, never voiced');
-  const st = fizz.slice(fizz.indexOf('function stopFanParade()'), fizz.indexOf('function startFanParade()'));
-  assert(st.includes('clearTimeout(fanParadeStartTimer)') && st.includes('clearTimeout(fanParadeTimer)') &&
-         st.includes('fanParadeEl.remove()'),
-    'fan parade: stop clears both timers and removes the element - no orphans');
+  assert(boot.includes('showView("home");') && !boot.includes('queueFanIntro') && !boot.includes('FanIntro'),
+    'fan intro: boot shows the home view and queues nothing - the intro waits for the first level entry');
+  const lv = fizz.slice(fizz.indexOf('function launchLevel('), fizz.indexOf('/* Home button, two steps.'));
+  assert(lv.includes('initLevel1(selectedLevel, carry);') && lv.includes('queueFanIntro();'),
+    'fan intro: launchLevel queues the in-game intro right after the level is built');
+}
+assert(fizz.includes('const FAN_INTRO_MS = 7600') &&
+       fizz.includes('const FAN_INTRO_FADE_MS = 4400') &&
+       fizz.includes('let fanIntroEl = null, fanIntroTimer = null, fanIntroStartTimer = null, fanIntroShown = false') &&
+       fizz.includes('function startFanIntro()') && fizz.includes('function stopFanIntro()') &&
+       fizz.includes('function queueFanIntro()'),
+  'fan intro: named timing constants, one-shot state and start/stop/queue functions present');
+{
+  const si = fizz.slice(fizz.indexOf('function startFanIntro()'), fizz.indexOf('function queueFanIntro()'));
+  assert(si.includes('if (fanIntroShown || fanIntroEl) return;') &&
+         si.includes('const stage = $("#duelStage");') && si.includes('stage.appendChild(el);') &&
+         si.includes('el.className = "fan-intro" + (REDUCED_MOTION ? " reduced" : "")') &&
+         si.includes('class="fizzite-card intro-card"') && si.includes('fizzitePortrait(fz)') &&
+         si.includes('Meet your Fizzite fans!') &&
+         si.includes('el.addEventListener("pointerdown", stopFanIntro)') &&
+         si.includes('fanIntroTimer = setTimeout(stopFanIntro, REDUCED_MOTION ? FAN_INTRO_FADE_MS : FAN_INTRO_MS)') &&
+         !si.includes('FIZZITE_SCENE') && !si.includes('playVoiceLine'),
+    'fan intro: builds the three real fan cards inside the duel stage under the banner (no fest postcard), tap dismisses it, auto-dismiss timer matches the pass, never voiced');
+  const st = fizz.slice(fizz.indexOf('function stopFanIntro()'), fizz.indexOf('function startFanIntro()'));
+  assert(st.includes('clearTimeout(fanIntroStartTimer)') && st.includes('clearTimeout(fanIntroTimer)') &&
+         st.includes('fanIntroEl.remove()'),
+    'fan intro: stop clears both timers and removes the element - no orphans');
   const ex = fizz.slice(fizz.indexOf('function exitGame()'), fizz.indexOf('function pauseGame()'));
   const pa = fizz.slice(fizz.indexOf('function pauseGame()'), fizz.indexOf('function resumeGame()'));
-  assert(ex.includes('stopFanParade();') && pa.includes('stopFanParade();'),
-    'fan parade: exit and hide/pause teardown both stop the parade');
+  assert(ex.includes('stopFanIntro();') && pa.includes('stopFanIntro();') &&
+         !ex.includes('stopFanParade') && !pa.includes('stopFanParade'),
+    'fan intro: exit and hide/pause teardown both stop the intro');
 }
-assert(fizz.includes('.fan-parade{') && fizz.includes('top:17%; z-index:90') &&
-       fizz.includes('@keyframes fanParadePass') &&
-       fizz.includes('0%{transform:translateX(100vw)}') &&
-       fizz.includes('.fan-parade.reduced .fan-parade-track{') &&
-       fizz.includes('@keyframes fanParadeFade') &&
-       fizz.includes('.fizzite-card.parade-card{') &&
-       fizz.includes('.parade-scene{') && fizz.includes('aspect-ratio:16/9') &&
-       fizz.includes('animation:fanParadePass 7.6s linear forwards'),
-  'fan parade: fixed band slides the scene postcard and card row across once; reduced motion swaps the slide for a centered fade');
+assert(fizz.includes('.fan-intro{') && fizz.includes('position:absolute; left:0; right:0; top:12%; z-index:12') &&
+       fizz.includes('@keyframes fanIntroPass') &&
+       fizz.includes('0%{transform:translateX(100%)}') &&
+       fizz.includes('.fan-intro.reduced .fan-intro-track{') &&
+       fizz.includes('@keyframes fanIntroFade') &&
+       fizz.includes('.fizzite-card.intro-card{') &&
+       fizz.includes('animation:fanIntroPass 7.6s linear forwards') &&
+       !fizz.includes('.fan-parade{'),
+  'fan intro: a band over the stage slides the card row across once; reduced motion swaps the slide for a centered fade');
+
+// Fan cards: arena backdrop, faces never covered by text
+// (Jared: "make the background of the fans look more like
+// the soda academy arena. Make the fans faces not covered
+// by text"). The card backdrop is the game's key-visual
+// fountain hall - the Soda Academy arena - with the fan's
+// portrait framed as an inset on top; the card is a flex
+// column (portrait zone, then the line pill, then the name
+// plate, each in its own strip below the portrait), so the
+// cheer/boo line and the name can never overlap a face.
+// The manga panels keep their grayscale treatment - this
+// is only about the color fan cards.
+assert(fizz.includes('.fizzite-card{') &&
+       fizz.includes('url("assets/key-visual.webp") center 24%/cover no-repeat') &&
+       existsSync(new URL('../free-play/fizz-academy/assets/key-visual.webp', import.meta.url)) &&
+       !fizz.includes('url("assets/fizzite-fans-fest.webp")'),
+  'fan cards: the arena key visual (Bubble Planet fountain hall) backs every fan card; the outdoor fest photo is not a card backdrop');
+assert(fizz.includes('.fizzite-card .fz-art{position:relative; flex:1 1 auto; min-height:0') &&
+       fizz.includes('.fizzite-card .fz-art img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 16%') &&
+       fizz.includes('.fizzite-card .fz-line{') && fizz.includes('margin:6px 1px 0') &&
+       fizz.includes('.fizzite-card .fz-name{') && fizz.includes('border-top:2px solid var(--fz-body,#ffb03a)') &&
+       fizz.includes('.face-cut .fizzite-card .fz-line{font-size:.82rem') &&
+       fizz.includes('.face-cut.fizzite-in{width:clamp(118px,27%,184px)}'),
+  'fan cards: the portrait inset fills its own flex zone with faces framed high; the line and the name plate flow below it, never over the face (in the small face-cut the text shrinks a step and the cut grows so the portrait keeps its zone)');
 
 // Captions option (Jared): a three-state option in the bottom
 // options row - Both / Voice / Text - gated centrally in
