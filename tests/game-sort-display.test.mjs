@@ -1444,10 +1444,17 @@ assert(fizz.includes('.fizzite-card .fz-line{') &&
 }
 
 // Fizzites in the manga (Jared): crowd panels ADDED to the
-// intro and outro - existing story lines untouched - rendered
-// as a wide panel with the FULL reference illustration of the
-// three fans at the soda fest, grayscale + screentone like
-// every other manga panel, names captioned underneath.
+// intro and outro - existing story lines untouched. Reworked
+// after his phone screenshot of the first version (fans tiny
+// in one squeezed wide panel, all the text crushed into one
+// giant vertical bubble): a crowd line now renders a SEQUENCE
+// - the full fest illustration alone in a wide panel (no text
+// over the art), a close-up panel per fan from their portrait
+// crop, the fan's name in a caption strip BELOW their panel,
+// short shout bubbles in the gutters between panels (outside
+// every panel box), prop detail panels for variety, and the
+// crowd narration as a normal horizontal caption box. Art
+// keeps the manga grayscale + screentone treatment.
 assert((fizz.match(/who: "fizzites"/g) || []).length === 2 &&
        fizz.includes('"GO FIZZMAN! BOO, COSMOS!') && fizz.includes('"FIZZMAN! FIZZMAN!') &&
        fizz.includes('Mimi, Ren and Hana'),
@@ -1455,17 +1462,38 @@ assert((fizz.match(/who: "fizzites"/g) || []).length === 2 &&
 assert(fizz.includes('Festival morning. The Bubble Planet fountain isn\'t flat') &&
        fizz.includes('The fountain settles into a happy fizz, the crowd cheers for both rivals'),
   'manga fizzites: the original opening and closing story lines are still there verbatim');
+assert(fizz.includes('fanLines: ["Go Fizzman!", "Boo, Cosmos!", null]') &&
+       fizz.includes('caption: "The Fizzite fans are bouncing in the stands — Mimi, Ren and Hana — half cheering for Finnegan, and half just hoping something explodes."') &&
+       fizz.includes('fanLines: ["Fizzman! Fizzman!", "Booo — wait, Cosmos helped save the core too?", "Yay Cosmos!"]') &&
+       fizz.includes('caption: "In the end the Fizzites cheer for everybody. Even the bendy straw."'),
+  'manga fizzites: the crowd text is split into short per-fan shout bubbles plus a horizontal narration caption, wording kept from the original lines');
 assert(fizz.includes('if (line.who === "fizzites")') &&
-       fizz.includes('class="fz-crowd"') &&
+       fizz.includes('seq.className = "fz-sequence"') &&
+       fizz.includes('class="panel wide fz-scene-panel"') &&
        fizz.includes('aria-label="The three Fizzite fans') &&
-       fizz.includes('class="fz-scene"') && fizz.includes('src="${FIZZITE_SCENE}"') &&
-       fizz.includes('class="fz-names"') && fizz.includes('FIZZITES.map(fz =>'),
-  'manga fizzites: the story renderer builds the crowd panel from the full reference scene, fans\' names captioned under it');
-assert(fizz.includes('.panel.fizzite-panel{grid-template-columns:1fr; min-height:0}') &&
-       fizz.includes('.fz-scene{') &&
+       fizz.includes('src="${FIZZITE_SCENE}"') &&
+       fizz.includes('class="panel fz-fan-panel"') && fizz.includes('src="${fz.art}"') &&
+       fizz.includes('class="fz-name-strip"') && fizz.includes('${fz.name}') &&
+       fizz.includes('class="fz-gutter"') && fizz.includes('line.fanLines[i]') &&
+       fizz.includes('class="caption-box fz-caption"') && fizz.includes('${line.caption}') &&
+       !fizz.includes('class="fz-crowd"') && !fizz.includes('class="fz-names"') && !fizz.includes('fizzite-panel'),
+  'manga fizzites: a crowd line renders a panel sequence - the fest scene alone with no text over it, a close-up panel per fan, name strips below the panels, shout bubbles in the gutters, narration as a caption box; the old squeezed single panel is gone');
+assert(fizz.includes('src: "assets/fizzite-sign.webp"') &&
+       fizz.includes('src: "assets/fizzite-horn.webp"') &&
+       fizz.includes('src: "assets/fizzite-flag.webp"') &&
+       fizz.includes('class="panel wide fz-detail-panel"') && fizz.includes('(line.details || [])') &&
+       existsSync(new URL('../free-play/fizz-academy/assets/fizzite-sign.webp', import.meta.url)) &&
+       existsSync(new URL('../free-play/fizz-academy/assets/fizzite-horn.webp', import.meta.url)) &&
+       existsSync(new URL('../free-play/fizz-academy/assets/fizzite-flag.webp', import.meta.url)),
+  'manga fizzites: prop detail crops (Mimi\'s sign, Ren\'s horn, Hana\'s flag) ship as assets and render as variety panels in the sequence');
+assert(fizz.includes('.fz-sequence{display:grid; gap:12px}') &&
+       fizz.includes('.panel.fz-scene-panel{grid-template-columns:1fr; min-height:0}') &&
+       fizz.includes('.panel.fz-fan-panel{grid-template-columns:1fr; min-height:0}') &&
+       fizz.includes('.fz-name-strip{') && fizz.includes('.fz-gutter{') &&
+       fizz.includes('.fz-gutter .bubble::before,.fz-gutter .bubble::after{display:none}') &&
        fizz.includes('filter:grayscale(1) contrast(1.12)') &&
-       fizz.includes('@keyframes fzCrowdBob'),
-  'manga fizzites: wide panel, the scene toned to the manga black-and-white with a gentle crowd bob');
+       !fizz.includes('@keyframes fzCrowdBob') && !fizz.includes('.fz-crowd{'),
+  'manga fizzites: sequence layout with the art toned to the manga black-and-white; names and bubbles live outside the panel boxes');
 
 // Opening fan parade (Jared: "have their cards parade across
 // at the very start of the game" - he still never saw the fans
