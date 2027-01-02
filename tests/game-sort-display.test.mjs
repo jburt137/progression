@@ -544,25 +544,42 @@ assert(fizz.includes('.recipes-below .recipe-name{display:block;') &&
          fizz.includes('-webkit-text-stroke:.25px rgba(198,206,214,.6); paint-order:stroke fill}\n  .stage-now.mystery'),
     'readability letters: shelf name and stage-now name carry the hairline light-gray stroke');
 }
-// Desktop letters (Jared): on desktop viewports the flavor
-// letters run LARGER and the light-gray outline becomes
-// clearly visible - the glyph halo grows to 1px offsets at
-// .85 alpha and the letter stroke to .8px in the same light
-// gray - while phones keep the current sizes and hairlines.
-// All of it lives in the one final min-width:561px block.
+// Desktop letters and icon outlines (Jared): on desktop
+// viewports the flavor letters run LARGER with a clearly
+// visible light-gray outline (the shelf name keeps its .8px
+// light-gray stroke), and the flavor ICONS - shelf glyphs,
+// recipe slot glyphs, and the slot letter when it stands in
+// as the slot's glyph - get a DUAL outline: a THICK dark
+// gray ring (#343b49, 1.6px drop-shadow offsets) hugging
+// the glyph, with a THIN light gray ring (3px offsets)
+// outside it. drop-shadow follows the glyph's own alpha
+// silhouette, so the stack works on emoji glyphs exactly
+// as on letter glyphs; the dark shadows are listed first
+// (painted on top), the light ones after (painted under,
+// reaching further out), which is what makes the order
+// read glyph -> dark ring -> light ring. The slot letter's
+// old single light stroke is zeroed in this block so no
+// light line sits between the glyph and its dark ring.
+// Phones keep the current sizes and hairlines. All of it
+// lives in the one final min-width:561px block.
 {
   const desk = fizz.slice(fizz.indexOf('@media(min-width:561px)'));
-  assert(desk.includes('drop-shadow(1px 0 0 rgba(198,206,214,.85))') &&
-         (desk.match(/drop-shadow\(/g) || []).length === 8 &&
+  const glyphRule = desk.slice(desk.indexOf('.slot-icon, .flav-glyph{filter:'), desk.indexOf('.ingredient .ing-icon{'));
+  assert(glyphRule.includes('drop-shadow(1.6px 0 0 #343b49)') &&
+         glyphRule.includes('drop-shadow(3px 0 0 rgba(198,206,214,.95))') &&
+         glyphRule.indexOf('#343b49') < glyphRule.indexOf('drop-shadow(3px 0 0 rgba(198,206,214,.95))') &&
+         (glyphRule.match(/drop-shadow\(/g) || []).length === 16 &&
+         !desk.includes('drop-shadow(1px 0 0 rgba(198,206,214,.85))') &&
          desk.includes('.ingredient .ing-icon{font-size:1.7rem; width:34px; height:34px}') &&
          desk.includes('.ingredient .ing-name{font-size:.95rem;') &&
          desk.includes('-webkit-text-stroke:.8px rgba(198,206,214,.85); paint-order:stroke fill}\n    .ingredient .ing-name.long-name{font-size:.84rem}'),
-    'desktop letters: shelf glyph bigger (1.7rem) with the 1px light-gray halo, shelf name bigger (.95rem) with the .8px light-gray stroke, dark flavors included');
+    'desktop icons: shelf glyph bigger (1.7rem) with the dual outline - thick dark gray ring (1.6px, #343b49) listed before the thin light gray ring (3px) - and the shelf name bigger (.95rem) with its .8px light-gray stroke; the old single light halo is gone from the desktop block');
   assert(desk.includes('.seq-slot{max-width:38px}') &&
          desk.includes('.slot-icon{width:66%; font-size:1.9rem; font-size:50cqw}') &&
-         desk.includes('.slot-sub{font-size:.84rem;\n      -webkit-text-stroke:.8px rgba(198,206,214,.85); paint-order:stroke fill}') &&
-         desk.includes('.seq-slots.letter-only .slot-sub{font-size:1.08rem}'),
-    'desktop letters: recipe slot glyph scales up (50cqw on a 38px disc) and slot letters run larger (.84rem, 1.08rem letter-only) with the same .8px light-gray stroke');
+         desk.includes('.slot-sub{font-size:.84rem; -webkit-text-stroke-width:0; filter:') &&
+         desk.includes('.seq-slots.letter-only .slot-sub{font-size:1.08rem}') &&
+         (desk.match(/drop-shadow\(/g) || []).length === 32,
+    'desktop icons: recipe slot glyph scales up (50cqw on a 38px disc) with the dual outline, slot letters run larger (.84rem, 1.08rem letter-only) wearing the same dual stack instead of the old stroke (32 drop-shadows in the block: 16 on the glyphs, 16 on the slot letter)');
 }
 // Integrated layout (Jared): the recipe card docks onto the
 // stage - the stage's bottom margin is zeroed inside
@@ -1303,6 +1320,25 @@ assert(fizz.includes('else if (!stageQuiet) l1.spectatorAt = now + SPECTATOR_RET
        !fizz.slice(fizz.indexOf('function fizziteChime()'), fizz.indexOf('/* ----- leaving / hiding')).includes('ambientTalkAllows'),
   'spectators: a busy stage retries in 5s instead of burning a whole gap (fans actually show up), and the chime channel never consults the ambient talk gate, so the gate cannot starve the fans');
 {
+  // The clock the gates are read against (the fan-flip
+  // no-show bug): stageLoop is the requestAnimationFrame
+  // callback, so the `now` it forwards to tickDuel is a
+  // DOMHighResTimeStamp (ms since the page's time origin),
+  // while l1.spectatorAt / l1.banterAt are stamped with
+  // Date.now() (epoch ms) in initLevel1, emote, resumeGame
+  // and shiftGameTimers. tickDuel must re-stamp `now` from
+  // the wall clock before any gate comparison, or the
+  // spectator gate compares thousands against trillions
+  // and can never open - the execution test below drives
+  // exactly that pairing.
+  const tick = fizz.slice(fizz.indexOf('function tickDuel(dt, now) {'), fizz.indexOf('/* ----- level flow -----'));
+  assert(tick.includes('now = Date.now();') &&
+         tick.indexOf('now = Date.now();') < tick.indexOf('now > (l1.spectatorAt') &&
+         fizz.includes('requestAnimationFrame(stageLoop)') &&
+         fizz.includes('try { tickDuel(dt, now); }'),
+    'spectators: tickDuel re-stamps its rAF timestamp with Date.now() before the Date-stamped gates (spectatorAt/banterAt) are read, so the gates can actually open');
+}
+{
   const ex = fizz.slice(fizz.indexOf('function exitGame()'), fizz.indexOf('function pauseGame()'));
   const pa = fizz.slice(fizz.indexOf('function pauseGame()'), fizz.indexOf('function resumeGame()'));
   assert(ex.includes('clearFizziteSwap();') && pa.includes('clearFizziteSwap();') &&
@@ -1471,9 +1507,10 @@ assert(fizz.includes('id="songNextBtnTop"') &&
 // on its back, holds with a gold ring, and flips back. The
 // cheer/boo line is printed ON the fan card in its bottom
 // strip, below the portrait, never over the face - and the
-// speech bubbles hang in the centre gap below the cards, so
-// they never cover a face either. The duel meters live
-// outside the face-cut and stay untouched.
+// speech bubbles originate from the speaker (beside their
+// own card, tail pointing back at it), so they never cover
+// a face either. The duel meters live outside the face-cut
+// and stay untouched.
 assert(!fizz.includes('fzJumpIn') && !fizz.includes('fzHop') &&
        fizz.includes('.face-cut.fizzite-in{cursor:default; z-index:8;') &&
        fizz.includes('box-shadow:0 16px 32px rgba(0,0,0,.62), 0 0 0 3px rgba(255,233,61,.9)') &&
@@ -1482,25 +1519,28 @@ assert(!fizz.includes('fzJumpIn') && !fizz.includes('fzHop') &&
        fizz.includes('.flip-front,.fizzite-card{transition:opacity .25s ease}'),
   'fizzite flip: the swap is a rotateY card flip with a gold ring on the slot; reduced motion crossfades instead; the old jump-in animation is gone');
 assert(fizz.includes('.speech{') &&
-       fizz.includes('position:absolute; bottom:58px; left:50%;') &&
-       fizz.includes('max-width:48%') &&
-       fizz.includes('.speech.finn::after{left:30%;') &&
-       fizz.includes('.speech.cosmos::after{right:30%;') &&
-       fizz.includes('.speech{bottom:60px; max-width:52%}'),
-  'speech bubbles: anchored in the centre gap below the duel cards (bottom edge, capped to the middle of the stage) so a bubble never overlaps either portrait, on desktop and phone widths');
+       fizz.includes('position:absolute; top:58%; z-index:8; max-width:42%') &&
+       fizz.includes('.speech.finn{left:calc(16px + clamp(74px,20%,92px))') &&
+       fizz.includes('.speech.cosmos{right:calc(16px + clamp(74px,20%,92px))') &&
+       fizz.includes('.speech.finn::after{left:-10px; border-left:3px solid #171321; border-bottom:3px solid #171321}') &&
+       fizz.includes('.speech.cosmos::after{right:-10px; border-top:3px solid #171321; border-right:3px solid #171321}') &&
+       fizz.includes('.speech{max-width:44%}') &&
+       !fizz.includes('bottom:58px; left:50%') && !fizz.includes('.speech{bottom:104px}'),
+  'speech bubbles: originate from the speaker - each bubble hangs beside its own speaker\'s card (phone card metrics in the base rules), vertically centred on the card (top:58%), width-capped before the far card, with the tail on the card side (Finn: left tail, left+bottom borders; Cosmos: right tail, top+right borders) pointing back at the speaker; the old centre anchor and the desktop bottom raise are gone');
 {
-  // Desktop bubble placement (Jared's desktop screenshot: the
-  // bubble sat on the Core gauge): the gauge (.pressure-stage,
-  // bottom:10px, ~36px tall, top edge ~46px up) is cleared by a
-  // desktop-only raise of the shared anchor - tail tip ~90px up,
-  // ~44px of air - while the phone anchor stays exactly as it
-  // was. The override lives in the final desktop media block,
-  // after every other .speech rule, so it wins on desktop only.
+  // Desktop bubble placement: the final min-width:561px block
+  // re-anchors the same speaker-side offsets to the desktop
+  // card (width clamp(102px,17%,152px)) and caps the width
+  // at 40%, so on desktop the bubble still starts beyond the
+  // speaker's card, stops before the far card, and - centred
+  // at 58% of the stage height - stays far above the Core
+  // gauge (.pressure-stage, top edge ~46px off the floor).
   const desk = fizz.slice(fizz.indexOf('@media(min-width:561px)'));
-  assert(desk.includes('.speech{bottom:104px}') &&
-         fizz.indexOf('.speech{bottom:104px}') > fizz.indexOf('.pressure-stage{') &&
-         fizz.indexOf('.speech{bottom:104px}') > fizz.indexOf('.speech{bottom:60px; max-width:52%}'),
-    'speech bubbles: desktop anchor raised to bottom:104px in the final min-width:561px block, clear of the Core gauge top edge (~46px) and its tail (~14px below the bubble), phone anchor untouched');
+  assert(desk.includes('.speech{max-width:40%}') &&
+         desk.includes('.speech.finn{left:calc(18px + clamp(102px,17%,152px))}') &&
+         desk.includes('.speech.cosmos{right:calc(18px + clamp(102px,17%,152px))}') &&
+         fizz.indexOf('.speech.finn{left:calc(18px') > fizz.indexOf('.speech{max-width:44%}'),
+    'speech bubbles: desktop offsets re-anchored to the desktop card in the final min-width:561px block, after the phone rules, so the speaker-side placement wins on desktop only');
 }
 assert(fizz.includes('.fizzite-card .fz-line{') &&
        fizz.includes('font-size:1.02rem; line-height:1.15; color:#171321') &&
@@ -1703,6 +1743,224 @@ assert(fizz.includes('glug:') && fizz.includes('fizzPop:') && fizz.includes('spa
   const ab = fizz.slice(fizz.indexOf('function applyBoost'), fizz.indexOf('function later(fn, ms)'));
   assert(ab.includes('sfx.coin();') && ab.includes('sfx.whoosh();'),
     'sfx variety: every boost purchase dings the coin in applyBoost, and Glove Surge whooshes');
+}
+
+// Fizzite flip, EXECUTED (the no-show regression): the whole
+// chime -> flip path runs for real - the shipped face-cut
+// markup parsed into a minimal DOM, the shipped fizziteChime /
+// clearFizziteSwap and the shipped tickDuel spectator gate
+// extracted and driven the way stageLoop drives them: `now`
+// arrives as a requestAnimationFrame timestamp (small, ms
+// since the page's time origin) while l1.spectatorAt is
+// stamped with Date.now() (epoch ms), exactly as initLevel1
+// stamps it. On the pre-fix code the gate compared those two
+// clocks directly and could never open: this test's "gate
+// opens" scenarios failed with no flip and no bleep, which is
+// what Jared saw (and heard) on desktop. The pins below lock
+// the fixed behavior: gate shut before the moment, gate opens
+// on a quiet stage, the target card flips with the fan's
+// portrait on its back face, the hold flips it back, a busy
+// stage retries in 5s instead of burning the gap, and boos
+// route to Cosmos's slot.
+{
+  class FzEl {
+    constructor(tag) {
+      this.tagName = tag.toUpperCase();
+      this.children = []; this.parent = null;
+      this.attrs = {}; this.dataset = {}; this._text = '';
+      this.style = { setProperty: () => {} };
+      const self = this;
+      this.classList = {
+        _set: new Set(),
+        add(...cs) { cs.forEach(c => this._set.add(c)); },
+        remove(...cs) { cs.forEach(c => this._set.delete(c)); },
+        contains(c) { return this._set.has(c); },
+        toggle(c, force) { const w = force === undefined ? !this._set.has(c) : !!force; w ? this._set.add(c) : this._set.delete(c); return w; },
+      };
+      Object.defineProperty(this, 'className', {
+        get() { return [...self.classList._set].join(' '); },
+        set(v) { self.classList._set = new Set(String(v).split(/\s+/).filter(Boolean)); },
+      });
+      Object.defineProperty(this, 'textContent', {
+        get() { return self._text + self.children.map(c => c.textContent).join(''); },
+        set(v) { self._text = String(v); self.children = []; },
+      });
+      Object.defineProperty(this, 'innerHTML', {
+        get() { return self._html || ''; },
+        set(v) { self._html = String(v); self.children = fzParse(String(v), self); self._text = ''; },
+      });
+    }
+    querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+    querySelectorAll(sel) {
+      const out = [];
+      const walk = el => { for (const c of el.children) { if (fzMatches(c, sel)) out.push(c); walk(c); } };
+      walk(this); return out;
+    }
+  }
+  function fzMatches(el, sel) {
+    sel = sel.trim();
+    if (sel.startsWith('#')) return el.attrs.id === sel.slice(1);
+    if (sel.startsWith('.')) return sel.slice(1).split('.').every(c => el.classList.contains(c));
+    return el.tagName === sel.toUpperCase();
+  }
+  function fzParse(html, parent) {
+    const stack = [parent];
+    const tokenRe = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-zA-Z-]+(?:\s*=\s*"[^"]*")?)*)\s*(\/?)>|([^<]+)/g;
+    let m; const VOID = new Set(['IMG', 'BR', 'INPUT', 'HR']);
+    while ((m = tokenRe.exec(html))) {
+      if (m[5] !== undefined) { const t = new FzEl('#text'); t._text = m[5]; t.parent = stack[stack.length - 1]; stack[stack.length - 1].children.push(t); continue; }
+      const [, closing, tag, attrStr, selfClose] = m;
+      if (closing) { if (stack.length > 1) stack.pop(); continue; }
+      const el = new FzEl(tag);
+      const attrRe = /([a-zA-Z-]+)(?:\s*=\s*"([^"]*)")?/g; let a;
+      while ((a = attrRe.exec(attrStr || ''))) el.attrs[a[1]] = a[2] ?? '';
+      if (el.attrs.class) el.className = el.attrs.class;
+      el.parent = stack[stack.length - 1];
+      stack[stack.length - 1].children.push(el);
+      if (!selfClose && !VOID.has(el.tagName)) stack.push(el);
+    }
+    return parent.children;
+  }
+  const fzFragment = idAttr => {
+    const start = fizz.indexOf(`id="${idAttr}"`);
+    const divStart = fizz.lastIndexOf('<div class="face-cut', start);
+    let depth = 0, end = -1;
+    const re = /<div\b|<\/div>/g; re.lastIndex = divStart; let mm;
+    while ((mm = re.exec(fizz))) {
+      if (mm[0] === '<div') depth++;
+      else { depth--; if (depth === 0) { end = re.lastIndex; break; } }
+    }
+    return fizz.slice(divStart, end);
+  };
+  const fzRoot = new FzEl('#document');
+  const fzView = new FzEl('div'); fzView.attrs.id = 'view-game'; fzView.parent = fzRoot; fzRoot.children.push(fzView);
+  const fzStage = new FzEl('div'); fzStage.attrs.id = 'duelStage'; fzStage.parent = fzRoot; fzRoot.children.push(fzStage);
+  const fragFinn = fzFragment('face-finn')
+    .replace('${ART.fiz}', 'assets/finn-face.png')
+    .replace(/\$\{hotkeyMap\.hint \? "\(" \+ hotkeyLabelHtml\(hotkeyMap\.hint\) \+ "\)" : ""\}/, '(H)');
+  const fragCosmos = fzFragment('face-cosmos')
+    .replace('${ART.cosmos}', 'assets/cosmos-face.png')
+    .replace(/\$\{hotkeyMap\.taunt \? "\(" \+ hotkeyLabelHtml\(hotkeyMap\.taunt\) \+ "\)" : ""\}/, '(Space)');
+  assert(!fragFinn.includes('${') && !fragCosmos.includes('${'), 'flip execution: face-cut fragments fully substituted');
+  for (const frag of [fragFinn, fragCosmos]) {
+    const holder = new FzEl('div'); holder.innerHTML = frag;
+    const face = holder.children.find(c => c.tagName === 'DIV');
+    face.parent = fzStage; fzStage.children.push(face);
+  }
+  for (const who of ['finn', 'cosmos']) {
+    const sp = new FzEl('div'); sp.attrs.id = 'speech-' + who; sp.className = 'speech ' + who;
+    sp.parent = fzStage; fzStage.children.push(sp);
+  }
+  const fzDummy = new FzEl('div');
+  const fzDocument = {
+    hidden: false,
+    querySelector: sel => fzRoot.querySelector(sel) || fzDummy,
+    querySelectorAll: sel => fzRoot.querySelectorAll(sel),
+  };
+  const chimeSrc = fizz.slice(fizz.indexOf('const SPECTATOR_GAP_MIN_MS'), fizz.indexOf('/* ----- leaving / hiding'));
+  const tickSrc = fizz.slice(fizz.indexOf('function tickDuel(dt, now) {'), fizz.indexOf('/* ----- level flow -----'));
+  const banterConsts = fizz.match(/const BANTER_GAP_MIN_MS = \d+;\nconst BANTER_GAP_SPAN_MS = \d+;/)[0];
+  let fzWall = 1798000000000; // epoch ms - the domain Date.now() stamps in
+  let fzRandQueue = [];
+  const fzTimers = [], fzBeeps = [];
+  const fzL1 = {};
+  const fzSandbox = {
+    document: fzDocument,
+    $: (s, r) => (r || fzDocument).querySelector(s),
+    Date: { now: () => fzWall },
+    Math: Object.assign(Object.create(Math), { random: () => (fzRandQueue.length ? fzRandQueue.shift() : 0) }),
+    setTimeout: (fn, ms) => { fzTimers.push({ fn, ms }); return fzTimers.length; },
+    clearTimeout: id => { if (fzTimers[id - 1]) fzTimers[id - 1] = null; },
+    beep: (...a) => fzBeeps.push(a),
+    captionsVisible: () => true,
+    showBubble: (who, text) => { const el = fzDocument.querySelector('#speech-' + who); if (el) { el.textContent = text; el.classList.add('show'); } },
+    hideBubble: who => { const el = fzDocument.querySelector('#speech-' + who); if (el) el.classList.remove('show'); },
+    levelCfg: () => ({ rise: 0, cosmosInterval: 99999, target: 2, comboWindow: 3000, hideAfter: false, intensityCap: 0.5 }),
+    meltdown: () => { throw new Error('meltdown must not fire at pressure 10'); },
+    PRESSURE_LINES: [],
+    emote: () => true, exchange: () => true, pickLine: () => '',
+    sfx: { heart() {}, klaxon() {} },
+    cosmosBrew: () => {}, updateCombo: () => {}, updateBoosts: () => {}, updateRace: () => {},
+    isVoiceSpeaking: () => false,
+    replyTimer: null, currentLevel: 1, hotkeysOpen: false, payConfirmOpen: false,
+    MUSIC: {}, stopStage: () => {}, stopMusic: () => {},
+    l1: fzL1,
+  };
+  const fzApi = new Function(...Object.keys(fzSandbox),
+    chimeSrc + '\n' + banterConsts + '\n' + tickSrc +
+    '; return { tickDuel, FIZZITES, getSide: () => fizziteSide };')(...Object.values(fzSandbox));
+  const fzLevel = () => Object.assign(fzL1, {
+    exited: false, roundDone: false, inputLock: false, pressure: 10,
+    brews: 0, cosmosBrews: 0, cosmosProgress: 0, stun: 0, wasStunned: false,
+    combo: 0, comboTimer: 0, recipe: null, recipeHidden: false, hideTimer: 0,
+    warned: {}, boostUiAt: 0,
+    banterAt: fzWall + 1e9, // banter gate shut: not what this test drives
+    spectatorAt: fzWall + 12000 + 6000, // stamped exactly as initLevel1 stamps it
+  });
+  const faceFinn = fzDocument.querySelector('#face-finn');
+  const faceCosmos = fzDocument.querySelector('#face-cosmos');
+  const fireTimers = () => { fzTimers.splice(0).forEach(t => { if (t) t.fn(); }); };
+
+  // Gate shut: wall clock has not reached the first chime yet.
+  fzLevel();
+  fzRandQueue = [0, 0, 0, 0, 0, 0];
+  fzApi.tickDuel(0.016, 60000); // rAF-domain now, as stageLoop passes it
+  assert(fzApi.getSide() === null && !faceFinn.classList.contains('flipped') && !faceCosmos.classList.contains('flipped'),
+    'flip execution: no chime before the first spectator moment arrives');
+
+  // Gate opens on a quiet stage once the wall clock passes
+  // spectatorAt - even though the `now` argument stays in the
+  // rAF domain (120000 << spectatorAt). This is the scenario
+  // that failed on the pre-fix clock mix-up.
+  fzWall += 20000;
+  fzRandQueue = [0, 0, 0.4, 0.4, 0, 0]; // re-arm, chance, cheer, Finn's slot, fan 0, line 0
+  fzApi.tickDuel(0.016, 120000);
+  assert(fzApi.getSide() === 'finn' && faceFinn.classList.contains('flipped') && faceFinn.classList.contains('fizzite-in') &&
+         !faceCosmos.classList.contains('flipped'),
+    'flip execution: the spectator gate opens on wall-clock time and flips the target card (rAF-domain now argument)');
+  {
+    const back = faceFinn.querySelector('.fizzite-card');
+    const fan = fzApi.FIZZITES[0];
+    assert(back && back.querySelector('.fz-art').innerHTML.includes(fan.art) &&
+           back.querySelector('.fz-name').textContent === fan.name.toUpperCase() + ' · FIZZITE FAN' &&
+           back.querySelector('.fz-line').textContent.length > 0 &&
+           faceFinn.querySelector('.flip-inner') && faceFinn.querySelector('.flip-front'),
+      'flip execution: the flipped card\'s back face is the fan card, populated with that fan\'s portrait, name and line, inside the flipper over the character front');
+  }
+  assert(fzBeeps.length >= 2, 'flip execution: the cheer bleep sounds with the flip');
+  fireTimers();
+  assert(fzApi.getSide() === null && !faceFinn.classList.contains('flipped'),
+    'flip execution: the hold timer flips the card back and clears the swap');
+
+  // Busy stage: a bubble is up, so the beat retries in 5s
+  // instead of chiming or burning the whole gap.
+  fzLevel();
+  fzL1.spectatorAt = fzWall - 1; // the moment is already due
+  fzDocument.querySelector('#speech-finn').classList.add('show');
+  const wallAtBusyTick = fzWall;
+  fzRandQueue = [0]; // the re-arm roll only
+  fzApi.tickDuel(0.016, 130000);
+  assert(fzApi.getSide() === null && fzL1.spectatorAt === wallAtBusyTick + 5000,
+    'flip execution: a busy stage retries the chime in 5s (SPECTATOR_RETRY_MS), it does not fire into the bubble');
+  fzDocument.querySelector('#speech-finn').classList.remove('show');
+  fzWall += 5001;
+  fzRandQueue = [0, 0, 0.4, 0.4, 0, 0];
+  fzApi.tickDuel(0.016, 135000);
+  assert(fzApi.getSide() === 'finn' && faceFinn.classList.contains('flipped'),
+    'flip execution: the retried beat lands the chime once the stage is quiet again');
+  fireTimers();
+
+  // Boos route to Cosmos's slot, with the bloop.
+  fzLevel();
+  fzL1.spectatorAt = fzWall - 1;
+  const beepsBefore = fzBeeps.length;
+  fzRandQueue = [0, 0, 0.9, 0.99, 0]; // re-arm, chance, boo roll, fan 2 (Hana), line 0
+  fzApi.tickDuel(0.016, 140000);
+  assert(fzApi.getSide() === 'cosmos' && faceCosmos.classList.contains('flipped') && !faceFinn.classList.contains('flipped') &&
+         faceCosmos.querySelector('.fizzite-card').querySelector('.fz-name').textContent.startsWith('HANA') &&
+         fzBeeps.length > beepsBefore,
+    'flip execution: a boo flips Cosmos\'s card (never Finnegan\'s) and bloops');
+  fireTimers();
 }
 
 console.log('game sort/display/coin-stream tests OK');
