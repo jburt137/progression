@@ -704,40 +704,55 @@
   .combo-meter{width:118px; height:7px; margin:4px auto 0; border:2px solid #171321; border-radius:999px;
     background:rgba(10,6,30,.75); overflow:hidden}
   .combo-meter .combo-fill{height:100%; width:100%; background:linear-gradient(90deg,#ff8a00,#ffe93d)}
-  /* Speech bubbles hang in the clear centre gap BELOW the
-     duel cards (Jared: bubbles must never cover the card
-     faces, and never cover the Core gauge). Both speakers
-     share the centre anchor; only the background tint, the
-     tilt and the tail side differ. The faces sit high in
-     the far-left and far-right face-cuts, and the bubble is
-     capped to the middle of the stage, so it can never
-     reach either portrait. The anchor is per form factor:
-     the base/phone anchor (bottom:58px, 60px on small
-     screens) clears the phone gauge, but on DESKTOP the
-     same 58px put the bubble's tail right on the wider
-     desktop gauge's top edge - the desktop pass at the end
-     of this sheet raises the anchor to bottom:104px with
-     the measured geometry. (The old top-anchored bubbles
-     sat right over the tops of the face-cuts, where the
-     faces are.) */
+  /* Speech bubbles ORIGINATE FROM THE SPEAKER (Jared: the
+     old shared centre anchor left the bubble floating
+     detached mid-stage, its tail pointing at nothing - it
+     must come FROM whoever is talking). Each speaker's
+     bubble hangs BESIDE their own duel card, in the open
+     stage space toward the centre, vertically centred on
+     the card (top:58% - the cards span top:27-28% to
+     bottom:11%, so their middle is ~58%), with its tail on
+     the card side, reaching back across the small gap so
+     the tip touches the speaker's card. The rules that
+     still bind: a bubble never covers a face (it starts
+     beyond the card's inner edge, and the width cap stops
+     it before the far card) and never covers the Core
+     gauge (centred at 58% of the stage height, even a
+     three-line bubble's lowest edge stays far above the
+     gauge's ~46px top edge). The fan cards keep their own
+     in-card line strip; this is only about these floating
+     dialogue bubbles, which is why showBubble already
+     routes every line by speaker. The offsets below use
+     the final phone card metrics (left/right 10px, width
+     clamp(74px,20%,92px)); the desktop pass at the end of
+     this sheet re-anchors them to the desktop card (width
+     clamp(102px,17%,152px)). The two bubbles share every
+     other style; only the side, the tint, the tilt and
+     the tail side differ. */
   .speech{
-    position:absolute; bottom:58px; left:50%; z-index:8; max-width:48%; pointer-events:none;
+    position:absolute; top:58%; z-index:8; max-width:42%; pointer-events:none;
     background:#fff; color:#171321; border:3px solid #171321; border-radius:18px;
     padding:7px 12px; font-family:"Baloo 2"; font-weight:800; font-size:clamp(.82rem,2.6vw,1.02rem);
-    line-height:1.2; text-align:center; opacity:0; transform:translateX(-50%) scale(.6) rotate(-2deg);
+    line-height:1.2; text-align:center; opacity:0;
     /* pops in fast, drifts away slowly so lines stay readable */
     transition:opacity .65s ease, transform .65s ease;
     box-shadow:0 5px 14px rgba(0,0,0,.4);
   }
-  .speech.finn{background:#e6fffb}
-  .speech.cosmos{background:#f1e9ff; transform:translateX(-50%) scale(.6) rotate(2deg)}
-  .speech.show{opacity:1; transform:translateX(-50%) scale(1) rotate(-2deg);
+  .speech.finn{left:calc(16px + clamp(74px,20%,92px)); background:#e6fffb;
+    transform:translateY(-50%) scale(.6) rotate(-2deg)}
+  .speech.cosmos{right:calc(16px + clamp(74px,20%,92px)); background:#f1e9ff;
+    transform:translateY(-50%) scale(.6) rotate(2deg)}
+  .speech.show{opacity:1; transform:translateY(-50%) scale(1) rotate(-2deg);
     transition:opacity .16s, transform .18s cubic-bezier(.16,1.6,.36,1)}
-  .speech.cosmos.show{transform:translateX(-50%) scale(1) rotate(2deg)}
-  .speech::after{content:""; position:absolute; bottom:-11px; width:15px; height:15px;
-    background:inherit; border-right:3px solid #171321; border-bottom:3px solid #171321}
-  .speech.finn::after{left:30%; transform:rotate(48deg) skew(16deg)}
-  .speech.cosmos::after{right:30%; transform:rotate(48deg) skew(16deg)}
+  .speech.cosmos.show{transform:translateY(-50%) scale(1) rotate(2deg)}
+  /* the tail: a square rotated 45deg whose bordered corner
+     points back at the speaker - bottom-left corner for
+     Finnegan (tail on the bubble's left), top-right corner
+     for Cosmos (tail on the bubble's right) */
+  .speech::after{content:""; position:absolute; top:50%; margin-top:-8px; width:15px; height:15px;
+    background:inherit; transform:rotate(45deg)}
+  .speech.finn::after{left:-10px; border-left:3px solid #171321; border-bottom:3px solid #171321}
+  .speech.cosmos::after{right:-10px; border-top:3px solid #171321; border-right:3px solid #171321}
   .face-cut{pointer-events:auto; cursor:pointer}
   .face-cut:focus-visible{outline:3px solid #ffe93d; outline-offset:2px}
   .emote-badge{
@@ -1192,7 +1207,7 @@
     .face-cut .fizzite-card .fz-line{font-size:.66rem; padding:2px 3px}
     .face-cut .fizzite-card .fz-name{font-size:.64rem; padding:3px}
     .fizzite-card .fz-art img{object-position:center 22%}
-    .speech{bottom:60px; max-width:52%}
+    .speech{max-width:44%}
     .combo-display{top:48px}
     .emote-badge{width:34px; height:34px; font-size:1.05rem}
     .duel-stage{height:min(31vh,272px); min-height:226px; margin-bottom:8px}
@@ -1502,7 +1517,7 @@
     box-shadow:inset 0 2px 6px rgba(0,0,0,.5), 0 5px 0 var(--edge)}
   .vent-track{border-color:var(--edge)}
   .speech{border-color:var(--edge)}
-  .speech::after{border-right-color:var(--edge); border-bottom-color:var(--edge)}
+  .speech::after{border-color:var(--edge)}
   .emote-badge{border-color:var(--edge)}
 
   .recipe-card .recipe-name{color:var(--teal-d); text-shadow:0 2px 0 var(--edge)}
@@ -1969,51 +1984,58 @@
     .face-cut{top:27%; bottom:11%; width:clamp(74px,20%,92px)}
   }
 
-  /* ===== Desktop pass (Jared): bubble clear of the Core
-     gauge; flavor letters bigger with a real light-gray
-     outline =====
-     BUBBLE GEOMETRY, measured off the final desktop layout
-     above (this block is last in the sheet, so these rules
-     win on desktop; the phone rules at max-width:560px are
-     untouched and keep the phone placement):
-     - .pressure-stage (the Core gauge) is bottom:10px and
-       about 36px tall (5px borders + 10px padding + the
-       ~20px p-num row), so its top edge sits ~46px above
-       the stage floor.
-     - The old shared anchor, bottom:58px, put the bubble's
-       body 58px up but its ::after tail reaches ~14px below
-       the body (bottom:-11px plus the rotated square's
-       diagonal), so the tail tip landed at ~44px - ON the
-       gauge's top edge, and the bubble shadow sat on the
-       gauge too. Jared's desktop screenshot shows exactly
-       that: the line appears to cover the Core gauge.
-     - Desktop bottom:104px lifts the tail tip to ~90px,
-       a clear ~44px above the gauge, while the bubble stays
-       in the centre column: max-width:48% centred spans
-       26%-74% of the stage width, and the face-cuts (left/
-       right 10px, width clamp(102px,17%,152px)) end by
-       ~26% of the width at every desktop stage width, so
-       the bubble still never reaches a face. Its top edge
-       stays below the duel-top race bars on all but the
-       longest lines, and it never touches the gauge.
-     LETTERS: on desktop the flavor letters run larger and
-     the light-gray readability treatment stops being a
-     hairline: the glyph halo's drop-shadow offsets grow
-     from .6px/.55 alpha to 1px/.85, and the letter stroke
-     on the shelf name and the slot letter grows from
-     .25-.3px to .8px in the same light gray
-     (rgba(198,206,214,...)), so the outline is clearly
-     visible at desktop size against every flavor color,
-     dark ones included. Slot glyphs scale up in cqw with
-     the slightly wider desktop disc. Phones keep the
-     current sizes and hairlines exactly as they are. */
+  /* ===== Desktop pass (Jared): bubbles originate from
+     the speaker; flavor letters bigger; flavor icons get
+     a THICK dark gray outline with a THIN light gray
+     outline outside it =====
+     BUBBLES (this block is last in the sheet, so these
+     rules win on desktop; the phone rules keep the phone
+     placement): the base .speech rules anchor each bubble
+     beside its speaker's card - here the offsets are
+     re-anchored to the final desktop card (left/right
+     10px, width clamp(102px,17%,152px), top:28% /
+     bottom:11%, so top:58% stays the card's middle and
+     the tail still points back at the speaker). Clearance,
+     worst cases: Finnegan's bubble starts at 18px + the
+     card width (120-170px across desktop stage widths)
+     and is capped at 40% wide, so its far edge stops at
+     ~58% of the stage - the far card starts past 74%.
+     Vertically centred at 58% of a >=340px-tall stage, a
+     three-line bubble's lowest edge stays ~120px above
+     the stage floor; the Core gauge's top edge is ~46px
+     up, so the gauge is never touched either.
+     LETTERS AND ICONS: the flavor letters keep the sizes
+     and the .8px light-gray stroke from the previous
+     desktop pass (shelf name). The flavor ICONS (shelf
+     glyphs and recipe slot glyphs, and the slot letter
+     when it stands in as the slot's glyph) get Jared's
+     dual outline instead of the old single light halo:
+     a THICK dark gray ring (#343b49, 1.6px offsets)
+     painted first so it hugs the glyph, then a THIN
+     light gray ring (rgba(198,206,214,.95), 3px
+     offsets) painted under it so it reads as a fine
+     outer line - glyph, dark ring, light ring, in that
+     order outward. drop-shadow follows the glyph's own
+     alpha silhouette, so the stack works on the emoji
+     glyphs exactly as on letter glyphs (an emoji cannot
+     take -webkit-text-stroke); the slot letter's old
+     stroke is zeroed here so no light line sneaks
+     between the glyph and its dark ring. Icon colors
+     and sizes are unchanged, and phones keep the
+     current single hairline halo exactly as they are. */
   @media(min-width:561px){
-    .speech{bottom:104px}
+    .speech{max-width:40%}
+    .speech.finn{left:calc(18px + clamp(102px,17%,152px))}
+    .speech.cosmos{right:calc(18px + clamp(102px,17%,152px))}
     .slot-icon, .flav-glyph{filter:
-      drop-shadow(1px 0 0 rgba(198,206,214,.85)) drop-shadow(-1px 0 0 rgba(198,206,214,.85))
-      drop-shadow(0 1px 0 rgba(198,206,214,.85)) drop-shadow(0 -1px 0 rgba(198,206,214,.85))
-      drop-shadow(.7px .7px 0 rgba(198,206,214,.85)) drop-shadow(-.7px .7px 0 rgba(198,206,214,.85))
-      drop-shadow(.7px -.7px 0 rgba(198,206,214,.85)) drop-shadow(-.7px -.7px 0 rgba(198,206,214,.85))}
+      drop-shadow(1.6px 0 0 #343b49) drop-shadow(-1.6px 0 0 #343b49)
+      drop-shadow(0 1.6px 0 #343b49) drop-shadow(0 -1.6px 0 #343b49)
+      drop-shadow(1.15px 1.15px 0 #343b49) drop-shadow(-1.15px 1.15px 0 #343b49)
+      drop-shadow(1.15px -1.15px 0 #343b49) drop-shadow(-1.15px -1.15px 0 #343b49)
+      drop-shadow(3px 0 0 rgba(198,206,214,.95)) drop-shadow(-3px 0 0 rgba(198,206,214,.95))
+      drop-shadow(0 3px 0 rgba(198,206,214,.95)) drop-shadow(0 -3px 0 rgba(198,206,214,.95))
+      drop-shadow(2.1px 2.1px 0 rgba(198,206,214,.95)) drop-shadow(-2.1px 2.1px 0 rgba(198,206,214,.95))
+      drop-shadow(2.1px -2.1px 0 rgba(198,206,214,.95)) drop-shadow(-2.1px -2.1px 0 rgba(198,206,214,.95))}
     .ingredient .ing-icon{font-size:1.7rem; width:34px; height:34px}
     .ingredient .ing-name{font-size:.95rem;
       -webkit-text-stroke:.8px rgba(198,206,214,.85); paint-order:stroke fill}
@@ -2023,8 +2045,15 @@
     .seq-slots.many .slot-icon{font-size:1.65rem; font-size:46cqw}
     .seq-slots.xmany .slot-icon{font-size:1.45rem; font-size:42cqw}
     .seq-slots.icon-only .slot-icon{width:86%}
-    .slot-sub{font-size:.84rem;
-      -webkit-text-stroke:.8px rgba(198,206,214,.85); paint-order:stroke fill}
+    .slot-sub{font-size:.84rem; -webkit-text-stroke-width:0; filter:
+      drop-shadow(1.6px 0 0 #343b49) drop-shadow(-1.6px 0 0 #343b49)
+      drop-shadow(0 1.6px 0 #343b49) drop-shadow(0 -1.6px 0 #343b49)
+      drop-shadow(1.15px 1.15px 0 #343b49) drop-shadow(-1.15px 1.15px 0 #343b49)
+      drop-shadow(1.15px -1.15px 0 #343b49) drop-shadow(-1.15px -1.15px 0 #343b49)
+      drop-shadow(3px 0 0 rgba(198,206,214,.95)) drop-shadow(-3px 0 0 rgba(198,206,214,.95))
+      drop-shadow(0 3px 0 rgba(198,206,214,.95)) drop-shadow(0 -3px 0 rgba(198,206,214,.95))
+      drop-shadow(2.1px 2.1px 0 rgba(198,206,214,.95)) drop-shadow(-2.1px 2.1px 0 rgba(198,206,214,.95))
+      drop-shadow(2.1px -2.1px 0 rgba(198,206,214,.95)) drop-shadow(-2.1px -2.1px 0 rgba(198,206,214,.95))}
     .seq-slots.many .slot-sub{font-size:.78rem}
     .seq-slots.xmany .slot-sub{font-size:.7rem}
     .seq-slots.letter-only .slot-sub{font-size:1.08rem}
@@ -6807,6 +6836,22 @@ const PRESSURE_LINES = [
   ], "no"],
 ];
 function tickDuel(dt, now) {
+  /* `now` arrives as the requestAnimationFrame timestamp
+     (milliseconds since the page's time origin - thousands),
+     but the duel's scheduled moments (l1.banterAt and
+     l1.spectatorAt) are stamped with Date.now() (epoch
+     milliseconds - trillions) everywhere they are set:
+     initLevel1, emote, resumeGame, shiftGameTimers. Read
+     against the rAF clock those gates could NEVER open -
+     the spectator gate stayed shut for whole sessions, so
+     the Fizzite fans never chimed in and their cards never
+     flipped, however the pacing constants were tuned (and
+     idle banter was silently dead the same way). Re-stamp
+     `now` from the wall clock so every comparison in this
+     tick shares one clock; the other `now` uses below
+     (heartbeat / klaxon cadence, the alarm pulse phase) are
+     relative and read the same on either clock. */
+  now = Date.now();
   if (!l1 || l1.exited) return;
   const gameVisible = !$("#view-game").classList.contains("hidden");
   if (!gameVisible || currentLevel !== 1) { stopStage(); stopMusic(); return; }
