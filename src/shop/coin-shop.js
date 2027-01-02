@@ -268,6 +268,9 @@ function playToySound(id){
  }catch(err){}
 }
 function playToyAnimation(id){var it=SHOP_PRIZES[id];if(!it)return;playToySound(id);var a=TOY_ANIMS[id]||['disco','Davy plays with the '+it.label+'!','confetti','WOW!'];var old=document.querySelector('.toy-stage');if(old)old.remove();var wrap=document.createElement('div');wrap.className='toy-stage';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label',it.label);var colors=['#f2c14e','#ff4fa3','#4fc3f7','#7ee787','#b388ff','#ff8a65'];var parts='';for(var i=0;i<34;i++){var ang=(i/34)*Math.PI*2+((i%5)*.13),dist=78+((i*37)%105),dx=Math.round(Math.cos(ang)*dist),dy=Math.round(Math.sin(ang)*dist*.78-42);parts+='<span class="toy-particle p-'+a[2]+'" style="--dx:'+dx+'px;--dy:'+dy+'px;--rot:'+((i*53)%520-260)+'deg;--pc:'+colors[i%colors.length]+';animation-delay:'+((i%9)*.045)+'s" aria-hidden="true">'+(a[2]==='note'?'♪':'')+'</span>'}var sparks='';for(var j=0;j<12;j++)sparks+='<span class="toy-spark" style="left:'+(5+j*8)+'%;bottom:'+(24+(j%4)*34)+'px;animation-delay:'+(j*.09)+'s" aria-hidden="true">\u2726</span>';wrap.innerHTML='<div class="toy-stage-card motion-'+a[0]+'"><div class="toy-stage-scene"><span class="toy-flash"></span><span class="toy-ring"></span><span class="toy-ring r2"></span>'+parts+sparks+'<span class="toy-burst-word">'+a[3]+'</span><div class="toy-stage-davy">'+davyArtHtml(davyVersion())+'</div><div class="toy-stage-toy">'+shopIconHtml(id)+'</div></div><strong>'+it.label+'</strong><p class="muted">'+a[1]+'</p><button class="btn" type="button" data-toy-close>Close</button></div>';document.body.appendChild(wrap);var close=function(){wrap.remove()};wrap.addEventListener('click',function(e){if(e.target===wrap||e.target.closest('[data-toy-close]'))close()});setTimeout(function(){if(wrap.parentNode)close()},3600)}
+function fpPlayOverlaySvg(){
+  return '<span class="fp-play-overlay" aria-hidden="true"><svg viewBox="0 0 36 36" focusable="false"><path d="M11.5 8.8c0-1.15 1.24-1.87 2.24-1.3l14.1 8.2c.99.58.99 2.02 0 2.6l-14.1 8.2c-1 .57-2.24-.15-2.24-1.3V8.8Z" fill="#fff" stroke="#000" stroke-opacity="0.45" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/></svg></span>';
+}
 function gamesScoresHtml(p){
   return '<details class="profile-subtile games-scores" id="free-play" aria-label="Free Play Games">'
     +'<summary class="profile-subtile-head"><h3><span class="ms" aria-hidden="true">sports_esports</span> Free Play Games</h3>'
@@ -275,16 +278,18 @@ function gamesScoresHtml(p){
     +'<span class="secchev" aria-hidden="true">chevron_right</span></summary>'
     +'<p class="muted">No lists needed.</p>'
     +'<div class="free-play-card">'
+    +'<button class="btn fp-play-thumb" type="button" data-free-play-open aria-label="Play Soda Alchemy">'
     +'<img src="free-play/fizz-academy/assets/key-visual.webp" alt="Finnegan the Fizzman and teen Doctor Cosmos at the Soda Academy" loading="lazy">'
+    +fpPlayOverlaySvg()+'</button>'
     +'<div class="free-play-main"><h3>Soda Alchemy</h3>'
     +'<p class="muted">Progress Coins for accomplishments: first clear 25, 3 stars 15, Hard clear 15, finale 100. Rounds pay Fizz Coins inside the game. Davy games pay too: Drop 20, Battle 30, Glyph 20. Repeats pay less. Daily cap 300 shared.</p>'
-    +'<p><button class="btn fp-play-bubble" type="button" data-free-play-open aria-label="Play Soda Alchemy"><span class="ms" aria-hidden="true">play_arrow</span></button></p>'
     +'<p class="fp-toast" id="fp-toast" role="status" aria-live="polite"></p>'
     +'</div></div>'
     +'<div class="free-play-card">'
-    +'<img src="assets/davy/fizzman_davy.webp" alt="Finnegan Fizzman Davy in the 3D Sea Arena" loading="lazy">'
+    +'<button class="btn fp-play-thumb" type="button" data-free-play-open="free-play/davy-battle-3d/index.html" data-free-play-title="Davy Battle 3D" aria-label="Play Davy Battle 3D Free Play">'
+    +'<img class="fp-thumb-davy" src="assets/davy/fizzman_davy.webp" alt="Finnegan Fizzman Davy in the 3D Sea Arena" loading="lazy">'
+    +fpPlayOverlaySvg()+'</button>'
     +'<div class="free-play-main"><h3>Davy Battle 3D</h3>'
     +'<p class="muted">Battle sea monsters in the 3D Wet Sea Arena - no lists needed. Pays up to 60 FP.</p>'
-    +'<p><button class="btn fp-play-bubble" type="button" data-free-play-open="free-play/davy-battle-3d/index.html" data-free-play-title="Davy Battle 3D" aria-label="Play Davy Battle 3D Free Play"><span class="ms" aria-hidden="true">play_arrow</span></button></p>'
     +'</div></div>'+playerInventoryHtml(p)+coinShopHtml(p)+'</details>';
 }
