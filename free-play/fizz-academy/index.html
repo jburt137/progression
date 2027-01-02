@@ -353,34 +353,39 @@
   .dots{display:flex; gap:6px; margin-right:auto}
   .dots span{width:11px;height:11px;border-radius:50%;border:2px solid var(--edge); background:transparent}
   .dots span.on{background:var(--magenta)}
-  /* Fizzite crowd panel in the manga: a wide panel whose art is
-     the FULL reference illustration of the three fans at the
-     soda fest (assets/fizzite-fans-fest.webp), toned to the
-     manga's black-and-white screentone like every other panel,
-     with the fans' names captioned under their thirds of the
-     picture */
-  .panel.fizzite-panel{grid-template-columns:1fr; min-height:0}
-  .fz-crowd{
-    position:relative; padding:12px 12px 8px; overflow:hidden;
-    background:linear-gradient(180deg,#fdf6e3,#ffe9f4 55%,#d9f6ff);
-    border-bottom:3px solid #171321;
+  /* Fizzite crowd sequence in the manga (reworked after Jared's
+     phone screenshot of the first version: one wide panel with
+     the characters squeezed tiny and all the crowd text crushed
+     into a single giant vertical bubble). A fizzites story line
+     now renders as a SEQUENCE of panels: the full fest
+     illustration alone in a wide panel (no text over the art),
+     then a close-up panel per fan - their portrait crop, big -
+     each fan's name in a caption strip BELOW their panel, never
+     over a face, the fans' short shouts as speech bubbles in
+     the GUTTERS between panels (outside every panel box), prop
+     detail panels (sign / horn / flag crops) for variety, and
+     the crowd narration last as a normal horizontal caption
+     box. Panel art keeps the manga grayscale + screentone. */
+  .fz-sequence{display:grid; gap:12px}
+  .panel.fz-scene-panel{grid-template-columns:1fr; min-height:0}
+  .fz-scene-art{aspect-ratio:16/9}
+  .panel.fz-fan-panel{grid-template-columns:1fr; min-height:0}
+  .fz-fan-art{aspect-ratio:16/10}
+  .fz-fan-art img{object-position:center 20%}
+  .panel.fz-detail-panel{grid-template-columns:1fr; min-height:0}
+  .fz-detail-art img{height:auto}
+  /* a fan's name caption strip: below their panel, outside it */
+  .fz-name-strip{
+    margin-top:-6px; text-align:center; color:#171321;
+    font-family:"Baloo 2"; font-weight:800; font-size:.85rem; letter-spacing:.1em; text-transform:uppercase;
   }
-  .fz-crowd::after{ /* screentone dots, same as .panel-art */
-    content:""; position:absolute; inset:0; pointer-events:none;
-    background-image:radial-gradient(rgba(0,0,0,.28) 1px, transparent 1.5px);
-    background-size:6px 6px; mix-blend-mode:multiply; opacity:.35;
-  }
-  .fz-scene{
-    width:100%; height:auto; display:block; border:2.5px solid #171321; border-radius:6px;
-    filter:grayscale(1) contrast(1.12); animation:fzCrowdBob 1.6s ease-in-out infinite;
-  }
-  .fz-names{
-    display:flex; justify-content:space-around; margin-top:5px;
-    font-family:"Baloo 2"; font-weight:800; font-size:.72rem; letter-spacing:.06em;
-    text-transform:uppercase; color:#171321;
-  }
-  @keyframes fzCrowdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  @media (prefers-reduced-motion: reduce){ .fz-scene{animation:none} }
+  .fz-name-strip b{padding:0 7px; box-shadow:inset 0 -.5em 0 var(--fz-hi,#ffe08a)}
+  /* shout bubbles sit in the gutters between panels, outside
+     every panel box - tail-less floating cheer bubbles */
+  .fz-gutter{display:flex; justify-content:center; padding:0 10px}
+  .fz-gutter .bubble{width:auto; max-width:88%; font-size:1.08rem; padding:15px 24px}
+  .fz-gutter .bubble::before,.fz-gutter .bubble::after{display:none}
+  .fz-caption{justify-self:center}
   @media(max-width:560px){
     .panel{grid-template-columns:34% 66%; min-height:170px}
     .panel.flip{grid-template-columns:66% 34%; min-height:170px}
@@ -2767,7 +2772,10 @@ const LEVELS = [
     introTitle: "Soda Alchemy",
     intro: [
       { who: "narr",   text: "Festival morning. The Bubble Planet fountain isn't flat, it's screaming. Every pipe in the planetarium is rattling like a shaken bottle about to blow." },
-      { who: "fizzites", text: "GO FIZZMAN! BOO, COSMOS! The Fizzite fans are bouncing in the stands — Mimi, Ren and Hana — half cheering for Finnegan, and half just hoping something explodes." },
+      { who: "fizzites", text: "GO FIZZMAN! BOO, COSMOS! The Fizzite fans are bouncing in the stands — Mimi, Ren and Hana — half cheering for Finnegan, and half just hoping something explodes.",
+        fanLines: ["Go Fizzman!", "Boo, Cosmos!", null],
+        details: [{ src: "assets/fizzite-sign.webp", alt: "Close-up of the hand-lettered sign Mimi is waving: GO! FINNEGAN!" }],
+        caption: "The Fizzite fans are bouncing in the stands — Mimi, Ren and Hana — half cheering for Finnegan, and half just hoping something explodes." },
       { who: "fiz",    text: "COSMOS! Every pressure gauge is pinned in the red. What did you put in the core?!" },
       { who: "cosmos", text: "A modest refinement. Triple carbonation for the grand finale. Admittedly, I may have refined it three separate times." },
       { who: "fiz",    text: "You're about to turn the whole festival into a geyser! Hit the kill switch!" },
@@ -2781,7 +2789,11 @@ const LEVELS = [
       { who: "fiz",    text: "Take a breath, Cosmos. You look like you just watched your entire dramatic monologue evaporate." },
       { who: "cosmos", text: "I am composed. And I shall generously permit the crowd to assume this entire crisis was my choreographed finale." },
       { who: "fiz",    text: "Fair enough. Ladies and gentlemen—Doctor Cosmos, co-hero of the festival!" },
-      { who: "fizzites", text: "FIZZMAN! FIZZMAN! …BOOO — wait, Cosmos helped save the core too? YAY COSMOS! In the end the Fizzites cheer for everybody. Even the bendy straw." },
+      { who: "fizzites", text: "FIZZMAN! FIZZMAN! …BOOO — wait, Cosmos helped save the core too? YAY COSMOS! In the end the Fizzites cheer for everybody. Even the bendy straw.",
+        fanLines: ["Fizzman! Fizzman!", "Booo — wait, Cosmos helped save the core too?", "Yay Cosmos!"],
+        details: [{ src: "assets/fizzite-horn.webp", alt: "Close-up of Ren's hand squeezing his party horn" },
+                  { src: "assets/fizzite-flag.webp", alt: "Close-up of Hana's TEAM FIZZ flag and the soda can in her hand" }],
+        caption: "In the end the Fizzites cheer for everybody. Even the bendy straw." },
       { who: "narr",   text: "The fountain settles into a happy fizz, the crowd cheers for both rivals, and somewhere a bendy straw falls out of a cap. The end. ★" },
     ],
   },
@@ -2976,19 +2988,42 @@ function renderStoryPanel() {
   const isShout = line.who !== "narr" && line.who !== "fizzites" &&
     (/\b[A-Z]{3,}\b/.test(line.text) || /\b(?:HA|NO|YA)(?:\s+(?:HA|NO|YA))+\b/.test(line.text));
   if (line.who === "fizzites") {
-    /* Fizzite crowd panel (Jared: add them to the manga): a wide
-       panel whose art is the FULL reference illustration of the
-       three fans at the soda fest - toned grayscale with
-       screentone like every other panel, their names captioned
-       under their thirds of the picture - over one shared cheer
-       bubble. Unvoiced, like their in-game chimes: the voice tail
-       below routes it to stopAllVoices, never to a clip. */
-    panel.className = "panel wide fizzite-panel" + (flip ? " flip" : "");
-    panel.innerHTML = `
-    <div class="fz-crowd" role="img" aria-label="The three Fizzite fans — Mimi, Ren and Hana — cheering in the stands at the soda fest"><img class="fz-scene" src="${FIZZITE_SCENE}" alt="" /><div class="fz-names" aria-hidden="true">${FIZZITES.map(fz => `<span>${fz.name}</span>`).join("")}</div></div>
-    <div class="panel-talk">
-      <div class="bubble fiz shape-${story.idx % 3}"><span class="who-tag fiz">The Fizzite fans</span>${lettered}</div>
-    </div>`;
+    /* Fizzite crowd SEQUENCE (reworked after Jared's phone
+       screenshot of the first crowd panel: the full illustration
+       squeezed into one wide thin panel, the fans tiny, and all
+       the crowd text crushed into one giant vertical bubble).
+       One crowd line now renders a whole sequence of panels:
+       the fest scene alone in a wide panel (NO text over the
+       art), a close-up panel per fan from their portrait crop -
+       big enough to read at phone width - with the fan's name
+       in a caption strip BELOW the panel (never over a face),
+       each fan's short shout as a bubble in the GUTTER between
+       panels (outside every panel box), prop detail panels
+       (sign / horn / flag crops) for variety, and the crowd
+       narration last as a normal horizontal caption box. The
+       full original line stays in line.text; fanLines, details
+       and caption are its split for this layout. Unvoiced, like
+       their in-game chimes: the voice tail below routes it to
+       stopAllVoices, never to a clip. */
+    const seq = document.createElement("div");
+    seq.className = "fz-sequence";
+    const fanPanels = FIZZITES.map((fz, i) => `
+    <div class="panel fz-fan-panel" role="img" aria-label="${fz.name}, Fizzite fan, close-up">
+      <div class="panel-art fz-fan-art"><img src="${fz.art}" alt="" /><span class="speed"></span></div>
+    </div>
+    <div class="fz-name-strip" aria-hidden="true"><b style="--fz-hi:${fz.hi}">${fz.name}</b> · Fizzite fan</div>${line.fanLines && line.fanLines[i] ? `
+    <div class="fz-gutter"><div class="bubble fiz shape-${(story.idx + i) % 3}">${line.fanLines[i]}</div></div>` : ""}`).join("");
+    const detailPanels = (line.details || []).map(d => `
+    <div class="panel wide fz-detail-panel" role="img" aria-label="${d.alt}">
+      <div class="panel-art fz-detail-art"><img src="${d.src}" alt="" /></div>
+    </div>`).join("");
+    seq.innerHTML = `
+    <div class="panel wide fz-scene-panel" role="img" aria-label="The three Fizzite fans — Mimi, Ren and Hana — cheering in the stands at the soda fest">
+      <div class="panel-art fz-scene-art"><img src="${FIZZITE_SCENE}" alt="" /><span class="speed"></span></div>
+    </div>${fanPanels}${detailPanels}
+    <div class="caption-box fz-caption"><span class="who-tag fiz">The Fizzite fans</span>${line.caption}</div>`;
+    $("#storyPanels").appendChild(seq);
+    seq.firstElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
   } else {
   const bubbleCls = `bubble ${who.cls} shape-${story.idx % 3}${isShout ? " shout" : ""}`;
   panel.innerHTML = `
@@ -2998,9 +3033,9 @@ function renderStoryPanel() {
         ? `<div class="caption-box"><span class="who-tag narr">${who.name}</span>${lettered}</div>`
         : `<div class="${bubbleCls}"><span class="who-tag ${who.cls}">${who.name}</span>${lettered}</div>`}
     </div>`;
-  }
   $("#storyPanels").appendChild(panel);
   panel.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
   $("#storyDots").innerHTML = lines.map((_, i) => `<span class="${i <= story.idx ? "on" : ""}"></span>`).join("");
   const last = story.idx >= lines.length - 1;
   $("#storyNext").textContent = last
