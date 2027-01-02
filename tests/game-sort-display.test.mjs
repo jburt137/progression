@@ -1242,7 +1242,7 @@ assert(fizz.includes('const FIZZITES = [') &&
          existsSync(asset('assets/fizzite-hana.webp')) &&
          statSync(asset('assets/fizzite-fans-fest.webp')).size < 400000,
     'fizzite art: the reference scene and the three portrait crops ship as game assets, the scene kept web-sized');
-  const ch = fizz.slice(fizz.indexOf('function fizziteChime()'), fizz.indexOf('/* ----- in-game fan introduction'));
+  const ch = fizz.slice(fizz.indexOf('function fizziteChime()'), fizz.indexOf('/* ----- leaving / hiding'));
   assert(ch.includes('card.querySelector(".fz-art").innerHTML = fizzitePortrait(fz);') &&
          fizz.includes('.fizzite-card .fz-art img{') && fizz.includes('object-fit:cover'),
     'fizzite art: the jump-in card fills its art box with the fan\'s reference portrait crop');
@@ -1251,25 +1251,28 @@ assert(fizz.includes('"Go Fizzman!"') && fizz.includes('"Fizzman! Fizzman!"') &&
        fizz.includes('"Boo, Dr Cosmos!"') && fizz.includes('"Booo, Cosmos!"') &&
        fizz.includes('const FIZZITE_CHEERS = [') && fizz.includes('const FIZZITE_BOOS = ['),
   'spectators: cheer and boo line pools present');
-assert((fizz.match(/class="fizzite-card"/g) || []).length === 2 &&
-       fizz.includes('.fizzite-card{') &&
-       fizz.includes('opacity:0; transform:scale(.7) translateY(10px)') &&
-       fizz.includes('.face-cut.fizzite-in .fizzite-card{opacity:1; transform:scale(1) translateY(0)}') &&
-       fizz.includes('.face-cut.fizzite-in>img'),
-  'spectators: one hidden-by-default card per face slot; the swap class fades the character out and pops the card in');
+assert((fizz.match(/class="fizzite-card flip-back"/g) || []).length === 2 &&
+       (fizz.match(/class="flip-inner"/g) || []).length === 2 &&
+       (fizz.match(/class="flip-front"/g) || []).length === 2 &&
+       fizz.includes('.face-cut{perspective:720px}') &&
+       fizz.includes('.flip-inner{position:absolute; inset:0; transform-style:preserve-3d;') &&
+       fizz.includes('.face-cut.flipped .flip-inner{transform:rotateY(180deg)}') &&
+       fizz.includes('backface-visibility:hidden; -webkit-backface-visibility:hidden'),
+  'spectators: the only fan appearance is the flip - one flipper per face slot, character portrait on the front, fan card pre-rotated on the back, hidden until the slot flips');
 {
   const ch = fizz.slice(fizz.indexOf('function fizziteBleep'), fizz.indexOf('/* ----- leaving / hiding'));
   assert(ch.includes('function fizziteBleep()') && ch.includes('function fizziteBloop()') &&
          ch.includes('if (cheer) fizziteBleep(); else fizziteBloop();') &&
          ch.includes('showBubble(side, line, SPECTATOR_HOLD_MS - 300)') &&
-         ch.includes('face.classList.add("fizzite-in")') &&
+         ch.includes('face.classList.add("fizzite-in", "flipped")') &&
          !ch.includes('playVoiceLine') && !ch.includes('SODA_VOICE_MANIFEST'),
     'spectators: chime is synth bleep/bloop + the slot bubble only - never routed through the voice clips');
   assert(ch.includes('const side = cheer ? (Math.random() < 0.5 ? "finn" : "cosmos") : "cosmos";'),
     'spectators: boos always swap into Cosmos\'s own slot; cheers take either slot');
   assert(ch.includes('function clearFizziteSwap()') &&
+         ch.includes('face.classList.remove("fizzite-in", "flipped");') &&
          ch.includes('if (bubble && bubble.textContent === fizziteLine) hideBubble(fizziteSide);'),
-    'spectators: swap clears cleanly and only hides the bubble if it still shows the chime line');
+    'spectators: swap clears cleanly (the card flips back) and only hides the bubble if it still shows the chime line');
 }
 assert(fizz.includes('l1.spectatorAt = now + SPECTATOR_GAP_MIN_MS + Math.random() * SPECTATOR_GAP_SPAN_MS') &&
        fizz.includes('!isVoiceSpeaking() && !replyTimer') &&
@@ -1422,20 +1425,34 @@ assert(fizz.includes('id="songNextBtnTop"') &&
     'songs: energy is its own family (existing seeded pools unchanged); Auto asks for it at mid pressure');
 }
 
-// Fizzite prominence (Jared: he never noticed a swap): the
-// whole face-cut jumps in with a springy hop and a gold ring,
-// holds a touch larger, and the cheer/boo line is printed ON
-// the card in a big pill - not only in the speech bubble. The
-// duel meters live outside the face-cut and stay untouched.
-assert(fizz.includes('@keyframes fzJumpIn') &&
-       fizz.includes('.face-cut.fizzite-in{z-index:8; animation:fzJumpIn .62s cubic-bezier(.16,1.6,.36,1) both;') &&
-       fizz.includes('100%{transform:rotate(var(--tilt,-2deg)) translateY(0) scale(1.07)}'),
-  'fizzite prominence: the whole card jumps in springy, rings gold and holds larger while swapped');
+// Fizzite flip (Jared, final word on the fans): no parade and
+// no jump-in - the duel slot's card FLIPS over to the fan card
+// on its back, holds with a gold ring, and flips back. The
+// cheer/boo line is printed ON the fan card in its bottom
+// strip, below the portrait, never over the face - and the
+// speech bubbles hang in the centre gap below the cards, so
+// they never cover a face either. The duel meters live
+// outside the face-cut and stay untouched.
+assert(!fizz.includes('fzJumpIn') && !fizz.includes('fzHop') &&
+       fizz.includes('.face-cut.fizzite-in{cursor:default; z-index:8;') &&
+       fizz.includes('box-shadow:0 16px 32px rgba(0,0,0,.62), 0 0 0 3px rgba(255,233,61,.9)') &&
+       fizz.includes('.face-cut.flipped .flip-inner{transform:rotateY(180deg)}') &&
+       fizz.includes('@media (prefers-reduced-motion: reduce)') &&
+       fizz.includes('.flip-front,.fizzite-card{transition:opacity .25s ease}'),
+  'fizzite flip: the swap is a rotateY card flip with a gold ring on the slot; reduced motion crossfades instead; the old jump-in animation is gone');
+assert(fizz.includes('.speech{') &&
+       fizz.includes('position:absolute; bottom:58px; left:50%;') &&
+       fizz.includes('max-width:48%') &&
+       fizz.includes('.speech.finn::after{left:30%;') &&
+       fizz.includes('.speech.cosmos::after{right:30%;') &&
+       fizz.includes('.speech{bottom:60px; max-width:52%}'),
+  'speech bubbles: anchored in the centre gap below the duel cards (bottom edge, capped to the middle of the stage) so a bubble never overlaps either portrait, on desktop and phone widths');
 assert(fizz.includes('.fizzite-card .fz-line{') &&
        fizz.includes('font-size:1.02rem; line-height:1.15; color:#171321') &&
+       fizz.includes('-webkit-line-clamp:2') &&
        fizz.includes('.fizzite-card .fz-line:empty{display:none}') &&
        (fizz.match(/class="fz-line"><\/div>/g) || []).length === 2,
-  'fizzite prominence: one on-card line pill per face slot (the intro cards build theirs from the same class), big readable type, hidden while empty');
+  'fizzite flip: one on-card line strip per face slot, below the portrait in the card grid, clamped to two lines so it can never eat the portrait zone, hidden while empty');
 {
   const ch = fizz.slice(fizz.indexOf('function fizziteBleep'), fizz.indexOf('/* ----- leaving / hiding'));
   assert(ch.includes('card.querySelector(".fz-line").textContent = captionsVisible() ? line : "";') &&
@@ -1495,89 +1512,59 @@ assert(fizz.includes('.fz-sequence{display:grid; gap:12px}') &&
        !fizz.includes('@keyframes fzCrowdBob') && !fizz.includes('.fz-crowd{'),
   'manga fizzites: sequence layout with the art toned to the manga black-and-white; names and bubbles live outside the panel boxes');
 
-// In-game fan introduction (Jared first had the fans parade
-// across at the very start of the game, over the HOME screen,
-// then sent it back: "remove this opening sequence. I want
-// it inside the game"): the fans now introduce themselves
-// inside the level - the first time the player enters one
-// this visit, the three fan cards parade across a band over
-// the duel stage under the banner, then clear out. Tap
-// dismisses, the pass auto-dismisses, reduced motion fades,
-// and the exit/hide teardown cleans it up. The home screen
-// carries no trace of the old sequence.
+// No parade, no intro, anywhere (Jared, final word: "I dont
+// want them to parade, I want them to pop up their cards" -
+// the fans are never introduced by a parade or a separate
+// card area; the only fan appearance is the flip swap in the
+// two duel slots, pinned above). The home-screen parade went
+// first and the in-game intro band followed it: no element,
+// styles, timers, hooks or boot/level calls may remain.
 assert(!fizz.includes('fanParade') && !fizz.includes('FAN_PARADE') &&
        !fizz.includes('.fan-parade') && !fizz.includes('parade-card') &&
        !fizz.includes('parade-scene') && !fizz.includes('parade-banner') &&
-       !fizz.includes('queueFanParade'),
-  'fan intro: the home-screen parade is fully removed - no element, styles, timers or boot hook remain');
+       !fizz.includes('queueFanParade') &&
+       !fizz.includes('fanIntro') && !fizz.includes('FanIntro') &&
+       !fizz.includes('FAN_INTRO') && !fizz.includes('.fan-intro') &&
+       !fizz.includes('intro-card') && !fizz.includes('introBob') &&
+       !fizz.includes('Meet your Fizzite fans'),
+  'no parade, no intro: neither fan sequence exists anywhere - no identifiers, elements, styles, timers or hooks remain');
 {
   const boot = fizz.slice(fizz.indexOf('/* ---------------- init ---------------- */'));
-  assert(boot.includes('showView("home");') && !boot.includes('queueFanIntro') && !boot.includes('FanIntro'),
-    'fan intro: boot shows the home view and queues nothing - the intro waits for the first level entry');
+  assert(boot.includes('showView("home");') && !boot.includes('FanIntro'),
+    'no parade, no intro: boot shows the home view and queues nothing');
   const lv = fizz.slice(fizz.indexOf('function launchLevel('), fizz.indexOf('/* Home button, two steps.'));
-  assert(lv.includes('initLevel1(selectedLevel, carry);') && lv.includes('queueFanIntro();'),
-    'fan intro: launchLevel queues the in-game intro right after the level is built');
+  assert(lv.includes('initLevel1(selectedLevel, carry);') && !lv.includes('FanIntro'),
+    'no parade, no intro: launchLevel only builds the level - nothing queues a fan appearance');
 }
-assert(fizz.includes('const FAN_INTRO_MS = 7600') &&
-       fizz.includes('const FAN_INTRO_FADE_MS = 4400') &&
-       fizz.includes('let fanIntroEl = null, fanIntroTimer = null, fanIntroStartTimer = null, fanIntroShown = false') &&
-       fizz.includes('function startFanIntro()') && fizz.includes('function stopFanIntro()') &&
-       fizz.includes('function queueFanIntro()'),
-  'fan intro: named timing constants, one-shot state and start/stop/queue functions present');
-{
-  const si = fizz.slice(fizz.indexOf('function startFanIntro()'), fizz.indexOf('function queueFanIntro()'));
-  assert(si.includes('if (fanIntroShown || fanIntroEl) return;') &&
-         si.includes('const stage = $("#duelStage");') && si.includes('stage.appendChild(el);') &&
-         si.includes('el.className = "fan-intro" + (REDUCED_MOTION ? " reduced" : "")') &&
-         si.includes('class="fizzite-card intro-card"') && si.includes('fizzitePortrait(fz)') &&
-         si.includes('Meet your Fizzite fans!') &&
-         si.includes('el.addEventListener("pointerdown", stopFanIntro)') &&
-         si.includes('fanIntroTimer = setTimeout(stopFanIntro, REDUCED_MOTION ? FAN_INTRO_FADE_MS : FAN_INTRO_MS)') &&
-         !si.includes('FIZZITE_SCENE') && !si.includes('playVoiceLine'),
-    'fan intro: builds the three real fan cards inside the duel stage under the banner (no fest postcard), tap dismisses it, auto-dismiss timer matches the pass, never voiced');
-  const st = fizz.slice(fizz.indexOf('function stopFanIntro()'), fizz.indexOf('function startFanIntro()'));
-  assert(st.includes('clearTimeout(fanIntroStartTimer)') && st.includes('clearTimeout(fanIntroTimer)') &&
-         st.includes('fanIntroEl.remove()'),
-    'fan intro: stop clears both timers and removes the element - no orphans');
-  const ex = fizz.slice(fizz.indexOf('function exitGame()'), fizz.indexOf('function pauseGame()'));
-  const pa = fizz.slice(fizz.indexOf('function pauseGame()'), fizz.indexOf('function resumeGame()'));
-  assert(ex.includes('stopFanIntro();') && pa.includes('stopFanIntro();') &&
-         !ex.includes('stopFanParade') && !pa.includes('stopFanParade'),
-    'fan intro: exit and hide/pause teardown both stop the intro');
-}
-assert(fizz.includes('.fan-intro{') && fizz.includes('position:absolute; left:0; right:0; top:12%; z-index:12') &&
-       fizz.includes('@keyframes fanIntroPass') &&
-       fizz.includes('0%{transform:translateX(100%)}') &&
-       fizz.includes('.fan-intro.reduced .fan-intro-track{') &&
-       fizz.includes('@keyframes fanIntroFade') &&
-       fizz.includes('.fizzite-card.intro-card{') &&
-       fizz.includes('animation:fanIntroPass 7.6s linear forwards') &&
-       !fizz.includes('.fan-parade{'),
-  'fan intro: a band over the stage slides the card row across once; reduced motion swaps the slide for a centered fade');
 
-// Fan cards: arena backdrop, faces never covered by text
-// (Jared: "make the background of the fans look more like
-// the soda academy arena. Make the fans faces not covered
-// by text"). The card backdrop is the game's key-visual
-// fountain hall - the Soda Academy arena - with the fan's
-// portrait framed as an inset on top; the card is a flex
-// column (portrait zone, then the line pill, then the name
-// plate, each in its own strip below the portrait), so the
-// cheer/boo line and the name can never overlap a face.
+// Fan cards: the portrait must actually SHOW (Jared's
+// screenshot of the swapped cards: a dark gradient and a
+// name plate, the portrait hidden). Root cause: the card
+// was a fixed-height flex column whose line pill and name
+// plate wrapped tall and squeezed the portrait zone to a
+// sliver, and what little showed sat under a darkening
+// gradient over a dark arena backdrop. The flip-back card
+// is now a grid (portrait zone, line strip, name plate)
+// with the portrait as a plain cover photo over a bright
+// fan-accent frame - no backdrop art, no dark overlay -
+// the line clamped to two lines and the face framed high.
 // The manga panels keep their grayscale treatment - this
 // is only about the color fan cards.
 assert(fizz.includes('.fizzite-card{') &&
-       fizz.includes('url("assets/key-visual.webp") center 24%/cover no-repeat') &&
-       existsSync(new URL('../free-play/fizz-academy/assets/key-visual.webp', import.meta.url)) &&
+       fizz.includes('transform:rotateY(180deg);') &&
+       fizz.includes('display:grid; grid-template-rows:minmax(0,1fr) auto auto;') &&
+       fizz.includes('background:linear-gradient(180deg,var(--fz-hi,#ffedc2),var(--fz-body,#ffb03a) 58%,var(--fz-deep,#e07b00))') &&
+       !fizz.includes('url("assets/key-visual.webp") center 24%/cover no-repeat') &&
        !fizz.includes('url("assets/fizzite-fans-fest.webp")'),
-  'fan cards: the arena key visual (Bubble Planet fountain hall) backs every fan card; the outdoor fest photo is not a card backdrop');
-assert(fizz.includes('.fizzite-card .fz-art{position:relative; flex:1 1 auto; min-height:0') &&
-       fizz.includes('.fizzite-card .fz-art img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 16%') &&
+  'fan cards: bright fan-accent frame, no dark backdrop art layered behind or over the portrait');
+assert(fizz.includes('.fizzite-card .fz-art{position:relative; min-height:0; width:100%; background:#241a52}') &&
+       fizz.includes('.fizzite-card .fz-art img{position:absolute; inset:0; width:100%; height:100%; display:block;') &&
+       fizz.includes('object-fit:cover; object-position:center 14%') &&
        fizz.includes('.fizzite-card .fz-line{') && fizz.includes('margin:6px 1px 0') &&
        fizz.includes('.fizzite-card .fz-name{') && fizz.includes('border-top:2px solid var(--fz-body,#ffb03a)') &&
-       fizz.includes('.face-cut .fizzite-card .fz-line{font-size:.82rem') &&
-       fizz.includes('.face-cut.fizzite-in{width:clamp(118px,27%,184px)}'),
-  'fan cards: the portrait inset fills its own flex zone with faces framed high; the line and the name plate flow below it, never over the face (in the small face-cut the text shrinks a step and the cut grows so the portrait keeps its zone)');
+       fizz.includes('.face-cut .fizzite-card .fz-line{font-size:.72rem') &&
+       fizz.includes('.face-cut .fizzite-card .fz-name{font-size:.72rem'),
+  'fan cards: the portrait fills the grid zone outright (cover, face framed high); the line and the name plate sit in their own strips below it, compact in the small face-cut');
 
 // Captions option (Jared): a three-state option in the bottom
 // options row - Both / Voice / Text - gated centrally in
