@@ -1,0 +1,33 @@
+{
+  "character": "Davy (Base Form - No Hat/Gear)",
+  "sheet": "davy-base-sheet.png",
+  "cols": 8,
+  "rows": 7,
+  "cellSize": 256,
+  "width": 2048,
+  "height": 1792,
+  "principles": [
+    "Volume-preserving squash & stretch (Milt Kahl)",
+    "Warner-style Takes & Double Takes (squash antic on 2s, 1-frame pop, cushion settle)",
+    "Whip-action eye blinks & figure-8 whip Laugh (Abe Levitow / Ken Harris)",
+    "Head turn with downward arc dip + mid-turn blink (Art Babbitt / Ken Harris)",
+    "Counter-swinging arm flurries (Art Babbitt)",
+    "Contact-before-squash bounce & jump (Ken Harris)"
+  ],
+  "animations": {
+    "idle":        { "label": "Idle + Blinks",     "dur": 3.2,  "loop": true,  "row": 0, "startCol": 0, "count": 4, "frames": [0, 1, 2, 3] },
+    "head_turn":   { "label": "Head Turn + Blink", "dur": 1.15, "loop": false, "row": 0, "startCol": 4, "count": 4, "frames": [4, 5, 6, 7] },
+    "happy":       { "label": "Happy Bounce",      "dur": 1.1,  "loop": true,  "row": 1, "startCol": 0, "count": 4, "frames": [8, 9, 10, 11] },
+    "laugh":       { "label": "Whip Laugh",        "dur": 1.35, "loop": true,  "row": 1, "startCol": 4, "count": 4, "frames": [12, 13, 14, 15] },
+    "surprise":    { "label": "Surprise Take",     "dur": 0.95, "loop": false, "row": 2, "startCol": 0, "count": 4, "frames": [16, 17, 18, 19] },
+    "double_take": { "label": "Double Take",       "dur": 1.35, "loop": false, "row": 2, "startCol": 4, "count": 4, "frames": [20, 21, 22, 23] },
+    "angry":       { "label": "Angry / Fired Up",  "dur": 1.0,  "loop": true,  "row": 3, "startCol": 0, "count": 4, "frames": [24, 25, 26, 27] },
+    "sad":         { "label": "Sad / Hurt",        "dur": 1.4,  "loop": true,  "row": 3, "startCol": 4, "count": 4, "frames": [28, 29, 30, 31] },
+    "scared":      { "label": "Scared / Low HP",   "dur": 0.85, "loop": true,  "row": 4, "startCol": 0, "count": 4, "frames": [32, 33, 34, 35] },
+    "dodge":       { "label": "Dodge Coil",        "dur": 0.55, "loop": false, "row": 4, "startCol": 4, "count": 4, "frames": [36, 37, 38, 39] },
+    "attack":      { "label": "Attack Lunge",      "dur": 0.65, "loop": false, "row": 5, "startCol": 0, "count": 4, "frames": [40, 41, 42, 43] },
+    "victory":     { "label": "Victory Flurry",    "dur": 1.25, "loop": true,  "row": 5, "startCol": 4, "count": 4, "frames": [44, 45, 46, 47] },
+    "flex":        { "label": "Flex / Show Off",   "dur": 1.45, "loop": true,  "row": 6, "startCol": 0, "count": 4, "frames": [48, 49, 50, 51] },
+    "stance":      { "label": "Battle Stance",     "dur": 0.95, "loop": true,  "row": 6, "startCol": 4, "count": 4, "frames": [52, 53, 54, 55] }
+  }
+}

@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const html = readFileSync(new URL('../free-play/davy-battle-3d/index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../free-play/davy-battle-3d/index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 // --- 1. Top bar: icons + shell count only -----------------------------------
 assert.ok(!html.includes('id="hud-zone"'), 'zone/wave text pill is still in the top bar');
@@ -55,23 +55,25 @@ const surgeTag = html.slice(html.lastIndexOf('<button', idxSurge), html.indexOf(
 assert.ok(surgeTag.includes('class="surge-bar"'), 'Surge button does not use the slim surge-bar class');
 assert.ok(!surgeTag.includes('battle-btn'), 'Surge button still carries the tall battle-btn class');
 
-assert.ok(html.includes('.battle-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));'),
+assert.ok(/\.battle-actions\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/.test(html),
   'attacks row is not a clean 3-column grid (Surge slot still reserved)');
-const surgeCss = html.match(/\.surge-bar\{[^}]*\}/);
+const surgeCss = html.match(/\.surge-bar\s*\{[^}]*\}/);
 assert.ok(surgeCss, '.surge-bar CSS rule missing');
-const minH = Number((surgeCss[0].match(/min-height:(\d+)px/) || [])[1]);
+const minH = Number((surgeCss[0].match(/min-height:\s*(\d+)px/) || [])[1]);
 assert.ok(minH >= 30 && minH <= 40, `surge-bar min-height ${minH}px is not a slim-but-tappable strip`);
-assert.ok(html.includes('.surge-bar.ready{'), 'surge-bar ready pulse style missing');
+assert.ok(/\.surge-bar\.ready\s*\{/.test(html), 'surge-bar ready pulse style missing');
 assert.ok(html.includes('surge-bar-pips') && html.includes('surgePips'),
   'surge bar does not render its charge pips inline');
 
 // --- 3. Battle start locks the view in place --------------------------------
 function extractFn(src, name) {
-  const start = src.indexOf('function ' + name + '(');
-  assert.ok(start >= 0, 'function ' + name + ' not found');
-  const end = src.indexOf('\n}\n', start);
+  const m = new RegExp(`([ \\t]*)function ${name}\\(`).exec(src);
+  assert.ok(m, 'function ' + name + ' not found');
+  const indent = m[1];
+  const start = m.index + indent.length;
+  const end = src.indexOf('\n' + indent + '}\n', start);
   assert.ok(end >= 0, 'end of function ' + name + ' not found');
-  return src.slice(start, end + 3);
+  return src.slice(start, end + indent.length + 3);
 }
 const startRunSrc = extractFn(html, 'startRun');
 assert.ok(startRunSrc.includes('resetBattleView();'), 'startRun does not reset the battle view');
