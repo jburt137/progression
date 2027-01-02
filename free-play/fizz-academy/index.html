@@ -520,17 +520,30 @@
   .face-cut.fizzite-in>img,.face-cut.fizzite-in .sweat,.face-cut.fizzite-in .face-name,
   .face-cut.fizzite-in .emote-badge{opacity:0}
   .face-cut.fizzite-in{cursor:default}
+  /* The card lives in the Soda Academy arena now (Jared: "make
+     the background of the fans look more like the soda academy
+     arena"): the backdrop is the game's own key-visual fountain
+     hall - deep teal planetarium, bubble planet, gold pipework -
+     darkened toward the foot, with the fan's portrait framed as
+     an inset on top of it and the fan's accent gradient only as
+     a fallback under the art. Layout is a flex column on
+     purpose: portrait zone, then the line, then the name plate,
+     each in its own strip, so text can NEVER cover a face
+     (Jared: "Make the fans faces not covered by text"). */
   .fizzite-card{
     position:absolute; inset:0; z-index:4; display:flex; flex-direction:column;
-    align-items:center; justify-content:flex-end; pointer-events:none;
-    background:linear-gradient(180deg,var(--fz-hi,#ffedc2),var(--fz-body,#ffb03a) 58%,var(--fz-deep,#e07b00));
+    align-items:stretch; padding:7px 7px 0; pointer-events:none; overflow:hidden;
+    background:
+      linear-gradient(180deg, rgba(7,26,46,.28), rgba(5,16,34,.40) 52%, rgba(4,10,24,.88)),
+      url("assets/key-visual.webp") center 24%/cover no-repeat,
+      linear-gradient(180deg,var(--fz-hi,#ffedc2),var(--fz-body,#ffb03a) 58%,var(--fz-deep,#e07b00));
     opacity:0; transform:scale(.7) translateY(10px);
     transition:opacity .16s ease, transform .22s cubic-bezier(.16,1.6,.36,1);
   }
   .face-cut.fizzite-in .fizzite-card{opacity:1; transform:scale(1) translateY(0)}
-  .fizzite-card .fz-art{position:absolute; inset:0; display:grid; place-items:center; padding-bottom:82px}
-  .fizzite-card .fz-art img{width:88%; height:94%; object-fit:cover; object-position:center 22%;
-    border:2.5px solid #171321; border-radius:14px; box-shadow:0 3px 0 rgba(10,6,30,.25)}
+  .fizzite-card .fz-art{position:relative; flex:1 1 auto; min-height:0; width:100%}
+  .fizzite-card .fz-art img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 16%;
+    border:2.5px solid #171321; border-radius:12px; box-shadow:0 3px 0 rgba(10,6,30,.25)}
   .fizzite-card.hop .fz-art img{animation:fzHop .55s cubic-bezier(.16,1.8,.36,1)}
   @keyframes fzHop{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-9%) scale(.94,1.07)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-4%) scale(.98,1.03)}100%{transform:translateY(0) scale(1,1)}}
   /* Prominence pass (Jared: he never noticed a swap at the old
@@ -548,76 +561,79 @@
   }
   @media (prefers-reduced-motion: reduce){ .face-cut.fizzite-in{animation:none} }
   .fizzite-card .fz-line{
-    position:relative; z-index:2; margin:0 7px 4px; padding:5px 8px; text-align:center;
+    position:relative; z-index:2; margin:6px 1px 0; padding:5px 8px; text-align:center;
     font-family:"Baloo 2"; font-weight:800; font-size:1.02rem; line-height:1.15; color:#171321;
     background:rgba(255,252,240,.96); border:2.5px solid #171321; border-radius:12px;
     box-shadow:2px 3px 0 rgba(10,6,30,.35);
   }
   .fizzite-card .fz-line:empty{display:none}
   .fizzite-card .fz-name{
-    position:relative; z-index:2; width:100%; padding:14px 8px 5px; text-align:center;
+    position:relative; z-index:2; margin:5px -7px 0; padding:6px 8px; text-align:center;
     font-family:"Baloo 2"; font-weight:800; font-size:.95rem; letter-spacing:.06em; color:#fff;
     text-shadow:1px 2px 0 rgba(10,6,30,.45);
-    background:linear-gradient(transparent, rgba(10,6,30,.88) 55%);
+    background:linear-gradient(180deg, rgba(5,10,24,.55), rgba(5,10,24,.92));
+    border-top:2px solid var(--fz-body,#ffb03a);
   }
+  /* In the face-cut the card is small: the line and the name
+     shrink a step so the portrait keeps a real zone of its
+     own, and the swapped-in cut grows a touch (the prominence
+     pass already holds it larger) so the fan reads at phone
+     sizes. The intro cards keep the full-size text. */
+  .face-cut.fizzite-in{width:clamp(118px,27%,184px)}
+  .face-cut .fizzite-card{padding:5px 5px 0}
+  .face-cut .fizzite-card .fz-line{font-size:.82rem; padding:4px 6px; margin-top:5px}
+  .face-cut .fizzite-card .fz-name{font-size:.8rem; padding:5px 4px; margin:5px -5px 0}
   @media (prefers-reduced-motion: reduce){ .fizzite-card.hop .fz-art img{animation:none} }
-  /* Opening fan parade (Jared: "have their cards parade across
-     at the very start of the game"): a fixed band across the
-     upper-middle of the screen; the track slides the three full
-     fan cards in a row from off-screen right to off-screen left
-     in one pass (FAN_PARADE_MS), cards bobbing as they go, under
-     a "Meet your Fizzite fans!" banner. Reduced motion: the row
-     sits centered and fades in/out instead of sliding. The band
-     only covers its own strip; a tap on it dismisses early. */
-  .fan-parade{
-    position:fixed; left:0; right:0; top:17%; z-index:90; overflow:hidden;
-    padding:30px 0 12px; pointer-events:auto;
+  /* In-game fan introduction (Jared: "remove this opening
+     sequence. I want it inside the game"): the parade over the
+     home screen is gone; the fan cards now parade across a
+     band over the duel stage the first time the player enters
+     a level (see startFanIntro), under the same "Meet your
+     Fizzite fans!" banner. The band is a child of the stage,
+     so it lives and dies with the level view and only ever
+     covers its own strip of the stage; the track slides the
+     three cards in a row from off-stage right to off-stage
+     left in one pass (FAN_INTRO_MS), cards bobbing as they
+     go. Reduced motion: the row sits centered and fades
+     in/out instead of sliding. A tap on the band dismisses
+     it early. */
+  .fan-intro{
+    position:absolute; left:0; right:0; top:12%; z-index:12; overflow:hidden;
+    padding:30px 0 10px; pointer-events:auto;
   }
-  .fan-parade .parade-banner{
+  .fan-intro .intro-banner{
     position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:2;
     padding:5px 14px; white-space:nowrap;
     font-family:"Baloo 2"; font-weight:800; font-size:1rem; letter-spacing:.04em; color:#171321;
     background:rgba(255,252,240,.97); border:2.5px solid #171321; border-radius:999px;
     box-shadow:2px 3px 0 rgba(10,6,30,.35);
   }
-  .fan-parade-track{
-    display:flex; gap:20px; width:max-content; padding:0 10px;
-    animation:fanParadePass 7.6s linear forwards;
+  .fan-intro-track{
+    display:flex; gap:18px; width:max-content; padding:0 10px;
+    animation:fanIntroPass 7.6s linear forwards;
   }
-  @keyframes fanParadePass{
-    0%{transform:translateX(100vw)}
+  @keyframes fanIntroPass{
+    0%{transform:translateX(100%)}
     100%{transform:translateX(-105%)}
   }
-  .fan-parade.reduced .fan-parade-track{
-    margin:0 auto; animation:fanParadeFade 4.4s ease forwards;
+  .fan-intro.reduced .fan-intro-track{
+    margin:0 auto; animation:fanIntroFade 4.4s ease forwards;
   }
-  @keyframes fanParadeFade{
+  @keyframes fanIntroFade{
     0%{opacity:0} 12%{opacity:1} 82%{opacity:1} 100%{opacity:0}
   }
-  .fizzite-card.parade-card{
-    position:relative; inset:auto; flex:none; width:148px; height:198px;
+  .fizzite-card.intro-card{
+    position:relative; inset:auto; flex:none; width:140px; height:188px;
     opacity:1; transform:none; border:3px solid #171321; border-radius:16px;
-    box-shadow:0 12px 24px rgba(0,0,0,.45); overflow:hidden;
-    animation:paradeBob .9s ease-in-out infinite;
+    box-shadow:0 12px 24px rgba(0,0,0,.45);
+    animation:introBob .9s ease-in-out infinite;
   }
-  .fizzite-card.parade-card:nth-child(3){animation-delay:-.3s}
-  .fizzite-card.parade-card:nth-child(4){animation-delay:-.6s}
-  .fizzite-card.parade-card .fz-art{padding-bottom:66px}
-  .fizzite-card.parade-card .fz-art img{width:92%; height:96%}
-  /* The parade leads with the full reference illustration as a
-     wide fest postcard, the three fan cards following it - the
-     pass should feel like the picture itself rolling by. */
-  .parade-scene{
-    flex:none; margin:0; height:198px; aspect-ratio:16/9; overflow:hidden;
-    border:3px solid #171321; border-radius:16px; box-shadow:0 12px 24px rgba(0,0,0,.45);
-    animation:paradeBob .9s ease-in-out infinite;
-  }
-  .parade-scene img{width:100%; height:100%; object-fit:cover; display:block}
-  @keyframes paradeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  @media (prefers-reduced-motion: reduce){ .fizzite-card.parade-card{animation:none} }
-  @media (prefers-reduced-motion: reduce){ .parade-scene{animation:none} }
-  @media(max-width:560px){ .fizzite-card.parade-card{width:118px; height:164px} }
-  @media(max-width:560px){ .parade-scene{height:164px} }
+  .fizzite-card.intro-card:nth-child(2){animation-delay:-.3s}
+  .fizzite-card.intro-card:nth-child(3){animation-delay:-.6s}
+  @keyframes introBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @media (prefers-reduced-motion: reduce){ .fizzite-card.intro-card{animation:none} }
+  @media(max-width:560px){ .fizzite-card.intro-card{width:108px; height:150px} }
+  @media(max-width:560px){ .fan-intro{top:8%} }
   .face-cut .sweat{position:absolute; top:12%; width:9px; height:14px; border-radius:50% 50% 60% 60%/70% 70% 40% 40%;
     background:#9be8ff; border:1.5px solid #171321; opacity:0}
   .face-cut.finn .sweat{right:14%} .face-cut.cosmos .sweat{left:14%}
@@ -3076,6 +3092,7 @@ function launchLevel(gameLevel, carry) {
   $("#gameObjective").classList.remove("hidden");
   showView("game");
   initLevel1(selectedLevel, carry);
+  queueFanIntro();
 }
 /* Home button, two steps. During a level (or the manga reader) it
    quits to this game's home/story screen: showView("home") runs the
@@ -5588,16 +5605,21 @@ const SPECTATOR_HOLD_MS = 3800;
    illustration: "make the fizz fans fizzites look like this"):
    THREE anime HUMAN fans - Mimi and Hana (female), Ren (male) -
    exactly as drawn in Jared's soda-fest reference picture, which
-   ships as a game asset (FIZZITE_SCENE) and is used whole in the
-   opening parade and the manga crowd panels. Each fan's card
-   portrait is a crop cut from that same picture (fz.art):
+   ships as a game asset (FIZZITE_SCENE) and is used whole in
+   the manga crowd panels. Each fan's card portrait is a crop
+   cut from that same picture (fz.art):
    Mimi = the twintailed girl with soda-bottle hair clips, teal
    jacket and the "GO! FINNEGAN!" sign; Ren = the boy with the
    backwards "#1" cap and the party horn; Hana = the girl with
    long black hair, purple headband, maroon varsity jacket, soda
    can and "TEAM FIZZ" flag. body/hi/deep are each fan's accent
-   colors (Hana's now maroon/plum to match the picture) and
-   drive the card's gradient backdrop behind the portrait. */
+   colors (Hana's now maroon/plum to match the picture); body
+   trims the card's name plate. The card itself sits in the
+   Soda Academy arena: the game's key-visual fountain hall is
+   the backdrop and the portrait is framed as an inset on top
+   of it (see .fizzite-card) - the outdoor fest photo is only
+   the portraits' source and the manga's scene, never a card
+   backdrop. */
 const FIZZITE_SCENE = "assets/fizzite-fans-fest.webp";
 const FIZZITES = [
   { name: "Mimi", gender: "female", body: "#ff5a76", hi: "#ffd3dc", deep: "#c21847",
@@ -5672,59 +5694,64 @@ function fizziteChime() {
   showBubble(side, line, SPECTATOR_HOLD_MS - 300);
   fizziteTimer = setTimeout(() => { if (token === fizziteToken) clearFizziteSwap(); }, SPECTATOR_HOLD_MS);
 }
-/* ----- opening fan parade -----
-   Jared ("I still dont see them"): the mid-game chimes are easy
-   to miss, so the fans INTRODUCE themselves up front. Once, at
-   game boot on the first arrival at the home screen, the full
-   reference illustration parades across as a wide fest postcard
-   with the three fans' full cards following it in a row - same
-   card art, gradient, name plate and a cheer line each, under a
-   "Meet your Fizzite fans!" banner - then parade off. Placement:
-   a fixed band across the upper-middle of the screen (top:17%),
-   above the home hero; one pass takes FAN_PARADE_MS. It never
-   blocks play: it is pointer-dismissable (tap the band to end
-   it), auto-dismisses at the end of the pass, and input under
-   it is only covered by the band itself. Reduced motion gets a
-   centered fade-in/hold/fade-out instead of the slide. Cleanup
-   rides the same teardown as the swaps: exitGame and pauseGame
-   both call stopFanParade, which also cancels the pending start
-   timer, so leaving or hiding mid-parade (or before it starts)
-   leaves no orphan timers or DOM behind. */
-const FAN_PARADE_MS = 7600;
-const FAN_PARADE_FADE_MS = 4400;
-let fanParadeEl = null, fanParadeTimer = null, fanParadeStartTimer = null, fanParadeShown = false;
-function stopFanParade() {
-  if (fanParadeStartTimer) { clearTimeout(fanParadeStartTimer); fanParadeStartTimer = null; }
-  if (fanParadeTimer) { clearTimeout(fanParadeTimer); fanParadeTimer = null; }
-  if (fanParadeEl) { fanParadeEl.remove(); fanParadeEl = null; }
+/* ----- in-game fan introduction -----
+   Jared first had the fans introduce themselves in a parade
+   over the HOME screen ("have their cards parade across at
+   the very start of the game - I still dont see them"), then
+   sent that back: "remove this opening sequence. I want it
+   inside the game." So the intro now lives in the level: the
+   first time the player enters a level this visit
+   (launchLevel queues it), the three fan cards parade across
+   a band over the duel stage under a "Meet your Fizzite
+   fans!" banner - same arena-backed cards, name plate and a
+   cheer line each - then clear out. The band is a child of
+   the stage and only covers its own strip of it, so the
+   first recipe below the stage stays tappable; it is
+   pointer-dismissable (tap the band to end it),
+   auto-dismisses at the end of the pass, and reduced motion
+   gets a centered fade-in/hold/fade-out instead of the
+   slide. Cleanup rides the same teardown as the swaps:
+   exitGame and pauseGame both call stopFanIntro, which also
+   cancels the pending start timer, so leaving or hiding
+   mid-intro (or before it starts) leaves no orphan timers
+   or DOM behind. After this one showing, the mid-level
+   chimes (fizziteChime) carry the fans as before. */
+const FAN_INTRO_MS = 7600;
+const FAN_INTRO_FADE_MS = 4400;
+let fanIntroEl = null, fanIntroTimer = null, fanIntroStartTimer = null, fanIntroShown = false;
+function stopFanIntro() {
+  if (fanIntroStartTimer) { clearTimeout(fanIntroStartTimer); fanIntroStartTimer = null; }
+  if (fanIntroTimer) { clearTimeout(fanIntroTimer); fanIntroTimer = null; }
+  if (fanIntroEl) { fanIntroEl.remove(); fanIntroEl = null; }
 }
-function startFanParade() {
-  if (fanParadeShown || fanParadeEl) return;
-  fanParadeShown = true;
+function startFanIntro() {
+  if (fanIntroShown || fanIntroEl) return;
+  const stage = $("#duelStage");
+  if (!stage) return;
+  fanIntroShown = true;
   const el = document.createElement("div");
-  el.className = "fan-parade" + (REDUCED_MOTION ? " reduced" : "");
+  el.className = "fan-intro" + (REDUCED_MOTION ? " reduced" : "");
   el.setAttribute("role", "img");
-  el.setAttribute("aria-label", "The three Fizzite fans - Mimi, Ren and Hana - parade across, cheering for Finnegan");
+  el.setAttribute("aria-label", "The three Fizzite fans - Mimi, Ren and Hana - parade across the stage, cheering for Finnegan");
   const cards = FIZZITES.map((fz, i) => {
     const line = FIZZITE_CHEERS[(i * 2) % FIZZITE_CHEERS.length];
-    return '<div class="fizzite-card parade-card" style="--fz-body:' + fz.body + ';--fz-hi:' + fz.hi + ';--fz-deep:' + fz.deep + '">'
+    return '<div class="fizzite-card intro-card" style="--fz-body:' + fz.body + ';--fz-hi:' + fz.hi + ';--fz-deep:' + fz.deep + '">'
       + '<div class="fz-art">' + fizzitePortrait(fz) + '</div>'
       + '<div class="fz-line">' + (captionsVisible() ? line : "") + '</div>'
       + '<div class="fz-name">' + fz.name.toUpperCase() + ' · FIZZITE FAN</div></div>';
   }).join("");
-  el.innerHTML = '<div class="parade-banner">★ Meet your Fizzite fans! ★</div>'
-    + '<div class="fan-parade-track">'
-    + '<figure class="parade-scene"><img src="' + FIZZITE_SCENE + '" alt="" draggable="false" /></figure>'
+  el.innerHTML = '<div class="intro-banner">★ Meet your Fizzite fans! ★</div>'
+    + '<div class="fan-intro-track">'
     + cards + '</div>';
-  el.addEventListener("pointerdown", stopFanParade);
-  document.body.appendChild(el);
-  fanParadeEl = el;
+  el.addEventListener("pointerdown", stopFanIntro);
+  stage.appendChild(el);
+  fanIntroEl = el;
   fizziteBleep();
-  fanParadeTimer = setTimeout(stopFanParade, REDUCED_MOTION ? FAN_PARADE_FADE_MS : FAN_PARADE_MS);
+  fanIntroTimer = setTimeout(stopFanIntro, REDUCED_MOTION ? FAN_INTRO_FADE_MS : FAN_INTRO_MS);
 }
-function queueFanParade() {
-  if (fanParadeShown || fanParadeStartTimer) return;
-  fanParadeStartTimer = setTimeout(startFanParade, 650);
+function queueFanIntro() {
+  if (fanIntroShown || fanIntroStartTimer) return;
+  fanIntroStartTimer = setTimeout(startFanIntro, 650);
 }
 /* ----- leaving / hiding the game stops it for real -----
    exitGame: the player quit to another view. Music, scheduled notes,
@@ -5741,7 +5768,7 @@ function exitGame() {
   gamePaused = false; musicWasPlaying = false;
   stopMusic(); stopAllSounds(); stopStage();
   clearFizziteSwap();
-  stopFanParade();
+  stopFanIntro();
   if (l1) { l1.exited = true; l1.inputLock = true; l1.session++; }
   Object.values(bubbleTimers).forEach(clearTimeout);
   Object.values(badgeTimers).forEach(clearTimeout);
@@ -5752,7 +5779,7 @@ function pauseGame() {
   musicWasPlaying = MUSIC.playing;
   stopMusic(); stopAllSounds(); stopStage();
   clearFizziteSwap();
-  stopFanParade();
+  stopFanIntro();
   if (audioCtx && audioCtx.state === "running") {
     const p = audioCtx.suspend();
     if (p && p.catch) p.catch(() => {});
@@ -6915,6 +6942,7 @@ function tickDuel(dt, now) {
 function initLevel1(gameLevel, carry) {
   gamePaused = false; musicWasPlaying = false;
   clearFizziteSwap();
+  stopFanIntro();
   const cfg = GAME_LEVELS[gameLevel - 1];
   l1 = {
     session: (l1 ? l1.session + 1 : 1), level: gameLevel, cfg,
@@ -8529,7 +8557,6 @@ document.addEventListener("keydown", e => {
 /* ---------------- init ---------------- */
 renderLevelCards();
 showView("home");
-queueFanParade();
 </script>
 </body>
 </html>
