@@ -139,7 +139,7 @@
 //   scrolling bubble texture per vial, streaming bubbles, sparkle
 //   motes, a breathing foam head).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 
 const fizz = readFileSync(new URL('../free-play/fizz-academy/index.html', import.meta.url), 'utf8');
 
@@ -1227,11 +1227,26 @@ assert(fizz.includes('const FIZZITES = [') &&
        fizz.includes('{ name: "Mimi", gender: "female"') &&
        fizz.includes('{ name: "Ren", gender: "male"') &&
        fizz.includes('{ name: "Hana", gender: "female"') &&
-       fizz.includes('function fizziteSvg(fz)') &&
-       fizz.includes('fz.style === "twintails"') && fizz.includes('fz.style === "spiky"') &&
-       fizz.includes('fz.style === "bob"') &&
-       fizz.includes('fz.prop === "sign"') && fizz.includes('fz.prop === "foam"'),
-  'spectators: three anime-human Fizzite fans (Mimi and Hana female, Ren male), one drawn SVG portrait artist with per-fan hair style and fan prop');
+       fizz.includes('function fizzitePortrait(fz)') &&
+       fizz.includes('art: "assets/fizzite-mimi.webp"') &&
+       fizz.includes('art: "assets/fizzite-ren.webp"') &&
+       fizz.includes('art: "assets/fizzite-hana.webp"') &&
+       !fizz.includes('function fizziteSvg') && !fizz.includes('fz.style ===') && !fizz.includes('fz.prop ==='),
+  'spectators: three anime-human Fizzite fans (Mimi and Hana female, Ren male) as drawn in the reference illustration, one portrait crop each - the old SVG artist is gone');
+{
+  const asset = p => new URL('../free-play/fizz-academy/' + p, import.meta.url);
+  assert(fizz.includes('const FIZZITE_SCENE = "assets/fizzite-fans-fest.webp"') &&
+         existsSync(asset('assets/fizzite-fans-fest.webp')) &&
+         existsSync(asset('assets/fizzite-mimi.webp')) &&
+         existsSync(asset('assets/fizzite-ren.webp')) &&
+         existsSync(asset('assets/fizzite-hana.webp')) &&
+         statSync(asset('assets/fizzite-fans-fest.webp')).size < 400000,
+    'fizzite art: the reference scene and the three portrait crops ship as game assets, the scene kept web-sized');
+  const ch = fizz.slice(fizz.indexOf('function fizziteChime()'), fizz.indexOf('/* ----- opening fan parade'));
+  assert(ch.includes('card.querySelector(".fz-art").innerHTML = fizzitePortrait(fz);') &&
+         fizz.includes('.fizzite-card .fz-art img{') && fizz.includes('object-fit:cover'),
+    'fizzite art: the jump-in card fills its art box with the fan\'s reference portrait crop');
+}
 assert(fizz.includes('"Go Fizzman!"') && fizz.includes('"Fizzman! Fizzman!"') &&
        fizz.includes('"Boo, Dr Cosmos!"') && fizz.includes('"Booo, Cosmos!"') &&
        fizz.includes('const FIZZITE_CHEERS = [') && fizz.includes('const FIZZITE_BOOS = ['),
@@ -1430,9 +1445,9 @@ assert(fizz.includes('.fizzite-card .fz-line{') &&
 
 // Fizzites in the manga (Jared): crowd panels ADDED to the
 // intro and outro - existing story lines untouched - rendered
-// as a wide panel with the three human fans' own SVG portrait
-// art in a bouncing row, grayscale + screentone like every
-// other manga panel.
+// as a wide panel with the FULL reference illustration of the
+// three fans at the soda fest, grayscale + screentone like
+// every other manga panel, names captioned underneath.
 assert((fizz.match(/who: "fizzites"/g) || []).length === 2 &&
        fizz.includes('"GO FIZZMAN! BOO, COSMOS!') && fizz.includes('"FIZZMAN! FIZZMAN!') &&
        fizz.includes('Mimi, Ren and Hana'),
@@ -1443,20 +1458,23 @@ assert(fizz.includes('Festival morning. The Bubble Planet fountain isn\'t flat')
 assert(fizz.includes('if (line.who === "fizzites")') &&
        fizz.includes('class="fz-crowd"') &&
        fizz.includes('aria-label="The three Fizzite fans') &&
-       fizz.includes('FIZZITES.map(fz =>') && fizz.includes('fizziteSvg(fz)'),
-  'manga fizzites: the story renderer builds the crowd panel from the three fans and their SVG art');
+       fizz.includes('class="fz-scene"') && fizz.includes('src="${FIZZITE_SCENE}"') &&
+       fizz.includes('class="fz-names"') && fizz.includes('FIZZITES.map(fz =>'),
+  'manga fizzites: the story renderer builds the crowd panel from the full reference scene, fans\' names captioned under it');
 assert(fizz.includes('.panel.fizzite-panel{grid-template-columns:1fr; min-height:0}') &&
-       fizz.includes('.fz-fan svg{width:100%; height:auto; display:block; filter:grayscale(1) contrast(1.12)}') &&
+       fizz.includes('.fz-scene{') &&
+       fizz.includes('filter:grayscale(1) contrast(1.12)') &&
        fizz.includes('@keyframes fzCrowdBob'),
-  'manga fizzites: wide panel, fans toned to the manga black-and-white with a gentle crowd bob');
+  'manga fizzites: wide panel, the scene toned to the manga black-and-white with a gentle crowd bob');
 
 // Opening fan parade (Jared: "have their cards parade across
 // at the very start of the game" - he still never saw the fans
-// mid-game): once at boot on the home screen, the three fans'
-// full cards slide across in a row under a banner, reusing the
-// jump-in card art so the player learns who they are. Tap
-// dismisses, the pass auto-dismisses, reduced motion fades,
-// and the exit/hide teardown cleans it up.
+// mid-game): once at boot on the home screen, the full
+// reference illustration parades across as a wide fest postcard
+// with the three fans' full cards following in a row under a
+// banner, so the player learns who they are. Tap dismisses,
+// the pass auto-dismisses, reduced motion fades, and the
+// exit/hide teardown cleans it up.
 assert(fizz.includes('const FAN_PARADE_MS = 7600') &&
        fizz.includes('const FAN_PARADE_FADE_MS = 4400') &&
        fizz.includes('let fanParadeEl = null, fanParadeTimer = null, fanParadeStartTimer = null, fanParadeShown = false') &&
@@ -1470,7 +1488,8 @@ assert(fizz.includes('const FAN_PARADE_MS = 7600') &&
   const sp = fizz.slice(fizz.indexOf('function startFanParade()'), fizz.indexOf('function queueFanParade()'));
   assert(sp.includes('if (fanParadeShown || fanParadeEl) return;') &&
          sp.includes('el.className = "fan-parade" + (REDUCED_MOTION ? " reduced" : "")') &&
-         sp.includes('class="fizzite-card parade-card"') && sp.includes('fizziteSvg(fz)') &&
+         sp.includes('class="fizzite-card parade-card"') && sp.includes('fizzitePortrait(fz)') &&
+         sp.includes('class="parade-scene"') && sp.includes('FIZZITE_SCENE') &&
          sp.includes('Meet your Fizzite fans!') &&
          sp.includes('el.addEventListener("pointerdown", stopFanParade)') &&
          sp.includes('fanParadeTimer = setTimeout(stopFanParade, REDUCED_MOTION ? FAN_PARADE_FADE_MS : FAN_PARADE_MS)') &&
@@ -1491,8 +1510,9 @@ assert(fizz.includes('.fan-parade{') && fizz.includes('top:17%; z-index:90') &&
        fizz.includes('.fan-parade.reduced .fan-parade-track{') &&
        fizz.includes('@keyframes fanParadeFade') &&
        fizz.includes('.fizzite-card.parade-card{') &&
+       fizz.includes('.parade-scene{') && fizz.includes('aspect-ratio:16/9') &&
        fizz.includes('animation:fanParadePass 7.6s linear forwards'),
-  'fan parade: fixed band slides the card row across once; reduced motion swaps the slide for a centered fade');
+  'fan parade: fixed band slides the scene postcard and card row across once; reduced motion swaps the slide for a centered fade');
 
 // Captions option (Jared): a three-state option in the bottom
 // options row - Both / Voice / Text - gated centrally in
